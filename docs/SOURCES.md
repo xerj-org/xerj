@@ -19,10 +19,11 @@ built and are not in a released binary yet; they say what to do today instead.
 | S3, R2, MinIO | `xerj autoindex s3://bucket/prefix [--watch]` | Add `--endpoint-url <URL>` for MinIO and other S3 gateways; `r2://` needs the account endpoint. |
 | Any JSON, any Elasticsearch client | `POST /<index>/_bulk` | Elasticsearch 8.x compatible bulk and index API. You shape the documents. |
 | Vectors you already have | `PUT /<index> dense_vector mapping, then POST /<index>/_bulk` | Export from Pinecone, Qdrant, Weaviate, Chroma or pgvector and post the vectors with their payload. kNN and hybrid queries then work. Dimensions must match the mapping. |
-| Agent memory | `xerj memory / MCP xerj_memory_* tools` | Store, recall and forget notes for agents. Recall is lexical today. |
-| Facts for XERJ Query-1 | `POST /_facts/<ns>/_bulk` | Needs a release binary started with `xerj --facts-model-dir <DIR>` (not in the public build: a node built from this source has no `/_facts` route). Give each subject a `subject_id`; counting needs it. See [FACTS_API.md](FACTS_API.md). |
+| Agent memory | `xerj memory / MCP xerj_memory_* tools` | Store, recall and forget notes for agents (lexical, neural, and hybrid recall). |
+| Facts for XERJ Query-1 | `POST /_facts/<ns>/_bulk` | Release binary only; needs a release binary started with `xerj --facts-model-dir <DIR>` (not in the public build: a node built from this source has no `/_facts` route). Give each subject a `subject_id`; counting needs it. See [FACTS_API.md](FACTS_API.md). |
 | Hub corpus packs | `xerj hub` | Signed record packs from the corpus hub. |
 | Vector DB importers (Qdrant, Chroma, Pinecone, pgvector) | `xerj autoindex qdrant://..., chroma://..., pinecone://..., or postgres://... --pgvector-table` | Copies vectors, ids, and payload with an auto-created `dense_vector` mapping, resumable journal, count check, and kNN top-1 verification. See [VECTOR_IMPORT.md](VECTOR_IMPORT.md). |
+| Table rows as facts | `xerj autoindex <file> --facts <ns> --subject-col <col>` | Indexes CSV, Parquet, or JSONL rows as `/_facts` records (requires a Query-1 release binary started with `--facts-model-dir <DIR>`). |
 
 Verify any folder run:
 
@@ -38,7 +39,6 @@ xerj search "<a word you know is in there>"
 | Source | Command | Today, instead |
 |---|---|---|
 | Live Postgres / MySQL | `xerj autoindex postgres://... or mysql://...` | Index a dump file, or run the Postgres CDC example in [case-studies/daily-dev-postgres-cdc](case-studies/daily-dev-postgres-cdc/). |
-| Table rows as facts | `rows become facts with subject_id = primary key` | Write facts with `/_facts/<ns>/_bulk`, one `subject_id` per row. |
 
 These have no release date. They will move to the table above when a released
 binary has them.

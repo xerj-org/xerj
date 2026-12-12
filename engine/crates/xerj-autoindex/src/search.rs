@@ -595,7 +595,7 @@ pub(crate) fn rank_plain_search_hits(
     if reranked {
         // Ordered above.
     } else if code_corpus {
-        crate::def::penalize_demoted_paths(hits);
+        crate::def::penalize_demoted_paths_for_query(hits, query);
         // README/docs/demo/icon hits behind implementation for a question
         // (#2513), then the sparse-definition pass. The same entry point
         // the `xerj_search` MCP tool calls.
@@ -609,6 +609,7 @@ pub(crate) fn rank_plain_search_hits(
     }
     prefer_citable_line_on_the_same_path(hits);
     let mut ordered = demote_catalog_noise(std::mem::take(hits));
+    xerj_common::code_query::demote_noise_sponges(&mut ordered, query);
     if code_corpus {
         ordered.truncate(page);
     }
@@ -1569,6 +1570,94 @@ pub(crate) fn cjk_bigram_indices(es: &Es, pattern: &str) -> bool {
         .is_some_and(|settings| xerj_common::code_query::settings_use_cjk_bigrams(&settings))
 }
 
+/// Rare code/config identifiers explicitly named in a query (CamelCase with
+/// >= 2 humps, snake_case, or SCREAMING_SNAKE >= 7 chars).
+fn explicit_rare_identifiers(query: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for raw in query.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')) {
+        if raw.len() < 7 {
+            continue;
+        }
+        let has_snake = raw.contains('_')
+            && raw.chars().any(|c| c.is_ascii_alphabetic())
+            && !raw.starts_with('_')
+            && !raw.ends_with('_');
+        let has_camel = raw
+            .as_bytes()
+            .windows(2)
+            .any(|w| w[0].is_ascii_lowercase() && w[1].is_ascii_uppercase())
+            && raw.chars().any(|c| c.is_ascii_lowercase());
+        if has_snake || has_camel {
+            let low = raw.to_ascii_lowercase();
+            if !out.contains(&low) {
+                out.push(low);
+            }
+        }
+    }
+    out
+}
+
+fn value_contains_any_ci(v: &Value, needles: &[String]) -> bool {
+    match v {
+        Value::String(s) => {
+            let low = s.to_ascii_lowercase();
+            needles.iter().any(|n| low.contains(n.as_str()))
+        }
+        Value::Array(arr) => arr.iter().any(|item| value_contains_any_ci(item, needles)),
+        Value::Object(map) => map.values().any(|val| value_contains_any_ci(val, needles)),
+        _ => false,
+    }
+}
+
+/// Abstain cleanly when a search query names explicit rare CamelCase/snake_case
+/// identifiers and zero returned engine hits actually contain any of them —
+/// preventing BM25 OR-match noise from masquerading as a hit.
+fn apply_rare_identifier_abstention(resp: &mut Value, query: &str) {
+    let ids = explicit_rare_identifiers(query);
+    if ids.is_empty() {
+        return;
+    }
+    let has_hits = resp
+        .pointer("/hits/hits")
+        .and_then(Value::as_array)
+        .is_some_and(|hits| !hits.is_empty());
+    if !has_hits {
+        return;
+    }
+    let any_hit_matches_id = resp
+        .pointer("/hits/hits")
+        .and_then(Value::as_array)
+        .is_some_and(|hits| {
+            hits.iter().any(|h| {
+                h.get("_id").is_some_and(|v| value_contains_any_ci(v, &ids))
+                    || h.get("_source")
+                        .is_some_and(|v| value_contains_any_ci(v, &ids))
+                    || h.get("fields")
+                        .is_some_and(|v| value_contains_any_ci(v, &ids))
+            })
+        });
+    if !any_hit_matches_id {
+        if let Some(hits_obj) = resp.get_mut("hits").and_then(Value::as_object_mut) {
+            hits_obj.insert("hits".into(), json!([]));
+            hits_obj.insert("total".into(), json!({ "value": 0, "relation": "eq" }));
+        }
+        if let Some(obj) = resp.as_object_mut() {
+            obj.insert("not_found".into(), json!(true));
+            obj.insert(
+                "zero_hits_reason".into(),
+                json!(crate::zero_hits::REASON_NO_MATCH),
+            );
+            obj.insert(
+                "zero_hits_hint".into(),
+                json!(format!(
+                    "none of the requested identifier(s) ({}) matched any indexed document",
+                    ids.join(", ")
+                )),
+            );
+        }
+    }
+}
+
 /// Entry point for the `search` subcommand. Returns a process exit code.
 pub fn run_search_cli() -> i32 {
     let url = std::env::var("XERJ_URL")
@@ -1788,6 +1877,7 @@ pub fn run_search_cli() -> i32 {
     // header cite the matched line. `xerj code --json` is the raw server
     // body and does not share this hit post-pass.
     xerj_common::xccode::passage::annotate_search_match_lines(&mut resp, &query);
+    apply_rare_identifier_abstention(&mut resp, &query);
     // #2513: say which embedder the searched indexes run, so a question that
     // missed is not read as a semantic miss. An old node or a refused read
     // adds nothing.
@@ -1842,6 +1932,15 @@ pub fn run_search_cli() -> i32 {
                 eprintln!("{line}");
             }
             return exit;
+        }
+        let prefix_absent = matches!(snap.under_prefix, Some(ref names) if names.is_empty());
+        let rare_ids = explicit_rare_identifiers(&query);
+        if !prefix_absent && !rare_ids.is_empty() {
+            println!(
+                "NOT FOUND: {:?} in {pattern} (none of the requested identifier(s) ({}) matched any indexed document)",
+                query,
+                rare_ids.join(", ")
+            );
         }
         for line in lines {
             println!("{line}");
@@ -4017,5 +4116,71 @@ mod tests {
         assert_eq!(cli_text_window(5), 30);
         assert_eq!(cli_text_window(20), 75);
         assert_eq!(cli_text_window(500), 500);
+    }
+
+    #[test]
+    fn rare_identifier_abstention_clears_unrelated_hits_and_keeps_matches() {
+        let mut noisy = json!({
+            "hits": {
+                "total": {"value": 1, "relation": "eq"},
+                "hits": [{
+                    "_id": "src/config.rs#configure",
+                    "_score": 5.0,
+                    "_source": {
+                        "ax_path": "src/config.rs",
+                        "code": "pub fn configure_engine() {}"
+                    }
+                }]
+            }
+        });
+        apply_rare_identifier_abstention(
+            &mut noisy,
+            "where is QuantumFluxStabilizer configured in the engine",
+        );
+        assert_eq!(noisy["not_found"], json!(true));
+        assert_eq!(noisy["hits"]["hits"], json!([]));
+
+        // Real match (including partial camelCase match) is preserved.
+        let mut matched = json!({
+            "hits": {
+                "total": {"value": 1, "relation": "eq"},
+                "hits": [{
+                    "_id": "src/liveDoc.ts#replaceLiveDocumentHtml",
+                    "_score": 10.0,
+                    "_source": {
+                        "ax_path": "packages/editor/src/liveDoc.ts",
+                        "code": "export function replaceLiveDocumentHtml() {}"
+                    }
+                }]
+            }
+        });
+        apply_rare_identifier_abstention(&mut matched, "where is replaceLiveDocument defined");
+        assert!(matched.get("not_found").is_none());
+        assert_eq!(matched["hits"]["hits"].as_array().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn rank_plain_search_hits_demotes_arb_grafana_and_minified_bundles() {
+        let mut hits = vec![
+            file_body("l10n/app_ru.arb", 30.0),
+            file_body("monitoring/grafana_dashboard.json", 25.0),
+            file_body("apps/web/spa/builds/chunk.0a9f.min.js", 20.0),
+            file_body("packages/editor/src/liveDoc.ts", 5.0),
+            file_body("packages/brain/src/docContent.ts", 4.0),
+        ];
+        rank_plain_search_hits(
+            &mut hits,
+            true,
+            5,
+            "replaceLiveDocumentHtml brain_update_doc_content",
+        );
+        assert_eq!(
+            hits[0].pointer("/_source/ax_path").unwrap(),
+            "packages/editor/src/liveDoc.ts"
+        );
+        assert_eq!(
+            hits[1].pointer("/_source/ax_path").unwrap(),
+            "packages/brain/src/docContent.ts"
+        );
     }
 }

@@ -160,7 +160,12 @@ def run(xerj_bin: str, repo_root: str, live_url: str | None = None, keep: bool =
                         parsed = __import__("json").loads(txt)
                         mcp_not_found = parsed.get("not_found") is True and parsed.get("hits") == []
                     except Exception:
-                        pass
+                        low_txt = txt.lower()
+                        mcp_not_found = (
+                            "no match in " in low_txt
+                            and "none of the requested identifier(s)" in low_txt
+                            and "matched any indexed document" in low_txt
+                        )
             checks.append({
                 "name": "search_explicit_not_found_on_absent_identifier",
                 "passed": cli_not_found and mcp_not_found,

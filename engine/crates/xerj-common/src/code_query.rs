@@ -427,6 +427,210 @@ pub fn coverage_match_clauses(query: &str, fields: &[String]) -> Vec<Value> {
     ]
 }
 
+/// Conventional repository layout folders. Their names are ordinary words
+/// (`the docs say`, `1024 docs`, `run the tests`), not project names, so a
+/// query word equal to one does not name a top-level folder.
+pub const LAYOUT_FOLDERS: &[&str] = &[
+    "doc",
+    "docs",
+    "documentation",
+    "src",
+    "source",
+    "sources",
+    "lib",
+    "libs",
+    "test",
+    "tests",
+    "testing",
+    "spec",
+    "specs",
+    "example",
+    "examples",
+    "sample",
+    "samples",
+    "demo",
+    "demos",
+    "bench",
+    "benches",
+    "benchmark",
+    "benchmarks",
+    "script",
+    "scripts",
+    "tool",
+    "tools",
+    "data",
+    "config",
+    "configs",
+    "bin",
+    "build",
+    "dist",
+    "assets",
+    "static",
+    "public",
+    "vendor",
+    "third_party",
+    "packages",
+    "pkg",
+    "cmd",
+    "internal",
+    "app",
+    "apps",
+    "web",
+    "site",
+    "include",
+];
+
+/// Query words that could name a top-level folder of the corpus: each
+/// whitespace token lowercased, outer punctuation and a possessive `'s`
+/// removed, the part before a `/` for a path (`fjall/src`), at least three
+/// characters, not a [`LAYOUT_FOLDERS`] word. Deduplicated, first-seen order.
+pub fn folder_name_candidates(query: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for tok in query.to_lowercase().split_whitespace() {
+        let t = tok.trim_matches(|c: char| {
+            !(c.is_alphanumeric() || c == '-' || c == '_' || c == '.' || c == '/')
+        });
+        let t = t
+            .strip_suffix("'s")
+            .or_else(|| t.strip_suffix("\u{2019}s"))
+            .unwrap_or(t);
+        let t = t.trim_matches(['.', '/']);
+        let head = t.split('/').next().unwrap_or("");
+        for cand in [t, head] {
+            if cand.chars().count() >= 3
+                && !cand.contains('/')
+                && !LAYOUT_FOLDERS.contains(&cand)
+                && !out.iter().any(|o| o == cand)
+            {
+                out.push(cand.to_string());
+            }
+        }
+    }
+    out
+}
+
+/// Most query words tried as folder names by [`named_folder_clause`]. A long
+/// pasted prompt stays a bounded request.
+pub const MAX_FOLDER_CANDIDATES: usize = 128;
+
+/// Score for a hit under a top-level folder the query names, and the
+/// condition for it: one [`COVERAGE_MATCH_BOOST`].
+pub fn named_folder_clause(
+    query: &str,
+    shaped: &str,
+    fields: &[String],
+    mapped: Option<&BTreeSet<String>>,
+    numeric: Option<&BTreeSet<String>>,
+) -> Option<Value> {
+    if fields.is_empty()
+        || query.split_whitespace().nth(1).is_none()
+        || !mapped.is_some_and(|m| m.contains("ax_path"))
+        || !field_lookup_ok(mapped, numeric, "ax_path")
+    {
+        return None;
+    }
+    let prefixes: Vec<Value> = folder_name_candidates(query)
+        .into_iter()
+        .take(MAX_FOLDER_CANDIDATES)
+        .map(|f| json!({ "prefix": { "ax_path": format!("{f}/") } }))
+        .collect();
+    if prefixes.is_empty() {
+        return None;
+    }
+    Some(json!({ "constant_score": {
+        "filter": { "bool": { "filter": [
+            { "bool": { "should": prefixes } },
+            { "multi_match": { "query": shaped, "fields": fields, "type": "most_fields" } }
+        ] } },
+        "boost": COVERAGE_MATCH_BOOST
+    }}))
+}
+
+/// True when `path` is a high-volume noise-sponge file (localization `.arb`
+/// catalogs, Grafana dashboard JSONs, minified bundles, lockfiles, raw logs,
+/// JSONL scrapes, wordlists/dictionaries, or dissected data dumps) that should
+/// rank behind source code and documentation unless explicitly asked for.
+pub fn path_is_noise_sponge(path: &str) -> bool {
+    let low = path.to_ascii_lowercase();
+    let file = low.rsplit(['/', '\\']).next().unwrap_or(&low);
+    low.ends_with(".log")
+        || low.ends_with(".jsonl")
+        || low.ends_with(".ndjson")
+        || low.ends_with(".lock")
+        || low.ends_with(".arb")
+        || low.ends_with(".min.js")
+        || low.ends_with(".min.mjs")
+        || low.ends_with(".min.css")
+        || file == "dissections.json"
+        || file == "package-lock.json"
+        || file == "cargo.lock"
+        || file == "yarn.lock"
+        || file == "pnpm-lock.yaml"
+        || file.contains("english_words")
+        || file.contains("wordlist")
+        || file.contains("dictionary")
+        || (low.ends_with(".json") && (low.contains("grafana") || low.contains("dashboards/")))
+        || (file.starts_with("raw.") && low.ends_with(".json"))
+}
+
+fn hit_source_path(hit: &Value) -> Option<&str> {
+    hit.pointer("/_source/ax_path")
+        .and_then(Value::as_str)
+        .or_else(|| hit.pointer("/_source/ax_file").and_then(Value::as_str))
+        .or_else(|| hit.pointer("/_source/path").and_then(Value::as_str))
+        .filter(|s| !s.is_empty())
+}
+
+/// Stable-partition noise-sponge hits behind source and documentation hits
+/// unless the query explicitly asks for them or names the file stem, or every
+/// hit on the page is a noise sponge.
+pub fn demote_noise_sponges(hits: &mut Vec<Value>, query: &str) {
+    if hits.len() <= 1 {
+        return;
+    }
+    let q_low = query.to_ascii_lowercase();
+    let wants_sponges = q_low.contains(".log")
+        || q_low.contains(".jsonl")
+        || q_low.contains("jsonl")
+        || q_low.contains("ndjson")
+        || q_low.contains(".arb")
+        || q_low.contains("grafana")
+        || q_low.contains("dashboard")
+        || q_low.contains(".min.js")
+        || q_low.contains(".min.css")
+        || q_low.contains("wordlist")
+        || q_low.contains("english_words")
+        || q_low.contains("dissections")
+        || q_low.contains("cargo.lock")
+        || q_low.contains("package-lock")
+        || q_low.contains("yarn.lock")
+        || q_low.contains("pnpm-lock");
+    if wants_sponges {
+        return;
+    }
+    let is_sponge = |h: &Value| {
+        let Some(p) = hit_source_path(h) else {
+            return false;
+        };
+        if !path_is_noise_sponge(p) {
+            return false;
+        }
+        let fname = p
+            .rsplit(['/', '\\'])
+            .next()
+            .unwrap_or(p)
+            .to_ascii_lowercase();
+        let stem = fname.split('.').next().unwrap_or(&fname);
+        !(stem.len() >= 4 && q_low.contains(stem))
+    };
+    if !hits.iter().any(is_sponge) || hits.iter().all(is_sponge) {
+        return;
+    }
+    let (sponges, mut keep): (Vec<Value>, Vec<Value>) = hits.drain(..).partition(is_sponge);
+    keep.extend(sponges);
+    *hits = keep;
+}
+
 /// The text an exact-phrase content clause matches, or `None` when the query
 /// is a single token the analyzer keeps whole.
 ///
@@ -1459,6 +1663,38 @@ fn should_clauses(body: &Value) -> &[Value] {
         .unwrap_or(&[])
 }
 
+/// Split a camelCase / PascalCase / snake_case identifier into lowercased
+/// sub-words (`replaceLiveDocument` -> `["replace", "live", "document"]`).
+fn split_ident_subwords(ident: &str) -> Vec<String> {
+    let mut parts = Vec::new();
+    let mut cur = String::new();
+    let chars: Vec<char> = ident.chars().collect();
+    for (i, &c) in chars.iter().enumerate() {
+        if c == '_' {
+            if cur.len() >= 2 {
+                parts.push(cur.to_ascii_lowercase());
+            }
+            cur.clear();
+            continue;
+        }
+        let boundary = !cur.is_empty()
+            && c.is_ascii_uppercase()
+            && (chars[i - 1].is_ascii_lowercase()
+                || chars.get(i + 1).is_some_and(|n| n.is_ascii_lowercase()));
+        if boundary {
+            if cur.len() >= 2 {
+                parts.push(cur.to_ascii_lowercase());
+            }
+            cur.clear();
+        }
+        cur.push(c);
+    }
+    if cur.len() >= 2 {
+        parts.push(cur.to_ascii_lowercase());
+    }
+    parts
+}
+
 fn build_search_query(
     query: &str,
     k: usize,
@@ -1589,6 +1825,119 @@ fn build_search_query(
                 ],
                 "boost": MEMBER_OWNER_FILE_BOOST
             }}));
+        }
+    }
+    if let Some(clause) = named_folder_clause(query, &shaped, &fields, mapped, numeric) {
+        should.push(clause);
+    }
+    if mapped.is_some_and(|m| m.contains("ax_path")) && field_lookup_ok(mapped, numeric, "ax_path")
+    {
+        // Explicit uppercase/filename stems (e.g. `SCORECARD`, `README.md`,
+        // `MIXED_READ_UNDER_WRITE_FINDING`) boost documents whose `ax_path`
+        // contains that filename stem, even when the stem appears sparsely in
+        // body text.
+        for raw in query.split_whitespace() {
+            let tok = raw.trim_matches(|c: char| {
+                !(c.is_ascii_alphanumeric() || c == '_' || c == '-' || c == '.')
+            });
+            let is_upper_stem = tok.len() >= 5
+                && tok
+                    .chars()
+                    .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_' || c == '-')
+                && tok.chars().any(|c| c.is_ascii_uppercase());
+            let is_explicit_file = tok.len() >= 5
+                && tok.contains('.')
+                && tok.rsplit_once('.').is_some_and(|(stem, ext)| {
+                    stem.len() >= 2
+                        && matches!(
+                            ext.to_ascii_lowercase().as_str(),
+                            "md" | "rs"
+                                | "py"
+                                | "ts"
+                                | "js"
+                                | "go"
+                                | "toml"
+                                | "yaml"
+                                | "yml"
+                                | "json"
+                        )
+                });
+            if is_upper_stem || is_explicit_file {
+                if is_upper_stem {
+                    should.push(json!({
+                        "wildcard": {
+                            "ax_path": {
+                                "value": format!("*/{tok}.*"),
+                                "case_insensitive": true,
+                                "boost": 1200.0
+                            }
+                        }
+                    }));
+                    should.push(json!({
+                        "wildcard": {
+                            "ax_path": {
+                                "value": format!("{tok}.*"),
+                                "case_insensitive": true,
+                                "boost": 1200.0
+                            }
+                        }
+                    }));
+                }
+                should.push(json!({
+                    "wildcard": {
+                        "ax_path": {
+                            "value": format!("*{tok}*"),
+                            "case_insensitive": true,
+                            "boost": 12.0
+                        }
+                    }
+                }));
+            }
+        }
+    }
+    // Partial-identifier & camelCase/snake_case matching: lets queries naming
+    // a prefix/suffix of a symbol (`replaceLiveDocument` -> `replaceLiveDocumentHtml`,
+    // `update_doc_content` -> `brain_update_doc_content`) hit via `name` wildcard
+    // and split sub-words (`operator: "and"` so absent compound identifiers still
+    // abstain cleanly) without hurting exact-match ranking.
+    for raw in query.split_whitespace() {
+        let tok = raw.trim_matches(|c: char| !(c.is_ascii_alphanumeric() || c == '_'));
+        if tok.len() < 6 {
+            continue;
+        }
+        let has_snake = tok.contains('_')
+            && tok.chars().any(|c| c.is_ascii_alphabetic())
+            && !tok.starts_with('_')
+            && !tok.ends_with('_');
+        let has_camel = tok
+            .as_bytes()
+            .windows(2)
+            .any(|w| w[0].is_ascii_lowercase() && w[1].is_ascii_uppercase());
+        if !(has_snake || has_camel) {
+            continue;
+        }
+        if field_lookup_ok(mapped, numeric, "name") {
+            should.push(json!({
+                "wildcard": {
+                    "name": {
+                        "value": format!("*{tok}*"),
+                        "case_insensitive": true,
+                        "boost": 6.0
+                    }
+                }
+            }));
+        }
+        let parts = split_ident_subwords(tok);
+        if parts.len() >= 2 && !fields.is_empty() {
+            should.push(json!({
+                "multi_match": {
+                    "query": parts.join(" "),
+                    "fields": fields,
+                    "type": "most_fields",
+                    "operator": "and",
+                    "boost": 2.0
+                }
+            }));
         }
     }
     should.extend(exact_id_clauses(
@@ -2255,9 +2604,14 @@ mod tests {
         assert!(!rendered.contains("\"name\""), "{rendered}");
         assert!(!rendered.contains("\"defs\""), "{rendered}");
         assert!(rendered.contains("Position open_price"), "{rendered}");
-        // An identifier without a dot keeps the historical three clauses.
+        // An identifier without a dot does not grow dotted-member clauses.
         let plain = search_query_body("open_price", 5);
-        assert_eq!(clauses(&plain).len(), 3, "{plain}");
+        assert!(
+            !clauses(&plain)
+                .iter()
+                .any(|c| c.pointer("/bool/must/0/match_phrase/defs").is_some()),
+            "{plain}"
+        );
     }
 
     #[test]
@@ -2351,5 +2705,138 @@ mod tests {
         let ids: Vec<&str> = merged.iter().map(|m| m["_id"].as_str().unwrap()).collect();
         assert_eq!(ids, vec!["a", "b", "c", "d"]);
         assert_eq!(merge_tiered_hits(&first, &fallback, 1).len(), 1);
+    }
+
+    #[test]
+    fn folder_candidates_are_named_words_not_layout_words() {
+        let q = "Implement src/backpressure.rs like the peer project fjall (checkout under fjall/ in the peer directory); tantivy's docs say lsm-tree.";
+        let c = folder_name_candidates(q);
+        for want in ["fjall", "tantivy", "lsm-tree", "implement"] {
+            assert!(c.iter().any(|x| x == want), "{want} in {c:?}");
+        }
+        for never in ["src", "docs", "src/backpressure.rs", "tantivy's", "fjall/"] {
+            assert!(!c.iter().any(|x| x == never), "{never} in {c:?}");
+        }
+        assert_eq!(
+            c.iter().filter(|x| *x == "fjall").count(),
+            1,
+            "deduplicated"
+        );
+    }
+
+    #[test]
+    fn a_named_folder_scores_only_with_ax_path_mapped_and_a_term_match() {
+        let fields = vec!["body".to_string()];
+        let with = names(&["body", "ax_path"]);
+        let clause = named_folder_clause(
+            "how does fjall stall writes",
+            "fjall stall writes",
+            &fields,
+            Some(&with),
+            None,
+        )
+        .expect("clause");
+        let text = clause.to_string();
+        assert!(text.contains("\"fjall/\""), "{text}");
+        assert!(
+            text.contains("multi_match"),
+            "a term must match too: {text}"
+        );
+        assert_eq!(
+            clause["constant_score"]["boost"],
+            json!(COVERAGE_MATCH_BOOST)
+        );
+        let without = names(&["body"]);
+        assert!(
+            named_folder_clause("fjall stall", "fjall stall", &fields, Some(&without), None)
+                .is_none()
+        );
+        assert!(
+            named_folder_clause("fjall stall", "fjall stall", &[], Some(&with), None).is_none()
+        );
+        assert!(named_folder_clause("fjall stall", "fjall stall", &fields, None, None).is_none());
+        assert!(named_folder_clause("fjall", "fjall", &fields, Some(&with), None).is_none());
+        assert!(named_folder_clause("src docs", "src docs", &fields, Some(&with), None).is_none());
+        let body =
+            search_query_body_for_mapping("how does fjall stall writes", 10, Some(&with), None);
+        assert_eq!(body.to_string().matches("\"fjall/\"").count(), 1);
+    }
+
+    #[test]
+    fn partial_identifier_clauses_use_wildcard_and_and_subwords() {
+        let mapped = names(CODE_MAPPING);
+        for (q, expected_subwords) in [
+            ("ResponseCache", "response cache"),
+            ("cache_watermark", "cache watermark"),
+            ("replaceLiveDocument", "replace live document"),
+            ("update_doc_content", "update doc content"),
+        ] {
+            let body = search_query_body_for_mapping(q, 5, Some(&mapped), None);
+            let all = clauses(&body);
+            assert!(
+                all.iter().any(|c| {
+                    c.pointer("/wildcard/name/value") == Some(&json!(format!("*{q}*")))
+                }),
+                "missing name wildcard for {q}: {body}"
+            );
+            let sub = all
+                .iter()
+                .find(|c| c.pointer("/multi_match/query") == Some(&json!(expected_subwords)))
+                .unwrap_or_else(|| panic!("missing subwords for {q}: {body}"));
+            assert_eq!(
+                sub.pointer("/multi_match/operator"),
+                Some(&json!("and")),
+                "subword multi_match must use operator=and so absent compound ids abstain: {sub}"
+            );
+        }
+    }
+
+    #[test]
+    fn noise_sponges_demote_behind_source_unless_requested() {
+        let hit = |path: &str| json!({"_source": {"ax_path": path}});
+        let mut hits = vec![
+            hit("l10n/app_ru.arb"),
+            hit("monitoring/grafana_dashboard.json"),
+            hit("apps/web/spa/builds/chunk.0a9f.min.js"),
+            hit("logs/access_audit.log"),
+            hit("Cargo.lock"),
+            hit("data/english_words.txt"),
+            hit("packages/editor/src/liveDoc.ts"),
+            hit("packages/brain/src/docContent.ts"),
+        ];
+        demote_noise_sponges(
+            &mut hits,
+            "replaceLiveDocumentHtml brain_update_doc_content",
+        );
+        let paths: Vec<&str> = hits
+            .iter()
+            .map(|h| h.pointer("/_source/ax_path").unwrap().as_str().unwrap())
+            .collect();
+        assert_eq!(
+            &paths[..2],
+            &[
+                "packages/editor/src/liveDoc.ts",
+                "packages/brain/src/docContent.ts"
+            ]
+        );
+
+        // When the query explicitly asks for grafana dashboards, keep original order.
+        let mut grafana = vec![
+            hit("monitoring/grafana_dashboard.json"),
+            hit("packages/editor/src/liveDoc.ts"),
+        ];
+        demote_noise_sponges(&mut grafana, "grafana latency panel");
+        assert_eq!(
+            grafana[0].pointer("/_source/ax_path").unwrap(),
+            "monitoring/grafana_dashboard.json"
+        );
+
+        // A logs-only page is never reordered.
+        let mut logs_only = vec![hit("logs/a.log"), hit("logs/b.log")];
+        demote_noise_sponges(&mut logs_only, "timeout");
+        assert_eq!(
+            logs_only[0].pointer("/_source/ax_path").unwrap(),
+            "logs/a.log"
+        );
     }
 }

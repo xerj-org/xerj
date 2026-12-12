@@ -223,7 +223,7 @@ def run(xerj_bin: str, repo_root: str, live_url: str | None = None, keep: bool =
 
             # --- Check 5: Advisory / CVE exact lookup + caller blast radius ---
             r_cve = run_cli(xerj_bin, ["search", "--url", node.url, "--prefix", "sec", "RUSTSEC-2026-0042"])
-            r_cve_refs = run_cli(xerj_bin, ["refs", "--url", node.url, "--prefix", "sec", "unsafe_deser_v1"])
+            r_cve_refs = run_cli(xerj_bin, ["refs", "--url", node.url, "--prefix", "sec", "unsafe_deser_v1"], cwd=repo)
             checks.append({
                 "name": "sec_cve_advisory_exact_blast_radius",
                 "passed": "advisories.md" in r_cve["stdout"] and "frameDecoder.ts" in r_cve_refs["stdout"],

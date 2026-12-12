@@ -235,6 +235,43 @@ pub fn finalize_definition_response(response: &mut Value, query: &str, k: usize)
         .unwrap_or_default();
     rerank_def_hits(&mut hits, query);
     let mut hits = unique_locations(hits);
+    // Drop redundant file-level `defs`-outline hits for any file that already
+    // has a concrete symbol-doc hit (`_source.name` + `_source.code`), so
+    // `xerj def` shows the symbol declaration rather than dumping unrelated
+    // sibling names from the same file's outline.
+    let symbol_files: BTreeSet<String> = hits
+        .iter()
+        .filter(|h| {
+            let src = h.get("_source").unwrap_or(&Value::Null);
+            src.get("name")
+                .and_then(Value::as_str)
+                .is_some_and(|s| !s.is_empty())
+                && src
+                    .get("code")
+                    .and_then(Value::as_str)
+                    .is_some_and(|s| !s.is_empty())
+        })
+        .map(|h| source_path_for_demotion(h.get("_source").unwrap_or(&Value::Null)).to_string())
+        .filter(|p| !p.is_empty())
+        .collect();
+    if !symbol_files.is_empty() {
+        hits.retain(|h| {
+            let src = h.get("_source").unwrap_or(&Value::Null);
+            let is_symbol = src
+                .get("name")
+                .and_then(Value::as_str)
+                .is_some_and(|s| !s.is_empty())
+                || src
+                    .get("code")
+                    .and_then(Value::as_str)
+                    .is_some_and(|s| !s.is_empty());
+            if is_symbol {
+                return true;
+            }
+            let path = source_path_for_demotion(src);
+            !symbol_files.contains(path)
+        });
+    }
     demote_literal_references(&mut hits, query);
     hits.truncate(k);
     if let Some(slot) = response.pointer_mut("/hits/hits") {
@@ -302,6 +339,22 @@ fn build_def_query(
         // `code` holds the declaration text; a phrase hit there ("def <name>(",
         // "class <name>:") is a definition even when `name` casing differs.
         should.push(json!({ "match_phrase": { "code": { "query": query, "boost": 4 } } }));
+    }
+    if is_identifier(query) && query.len() >= 4 && field_lookup_ok(mapped, numeric, "name") {
+        // Partial-identifier fallback (below exact `term` boost 12): lets
+        // `ResponseCache` find `ResponseCacheConfig`, `cache_watermark` find
+        // `enforce_cache_watermark`, `replaceLiveDocument` find
+        // `replaceLiveDocumentHtml`, and `update_doc_content` find
+        // `brain_update_doc_content`.
+        should.push(json!({
+            "wildcard": {
+                "name": {
+                    "value": format!("*{query}*"),
+                    "case_insensitive": true,
+                    "boost": 5.0
+                }
+            }
+        }));
     }
     let mut filter = Vec::new();
     if let Some(kd) = kind {
@@ -416,11 +469,35 @@ fn source_path_for_demotion(src: &Value) -> &str {
 /// including `*.test.ts` and `fixtures/`, are left alone. Hits with no
 /// numeric `_score` are not given one.
 pub fn penalize_demoted_paths(hits: &mut [Value]) {
+    penalize_demoted_paths_for_query(hits, "");
+}
+
+/// Query-aware version of [`penalize_demoted_paths`]: preserves `benches/*`
+/// and `bench/*` scores when the query explicitly asks for benchmarks, and
+/// `examples/*` when the query explicitly asks for examples.
+pub fn penalize_demoted_paths_for_query(hits: &mut [Value], query: &str) {
+    let q_low = query.to_ascii_lowercase();
+    let wants_bench = q_low
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .any(|w| matches!(w, "bench" | "benches" | "benchmark" | "benchmarks"));
+    let wants_example = q_low
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .any(|w| matches!(w, "example" | "examples"));
     let mut adjusted: Vec<(f64, Option<f64>)> = Vec::with_capacity(hits.len());
     let mut any = false;
     for hit in hits.iter() {
         let src = hit.get("_source").unwrap_or(&Value::Null);
-        let demoted = path_is_demoted(source_path_for_demotion(src));
+        let path = source_path_for_demotion(src);
+        let is_bench = path.starts_with("benches/")
+            || path.starts_with("bench/")
+            || path.contains("/benches/")
+            || path.contains("/bench/");
+        let is_example = path.starts_with("examples/")
+            || path.starts_with("example/")
+            || path.contains("/examples/")
+            || path.contains("/example/");
+        let demoted =
+            path_is_demoted(path) && !(wants_bench && is_bench) && !(wants_example && is_example);
         let base = hit.get("_score").and_then(Value::as_f64);
         let (sort_score, rewrite) = match base {
             Some(base) if demoted => {
@@ -1536,5 +1613,73 @@ mod tests {
             );
         }
         assert!(USAGE.contains("--meatl ") && USAGE.contains("--meatl-passage"));
+    }
+
+    #[test]
+    fn finalize_drops_file_outline_hit_when_symbol_doc_exists_for_same_file() {
+        let mut resp = json!({
+            "hits": {
+                "hits": [
+                    {
+                        "_score": 12.0,
+                        "_source": {
+                            "ax_path": "src/folding_long.rs",
+                            "line": 20,
+                            "kind": "struct",
+                            "name": "NeonAsciiFolder",
+                            "code": "pub struct NeonAsciiFolder;"
+                        }
+                    },
+                    {
+                        "_score": 8.0,
+                        "_source": {
+                            "ax_path": "src/folding_long.rs",
+                            "start_line": 1
+                        },
+                        "fields": {
+                            "_passage": ["fn helper_pad_a_1()\nfn helper_pad_a_5()\nstruct NeonAsciiFolder"]
+                        }
+                    }
+                ]
+            }
+        });
+        let hits = finalize_definition_response(&mut resp, "NeonAsciiFolder", 5);
+        assert_eq!(hits.len(), 1, "{hits:?}");
+        assert_eq!(hits[0]["_source"]["name"], "NeonAsciiFolder");
+    }
+
+    #[test]
+    fn build_def_query_adds_partial_identifier_wildcard_for_camel_and_snake() {
+        let code = names_of(&["name", "defs", "code", "body"]);
+        for q in [
+            "ResponseCache",
+            "cache_watermark",
+            "replaceLiveDocument",
+            "update_doc_content",
+        ] {
+            let body = def_query(q, None, None, 5, Some(&code), None);
+            let should = body["query"]["bool"]["should"].as_array().unwrap();
+            assert!(
+                should.iter().any(|c| {
+                    c.pointer("/wildcard/name/value") == Some(&json!(format!("*{q}*")))
+                        && c.pointer("/wildcard/name/case_insensitive") == Some(&json!(true))
+                }),
+                "missing partial wildcard for {q}: {body}"
+            );
+        }
+    }
+
+    #[test]
+    fn penalize_demoted_paths_for_query_preserves_benches_when_asked() {
+        let mut hits = vec![
+            json!({"_score": 10.0, "_source": {"ax_path": "benches/all.rs"}}),
+            json!({"_score": 8.0, "_source": {"ax_path": "src/lib.rs"}}),
+        ];
+        penalize_demoted_paths_for_query(&mut hits, "benchmark build hnsw");
+        assert_eq!(hits[0]["_source"]["ax_path"], "benches/all.rs");
+        assert_eq!(hits[0]["_score"], 10.0);
+
+        penalize_demoted_paths_for_query(&mut hits, "build hnsw");
+        assert_eq!(hits[0]["_source"]["ax_path"], "src/lib.rs");
     }
 }

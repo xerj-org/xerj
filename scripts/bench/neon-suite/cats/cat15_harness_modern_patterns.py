@@ -104,8 +104,19 @@ def run(xerj_bin: str, repo_root: str, live_url: str | None = None, keep: bool =
             ai_sk = run_cli(xerj_bin, ["autoindex", str(skills_repo), "--url", node.url, "--prefix", "sk", "--no-graph", "--yes"], timeout=30.0)
             assert ai_sk["rc"] in (0, 3), f"skills autoindex failed: {ai_sk['stderr']}"
             r_sk = run_cli(xerj_bin, ["search", "--url", node.url, "--prefix", "sk", "zero downtime postgres column migration"])
-            first_hit_lines = [l.strip() for l in r_sk["stdout"].splitlines()[2:] if l.strip() and not l.startswith("  ")]
-            top_skill = first_hit_lines[0] if first_hit_lines else ""
+            hit_lines = [
+                l.strip()
+                for l in r_sk["stdout"].splitlines()
+                if l.strip()
+                and not l.startswith("  ")
+                and not l.startswith("also:")
+                and "file(s) from " not in l
+                and "result(s) from " not in l
+                and not l.lower().startswith("hits ")
+                and not l.lower().startswith("search ")
+            ]
+            cli_headers = [l for l in hit_lines if l.startswith("─── ")]
+            top_skill = cli_headers[0] if cli_headers else (hit_lines[0] if hit_lines else "")
             checks.append({
                 "name": "harness_on_demand_skills_and_agents_md_retrieval",
                 "passed": "db-migration/SKILL.md" in top_skill,
