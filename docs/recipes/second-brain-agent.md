@@ -29,7 +29,7 @@ phase B: indexing 7 files with 8 workers → http://localhost:9337
 
 ✓ your second brain is ready — 7 files, 8 links, 0.2s
   → http://localhost:9337/_xerj-console/#/second-brain?brain=notes
-  agents: XERJ_URL=http://localhost:9337 xerj-mcp
+  agents: XERJ_URL=http://localhost:9337 xerj mcp
 ```
 
 That last line is the agent hookup. The detectors are **deterministic and
@@ -41,15 +41,16 @@ in the same evidence slot (`a.md and b.md share directory notes`).
 
 ## 2. Wire the MCP server
 
-`xerj-mcp` is a thin stdio proxy: whatever the engine says (including refusals)
-reaches the agent verbatim. Point it at the URL the CLI printed:
+`xerj mcp` is a thin stdio proxy built into the `xerj` binary: whatever the
+engine says (including refusals) reaches the agent verbatim. Point it at the URL
+the CLI printed:
 
 ```json
 {
   "mcpServers": {
     "xerj": {
-      "command": "xerj-mcp",
-      "args": ["--tools", "all"],
+      "command": "xerj",
+      "args": ["mcp", "--tools", "all"],
       "env": { "XERJ_URL": "http://localhost:9337" }
     }
   }
@@ -57,8 +58,11 @@ reaches the agent verbatim. Point it at the URL the CLI printed:
 ```
 
 `--tools all` lists the four `xerj_brain_*` tools; the default `tools/list`
-shows 10 tools and leaves them out (they still answer a call). Secured server?
-Add `"XERJ_AUTH": "ApiKey <key>"` (the key a CLI-booted server
+shows 10 tools and leaves them out (they still answer a call). A desktop MCP
+host does not inherit your shell's `PATH`, so give `command` the absolute path
+of the binary (`command -v xerj`).
+
+Secured server? Add `"XERJ_AUTH": "ApiKey <key>"` (the key a CLI-booted server
 uses lives at `<data-dir>/admin.key`).
 
 The brain surface is four tools on top of XERJ's six search/memory tools:
