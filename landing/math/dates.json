@@ -1,0 +1,2861 @@
+{
+ "retrieved": "2026-12-01",
+ "source": "Wikidata wbgetentities mainsnak",
+ "properties": [
+  "P575",
+  "P571",
+  "P577"
+ ],
+ "rule": "Earliest mainsnak year on P575, else P571, else P577. Precision 9 or finer is a year. Precision 8 is a decade and only chooses the century. Reference dates, qualifiers, and the Mathlib list date are not used.",
+ "dated": 328,
+ "entries_total": 7526,
+ "by_century": {
+  "c20": 120,
+  "c18": 7,
+  "c17": 7,
+  "c19": 52,
+  "c21": 5
+ },
+ "by_property": {
+  "P575": 38,
+  "P571": 8,
+  "P577": 10
+ },
+ "entries": {
+  "Q1068283": {
+   "qid": "Q1068283",
+   "year": 1915,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q1068385": {
+   "qid": "Q1068385",
+   "year": 1743,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q1137014": {
+   "qid": "Q1137014",
+   "year": 1930,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q1146791": {
+   "qid": "Q1146791",
+   "year": 1638,
+   "precision": 9,
+   "property": "P571"
+  },
+  "Q1153441": {
+   "qid": "Q1153441",
+   "year": 1960,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q117553": {
+   "qid": "Q117553",
+   "year": 1958,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q1186134": {
+   "qid": "Q1186134",
+   "year": 1822,
+   "precision": 9,
+   "property": "P571"
+  },
+  "Q1196729": {
+   "qid": "Q1196729",
+   "year": 1874,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q132469": {
+   "qid": "Q132469",
+   "year": 1638,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q1330788": {
+   "qid": "Q1330788",
+   "year": 1876,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q1370316": {
+   "qid": "Q1370316",
+   "year": 1888,
+   "precision": 9,
+   "property": "P577"
+  },
+  "Q15830473": {
+   "qid": "Q15830473",
+   "year": 1965,
+   "precision": 9,
+   "property": "P571"
+  },
+  "Q15895894": {
+   "qid": "Q15895894",
+   "year": 1937,
+   "precision": 9,
+   "property": "P577"
+  },
+  "Q17103352": {
+   "qid": "Q17103352",
+   "year": 1840,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q179467": {
+   "qid": "Q179467",
+   "year": 1822,
+   "precision": 9,
+   "property": "P571"
+  },
+  "Q179692": {
+   "qid": "Q179692",
+   "year": 1904,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q182505": {
+   "qid": "Q182505",
+   "year": 1763,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q188295": {
+   "qid": "Q188295",
+   "year": 1640,
+   "precision": 11,
+   "property": "P571"
+  },
+  "Q2063099": {
+   "qid": "Q2063099",
+   "year": 1893,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q208416": {
+   "qid": "Q208416",
+   "year": 1877,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q220680": {
+   "qid": "Q220680",
+   "year": 1922,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q2226698": {
+   "qid": "Q2226698",
+   "year": 1948,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q2277040": {
+   "qid": "Q2277040",
+   "year": 1854,
+   "precision": 9,
+   "property": "P571"
+  },
+  "Q257387": {
+   "qid": "Q257387",
+   "year": 1905,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q2635326": {
+   "qid": "Q2635326",
+   "year": 1966,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q33481": {
+   "qid": "Q33481",
+   "year": 1950,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q3526982": {
+   "qid": "Q3526982",
+   "year": 1945,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q3527241": {
+   "qid": "Q3527241",
+   "year": 1928,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q3661294": {
+   "qid": "Q3661294",
+   "year": 1849,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q377047": {
+   "qid": "Q377047",
+   "year": 1803,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q3771212": {
+   "qid": "Q3771212",
+   "year": 1878,
+   "precision": 9,
+   "property": "P577"
+  },
+  "Q388525": {
+   "qid": "Q388525",
+   "year": 1964,
+   "precision": 9,
+   "property": "P571"
+  },
+  "Q401319": {
+   "qid": "Q401319",
+   "year": 1676,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q5141331": {
+   "qid": "Q5141331",
+   "year": 1946,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q5178114": {
+   "qid": "Q5178114",
+   "year": 1990,
+   "precision": 9,
+   "property": "P577"
+  },
+  "Q5195996": {
+   "qid": "Q5195996",
+   "year": 1969,
+   "precision": 9,
+   "property": "P577"
+  },
+  "Q528955": {
+   "qid": "Q528955",
+   "year": 1967,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q5438320": {
+   "qid": "Q5438320",
+   "year": 1849,
+   "precision": 9,
+   "property": "P577"
+  },
+  "Q5656673": {
+   "qid": "Q5656673",
+   "year": 1914,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q594571": {
+   "qid": "Q594571",
+   "year": 1878,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q649977": {
+   "qid": "Q649977",
+   "year": 1933,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q671663": {
+   "qid": "Q671663",
+   "year": 1967,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q6757284": {
+   "qid": "Q6757284",
+   "year": 1939,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q7042801": {
+   "qid": "Q7042801",
+   "year": 1982,
+   "precision": 9,
+   "property": "P577"
+  },
+  "Q7098850": {
+   "qid": "Q7098850",
+   "year": 1963,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q7103669": {
+   "qid": "Q7103669",
+   "year": 1970,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q7140218": {
+   "qid": "Q7140218",
+   "year": 1970,
+   "precision": 9,
+   "property": "P577"
+  },
+  "Q737851": {
+   "qid": "Q737851",
+   "year": 1924,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q7525341": {
+   "qid": "Q7525341",
+   "year": 1958,
+   "precision": 9,
+   "property": "P577"
+  },
+  "Q810431": {
+   "qid": "Q810431",
+   "year": 1650,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q853067": {
+   "qid": "Q853067",
+   "year": 1657,
+   "precision": 9,
+   "property": "P571"
+  },
+  "Q858978": {
+   "qid": "Q858978",
+   "year": 1875,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q899853": {
+   "qid": "Q899853",
+   "year": 1872,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q902052": {
+   "qid": "Q902052",
+   "year": 1929,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q914517": {
+   "qid": "Q914517",
+   "year": 1625,
+   "precision": 9,
+   "property": "P577"
+  },
+  "Q943246": {
+   "qid": "Q943246",
+   "year": 1905,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q2993026": {
+   "qid": "Q2993026",
+   "year": 1953,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "published in 1953",
+   "title": "Ankeny\u2013Artin\u2013Chowla congruence"
+  },
+  "Q1576235": {
+   "qid": "Q1576235",
+   "year": 1964,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "published in 1964",
+   "title": "Lochs's theorem"
+  },
+  "Q225973": {
+   "qid": "Q225973",
+   "year": 1960,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1960",
+   "title": "Ore's theorem"
+  },
+  "Q8064722": {
+   "qid": "Q8064722",
+   "year": 1941,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "published in 1941",
+   "title": "Zahorski theorem"
+  },
+  "Q859122": {
+   "qid": "Q859122",
+   "year": 1821,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "published in 1821",
+   "title": "Cauchy\u2013Hadamard theorem"
+  },
+  "Q5530454": {
+   "qid": "Q5530454",
+   "year": 1951,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1951",
+   "title": "Gell-Mann and Low theorem"
+  },
+  "Q97359729": {
+   "qid": "Q97359729",
+   "year": 2011,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 2011",
+   "title": "Stahl's theorem"
+  },
+  "Q780763": {
+   "qid": "Q780763",
+   "year": 2000,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "published in 2000",
+   "title": "15 and 290 theorems"
+  },
+  "Q5278348": {
+   "qid": "Q5278348",
+   "year": 1994,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1994",
+   "title": "Dinitz theorem"
+  },
+  "Q5874979": {
+   "qid": "Q5874979",
+   "year": 1965,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1965",
+   "title": "Hobby\u2013Rice theorem"
+  },
+  "Q1888583": {
+   "qid": "Q1888583",
+   "year": 1858,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "published in 1858",
+   "title": "Holditch's theorem"
+  },
+  "Q5362000": {
+   "qid": "Q5362000",
+   "year": 1975,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1975",
+   "title": "Elitzur's theorem"
+  },
+  "Q5385323": {
+   "qid": "Q5385323",
+   "year": 1960,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "published in 1960",
+   "title": "Erd\u0151s\u2013Gallai theorem"
+  },
+  "Q5494134": {
+   "qid": "Q5494134",
+   "year": 1991,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1991",
+   "title": "Fra\u0148kov\u00e1\u2013Helly selection theorem"
+  },
+  "Q951327": {
+   "qid": "Q951327",
+   "year": 1882,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "stated in 1882",
+   "title": "Pasch's theorem"
+  },
+  "Q1455794": {
+   "qid": "Q1455794",
+   "year": 1937,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1937",
+   "title": "Freudenthal suspension theorem"
+  },
+  "Q17098075": {
+   "qid": "Q17098075",
+   "year": 1965,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1965",
+   "title": "Jurkat\u2013Richert theorem"
+  },
+  "Q25304301": {
+   "qid": "Q25304301",
+   "year": 1973,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1973",
+   "title": "Bregman\u2013Minc inequality"
+  },
+  "Q5675112": {
+   "qid": "Q5675112",
+   "year": 1931,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1931",
+   "title": "Hartogs\u2013Rosenthal theorem"
+  },
+  "Q1308502": {
+   "qid": "Q1308502",
+   "year": 1936,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1936",
+   "title": "Church\u2013Rosser theorem"
+  },
+  "Q18206032": {
+   "qid": "Q18206032",
+   "year": 1930,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "published in 1930",
+   "title": "Closed subgroup theorem"
+  },
+  "Q16680059": {
+   "qid": "Q16680059",
+   "year": 2002,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "announced in 2002",
+   "title": "Strong perfect graph theorem"
+  },
+  "Q17098379": {
+   "qid": "Q17098379",
+   "year": 2003,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 2003",
+   "title": "Kaplansky's theorem on quadratic forms"
+  },
+  "Q2799491": {
+   "qid": "Q2799491",
+   "year": 1890,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "formulated in 1890",
+   "title": "Heawood conjecture"
+  },
+  "Q7911648": {
+   "qid": "Q7911648",
+   "year": 1986,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "published in 1986",
+   "title": "Valiant\u2013Vazirani theorem"
+  },
+  "Q1249069": {
+   "qid": "Q1249069",
+   "year": 1968,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1968",
+   "title": "Richardson's theorem"
+  },
+  "Q5445112": {
+   "qid": "Q5445112",
+   "year": 1970,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1970",
+   "title": "Fernique's theorem"
+  },
+  "Q586051": {
+   "qid": "Q586051",
+   "year": 1975,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1975",
+   "title": "Haag\u2013\u0141opusza\u0144ski\u2013Sohnius theorem"
+  },
+  "Q2558669": {
+   "qid": "Q2558669",
+   "year": 1930,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "published in 1930",
+   "title": "Artin\u2013Zorn theorem"
+  },
+  "Q913447": {
+   "qid": "Q913447",
+   "year": 1899,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "discovered in 1899",
+   "title": "Morley's trisector theorem"
+  },
+  "Q733081": {
+   "qid": "Q733081",
+   "year": 1837,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Angle trisection"
+  },
+  "Q4801563": {
+   "qid": "Q4801563",
+   "year": 1983,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proof",
+   "title": "Artstein's theorem"
+  },
+  "Q1052678": {
+   "qid": "Q1052678",
+   "year": 1914,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "shown",
+   "title": "Baire category theorem"
+  },
+  "Q1188048": {
+   "qid": "Q1188048",
+   "year": 1860,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Barbier's theorem"
+  },
+  "Q4865980": {
+   "qid": "Q4865980",
+   "year": 1967,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Barwise compactness theorem"
+  },
+  "Q4894565": {
+   "qid": "Q4894565",
+   "year": 1912,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Bernstein's theorem"
+  },
+  "Q632546": {
+   "qid": "Q632546",
+   "year": 1845,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "conjectured",
+   "title": "Bertrand's postulate"
+  },
+  "Q794269": {
+   "qid": "Q794269",
+   "year": 1872,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "discovered",
+   "title": "Betti's theorem"
+  },
+  "Q2621667": {
+   "qid": "Q2621667",
+   "year": 1950,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Bing metrization theorem"
+  },
+  "Q865665": {
+   "qid": "Q865665",
+   "year": 1921,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Birkhoff's theorem"
+  },
+  "Q1751105": {
+   "qid": "Q1751105",
+   "year": 1967,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "stated",
+   "title": "Blum's speedup theorem"
+  },
+  "Q4942215": {
+   "qid": "Q4942215",
+   "year": 1867,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Bonnet theorem"
+  },
+  "Q1144897": {
+   "qid": "Q1144897",
+   "year": 1910,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Brouwer fixed-point theorem"
+  },
+  "Q844612": {
+   "qid": "Q844612",
+   "year": 1919,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Brun's theorem"
+  },
+  "Q5001327": {
+   "qid": "Q5001327",
+   "year": 1949,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Busemann's theorem"
+  },
+  "Q4378889": {
+   "qid": "Q4378889",
+   "year": 1913,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Carath\u00e9odory's theorem"
+  },
+  "Q174955": {
+   "qid": "Q174955",
+   "year": 2002,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Catalan's conjecture"
+  },
+  "Q656772": {
+   "qid": "Q656772",
+   "year": 1853,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Cayley\u2013Hamilton theorem"
+  },
+  "Q1317350": {
+   "qid": "Q1317350",
+   "year": 1966,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Chen's theorem"
+  },
+  "Q1052021": {
+   "qid": "Q1052021",
+   "year": 1959,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Craig interpolation"
+  },
+  "Q55647729": {
+   "qid": "Q55647729",
+   "year": 1938,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "shown",
+   "title": "Cram\u00e9r's theorem (large deviations)"
+  },
+  "Q676413": {
+   "qid": "Q676413",
+   "year": 1822,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "discovered",
+   "title": "Dandelin spheres"
+  },
+  "Q1855610": {
+   "qid": "Q1855610",
+   "year": 1738,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "De Moivre\u2013Laplace theorem"
+  },
+  "Q230848": {
+   "qid": "Q230848",
+   "year": 1844,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Euclidean algorithm"
+  },
+  "Q193910": {
+   "qid": "Q193910",
+   "year": 1736,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Euler's theorem"
+  },
+  "Q240950": {
+   "qid": "Q240950",
+   "year": 1922,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "conjectured",
+   "title": "Faltings' theorem"
+  },
+  "Q2190744": {
+   "qid": "Q2190744",
+   "year": 1822,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Feuerbach point"
+  },
+  "Q17089994": {
+   "qid": "Q17089994",
+   "year": 1922,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Fixed-point theorems in infinite-dimensional spaces"
+  },
+  "Q1059151": {
+   "qid": "Q1059151",
+   "year": 1907,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "introduced",
+   "title": "Frisch\u2013Waugh\u2013Lovell theorem"
+  },
+  "Q1361031": {
+   "qid": "Q1361031",
+   "year": 1877,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Frobenius theorem"
+  },
+  "Q1424481": {
+   "qid": "Q1424481",
+   "year": 1936,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "conjectured",
+   "title": "Frucht's theorem"
+  },
+  "Q1149022": {
+   "qid": "Q1149022",
+   "year": 1909,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "introduced",
+   "title": "Fubini's theorem"
+  },
+  "Q112659261": {
+   "qid": "Q112659261",
+   "year": 1988,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Gamas's Theorem"
+  },
+  "Q11704319": {
+   "qid": "Q11704319",
+   "year": 1944,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Generalized Gauss-Bonnet theorem"
+  },
+  "Q5566491": {
+   "qid": "Q5566491",
+   "year": 1748,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "established",
+   "title": "Glaisher's theorem"
+  },
+  "Q1149185": {
+   "qid": "Q1149185",
+   "year": 1944,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Goodstein's theorem"
+  },
+  "Q200787": {
+   "qid": "Q200787",
+   "year": 1931,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "G\u00f6del's incompleteness theorems"
+  },
+  "Q3527209": {
+   "qid": "Q3527209",
+   "year": 1902,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Hasse norm theorem"
+  },
+  "Q3502015": {
+   "qid": "Q3502015",
+   "year": 1933,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Hasse's theorem on elliptic curves"
+  },
+  "Q1632433": {
+   "qid": "Q1632433",
+   "year": 1913,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "discovered",
+   "title": "Helly's theorem"
+  },
+  "Q985009": {
+   "qid": "Q985009",
+   "year": 1858,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Helmholtz's theorems"
+  },
+  "Q656645": {
+   "qid": "Q656645",
+   "year": 1890,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Hilbert's basis theorem"
+  },
+  "Q779220": {
+   "qid": "Q779220",
+   "year": 1890,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Hilbert's syzygy theorem"
+  },
+  "Q1139430": {
+   "qid": "Q1139430",
+   "year": 1898,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Hurwitz's theorem"
+  },
+  "Q1995468": {
+   "qid": "Q1995468",
+   "year": 1887,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "H\u00f6lder's theorem"
+  },
+  "Q25378690": {
+   "qid": "Q25378690",
+   "year": 1949,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Ionescu-Tulcea theorem"
+  },
+  "Q1699024": {
+   "qid": "Q1699024",
+   "year": 1948,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "John ellipsoid"
+  },
+  "Q260928": {
+   "qid": "Q260928",
+   "year": 1887,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "formulated",
+   "title": "Jordan curve theorem"
+  },
+  "Q104871594": {
+   "qid": "Q104871594",
+   "year": 1867,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Joubert's theorem"
+  },
+  "Q2226691": {
+   "qid": "Q2226691",
+   "year": 1958,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Kirchhoff's theorem"
+  },
+  "Q1933521": {
+   "qid": "Q1933521",
+   "year": 1938,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Kleene's recursion theorem"
+  },
+  "Q588218": {
+   "qid": "Q588218",
+   "year": 1916,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Koebe quarter theorem"
+  },
+  "Q756946": {
+   "qid": "Q756946",
+   "year": 1770,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Lagrange's four-square theorem"
+  },
+  "Q425432": {
+   "qid": "Q425432",
+   "year": 1843,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Laurent series"
+  },
+  "Q6501470": {
+   "qid": "Q6501470",
+   "year": 1912,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Lauricella's theorem"
+  },
+  "Q1572474": {
+   "qid": "Q1572474",
+   "year": 1882,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Lindemann\u2013Weierstrass theorem"
+  },
+  "Q4454976": {
+   "qid": "Q4454976",
+   "year": 1850,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Liouville's theorem"
+  },
+  "Q576478": {
+   "qid": "Q576478",
+   "year": 1844,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Liouville's theorem"
+  },
+  "Q1056283": {
+   "qid": "Q1056283",
+   "year": 1952,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "May's theorem"
+  },
+  "Q928813": {
+   "qid": "Q928813",
+   "year": 1927,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Menger's theorem"
+  },
+  "Q4454989": {
+   "qid": "Q4454989",
+   "year": 1776,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "announced",
+   "title": "Meusnier's theorem"
+  },
+  "Q1097021": {
+   "qid": "Q1097021",
+   "year": 1889,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Minkowski's theorem"
+  },
+  "Q284960": {
+   "qid": "Q284960",
+   "year": 1922,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Mordell\u2013Weil theorem"
+  },
+  "Q6935403": {
+   "qid": "Q6935403",
+   "year": 1967,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Mumford vanishing theorem"
+  },
+  "Q2916568": {
+   "qid": "Q2916568",
+   "year": 1946,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "posed",
+   "title": "Mutilated chessboard problem"
+  },
+  "Q929547": {
+   "qid": "Q929547",
+   "year": 1855,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Myers's theorem"
+  },
+  "Q3527129": {
+   "qid": "Q3527129",
+   "year": 1914,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "M\u00fcntz\u2013Sz\u00e1sz theorem"
+  },
+  "Q1130846": {
+   "qid": "Q1130846",
+   "year": 1975,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "shown",
+   "title": "NP-intermediate"
+  },
+  "Q1306092": {
+   "qid": "Q1306092",
+   "year": 1954,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Nash embedding theorem"
+  },
+  "Q112740521": {
+   "qid": "Q112740521",
+   "year": 1878,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Netto's theorem"
+  },
+  "Q1259814": {
+   "qid": "Q1259814",
+   "year": 1921,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Nielsen\u2013Schreier theorem"
+  },
+  "Q3527214": {
+   "qid": "Q3527214",
+   "year": 1985,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Non-squeezing theorem"
+  },
+  "Q1119094": {
+   "qid": "Q1119094",
+   "year": 1934,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "introduced",
+   "title": "Paley\u2013Wiener theorem"
+  },
+  "Q2096184": {
+   "qid": "Q2096184",
+   "year": 1910,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Plancherel theorem"
+  },
+  "Q1471282": {
+   "qid": "Q1471282",
+   "year": 1921,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Radon's theorem"
+  },
+  "Q10942247": {
+   "qid": "Q10942247",
+   "year": 1964,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Resolution of singularities"
+  },
+  "Q205966": {
+   "qid": "Q205966",
+   "year": 1859,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "posed",
+   "title": "Riemann hypothesis"
+  },
+  "Q3527155": {
+   "qid": "Q3527155",
+   "year": 1937,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "conjectured",
+   "title": "Robertson\u2013Seymour theorem"
+  },
+  "Q867839": {
+   "qid": "Q867839",
+   "year": 1999,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Rosser's theorem"
+  },
+  "Q4455015": {
+   "qid": "Q4455015",
+   "year": 1895,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Routh\u2013Hurwitz theorem"
+  },
+  "Q3699212": {
+   "qid": "Q3699212",
+   "year": 1856,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "conjectured",
+   "title": "Saint-Venant's theorem"
+  },
+  "Q954210": {
+   "qid": "Q954210",
+   "year": 1970,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Savitch's theorem"
+  },
+  "Q1276318": {
+   "qid": "Q1276318",
+   "year": 1952,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Schwartz kernel theorem"
+  },
+  "Q942046": {
+   "qid": "Q942046",
+   "year": 1973,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Schwarz\u2013Ahlfors\u2013Pick theorem"
+  },
+  "Q7455422": {
+   "qid": "Q7455422",
+   "year": 1955,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Serre\u2013Swan theorem"
+  },
+  "Q3001796": {
+   "qid": "Q3001796",
+   "year": 1927,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Skolem\u2013Noether theorem"
+  },
+  "Q7606897": {
+   "qid": "Q7606897",
+   "year": 1922,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "publication",
+   "title": "Steinitz's theorem"
+  },
+  "Q939927": {
+   "qid": "Q939927",
+   "year": 1885,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "established",
+   "title": "Stone\u2013Weierstrass theorem"
+  },
+  "Q869647": {
+   "qid": "Q869647",
+   "year": 1930,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Szpilrajn extension theorem"
+  },
+  "Q574902": {
+   "qid": "Q574902",
+   "year": 1933,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Tarski's undefinability theorem"
+  },
+  "Q1048874": {
+   "qid": "Q1048874",
+   "year": 1827,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Theorema Egregium"
+  },
+  "Q2378270": {
+   "qid": "Q2378270",
+   "year": 1909,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Thue equation"
+  },
+  "Q7809920": {
+   "qid": "Q7809920",
+   "year": 1926,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Titchmarsh convolution theorem"
+  },
+  "Q1047749": {
+   "qid": "Q1047749",
+   "year": 1907,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "stated",
+   "title": "Tur\u00e1n's theorem"
+  },
+  "Q7857350": {
+   "qid": "Q7857350",
+   "year": 1966,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "stated",
+   "title": "Tverberg's theorem"
+  },
+  "Q764287": {
+   "qid": "Q764287",
+   "year": 1921,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "conjectured",
+   "title": "Van der Waerden's theorem"
+  },
+  "Q3527279": {
+   "qid": "Q3527279",
+   "year": 1932,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Wiener's Tauberian theorem"
+  },
+  "Q1724049": {
+   "qid": "Q1724049",
+   "year": 1862,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Wolstenholme's theorem"
+  },
+  "Q716171": {
+   "qid": "Q716171",
+   "year": 2003,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Zero-sum problem"
+  },
+  "Q105222412": {
+   "qid": "Q105222412",
+   "year": 1890,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "five color theorem"
+  },
+  "Q913849": {
+   "qid": "Q913849",
+   "year": 1928,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "minimax theorem"
+  },
+  "Q1376515": {
+   "qid": "Q1376515",
+   "year": 1967,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "shown",
+   "title": "no-hair theorem"
+  },
+  "Q4455025": {
+   "qid": "Q4455025",
+   "year": 1985,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "no-wandering-domain theorem"
+  },
+  "Q5251122": {
+   "qid": "Q5251122",
+   "year": 1972,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "time hierarchy theorem"
+  },
+  "Q1426292": {
+   "qid": "Q1426292",
+   "year": 1927,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "uniform boundedness principle"
+  },
+  "Q657482": {
+   "qid": "Q657482",
+   "year": 1824,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Abel\u2013Ruffini_theorem",
+   "evidence": "The Abel\u2013Ruffini theorem is thus generally credited to Abel, who published a proof compressed into just six pages in 1824",
+   "score": 7,
+   "section": "History"
+  },
+  "Q4667501": {
+   "qid": "Q4667501",
+   "year": 1975,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Abhyankar\u2013Moh_theorem",
+   "evidence": "It is named after Shreeram Shankar Abhyankar and Tzuong-Tsieng Moh, who published it in 1975",
+   "score": 3,
+   "section": "lead"
+  },
+  "Q877489": {
+   "qid": "Q877489",
+   "year": 340,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Apollonius's_theorem",
+   "evidence": "The theorem is found as proposition VII.122 of Pappus of Alexandria's Collection (c. 340 AD)",
+   "score": 1,
+   "section": "lead"
+  },
+  "Q6059532": {
+   "qid": "Q6059532",
+   "year": 1966,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Invariant_subspace_problem",
+   "evidence": "This was resolved affirmatively, for the more general class of polynomially compact operators (operators T such that p(T) is a compact operator for a suitably chosen nonzero polynomial p ), by Allen R. Bernstein and Abraham Robinson in 1966 (see for a summary of the proof)",
+   "score": 3,
+   "section": "History"
+  },
+  "Q755991": {
+   "qid": "Q755991",
+   "year": 1963,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Atiyah\u2013Singer_index_theorem",
+   "evidence": "In differential geometry, the Atiyah\u2013Singer index theorem, proved by Michael Atiyah and Isadore Singer (1963), states that for an elliptic differential operator on a compact manifold, the analytical index (related to the dimension of the space of solutions) is equal to the topological index (defined in terms of some topological data)",
+   "score": 1,
+   "section": "lead"
+  },
+  "Q32182": {
+   "qid": "Q32182",
+   "year": 1961,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Balinski's_theorem",
+   "evidence": "Balinski's theorem is named after mathematician Michel Balinski, who published its proof in 1961, although the three-dimensional case dates back to the earlier part of the 20th century and the discovery of Steinitz's theorem that the graphs of three-dimensional polyhedra are exactly the three-connected planar graphs",
+   "score": 7,
+   "section": "lead"
+  },
+  "Q537618": {
+   "qid": "Q537618",
+   "year": 1940,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Banach\u2013Alaoglu_theorem",
+   "evidence": "The proof for the general case was published in 1940 by the mathematician Leonidas Alaoglu",
+   "score": 6,
+   "section": "History"
+  },
+  "Q4857506": {
+   "qid": "Q4857506",
+   "year": 1989,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Bapat\u2013Beg_theorem",
+   "evidence": "Ravindra Bapat and M.I. Beg published the theorem in 1989, though they did not offer a proof",
+   "score": 7,
+   "section": "lead"
+  },
+  "Q2226606": {
+   "qid": "Q2226606",
+   "year": 1953,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Beckman\u2013Quarles_theorem",
+   "evidence": "The theorem is named after Frank S. Beckman and Donald A. Quarles Jr., who published this result in 1953; it was later rediscovered by other authors and re-proved in multiple ways",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q62051012": {
+   "qid": "Q62051012",
+   "year": 1934,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Behrend's_theorem",
+   "evidence": "Paul Erd\u0151s proved the same result, on a 1934 train trip from Hungary to Cambridge to escape the growing anti-semitism in Europe, but on his arrival he discovered that Behrend's proof was already known",
+   "score": 3,
+   "section": "History"
+  },
+  "Q3527004": {
+   "qid": "Q3527004",
+   "year": 1941,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/BEST_theorem",
+   "evidence": "In a \"note added in proof\", they refer to an earlier result by Smith and Tutte (1941) which proves the formula for graphs with deg(v)=2 at every vertex",
+   "score": 4,
+   "section": "History"
+  },
+  "Q26708": {
+   "qid": "Q26708",
+   "year": 1624,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Binomial_theorem",
+   "evidence": "By the early 17th century, some specific cases of the generalized binomial theorem, such as for n=\\tfrac{1}{2} , can be found in the work of Henry Briggs' Arithmetica Logarithmica (1624)",
+   "score": 1,
+   "section": "History"
+  },
+  "Q17005116": {
+   "qid": "Q17005116",
+   "year": 1937,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Birkhoff's_representation_theorem",
+   "evidence": "It is named after Garrett Birkhoff, who published a proof of it in 1937",
+   "score": 6,
+   "section": "lead"
+  },
+  "Q4918128": {
+   "qid": "Q4918128",
+   "year": 1978,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Bishop\u2013Cannings_theorem",
+   "evidence": "The theorem was formulated by Tim Bishop and Chris Cannings at Sheffield University, who published it in 1978",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q245098X": {
+   "qid": "Q245098",
+   "year": 1821,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Intermediate_value_theorem",
+   "evidence": "Augustin-Louis Cauchy provided the modern formulation and a proof in 1821",
+   "score": 4,
+   "section": "History"
+  },
+  "Q468391": {
+   "qid": "Q468391",
+   "year": 1817,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Bolzano\u2013Weierstrass_theorem",
+   "evidence": "It was actually first proved by Bolzano in 1817 as a lemma in the proof of the intermediate value theorem",
+   "score": 4,
+   "section": "History and significance"
+  },
+  "Q3443426": {
+   "qid": "Q3443426",
+   "year": 1972,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Bondy's_theorem",
+   "evidence": "It belongs to the field of combinatorics, and is named after John Adrian Bondy, who published it in 1972",
+   "score": 3,
+   "section": "lead"
+  },
+  "Q4944906": {
+   "qid": "Q4944906",
+   "year": 1971,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Borel_determinacy_theorem",
+   "evidence": "In 1971, before the theorem was proved, Harvey Friedman showed that any proof of the theorem in Zermelo\u2013Fraenkel set theory must make repeated use of instances of the axiom schema of replacement",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q512897": {
+   "qid": "Q512897",
+   "year": 1941,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Brooks'_theorem",
+   "evidence": "The theorem is named after R. Leonard Brooks, who published a proof of it in 1941",
+   "score": 7,
+   "section": "lead"
+  },
+  "Q4975963": {
+   "qid": "Q4975963",
+   "year": 1962,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Brown's_representability_theorem",
+   "evidence": "The theorem is due to Edgar H. Brown who published it in 1962",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q1542114": {
+   "qid": "Q1542114",
+   "year": 1665,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/B\u00e9zout's_theorem",
+   "evidence": "However, Newton had stated the theorem as early as 1665",
+   "score": 3,
+   "section": "History"
+  },
+  "Q2993308": {
+   "qid": "Q2993308",
+   "year": 1988,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Cameron\u2013Erd\u0151s_conjecture",
+   "evidence": "The conjecture was stated by Peter Cameron and Paul Erd\u0151s in 1988",
+   "score": 2,
+   "section": "lead"
+  },
+  "Q107710112": {
+   "qid": "Q107710112",
+   "year": 1895,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Cantor's_isomorphism_theorem",
+   "evidence": "The theorem is named after Georg Cantor, who first published it in 1895, using it to characterize the (uncountable) ordering on the real numbers",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q474881": {
+   "qid": "Q474881",
+   "year": 1891,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Cantor's_theorem",
+   "evidence": "Cantor gave essentially this proof in a paper published in 1891 \"\u00dcber eine elementare Frage der Mannigfaltigkeitslehre\", where the diagonal argument for the uncountability of the reals also first appears (he had earlier proved the uncountability of the reals by other methods)",
+   "score": 6,
+   "section": "History"
+  },
+  "Q1033910": {
+   "qid": "Q1033910",
+   "year": 1887,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Schr\u00f6der\u2013Bernstein_theorem",
+   "evidence": "Cantor is often added because he first stated the theorem in 1887, while Schr\u00f6der's name is often omitted because his proof turned out to be flawed while the name of Richard Dedekind, who first proved it, is not connected with the theorem",
+   "score": 6,
+   "section": "History"
+  },
+  "Q856032": {
+   "qid": "Q856032",
+   "year": 1996,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/CAP_theorem",
+   "evidence": "A similar theorem stating the trade-off between consistency and availability in distributed systems had been published by Birman and Friedman in 1996",
+   "score": 4,
+   "section": "History"
+  },
+  "Q2287393": {
+   "qid": "Q2287393",
+   "year": 1977,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Caristi_fixed-point_theorem",
+   "evidence": "The conclusion of Caristi's theorem is equivalent to metric completeness, as proved by Weston (1977)",
+   "score": 1,
+   "section": "lead"
+  },
+  "Q3889376": {
+   "qid": "Q3889376",
+   "year": 2001,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Carmichael's_theorem",
+   "evidence": "Recently, Yabuta (2001) gave a simple proof",
+   "score": 3,
+   "section": "lead"
+  },
+  "Q5047048": {
+   "qid": "Q5047048",
+   "year": 1987,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Cartan\u2013Hadamard_theorem",
+   "evidence": "The theorem was further generalized to a wide class of metric spaces by Mikhail Gromov in 1987; detailed proofs were published by for metric spaces of non-positive curvature and by for general locally convex metric spaces",
+   "score": 7,
+   "section": "lead"
+  },
+  "Q179208": {
+   "qid": "Q179208",
+   "year": 1882,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Cayley's_theorem",
+   "evidence": "The theorem was later published by Walther Dyck in 1882 and is attributed to Dyck in the first edition of Burnside's book",
+   "score": 4,
+   "section": "History"
+  },
+  "Q213603": {
+   "qid": "Q213603",
+   "year": 1678,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Ceva's_theorem",
+   "evidence": "The theorem is often attributed to Giovanni Ceva, who published it in his 1678 work De lineis rectis",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q193878": {
+   "qid": "Q193878",
+   "year": 1202,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Chinese_remainder_theorem",
+   "evidence": "Special cases of the Chinese remainder theorem were also known to Brahmagupta (7th century) and appear in Fibonacci's Liber Abaci (1202)",
+   "score": 1,
+   "section": "History"
+  },
+  "Q4991415": {
+   "qid": "Q4991415",
+   "year": 1951,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Chowla\u2013Mordell_theorem",
+   "evidence": "It was proved and published independently by Sarvadaman Chowla and Louis Mordell, around 1951",
+   "score": 3,
+   "section": "lead"
+  },
+  "Q188745": {
+   "qid": "Q188745",
+   "year": -360,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Platonic_solid",
+   "evidence": "Plato wrote about them in the dialogue Timaeus 360 B.C. in which he associated each of the four classical elements (earth, air, water, and fire) with a regular solid",
+   "score": 4,
+   "section": "History"
+  },
+  "Q2428364": {
+   "qid": "Q2428364",
+   "year": 1862,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Clausius_theorem",
+   "evidence": "What is now known as the Clausius theorem was first published in 1862 in Clausius' sixth memoir, \"On the Application of the Theorem of the Equivalence of Transformations to Interior Work\"",
+   "score": 4,
+   "section": "History"
+  },
+  "Q5171652": {
+   "qid": "Q5171652",
+   "year": 2003,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Corners_theorem",
+   "evidence": "In 2003, J\u00f3zsef Solymosi gave a short proof using the triangle removal lemma",
+   "score": 3,
+   "section": "lead"
+  },
+  "Q5172143": {
+   "qid": "Q5172143",
+   "year": 1979,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Corona_theorem",
+   "evidence": "In 1979 Thomas Wolff gave a simplified (but unpublished) proof of the corona theorem, described in and",
+   "score": 7,
+   "section": "lead"
+  },
+  "Q20278711": {
+   "qid": "Q20278711",
+   "year": 1750,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Cramer's_theorem_(algebraic_curves)",
+   "evidence": "The theorem is due to Gabriel Cramer, who published it in 1750",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q966837": {
+   "qid": "Q966837",
+   "year": 1936,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Cram\u00e9r\u2013Wold_theorem",
+   "evidence": "The theorem is named after Harald Cram\u00e9r and Herman Ole Andreas Wold, who published the result in 1936",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q376166": {
+   "qid": "Q376166",
+   "year": 1965,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Cut-elimination_theorem",
+   "evidence": "The natural deduction version of cut-elimination, known as the normalization theorem, was first proved for a variety of logics by Dag Prawitz in 1965 (a similar but less general proof was given the same year by Andr\u00e8s Raggio )",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q3527056": {
+   "qid": "Q3527056",
+   "year": 1948,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/De_Bruijn\u2013Erd\u0151s_theorem_(incidence_geometry)",
+   "evidence": "In incidence geometry, the De Bruijn\u2013Erd\u0151s theorem, originally published by Nicolaas Govert de Bruijn and Paul Erd\u0151s in 1948, states a lower bound on the number of lines determined by n points in a projective plane",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q1196538": {
+   "qid": "Q1196538",
+   "year": 1643,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Descartes's_theorem",
+   "evidence": "The theorem is named after Ren\u00e9 Descartes, who stated it in 1643",
+   "score": 3,
+   "section": "lead"
+  },
+  "Q1134776": {
+   "qid": "Q1134776",
+   "year": 1950,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Dilworth's_theorem",
+   "evidence": "The theorem is named for the mathematician Robert P. Dilworth, who published it in 1950",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q1125462": {
+   "qid": "Q1125462",
+   "year": 1593,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Quadratrix_of_Hippias",
+   "evidence": "R\u00fcdiger Thiele claims that Fran\u00e7ois Vi\u00e8te used the trisectrix to derive Vi\u00e8te's formula, an infinite product of nested radicals published by Vi\u00e8te in 1593 that converges to 2/\\pi",
+   "score": 4,
+   "section": "History"
+  },
+  "Q550402": {
+   "qid": "Q550402",
+   "year": 1775,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Dirichlet's_theorem_on_arithmetic_progressions",
+   "evidence": "In 1775, Euler stated the theorem for the cases of , where",
+   "score": 3,
+   "section": "History"
+  },
+  "Q338886": {
+   "qid": "Q338886",
+   "year": 1826,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Divergence_theorem",
+   "evidence": "But it was Mikhail Ostrogradsky, who gave the first proof of the general theorem, in 1826, as part of his investigation of heat flow",
+   "score": 4,
+   "section": "History"
+  },
+  "Q3527064": {
+   "qid": "Q3527064",
+   "year": 1952,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Donsker's_theorem",
+   "evidence": "In 1952 Donsker stated and proved (not quite correctly) a general extension for the Doob\u2013Kolmogorov heuristic approach",
+   "score": 2,
+   "section": "History and related results"
+  },
+  "Q5296972": {
+   "qid": "Q5296972",
+   "year": 1953,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Doob\u2013Meyer_decomposition_theorem",
+   "evidence": "In 1953, Doob published the Doob decomposition theorem which gives a unique decomposition for certain discrete time martingales",
+   "score": 4,
+   "section": "History"
+  },
+  "Q5337931": {
+   "qid": "Q5337931",
+   "year": 1881,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Edgeworth's_limit_theorem",
+   "evidence": "Edgeworth (1881) conjectured the theorem, and provided most of the necessary intuition and went some way towards its proof",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q1191709": {
+   "qid": "Q1191709",
+   "year": 1910,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Egorov's_theorem",
+   "evidence": "The first proof of the theorem was given by Carlo Severini in 1910: he used the result as a tool in his research on series of orthogonal functions",
+   "score": 4,
+   "section": "Historical note"
+  },
+  "Q5385324": {
+   "qid": "Q5385324",
+   "year": 1939,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Erd\u0151s\u2013Nagy_theorem",
+   "evidence": "In 1939, Sz\u0151kefalvi-Nagy pointed out this problem with Erd\u0151s's formulation, reformulated the problem in its now-standard form, and published a proof",
+   "score": 7,
+   "section": "History"
+  },
+  "Q976607": {
+   "qid": "Q976607",
+   "year": 1935,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Erd\u0151s\u2013Szekeres_theorem",
+   "evidence": "The proof appeared in the same 1935 paper that mentions the Happy Ending problem",
+   "score": 3,
+   "section": "lead"
+  },
+  "Q852973": {
+   "qid": "Q852973",
+   "year": 1537,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Euler_characteristic",
+   "evidence": "It was stated for Platonic solids in 1537 in an unpublished manuscript by Francesco Maurolico",
+   "score": 5,
+   "section": "lead"
+  },
+  "Q1423818": {
+   "qid": "Q1423818",
+   "year": 1765,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Euler's_theorem_in_geometry",
+   "evidence": "The theorem is named for Leonhard Euler, who published it in 1765",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q5443004": {
+   "qid": "Q5443004",
+   "year": 1929,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Fenchel's_theorem",
+   "evidence": "The theorem is named after Werner Fenchel, who published it in 1929",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q488541": {
+   "qid": "Q488541",
+   "year": 1930,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Fisher_separation_theorem",
+   "evidence": "The theorem has its \"clearest and most famous exposition\" [https://web.archive.org/web/20080429203224/http://cepa.newschool.edu/het/essays/capital/fisherinvest.htm] in the Theory of Interest (1930); particularly in the \"second approximation to the theory of interest\" (II:VI)",
+   "score": 1,
+   "section": "lead"
+  },
+  "Q650738": {
+   "qid": "Q650738",
+   "year": 1971,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Folk_theorem_(game_theory)",
+   "evidence": "Friedman's (1971) Theorem concerns the payoffs of certain subgame-perfect Nash equilibria (SPE) of an infinitely repeated game, and so strengthens the original Folk Theorem by using a stronger equilibrium concept: subgame-perfect Nash equilibria rather than Nash equilibria",
+   "score": 1,
+   "section": "lead"
+  },
+  "Q1396592": {
+   "qid": "Q1396592",
+   "year": 1802,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Farey_sequence",
+   "evidence": "In fact, another mathematician, Charles Haros, had published similar results in 1802 which were not known either to Farey or to Cauchy",
+   "score": 3,
+   "section": "History"
+  },
+  "Q5505098": {
+   "qid": "Q5505098",
+   "year": 1896,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Frobenius_determinant_theorem",
+   "evidence": "This was first stated as a conjecture in a letter of 1896 by the mathematician Richard Dedekind to F. G. Frobenius, who proved it by methods which began a new branch of mathematics, the representation theory of finite groups",
+   "score": 2,
+   "section": "lead"
+  },
+  "Q192760": {
+   "qid": "Q192760",
+   "year": 1798,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Fundamental_theorem_of_algebra",
+   "evidence": "One of them, due to James Wood and mainly algebraic, was published in 1798 and it was totally ignored",
+   "score": 3,
+   "section": "History"
+  },
+  "Q742833": {
+   "qid": "Q742833",
+   "year": 1848,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Gauss\u2013Bonnet_theorem",
+   "evidence": "The theorem is named after Carl Friedrich Gauss, who developed a version but never published it, and Pierre Ossian Bonnet, who published a special case in 1848",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q978688": {
+   "qid": "Q978688",
+   "year": 1931,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Gershgorin_circle_theorem",
+   "evidence": "It was first published by the Soviet mathematician Semyon Aronovich Gershgorin in 1931",
+   "score": 3,
+   "section": "lead"
+  },
+  "Q321237": {
+   "qid": "Q321237",
+   "year": 1846,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Green's_theorem",
+   "evidence": "In 1846, Augustin-Louis Cauchy published a paper stating Green's theorem as the penultimate sentence",
+   "score": 4,
+   "section": "History"
+  },
+  "Q5610190": {
+   "qid": "Q5610190",
+   "year": 1985,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Gromov's_compactness_theorem_(topology)",
+   "evidence": "The theorem is named after Mikhael Gromov who published it in 1985",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q1899432": {
+   "qid": "Q1899432",
+   "year": 1958,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Grothendieck\u2013Riemann\u2013Roch_theorem",
+   "evidence": "Armand Borel and Jean-Pierre Serre wrote up and published Grothendieck's proof in 1958",
+   "score": 6,
+   "section": "lead"
+  },
+  "Q17019684": {
+   "qid": "Q17019684",
+   "year": 1966,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Grushko_theorem",
+   "evidence": "An algebraic proof of a substantial generalization of Grushko's theorem using the machinery of groupoids was given by Higgins (1966)",
+   "score": 4,
+   "section": "History and generalizations"
+  },
+  "Q5612871": {
+   "qid": "Q5612871",
+   "year": 1959,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Gr\u00f6tzsch's_theorem",
+   "evidence": "The theorem is named after German mathematician Herbert Gr\u00f6tzsch, who published its proof in 1959",
+   "score": 7,
+   "section": "History"
+  },
+  "Q729359": {
+   "qid": "Q729359",
+   "year": 1896,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Hadamard_three-circle_theorem",
+   "evidence": "Harald Bohr and Edmund Landau attribute the theorem to Jacques Hadamard, writing in 1896; Hadamard published no proof",
+   "score": 7,
+   "section": "History"
+  },
+  "Q5645731": {
+   "qid": "Q5645731",
+   "year": 1971,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Hammersley\u2013Clifford_theorem",
+   "evidence": "The theorem is named after John Hammersley and Peter Clifford, who proved the equivalence in an unpublished paper in 1971",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q383238": {
+   "qid": "Q383238",
+   "year": 1906,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Hartogs's_extension_theorem",
+   "evidence": "The original proof was given by Friedrich Hartogs in 1906, using Cauchy's integral formula for functions of several complex variables. later he extended the theorem to a certain class of partial differential operators in the paper , and his ideas were later further explored by Giuliano Bratti",
+   "score": 4,
+   "section": "Historical note"
+  },
+  "Q1143540": {
+   "qid": "Q1143540",
+   "year": 1951,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Heckscher\u2013Ohlin_theorem",
+   "evidence": "The Leontief paradox, presented by Wassily Leontief in 1951, found that the U.S. (the most capital-abundant country in the world by any criterion) exported labor-intensive commodities and imported capital-intensive commodities, in apparent contradiction with the Heckscher\u2013Ohlin theorem",
+   "score": 3,
+   "section": "lead"
+  },
+  "Q1930577": {
+   "qid": "Q1930577",
+   "year": 1930,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Herbrand's_theorem",
+   "evidence": "Herbrand's theorem is a fundamental result of mathematical logic obtained by Jacques Herbrand (1930)",
+   "score": 1,
+   "section": "lead"
+  },
+  "Q2008549": {
+   "qid": "Q2008549",
+   "year": 1901,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Hilbert's_theorem_(differential_geometry)",
+   "evidence": "In differential geometry, Hilbert's theorem (1901) states that there exists no complete regular surface S of constant negative gaussian curvature K immersed in \\mathbb{R}^{3}",
+   "score": 1,
+   "section": "lead"
+  },
+  "Q2094241": {
+   "qid": "Q2094241",
+   "year": 1931,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Hopf\u2013Rinow_theorem",
+   "evidence": "It is named after Heinz Hopf and his student Willi Rinow, who published it in 1931",
+   "score": 3,
+   "section": "lead"
+  },
+  "Q245098": {
+   "qid": "Q245098",
+   "year": 1821,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Intermediate_value_theorem",
+   "evidence": "Augustin-Louis Cauchy provided the modern formulation and a proof in 1821",
+   "score": 4,
+   "section": "History"
+  },
+  "Q1065966": {
+   "qid": "Q1065966",
+   "year": 1927,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Isomorphism_theorems",
+   "evidence": "The isomorphism theorems were formulated in some generality for homomorphisms of modules by Emmy Noether in her paper Abstrakter Aufbau der Idealtheorie in algebraischen Zahl- und Funktionenk\u00f6rpern, which was published in 1927 in Mathematische Annalen",
+   "score": 4,
+   "section": "History"
+  },
+  "Q6373327": {
+   "qid": "Q6373327",
+   "year": 1980,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Karp\u2013Lipton_theorem",
+   "evidence": "The Karp\u2013Lipton theorem is named after Richard M. Karp and Richard J. Lipton, who first proved it in 1980. (Their original proof collapsed PH to \\Sigma_3 , but Michael Sipser improved it to \\Sigma_2 .) Variants of the theorem state that, under the same assumption, MA = AM, and PH collapses to complexity class",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q6379715": {
+   "qid": "Q6379715",
+   "year": 1966,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Kawasaki's_theorem",
+   "evidence": "The same result was published even earlier, in a pair of papers from 1966 by S. Murata that also included the six-crease case and the general case of Maekawa's theorem",
+   "score": 4,
+   "section": "History"
+  },
+  "Q4454954": {
+   "qid": "Q4454954",
+   "year": 1934,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Kirszbraun_theorem",
+   "evidence": "The theorem was proved by Moj\u017cesz David Kirszbraun (1934), who first proved it for the Euclidean plane",
+   "score": 1,
+   "section": "History"
+  },
+  "Q2226709": {
+   "qid": "Q2226709",
+   "year": 1909,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Krull\u2013Schmidt_theorem",
+   "evidence": "The present-day Krull\u2013Schmidt theorem was first proved by Joseph Wedderburn (Ann. of Math (1909)), for finite groups, though he mentions some credit is due to an earlier study of G.A. Miller where direct products of abelian groups were considered",
+   "score": 1,
+   "section": "History"
+  },
+  "Q6442276": {
+   "qid": "Q6442276",
+   "year": 1943,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Kuiper's_theorem",
+   "evidence": "One consequence is that there are smooth counterexamples to an extension of the Brouwer fixed-point theorem to the unit ball in H. The existence of such counter-examples that are homeomorphisms was shown in 1943 by Shizuo Kakutani, who may have first written down a proof of the contractibility of the unit sphere",
+   "score": 4,
+   "section": "Historical context and topology of spheres"
+  },
+  "Q897769": {
+   "qid": "Q897769",
+   "year": 1931,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/K\u0151nig's_theorem_(graph_theory)",
+   "evidence": "However, attribute K\u0151nig's theorem itself to a later paper of K\u0151nig (1931)",
+   "score": 1,
+   "section": "History"
+  },
+  "Q6481192": {
+   "qid": "Q6481192",
+   "year": 1954,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Lambek\u2013Moser_theorem",
+   "evidence": "The theorem was discovered by Leo Moser and Joachim Lambek, who published it in 1954",
+   "score": 4,
+   "section": "History and proofs"
+  },
+  "Q6516611": {
+   "qid": "Q6516611",
+   "year": 1970,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Lee\u2013Yang_theorem",
+   "evidence": "Asano in 1970 extended the Lee\u2013Yang theorem to the Heisenberg model and provided a simpler proof using Asano contractions. extended the Lee\u2013Yang theorem to certain continuous probability distributions by approximating them by a superposition of Ising models. gave a general theorem stating roughly that the Lee\u2013Yang theorem holds for a ferromagnetic interaction provided it holds for zero interaction. generalized New...",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q657469": {
+   "qid": "Q657469",
+   "year": 1926,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Lefschetz_fixed-point_theorem",
+   "evidence": "Lefschetz presented his fixed-point theorem in his 1926 paper about mappings on manifolds",
+   "score": 3,
+   "section": "Historical context"
+  },
+  "Q657469X": {
+   "qid": "Q657469",
+   "year": 1926,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Lefschetz_fixed-point_theorem",
+   "evidence": "Lefschetz presented his fixed-point theorem in his 1926 paper about mappings on manifolds",
+   "score": 3,
+   "section": "Historical context"
+  },
+  "Q1631749": {
+   "qid": "Q1631749",
+   "year": 1997,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Lester's_theorem",
+   "evidence": "The result is named after June Lester, who published it in 1997, and the circle through these points was called the Lester circle by Clark Kimberling",
+   "score": 3,
+   "section": "lead"
+  },
+  "Q6535568": {
+   "qid": "Q6535568",
+   "year": 1942,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Levi_decomposition",
+   "evidence": "Moreover, Malcev (1942) showed that any two Levi subalgebras are conjugate by an (inner) automorphism of the form : \\exp(\\mathrm{ad}(z))\\ where z is in the nilradical (Levi\u2013Malcev theorem)",
+   "score": 1,
+   "section": "lead"
+  },
+  "Q6535741": {
+   "qid": "Q6535741",
+   "year": 1939,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Levitzky's_theorem",
+   "evidence": "The result was originally submitted in 1939 as , and a particularly simple proof was given in",
+   "score": 3,
+   "section": "lead"
+  },
+  "Q2379128": {
+   "qid": "Q2379128",
+   "year": 1969,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Lindstr\u00f6m's_theorem",
+   "evidence": "In mathematical logic, Lindstr\u00f6m's theorem (named after Swedish logician Per Lindstr\u00f6m, who published it in 1969) states that first-order logic is the strongest logic (satisfying certain conditions, e.g. closure under classical negation) having both the (countable) compactness property and the (downward) L\u00f6wenheim\u2013Skolem property",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q107547910": {
+   "qid": "Q107547910",
+   "year": 1961,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Malgrange\u2013Zerner_theorem",
+   "evidence": "According to Henry Epstein, this theorem was proved first by Malgrange in 1961 (unpublished), then by Zerner (as cited in ), and communicated to him privately",
+   "score": 4,
+   "section": "History"
+  },
+  "Q6783821": {
+   "qid": "Q6783821",
+   "year": 1981,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Mason\u2013Stothers_theorem",
+   "evidence": "It is named after Walter Wilson Stothers, who published it in 1981, and R. C. Mason, who rediscovered it shortly thereafter",
+   "score": 3,
+   "section": "lead"
+  },
+  "Q922367": {
+   "qid": "Q922367",
+   "year": 1980,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Master_theorem_(analysis_of_algorithms)",
+   "evidence": "The approach was first presented by Jon Bentley, Dorothea Blostein (n\u00e9e Haken), and James B. Saxe in 1980, where it was described as a \"unifying method\" for solving such recurrences",
+   "score": 2,
+   "section": "lead"
+  },
+  "Q189136": {
+   "qid": "Q189136",
+   "year": 1823,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Mean_value_theorem",
+   "evidence": "The mean value theorem in its modern form was stated and proved by Augustin Louis Cauchy in 1823",
+   "score": 3,
+   "section": "History"
+  },
+  "Q649469": {
+   "qid": "Q649469",
+   "year": 2001,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Modularity_theorem",
+   "evidence": "Before its proof in 2001, the statement was known as the Taniyama\u2013Shimura conjecture, Taniyama\u2013Shimura\u2013Weil conjecture, or the modularity conjecture for elliptic curves",
+   "score": 3,
+   "section": "lead"
+  },
+  "Q6967039": {
+   "qid": "Q6967039",
+   "year": 1956,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Nash\u2013Moser_theorem",
+   "evidence": "The Nash\u2013Moser theorem traces back to Nash (1956), who proved the theorem in the special case of the isometric embedding problem",
+   "score": 1,
+   "section": "History"
+  },
+  "Q7045226": {
+   "qid": "Q7045226",
+   "year": 2005,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/No_free_lunch_theorem",
+   "evidence": "In 2005, Wolpert and Macready stated that the first theorem in their paper means that \"any two optimization algorithms are equivalent when their performance is averaged across all possible problems\"",
+   "score": 5,
+   "section": "lead"
+  },
+  "Q578555": {
+   "qid": "Q578555",
+   "year": 1918,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Noether's_theorem",
+   "evidence": "This is the first of two theorems (see Noether's second theorem) published by the mathematician Emmy Noether in 1918",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q2919401": {
+   "qid": "Q2919401",
+   "year": 1916,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Ostrowski's_theorem",
+   "evidence": "In number theory, Ostrowski's theorem, due to Alexander Ostrowski (1916), states that every non-trivial absolute value on the rational numbers \\Q is equivalent to either the usual real absolute value or a -adic absolute value",
+   "score": 1,
+   "section": "lead"
+  },
+  "Q7130794": {
+   "qid": "Q7130794",
+   "year": 1956,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Pandya_theorem",
+   "evidence": "It was first published in 1956 as follows: Nucleon-Hole Interaction in jj Coupling S.P. Pandya, Phys",
+   "score": 3,
+   "section": "History"
+  },
+  "Q740093": {
+   "qid": "Q740093",
+   "year": 1886,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Peano_existence_theorem",
+   "evidence": "Peano first published the theorem in 1886 with an incorrect proof",
+   "score": 7,
+   "section": "History"
+  },
+  "Q11573495": {
+   "qid": "Q11573495",
+   "year": 1966,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Plancherel_theorem_for_spherical_functions",
+   "evidence": "Their work finally enabled Harish-Chandra to complete his proof of the Plancherel theorem for spherical functions in 1966",
+   "score": 4,
+   "section": "History"
+  },
+  "Q226014": {
+   "qid": "Q226014",
+   "year": 1919,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Poincar\u00e9_recurrence_theorem",
+   "evidence": "A proof was presented by Constantin Carath\u00e9odory using measure theory in 1919",
+   "score": 5,
+   "section": "lead"
+  },
+  "Q2270905": {
+   "qid": "Q2270905",
+   "year": 1900,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Poincar\u00e9\u2013Birkhoff\u2013Witt_theorem",
+   "evidence": "In four papers from the 1880s Alfredo Capelli proved, in different terminology, what is now known as the Poincar\u00e9\u2013Birkhoff\u2013Witt theorem in the case of L=\\mathfrak{gl}_n, the General linear Lie algebra; while Poincar\u00e9 later stated it more generally in 1900",
+   "score": 3,
+   "section": "History of the theorem"
+  },
+  "Q4179283": {
+   "qid": "Q4179283",
+   "year": 1981,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Positive_energy_theorem",
+   "evidence": "Edward Witten gave another proof in 1981 based on the use of spinors, inspired by positive energy theorems in the context of supergravity",
+   "score": 4,
+   "section": "Historical overview"
+  },
+  "Q386292": {
+   "qid": "Q386292",
+   "year": 1949,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Prime_number_theorem",
+   "evidence": "Several different proofs of it were found, including the \"elementary\" proofs of Atle Selberg (1949) Hadamard's and original proofs are long and elaborate; later proofs introduced various simplifications through the use of Tauberian theorems but remained difficult to digest",
+   "score": 4,
+   "section": "History of the proof of the asymptotic law of prime numbers"
+  },
+  "Q11518": {
+   "qid": "Q11518",
+   "year": -300,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Pythagorean_theorem",
+   "evidence": "Around 300 BC, in Euclid's Elements, the oldest extant axiomatic proof of the theorem is presented, along with Euclid's formula for generating all primitive Pythagorean triples",
+   "score": 12,
+   "section": "History"
+  },
+  "Q1037559": {
+   "qid": "Q1037559",
+   "year": 1927,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/P\u00f3lya_enumeration_theorem",
+   "evidence": "The theorem was first published by J. Howard Redfield in 1927",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q1555342": {
+   "qid": "Q1555342",
+   "year": 1961,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Reeh\u2013Schlieder_theorem",
+   "evidence": "The Reeh\u2013Schlieder theorem is a result in relativistic local quantum field theory published by Helmut Reeh and Siegfried Schlieder in 1961",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q7322366": {
+   "qid": "Q7322366",
+   "year": 1985,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Ribet's_theorem",
+   "evidence": "In 1985 Jean-Pierre Serre proposed that a Frey curve could not be modular and provided a partial proof",
+   "score": 3,
+   "section": "History"
+  },
+  "Q927051": {
+   "qid": "Q927051",
+   "year": 1851,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Riemann_mapping_theorem",
+   "evidence": "The theorem was stated (under the assumption that the boundary of U is piecewise smooth) by Bernhard Riemann in 1851 in his PhD thesis",
+   "score": 3,
+   "section": "History"
+  },
+  "Q193286": {
+   "qid": "Q193286",
+   "year": 1823,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Rolle's_theorem",
+   "evidence": "The theorem was first proved by Cauchy in 1823 as a corollary of a proof of the mean value theorem",
+   "score": 4,
+   "section": "History"
+  },
+  "Q7431925": {
+   "qid": "Q7431925",
+   "year": 1989,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Schnyder's_theorem",
+   "evidence": "It is named after Walter Schnyder, who published its proof in 1989",
+   "score": 6,
+   "section": "lead"
+  },
+  "Q2345282": {
+   "qid": "Q2345282",
+   "year": 1948,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Noisy-channel_coding_theorem",
+   "evidence": "This result was presented by Claude Shannon in 1948 and was based in part on earlier work and ideas of Harry Nyquist and Ralph Hartley",
+   "score": 2,
+   "section": "lead"
+  },
+  "Q2226855": {
+   "qid": "Q2226855",
+   "year": 1964,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Sharkovskii's_theorem",
+   "evidence": "In mathematics, Sharkovskii's theorem (also spelled Sharkovsky, Sharkovskiy, \u0160arkovskii or Sarkovskii), named after Oleksandr Mykolayovych Sharkovsky, who published it in 1964, is a result about discrete dynamical systems",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q7525845": {
+   "qid": "Q7525845",
+   "year": 1983,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Sipser\u2013Lautemann_theorem",
+   "evidence": "Clemens Lautemann contributed by giving a simple proof of BPP's membership in \u03a3 2 \u2229 \u03a0 2 , also in 1983",
+   "score": 3,
+   "section": "lead"
+  },
+  "Q203565": {
+   "qid": "Q203565",
+   "year": 1545,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Cubic_equation",
+   "evidence": "Some years later, Cardano learned about del Ferro's prior work and published del Ferro's method in his book Ars Magna in 1545, meaning Cardano gave Tartaglia six years to publish his results (with credit given to Tartaglia for an independent solution)",
+   "score": 3,
+   "section": "History"
+  },
+  "Q476776": {
+   "qid": "Q476776",
+   "year": 1540,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Quartic_equation",
+   "evidence": "Lodovico Ferrari is attributed with the discovery of the solution to the quartic in 1540, but since this solution, like all algebraic solutions of the quartic, requires the solution of a cubic to be found, it could not be published immediately",
+   "score": 3,
+   "section": "History"
+  },
+  "Q2226786": {
+   "qid": "Q2226786",
+   "year": 1928,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Sperner's_theorem",
+   "evidence": "It is named after Emanuel Sperner, who published it in 1928",
+   "score": 3,
+   "section": "lead"
+  },
+  "Q2309682": {
+   "qid": "Q2309682",
+   "year": 2003,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Sphere_theorem",
+   "evidence": "Berger discusses the history of the theorem in his book A Panoramic View of Riemannian Geometry, originally published in 2003",
+   "score": 4,
+   "section": "History of the sphere theorem"
+  },
+  "Q2793600": {
+   "qid": "Q2793600",
+   "year": 1985,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Stark\u2013Heegner_theorem",
+   "evidence": "For instance, in 1985, Monsur Kenku gave a proof using the Klein quartic (though again utilizing modular functions)",
+   "score": 3,
+   "section": "History"
+  },
+  "Q1631992": {
+   "qid": "Q1631992",
+   "year": 1840,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Steiner\u2013Lehmus_theorem",
+   "evidence": "The theorem was first mentioned in 1840 in a letter by C. L. Lehmus to C. Sturm, in which he asked for a purely geometric proof",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q739403": {
+   "qid": "Q739403",
+   "year": 1746,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Stewart's_theorem",
+   "evidence": "Its name is in honour of the Scottish mathematician Matthew Stewart, who published the theorem in 1746",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q1752621": {
+   "qid": "Q1752621",
+   "year": 1852,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Sylvester's_law_of_inertia",
+   "evidence": "This property is named after James Joseph Sylvester, who published its proof in 1852",
+   "score": 6,
+   "section": "lead"
+  },
+  "Q1046232": {
+   "qid": "Q1046232",
+   "year": 1972,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Szemer\u00e9di's_theorem",
+   "evidence": "Using an approach similar to the one he used for the case k = 3, Roth gave a second proof for k = 4 in 1972",
+   "score": 3,
+   "section": "History"
+  },
+  "Q3526993": {
+   "qid": "Q3526993",
+   "year": 1920,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Takagi_existence_theorem",
+   "evidence": "The existence theorem is due to Takagi, who proved it in Japan during the isolated years of World War I. He presented it at the International Congress of Mathematicians in 1920, leading to the development of the classical theory of class field theory during the 1920s",
+   "score": 3,
+   "section": "History"
+  },
+  "Q2226803": {
+   "qid": "Q2226803",
+   "year": 1959,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Tennenbaum's_theorem",
+   "evidence": "Tennenbaum's theorem, named for Stanley Tennenbaum who presented the theorem in 1959, is a result in mathematical logic that states that no countable nonstandard model of first-order Peano arithmetic (PA) can be recursive",
+   "score": 3,
+   "section": "lead"
+  },
+  "Q61163749": {
+   "qid": "Q61163749",
+   "year": -300,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Theorem_of_the_gnomon",
+   "evidence": "The theorem of the gnomon was described as early as in Euclid's Elements (around 300 BC), and there it plays an important role in the derivation of other theorems",
+   "score": 5,
+   "section": "Historical aspects"
+  },
+  "Q19779530": {
+   "qid": "Q19779530",
+   "year": 2009,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Thomsen's_theorem",
+   "evidence": "Thomsen's theorem now states that P 7 is identical to P 1 and hence the construction always leads to a closed path P 1 P 2 P 3 P 4 P 5 P 6 P 1 Thomsen's theorem can be generalized to quadrilaterals and to any polygon by drawing appropriate parallel lines to diagonals as shown in De Villiers (2009)",
+   "score": 1,
+   "section": "lead"
+  },
+  "Q17089994X": {
+   "qid": "Q17089994",
+   "year": 2019,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Fixed-point_theorems_in_infinite-dimensional_spaces",
+   "evidence": "Also, Aniki & Rauf (2019) presented some interesting results on the stability of partially ordered metric spaces for coupled fixed point iteration procedures for mixed monotone mappings",
+   "score": 2,
+   "section": "lead"
+  },
+  "Q7849521": {
+   "qid": "Q7849521",
+   "year": 1933,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Tsen's_theorem",
+   "evidence": "The theorem was published by Chiungtze C. Tsen in 1933",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q22952648": {
+   "qid": "Q22952648",
+   "year": 1891,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Cardinality_of_the_continuum",
+   "evidence": "The inequality was later stated more simply in his diagonal argument in 1891",
+   "score": 2,
+   "section": "lead"
+  },
+  "Q1896455": {
+   "qid": "Q1896455",
+   "year": 1731,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Varignon's_theorem",
+   "evidence": "It is named after Pierre Varignon, whose proof was published posthumously in 1731",
+   "score": 6,
+   "section": "lead"
+  },
+  "Q620602": {
+   "qid": "Q620602",
+   "year": 1772,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Virial_theorem",
+   "evidence": "The virial theorem can be obtained directly from Lagrange's equation as applied in classical gravitational dynamics, the original form of which was included in Lagrange's \"Essay on the Problem of Three Bodies\" published in 1772",
+   "score": 4,
+   "section": "History"
+  },
+  "Q2226962": {
+   "qid": "Q2226962",
+   "year": 1875,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Casorati\u2013Weierstrass_theorem",
+   "evidence": "However, Briot and Bouquet removed this theorem from the second edition (1875)",
+   "score": 1,
+   "section": "History"
+  },
+  "Q7999144": {
+   "qid": "Q7999144",
+   "year": 1931,
+   "precision": 9,
+   "property": "wikipedia-lead",
+   "source": "https://en.wikipedia.org/wiki/Wiener\u2013Ikehara_theorem",
+   "evidence": "The Wiener\u2013Ikehara theorem is a Tauberian theorem, originally published by Shikao Ikehara, a student of Norbert Wiener's, in 1931",
+   "score": 4,
+   "section": "lead"
+  },
+  "Q276082": {
+   "qid": "Q276082",
+   "year": 1000,
+   "precision": 9,
+   "property": "wikipedia-history",
+   "source": "https://en.wikipedia.org/wiki/Wilson's_theorem",
+   "evidence": "The theorem was first stated by Ibn al-Haytham c. 1000 AD",
+   "score": 3,
+   "section": "History"
+  }
+ },
+ "dated_before_v9": 56,
+ "by_century_before_v9": {
+  "c20": 31,
+  "c18": 2,
+  "c17": 7,
+  "c19": 16
+ },
+ "v9": {
+  "wikipedia_intro_added": 30,
+  "p585_mainsnak_year": 0,
+  "planetmath_date_field": 0,
+  "rule": "A Wikipedia extract is used only when the first 700 characters contain exactly one phrase of the form proved/published/stated/discovered/introduced/established/formulated/announced in YEAR, and that Wikidata id is already on a concept in this corpus. P585 mainsnaks at year precision were checked for 1,182 concept ids and none qualified."
+ },
+ "v11": {
+  "theorem_dates_file_rows": 481,
+  "theorem_dates_with_year": 478,
+  "joined_to_core_by_qid": 182,
+  "added_to_undated": 105,
+  "year_conflicts_left_unchanged": 6,
+  "rule": "A theorem-dates.json row is applied only when its Wikidata id is already on a concept in this corpus and the row has an integer year. The earliest such year is stored. An existing year is not replaced."
+ },
+ "by_century_before_v11": {
+  "c20": 53,
+  "c18": 2,
+  "c17": 7,
+  "c19": 21,
+  "c21": 3
+ },
+ "v12": {
+  "added": 137,
+  "added_wikidata": 0,
+  "added_wikipedia": 137,
+  "wikidata_qids_checked": 1182,
+  "wikipedia_pages_checked": 1002,
+  "rule": "Wikidata P575, else P571, else P577, else P585, mainsnak only, precision 9 or finer, including negative years. Otherwise one English Wikipedia sentence from the lead or a history section that states a single year and names a theorem, proof, Elements, formula, equation, or publication, and does not mention birth or death. An existing year is not replaced."
+ },
+ "by_era_v12": {
+  "to1930": 57,
+  "to1750": 18,
+  "to1960": 72,
+  "to1850": 34,
+  "to1900": 50,
+  "to1980": 52,
+  "to2000": 23,
+  "to2015": 11,
+  "le500": 4,
+  "to1600": 6,
+  "to2026": 1
+ }
+}

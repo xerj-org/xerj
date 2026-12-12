@@ -1,0 +1,388 @@
+{
+  "source": "zbMATH Open",
+  "retrieved": "2026-12-03",
+  "endpoint": "https://api.zbmath.org/v1/document/_search",
+  "total_documents": 5228198,
+  "total_query": "search_string=*",
+  "note": "A document can carry more than one MSC code, so these branch counts overlap and must not be added up to the total.",
+  "branches": [
+    {
+      "code": "00",
+      "name": "General and overarching topics; collections",
+      "documents": 93134,
+      "query": "cc:00"
+    },
+    {
+      "code": "01",
+      "name": "History and biography",
+      "documents": 68271,
+      "query": "cc:01"
+    },
+    {
+      "code": "03",
+      "name": "Mathematical logic and foundations",
+      "documents": 140258,
+      "query": "cc:03"
+    },
+    {
+      "code": "05",
+      "name": "Combinatorics",
+      "documents": 254644,
+      "query": "cc:05"
+    },
+    {
+      "code": "06",
+      "name": "Order, lattices, ordered algebraic structures",
+      "documents": 44461,
+      "query": "cc:06"
+    },
+    {
+      "code": "08",
+      "name": "General algebraic systems",
+      "documents": 16185,
+      "query": "cc:08"
+    },
+    {
+      "code": "11",
+      "name": "Number theory",
+      "documents": 192417,
+      "query": "cc:11"
+    },
+    {
+      "code": "12",
+      "name": "Field theory and polynomials",
+      "documents": 23052,
+      "query": "cc:12"
+    },
+    {
+      "code": "13",
+      "name": "Commutative algebra",
+      "documents": 51697,
+      "query": "cc:13"
+    },
+    {
+      "code": "14",
+      "name": "Algebraic geometry",
+      "documents": 120168,
+      "query": "cc:14"
+    },
+    {
+      "code": "15",
+      "name": "Linear and multilinear algebra; matrix theory",
+      "documents": 84629,
+      "query": "cc:15"
+    },
+    {
+      "code": "16",
+      "name": "Associative rings and algebras",
+      "documents": 80487,
+      "query": "cc:16"
+    },
+    {
+      "code": "17",
+      "name": "Nonassociative rings and algebras",
+      "documents": 55989,
+      "query": "cc:17"
+    },
+    {
+      "code": "18",
+      "name": "Category theory; homological algebra",
+      "documents": 39973,
+      "query": "cc:18"
+    },
+    {
+      "code": "19",
+      "name": "K-theory",
+      "documents": 10203,
+      "query": "cc:19"
+    },
+    {
+      "code": "20",
+      "name": "Group theory and generalizations",
+      "documents": 142559,
+      "query": "cc:20"
+    },
+    {
+      "code": "22",
+      "name": "Topological groups, Lie groups",
+      "documents": 48494,
+      "query": "cc:22"
+    },
+    {
+      "code": "26",
+      "name": "Real functions",
+      "documents": 78907,
+      "query": "cc:26"
+    },
+    {
+      "code": "28",
+      "name": "Measure and integration",
+      "documents": 45556,
+      "query": "cc:28"
+    },
+    {
+      "code": "30",
+      "name": "Functions of a complex variable",
+      "documents": 99877,
+      "query": "cc:30"
+    },
+    {
+      "code": "31",
+      "name": "Potential theory",
+      "documents": 22690,
+      "query": "cc:31"
+    },
+    {
+      "code": "32",
+      "name": "Several complex variables and analytic spaces",
+      "documents": 60233,
+      "query": "cc:32"
+    },
+    {
+      "code": "33",
+      "name": "Special functions",
+      "documents": 50954,
+      "query": "cc:33"
+    },
+    {
+      "code": "34",
+      "name": "Ordinary differential equations",
+      "documents": 228158,
+      "query": "cc:34"
+    },
+    {
+      "code": "35",
+      "name": "Partial differential equations",
+      "documents": 455403,
+      "query": "cc:35"
+    },
+    {
+      "code": "37",
+      "name": "Dynamical systems and ergodic theory",
+      "documents": 155287,
+      "query": "cc:37"
+    },
+    {
+      "code": "39",
+      "name": "Difference and functional equations",
+      "documents": 38491,
+      "query": "cc:39"
+    },
+    {
+      "code": "40",
+      "name": "Sequences, series, summability",
+      "documents": 17615,
+      "query": "cc:40"
+    },
+    {
+      "code": "41",
+      "name": "Approximations and expansions",
+      "documents": 64945,
+      "query": "cc:41"
+    },
+    {
+      "code": "42",
+      "name": "Harmonic analysis on Euclidean spaces",
+      "documents": 73821,
+      "query": "cc:42"
+    },
+    {
+      "code": "43",
+      "name": "Abstract harmonic analysis",
+      "documents": 21193,
+      "query": "cc:43"
+    },
+    {
+      "code": "44",
+      "name": "Integral transforms, operational calculus",
+      "documents": 19872,
+      "query": "cc:44"
+    },
+    {
+      "code": "45",
+      "name": "Integral equations",
+      "documents": 46398,
+      "query": "cc:45"
+    },
+    {
+      "code": "46",
+      "name": "Functional analysis",
+      "documents": 154254,
+      "query": "cc:46"
+    },
+    {
+      "code": "47",
+      "name": "Operator theory",
+      "documents": 186512,
+      "query": "cc:47"
+    },
+    {
+      "code": "49",
+      "name": "Calculus of variations and optimal control; optimization",
+      "documents": 111201,
+      "query": "cc:49"
+    },
+    {
+      "code": "51",
+      "name": "Geometry",
+      "documents": 43847,
+      "query": "cc:51"
+    },
+    {
+      "code": "52",
+      "name": "Convex and discrete geometry",
+      "documents": 45908,
+      "query": "cc:52"
+    },
+    {
+      "code": "53",
+      "name": "Differential geometry",
+      "documents": 156674,
+      "query": "cc:53"
+    },
+    {
+      "code": "54",
+      "name": "General topology",
+      "documents": 90800,
+      "query": "cc:54"
+    },
+    {
+      "code": "55",
+      "name": "Algebraic topology",
+      "documents": 40420,
+      "query": "cc:55"
+    },
+    {
+      "code": "57",
+      "name": "Manifolds and cell complexes",
+      "documents": 71597,
+      "query": "cc:57"
+    },
+    {
+      "code": "58",
+      "name": "Global analysis, analysis on manifolds",
+      "documents": 79273,
+      "query": "cc:58"
+    },
+    {
+      "code": "60",
+      "name": "Probability theory and stochastic processes",
+      "documents": 268253,
+      "query": "cc:60"
+    },
+    {
+      "code": "62",
+      "name": "Statistics",
+      "documents": 323806,
+      "query": "cc:62"
+    },
+    {
+      "code": "65",
+      "name": "Numerical analysis",
+      "documents": 384423,
+      "query": "cc:65"
+    },
+    {
+      "code": "68",
+      "name": "Computer science",
+      "documents": 441088,
+      "query": "cc:68"
+    },
+    {
+      "code": "70",
+      "name": "Mechanics of particles and systems",
+      "documents": 79027,
+      "query": "cc:70"
+    },
+    {
+      "code": "74",
+      "name": "Mechanics of deformable solids",
+      "documents": 208437,
+      "query": "cc:74"
+    },
+    {
+      "code": "76",
+      "name": "Fluid mechanics",
+      "documents": 273824,
+      "query": "cc:76"
+    },
+    {
+      "code": "78",
+      "name": "Optics, electromagnetic theory",
+      "documents": 47810,
+      "query": "cc:78"
+    },
+    {
+      "code": "80",
+      "name": "Classical thermodynamics, heat transfer",
+      "documents": 48016,
+      "query": "cc:80"
+    },
+    {
+      "code": "81",
+      "name": "Quantum theory",
+      "documents": 213640,
+      "query": "cc:81"
+    },
+    {
+      "code": "82",
+      "name": "Statistical mechanics, structure of matter",
+      "documents": 102771,
+      "query": "cc:82"
+    },
+    {
+      "code": "83",
+      "name": "Relativity and gravitational theory",
+      "documents": 95295,
+      "query": "cc:83"
+    },
+    {
+      "code": "85",
+      "name": "Astronomy and astrophysics",
+      "documents": 17673,
+      "query": "cc:85"
+    },
+    {
+      "code": "86",
+      "name": "Geophysics",
+      "documents": 28143,
+      "query": "cc:86"
+    },
+    {
+      "code": "90",
+      "name": "Operations research, mathematical programming",
+      "documents": 279662,
+      "query": "cc:90"
+    },
+    {
+      "code": "91",
+      "name": "Game theory, economics, social and behavioral sciences",
+      "documents": 206733,
+      "query": "cc:91"
+    },
+    {
+      "code": "92",
+      "name": "Biology and other natural sciences",
+      "documents": 158107,
+      "query": "cc:92"
+    },
+    {
+      "code": "93",
+      "name": "Systems theory; control",
+      "documents": 232181,
+      "query": "cc:93"
+    },
+    {
+      "code": "94",
+      "name": "Information and communication, circuits",
+      "documents": 163745,
+      "query": "cc:94"
+    },
+    {
+      "code": "97",
+      "name": "Mathematics education",
+      "documents": 8290,
+      "query": "cc:97"
+    }
+  ]
+}
