@@ -86,9 +86,9 @@ git checkout -b "build-rc107-option-a-winmac"
 
 # Overlay the verified release tree while preserving xerj-team/xerj-release's .github/workflows/
 rsync -a --delete \
-  --exclude='.git/' \
-  --exclude='.github/workflows/' \
-  --exclude='engine/target/' \
+  --exclude='.git' \
+  --exclude='.github/workflows' \
+  --exclude='engine/target' \
   /path/to/verified-release-tree/ ./
 
 git add -A
