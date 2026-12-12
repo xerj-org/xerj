@@ -8,15 +8,15 @@
   {
    "repo": "Synapse-Memory",
    "url": "https://github.com/721189/Synapse-Memory",
-   "sha": "e655e4fd913ded4771bd46e13cb374c9364e9741",
-   "licence": "Apache-2.0 (LICENSE file at pin e655e4fd913d, GitHub licence API 2026-12-09)",
+   "sha": "4d8e37b2a34d6720a07980c55ce5f43215d14b3e",
+   "licence": "Apache-2.0 (LICENSE file at pin 4d8e37b2a34d, GitHub licence API 2026-12-12)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-18T21:14Z",
     "consent_receipt": "f2c3962fc86c",
-    "note": "Inclusion consented by the commit author by email at 2026-11-18T21:14Z (receipt f2c3962fc86c); selected commit e655e4fd913d: \"implemented and verified all required authorization and gateway tests\". LICENSE file at pin e655e4fd913d detected as Apache-2.0 by the GitHub licence API on 2026-12-09; used under that licence with attribution. Pinned to head e655e4fd913d (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-11-18T21:14Z (receipt f2c3962fc86c); selected commit 4d8e37b2a34d: \"implemented and verified all required authorization and gateway tests\". LICENSE file at pin 4d8e37b2a34d detected as Apache-2.0 by the GitHub licence API on 2026-12-12; used under that licence with attribution. Pinned to head 4d8e37b2a34d (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

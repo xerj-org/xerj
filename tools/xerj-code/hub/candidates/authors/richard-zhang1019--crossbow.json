@@ -8,15 +8,15 @@
   {
    "repo": "Crossbow",
    "url": "https://github.com/Richard-Zhang1019/Crossbow",
-   "sha": "bb5eb02acec66381806b2212717ec5a3adea3ba5",
-   "licence": "MIT (LICENSE file at pin bb5eb02acec6, GitHub licence API 2026-12-12)",
+   "sha": "7c4e22a9f4e9fcef478c1bad2ad8755b98c12ff9",
+   "licence": "MIT (LICENSE file at pin 7c4e22a9f4e9, GitHub licence API 2026-12-12)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T12:33Z",
     "consent_receipt": "0b266b875d59",
-    "note": "Inclusion consented by the commit author by email at 2026-11-07T12:33Z (receipt 0b266b875d59); selected commit bb5eb02acec6: \"fix(macos): \u5728\u5168\u5c4f\u4e2d\u4fdd\u7559\u539f\u751f\u6258\u76d8\u83dc\u5355\". LICENSE file at pin bb5eb02acec6 detected as MIT by the GitHub licence API on 2026-12-12; used under that licence with attribution. Pinned to head bb5eb02acec6 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-07T12:33Z (receipt 0b266b875d59); selected commit 7c4e22a9f4e9: \"fix(macos): \u5728\u5168\u5c4f\u4e2d\u4fdd\u7559\u539f\u751f\u6258\u76d8\u83dc\u5355\". LICENSE file at pin 7c4e22a9f4e9 detected as MIT by the GitHub licence API on 2026-12-12; used under that licence with attribution. Pinned to head 7c4e22a9f4e9 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

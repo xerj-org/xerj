@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on android, compose-multiplatform, ios queries this for how vladleesi/braindance implements it: Game discovery app for Android, iOS, and Web: popular and upcoming games, similar titles, and giveaways. Open-source Kotlin Multiplatform &  (selected work: backend, shared, the project root)",
+ "domain": "an agent working on android, compose-multiplatform, ios queries this for how vladleesi/braindance implements it: Find what to play next. Discover trending games, upcoming releases, and free giveaways. Open-source clients for Android, iOS, and Web. Built (selected work: backend, shared, the project root)",
  "repos": [
   {
    "repo": "braindance",
    "url": "https://github.com/vladleesi/braindance",
-   "sha": "6ca8f072e615db3ca5ae02367782d5b323fa4909",
-   "licence": "MPL-2.0 (LICENSE file at pin 6ca8f072e615, GitHub licence API 2026-12-08)",
+   "sha": "8852aafd1df76011c7d2e69038d8b384054b90a8",
+   "licence": "MPL-2.0 (LICENSE file at pin 8852aafd1df7, GitHub licence API 2026-12-12)",
    "review": {
     "spdx": "MPL-2.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-13T23:17Z",
     "consent_receipt": "36acd82eae29",
-    "note": "Inclusion consented by the commit author by email at 2026-10-13T23:17Z (receipt 36acd82eae29); selected commit 6ca8f072e615: \"perf: cache public reads and warm backend on app startup\". LICENSE file at pin 6ca8f072e615 detected as MPL-2.0 by the GitHub licence API on 2026-12-08; used under that licence with attribution. Pinned to head 6ca8f072e615 (contains the selected commit): the LICENSE at the selected commit was GPL-3.0."
+    "note": "Inclusion consented by the commit author by email at 2026-10-13T23:17Z (receipt 36acd82eae29); selected commit 8852aafd1df7: \"perf: cache public reads and warm backend on app startup\". LICENSE file at pin 8852aafd1df7 detected as MPL-2.0 by the GitHub licence API on 2026-12-12; used under that licence with attribution. Pinned to head 8852aafd1df7 (contains the selected commit): the LICENSE at the selected commit was GPL-3.0."
    }
   }
  ]

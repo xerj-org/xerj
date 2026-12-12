@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, artificial-intelligence, desktop-assistant queries this for how Alsehli/YOEAI implements it: YOEAI 2.0 \u2014 A personal, non-profit, local-first Windows AI assistant with conversations, voice, specialized agents and controlled desktop to (selected work: source, the project root)",
+ "domain": "an agent working on ai-agents, artificial-intelligence, desktop-assistant queries this for how Alsehli/YOEAI implements it: YOEAI 3.0 is a local-first Windows AI app for private chat, animated infographics, and PDF reports (selected work: source, the project root)",
  "repos": [
   {
    "repo": "YOEAI",

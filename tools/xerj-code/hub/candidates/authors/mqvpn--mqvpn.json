@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on http3, network-programming, quic queries this for how mqvpn/mqvpn implements it: Multipath VPN using MASQUE and Multipath QUIC (selected work: tests, src, src/bind)",
+ "domain": "an agent working on http3, network-programming, quic queries this for how mqvpn/mqvpn implements it: Cross-platform multipath VPN powered by MASQUE and Multipath QUIC. Bandwidth aggregation, seamless failover, and redundant transmission (selected work: tests, src, src/bind)",
  "repos": [
   {
    "repo": "mqvpn",
