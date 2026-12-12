@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, claude, code-editor queries this for how chakra3301/OrionTerminal implements it: AI workstation: one desktop shell hosting three Claude-native apps \u2014 a code editor (Orion), personal Notion (Archives 47), and a design stud (selected work: src/identity, src/shell, src/features)",
+ "domain": "an agent working on ai, claude, code-editor queries this for how chakra3301/OrionTerminal implements it: Orion Studio brings linked notes, a code editor and a design canvas into one Mac app. Work locally or connect an AI provider. Built with Tau (selected work: src/identity, src/shell, src/features)",
  "repos": [
   {
    "repo": "OrionTerminal",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on astro, compiler-design, css queries this for how SrivarsanK/Glide implements it: Open-source local visual editor for Vite, React, Vue, Svelte, Astro & HTML. Click live elements on your dev server and write atomic AST diff (selected work: packages/overlay, src/__tests__, packages/ast-writer)",
+ "domain": "an agent working on astro, compiler-design, html queries this for how SrivarsanK/Glide implements it: Open-source local visual editor for Vite (React, Vue, Svelte, Astro, HTML) & Next.js. Edit live UI and Tailwind CSS visually, write splice-o (selected work: packages/overlay, src/__tests__, packages/ast-writer)",
  "repos": [
   {
    "repo": "Glide",
