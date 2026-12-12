@@ -8,15 +8,15 @@
   {
    "repo": "Fathom",
    "url": "https://github.com/eraevous/Fathom",
-   "sha": "3124fa864128f1d06b2cf0932978001e954902d4",
-   "licence": "MIT (LICENSE file at pin 3124fa864128, GitHub licence API 2026-12-12)",
+   "sha": "7c617c6e302029f44a307f59138210ff9acacc84",
+   "licence": "MIT (LICENSE file at pin 7c617c6e3020, GitHub licence API 2026-12-12)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T16:41Z",
     "consent_receipt": "fb4aafd28983",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T16:41Z (receipt fb4aafd28983); pinned to the default-branch head. LICENSE file at pin 3124fa864128 detected as MIT by the GitHub licence API on 2026-12-12; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T16:41Z (receipt fb4aafd28983); pinned to the default-branch head. LICENSE file at pin 7c617c6e3020 detected as MIT by the GitHub licence API on 2026-12-12; used under that licence with attribution."
    }
   }
  ]
