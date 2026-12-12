@@ -481,8 +481,25 @@ fn sniff_bytes(
             .is_some_and(|ext| {
                 // #2732: a Vue/Svelte component opens with `<template>` or `<script>`
                 // and used to fall to the XML branch below, whose extractor junked it.
-                crate::extract::code::is_code_ext(ext)
-                    || crate::extract::code::is_component_ext(ext)
+                // `.astro` and `.mdx` can be pure markup/prose docs; promote them
+                // to Code only when they carry code blocks (frontmatter / `<script`
+                // for Astro; top-level ESM `import`/`export` for MDX).
+                let e = ext.to_ascii_lowercase();
+                if crate::extract::code::is_code_ext(&e) || matches!(e.as_str(), "vue" | "svelte") {
+                    true
+                } else if e == "astro" {
+                    let trimmed = text.trim_start();
+                    trimmed.starts_with("---\n")
+                        || trimmed.starts_with("---\r\n")
+                        || text.contains("<script")
+                } else if e == "mdx" {
+                    text.lines().any(|l| {
+                        let t = l.trim_start();
+                        t.starts_with("import ") || t.starts_with("export ")
+                    })
+                } else {
+                    false
+                }
             })
     {
         let mut s = mk(Family::Code);
