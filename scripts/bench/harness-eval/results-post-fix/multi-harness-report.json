@@ -1,0 +1,162 @@
+{
+  "meta": {
+    "xerj_version": "xerj v1.0.0-rc.106",
+    "repo_sha": "0bc9afc3d",
+    "autoindex_ms": 289.83,
+    "models": [],
+    "arms": [
+      "plain",
+      "default_init",
+      "xerj_first"
+    ],
+    "tasks_per_arm": 5
+  },
+  "contracts": {
+    "claude_code": {
+      "init_rc": 0,
+      "hooks_rc": 0,
+      "claude_md_bytes": 815,
+      "claude_md_has_prefix": true,
+      "mcp_json_registered": true,
+      "mcp_default_tool_count": 10,
+      "mcp_default_bytes": 7997,
+      "mcp_core_tool_count": 5,
+      "mcp_core_bytes": 6927,
+      "hooks_events": [
+        "PostToolUse",
+        "PreToolUse",
+        "UserPromptSubmit"
+      ],
+      "pre_bash_rg_rewritten": true,
+      "pre_bash_rg_cmd": "/home/make/ai/xerj-wt-neon/engine/target/release/xerj rg -n stripe_customer_id .",
+      "pre_bash_grep_rewritten": true,
+      "pre_bash_grep_cmd": "/home/make/ai/xerj-wt-neon/engine/target/release/xerj grep -rn InvoiceReconciler .",
+      "post_grep_raw_bytes": 101209,
+      "post_grep_compacted_bytes": 296,
+      "post_grep_compacted": true,
+      "post_grep_reduction_pct": 99.7,
+      "conversational_prefetch_bytes": 0,
+      "search_prefetch_bytes": 1328,
+      "search_prefetch_hit_ledger": true
+    },
+    "codex_cli": {
+      "codex_toml_created": true,
+      "codex_toml_has_mcp_xerj": true,
+      "agents_md_has_prefix": true,
+      "mcp_handshake_has_search_and_def": true
+    }
+  },
+  "meatl_format_ab": {
+    "totals_bytes": {
+      "grep": 591162,
+      "json": 51613,
+      "cli_default": 5888,
+      "meatl_passage": 4941,
+      "meatl": 1067
+    },
+    "totals_est_tokens": {
+      "grep": 147790.5,
+      "json": 12903.2,
+      "cli_default": 1472.0,
+      "meatl_passage": 1235.2,
+      "meatl": 266.8
+    },
+    "savings_vs_cli_default_pct": {
+      "meatl_passage": 16.1,
+      "meatl": 81.9
+    },
+    "savings_vs_json_pct": {
+      "cli_default": 88.6,
+      "meatl_passage": 90.4,
+      "meatl": 97.9
+    },
+    "savings_vs_grep_pct": {
+      "cli_default": 99.0,
+      "meatl_passage": 99.2,
+      "meatl": 99.8
+    },
+    "queries": [
+      {
+        "query": "sql_stripe_col",
+        "grep_bytes": 101209,
+        "json_bytes": 8339,
+        "cli_default_bytes": 1357,
+        "meatl_passage_bytes": 917,
+        "meatl_bytes": 264
+      },
+      {
+        "query": "sql_alter_vat",
+        "grep_bytes": 100868,
+        "json_bytes": 6219,
+        "cli_default_bytes": 817,
+        "meatl_passage_bytes": 1118,
+        "meatl_bytes": 199
+      },
+      {
+        "query": "sql_sqlc_cte",
+        "grep_bytes": 68,
+        "json_bytes": 4514,
+        "cli_default_bytes": 405,
+        "meatl_passage_bytes": 293,
+        "meatl_bytes": 40
+      },
+      {
+        "query": "proto_def",
+        "grep_bytes": 17408,
+        "json_bytes": 1893,
+        "cli_default_bytes": 270,
+        "meatl_passage_bytes": 191,
+        "meatl_bytes": 79
+      },
+      {
+        "query": "gql_def",
+        "grep_bytes": 17298,
+        "json_bytes": 946,
+        "cli_default_bytes": 139,
+        "meatl_passage_bytes": 63,
+        "meatl_bytes": 37
+      },
+      {
+        "query": "prisma_def",
+        "grep_bytes": 17305,
+        "json_bytes": 964,
+        "cli_default_bytes": 147,
+        "meatl_passage_bytes": 71,
+        "meatl_bytes": 40
+      },
+      {
+        "query": "tf_bucket",
+        "grep_bytes": 100859,
+        "json_bytes": 11796,
+        "cli_default_bytes": 603,
+        "meatl_passage_bytes": 418,
+        "meatl_bytes": 73
+      },
+      {
+        "query": "openapi_ops",
+        "grep_bytes": 118110,
+        "json_bytes": 11894,
+        "cli_default_bytes": 688,
+        "meatl_passage_bytes": 797,
+        "meatl_bytes": 108
+      },
+      {
+        "query": "rust_def",
+        "grep_bytes": 118037,
+        "json_bytes": 4011,
+        "cli_default_bytes": 1114,
+        "meatl_passage_bytes": 1015,
+        "meatl_bytes": 169
+      },
+      {
+        "query": "absent_id",
+        "grep_bytes": 0,
+        "json_bytes": 1037,
+        "cli_default_bytes": 348,
+        "meatl_passage_bytes": 58,
+        "meatl_bytes": 58
+      }
+    ]
+  },
+  "opencode_runs": []
+}
