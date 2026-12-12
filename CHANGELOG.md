@@ -120,15 +120,10 @@ this build does not have, the known issues say so.
   against the citing file's folder.
 - `xerj rg` with an empty piped stdin (agent subprocesses) searches the
   given paths instead of waiting on stdin.
-- `xerj search` prints no `NOT FOUND` on stdout when no index exists for
-  the prefix, and no stale "none matched" hint when the working-tree
-  overlay found hits.
-- `xerj memory list` printed nothing without `--json`.
 - Hooks installed in a project now fire from its subdirectories.
 - `xerj def --brief` on a Rust item with `#[derive]` (or a decorated
   Python function) printed the attribute line instead of the
   declaration.
-- `xerj mcp --profile core` listed five tools but still served the others.
 - `xerj code`: the symbol passage of a section that starts mid-file
   showed the wrong lines.
 - MCP `xerj_def`: `lang: "rs"` matches like `lang: "rust"`.
