@@ -32,9 +32,11 @@ this build does not have, the known issues say so.
   rare identifier the question names, instead of files that only share
   its other words.
 - **A first answer on a folder that is not indexed yet.** `xerj
-  prefetch` and `xerj search` answer from a literal scan of the working
-  directory (never `/` or `$HOME`) while no index exists, so the first
-  question in a new repository does not wait for `xerj autoindex`.
+  prefetch` (and so the prompt hooks) answers from a literal scan of the
+  working directory (never `/` or `$HOME`) while no index exists, so the
+  first question in a new repository does not wait for `xerj autoindex`.
+  `xerj search` still answers only from an index: on a prefix with none
+  it says so and names `xerj autoindex <folder>`.
 - **`xerj prefetch` stays silent on turns that ask for no search**: a
   conversational follow-up, a shell or edit action, or arithmetic gets
   0 bytes, unless the prompt names code or asks where, how or what.
