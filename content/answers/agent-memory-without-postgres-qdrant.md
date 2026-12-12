@@ -40,7 +40,7 @@ faq:
   - q: "What's a simple way to give an agent long-term memory on my laptop?"
     a: "Store facts with `POST /_memory/{namespace}` on a local node and read them back with `_recall`. Peak resident size across the whole memory run was 100,928 kB."
   - q: "What's the simplest local memory for a coding agent?"
-    a: "One namespace on one local node. The default embedder is lexical feature hashing inside the binary, so the store path needs no model download and no API key."
+    a: "One namespace on one local node, and no API key on either embedder. From rc.106 a new namespace embeds with the built-in neural model, which runs inside the binary after a one-time ~90 MB download; `--embed-mode lexical` keeps the store path free of any model download."
   - q: "Which ports does the node open?"
     a: "Three, all bound to 127.0.0.1 in our capture: 8430 for the native REST API, 8431 for gRPC and 9430 for the Elasticsearch-compatible API."
   - q: "Where is the memory actually stored?"
@@ -48,7 +48,7 @@ faq:
   - q: "What do I give up by not running a vector database?"
     a: "Multi-node serving. XERJ is single-node, with no replication, no sharding and no failover, so one host is the whole deployment."
   - q: "Does the memory path need a model or an API key?"
-    a: "No. The default embedder is lexical feature hashing inside the binary, and our capture saw 0 non-loopback connections during store and recall."
+    a: "No API key. Our capture ran the lexical embedder inside the binary (the default before rc.106) and saw 0 non-loopback connections during store and recall. From rc.106 a new namespace loads the built-in neural model instead, which is downloaded once from Hugging Face and carries no memory text; `--embed-mode lexical` keeps it model-free."
 ---
 
 **TL;DR** — Use the node that already holds your index. Agent memory is an endpoint on it: store a fact with `POST /_memory/{namespace}` and read it back with `_recall`. Our capture ran store and recall on one process with three loopback sockets. Peak resident size was 100,928 kB, and no second data service was running.

@@ -126,7 +126,7 @@ Each text output is capped at 40 lines, so a long training log does not become t
 
 Only 2 notebooks were indexed, so this run demonstrates the extraction unit and the locator rather than notebook-scale behavior. XERJ does not run, render or convert a notebook, and it fetched nothing over the network. R Markdown (`.Rmd`), Quarto (`.qmd`) and Jupytext or marimo `.py` notebooks are not read as notebooks.
 
-XERJ runs single-node here, with no replication and no failover. The default embedder in XERJ is lexical feature hashing, so a query and a paraphrase that share no words do not match. Neural embeddings are opt-in through `--embed-mode neural`.
+XERJ runs single-node here, with no replication and no failover. From rc.106 a new index embeds prose-like fields with the built-in neural model, so a `semantic` or hybrid query can match a paraphrase there. This capture ran the lexical embedder (the default before rc.106), where a query and a paraphrase that share no words do not match.
 
 Every number above comes from RUN-C, captured on 2026-10-05 on a build of `main` after v1.0.0-rc.82 (commit `06185966`); notebook extraction is not in the v1.0.0-rc.82 release itself. The binary was a `quick` profile build, so no wall-clock figure from this run is published as a performance number.
 

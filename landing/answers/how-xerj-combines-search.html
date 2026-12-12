@@ -156,7 +156,7 @@
       "name": "Will hybrid search find synonyms of my query terms?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Not on a default node. The default embedder is lexical feature hashing, so fusing it with BM25 combines two lexical signals. Start the node with --embed-mode neural for paraphrase matching."
+        "text": "It depends on the index's embedder. From rc.106 a new index embeds prose-like fields with the built-in neural model, so its vector side can match a paraphrase. An index built earlier, or with --embed-mode lexical, uses lexical feature hashing, and fusing that with BM25 combines two lexical signals. GET /v1/embedding/identity?index=<name> says which."
       }
     },
     {
@@ -280,8 +280,8 @@
   <p>Rank positions are comparable without normalization, which is the whole reason the fusion step exists. A document that appears in both lists collects a contribution from each, so agreement between the two signals moves it up.</p>
   <p>The <a href="/answers/reciprocal-rank-fusion-when-to-use">Reciprocal Rank Fusion page</a> works one fused score out by hand against a captured response.</p>
   <h2>Which embedder the vector half uses</h2>
-  <p>The vector sub-query searches whatever embedder the node started with. The default embedder is lexical feature hashing, so it matches terms and sub-words rather than meaning, and fusing it with BM25 combines two lexical signals.</p>
-  <p>Start the node with <code class="inline">--embed-mode neural</code> when you want the vector half to match a paraphrase. The route <code class="inline">GET /v1/embedding/identity</code> reports the backend the node actually loaded. Read it before you judge a ranking.</p>
+  <p>The vector sub-query embeds the query with the embedder the index recorded when it was built. From rc.106 that is the built-in neural model for a new index with prose-like fields. On an index built earlier, or with <code class="inline">--embed-mode lexical</code>, it is lexical feature hashing, which matches terms and sub-words rather than meaning, and fusing it with BM25 combines two lexical signals.</p>
+  <p>From rc.106 a new index with prose-like fields gets the neural model, so its vector half can match a paraphrase; <code class="inline">--embed-mode neural</code> makes the node refuse to start without it. The route <code class="inline">GET /v1/embedding/identity</code> reports what a new index gets, and <code class="inline">GET /&lt;index&gt;/_xerj_vectors</code> what one index runs. Read them before you judge a ranking.</p>
   <h2>When one signal alone is the better request</h2>
   <p>Send a plain <code class="inline">match</code> when the user typed an identifier, an error string or a quoted phrase. Exact terms are what BM25 is for. A fused list can push an exact match down behind a vector neighbour.</p>
   <p>Send a plain <code class="inline">knn</code> when you already hold an embedding and the wording is expected to differ. Reach for <code class="inline">hybrid</code> when you do not know which of the two the query is. That is the common case for a question a person typed.</p>
@@ -300,7 +300,7 @@
   <h3>Do I have to supply the query vector myself?</h3>
   <p>For a <code class="inline">knn</code> sub-query, yes. Send the floats in <code class="inline">query_vector</code>, using the same embedder the node indexed with, or the distances are meaningless.</p>
   <h3>Will hybrid search find synonyms of my query terms?</h3>
-  <p>Not on a default node. The default embedder is lexical feature hashing, so fusing it with BM25 combines two lexical signals. Start the node with <code class="inline">--embed-mode neural</code> for paraphrase matching.</p>
+  <p>It depends on the index's embedder. From rc.106 a new index embeds prose-like fields with the built-in neural model, so its vector side can match a paraphrase. An index built earlier, or with <code class="inline">--embed-mode lexical</code>, uses lexical feature hashing, and fusing that with BM25 combines two lexical signals. <code class="inline">GET /v1/embedding/identity?index=&lt;name&gt;</code> says which.</p>
   <h3>Which fusion methods can I choose?</h3>
   <p><code class="inline">rrf</code> and <code class="inline">linear</code>. <code class="inline">rrf</code> uses rank position with a default k of 60; <code class="inline">linear</code> adds weighted scores and lets one signal dominate.</p>
   <h2>Related</h2>
@@ -313,7 +313,7 @@
     <li><a href="/answers/what-is-hybrid-search">What is hybrid search?</a></li>
     <li><a href="/answers/bm25-vs-vector-search">BM25 vs vector search: which one should you use?</a></li>
     <li><a href="/answers/mcp-api-search-or-vector-search">Should an agent use API search or vector search?</a> <span class="mute">· same intent: retrieval research and eval</span></li>
-    <li><a href="/answers/do-search-embeddings-help">When should I turn on neural embeddings, and when is the lexical default enough?</a> <span class="mute">· same intent: retrieval research and eval</span></li>
+    <li><a href="/answers/do-search-embeddings-help">When do neural embeddings help, and when is lexical matching enough?</a> <span class="mute">· same intent: retrieval research and eval</span></li>
     <li><a href="/answers/hybrid-search-quality-measured-ndcg">How much better is hybrid search than BM25? Measured nDCG numbers</a> <span class="mute">· same intent: retrieval research and eval</span></li>
   </ul>
 </main>
@@ -352,7 +352,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

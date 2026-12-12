@@ -295,7 +295,7 @@
  {"_index":"cfg-docs","_score":0.30869728,"_source":{"ax_dataset":"docs","ax_format":"yaml","ax_path":"cluster.yaml"}}]}}
 </code></pre>
   <h2>The embedder behind the body field</h2>
-  <p>XERJ elects <code class="inline">body</code> as a <code class="inline">semantic_text</code> field on document datasets. The default embedder is lexical feature hashing, and the neural embedder is opt-in through <code class="inline">--embed-mode neural</code>. A <code class="inline">match</code> query on a <code class="inline">semantic_text</code> field runs BM25, not kNN, so the bool query above is full-text search.</p>
+  <p>XERJ elects <code class="inline">body</code> as a <code class="inline">semantic_text</code> field on document datasets. From rc.106 a new index embeds it with the built-in neural model; an index built earlier, or with <code class="inline">--embed-mode lexical</code>, keeps lexical feature hashing. A <code class="inline">match</code> query on a <code class="inline">semantic_text</code> field runs BM25, not kNN, so the bool query above is full-text search.</p>
   <h2>What the capture does not show</h2>
   <p>The capture indexed 2 config files on 1 single-node XERJ process. This run measured no large config repository. Treat the field table as the shape of the result, not as a size claim or a timing claim.</p>
   <h2>FAQ</h2>
@@ -358,7 +358,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class="active"><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

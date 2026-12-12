@@ -32,7 +32,7 @@ curl -s http://127.0.0.1:9200/v1/embedding/identity
 
 ### Command 2
 
-Note: Start a single-node process with the default lexical embedder.
+Note: Start a single-node process. The capture's node predates rc.106 and embedded with the lexical embedder by default.
 
 ```sh
 xerj --insecure --data-dir ./xerj-data
@@ -40,7 +40,7 @@ xerj --insecure --data-dir ./xerj-data
 
 ### Command 3
 
-Note: Start a node with the opt-in neural embedder instead.
+Note: Start a node that requires the neural embedder at startup.
 
 ```sh
 xerj --insecure --data-dir ./xerj-neural --embed-mode neural
@@ -48,7 +48,7 @@ xerj --insecure --data-dir ./xerj-neural --embed-mode neural
 
 ## The default embedder never leaves the host
 
-XERJ embeds documents in-process, and the default embedder is lexical feature hashing with no model file. A sampler polled the node's sockets every 50 ms across 42 samples covering 3.51 s, which was the entire life of the node. The sampler observed 0 non-loopback peers.
+XERJ embeds documents in-process. This capture ran lexical feature hashing, which has no model file (the default before rc.106; from rc.106 a new index loads the built-in neural model, downloaded once from Hugging Face). A sampler polled the node's sockets every 50 ms across 42 samples covering 3.51 s, which was the entire life of the node. The sampler observed 0 non-loopback peers.
 
 That window covered index creation, a 20-document evaluation corpus, 2,048 routing vectors, a 100-document cost corpus and every query. The method is a sampler and not a packet capture, so a connection that opened and closed inside one 50 ms gap would be missed.
 
@@ -58,7 +58,7 @@ Ask the node which embedder it runs before you budget for anything.
 curl -s http://127.0.0.1:9200/v1/embedding/identity
 ```
 
-The captured answer on a default node names the backend directly.
+The captured answer names the backend directly. It came from a node before rc.106, so it says lexical; an rc.106 node that can load the model answers neural for a new index.
 
 ```json
 { "data": { "backend": "lexical", "dimensions": 384, "resumable": true } }
@@ -81,7 +81,7 @@ Batching is the whole cost story here. A provider that bills per request sees 2 
 
 ## The cheap path costs retrieval quality
 
-The default lexical embedder is measurably weaker at the job people buy embeddings for. On 8 judged queries over a 20-document labeled corpus, the lexical default scored precision@3 0.4167 and recall 0.7083. The same queries under `--embed-mode neural` scored 0.6667 and 1.0.
+The lexical embedder is measurably weaker at the job people buy embeddings for. On 8 judged queries over a 20-document labeled corpus, it scored precision@3 0.4167 and recall 0.7083. The same queries under `--embed-mode neural` scored 0.6667 and 1.0.
 
 BM25 scored precision@3 0.375 and recall 0.6875 in both modes, exactly as it must, because term matching does not depend on the embedder. Read the gap as a fixture result on 20 documents, not as a general quality claim.
 
@@ -95,7 +95,7 @@ Each mode is a start-time choice on one single-node process. The neural model do
 | `--embed-mode neural` | 0 after the model download | CPU time in the node |
 | Proxy | 2 calls per 100 documents in the capture | Your provider's price list |
 
-Start a node on the opt-in neural embedder when the lexical default misses synonyms.
+If an index built before rc.106 runs the lexical embedder and misses synonyms, re-index it on rc.106 or later (or under `--embed-mode neural`) to get the neural model.
 
 ```sh
 xerj --insecure --data-dir ./xerj-neural --embed-mode neural
@@ -119,11 +119,11 @@ The capture recorded exactly 2 HTTP calls for 100 documents, batched 64 and 36. 
 
 ### Which embedder does XERJ use by default?
 
-The default embedder is lexical feature hashing with 384 dimensions and no model file. The neural embedder is opt-in through --embed-mode neural.
+It depends on the index. From rc.106 a new index with prose-like fields gets the built-in neural model, all-MiniLM-L6-v2, run in-process after a one-time download. An index built earlier, or with --embed-mode lexical, uses lexical feature hashing with 384 dimensions and no model file. Neither calls a paid API.
 
 ### Is the free default embedder good enough?
 
-Not always. On one 20-document judged set the lexical default reached recall 0.7083 while --embed-mode neural reached 1.0, so the cheap path costs quality.
+Not always. On one 20-document judged set the lexical embedder reached recall 0.7083 while the neural embedder reached 1.0, so the cheapest path costs quality.
 
 ### Does the neural embedder call an API?
 
@@ -135,7 +135,7 @@ Call GET /v1/embedding/identity on the native REST port. The backend field reads
 
 ## Related
 
-- [When should I turn on neural embeddings, and when is the lexical default enough?](/answers/do-search-embeddings-help)
+- [When do neural embeddings help, and when is lexical matching enough?](/answers/do-search-embeddings-help)
 - [I want local search that works offline, no cloud embeddings. What are my options?](/answers/local-embeddings-without-openai-api)
 - [Should my agent call a search API or stand up Qdrant for persistent memory?](/compare/xerj-vs-vector-database)
 - [Can I route tickets or filter spam from labelled history, without an LLM call?](/answers/classify-text-from-labelled-history-without-llm)

@@ -60,7 +60,7 @@ Full-text search finds documents that contain your tokens and ranks them with BM
 
 Hybrid search sends both sub-queries in one request and fuses the two ranked lists with Reciprocal Rank Fusion.
 
-XERJ stores the inverted index and the `dense_vector` field in the same index, so all three are clauses against one endpoint. The default embedder behind the vector clause is lexical feature hashing, and `--embed-mode neural` is the opt-in that replaces it.
+XERJ stores the inverted index and the `dense_vector` field in the same index, so all three are clauses against one endpoint. The vector clause uses the index's own embedder: from rc.106 the built-in neural model for a new index with prose-like fields, and lexical feature hashing for an index built earlier or with `--embed-mode lexical`.
 
 ## Three queries where the modes differ
 
@@ -72,7 +72,7 @@ Our capture ran 8 judged queries against 20 labeled documents on a single-node h
 | `how does the index recover after a restart` | d07, d08 | d04, d08, d07 | d08, d04, d10 | d08, d04, d10 |
 | `tail latency` | d14 | d14, d07, 2 total hits | d14, d07, d15 | d14, d07, d15 |
 
-The first row is a recall failure and a precision failure at once. BM25 found the one document containing the literal token `car`. The vector clause added `Coffee bean storage` and `Inverted index basics` instead of the two synonym documents, because the lexical default embedder cannot connect a synonym.
+The first row is a recall failure and a precision failure at once. BM25 found the one document containing the literal token `car`. The vector clause added `Coffee bean storage` and `Inverted index basics` instead of the two synonym documents, because the lexical embedder this run used cannot connect a synonym.
 
 The second row is the one query in 8 where the top hit changes. BM25 put `Canine behaviour notes` first because that document repeats common words from the question. Both vector-backed modes put `Checkpoint journal replay` first, one of the two judged documents.
 
@@ -143,7 +143,7 @@ For one folder on one host it is usually more parts than the job needs. XERJ kee
 
 ### Do I even need embeddings for search, or is full-text enough?
 
-Full-text is enough when people type words that appear in the files. On our 8 judged queries BM25 scored 0.375 precision at 3 and kNN 0.4167, both on the lexical default embedder.
+Full-text is enough when people type words that appear in the files. On our 8 judged queries BM25 scored 0.375 precision at 3 and kNN 0.4167, both on the lexical embedder (the default before rc.106).
 
 ### When should I combine keyword search and vector search?
 
@@ -164,7 +164,7 @@ Only when seven conditions hold, including cosine similarity, no filter and at l
 ## Related
 
 - [How do I build RAG without a vector database?](/answers/rag-without-vector-database)
-- [When should I turn on neural embeddings, and when is the lexical default enough?](/answers/do-search-embeddings-help)
+- [When do neural embeddings help, and when is lexical matching enough?](/answers/do-search-embeddings-help)
 - [Should an agent use API search or vector search?](/answers/mcp-api-search-or-vector-search)
 - [Should my agent call a search API or stand up Qdrant for persistent memory?](/compare/xerj-vs-vector-database)
 - [BM25 vs vector search: which one should you use?](/answers/bm25-vs-vector-search)

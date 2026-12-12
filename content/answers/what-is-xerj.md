@@ -118,7 +118,7 @@ Each namespace is an ordinary index named `.xerj-memory-{namespace}` under the n
 
 From rc.106 a new index embeds with a MiniLM-class neural model on the local CPU, after a one-time download, when the node can load it. Offline, or on an index built before rc.106, the embedder is lexical feature hashing over word unigrams and character trigrams. That one loads no model file, makes no network call, and matches wording rather than meaning.
 
-`XERJ_AUTO_NEURAL=0` or `--embed-mode lexical` keeps lexical, and `--embed-mode neural` refuses to start without the model. `GET /v1/embedding/identity?index=<name>` reports the backend an index runs.
+`XERJ_AUTO_NEURAL=0` or `--embed-mode lexical` keeps lexical, and `--embed-mode neural` refuses to start without the model. `GET /<name>/_xerj_vectors` reports the backend an index runs (`"embedder":"neural"`); on rc.106, so does `GET /v1/embedding/identity?index=<name>`.
 
 ## The license and the shape of the binary
 

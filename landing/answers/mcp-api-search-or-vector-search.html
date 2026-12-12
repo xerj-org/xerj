@@ -323,7 +323,7 @@
 </code></pre>
   <h2>Which tool to call by default</h2>
   <p>Call <code class="inline">xerj_search</code> first. The tool needs no embedder, no field name and no vector, and it answers structured and phrase questions directly. Escalate to <code class="inline">xerj_hybrid_search</code> when the first result set looks too narrow.</p>
-  <p>Call <code class="inline">xerj_semantic_search</code> only on an index that embeds with the neural model. <code class="inline">GET /v1/embedding/identity?index=&lt;name&gt;</code> names the embedder. On a lexical index it costs an extra round trip to reach a ranking built from token overlap.</p>
+  <p>Call <code class="inline">xerj_semantic_search</code> only on an index that embeds with the neural model. <code class="inline">GET /&lt;name&gt;/_xerj_vectors</code> names the embedder (<code class="inline">"embedder":"neural"</code>); on rc.106, <code class="inline">GET /v1/embedding/identity?index=&lt;name&gt;</code> does too. On a lexical index it costs an extra round trip to reach a ranking built from token overlap.</p>
   <p>When the lookup must say that nothing matched, and cite file:line when it does answer, see <a href="/answers/retrieval-that-says-not-found-with-file-line-citations">retrieval that says not found</a>.</p>
   <h2>What this capture is and is not</h2>
   <p>One single-node XERJ process, 20 labeled documents and 1 question through 4 tools. That corpus is far too small to rank retrieval methods. The binary was a <code class="inline">ci-test</code> build, so no timing from the run is a performance figure.</p>
@@ -347,7 +347,7 @@
   <h2>Related</h2>
   <ul>
     <li><a href="/answers/vector-database-vs-full-text-search">What's the actual difference between a vector database and full-text search when I have a folder?</a></li>
-    <li><a href="/answers/do-search-embeddings-help">When should I turn on neural embeddings, and when is the lexical default enough?</a></li>
+    <li><a href="/answers/do-search-embeddings-help">When do neural embeddings help, and when is lexical matching enough?</a></li>
     <li><a href="/answers/give-chatgpt-claude-local-file-access">Can ChatGPT search a folder on my laptop, or do I need something else?</a></li>
     <li><a href="/answers/reduce-embedding-api-cost">How do I reduce embedding API cost?</a></li>
     <li><a href="/answers/reciprocal-rank-fusion-when-to-use">What is Reciprocal Rank Fusion?</a></li>
@@ -391,7 +391,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

@@ -158,7 +158,7 @@
       "markdown_url": "https://xerj.org/answers/store-agent-memory-without-llm-call.md",
       "cluster": "Agent memory: model dependency",
       "updated": "2026-10-31",
-      "summary": "Send dedup true on the store call and XERJ returns the existing id instead of a second document. The default lexical embedder needs no model; neural or proxy embedding is opt-in.",
+      "summary": "Send dedup true on the store call and XERJ returns the existing id instead of a second document. No LLM is called: from rc.106 a new namespace embeds with a local neural model.",
       "intent_group": "agent memory",
       "answer": "How do I dedup agent memory so it stops filling with duplicate notes? Send dedup: true on the store call. XERJ compares the new memory against what the namespace already holds and returns the existing id with deduplicated: true instead of writing a second document. There is no generative summarization step; the configured embedder still runs.",
       "queries": [
@@ -441,7 +441,7 @@
       "updated": "2026-10-28",
       "summary": "Classify text by voting over its nearest labelled examples, with no LLM or API call. Measured: 0.933 accuracy on 77-way intent routing, 0.983 on SMS spam.",
       "intent_group": "retrieval research and eval",
-      "answer": "Can I classify text from labelled history without calling an LLM? Yes, if you already have labelled examples. Index them in XERJ, fetch the 10 nearest for each new item, and vote. Measured: 0.933 accuracy on 77-way intent routing with the opt-in neural embedder, and 0.983 on SMS spam with plain BM25.",
+      "answer": "Can I classify text from labelled history without calling an LLM? Yes, if you already have labelled examples. Index them in XERJ, fetch the 10 nearest for each new item, and vote. Measured: 0.933 accuracy on 77-way intent routing with the all-MiniLM-L6-v2 neural embedder, and 0.983 on SMS spam with plain BM25.",
       "queries": [
         "non generative model for question answering json",
         "route to bigger model when confidence low"
@@ -468,24 +468,24 @@
       "markdown_url": "https://xerj.org/answers/local-embeddings-without-openai-api.md",
       "cluster": "Embeddings: local execution",
       "updated": "2026-10-28",
-      "summary": "XERJ embeds locally in two ways. The default lexical embedder needs no model at all, and --embed-mode neural loads a cached MiniLM model on the CPU.",
+      "summary": "XERJ embeds locally in two ways. From rc.106 a new index with prose fields gets a cached MiniLM model on the CPU; the lexical embedder needs no model at all.",
       "intent_group": "retrieval research and eval",
-      "answer": "What are my options for local search that works offline with no cloud embeddings? XERJ embeds locally two ways. The default embedder is lexical feature hashing inside the binary, needs no model, and made 0 outbound connections in our capture. The opt-in --embed-mode neural loads all-MiniLM-L6-v2 from a local cache and runs on the CPU.",
+      "answer": "What are my options for local search that works offline with no cloud embeddings? XERJ embeds locally two ways, with no API key. From rc.106 a new index with prose-like fields gets the built-in neural model, all-MiniLM-L6-v2, downloaded once and run on the CPU. Lexical feature hashing needs no model and made 0 outbound connections in our capture.",
       "queries": [
         "json mode extraction local model",
         "search code by meaning offline"
       ]
     },
     {
-      "title": "When are neural embeddings worth turning on?",
+      "title": "When do neural embeddings help search?",
       "question": "Do I even need embeddings for search, or is full-text enough?",
       "canonical_url": "https://xerj.org/answers/do-search-embeddings-help",
       "markdown_url": "https://xerj.org/answers/do-search-embeddings-help.md",
       "cluster": "Embeddings: selection",
       "updated": "2026-10-31",
-      "summary": "Embeddings only helped when we opted into the neural embedder. On XERJ's lexical default, kNN promoted coffee storage above the synonyms for the query car.",
+      "summary": "Embeddings only helped with the neural embedder, which a new index gets from rc.106. On the lexical embedder, kNN promoted coffee storage above the synonyms for the query car.",
       "intent_group": "retrieval research and eval",
-      "answer": "Do I even need embeddings for search, or is full-text enough? On XERJ's default lexical embedder, full-text BM25 is close: 0.4167 precision at 3 against BM25's 0.375 on 8 judged queries. Embeddings clearly helped only after opting into --embed-mode neural, which moved precision at 3 to 0.6667 and recall to 1.0.",
+      "answer": "Do I even need embeddings for search, or is full-text enough? With XERJ's lexical embedder, full-text BM25 is close: 0.4167 precision at 3 against BM25's 0.375 on 8 judged queries. Embeddings helped only with the neural embedder, which moved precision at 3 to 0.6667 and recall to 1.0; from rc.106 a new index with prose-like fields gets it by default.",
       "queries": [
         "grep vs semantic search for coding agents",
         "bm25"
@@ -1023,7 +1023,7 @@
       "updated": "2026-10-31",
       "summary": "XERJ measured BM25, vectors and hybrid RRF on two public BEIR datasets. Hybrid won both: nDCG@10 0.6993 against 0.6572 on SciFact, with a neural embedder.",
       "intent_group": "retrieval research and eval",
-      "answer": "How much better is hybrid search than BM25 alone? On two public BEIR datasets XERJ's hybrid RRF beat both BM25 and vectors: nDCG@10 0.6993 against 0.6572 on SciFact and 0.3448 against 0.3016 on NFCorpus. Those runs used --embed-mode neural with all-MiniLM-L6-v2; the default lexical embedder is not covered.",
+      "answer": "How much better is hybrid search than BM25 alone? On two public BEIR datasets XERJ's hybrid RRF beat both BM25 and vectors: nDCG@10 0.6993 against 0.6572 on SciFact and 0.3448 against 0.3016 on NFCorpus. Those runs used --embed-mode neural with all-MiniLM-L6-v2; the lexical embedder is not covered.",
       "queries": [
         "BEIR benchmark BM25 baseline numbers",
         "bm25s vs pyserini BEIR nDCG@10 reproduction"

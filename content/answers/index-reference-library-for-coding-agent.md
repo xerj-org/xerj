@@ -62,7 +62,7 @@ faq:
   - q: "How is this different from indexing my own monorepo?"
     a: "The monorepo case is about stopping an agent loading your own tree into context. This one is about a library you did not write, cloned on purpose so the agent can read how it works. See the monorepo page for the ignore accounting."
   - q: "Do I need embeddings turned on for this?"
-    a: "No. The default embedder is lexical feature hashing, and the study ran with it. Neural embeddings are opt-in through `--embed-mode neural` and were not the measured configuration."
+    a: "No. The study ran the lexical embedder (the default before rc.106), and `xerj code` ranks by BM25 unless you pass `--mode semantic` or `--mode hybrid`. From rc.106 a corpus indexed on a default node also embeds its file bodies with the built-in neural model; that configuration was not measured here."
   - q: "Was this measured on a real private codebase?"
     a: "No. The 13 reference libraries were written for the study so they could not be in a training set. A real private codebase is the untested end state, and the page says so rather than assuming it transfers."
 ---
@@ -136,7 +136,7 @@ Reference coding is about knowledge the agent does not have. The tree is somebod
 
 Extraction is definitions only. There is no call graph, no import graph and no cross-file reference resolution, so a `defs` hit names the declaration site and never the call site.
 
-The default embedder is lexical feature hashing, not a neural model. A query and a paraphrase that share no words do not match, and neural retrieval is opt-in through `--embed-mode neural`. The study ran on the default.
+`xerj code` ranks by BM25 by default, so a query and a paraphrase that share no words do not match. The study ran the lexical embedder (feature hashing, the default before rc.106). From rc.106 a corpus indexed on a default node also gets neural vectors, which `--mode semantic` and `--mode hybrid` use.
 
 XERJ is single-node. There is no replication and no failover.
 

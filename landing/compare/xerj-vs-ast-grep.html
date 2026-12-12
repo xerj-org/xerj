@@ -311,7 +311,7 @@
   <h2>The limits you inherit with XERJ</h2>
   <p>XERJ is single-node only. There is no data-plane replication and no failover, so one host is the whole deployment.</p>
   <p>The server retains heap for every document it indexes, which is an open tracked defect. Indexing several large repositories into one long-lived node is the shape that grows it.</p>
-  <p>The default embedder is lexical feature hashing, not neural, so a differently worded question needs <code class="inline">--embed-mode neural</code>, which is opt-in and CPU-only.</p>
+  <p><code class="inline">xerj search</code> ranks by BM25, so a differently worded question can miss. From rc.106 a new index also embeds file bodies with the built-in neural model (CPU-only), which <code class="inline">semantic</code> and hybrid queries use; an index built earlier stays lexical.</p>
   <h2>What was not measured</h2>
   <p>No head-to-head was run for this page. There is no timing here, no refactor score and no task list, because the two tools do not share a task.</p>
   <p>Every ast-grep fact above comes from its own documentation, blog or repository. Read those before you decide, and then install both.</p>
@@ -388,7 +388,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

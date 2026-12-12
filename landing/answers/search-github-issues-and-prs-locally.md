@@ -62,7 +62,7 @@ xerj-done ok=true exit=0 reason=completed wall=7.2s files=2 records=1532 generat
 xerj search --url http://127.0.0.1:9217 --prefix gh -k 3 "xerj feedback --open-pr commits and pushes"
 ```
 
-Three passages came back. The command said they are lexical and that it does not consult the embedding. The default embedder is lexical feature hashing. `--embed-mode neural` was not on. Two passages were labeled `issues.jsonl:1`. The third had no line. The scores printed were 42.22, then 35.68, then 44.36, so the print order was not score order.
+Three passages came back. The command said they are lexical and that it does not consult the embedding. The capture ran the lexical embedder (the default before rc.106). Two passages were labeled `issues.jsonl:1`. The third had no line. The scores printed were 42.22, then 35.68, then 44.36, so the print order was not score order.
 
 The lines from `feedback.rs` were inside the issue text. That is a quote of the issue, not a link from the issue to the code.
 

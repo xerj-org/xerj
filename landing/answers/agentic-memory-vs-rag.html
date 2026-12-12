@@ -255,15 +255,15 @@
   <p>Agentic RAG means the agent decides when and what to search, often in several rounds. Its sources can change during work. Persisting notes or history for later tasks adds a memory workflow; the two are compatible. See <a href="/answers/agentic-rag-vs-rag">agentic RAG vs RAG</a> for a step-by-step comparison.</p>
   <h2>Simple often wins</h2>
   <p>Two 2026 arXiv preprints evaluated specific conversational-memory tasks. One found a plain raw-history RAG baseline ranked first among the compared memory systems in six of seven settings. The other found no consistent advantage for explicit memory systems over strong raw-history retrieval.</p>
-  <p>These results motivate testing a raw-history baseline alongside transformed memory. Raw-RAG uses dense retrieval, reranking and a reader LLM; its results do not measure XERJ or its default lexical embedder.</p>
+  <p>These results motivate testing a raw-history baseline alongside transformed memory. Raw-RAG uses dense retrieval, reranking and a reader LLM; its results do not measure XERJ or its lexical embedder.</p>
   <h2>How XERJ does both</h2>
   <p>XERJ is the search engine for AI agents: a new way for AI to search for data.</p>
   <ul>
     <li>RAG side: <code class="inline">xerj autoindex &lt;folder&gt;</code> makes your files searchable.</li>
     <li>Memory side: <code class="inline">POST /_memory/{namespace}</code> saves a note and <code class="inline">_recall</code> finds it. Plain query recall is BM25.</li>
-    <li>Both live in one local binary without a separate vector database. The lexical default needs no external model-provider key; secured node access uses a XERJ API key.</li>
+    <li>Both live in one local binary without a separate vector database. Neither embedder needs an external model-provider key: the neural model a new namespace gets from rc.106 runs in-process, and so does lexical feature hashing; secured node access uses a XERJ API key.</li>
   </ul>
-  <p>The default embedder is lexical feature hashing. For neural embeddings, start the node with <code class="inline">--embed-mode neural</code>. XERJ is single-node.</p>
+  <p>From rc.106 a new memory namespace embeds with the built-in neural model (all-MiniLM-L6-v2) when it loads; a namespace created earlier, or under <code class="inline">--embed-mode lexical</code>, keeps lexical feature hashing. XERJ is single-node.</p>
   <h2>Try it</h2>
   <p>Copy the prompt on this page into your coding agent. It indexes a folder, stores two facts and answers a question from both.</p>
   <h2>FAQ</h2>
@@ -331,7 +331,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

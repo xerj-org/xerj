@@ -320,7 +320,7 @@
   <p>Omnisearch is a plugin for a person searching inside Obsidian, and it keeps that job. XERJ indexes the folder from outside, so an agent can query it over HTTP or MCP with the app closed. The <a href="/compare/xerj-vs-obsidian-omnisearch">Omnisearch comparison</a> covers the trade.</p>
   <h2>What this capture does not show</h2>
   <p>No Obsidian app, plugin or sync service was involved. XERJ has no connector and fetches nothing over the network, so copy or mount the vault to local disk first.</p>
-  <p>XERJ ran single-node, with no replication and no failover. The default embedder is lexical feature hashing, so a paraphrase that shares no words with the query does not match. Neural embeddings are opt-in through <code class="inline">--embed-mode neural</code>.</p>
+  <p>XERJ ran single-node, with no replication and no failover. Notes and attachments are prose, so from rc.106 a new index embeds them with the built-in neural model, and a <code class="inline">semantic</code> or hybrid query can match a paraphrase. This capture ran the lexical embedder (the default before rc.106), where a paraphrase that shares no words with the query does not match.</p>
   <p>Every number here comes from RUN-B, captured on 2026-08-21 with a <code class="inline">ci-test</code> profile build, so no wall-clock figure is published as a performance number.</p>
   <h2>FAQ</h2>
   <h3>What's the best way to search markdown notes and PDFs in the same vault?</h3>
@@ -388,7 +388,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

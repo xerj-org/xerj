@@ -69,7 +69,7 @@ XERJ implements this as `fusion: "rrf"` inside the `hybrid` clause, with a defau
 
 ## A worked example you can check by hand
 
-Our capture ran the query `car` against one 20-document index on the default lexical embedder. XERJ embeds a `semantic_text` field with lexical feature hashing unless the node starts with `--embed-mode neural`. Treat this ranking as a mechanism demonstration, not a quality claim.
+Our capture ran the query `car` against one 20-document index on the lexical embedder, the default before rc.106. XERJ embeds a `semantic_text` field with lexical feature hashing unless the node starts with `--embed-mode neural`. Treat this ranking as a mechanism demonstration, not a quality claim.
 
 The BM25 sub-query returned exactly 1 hit. The kNN sub-query returned 3.
 
@@ -102,7 +102,7 @@ Both tied documents carry the identical fused score in the response, and this ca
 
 A tie is now ordered by arrival. The fused score comes first, then the order the documents were indexed (`_seq_no`, the Elasticsearch `_doc` order), then `_id`. That is the same rule every score-ranked page in XERJ uses. The page is the same on every run, after a restart, and before or after a flush. Listing the sub-queries in another order does not change an equal-weight result.
 
-Ties are frequent under this rule. A document at rank r in only one list and a document at rank r in only the other list both score `weight / (k + r)`. Over the 300 BEIR SciFact test queries on the lexical default, our run of the fixed build returned 1,509 adjacent pairs with identical fused scores in the top 100. The order of all 300 result lists was identical across a flush and two restarts.
+Ties are frequent under this rule. A document at rank r in only one list and a document at rank r in only the other list both score `weight / (k + r)`. Over the 300 BEIR SciFact test queries on the lexical embedder, our run of the fixed build returned 1,509 adjacent pairs with identical fused scores in the top 100. The order of all 300 result lists was identical across a flush and two restarts.
 
 The third row is worth reading closely. The score 0.031257633 for `d10` equals 1/63 plus 1/65. Fusion therefore credited a BM25 position deeper than the 3 hits that the size-3 BM25 response showed.
 
@@ -110,7 +110,7 @@ The third row is worth reading closely. The score 0.031257633 for `d10` equals 1
 
 Reciprocal Rank Fusion helps when the two lists disagree and both are partly right. On the restart question, BM25 alone put an irrelevant document first and kNN alone put a judged-relevant document first. The fused list kept the judged-relevant document in position 1.
 
-Across the 8 judged queries on the lexical default, precision at 3 was 0.375 for BM25 and 0.4167 for both kNN and `rrf`. Weighted `linear` fusion reached 0.4583, the best single result in the lexical run. Fusion did not beat every alternative here.
+Across the 8 judged queries on the lexical embedder, precision at 3 was 0.375 for BM25 and 0.4167 for both kNN and `rrf`. Weighted `linear` fusion reached 0.4583, the best single result in the lexical run. Fusion did not beat every alternative here.
 
 ## When it does not help
 

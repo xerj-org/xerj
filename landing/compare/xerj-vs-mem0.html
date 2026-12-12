@@ -117,7 +117,7 @@
       "name": "What is the main difference between XERJ and Mem0?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Mem0 calls a language model on write to extract facts and update old ones. XERJ makes no model call on write. It stores the text the agent sends and finds it later with search."
+        "text": "Mem0 calls a language model on write to extract facts and update old ones. XERJ makes no language-model call on write. It stores the text the agent sends, embeds it locally (from rc.106 with the built-in neural model on a new namespace), and finds it later with search."
       }
     },
     {
@@ -307,7 +307,7 @@
     </tbody>
   </table>
   <h2>Tested on the same data</h2>
-  <p>We ran both on the same 85 memories and 75 questions, with the same local MiniLM embedder. XERJ is lexical by default, so for these rows it ran in neural mode. The <a href="/compare/ai-agent-memory-benchmark">AI agent memory benchmark</a> has the method and the raw data.</p>
+  <p>We ran both on the same 85 memories and 75 questions, with the same local MiniLM embedder. These rows ran XERJ in neural mode (<code class="inline">--embed-mode neural</code>), the model a new memory namespace gets by default from rc.106. The <a href="/compare/ai-agent-memory-benchmark">AI agent memory benchmark</a> has the method and the raw data.</p>
   <table>
     <thead><tr><th></th><th>mem0 infer=False</th><th>mem0 infer=True</th><th>XERJ semantic</th><th>XERJ hybrid</th></tr></thead>
     <tbody>
@@ -379,7 +379,7 @@
   <h2>When to pick XERJ</h2>
   <ul>
     <li>You want to know exactly what was stored, with no model rewriting it.</li>
-    <li>You want no model call and no cloud service on the write path.</li>
+    <li>You want no language-model call and no cloud service on the write path.</li>
     <li>You want memory in the same engine as the rest of your agent's search: logs, docs, code and past sessions.</li>
     <li>Your agent speaks MCP. XERJ ships an MCP server with <code class="inline">xerj_memory_store</code> and <code class="inline">xerj_memory_recall</code>.</li>
   </ul>
@@ -402,7 +402,7 @@
   </ul>
   <h2>FAQ</h2>
   <h3>What is the main difference between XERJ and Mem0?</h3>
-  <p>Mem0 calls a language model on write to extract facts and update old ones. XERJ makes no model call on write. It stores the text the agent sends and finds it later with search.</p>
+  <p>Mem0 calls a language model on write to extract facts and update old ones. XERJ makes no language-model call on write. It stores the text the agent sends, embeds it locally (from rc.106 with the built-in neural model on a new namespace), and finds it later with search.</p>
   <h3>Does Mem0 need an OpenAI key?</h3>
   <p>Its default setup uses OpenAI: gpt-5-mini for extraction and text-embedding-3-small for embeddings. You can configure other providers, and infer=False stores raw messages with no extraction step.</p>
   <h3>Is XERJ a drop-in replacement for Mem0?</h3>
@@ -467,7 +467,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

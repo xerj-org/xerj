@@ -94,7 +94,7 @@ No container runtime and no cluster existed on the capture host. The 3 log files
 
 The captured run indexed 3 files and 720 log lines on 1 host. That size demonstrates the cross-pod query and the family assignment, not log-scale throughput. XERJ runs single-node here, with no replication and no failover.
 
-Full-text ranking on `body` uses BM25. The default embedder in XERJ is lexical feature hashing, so a query and a paraphrase that share no words do not match. Neural embeddings are opt-in through `--embed-mode neural`.
+Full-text ranking on `body` uses BM25. A log field is embedded only when autoindex elects it `semantic_text` because it reads as prose; from rc.106 a new index embeds such a field with the built-in neural model, and short templated lines get no embedder. This capture ran the lexical embedder (the default before rc.106).
 
 Every number above comes from RUN-B, captured on 2026-08-21. The binary was a `ci-test` profile build, so no wall-clock figure from this run is published as a performance number.
 

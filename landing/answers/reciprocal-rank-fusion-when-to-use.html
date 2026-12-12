@@ -281,7 +281,7 @@
   "fusion":"rrf"}},"size":3}
 </code></pre>
   <h2>A worked example you can check by hand</h2>
-  <p>Our capture ran the query <code class="inline">car</code> against one 20-document index on the default lexical embedder. XERJ embeds a <code class="inline">semantic_text</code> field with lexical feature hashing unless the node starts with <code class="inline">--embed-mode neural</code>. Treat this ranking as a mechanism demonstration, not a quality claim.</p>
+  <p>Our capture ran the query <code class="inline">car</code> against one 20-document index on the lexical embedder, the default before rc.106. XERJ embeds a <code class="inline">semantic_text</code> field with lexical feature hashing unless the node starts with <code class="inline">--embed-mode neural</code>. Treat this ranking as a mechanism demonstration, not a quality claim.</p>
   <p>The BM25 sub-query returned exactly 1 hit. The kNN sub-query returned 3.</p>
   <table>
     <thead><tr><th>list</th><th>rank 1</th><th>rank 2</th><th>rank 3</th></tr></thead>
@@ -312,11 +312,11 @@
   </table>
   <p>Both tied documents carry the identical fused score in the response, and this capture placed <code class="inline">d08</code> first. The capture predates issue #940. At that time a tie followed hash-map iteration order, so the same request could return <code class="inline">d04</code> first after a restart.</p>
   <p>A tie is now ordered by arrival. The fused score comes first, then the order the documents were indexed (<code class="inline">_seq_no</code>, the Elasticsearch <code class="inline">_doc</code> order), then <code class="inline">_id</code>. That is the same rule every score-ranked page in XERJ uses. The page is the same on every run, after a restart, and before or after a flush. Listing the sub-queries in another order does not change an equal-weight result.</p>
-  <p>Ties are frequent under this rule. A document at rank r in only one list and a document at rank r in only the other list both score <code class="inline">weight / (k + r)</code>. Over the 300 BEIR SciFact test queries on the lexical default, our run of the fixed build returned 1,509 adjacent pairs with identical fused scores in the top 100. The order of all 300 result lists was identical across a flush and two restarts.</p>
+  <p>Ties are frequent under this rule. A document at rank r in only one list and a document at rank r in only the other list both score <code class="inline">weight / (k + r)</code>. Over the 300 BEIR SciFact test queries on the lexical embedder, our run of the fixed build returned 1,509 adjacent pairs with identical fused scores in the top 100. The order of all 300 result lists was identical across a flush and two restarts.</p>
   <p>The third row is worth reading closely. The score 0.031257633 for <code class="inline">d10</code> equals 1/63 plus 1/65. Fusion therefore credited a BM25 position deeper than the 3 hits that the size-3 BM25 response showed.</p>
   <h2>When Reciprocal Rank Fusion helps</h2>
   <p>Reciprocal Rank Fusion helps when the two lists disagree and both are partly right. On the restart question, BM25 alone put an irrelevant document first and kNN alone put a judged-relevant document first. The fused list kept the judged-relevant document in position 1.</p>
-  <p>Across the 8 judged queries on the lexical default, precision at 3 was 0.375 for BM25 and 0.4167 for both kNN and <code class="inline">rrf</code>. Weighted <code class="inline">linear</code> fusion reached 0.4583, the best single result in the lexical run. Fusion did not beat every alternative here.</p>
+  <p>Across the 8 judged queries on the lexical embedder, precision at 3 was 0.375 for BM25 and 0.4167 for both kNN and <code class="inline">rrf</code>. Weighted <code class="inline">linear</code> fusion reached 0.4583, the best single result in the lexical run. Fusion did not beat every alternative here.</p>
   <h2>When it does not help</h2>
   <p>Reciprocal Rank Fusion reorders the union of the input lists and never adds a document. On the query <code class="inline">car</code> the BM25 list held 1 document and the kNN list held 3. The fused list is a reordering of those 3.</p>
   <p>The two judged synonyms, <code class="inline">Automobile maintenance schedule</code> and <code class="inline">Vehicle inspection rules</code>, were absent from both lists and stayed absent.</p>
@@ -350,7 +350,7 @@
     <li><a href="/answers/vector-database-vs-full-text-search">What's the actual difference between a vector database and full-text search when I have a folder?</a></li>
     <li><a href="/answers/mcp-api-search-or-vector-search">Should an agent use API search or vector search?</a> <span class="mute">· same intent: retrieval research and eval</span></li>
     <li><a href="/answers/hybrid-search-quality-measured-ndcg">How much better is hybrid search than BM25? Measured nDCG numbers</a> <span class="mute">· same intent: retrieval research and eval</span></li>
-    <li><a href="/answers/do-search-embeddings-help">When should I turn on neural embeddings, and when is the lexical default enough?</a> <span class="mute">· same intent: retrieval research and eval</span></li>
+    <li><a href="/answers/do-search-embeddings-help">When do neural embeddings help, and when is lexical matching enough?</a> <span class="mute">· same intent: retrieval research and eval</span></li>
   </ul>
 </main>
 <nav class="docs-nav" aria-label="Article sections">
@@ -388,7 +388,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

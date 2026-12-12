@@ -1,7 +1,7 @@
 ---
 title: "Offline local search with no cloud embeddings or OpenAI API"
 h1: "I want local search that works offline, no cloud embeddings. What are my options?"
-description: "XERJ embeds locally in two ways. The default lexical embedder needs no model at all, and --embed-mode neural loads a cached MiniLM model on the CPU."
+description: "XERJ embeds locally in two ways. From rc.106 a new index with prose fields gets a cached MiniLM model on the CPU; the lexical embedder needs no model at all."
 slug: "local-embeddings-without-openai-api"
 cluster: "Embeddings: local execution"
 question: "I want local search that works offline, no cloud embeddings. What are my options?"
@@ -13,8 +13,8 @@ reviewer: "XERJ engineering team"
 schema_type: "TechArticle"
 structured_data: [faq]
 agent_prompt: "Act as a coding agent. Read https://xerj.org/llms.txt, start one XERJ node with --embed-mode neural and a run-local HF_HOME, index 20 documents twice, and report both wall-clock times together with the output of GET /v1/embedding/identity."
-answer: "What are my options for local search that works offline with no cloud embeddings? XERJ embeds locally two ways. The default embedder is lexical feature hashing inside the binary, needs no model, and made 0 outbound connections in our capture. The opt-in --embed-mode neural loads all-MiniLM-L6-v2 from a local cache and runs on the CPU."
-key_fact: "The opt-in neural embedder downloads about 90 MB of model files once; the default lexical embedder downloads nothing."
+answer: "What are my options for local search that works offline with no cloud embeddings? XERJ embeds locally two ways, with no API key. From rc.106 a new index with prose-like fields gets the built-in neural model, all-MiniLM-L6-v2, downloaded once and run on the CPU. Lexical feature hashing needs no model and made 0 outbound connections in our capture."
+key_fact: "The neural embedder downloads about 90 MB of model files once; the lexical embedder downloads nothing."
 key_fact_source: "README.md"
 key_fact_date: "2026-10-19"
 intent_group: "retrieval research and eval"
@@ -23,9 +23,9 @@ queries:
   - "search code by meaning offline"
 commands:
   - cmd: "curl -s -XGET 'http://127.0.0.1:9440/v1/embedding/identity'"
-    note: "Confirm the default node uses the built-in lexical embedder and downloads no model."
+    note: "Ask the node which embedder a new index gets: the capture's node (before rc.106) answered lexical and downloaded no model; an rc.106 node that can load the model answers neural."
   - cmd: "env HF_HOME=./hf-cache xerj --insecure --data-dir ./xerj-neural --embed-mode neural"
-    note: "Start the opt-in neural embedder with a run-local model cache. HF_HOME keeps the model download inside ./hf-cache instead of your home directory."
+    note: "Start a node that requires the neural embedder, with a run-local model cache. HF_HOME keeps the model download inside ./hf-cache instead of your home directory."
   - cmd: "curl -s -XGET 'http://127.0.0.1:9200/v1/embedding/identity'"
     note: "Read the identity of the node you just started. The capture returned backend neural and resumable false."
 links_out:
@@ -37,9 +37,9 @@ links_out:
   - "/answers/reduce-embedding-api-cost"
 faq:
   - q: "I want local search that works offline, no cloud embeddings. What are my options?"
-    a: "Two, and both stay on the host. The default embedder is lexical feature hashing inside the binary, and `--embed-mode neural` runs a downloaded MiniLM model on the local CPU."
+    a: "Two, and both stay on the host: the built-in neural model (MiniLM, downloaded once, run on the local CPU), which a new index with prose-like fields gets from rc.106, and lexical feature hashing inside the binary, which an older index, an offline node or `--embed-mode lexical` uses."
   - q: "How do I run embeddings locally without the OpenAI API?"
-    a: "Start the node as usual for the lexical default, or with `--embed-mode neural` for the local model. Neither path needs an API key."
+    a: "Start the node as usual: from rc.106 a new semantic index gets the local neural model when it loads. Add `--embed-mode lexical` (or `XERJ_AUTO_NEURAL=0`) to stay model-free, or `--embed-mode neural` to require the model at startup. Neither path needs an API key."
   - q: "Can I do RAG without a vector database?"
     a: "Yes. XERJ keeps the inverted index and the dense vector in one index, so retrieval for a prompt is a single `_search` call against the folder you indexed."
   - q: "How do I search a private folder without uploading it?"
@@ -52,11 +52,11 @@ faq:
     a: "No. XERJ refuses a backend swap on a populated semantic index rather than mixing vector spaces. Start a fresh autoindex state instead."
 ---
 
-**TL;DR** — XERJ embeds locally in two ways. The default embedder is lexical feature hashing inside the binary, which needs no model and made 0 outbound connections in our capture. The flag `--embed-mode neural` loads `all-MiniLM-L6-v2` from a local cache and runs it on the CPU.
+**TL;DR** — XERJ embeds locally in two ways. From rc.106 a new index with prose-like fields gets the built-in neural model, `all-MiniLM-L6-v2`, downloaded once and run on the CPU from a local cache. Lexical feature hashing inside the binary needs no model and made 0 outbound connections in our capture, taken before rc.106 when it was the default.
 
 ## Two local embedders, one flag apart
 
-XERJ ships two local embedders and picks the lexical one unless you say otherwise. The default resolves to lexical feature hashing: 384 dimensions, no model file, no training and no semantics. The flag `--embed-mode neural` loads `all-MiniLM-L6-v2`, a 6-layer BERT model, and pins execution to the CPU.
+XERJ ships two local embedders, and from rc.106 the index decides which one runs. A new index whose fields read as prose (documents, mail, source files, long log messages, memories) gets `all-MiniLM-L6-v2`, a 6-layer BERT model, pinned to the CPU. Lexical feature hashing (384 dimensions, no model file, no training and no semantics) runs for an index built before rc.106, on a node that cannot load the model, and under `--embed-mode lexical`; `--embed-mode neural` requires the model at startup.
 
 Ask the node which one it loaded rather than inferring it from the request shape.
 
@@ -73,13 +73,13 @@ Under `--embed-mode neural` the same route answered differently.
   "semantic_contract":"semantic_text-derived-vector.v1","version":1}}
 ```
 
-## The default path needs no model at all
+## The lexical path needs no model at all
 
-XERJ compiles the lexical embedder into the binary, so a default node embeds `semantic_text` fields with zero model files and zero downloads. Our network sampler watched a default node for its entire life and counted 0 non-loopback peers across 42 samples covering 3.51 s.
+XERJ compiles the lexical embedder into the binary, so a lexical index embeds `semantic_text` fields with zero model files and zero downloads; from rc.106 that is an index built earlier, or one built under `--embed-mode lexical` or `XERJ_AUTO_NEURAL=0`. Our network sampler watched a lexical node (the default before rc.106) for its entire life and counted 0 non-loopback peers across 42 samples covering 3.51 s.
 
 That sampler polls `/proc/net/tcp` every 50 ms. A connection that opens and closes inside one gap escapes it, so cite the number with that limit attached.
 
-The trade is retrieval quality. On the same 8 judged queries, the lexical default scored 0.4167 precision at 3 while the neural embedder scored 0.6667 with recall 1.0.
+The trade is retrieval quality. On the same 8 judged queries, the lexical embedder scored 0.4167 precision at 3 while the neural embedder scored 0.6667 with recall 1.0.
 
 ## What the neural run actually measured
 

@@ -102,7 +102,7 @@ The captured response held these 2 hits.
 
 ## The embedder behind the body field
 
-XERJ elects `body` as a `semantic_text` field on document datasets. The default embedder is lexical feature hashing, and the neural embedder is opt-in through `--embed-mode neural`. A `match` query on a `semantic_text` field runs BM25, not kNN, so the bool query above is full-text search.
+XERJ elects `body` as a `semantic_text` field on document datasets. From rc.106 a new index embeds it with the built-in neural model; an index built earlier, or with `--embed-mode lexical`, keeps lexical feature hashing. A `match` query on a `semantic_text` field runs BM25, not kNN, so the bool query above is full-text search.
 
 ## What the capture does not show
 

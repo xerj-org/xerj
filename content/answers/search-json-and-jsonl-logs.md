@@ -117,6 +117,6 @@ Compare `_count` with the sum of the aggregation buckets whenever the number is 
 
 This is a single-node run over 2 files and 2,500 log lines on 1 host, so it demonstrates inference and exactness rather than log-scale throughput. XERJ has no replication and no failover in this configuration.
 
-Gzip is transparent on every parsed family, so a compressed log file indexes like the plain file beside it. Full-text search on `message` ranks with BM25. The default embedder in XERJ is lexical feature hashing and cannot connect a query to a synonym; neural embeddings are opt-in through `--embed-mode neural`.
+Gzip is transparent on every parsed family, so a compressed log file indexes like the plain file beside it. Full-text search on `message` ranks with BM25. Whether `message` is also embedded depends on the log: autoindex makes it `semantic_text` only when it reads as prose. In our rc.106 runs, short templated lines (about 40 characters) got no embedder and loaded no model, while sentence-like messages (about 130 characters) were embedded with the built-in neural model, deferred until after the run.
 
 Every number above comes from `RUN-A`, captured on 2026-08-21 on a 16-core AMD EPYC 9645 host.

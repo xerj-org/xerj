@@ -132,7 +132,7 @@
       "name": "Which embedder does XERJ use by default?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The default embedder is lexical feature hashing with 384 dimensions and no model file. The neural embedder is opt-in through --embed-mode neural."
+        "text": "It depends on the index. From rc.106 a new index with prose-like fields gets the built-in neural model, all-MiniLM-L6-v2, run in-process after a one-time download. An index built earlier, or with --embed-mode lexical, uses lexical feature hashing with 384 dimensions and no model file. Neither calls a paid API."
       }
     },
     {
@@ -140,7 +140,7 @@
       "name": "Is the free default embedder good enough?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Not always. On one 20-document judged set the lexical default reached recall 0.7083 while --embed-mode neural reached 1.0, so the cheap path costs quality."
+        "text": "Not always. On one 20-document judged set the lexical embedder reached recall 0.7083 while the neural embedder reached 1.0, so the cheapest path costs quality."
       }
     },
     {
@@ -242,21 +242,21 @@
     <span class="prompt-label">RUN THIS XERJ COMMAND</span>
     <code>xerj --insecure --data-dir ./xerj-data</code>
     <button type="button" class="prompt-copy" data-copy="xerj --insecure --data-dir ./xerj-data">COPY COMMAND</button>
-    <span class="hero-proof">Start a single-node process with the default lexical embedder.</span>
+    <span class="hero-proof">Start a single-node process. The capture's node predates rc.106 and embedded with the lexical embedder by default.</span>
   </div>
   <div class="prompt-card">
     <span class="prompt-label">RUN THIS XERJ COMMAND</span>
     <code>xerj --insecure --data-dir ./xerj-neural --embed-mode neural</code>
     <button type="button" class="prompt-copy" data-copy="xerj --insecure --data-dir ./xerj-neural --embed-mode neural">COPY COMMAND</button>
-    <span class="hero-proof">Start a node with the opt-in neural embedder instead.</span>
+    <span class="hero-proof">Start a node that requires the neural embedder at startup.</span>
   </div>
   <h2>The default embedder never leaves the host</h2>
-  <p>XERJ embeds documents in-process, and the default embedder is lexical feature hashing with no model file. A sampler polled the node's sockets every 50 ms across 42 samples covering 3.51 s, which was the entire life of the node. The sampler observed 0 non-loopback peers.</p>
+  <p>XERJ embeds documents in-process. This capture ran lexical feature hashing, which has no model file (the default before rc.106; from rc.106 a new index loads the built-in neural model, downloaded once from Hugging Face). A sampler polled the node's sockets every 50 ms across 42 samples covering 3.51 s, which was the entire life of the node. The sampler observed 0 non-loopback peers.</p>
   <p>That window covered index creation, a 20-document evaluation corpus, 2,048 routing vectors, a 100-document cost corpus and every query. The method is a sampler and not a packet capture, so a connection that opened and closed inside one 50 ms gap would be missed.</p>
   <p>Ask the node which embedder it runs before you budget for anything.</p>
   <pre class="code"><code class="language-sh">curl -s http://127.0.0.1:9200/v1/embedding/identity
 </code></pre>
-  <p>The captured answer on a default node names the backend directly.</p>
+  <p>The captured answer names the backend directly. It came from a node before rc.106, so it says lexical; an rc.106 node that can load the model answers neural for a new index.</p>
   <pre class="code"><code class="language-json">{ "data": { "backend": "lexical", "dimensions": 384, "resumable": true } }
 </code></pre>
   <h2>What proxy mode actually sends</h2>
@@ -274,7 +274,7 @@
   </table>
   <p>Batching is the whole cost story here. A provider that bills per request sees 2 requests, not 100, and a provider that bills per token sees the same text either way.</p>
   <h2>The cheap path costs retrieval quality</h2>
-  <p>The default lexical embedder is measurably weaker at the job people buy embeddings for. On 8 judged queries over a 20-document labeled corpus, the lexical default scored precision@3 0.4167 and recall 0.7083. The same queries under <code class="inline">--embed-mode neural</code> scored 0.6667 and 1.0.</p>
+  <p>The lexical embedder is measurably weaker at the job people buy embeddings for. On 8 judged queries over a 20-document labeled corpus, it scored precision@3 0.4167 and recall 0.7083. The same queries under <code class="inline">--embed-mode neural</code> scored 0.6667 and 1.0.</p>
   <p>BM25 scored precision@3 0.375 and recall 0.6875 in both modes, exactly as it must, because term matching does not depend on the embedder. Read the gap as a fixture result on 20 documents, not as a general quality claim.</p>
   <h2>Three ways to pay, ranked by bill</h2>
   <p>Each mode is a start-time choice on one single-node process. The neural model downloads once and then runs on the CPU inside the node, so it has no per-token price.</p>
@@ -286,7 +286,7 @@
       <tr><td>Proxy</td><td>2 calls per 100 documents in the capture</td><td>Your provider's price list</td></tr>
     </tbody>
   </table>
-  <p>Start a node on the opt-in neural embedder when the lexical default misses synonyms.</p>
+  <p>If an index built before rc.106 runs the lexical embedder and misses synonyms, re-index it on rc.106 or later (or under <code class="inline">--embed-mode neural</code>) to get the neural model.</p>
   <pre class="code"><code class="language-sh">xerj --insecure --data-dir ./xerj-neural --embed-mode neural
 </code></pre>
   <p>One warning belongs with that flag. The neural embedder is not content-addressed, so the node reports <code class="inline">resumable: false</code>, and a changed embedder needs a fresh <code class="inline">autoindex</code> state directory.</p>
@@ -298,16 +298,16 @@
   <h3>How many calls does proxy mode make?</h3>
   <p>The capture recorded exactly 2 HTTP calls for 100 documents, batched 64 and 36. Proxy mode batches inputs, so the call count is far below the document count.</p>
   <h3>Which embedder does XERJ use by default?</h3>
-  <p>The default embedder is lexical feature hashing with 384 dimensions and no model file. The neural embedder is opt-in through --embed-mode neural.</p>
+  <p>It depends on the index. From rc.106 a new index with prose-like fields gets the built-in neural model, all-MiniLM-L6-v2, run in-process after a one-time download. An index built earlier, or with --embed-mode lexical, uses lexical feature hashing with 384 dimensions and no model file. Neither calls a paid API.</p>
   <h3>Is the free default embedder good enough?</h3>
-  <p>Not always. On one 20-document judged set the lexical default reached recall 0.7083 while --embed-mode neural reached 1.0, so the cheap path costs quality.</p>
+  <p>Not always. On one 20-document judged set the lexical embedder reached recall 0.7083 while the neural embedder reached 1.0, so the cheapest path costs quality.</p>
   <h3>Does the neural embedder call an API?</h3>
   <p>No. The neural embedder runs a downloaded MiniLM-class model on the CPU inside the node, so it needs no key and no per-token billing.</p>
   <h3>How do I check what my node is doing?</h3>
   <p>Call GET /v1/embedding/identity on the native REST port. The backend field reads lexical, neural or proxy, and proxy is the only one that leaves the host.</p>
   <h2>Related</h2>
   <ul>
-    <li><a href="/answers/do-search-embeddings-help">When should I turn on neural embeddings, and when is the lexical default enough?</a></li>
+    <li><a href="/answers/do-search-embeddings-help">When do neural embeddings help, and when is lexical matching enough?</a></li>
     <li><a href="/answers/local-embeddings-without-openai-api">I want local search that works offline, no cloud embeddings. What are my options?</a></li>
     <li><a href="/compare/xerj-vs-vector-database">Should my agent call a search API or stand up Qdrant for persistent memory?</a></li>
     <li><a href="/answers/classify-text-from-labelled-history-without-llm">Can I route tickets or filter spam from labelled history, without an LLM call?</a></li>
@@ -351,7 +351,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class="active"><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

@@ -72,7 +72,7 @@ Agentic RAG means the agent decides when and what to search, often in several ro
 
 Two 2026 arXiv preprints evaluated specific conversational-memory tasks. One found a plain raw-history RAG baseline ranked first among the compared memory systems in six of seven settings. The other found no consistent advantage for explicit memory systems over strong raw-history retrieval.
 
-These results motivate testing a raw-history baseline alongside transformed memory. Raw-RAG uses dense retrieval, reranking and a reader LLM; its results do not measure XERJ or its default lexical embedder.
+These results motivate testing a raw-history baseline alongside transformed memory. Raw-RAG uses dense retrieval, reranking and a reader LLM; its results do not measure XERJ or its lexical embedder.
 
 ## How XERJ does both
 
@@ -80,9 +80,9 @@ XERJ is the search engine for AI agents: a new way for AI to search for data.
 
 - RAG side: `xerj autoindex <folder>` makes your files searchable.
 - Memory side: `POST /_memory/{namespace}` saves a note and `_recall` finds it. Plain query recall is BM25.
-- Both live in one local binary without a separate vector database. The lexical default needs no external model-provider key; secured node access uses a XERJ API key.
+- Both live in one local binary without a separate vector database. Neither embedder needs an external model-provider key: the neural model a new namespace gets from rc.106 runs in-process, and so does lexical feature hashing; secured node access uses a XERJ API key.
 
-The default embedder is lexical feature hashing. For neural embeddings, start the node with `--embed-mode neural`. XERJ is single-node.
+From rc.106 a new memory namespace embeds with the built-in neural model (all-MiniLM-L6-v2) when it loads; a namespace created earlier, or under `--embed-mode lexical`, keeps lexical feature hashing. XERJ is single-node.
 
 ## Try it
 

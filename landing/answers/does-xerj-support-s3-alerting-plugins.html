@@ -307,7 +307,7 @@
   </table>
   <h2>What this page does not claim</h2>
   <p>It does not claim more alerting than one watch shape: no cron, no transforms, no notification delivery, no watch authoring in the console, and watches do not survive a restart. Those remain planned. It does not claim pre-indexed packs or a pack hub: only record packs exist. S3 as an index home shipped in v1.0.0-rc.77; before that release the same setting refused to start, and this page said so.</p>
-  <p>It does not claim the search side is limited in the same way. Full-text search, the <code class="inline">hybrid</code> query and vector search are shipping, and the default embedder is lexical feature hashing, not a neural model. The <a href="/answers/how-xerj-combines-search">hybrid retrieval page</a> covers that.</p>
+  <p>It does not claim the search side is limited in the same way. Full-text search, the <code class="inline">hybrid</code> query and vector search are shipping. From rc.106 a new index embeds its prose-like fields with the built-in neural model (all-MiniLM-L6-v2) when it loads; an index built earlier keeps lexical feature hashing. The <a href="/answers/how-xerj-combines-search">hybrid retrieval page</a> covers that.</p>
   <p>XERJ is single-node. Everything on this page describes one process on one host.</p>
   <h2>FAQ</h2>
   <h3>Can XERJ store its index in S3, send alerts, or run my own ingest plugin?</h3>
@@ -385,7 +385,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

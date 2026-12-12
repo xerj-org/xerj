@@ -66,7 +66,7 @@ Checked on 2026-10-30 against the Mem0 repository and the XERJ source.
 
 ## Tested on the same data
 
-We ran both on the same 85 memories and 75 questions, with the same local MiniLM embedder. XERJ is lexical by default, so for these rows it ran in neural mode. The [AI agent memory benchmark](/compare/ai-agent-memory-benchmark) has the method and the raw data.
+We ran both on the same 85 memories and 75 questions, with the same local MiniLM embedder. These rows ran XERJ in neural mode (`--embed-mode neural`), the model a new memory namespace gets by default from rc.106. The [AI agent memory benchmark](/compare/ai-agent-memory-benchmark) has the method and the raw data.
 
 | | mem0 infer=False | mem0 infer=True | XERJ semantic | XERJ hybrid |
 | --- | --- | --- | --- | --- |
@@ -104,7 +104,7 @@ The empty results are the honest part. A word match cannot know that "package ma
 ## When to pick XERJ
 
 - You want to know exactly what was stored, with no model rewriting it.
-- You want no model call and no cloud service on the write path.
+- You want no language-model call and no cloud service on the write path.
 - You want memory in the same engine as the rest of your agent's search: logs, docs, code and past sessions.
 - Your agent speaks MCP. XERJ ships an MCP server with `xerj_memory_store` and `xerj_memory_recall`.
 
@@ -133,7 +133,7 @@ All checked on 2026-10-30.
 
 ### What is the main difference between XERJ and Mem0?
 
-Mem0 calls a language model on write to extract facts and update old ones. XERJ makes no model call on write. It stores the text the agent sends and finds it later with search.
+Mem0 calls a language model on write to extract facts and update old ones. XERJ makes no language-model call on write. It stores the text the agent sends, embeds it locally (from rc.106 with the built-in neural model on a new namespace), and finds it later with search.
 
 ### Does Mem0 need an OpenAI key?
 

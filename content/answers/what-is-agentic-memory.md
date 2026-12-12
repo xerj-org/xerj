@@ -89,13 +89,13 @@ Saving a note is simple. The hard part is getting the right note back out when t
 
 XERJ is the search engine for AI agents: a new way for AI to search for data, in one local binary. Memory is part of the same API.
 
-- `POST /_memory/{namespace}` saves a fact. The configured embedder runs at write time; the default is lexical feature hashing.
+- `POST /_memory/{namespace}` saves a fact. The namespace's embedder runs at write time: from rc.106 a new namespace gets the built-in neural model, and an older one keeps lexical feature hashing.
 - `POST /_memory/{namespace}/_recall` finds it again. Plain `query` recall is BM25.
 - `DELETE /_memory/{namespace}/{id}` forgets one entry.
 - Each namespace is its own index. Use separately scoped API keys to restrict agents to their own namespaces; names alone are not an access boundary.
 - Over MCP, `xerj mcp` exposes the same calls as `xerj_memory_store` and `xerj_memory_recall`.
 
-The default embedder is lexical feature hashing, so `semantic: true` recall matches shared words, not meaning. Start the node with `--embed-mode neural` for a real neural embedder.
+On a namespace created before rc.106, or under `--embed-mode lexical`, the embedder is lexical feature hashing, so `semantic: true` recall matches shared words, not meaning. A namespace created on rc.106 or later embeds with the built-in neural model when it loads.
 
 ## Limits to know
 

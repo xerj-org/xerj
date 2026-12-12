@@ -297,7 +297,7 @@
 </code></pre>
   <h2>Non-ASCII text round-trips</h2>
   <p>A message written in Japanese returned 1 hit for a Japanese phrase query. The returned <code class="inline">text</code> was <code class="inline">新しいランブックを共有します。 The runbook is in the vault.</code>, byte for byte.</p>
-  <p>Full-text ranking on <code class="inline">text</code> uses BM25. The default embedder in XERJ is lexical feature hashing, so a query and a paraphrase that share no words do not match. Neural embeddings are opt-in through <code class="inline">--embed-mode neural</code>.</p>
+  <p>Full-text ranking on <code class="inline">text</code> uses BM25. A message field is embedded only when autoindex elects it <code class="inline">semantic_text</code> because it reads as prose (mostly words, about 80 characters a message or more on average); from rc.106 a new index embeds such a field with the built-in neural model. This capture ran the lexical embedder (the default before rc.106), where a query and a paraphrase that share no words do not match.</p>
   <h2>The fields a Slack message produces</h2>
   <p>One channel index produced 24 fields. XERJ inferred the types from the values, without configuration.</p>
   <table>
@@ -389,7 +389,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

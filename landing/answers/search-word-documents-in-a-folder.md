@@ -117,7 +117,7 @@ The measurement is a single-node run of 2 small files on one host, so it shows b
 
 The extractor reads the zipped OpenXML format that `.docx` uses. Convert a legacy `.doc` file to `.docx` first. Excel workbooks (`.xlsx`) and PowerPoint decks (`.pptx`) have their own extractors, so they can sit in the same folder. XERJ has no extractor for `.rtf` or `.odt`, and refuses a file in either format rather than parsing part of it.
 
-Ranking is BM25 over the extracted paragraph text. The default embedder in XERJ is lexical feature hashing and cannot connect a query to a synonym; neural embeddings are opt-in through `--embed-mode neural`.
+Ranking is BM25 over the extracted paragraph text, which cannot connect a query to a synonym. From rc.106 a new index also embeds that text with the built-in neural model for `semantic` and hybrid queries; an index built earlier, or with `--embed-mode lexical`, keeps lexical feature hashing.
 
 ## FAQ
 

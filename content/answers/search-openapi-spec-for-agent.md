@@ -108,6 +108,6 @@ This is not a universal rule, and the same second pass recorded an aggregation t
 
 The spec in this run came from the fixture generator, not from a vendor or a live API. No API server ran, and XERJ fetched nothing over the network. XERJ has no `$ref` resolver and no schema validator.
 
-XERJ runs single-node here, with no replication and no failover. The default embedder in XERJ is lexical feature hashing, so a query and a paraphrase that share no words do not match. Neural embeddings are opt-in through `--embed-mode neural`.
+XERJ runs single-node here, with no replication and no failover. From rc.106 a new index embeds prose-like fields with the built-in neural model, so a `semantic` or hybrid query can match a paraphrase there. This capture ran the lexical embedder (the default before rc.106), where a query and a paraphrase that share no words do not match.
 
 Every number above comes from RUN-B and RUN-G, captured on 2026-08-21. The binary was a `ci-test` profile build, so no wall-clock figure from these runs is published as a performance number.

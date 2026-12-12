@@ -267,13 +267,13 @@
   <h2>How XERJ does it</h2>
   <p>XERJ is the search engine for AI agents: a new way for AI to search for data, in one local binary. Memory is part of the same API.</p>
   <ul>
-    <li><code class="inline">POST /_memory/{namespace}</code> saves a fact. The configured embedder runs at write time; the default is lexical feature hashing.</li>
+    <li><code class="inline">POST /_memory/{namespace}</code> saves a fact. The namespace's embedder runs at write time: from rc.106 a new namespace gets the built-in neural model, and an older one keeps lexical feature hashing.</li>
     <li><code class="inline">POST /_memory/{namespace}/_recall</code> finds it again. Plain <code class="inline">query</code> recall is BM25.</li>
     <li><code class="inline">DELETE /_memory/{namespace}/{id}</code> forgets one entry.</li>
     <li>Each namespace is its own index. Use separately scoped API keys to restrict agents to their own namespaces; names alone are not an access boundary.</li>
     <li>Over MCP, <code class="inline">xerj mcp</code> exposes the same calls as <code class="inline">xerj_memory_store</code> and <code class="inline">xerj_memory_recall</code>.</li>
   </ul>
-  <p>The default embedder is lexical feature hashing, so <code class="inline">semantic: true</code> recall matches shared words, not meaning. Start the node with <code class="inline">--embed-mode neural</code> for a real neural embedder.</p>
+  <p>On a namespace created before rc.106, or under <code class="inline">--embed-mode lexical</code>, the embedder is lexical feature hashing, so <code class="inline">semantic: true</code> recall matches shared words, not meaning. A namespace created on rc.106 or later embeds with the built-in neural model when it loads.</p>
   <h2>Limits to know</h2>
   <p>XERJ is single-node: no replication and no failover. There is no decay and no TTL. A memory is permanent until explicitly forgotten. The only time signal is <code class="inline">stored_at</code>, which the optional <code class="inline">recency_weight</code> re-rank uses.</p>
   <h2>Try it</h2>
@@ -350,7 +350,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

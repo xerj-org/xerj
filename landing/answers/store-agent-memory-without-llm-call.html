@@ -16,7 +16,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Stop agent memory filling with duplicate notes</title>
-<meta name="description" content="Send dedup true on the store call and XERJ returns the existing id instead of a second document. The default lexical embedder needs no model; neural or proxy embedding is opt-in.">
+<meta name="description" content="Send dedup true on the store call and XERJ returns the existing id instead of a second document. No LLM is called: from rc.106 a new namespace embeds with a local neural model.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@400;700;800;900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -29,7 +29,7 @@
 <meta property="og:site_name" content="XERJ.ai">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Stop agent memory filling with duplicate notes">
-<meta property="og:description" content="Send dedup true on the store call and XERJ returns the existing id instead of a second document. The default lexical embedder needs no model; neural or proxy embedding is opt-in.">
+<meta property="og:description" content="Send dedup true on the store call and XERJ returns the existing id instead of a second document. No LLM is called: from rc.106 a new namespace embeds with a local neural model.">
 <meta property="og:url" content="https://xerj.org/answers/store-agent-memory-without-llm-call">
 <meta property="og:image" content="https://xerj.org/og/xerj-card.png">
 <meta property="og:image:width" content="1200">
@@ -38,7 +38,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Stop agent memory filling with duplicate notes">
-<meta name="twitter:description" content="Send dedup true on the store call and XERJ returns the existing id instead of a second document. The default lexical embedder needs no model; neural or proxy embedding is opt-in.">
+<meta name="twitter:description" content="Send dedup true on the store call and XERJ returns the existing id instead of a second document. No LLM is called: from rc.106 a new namespace embeds with a local neural model.">
 <meta name="twitter:image" content="https://xerj.org/og/xerj-card.png">
 <script type="application/ld+json">
 {
@@ -74,7 +74,7 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "Stop agent memory filling with duplicate notes",
-  "description": "Send dedup true on the store call and XERJ returns the existing id instead of a second document. The default lexical embedder needs no model; neural or proxy embedding is opt-in.",
+  "description": "Send dedup true on the store call and XERJ returns the existing id instead of a second document. No LLM is called: from rc.106 a new namespace embeds with a local neural model.",
   "url": "https://xerj.org/answers/store-agent-memory-without-llm-call",
   "image": "https://xerj.org/og/xerj-card.png",
   "inLanguage": "en",
@@ -132,7 +132,7 @@
       "name": "How do I keep long-term memory from repeating itself?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Deduplicate at write time and choose the threshold deliberately. The comparison uses the configured embedder, which by default is lexical feature hashing, so it matches wording rather than meaning."
+        "text": "Deduplicate at write time and choose the threshold deliberately. The comparison uses the namespace's embedder: on a namespace created on rc.106 or later that is the built-in neural model, which compares meaning; on an older one it is lexical feature hashing, which matches wording."
       }
     },
     {
@@ -156,7 +156,7 @@
       "name": "What embedder runs for semantic recall?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Lexical feature hashing by default, which is a hash function with no model and no network call. --embed-mode neural swaps in a downloaded MiniLM-class model."
+        "text": "From rc.106 a new namespace uses the built-in neural model, a MiniLM-class model downloaded once and run on the node. An older namespace, or one under --embed-mode lexical, uses lexical feature hashing, a hash function with no model and no network call."
       }
     },
     {
@@ -262,12 +262,12 @@
     <span class="prompt-label">RUN THIS XERJ COMMAND</span>
     <code>curl -s -XPOST 'http://127.0.0.1:9430/_memory/agentmem/_recall' -H 'content-type: application/json' -d '{"query":"which file documents restarting the service","semantic":true,"k":5}'</code>
     <button type="button" class="prompt-copy" data-copy="curl -s -XPOST &#x27;http://127.0.0.1:9430/_memory/agentmem/_recall&#x27; -H &#x27;content-type: application/json&#x27; -d &#x27;{&quot;query&quot;:&quot;which file documents restarting the service&quot;,&quot;semantic&quot;:true,&quot;k&quot;:5}&#x27;">COPY COMMAND</button>
-    <span class="hero-proof">Recall with server-side embedding. On a default node the embedder is lexical feature hashing.</span>
+    <span class="hero-proof">Recall with server-side embedding by the namespace's own embedder: the built-in neural model for a namespace created on rc.106 or later, lexical feature hashing for an older one.</span>
   </div>
   <h2>Turn on the near-duplicate check at write time</h2>
   <p><code class="inline">POST /_memory/{namespace}</code> accepts <code class="inline">dedup</code> and <code class="inline">dedup_threshold</code>. With <code class="inline">dedup</code> set, XERJ scores the new text against the memories the namespace already holds, using <code class="inline">dedup_threshold</code> or its default of 0.95.</p>
   <p>A cosine score at or above the threshold returns the existing id. The response carries <code class="inline">"deduplicated": true</code>, and no second document is written.</p>
-  <p>The comparison uses the embedder the node runs. On the default that is lexical feature hashing, so it matches wording and not meaning. A node started with <code class="inline">--embed-mode neural</code> changes what counts as a near-duplicate.</p>
+  <p>The comparison uses the namespace's own embedder. On a namespace created on rc.106 or later that is the built-in neural model, so near-duplicates are judged by meaning; on an older namespace, or under <code class="inline">--embed-mode lexical</code>, it is lexical feature hashing, which matches wording and not meaning. The capture on this page ran the lexical embedder.</p>
   <h2>Prefer recent memories at recall time</h2>
   <p><code class="inline">_recall</code> accepts <code class="inline">recency_weight</code>, clamped between 0 and 1, which blends the stored time into the ranking. Leave it out and the ranking is relevance only. Nothing ages out on its own, so the write-time check is what keeps the store small.</p>
   <h2>The write path preserves the text and embeds it</h2>
@@ -276,7 +276,7 @@
 </code></pre>
   <p>The stored document carries what you sent. A later <code class="inline">GET /_memory/{namespace}</code> returned the same sentence and the same <code class="inline">metadata</code> object our capture posted.</p>
   <h2>What the network watch saw</h2>
-  <p>With the default lexical backend, our capture polled <code class="inline">/proc/net/tcp</code> and <code class="inline">/proc/net/tcp6</code> against the node process tree during store and recall. The watch ran 31 samples at a 50 ms interval, covering 2.27 s and up to 7 processes. That watch counted 0 distinct non-loopback peers.</p>
+  <p>With the lexical backend, the default before rc.106, our capture polled <code class="inline">/proc/net/tcp</code> and <code class="inline">/proc/net/tcp6</code> against the node process tree during store and recall. The watch ran 31 samples at a 50 ms interval, covering 2.27 s and up to 7 processes. That watch counted 0 distinct non-loopback peers.</p>
   <pre class="code"><code class="language-json">{"count_distinct_non_loopback_peers":0,"samples_taken":31,
  "sample_interval_s":0.05,"watched_seconds":2.27,"max_pids_in_tree":7,
  "limitation":"SAMPLER, not a packet capture"}
@@ -294,7 +294,7 @@
   </table>
   <p>The choice changes the answer. Our plain-query recall put the deploy memory first at 1.4581499. The <code class="inline">semantic: true</code> recall of a related question put the latency memory first at 0.627885 instead.</p>
   <h2>The default embedder is not a model</h2>
-  <p>The <code class="inline">semantic: true</code> mode does invoke an embedder. On a default node that embedder is lexical feature hashing over word unigrams and character trigrams into 384 dimensions. That embedder loads no model file and makes no network call.</p>
+  <p>The <code class="inline">semantic: true</code> mode does invoke an embedder, and still no LLM. From rc.106 a new namespace embeds with the built-in neural model (all-MiniLM-L6-v2, on the CPU, downloaded once). An older namespace, or one under <code class="inline">--embed-mode lexical</code>, uses lexical feature hashing over word unigrams and character trigrams into 384 dimensions, which loads no model file and makes no network call.</p>
   <p>The node reports the backend directly.</p>
   <pre class="code"><code class="language-json">{"data":{"backend":"lexical","dimensions":384,"resumable":true}}
 </code></pre>
@@ -315,13 +315,13 @@
   <h3>Can I prefer recent memories when recalling?</h3>
   <p>Yes. <code class="inline">_recall</code> accepts <code class="inline">recency_weight</code>, clamped between 0 and 1, which blends the stored time into the ranking. Leave it out and the ranking is relevance only.</p>
   <h3>How do I keep long-term memory from repeating itself?</h3>
-  <p>Deduplicate at write time and choose the threshold deliberately. The comparison uses the configured embedder, which by default is lexical feature hashing, so it matches wording rather than meaning.</p>
+  <p>Deduplicate at write time and choose the threshold deliberately. The comparison uses the namespace's embedder: on a namespace created on rc.106 or later that is the built-in neural model, which compares meaning; on an older one it is lexical feature hashing, which matches wording.</p>
   <h3>Can I store agent memory without an LLM call?</h3>
   <p>Yes. A store call is one HTTP POST that writes a document. There is no generative summarization or fact-extraction step. The text is still embedded using the configured lexical, neural or proxy backend.</p>
   <h3>Does recall call a model?</h3>
   <p>Only when you ask. A plain <code class="inline">query</code> runs BM25, a supplied <code class="inline">vector</code> runs kNN on your own embedding, and <code class="inline">semantic: true</code> embeds server-side.</p>
   <h3>What embedder runs for semantic recall?</h3>
-  <p>Lexical feature hashing by default, which is a hash function with no model and no network call. <code class="inline">--embed-mode neural</code> swaps in a downloaded MiniLM-class model.</p>
+  <p>From rc.106 a new namespace uses the built-in neural model, a MiniLM-class model downloaded once and run on the node. An older namespace, or one under <code class="inline">--embed-mode lexical</code>, uses lexical feature hashing, a hash function with no model and no network call.</p>
   <h3>Does XERJ rewrite or summarize what I store?</h3>
   <p>No. The stored <code class="inline">text</code> is the text you sent. Embedding creates a companion vector without rewriting the supplied text.</p>
   <h2>Evidence</h2>
@@ -331,7 +331,7 @@
   <h2>Related</h2>
   <ul>
     <li><a href="/answers/agent-memory-without-postgres-qdrant">What's a simple way to give an agent long-term memory on my laptop without Qdrant?</a></li>
-    <li><a href="/answers/do-search-embeddings-help">When should I turn on neural embeddings, and when is the lexical default enough?</a></li>
+    <li><a href="/answers/do-search-embeddings-help">When do neural embeddings help, and when is lexical matching enough?</a></li>
     <li><a href="/answers/local-embeddings-without-openai-api">I want local search that works offline, no cloud embeddings. What are my options?</a></li>
     <li><a href="/compare/xerj-vs-agent-memory-tools">XERJ vs agent memory tools: Mem0, Zep, Letta and Cognee</a></li>
     <li><a href="/compare/xerj-vs-mem0">XERJ vs Mem0: which memory fits your AI agent?</a></li>
@@ -376,7 +376,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

@@ -102,7 +102,7 @@ With `--quiet` the gate writes one JSON object to stdout and exits 4. The object
 | `narrower` | Re-run against a subdirectory; `autoindex` has no `--exclude` flag |
 | `cancel` | Index nothing and exit 0 |
 
-The `fast` option states its own limit in the capture. The default embedder is lexical feature hashing, so the saving stays small unless the node runs `--embed-mode neural`.
+The `fast` option states its own limit in the capture. On a lexical node the saving stays small. From rc.106 a new index embeds its prose-like fields with the neural model, but `xerj autoindex` defers those vectors, so keyword search is ready when the run ends either way; `fast` then also skips the background embedding.
 
 ## Answering the gate
 

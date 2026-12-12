@@ -159,7 +159,7 @@ XERJ is single-node only. There is no data-plane replication and no failover, so
 
 The server retains heap for every document it indexes, which is an open tracked defect. Indexing several large repositories into one long-lived node is the shape that grows it.
 
-The default embedder is lexical feature hashing, not neural, so a differently worded question needs `--embed-mode neural`, which is opt-in and CPU-only.
+`xerj search` ranks by BM25, so a differently worded question can miss. From rc.106 a new index also embeds file bodies with the built-in neural model (CPU-only), which `semantic` and hybrid queries use; an index built earlier stays lexical.
 
 ## What was not measured
 

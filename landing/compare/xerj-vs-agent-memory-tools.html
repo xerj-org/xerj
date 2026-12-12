@@ -116,7 +116,7 @@
       "name": "What is the main difference between XERJ and Mem0?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Mem0 extracts facts by default and supports raw inserts with infer=false. XERJ stores the supplied text and generates a search vector with its configured embedder, lexical feature hashing by default."
+        "text": "Mem0 extracts facts by default and supports raw inserts with infer=false. XERJ stores the supplied text and generates a search vector with the namespace's embedder: from rc.106 the built-in neural model for a new namespace, lexical feature hashing for an older one."
       }
     },
     {
@@ -257,7 +257,7 @@
       <tr><td>Zep and Graphiti</td><td>Zep Cloud, plus the open Graphiti framework for temporal context graphs</td><td>Graphiti: you supply the LLM</td><td>Graphiti: Apache 2.0</td></tr>
       <tr><td>Letta</td><td>harness for stateful agents with memory blocks and MemFS</td><td>runs your agent's model</td><td>Apache 2.0</td></tr>
       <tr><td>Cognee</td><td>memory platform that builds a graph of entities and relationships</td><td>local extraction model and embedder; LLM optional</td><td>Apache 2.0</td></tr>
-      <tr><td>XERJ</td><td>search engine for AI agents with a memory API</td><td>lexical by default; neural/proxy embedder optional</td><td>Apache 2.0</td></tr>
+      <tr><td>XERJ</td><td>search engine for AI agents with a memory API</td><td>BM25 recall by default; built-in neural embedder for a new namespace from rc.106, lexical or proxy optional</td><td>Apache 2.0</td></tr>
     </tbody>
   </table>
   <p>Each row comes from the project's own README, linked in the sources.</p>
@@ -280,12 +280,12 @@
     <li>The same binary also searches your files, logs and code, so memory and data sit side by side.</li>
   </ul>
   <h2>Limits you inherit with XERJ</h2>
-  <p>XERJ is single-node: no replication and no failover. It does not extract facts or build entity links for you. The default embedder is lexical feature hashing, so <code class="inline">semantic: true</code> recall matches shared words unless you start the node with <code class="inline">--embed-mode neural</code>. Memories are permanent until explicitly forgotten.</p>
+  <p>XERJ is single-node: no replication and no failover. It does not extract facts or build entity links for you. On a namespace created before rc.106 the embedder is lexical feature hashing, so <code class="inline">semantic: true</code> recall matches shared words; a namespace created on rc.106 or later embeds with the built-in neural model when it loads. Memories are permanent until explicitly forgotten.</p>
   <h2>What was not measured</h2>
   <p>This page compares design, not scores. Zep, Letta and Cognee were not run. For measured recall, update and speed numbers on mem0, MemPalace, ReMe, agentmemory, mcp-memory-service, memvid and XERJ, see the <a href="/compare/ai-agent-memory-benchmark">AI agent memory benchmark</a>. Competitor behavior is described from the linked project documentation, checked on 2026-10-29. These integrations were not executed in this review.</p>
   <h2>FAQ</h2>
   <h3>What is the main difference between XERJ and Mem0?</h3>
-  <p>Mem0 extracts facts by default and supports raw inserts with infer=false. XERJ stores the supplied text and generates a search vector with its configured embedder, lexical feature hashing by default.</p>
+  <p>Mem0 extracts facts by default and supports raw inserts with infer=false. XERJ stores the supplied text and generates a search vector with the namespace's embedder: from rc.106 the built-in neural model for a new namespace, lexical feature hashing for an older one.</p>
   <h3>Is Zep open source?</h3>
   <p>Zep Cloud is a commercial cloud product. Zep Community Edition is deprecated. The open-source part is Graphiti, an Apache-2.0 framework where you bring your own graph database, LLM and embedder.</p>
   <h3>Is Letta a memory layer?</h3>
@@ -304,7 +304,7 @@
     <li>Letta (formerly MemGPT) is a harness for stateful agents with memory blocks and a git-versioned memory filesystem (MemFS). The local runtime keeps agent state on the device. Apache 2.0. — <a href="https://github.com/letta-ai/letta-code">https://github.com/letta-ai/letta-code</a></li>
     <li>Letta docs describe MemFS as the git-versioned memory filesystem agents read, write and reorganize. — <a href="https://docs.letta.com/llms.txt">https://docs.letta.com/llms.txt</a></li>
     <li>Cognee is an Apache-2.0 open-source AI memory platform that turns documents, code and conversations into a graph of entities and relationships plus searchable chunks. It runs locally without an LLM key using a local GLiNER extraction model; an LLM key adds generated answers. — <a href="https://github.com/topoteretes/cognee">https://github.com/topoteretes/cognee</a></li>
-    <li>XERJ memory: POST /_memory/{namespace} stores the text the agent sends, recall defaults to BM25, the configured embedder runs at write time, with lexical feature hashing by default, and each namespace is its own index. — <code>engine/crates/xerj-api/src/memory_api.rs</code></li>
+    <li>XERJ memory: POST /_memory/{namespace} stores the text the agent sends, recall defaults to BM25, the namespace's embedder runs at write time (from rc.106 the built-in neural model for a new namespace, lexical feature hashing for an older one), and each namespace is its own index. — <code>engine/crates/xerj-api/src/memory_api.rs</code></li>
   </ul>
   <h2>Related</h2>
   <ul>
@@ -357,7 +357,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

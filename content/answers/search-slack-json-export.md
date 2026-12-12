@@ -95,7 +95,7 @@ curl -s -XPOST 'http://127.0.0.1:9200/sl-*/_search' \
 
 A message written in Japanese returned 1 hit for a Japanese phrase query. The returned `text` was `新しいランブックを共有します。 The runbook is in the vault.`, byte for byte.
 
-Full-text ranking on `text` uses BM25. The default embedder in XERJ is lexical feature hashing, so a query and a paraphrase that share no words do not match. Neural embeddings are opt-in through `--embed-mode neural`.
+Full-text ranking on `text` uses BM25. A message field is embedded only when autoindex elects it `semantic_text` because it reads as prose (mostly words, about 80 characters a message or more on average); from rc.106 a new index embeds such a field with the built-in neural model. This capture ran the lexical embedder (the default before rc.106), where a query and a paraphrase that share no words do not match.
 
 ## The fields a Slack message produces
 

@@ -104,7 +104,7 @@ On the question `how does the index recover after a restart`, BM25 alone ranked 
 
 ## Fix the embedder before you tune the fusion
 
-Fusion cannot recover a document that neither list returned. The same 8 queries under `--embed-mode neural` reached precision at 3 of 0.6667 and recall of 1.0, against 0.4167 and 0.7083 on the lexical default.
+Fusion cannot recover a document that neither list returned. The same 8 queries under `--embed-mode neural` reached precision at 3 of 0.6667 and recall of 1.0, against 0.4167 and 0.7083 on the lexical embedder.
 
 Change the embedder first, then tune weights. The neural embedder is a downloaded MiniLM-class model, runs CPU-only at about 15 docs/s on short strings, and makes an autoindex state non-resumable.
 
@@ -146,7 +146,7 @@ No. The hybrid sub-request zeroes `highlight`, `sort`, `collapse`, `rescore`, `m
 
 ### Will fusion fix a weak embedder?
 
-Partly. Weighted `linear` fusion reached 0.4583 precision at 3 on the lexical default, against 0.6667 for every vector-backed mode under `--embed-mode neural`.
+Partly. Weighted `linear` fusion reached 0.4583 precision at 3 on the lexical embedder (the default before rc.106), against 0.6667 for every vector-backed mode under `--embed-mode neural`.
 
 ## Related
 

@@ -48,7 +48,7 @@ curl -s -XPOST 'http://127.0.0.1:9430/_memory/agentmem/_recall' -H 'content-type
 
 ### Command 4
 
-Note: Recall with server-side embedding. On a default node the embedder is lexical feature hashing.
+Note: Recall with server-side embedding by the namespace's own embedder: the built-in neural model for a namespace created on rc.106 or later, lexical feature hashing for an older one.
 
 ```sh
 curl -s -XPOST 'http://127.0.0.1:9430/_memory/agentmem/_recall' -H 'content-type: application/json' -d '{"query":"which file documents restarting the service","semantic":true,"k":5}'
@@ -60,7 +60,7 @@ curl -s -XPOST 'http://127.0.0.1:9430/_memory/agentmem/_recall' -H 'content-type
 
 A cosine score at or above the threshold returns the existing id. The response carries `"deduplicated": true`, and no second document is written.
 
-The comparison uses the embedder the node runs. On the default that is lexical feature hashing, so it matches wording and not meaning. A node started with `--embed-mode neural` changes what counts as a near-duplicate.
+The comparison uses the namespace's own embedder. On a namespace created on rc.106 or later that is the built-in neural model, so near-duplicates are judged by meaning; on an older namespace, or under `--embed-mode lexical`, it is lexical feature hashing, which matches wording and not meaning. The capture on this page ran the lexical embedder.
 
 ## Prefer recent memories at recall time
 
@@ -78,7 +78,7 @@ The stored document carries what you sent. A later `GET /_memory/{namespace}` re
 
 ## What the network watch saw
 
-With the default lexical backend, our capture polled `/proc/net/tcp` and `/proc/net/tcp6` against the node process tree during store and recall. The watch ran 31 samples at a 50 ms interval, covering 2.27 s and up to 7 processes. That watch counted 0 distinct non-loopback peers.
+With the lexical backend, the default before rc.106, our capture polled `/proc/net/tcp` and `/proc/net/tcp6` against the node process tree during store and recall. The watch ran 31 samples at a 50 ms interval, covering 2.27 s and up to 7 processes. That watch counted 0 distinct non-loopback peers.
 
 ```json
 {"count_distinct_non_loopback_peers":0,"samples_taken":31,
@@ -102,7 +102,7 @@ The choice changes the answer. Our plain-query recall put the deploy memory firs
 
 ## The default embedder is not a model
 
-The `semantic: true` mode does invoke an embedder. On a default node that embedder is lexical feature hashing over word unigrams and character trigrams into 384 dimensions. That embedder loads no model file and makes no network call.
+The `semantic: true` mode does invoke an embedder, and still no LLM. From rc.106 a new namespace embeds with the built-in neural model (all-MiniLM-L6-v2, on the CPU, downloaded once). An older namespace, or one under `--embed-mode lexical`, uses lexical feature hashing over word unigrams and character trigrams into 384 dimensions, which loads no model file and makes no network call.
 
 The node reports the backend directly.
 
@@ -143,7 +143,7 @@ Yes. `_recall` accepts `recency_weight`, clamped between 0 and 1, which blends t
 
 ### How do I keep long-term memory from repeating itself?
 
-Deduplicate at write time and choose the threshold deliberately. The comparison uses the configured embedder, which by default is lexical feature hashing, so it matches wording rather than meaning.
+Deduplicate at write time and choose the threshold deliberately. The comparison uses the namespace's embedder: on a namespace created on rc.106 or later that is the built-in neural model, which compares meaning; on an older one it is lexical feature hashing, which matches wording.
 
 ### Can I store agent memory without an LLM call?
 
@@ -155,7 +155,7 @@ Only when you ask. A plain `query` runs BM25, a supplied `vector` runs kNN on yo
 
 ### What embedder runs for semantic recall?
 
-Lexical feature hashing by default, which is a hash function with no model and no network call. `--embed-mode neural` swaps in a downloaded MiniLM-class model.
+From rc.106 a new namespace uses the built-in neural model, a MiniLM-class model downloaded once and run on the node. An older namespace, or one under `--embed-mode lexical`, uses lexical feature hashing, a hash function with no model and no network call.
 
 ### Does XERJ rewrite or summarize what I store?
 
@@ -168,7 +168,7 @@ No. The stored `text` is the text you sent. Embedding creates a companion vector
 ## Related
 
 - [What's a simple way to give an agent long-term memory on my laptop without Qdrant?](/answers/agent-memory-without-postgres-qdrant)
-- [When should I turn on neural embeddings, and when is the lexical default enough?](/answers/do-search-embeddings-help)
+- [When do neural embeddings help, and when is lexical matching enough?](/answers/do-search-embeddings-help)
 - [I want local search that works offline, no cloud embeddings. What are my options?](/answers/local-embeddings-without-openai-api)
 - [XERJ vs agent memory tools: Mem0, Zep, Letta and Cognee](/compare/xerj-vs-agent-memory-tools)
 - [XERJ vs Mem0: which memory fits your AI agent?](/compare/xerj-vs-mem0)

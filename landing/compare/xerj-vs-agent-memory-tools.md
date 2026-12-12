@@ -52,7 +52,7 @@ curl -s -XPOST 'http://127.0.0.1:9200/_memory/project/_recall' -H 'content-type:
 | Zep and Graphiti | Zep Cloud, plus the open Graphiti framework for temporal context graphs | Graphiti: you supply the LLM | Graphiti: Apache 2.0 |
 | Letta | harness for stateful agents with memory blocks and MemFS | runs your agent's model | Apache 2.0 |
 | Cognee | memory platform that builds a graph of entities and relationships | local extraction model and embedder; LLM optional | Apache 2.0 |
-| XERJ | search engine for AI agents with a memory API | lexical by default; neural/proxy embedder optional | Apache 2.0 |
+| XERJ | search engine for AI agents with a memory API | BM25 recall by default; built-in neural embedder for a new namespace from rc.106, lexical or proxy optional | Apache 2.0 |
 
 Each row comes from the project's own README, linked in the sources.
 
@@ -88,7 +88,7 @@ Choose XERJ when you want memory and search in one place, on your machine, with 
 
 ## Limits you inherit with XERJ
 
-XERJ is single-node: no replication and no failover. It does not extract facts or build entity links for you. The default embedder is lexical feature hashing, so `semantic: true` recall matches shared words unless you start the node with `--embed-mode neural`. Memories are permanent until explicitly forgotten.
+XERJ is single-node: no replication and no failover. It does not extract facts or build entity links for you. On a namespace created before rc.106 the embedder is lexical feature hashing, so `semantic: true` recall matches shared words; a namespace created on rc.106 or later embeds with the built-in neural model when it loads. Memories are permanent until explicitly forgotten.
 
 ## What was not measured
 
@@ -98,7 +98,7 @@ This page compares design, not scores. Zep, Letta and Cognee were not run. For m
 
 ### What is the main difference between XERJ and Mem0?
 
-Mem0 extracts facts by default and supports raw inserts with infer=false. XERJ stores the supplied text and generates a search vector with its configured embedder, lexical feature hashing by default.
+Mem0 extracts facts by default and supports raw inserts with infer=false. XERJ stores the supplied text and generates a search vector with the namespace's embedder: from rc.106 the built-in neural model for a new namespace, lexical feature hashing for an older one.
 
 ### Is Zep open source?
 
@@ -128,7 +128,7 @@ No. No head-to-head was run. This page compares what each project documents abou
 - Letta (formerly MemGPT) is a harness for stateful agents with memory blocks and a git-versioned memory filesystem (MemFS). The local runtime keeps agent state on the device. Apache 2.0. — [https://github.com/letta-ai/letta-code](https://github.com/letta-ai/letta-code)
 - Letta docs describe MemFS as the git-versioned memory filesystem agents read, write and reorganize. — [https://docs.letta.com/llms.txt](https://docs.letta.com/llms.txt)
 - Cognee is an Apache-2.0 open-source AI memory platform that turns documents, code and conversations into a graph of entities and relationships plus searchable chunks. It runs locally without an LLM key using a local GLiNER extraction model; an LLM key adds generated answers. — [https://github.com/topoteretes/cognee](https://github.com/topoteretes/cognee)
-- XERJ memory: POST /_memory/{namespace} stores the text the agent sends, recall defaults to BM25, the configured embedder runs at write time, with lexical feature hashing by default, and each namespace is its own index. — `engine/crates/xerj-api/src/memory_api.rs`
+- XERJ memory: POST /_memory/{namespace} stores the text the agent sends, recall defaults to BM25, the namespace's embedder runs at write time (from rc.106 the built-in neural model for a new namespace, lexical feature hashing for an older one), and each namespace is its own index. — `engine/crates/xerj-api/src/memory_api.rs`
 
 ## Related
 

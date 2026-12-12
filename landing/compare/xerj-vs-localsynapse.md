@@ -55,7 +55,7 @@ xerj mcp --url http://127.0.0.1:9200
 | What it indexes | Whole drives, automatically | One folder you name |
 | MCP tools | 4 | 25 on main (22 with no hub key) |
 | Query surface | MCP tools | MCP tools and the Elasticsearch REST API |
-| Default retrieval | BM25 plus BGE-M3 embeddings | BM25; neural embeddings opt-in |
+| Default retrieval | BM25 plus BGE-M3 embeddings | BM25; from rc.106 a new index also embeds prose-like fields with all-MiniLM-L6-v2 |
 | Mail | .eml, .msg, .mbox | .eml, .mbox |
 | Excel | Cell coordinates and merged ranges | One typed table per sheet |
 | Data files | CSV | CSV dialects, SQLite, SQL exports, JSONL, code |

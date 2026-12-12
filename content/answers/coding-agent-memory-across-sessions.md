@@ -84,7 +84,7 @@ Recall picks one mode in strict order and does not blend them unless you ask. A 
 
 Fusion is opt-in. `hybrid: true` runs the BM25 leg and the server-side semantic leg over the same `query` and fuses the two rankings by reciprocal rank (`fusion: "linear"` sums min-max-normalised scores instead). A `filter` narrows both legs, and `recency_weight` re-ranks the fused pool exactly as it does for a single mode. Sending `vector` or `semantic: true` beside `hybrid: true` is a 400, so a request never silently falls back to one leg.
 
-The two modes disagree on our fixture, which is the point of naming them. The plain query put the deploy memory first at 1.4581499. The same question with `semantic: true` put the latency memory first at 0.627885, because the default embedder is lexical feature hashing rather than a neural model.
+The two modes disagree on our fixture, which is the point of naming them. The plain query put the deploy memory first at 1.4581499. The same question with `semantic: true` put the latency memory first at 0.627885, because the capture ran the lexical embedder (feature hashing, the default before rc.106) rather than a neural model. From rc.106 a new namespace embeds with the built-in neural model, so the same question can rank differently there.
 
 ## A misspelled key fails loudly
 

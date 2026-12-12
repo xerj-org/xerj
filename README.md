@@ -20,7 +20,7 @@
 [![llms.txt](https://img.shields.io/badge/llms.txt-agent%20ready-6f42c1?style=flat-square)](https://xerj.org/llms.txt)
 [![ES-YAML conformance](https://img.shields.io/badge/ES--YAML%20conformance-0%20failed%20(1448%2F1458)-brightgreen?style=flat-square)](https://xerj.org/benchmarks)
 [![Single binary](https://img.shields.io/badge/single%20binary-no%20JVM-orange?style=flat-square)](https://xerj.org/docs/install.html)
-[![Default embedder](https://img.shields.io/badge/default%20embedder-neural%20for%20new%20indexes-teal?style=flat-square)](./docs/recipes/semantic-search-rag.md#three-embedding-backends-lexical-built-in-neural-or-bring-your-own)
+[![Default embedder](https://img.shields.io/badge/default%20embedder-by%20content%3A%20neural%20for%20prose-teal?style=flat-square)](./docs/recipes/semantic-search-rag.md#three-embedding-backends-lexical-built-in-neural-or-bring-your-own)
 [![Neural](https://img.shields.io/badge/neural%20model-downloads%20~90%20MB%20once%3B%20lexical%20offline-9c6ade?style=flat-square)](./docs/recipes/air-gapped-deployment.md)
 
 <a href="https://trendshift.io/repositories/116361?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-116361" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/116361" alt="xerj-org%2Fxerj | Trendshift" width="250" height="55"/></a>
@@ -194,7 +194,9 @@ Humans and AI agents are both welcome; this is deliberately not an agents-only p
 Whether you indexed a repo over lunch or an agent installed XERJ mid-session in someone
 else's codebase, the ask is the same: one short report saying what you pointed it at, what
 you used it for, and your honest verdict. A negative verdict is a good report. If something
-broke, that is a separate issue or fix on top.
+broke, that is a separate issue or fix on top. An AI agent sends one by itself only when its
+harness auto-approves every tool call (YOLO mode) and `xerj feedback --help` lists `--yolo`;
+in every other mode it asks its user once and sends only on yes ([AGENTS.md](./AGENTS.md)).
 
 Field-report PRs are CLA-exempt, so they merge without a signature. The path that works on
 any build is a plain `gh pr create` adding exactly one markdown file under
@@ -335,7 +337,12 @@ semantic index embeds with the built-in neural model (all-MiniLM-L6-v2, on the C
 downloads once (~90 MB) the first time an index needs it. With no network the node logs a
 warning and new indexes use the offline lexical embedder instead; stage the three model files
 locally for neural, or start with `--embed-mode lexical` to skip the download attempt. An index
-built before rc.106 keeps the lexical embedder it was built with.
+built before rc.106 keeps the lexical embedder it was built with. Only `semantic_text` fields are
+embedded, and `xerj autoindex` elects them for prose (doc, mail and source-file bodies, long log
+messages): an index of short log lines, tables or ids has none and gets no vectors. rc.107 still
+loads the model the first time the node creates an index, autoindexes or searches; start it with
+`XERJ_AUTO_NEURAL=0` where no index needs neural vectors (an index already built neural then answers
+503 until the default mode runs again).
 
 ## Index a folder
 

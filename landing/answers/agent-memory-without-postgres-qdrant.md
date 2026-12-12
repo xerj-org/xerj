@@ -106,7 +106,7 @@ Store facts with `POST /_memory/{namespace}` on a local node and read them back 
 
 ### What's the simplest local memory for a coding agent?
 
-One namespace on one local node. The default embedder is lexical feature hashing inside the binary, so the store path needs no model download and no API key.
+One namespace on one local node, and no API key on either embedder. From rc.106 a new namespace embeds with the built-in neural model, which runs inside the binary after a one-time ~90 MB download; `--embed-mode lexical` keeps the store path free of any model download.
 
 ### Which ports does the node open?
 
@@ -122,7 +122,7 @@ Multi-node serving. XERJ is single-node, with no replication, no sharding and no
 
 ### Does the memory path need a model or an API key?
 
-No. The default embedder is lexical feature hashing inside the binary, and our capture saw 0 non-loopback connections during store and recall.
+No API key. Our capture ran the lexical embedder inside the binary (the default before rc.106) and saw 0 non-loopback connections during store and recall. From rc.106 a new namespace loads the built-in neural model instead, which is downloaded once from Hugging Face and carries no memory text; `--embed-mode lexical` keeps it model-free.
 
 ## Related
 

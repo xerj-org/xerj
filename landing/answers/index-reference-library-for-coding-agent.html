@@ -156,7 +156,7 @@
       "name": "Do I need embeddings turned on for this?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. The default embedder is lexical feature hashing, and the study ran with it. Neural embeddings are opt-in through --embed-mode neural and were not the measured configuration."
+        "text": "No. The study ran the lexical embedder (the default before rc.106), and xerj code ranks by BM25 unless you pass --mode semantic or --mode hybrid. From rc.106 a corpus indexed on a default node also embeds its file bodies with the built-in neural model; that configuration was not measured here."
       }
     },
     {
@@ -315,7 +315,7 @@ xerj autoindex ./ref --url http://127.0.0.1:9200 --prefix ref --state-dir ./stat
   <p>Reference coding is about knowledge the agent does not have. The tree is somebody else's library, cloned for the purpose, and the point is the passage that describes the mechanism, not the size of the context.</p>
   <h2>The retrieval boundary</h2>
   <p>Extraction is definitions only. There is no call graph, no import graph and no cross-file reference resolution, so a <code class="inline">defs</code> hit names the declaration site and never the call site.</p>
-  <p>The default embedder is lexical feature hashing, not a neural model. A query and a paraphrase that share no words do not match, and neural retrieval is opt-in through <code class="inline">--embed-mode neural</code>. The study ran on the default.</p>
+  <p><code class="inline">xerj code</code> ranks by BM25 by default, so a query and a paraphrase that share no words do not match. The study ran the lexical embedder (feature hashing, the default before rc.106). From rc.106 a corpus indexed on a default node also gets neural vectors, which <code class="inline">--mode semantic</code> and <code class="inline">--mode hybrid</code> use.</p>
   <p>XERJ is single-node. There is no replication and no failover.</p>
   <h2>What this page did not re-run</h2>
   <p>The numbers above come from the committed case study captured on 2026-08-05, not from a fresh run on the library named in the commands. The commands are the documented workflow; the measurement is the study.</p>
@@ -333,7 +333,7 @@ xerj autoindex ./ref --url http://127.0.0.1:9200 --prefix ref --state-dir ./stat
   <h3>How is this different from indexing my own monorepo?</h3>
   <p>The monorepo case is about stopping an agent loading your own tree into context. This one is about a library you did not write, cloned on purpose so the agent can read how it works. See the monorepo page for the ignore accounting.</p>
   <h3>Do I need embeddings turned on for this?</h3>
-  <p>No. The default embedder is lexical feature hashing, and the study ran with it. Neural embeddings are opt-in through <code class="inline">--embed-mode neural</code> and were not the measured configuration.</p>
+  <p>No. The study ran the lexical embedder (the default before rc.106), and <code class="inline">xerj code</code> ranks by BM25 unless you pass <code class="inline">--mode semantic</code> or <code class="inline">--mode hybrid</code>. From rc.106 a corpus indexed on a default node also embeds its file bodies with the built-in neural model; that configuration was not measured here.</p>
   <h3>Was this measured on a real private codebase?</h3>
   <p>No. The 13 reference libraries were written for the study so they could not be in a training set. A real private codebase is the untested end state, and the page says so rather than assuming it transfers.</p>
   <h2>Evidence</h2>
@@ -391,7 +391,7 @@ xerj autoindex ./ref --url http://127.0.0.1:9200 --prefix ref --state-dir ./stat
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

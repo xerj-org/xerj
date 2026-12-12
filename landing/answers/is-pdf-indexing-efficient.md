@@ -114,7 +114,7 @@ Treat the 1536 MiB per-worker reservation as the planning number, because it is 
 
 A separate run pointed `autoindex` at 2,500 PDFs with `--max-minutes 1`. The decision gate measured a client-side extraction floor of 2.2 minutes to 2.3 minutes across 10 workers. The gate then exited 4 and wrote a machine-readable decision request.
 
-That floor covers client-side extraction only. Server-side indexing time, embedding time and network time are outside it. The same corpus re-run with `--yes` exited 0, and XERJ embeds with lexical feature hashing by default.
+That floor covers client-side extraction only. Server-side indexing time, embedding time and network time are outside it. The same corpus re-run with `--yes` exited 0. That run embedded with lexical feature hashing (the default before rc.106). From rc.106 a new index embeds PDF text with the built-in neural model, deferred: keyword search is ready when the run ends, and the vectors fill in afterwards.
 
 ## So is PDF indexing efficient
 

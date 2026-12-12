@@ -113,7 +113,7 @@ Run that line on both sides of the index run if the profile matters to you. An i
 
 The `History` file in this run came from the fixture generator, written to the Chrome schema in WAL mode. No browser ran on the host, and no profile was read. Firefox uses a different schema and was not tested.
 
-XERJ runs single-node here, with no replication and no failover. The default embedder in XERJ is lexical feature hashing, so a query and a paraphrase that share no words do not match. Neural embeddings are opt-in through `--embed-mode neural`.
+XERJ runs single-node here, with no replication and no failover. Page titles are short, so autoindex elects no `semantic_text` field here: ranking is BM25 over `title`, no embedding model runs, and a paraphrase that shares no words with a title does not match.
 
 Every number above comes from RUN-B, captured on 2026-08-21. The binary was a `ci-test` profile build, so no wall-clock figure from this run is published as a performance number.
 

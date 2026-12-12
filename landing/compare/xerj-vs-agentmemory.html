@@ -219,7 +219,7 @@
     <p>XERJ or agentmemory? In keyword mode they tied closely: agentmemory found 74.7% of answers in the top 5 and XERJ 73.3%. XERJ semantic recall, with a model built in, found 94.7%. Pick agentmemory to capture sessions through hooks. Pick XERJ to store what the agent chooses and search it by meaning.</p>
     <p class="key-fact"><strong>Key number:</strong> agentmemory's keyless default disables vector embeddings, so memory_recall uses BM25. Setting EMBEDDING_PROVIDER=local adds on-device semantic recall. <span class="mute">(as of 2026-10-31 · source: <a href="https://github.com/rohitg00/agentmemory">github.com/rohitg00/agentmemory</a>)</span></p>
   </div>
-  <p><strong>TL;DR</strong> agentmemory captures what happens in your coding sessions through hooks and finds it later with BM25. XERJ stores what your agent decides to save. It is lexical by default; neural is opt-in. On our 75 question test the keyword modes were close, and XERJ semantic recall found 94.7%.</p>
+  <p><strong>TL;DR</strong> agentmemory captures what happens in your coding sessions through hooks and finds it later with BM25. XERJ stores what your agent decides to save. Recall is BM25 by default; from rc.106 a new namespace also embeds with the built-in neural model for <code class="inline">semantic: true</code> recall. On our 75 question test the keyword modes were close, and XERJ semantic recall found 94.7%.</p>
   <figure class="vz" id="fig-am-path" aria-labelledby="fig-am-path-cap">
     <span class="vz-label">Diagram</span>
     <p class="vz-title">How each one gets memories in</p>
@@ -463,7 +463,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

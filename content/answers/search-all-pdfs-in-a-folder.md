@@ -40,7 +40,7 @@ faq:
   - q: "How do I search for a phrase across all PDFs in a folder?"
     a: "Send the phrase as a `match_phrase` query against the index the run created. The captured query found the same phrase in all 3 born-digital PDFs of the fixture."
   - q: "What's a local way to search a folder of academic PDFs without uploading them?"
-    a: "XERJ is one local binary that indexes the folder in place. No file leaves the host, and the default embedder is lexical feature hashing, so the default path calls no model."
+    a: "XERJ is one local binary that indexes the folder in place, and no file leaves the host. From rc.106 a new index embeds the PDF text with the built-in neural model, which runs in-process after a one-time ~90 MB download; `--embed-mode lexical` keeps the path model-free."
   - q: "Can I search PDF papers on my laptop without OCR?"
     a: "You can search any paper that carries a text layer, which most publisher and arXiv PDFs do. A scanned page has none: it produces 0 documents, is marked `status=junk`, and XERJ has no optical character recognition."
   - q: "How do I find the PDFs that failed?"
@@ -125,4 +125,4 @@ The PDF extractor caps input at 512 MiB per file and 100,000 pages. Each worker 
 
 The isolated worker gives crash and resource isolation. XERJ states in its own help text that the worker is not a security sandbox. Do not treat it as a defense against hostile files.
 
-This capture is a single-node run of 4 small files on one host, so it measures behavior and not throughput. Ranking is BM25 over the extracted text, because the default embedder is lexical feature hashing; neural embeddings are opt-in through `--embed-mode neural`.
+This capture is a single-node run of 4 small files on one host, so it measures behavior and not throughput. Ranking is BM25 over the extracted text. This capture ran the lexical embedder (the default before rc.106); from rc.106 a new index also embeds the PDF text with the built-in neural model for `semantic` and hybrid queries.

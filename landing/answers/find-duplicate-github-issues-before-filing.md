@@ -70,7 +70,7 @@ curl -s -XPOST http://127.0.0.1:9217/gh-*/_search -H 'content-type: application/
 
 `took` was 7. The first hit was closed issue 960, then closed issue 488, merged pull request 1771, closed issue 484, and merged pull request 981. Those three issues are the same bug, filed more than once.
 
-The response also said the query scored `body` with BM25 and did not consult the embedding. The default embedder is lexical feature hashing. `--embed-mode neural` is off unless you start the node with it.
+The response also said the query scored `body` with BM25 and did not consult the embedding. The capture ran the lexical embedder (the default before rc.106). From rc.106 a new index embeds `body` with the built-in neural model, which a BM25 query like this one does not consult.
 
 ## A paraphrase is a different result
 

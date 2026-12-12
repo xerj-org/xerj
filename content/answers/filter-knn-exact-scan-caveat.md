@@ -136,7 +136,7 @@ You have four honest options, and none of them is a hidden fast path.
 
 **Narrow the corpus, not the query.** An index that only ever holds the subset you care about lets the unfiltered form do the work.
 
-**Reach for lexical retrieval where it fits.** The default embedder in XERJ is lexical feature hashing rather than a neural model. A keyword filter plus BM25 answers many of the questions a filtered vector query was written for. The [hybrid retrieval page](/answers/how-xerj-combines-search) covers fusing the two in one request.
+**Reach for lexical retrieval where it fits.** A keyword filter plus BM25 answers many of the questions a filtered vector query was written for. The [hybrid retrieval page](/answers/how-xerj-combines-search) covers fusing the two in one request.
 
 ## What this page does not claim
 

@@ -43,7 +43,7 @@ faq:
   - q: "Is there a search engine I can run locally without Docker?"
     a: "Yes. The capture ran the executable directly on the host with no container runtime. Docker remains optional packaging."
   - q: "I want local search that works offline, no cloud embeddings. What are my options?"
-    a: "Run the binary on the host and index the folder in place. The default embedder is lexical feature hashing and runs in-process, so the default path needs no embedding service."
+    a: "Run the binary on the host and index the folder in place. Both built-in embedders run in-process, so no embedding service is needed: from rc.106 a new index with prose-like fields gets the neural model after a one-time download, and `--embed-mode lexical` keeps lexical feature hashing with no download."
   - q: "I just want to search logs on my laptop. I don't want Elasticsearch in Docker."
     a: "Yes. Start the binary on a scratch data directory, index the log folder, and query the Elasticsearch-compatible port that the same process serves."
   - q: "Does XERJ need a JVM?"

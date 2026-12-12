@@ -335,7 +335,7 @@ xerj-done ok=true exit=3 reason=completed-with-junk wall=3.0s files=95 records=1
   <ul>
     <li>You need regular expressions over source. xerj has no regex search; use ripgrep.</li>
     <li>The repository is small enough to read whole, or you only search it once. The index costs a node and a step.</li>
-    <li>You need natural-language matching with no shared words. The default ranking is lexical. The default embedder is lexical feature hashing; <code class="inline">--embed-mode neural</code> downloads all-MiniLM-L6-v2, about 90 MB, and is opt-in.</li>
+    <li>You need natural-language matching with no shared words. <code class="inline">xerj search</code> ranks by BM25, the words you typed. From rc.106 a new index also embeds file bodies with the built-in neural model (all-MiniLM-L6-v2, about 90 MB, downloaded once), and MCP <code class="inline">xerj_search</code> adds a semantic leg for a sentence-shaped query on such an index; an index built earlier stays lexical.</li>
     <li>The machine must stay idle. The published 15-repository run measured 8% CPU and 8.3 GB for an idle xerj node against 0.03% and 119 MB for Zoekt.</li>
   </ul>
   <h2>FAQ</h2>
@@ -360,7 +360,7 @@ xerj-done ok=true exit=3 reason=completed-with-junk wall=3.0s files=95 records=1
     <li>Wall times 8 to 23 ms for xerj search, 5 to 7 ms for rg — <code>benchmarks/agent-intents-2026-10-19/README.md</code></li>
     <li>On main xerj mcp serves 25 tools, or 22 in a build with no hub key — <code>landing/docs/agents/schemas/mcp-tools.json</code></li>
     <li>2.7 times fewer output tokens, 9,982 vs 26,477; idle 8% CPU and 8.3 GB vs Zoekt 0.03% and 119 MB — <code>landing/benchmarks/index.html</code></li>
-    <li>--embed-mode neural downloads all-MiniLM-L6-v2, about 90 MB; lexical by default — <a href="https://github.com/xerj-org/xerj/blob/main/README.md">https://github.com/xerj-org/xerj/blob/main/README.md</a></li>
+    <li>the neural embedder downloads all-MiniLM-L6-v2, about 90 MB, once; from rc.106 a new index with prose-like fields gets it by default — <a href="https://github.com/xerj-org/xerj/blob/main/README.md">https://github.com/xerj-org/xerj/blob/main/README.md</a></li>
   </ul>
   <h2>Related</h2>
   <ul>
@@ -409,7 +409,7 @@ xerj-done ok=true exit=3 reason=completed-with-junk wall=3.0s files=95 records=1
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

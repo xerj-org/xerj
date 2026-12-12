@@ -12,7 +12,7 @@ source: "content/compare/xerj-vs-agentmemory.md"
 
 **Key number:** agentmemory's keyless default disables vector embeddings, so memory_recall uses BM25. Setting EMBEDDING_PROVIDER=local adds on-device semantic recall. (as of 2026-10-31; source: [github.com/rohitg00/agentmemory](https://github.com/rohitg00/agentmemory))
 
-**TL;DR** agentmemory captures what happens in your coding sessions through hooks and finds it later with BM25. XERJ stores what your agent decides to save. It is lexical by default; neural is opt-in. On our 75 question test the keyword modes were close, and XERJ semantic recall found 94.7%.
+**TL;DR** agentmemory captures what happens in your coding sessions through hooks and finds it later with BM25. XERJ stores what your agent decides to save. Recall is BM25 by default; from rc.106 a new namespace also embeds with the built-in neural model for `semantic: true` recall. On our 75 question test the keyword modes were close, and XERJ semantic recall found 94.7%.
 
 ## Agent prompt
 

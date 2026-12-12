@@ -129,7 +129,7 @@ curl -s -XPOST 'http://127.0.0.1:9500/qvec/_doc/q1' -H 'content-type: applicatio
 
 Call `xerj_search` first. The tool needs no embedder, no field name and no vector, and it answers structured and phrase questions directly. Escalate to `xerj_hybrid_search` when the first result set looks too narrow.
 
-Call `xerj_semantic_search` only on an index that embeds with the neural model. `GET /v1/embedding/identity?index=<name>` names the embedder. On a lexical index it costs an extra round trip to reach a ranking built from token overlap.
+Call `xerj_semantic_search` only on an index that embeds with the neural model. `GET /<name>/_xerj_vectors` names the embedder (`"embedder":"neural"`); on rc.106, `GET /v1/embedding/identity?index=<name>` does too. On a lexical index it costs an extra round trip to reach a ranking built from token overlap.
 
 When the lookup must say that nothing matched, and cite file:line when it does answer, see [retrieval that says not found](/answers/retrieval-that-says-not-found-with-file-line-citations).
 
@@ -174,7 +174,7 @@ No. It is 20 documents and 1 question through 4 tools. Read the ids as a shape, 
 ## Related
 
 - [What's the actual difference between a vector database and full-text search when I have a folder?](/answers/vector-database-vs-full-text-search)
-- [When should I turn on neural embeddings, and when is the lexical default enough?](/answers/do-search-embeddings-help)
+- [When do neural embeddings help, and when is lexical matching enough?](/answers/do-search-embeddings-help)
 - [Can ChatGPT search a folder on my laptop, or do I need something else?](/answers/give-chatgpt-claude-local-file-access)
 - [How do I reduce embedding API cost?](/answers/reduce-embedding-api-cost)
 - [What is Reciprocal Rank Fusion?](/answers/reciprocal-rank-fusion-when-to-use)

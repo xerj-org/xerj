@@ -113,6 +113,6 @@ A new header creates a new index rather than changing an existing mapping. The e
 
 This measurement is a single-node run of 3 small files on 1 host. The capture reports how the dataset split behaves, not how fast XERJ indexes a large folder. XERJ has no replication and no failover in this configuration.
 
-Ranking is BM25 over the indexed columns. The default embedder in XERJ is lexical feature hashing, so a query matches terms rather than meanings; neural embeddings are opt-in through `--embed-mode neural`.
+Ranking is BM25 over the indexed columns, so a query matches terms rather than meanings. A column is embedded only when autoindex elects it `semantic_text` because it reads as prose; from rc.106 a new index embeds that column with the built-in neural model, and the other columns get no embedder.
 
 Every number above comes from `RUN-A`, captured on 2026-08-21.

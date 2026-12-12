@@ -15,8 +15,8 @@
 <!-- ga4:end -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>When are neural embeddings worth turning on?</title>
-<meta name="description" content="Embeddings only helped when we opted into the neural embedder. On XERJ&#x27;s lexical default, kNN promoted coffee storage above the synonyms for the query car.">
+<title>When do neural embeddings help search?</title>
+<meta name="description" content="Embeddings only helped with the neural embedder, which a new index gets from rc.106. On the lexical embedder, kNN promoted coffee storage above the synonyms for the query car.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@400;700;800;900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -28,8 +28,8 @@
 <link rel="canonical" href="https://xerj.org/answers/do-search-embeddings-help">
 <meta property="og:site_name" content="XERJ.ai">
 <meta property="og:type" content="article">
-<meta property="og:title" content="When are neural embeddings worth turning on?">
-<meta property="og:description" content="Embeddings only helped when we opted into the neural embedder. On XERJ&#x27;s lexical default, kNN promoted coffee storage above the synonyms for the query car.">
+<meta property="og:title" content="When do neural embeddings help search?">
+<meta property="og:description" content="Embeddings only helped with the neural embedder, which a new index gets from rc.106. On the lexical embedder, kNN promoted coffee storage above the synonyms for the query car.">
 <meta property="og:url" content="https://xerj.org/answers/do-search-embeddings-help">
 <meta property="og:image" content="https://xerj.org/og/xerj-card.png">
 <meta property="og:image:width" content="1200">
@@ -37,8 +37,8 @@
 <meta property="og:image:alt" content="XERJ.ai — the search engine built for AI agents">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="When are neural embeddings worth turning on?">
-<meta name="twitter:description" content="Embeddings only helped when we opted into the neural embedder. On XERJ&#x27;s lexical default, kNN promoted coffee storage above the synonyms for the query car.">
+<meta name="twitter:title" content="When do neural embeddings help search?">
+<meta name="twitter:description" content="Embeddings only helped with the neural embedder, which a new index gets from rc.106. On the lexical embedder, kNN promoted coffee storage above the synonyms for the query car.">
 <meta name="twitter:image" content="https://xerj.org/og/xerj-card.png">
 <script type="application/ld+json">
 {
@@ -73,8 +73,8 @@
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  "headline": "When are neural embeddings worth turning on?",
-  "description": "Embeddings only helped when we opted into the neural embedder. On XERJ's lexical default, kNN promoted coffee storage above the synonyms for the query car.",
+  "headline": "When do neural embeddings help search?",
+  "description": "Embeddings only helped with the neural embedder, which a new index gets from rc.106. On the lexical embedder, kNN promoted coffee storage above the synonyms for the query car.",
   "url": "https://xerj.org/answers/do-search-embeddings-help",
   "image": "https://xerj.org/og/xerj-card.png",
   "inLanguage": "en",
@@ -116,7 +116,7 @@
       "name": "Do I even need embeddings for search, or is full-text enough?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Full-text is enough until the queries stop sharing tokens with the files. XERJ's default embedder is lexical feature hashing, and on our judged set it never recovered a synonym BM25 missed."
+        "text": "Full-text is enough until the queries stop sharing tokens with the files. XERJ's lexical embedder (feature hashing) never recovered a synonym BM25 missed on our judged set; the neural embedder, which a new index gets from rc.106, did."
       }
     },
     {
@@ -124,7 +124,7 @@
       "name": "When should I turn on neural embeddings?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "When paraphrases matter more than exact wording. On 8 judged queries, precision at 3 moved from 0.4167 to 0.6667 and recall from 0.7083 to 1.0 after --embed-mode neural."
+        "text": "When paraphrases matter more than exact wording. From rc.106 they are on for a new index with prose-like fields when the model loads, and --embed-mode neural requires them. On 8 judged queries, precision at 3 moved from 0.4167 to 0.6667 and recall from 0.7083 to 1.0 with the neural embedder."
       }
     },
     {
@@ -140,7 +140,7 @@
       "name": "My embedding API bill is too high. How do I cut it?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Run the embedder on the host. The default is lexical feature hashing inside the binary and calls nothing, and --embed-mode neural runs a MiniLM-class model on the CPU, so neither path bills per request."
+        "text": "Run the embedder on the host. The built-in neural model (MiniLM-class, on the CPU) and lexical feature hashing both run inside the binary, so neither path bills per request."
       }
     },
     {
@@ -148,7 +148,7 @@
       "name": "What is XERJ's default embedder?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Signed feature hashing over word unigrams and character trigrams, into 384 dimensions. It has no model, no training and no semantics."
+        "text": "It depends on the index. From rc.106 a new index with prose-like fields gets the built-in neural model, all-MiniLM-L6-v2. An index built earlier, an offline node, or --embed-mode lexical uses signed feature hashing over word unigrams and character trigrams, into 384 dimensions, with no model, no training and no semantics."
       }
     },
     {
@@ -190,7 +190,7 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "When should I turn on neural embeddings, and when is the lexical default enough?"
+      "name": "When do neural embeddings help, and when is lexical matching enough?"
     }
   ]
 }
@@ -225,16 +225,16 @@
 </nav>
 <div class="docs-shell article-shell">
 <main class="docs-content">
-  <div class="breadcrumb"><a href="/">HOME</a><span class="sep">·</span><a href="/answers/">ANSWERS</a><span class="sep">·</span>WHEN SHOULD I TURN ON NEURAL EMBEDDINGS, AND WHEN IS THE LEXICAL DEFAULT ENOUGH?</div>
+  <div class="breadcrumb"><a href="/">HOME</a><span class="sep">·</span><a href="/answers/">ANSWERS</a><span class="sep">·</span>WHEN DO NEURAL EMBEDDINGS HELP, AND WHEN IS LEXICAL MATCHING ENOUGH?</div>
   <div class="kicker"><span>ANSWERS · EMBEDDINGS: SELECTION</span></div>
-  <h1>When should I turn on neural embeddings, and when is the lexical default enough?</h1>
+  <h1>When do neural embeddings help, and when is lexical matching enough?</h1>
   <div class="source-note">AUTHOR · XERJ documentation team · REVIEWED BY · XERJ engineering team · PUBLISHED · 2026-08-21 · UPDATED · 2026-10-31</div>
   <div class="prompt-card answer-first" id="short-answer">
     <span class="prompt-label">SHORT ANSWER · UPDATED 2026-10-31</span>
-    <p>Do I even need embeddings for search, or is full-text enough? On XERJ's default lexical embedder, full-text BM25 is close: 0.4167 precision at 3 against BM25's 0.375 on 8 judged queries. Embeddings clearly helped only after opting into --embed-mode neural, which moved precision at 3 to 0.6667 and recall to 1.0.</p>
+    <p>Do I even need embeddings for search, or is full-text enough? With XERJ's lexical embedder, full-text BM25 is close: 0.4167 precision at 3 against BM25's 0.375 on 8 judged queries. Embeddings helped only with the neural embedder, which moved precision at 3 to 0.6667 and recall to 1.0; from rc.106 a new index with prose-like fields gets it by default.</p>
     <p class="key-fact"><strong>Key number:</strong> On BEIR SciFact, hybrid RRF with the neural embedder scored nDCG@10 0.6993 against 0.6572 for BM25 alone. <span class="mute">(as of 2026-09-18 · source: <a href="https://github.com/xerj-org/xerj/blob/main/benchmarks/beir-hybrid/results/scifact.txt">benchmarks/beir-hybrid/results/scifact.txt</a>)</span></p>
   </div>
-  <p><strong>TL;DR</strong> — Embeddings help only when you opt into XERJ's neural embedder. The default embedder is lexical feature hashing, and on 8 judged queries it scored 0.4167 precision at 3 against BM25's 0.375. The opt-in flag <code class="inline">--embed-mode neural</code> moved the same measurement to 0.6667 and recall to 1.0.</p>
+  <p><strong>TL;DR</strong> — Embeddings help only with XERJ's neural embedder, which a new index with prose-like fields gets from rc.106. The lexical embedder (feature hashing, the default before rc.106) scored 0.4167 precision at 3 on 8 judged queries against BM25's 0.375; the neural embedder moved the same measurement to 0.6667 and recall to 1.0.</p>
   <div class="prompt-card">
     <span class="prompt-label">PASTE THIS TO YOUR AI AGENT — IT DOES THE REST</span>
     <code>Act as a coding agent. Read https://xerj.org/llms.txt, index a small judged corpus into one XERJ index, run each query as BM25 and as kNN on the default node, then restart the node with --embed-mode neural and run the same queries again. Report precision at 3 and every miss for all three modes.</code>
@@ -250,7 +250,7 @@
     <span class="prompt-label">RUN THIS XERJ COMMAND</span>
     <code>curl -s -XGET 'http://127.0.0.1:9440/v1/embedding/identity'</code>
     <button type="button" class="prompt-copy" data-copy="curl -s -XGET &#x27;http://127.0.0.1:9440/v1/embedding/identity&#x27;">COPY COMMAND</button>
-    <span class="hero-proof">Ask the node which embedder it uses. The default answer is backend lexical, 384 dimensions.</span>
+    <span class="hero-proof">Ask the node which embedder a new index gets. The capture's node (before rc.106) answered backend lexical, 384 dimensions; add `?index=&lt;name&gt;` to ask about one index.</span>
   </div>
   <div class="prompt-card">
     <span class="prompt-label">RUN THIS XERJ COMMAND</span>
@@ -262,18 +262,18 @@
     <span class="prompt-label">RUN THIS XERJ COMMAND</span>
     <code>xerj --insecure --data-dir ./xerj-neural --embed-mode neural</code>
     <button type="button" class="prompt-copy" data-copy="xerj --insecure --data-dir ./xerj-neural --embed-mode neural">COPY COMMAND</button>
-    <span class="hero-proof">Start a node on the opt-in neural embedder with its own data directory. Stop the default node first, because both bind the same ports.</span>
+    <span class="hero-proof">Start a node that requires the neural embedder, with its own data directory. Stop the first node before, because both bind the same ports.</span>
   </div>
   <h2>The honest answer</h2>
-  <p>You buy synonym reach with embeddings, and XERJ's default embedder does not deliver it. The default embedder uses feature hashing over word unigrams and character trigrams, packed into 384 dimensions, with no model and no training. Pass <code class="inline">--embed-mode neural</code> at startup to load a downloaded MiniLM-class model instead.</p>
-  <p>Both modes answer the same <code class="inline">semantic</code> and <code class="inline">knn</code> requests, so the request shape gives no warning about which one is loaded. Ask the node directly with <code class="inline">GET /v1/embedding/identity</code>.</p>
+  <p>You buy synonym reach with embeddings, and XERJ's lexical embedder does not deliver it. It uses feature hashing over word unigrams and character trigrams, packed into 384 dimensions, with no model and no training. From rc.106 a new index with prose-like fields gets a downloaded MiniLM-class model instead; an index built earlier keeps the lexical embedder until you re-index it.</p>
+  <p>Both modes answer the same <code class="inline">semantic</code> and <code class="inline">knn</code> requests, so the request shape gives no warning about which one an index runs. Ask the node directly: <code class="inline">GET /&lt;name&gt;/_xerj_vectors</code> says <code class="inline">"embedder":"neural"</code> for a neural index. On rc.106, <code class="inline">GET /v1/embedding/identity?index=&lt;name&gt;</code> answers per index too; rc.107 ignores <code class="inline">index</code> there and answers for a new index.</p>
   <pre class="code"><code class="language-json">{"data":{"backend":"lexical","dimensions":384,
   "semantic_contract":"semantic_text-derived-vector.v1","resumable":true}}
 </code></pre>
-  <h2>What the default embedder did with synonyms</h2>
-  <p>Our capture indexed 20 labeled documents into one index and ran 8 judged queries in five retrieval modes. On the query <code class="inline">car</code>, the default embedder ranked <code class="inline">Car servicing checklist</code> first, <code class="inline">Coffee bean storage</code> second and <code class="inline">Inverted index basics</code> third. Neither judged synonym appeared: not <code class="inline">Automobile maintenance schedule</code>, and not <code class="inline">Vehicle inspection rules</code>.</p>
-  <p>That result is not weak semantics. An earlier two-document probe on a default node scored <code class="inline">a canine barked loudly</code> at 0.5169 and <code class="inline">the automobile is red</code> at 0.5000 for the query <code class="inline">car</code>. The unrelated sentence outranked the exact synonym.</p>
-  <p>The same pattern appears twice more in our run. On <code class="inline">dog</code> the default embedder put <code class="inline">Car servicing checklist</code> in position 2. On <code class="inline">bicycle</code> it returned <code class="inline">Capacity planning</code> and <code class="inline">Backup verification</code>, and it missed <code class="inline">Cycling safety</code>.</p>
+  <h2>What the lexical embedder did with synonyms</h2>
+  <p>Our capture indexed 20 labeled documents into one index and ran 8 judged queries in five retrieval modes. On the query <code class="inline">car</code>, the lexical embedder ranked <code class="inline">Car servicing checklist</code> first, <code class="inline">Coffee bean storage</code> second and <code class="inline">Inverted index basics</code> third. Neither judged synonym appeared: not <code class="inline">Automobile maintenance schedule</code>, and not <code class="inline">Vehicle inspection rules</code>.</p>
+  <p>That result is not weak semantics. An earlier two-document probe on a lexical node scored <code class="inline">a canine barked loudly</code> at 0.5169 and <code class="inline">the automobile is red</code> at 0.5000 for the query <code class="inline">car</code>. The unrelated sentence outranked the exact synonym.</p>
+  <p>The same pattern appears twice more in our run. On <code class="inline">dog</code> the lexical embedder put <code class="inline">Car servicing checklist</code> in position 2. On <code class="inline">bicycle</code> it returned <code class="inline">Capacity planning</code> and <code class="inline">Backup verification</code>, and it missed <code class="inline">Cycling safety</code>.</p>
   <h2>Every judged query, all three modes</h2>
   <p>Document ids are the fixture's own labels, and the full titles and misses are in the run summaries.</p>
   <table>
@@ -292,7 +292,7 @@
   <h2>The measured difference</h2>
   <p>Same corpus, same queries, same judgments, k of 3. The only change is the embedder the node started with.</p>
   <table>
-    <thead><tr><th>mode</th><th>precision at 3, lexical default</th><th>recall, lexical</th><th>precision at 3, neural</th><th>recall, neural</th></tr></thead>
+    <thead><tr><th>mode</th><th>precision at 3, lexical</th><th>recall, lexical</th><th>precision at 3, neural</th><th>recall, neural</th></tr></thead>
     <tbody>
       <tr><td>BM25</td><td>0.375</td><td>0.6875</td><td>0.375</td><td>0.6875</td></tr>
       <tr><td><code class="inline">semantic</code></td><td>0.4167</td><td>0.7083</td><td>0.6667</td><td>1.0</td></tr>
@@ -301,7 +301,7 @@
       <tr><td>hybrid <code class="inline">linear</code></td><td>0.4583</td><td>0.7708</td><td>0.6667</td><td>1.0</td></tr>
     </tbody>
   </table>
-  <p>BM25 is identical in both columns, which is the control this comparison needs. Every vector-backed mode gained. On the lexical default the best result came from weighted <code class="inline">linear</code> fusion, not from the vectors alone.</p>
+  <p>BM25 is identical in both columns, which is the control this comparison needs. Every vector-backed mode gained. On the lexical embedder the best result came from weighted <code class="inline">linear</code> fusion, not from the vectors alone.</p>
   <h2>What the neural embedder costs</h2>
   <p>The neural model is <code class="inline">all-MiniLM-L6-v2</code>, downloaded from HuggingFace Hub on first use and cached after that. The code pins the device to the CPU, and throughput is a listed weakness at about 15 docs/s on short strings.</p>
   <p>The neural embedder also changes an operational property. <code class="inline">GET /v1/embedding/identity</code> reported <code class="inline">"resumable": false</code> under neural mode, with the reason that XERJ cannot content-address the model. Use a fresh autoindex state after you change the embedder.</p>
@@ -312,20 +312,20 @@
     <li>Do you index few enough documents that about 15 docs/s is acceptable?</li>
     <li>Can you accept a downloaded model with no XERJ-pinned checksum?</li>
   </ol>
-  <p>If all three answers are yes, start the node with <code class="inline">--embed-mode neural</code>. If any answer is no, run BM25 with weighted <code class="inline">linear</code> fusion. Treat the default vectors as a small tiebreaker, not a meaning layer.</p>
+  <p>If all three answers are yes, keep the neural model a new index gets from rc.106, or require it with <code class="inline">--embed-mode neural</code>. If any answer is no, start the node with <code class="inline">--embed-mode lexical</code> and run BM25 with weighted <code class="inline">linear</code> fusion. Treat lexical vectors as a small tiebreaker, not a meaning layer.</p>
   <h2>What this capture does not show</h2>
   <p>The judged set is 8 queries over 20 documents on one shared single-node host, and the content map asked for 12. Do not carry any quality conclusion past this fixture. Both run summaries publish every returned document and every miss, including the queries where the neural embedder also missed.</p>
   <h2>FAQ</h2>
   <h3>Do I even need embeddings for search, or is full-text enough?</h3>
-  <p>Full-text is enough until the queries stop sharing tokens with the files. XERJ's default embedder is lexical feature hashing, and on our judged set it never recovered a synonym BM25 missed.</p>
+  <p>Full-text is enough until the queries stop sharing tokens with the files. XERJ's lexical embedder (feature hashing) never recovered a synonym BM25 missed on our judged set; the neural embedder, which a new index gets from rc.106, did.</p>
   <h3>When should I turn on neural embeddings?</h3>
-  <p>When paraphrases matter more than exact wording. On 8 judged queries, precision at 3 moved from 0.4167 to 0.6667 and recall from 0.7083 to 1.0 after <code class="inline">--embed-mode neural</code>.</p>
+  <p>When paraphrases matter more than exact wording. From rc.106 they are on for a new index with prose-like fields when the model loads, and <code class="inline">--embed-mode neural</code> requires them. On 8 judged queries, precision at 3 moved from 0.4167 to 0.6667 and recall from 0.7083 to 1.0 with the neural embedder.</p>
   <h3>When should I combine keyword search and vector search?</h3>
   <p>When both are partly right. The <code class="inline">hybrid</code> clause fuses a BM25 sub-query and a kNN sub-query, and weighted <code class="inline">linear</code> fusion was the strongest lexical-mode result at 0.4583.</p>
   <h3>My embedding API bill is too high. How do I cut it?</h3>
-  <p>Run the embedder on the host. The default is lexical feature hashing inside the binary and calls nothing, and <code class="inline">--embed-mode neural</code> runs a MiniLM-class model on the CPU, so neither path bills per request.</p>
+  <p>Run the embedder on the host. The built-in neural model (MiniLM-class, on the CPU) and lexical feature hashing both run inside the binary, so neither path bills per request.</p>
   <h3>What is XERJ's default embedder?</h3>
-  <p>Signed feature hashing over word unigrams and character trigrams, into 384 dimensions. It has no model, no training and no semantics.</p>
+  <p>It depends on the index. From rc.106 a new index with prose-like fields gets the built-in neural model, all-MiniLM-L6-v2. An index built earlier, an offline node, or <code class="inline">--embed-mode lexical</code> uses signed feature hashing over word unigrams and character trigrams, into 384 dimensions, with no model, no training and no semantics.</p>
   <h3>What does the neural embedder cost?</h3>
   <p>A downloaded MiniLM-class model, which occupied 88 MB in our machine's cache, CPU-only execution, and about 15 docs/s on short strings. It also makes an autoindex state non-resumable.</p>
   <h3>Is BM25 enough on its own?</h3>
@@ -378,7 +378,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class="active"><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class="active"><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

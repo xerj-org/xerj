@@ -8,7 +8,7 @@ source: "content/answers/classify-text-from-labelled-history-without-llm.md"
 
 # Can I route tickets or filter spam from labelled history, without an LLM call?
 
-**Short answer** (updated 2026-10-28): Can I classify text from labelled history without calling an LLM? Yes, if you already have labelled examples. Index them in XERJ, fetch the 10 nearest for each new item, and vote. Measured: 0.933 accuracy on 77-way intent routing with the opt-in neural embedder, and 0.983 on SMS spam with plain BM25.
+**Short answer** (updated 2026-10-28): Can I classify text from labelled history without calling an LLM? Yes, if you already have labelled examples. Index them in XERJ, fetch the 10 nearest for each new item, and vote. Measured: 0.933 accuracy on 77-way intent routing with the all-MiniLM-L6-v2 neural embedder, and 0.983 on SMS spam with plain BM25.
 
 **Key number:** SMS spam detection scored 0.983 accuracy with BM25 over 4,000 labelled examples and 1,000 held-out items, k = 10. (as of 2026-09-18; source: [benchmarks/decisions-as-retrieval/results/run-2026-09-18.txt](https://github.com/xerj-org/xerj/blob/main/benchmarks/decisions-as-retrieval/results/run-2026-09-18.txt))
 
@@ -83,7 +83,7 @@ Plain BM25 over 4,000 examples reached 0.983 in under a millisecond per message.
 
 The BM25 rows use no embedder, so they hold on a default XERJ node. The MiniLM and hybrid rows were measured with `--embed-mode neural` and the all-MiniLM-L6-v2 model on CPU.
 
-XERJ's default embedder is lexical feature hashing. It has no model in it. Do not read the MiniLM or hybrid rows as what a default node scores.
+From rc.106 a new semantic index on a default node embeds with that same model when it loads. An index built before rc.106, or with `--embed-mode lexical`, uses lexical feature hashing, which has no model in it: do not read the MiniLM or hybrid rows as what such an index scores.
 
 ## The confidence gate is the point
 
@@ -109,7 +109,7 @@ The gap between the two datasets' latencies is query length. Short banking messa
 
 ### Can I classify text without calling an LLM?
 
-Yes, when you have labelled history. Index the labelled examples, fetch the 10 nearest for each new item, and take a rank-weighted vote over their labels. No model call is made per decision.
+Yes, when you have labelled history. Index the labelled examples, fetch the 10 nearest for each new item, and take a rank-weighted vote over their labels. No language-model call is made per decision.
 
 ### How accurate is nearest-neighbour classification on a real dataset?
 
@@ -142,7 +142,7 @@ No. XERJ did not run any judge model on these datasets and claims nothing about 
 - [How do I stop an agent memory store from filling with near-duplicate notes?](/answers/store-agent-memory-without-llm-call)
 - [How much better is hybrid search than BM25? Measured nDCG numbers](/answers/hybrid-search-quality-measured-ndcg)
 - [How do I rerank search results with a relevance judge?](/answers/rerank-search-results-calibrated-judge)
-- [When should I turn on neural embeddings, and when is the lexical default enough?](/answers/do-search-embeddings-help)
+- [When do neural embeddings help, and when is lexical matching enough?](/answers/do-search-embeddings-help)
 - [I want local search that works offline, no cloud embeddings. What are my options?](/answers/local-embeddings-without-openai-api) (same intent: retrieval research and eval)
 - [What's the actual difference between a vector database and full-text search when I have a folder?](/answers/vector-database-vs-full-text-search) (same intent: retrieval research and eval)
 - [Why did my filtered vector search get slower when I added a filter?](/answers/filter-knn-exact-scan-caveat) (same intent: retrieval research and eval)

@@ -122,7 +122,7 @@ XERJ reads the `.sql` file as text, so a compressed copy works too. Gzip is tran
 
 This is a single-node run of 1 file on 1 host, so it shows parsing and correctness rather than throughput. XERJ has no replication and no failover in this configuration.
 
-Ranking is BM25 over the extracted values. The default embedder in XERJ is lexical feature hashing, so a query matches terms rather than meanings; neural embeddings are opt-in through `--embed-mode neural`.
+Ranking is BM25 over the extracted values, so a query matches terms rather than meanings. A column is embedded only when autoindex elects it `semantic_text` because it reads as prose; from rc.106 a new index embeds that column with the built-in neural model, and the other columns get no embedder.
 
 Every number above comes from `RUN-A`, captured on 2026-08-21 on a 16-core AMD EPYC 9645 host.
 
