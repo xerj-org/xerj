@@ -100,9 +100,11 @@ OPTIONS:
                     marker is absent (claude, cursor, codex, opencode,
                     gemini, qwen, kiro, factory)
     --no-claude-md  do not create or edit CLAUDE.md
+    --no-hooks      skip automatic search hook installation during `xerj init`
     --memory        opt in to project-local Claude Code session handoff (macOS/Linux)
-    --hooks         opt in to search hooks (macOS/Linux): prefetch + rewrite +
-                    shell guard for Claude Code, the advisory hint for Gemini
+    --hooks         manage search hooks directly (installed by default during
+                    `xerj init` on loopback Unix nodes): prefetch + rewrite +
+                    shell guard for Claude Code, advisory hint for Gemini
     --mode <M>      with --hooks: prefetch,rewrite (Claude default), prefetch,
                     compact, rewrite, memory (comma list), or hint
                     (the advisory line; Gemini's only mode)
@@ -184,8 +186,8 @@ fn skill_md() -> String {
     "---\nname: xerj\ndescription: Start project code, SQL, spec, and doc lookups with XERJ rather than raw grep/glob. MCP `xerj_search` (shell `xerj search`) returns ranked passages with path and line, `xerj_def` (`xerj def`) symbol definitions, and `xerj rg` bounded source-first grep.\n---\n\n\
      # XERJ: local code search\n\n\
      Start lookups with XERJ rather than raw `grep`/`glob` (which floods context with logs and bundles). MCP tools first; shell equivalents in parentheses when `xerj_*` tools are hidden or unavailable:\n\n\
-     - `xerj_search` `{query, prefix?}` (`xerj search \"<2-4 keywords>\"`): ranked passages with `path:line`, definitions first.\n\
-     - `xerj_def` `{symbol, prefix?}` (`xerj def <symbol>`): where a symbol is defined, `path:line` and signature.\n\
+     - `xerj_search` `{query, prefix?}` (`xerj search \"<2-4 keywords>\"`): ranked passages with `path:line`, definitions first. Pass `format: \"meatl_passage\"` (CLI `--meatl-passage`) for compact token-saving lines.\n\
+     - `xerj_def` `{symbol, prefix?}` (`xerj def <symbol>`): where a symbol is defined, `path:line` and signature (supports `--meatl-passage`).\n\
      - Bounded regex/literal fallback: `xerj rg <pattern> .`.\n\n\
      The ranking matches words, not meaning: use words the code would use. A passage is the actual code at that path; cite its `path:line`.\n\n\
      - Index once: `xerj autoindex <folder> --prefix <name>` (a re-run is incremental). Pass it as `prefix` (shell: the same `--prefix <name>`); else the default `ax` prefix.\n\
@@ -641,7 +643,7 @@ fn self_bin() -> String {
 /// `skill_md()` or `HUB_SKILL_MD` changes, so a file an older init wrote (and
 /// the user never edited) is upgraded on the next run. A unit test pins the
 /// texts' hashes to this number, so a text change without a bump fails CI.
-const INIT_FILES_VERSION: u32 = 12;
+const INIT_FILES_VERSION: u32 = 13;
 
 /// The marker's prefix. The full line is
 /// `<!-- xerj-init-version: <N> sha256:<16 hex> -->`: the generation, and the
@@ -1009,6 +1011,8 @@ struct InitFlags {
     notes: bool,
     /// `--no-claude-md`: leave CLAUDE.md alone.
     no_claude_md: bool,
+    /// `--no-hooks`: skip default search hook installation during `xerj init`.
+    no_hooks: bool,
 }
 
 fn push_platforms(platforms: &mut Vec<Platform>, raw: &str) -> Result<(), String> {
@@ -1043,6 +1047,7 @@ fn read_init_flags(args: impl IntoIterator<Item = String>) -> Result<InitFlags, 
     let mut remove = false;
     let mut notes = false;
     let mut no_claude_md = false;
+    let mut no_hooks = false;
     let mut it = args.into_iter();
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -1060,6 +1065,7 @@ fn read_init_flags(args: impl IntoIterator<Item = String>) -> Result<InitFlags, 
                     remove,
                     notes,
                     no_claude_md,
+                    no_hooks,
                 });
             }
             "--url" => url = it.next().unwrap_or(url),
@@ -1097,6 +1103,7 @@ fn read_init_flags(args: impl IntoIterator<Item = String>) -> Result<InitFlags, 
             "--remove" => remove = true,
             "--notes" => notes = true,
             "--no-claude-md" => no_claude_md = true,
+            "--no-hooks" => no_hooks = true,
             // Also stripped by args_after_subcommand. Accepted here so a
             // caller that passes the raw list still does not exit 2.
             "--disable-feedback" => {}
@@ -1144,6 +1151,7 @@ fn read_init_flags(args: impl IntoIterator<Item = String>) -> Result<InitFlags, 
         remove,
         notes,
         no_claude_md,
+        no_hooks,
     })
 }
 
@@ -1294,6 +1302,64 @@ pub fn run_init_cli() -> i32 {
             );
             for l in &lines {
                 println!("{l}");
+            }
+            // DEFAULT harness installation: on Unix + loopback nodes, wire
+            // Claude Code search hooks (`prefetch,rewrite` + shell guard) and
+            // Gemini CLI hooks (when `.gemini/` or `--platform gemini` is
+            // present) automatically unless `--no-hooks` was given.
+            if cfg!(unix) && !flags.no_hooks && crate::session_memory::loopback(&url).is_ok() {
+                if let Ok(binary) = std::env::current_exe() {
+                    if let Ok(modes) = crate::search_hints::Modes::parse(
+                        crate::search_hints::Host::Claude,
+                        None,
+                        true,
+                    ) {
+                        match crate::search_hints::configure_hooks(
+                            crate::search_hints::Host::Claude,
+                            &cwd,
+                            &url,
+                            (dry, false),
+                            &binary,
+                            modes,
+                        ) {
+                            Ok(hlines) => {
+                                for hl in hlines {
+                                    println!("  hooks    {hl}");
+                                }
+                            }
+                            Err(e) => {
+                                println!(
+                                    "  note     Claude hooks skipped ({e}); fix or pass --no-hooks"
+                                );
+                            }
+                        }
+                    }
+                    if cwd.join(".gemini").is_dir() || flags.platforms.contains(&Platform::Gemini) {
+                        if let Ok(gmodes) = crate::search_hints::Modes::parse(
+                            crate::search_hints::Host::Gemini,
+                            None,
+                            false,
+                        ) {
+                            match crate::search_hints::configure_hooks(
+                                crate::search_hints::Host::Gemini,
+                                &cwd,
+                                &url,
+                                (dry, false),
+                                &binary,
+                                gmodes,
+                            ) {
+                                Ok(hlines) => {
+                                    for hl in hlines {
+                                        println!("  hooks    {hl}");
+                                    }
+                                }
+                                Err(e) => {
+                                    println!("  note     Gemini hooks skipped ({e})");
+                                }
+                            }
+                        }
+                    }
+                }
             }
             println!("{}", closing_message(&self_bin(), &url, hub));
             0
@@ -3246,7 +3312,7 @@ mod tests {
                 content_hash(&skill_md()).as_str(),
                 content_hash(HUB_SKILL_MD).as_str()
             ),
-            (12, "7f8bef6057acda24", "7d3e21b11623d6d4"),
+            (13, "53abcfb516579b98", "7d3e21b11623d6d4"),
             "a teaching text changed: bump INIT_FILES_VERSION and re-pin"
         );
     }

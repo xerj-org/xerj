@@ -36,8 +36,8 @@ use crate::esclient::Es;
 pub const EXIT_NEEDS_DECISION: i32 = 4;
 
 const PAGE: usize = 500;
-/// `from + size` must stay within the default `index.max_result_window`.
-const WINDOW: usize = 10_000;
+/// Upper safety ceiling for `search_after` pagination across catalog rows.
+const MAX_CATALOG_ROWS: usize = 500_000;
 
 #[derive(Debug, Clone)]
 pub struct CatalogDoc {
@@ -545,10 +545,12 @@ pub fn plan_remove(
     }
 
     // Edges indices are not `{prefix}-*`. Delete one only when every run that
-    // names it is being deleted — a sibling prefix's brain is not this folder.
+    // names it is being deleted AND no live brain memory index or unaccounted
+    // live edge documents exist on the node (PR #3893: avoid sweeping a live
+    // brain edge index along with a dead prefix).
     if deciding {
         let mut edges_kept: BTreeSet<String> = BTreeSet::new();
-        let mut edges_drop: BTreeSet<String> = BTreeSet::new();
+        let mut edges_drop: BTreeMap<String, u64> = BTreeMap::new();
         for doc in &docs {
             if kind(doc) != "run" {
                 continue;
@@ -558,19 +560,48 @@ pub fn plan_remove(
             };
             let dropping = rows.iter().any(|row| row.id == doc.id);
             if dropping {
-                edges_drop.insert(edges);
+                let recorded = doc
+                    .source
+                    .pointer("/graph/edges_written")
+                    .or_else(|| doc.source.pointer("/graph/edges"))
+                    .and_then(Value::as_u64)
+                    .unwrap_or(0);
+                *edges_drop.entry(edges).or_insert(0) += recorded;
             } else {
                 edges_kept.insert(edges);
             }
         }
-        for name in edges_drop {
+        for (name, recorded_edges) in edges_drop {
             if edges_kept.contains(&name) {
                 kept_index_reasons
                     .entry(name)
                     .or_insert_with(|| "another catalog run still names this edges index".into());
-            } else {
-                delete_index_names.entry(name).or_insert((0, 0));
+                continue;
             }
+            if let Some(brain_mem) = name.strip_suffix("-edges").map(str::to_string) {
+                if !delete_index_names.contains_key(&brain_mem)
+                    && live.iter().any(|idx| idx.name == brain_mem)
+                {
+                    kept_index_reasons.entry(name).or_insert_with(|| {
+                        format!("live brain index '{brain_mem}' still exists on this node")
+                    });
+                    continue;
+                }
+            }
+            if let Some(live_edges) = live.iter().find(|idx| idx.name == name) {
+                let cap = recorded_edges.saturating_mul(2).max(500);
+                if live_edges.docs > 100 && live_edges.docs > cap {
+                    kept_index_reasons.entry(name).or_insert_with(|| {
+                        format!(
+                            "edges index holds {} live docs (more than this run recorded: {}); \
+                             keeping to avoid sweeping a live brain",
+                            live_edges.docs, recorded_edges
+                        )
+                    });
+                    continue;
+                }
+            }
+            delete_index_names.entry(name).or_insert((0, 0));
         }
     }
 
@@ -1077,6 +1108,9 @@ fn index_names_of(docs: &[CatalogDoc], prefix: &str) -> BTreeSet<String> {
         if kind(doc) == "run" && run_matches_prefix(doc, prefix) {
             if let Some(name) = edges_index(&doc.source) {
                 if deletable_index(&name) {
+                    if let Some(brain_mem) = name.strip_suffix("-edges") {
+                        names.insert(brain_mem.to_string());
+                    }
                     names.insert(name);
                 }
             }
@@ -1206,21 +1240,23 @@ pub(crate) fn cataloged_index_names(es: &Es, prefix: &str) -> Result<BTreeSet<St
 }
 
 fn search_kind(es: &Es, query: Value) -> Result<Vec<CatalogDoc>> {
-    let mut from = 0usize;
+    let mut after: Option<Value> = None;
     let mut out = Vec::new();
     loop {
-        if from >= WINDOW {
+        if out.len() >= MAX_CATALOG_ROWS {
             anyhow::bail!(
-                "autoindex remove: the catalog page is larger than {WINDOW} documents, so this \
-                 command cannot see every row. Nothing was deleted."
+                "autoindex remove: the catalog page is larger than {MAX_CATALOG_ROWS} documents, \
+                 so this command cannot see every row. Nothing was deleted."
             );
         }
-        let body = json!({
+        let mut body = json!({
             "query": query,
             "size": PAGE,
-            "from": from,
             "sort": [{"_id": "asc"}]
         });
+        if let Some(cursor) = after.as_ref() {
+            body["search_after"] = cursor.clone();
+        }
         let Some(page) = es.search_page_present(CATALOG_INDEX, &body)? else {
             return Ok(Vec::new());
         };
@@ -1232,6 +1268,7 @@ fn search_kind(es: &Es, query: Value) -> Result<Vec<CatalogDoc>> {
         if hits.is_empty() {
             break;
         }
+        let mut last_sort: Option<Value> = None;
         for hit in &hits {
             let id = hit
                 .get("_id")
@@ -1241,20 +1278,18 @@ fn search_kind(es: &Es, query: Value) -> Result<Vec<CatalogDoc>> {
             if id.is_empty() {
                 continue;
             }
+            last_sort = hit.get("sort").cloned().or_else(|| Some(json!([id])));
             let source = hit.get("_source").cloned().unwrap_or(Value::Null);
             out.push(CatalogDoc { id, source });
         }
         let total = hit_total(&page);
-        from += hits.len();
-        if hits.len() < PAGE || total.is_some_and(|n| from as u64 >= n) {
+        if hits.len() < PAGE || total.is_some_and(|n| out.len() as u64 >= n) {
             break;
         }
-        if from >= WINDOW {
-            anyhow::bail!(
-                "autoindex remove: read {WINDOW} catalog documents and the page was still full. \
-                 Nothing was deleted."
-            );
+        if last_sort == after || last_sort.is_none() {
+            break;
         }
+        after = last_sort;
     }
     Ok(out)
 }
@@ -1408,6 +1443,11 @@ pub fn discard_resume_journals(
             std::fs::remove_dir_all(&snapshots)
                 .with_context(|| format!("remove {}", snapshots.display()))?;
             removed.push(snapshots.display().to_string());
+        }
+        // Prune empty state directory after removing its journal and snapshots
+        // (non-empty directories holding operator files stay untouched).
+        if !removed.is_empty() && std::fs::remove_dir(&dir).is_ok() {
+            removed.push(dir.display().to_string());
         }
     }
     Ok(removed)
@@ -1855,6 +1895,64 @@ mod tests {
             names(&plan)
         );
         assert!(names(&plan).contains(&"ax-docs".into()));
+    }
+
+    #[test]
+    fn a_live_brain_memory_index_protects_its_edges_index() {
+        let mut docs = vec![
+            run("run:a", "dead", "/data/dead", "2026-01-01T00:00:00Z"),
+            dataset("ds:dead:docs", "dead-docs", "docs", "dead", 1, 1),
+        ];
+        docs[0].source["graph"] = json!({"edges_index": ".xerj-memory-shared-edges"});
+        let live = vec![
+            LiveIndex {
+                name: ".xerj-memory-shared".into(),
+                docs: 50,
+                store_bytes: 4096,
+            },
+            LiveIndex {
+                name: ".xerj-memory-shared-edges".into(),
+                docs: 400,
+                store_bytes: 8192,
+            },
+        ];
+        let plan = plan_remove("dead", None, &docs, &live, &[]);
+        assert!(
+            !names(&plan).contains(&".xerj-memory-shared-edges".into()),
+            "{:?}",
+            names(&plan)
+        );
+        assert!(plan
+            .kept_indices
+            .iter()
+            .any(|k| k.name == ".xerj-memory-shared-edges"));
+    }
+
+    #[test]
+    fn an_edges_index_with_many_unaccounted_live_docs_is_not_swept() {
+        let mut docs = vec![
+            run("run:a", "dead", "/data/dead", "2026-01-01T00:00:00Z"),
+            dataset("ds:dead:docs", "dead-docs", "docs", "dead", 1, 1),
+        ];
+        docs[0].source["graph"] = json!({
+            "edges_index": ".xerj-memory-brain-edges",
+            "edges_written": 12
+        });
+        let live = vec![LiveIndex {
+            name: ".xerj-memory-brain-edges".into(),
+            docs: 21_000,
+            store_bytes: 2_000_000,
+        }];
+        let plan = plan_remove("dead", None, &docs, &live, &[]);
+        assert!(
+            !names(&plan).contains(&".xerj-memory-brain-edges".into()),
+            "{:?}",
+            names(&plan)
+        );
+        assert!(plan
+            .kept_indices
+            .iter()
+            .any(|k| k.name == ".xerj-memory-brain-edges" && k.reason.contains("21000")));
     }
 
     #[test]

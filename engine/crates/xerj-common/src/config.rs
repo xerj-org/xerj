@@ -2182,10 +2182,10 @@ impl Default for EngineConfig {
 impl EngineConfig {
     /// How long a flush may wait for admission before failing, in seconds.
     /// See [`Self::flush_admit_timeout_secs`].
-    pub const DEFAULT_FLUSH_ADMIT_TIMEOUT_SECS: u64 = 120;
+    pub const DEFAULT_FLUSH_ADMIT_TIMEOUT_SECS: u64 = 300;
     /// How long a caller waits for one index's flush, in seconds.
     /// See [`Self::flush_timeout_secs`].
-    pub const DEFAULT_FLUSH_TIMEOUT_SECS: u64 = 300;
+    pub const DEFAULT_FLUSH_TIMEOUT_SECS: u64 = 600;
     /// Upper bound on either flush deadline. Past a day the value is a typo,
     /// and an unbounded wait is the hang #1635 exists to end.
     pub const MAX_FLUSH_TIMEOUT_SECS: u64 = 86_400;
