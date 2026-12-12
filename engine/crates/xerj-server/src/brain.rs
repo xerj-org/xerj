@@ -414,14 +414,11 @@ fn run(cfg: BrainCfg) -> Result<i32> {
     );
     println!("  → {console_url}");
     // The credential this run used, carried into the printed command. Without
-    // it the `xerj-mcp` line 401s against the server `brain` just booted —
+    // it the agents line 401s against the server `brain` just booted —
     // auth is on by default and `brain` read `<data-dir>/admin.key` itself to
     // get past it (ONBOARDING-401-REPRO.md §3). `$XERJ_API_KEY` when the
     // caller already exported it, so the secret is not echoed needlessly.
-    println!(
-        "  agents: {} xerj-mcp",
-        mcp_env(&cfg.url, api_key.as_deref())
-    );
+    println!("{}", agents_hint(&mcp_env(&cfg.url, api_key.as_deref())));
     // Read once, at the end of a run that just finished — deliberately NOT on
     // every search response, where it would cost tokens on every single call
     // to say the same thing. Plain ASCII, one line, matching the surrounding
@@ -571,7 +568,19 @@ fn is_confirmed_empty(records_live: Option<u64>) -> bool {
     records_live == Some(0)
 }
 
-/// The environment prefix for the `xerj-mcp` line in the success banner.
+/// The agents line of the success banner: `env` (from [`mcp_env`]) followed by
+/// the MCP server command.
+///
+/// The command is `xerj mcp`, the subcommand of this same binary (#337). The
+/// release archives and packages ship only `xerj`, so the standalone
+/// `xerj-mcp` binary this line used to name exists only in a source build,
+/// and the printed command failed with "not found" for an installed user
+/// (#3859).
+fn agents_hint(env: &str) -> String {
+    format!("  agents: {env} xerj mcp")
+}
+
+/// The environment prefix for the agents line in the success banner.
 ///
 /// `xerj brain` resolves a credential (from `--api-key`, `XERJ_API_KEY`, or
 /// `<data-dir>/admin.key`) and uses it for the whole run, but used to print an
@@ -972,6 +981,21 @@ mod tests {
         assert_eq!(
             mcp_env_with("http://localhost:9200", None, Some("ignored")),
             "XERJ_URL=http://localhost:9200"
+        );
+    }
+
+    /// #3859: the release archives ship only `xerj`, so the agents line must
+    /// start the `mcp` subcommand, not a standalone `xerj-mcp` executable.
+    #[test]
+    fn agents_hint_names_the_mcp_subcommand_of_the_shipped_binary() {
+        let hint = agents_hint(&mcp_env_with("http://127.0.0.1:9337", None, None));
+        assert_eq!(hint, "  agents: XERJ_URL=http://127.0.0.1:9337 xerj mcp");
+        assert!(!hint.contains("xerj-mcp"), "{hint}");
+
+        let hint = agents_hint(&mcp_env_with("http://localhost:9200", Some("k"), None));
+        assert!(
+            hint.ends_with("XERJ_API_KEY=\"k\" xerj mcp"),
+            "the credential stays in front of the command: {hint}"
         );
     }
 
