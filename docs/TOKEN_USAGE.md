@@ -151,9 +151,12 @@ honest report states the corpus composition next to the ratio. The gate in
 ## The fixed cost: the MCP tool list
 
 Before the first call, an MCP client loads XERJ's whole `tools/list` answer
-into context: 51,762 bytes for the 25 tools served with a hub key, about
-12.2k tokens (tiktoken `o200k_base`; Claude's tokenizer is not public, so
-this is an estimate). It is paid once per session. Method, per-tool table and
+into context. It is paid once per session. The default list is 10 tools with
+short descriptions: 7,714 bytes as compact JSON (measured 2026-12-10 on main
+43bea528b). `xerj mcp --tools all` lists all 25 tools: 68,595 bytes with a
+hub key, about 15.9k tokens (tiktoken `o200k_base`; Claude's tokenizer is not
+public, so this is an estimate). A tool left out of the list still answers a
+call. Method, per-tool table and
 the drift test: [`benchmarks/mcp-catalog-size/`](../benchmarks/mcp-catalog-size/README.md).
 
 ## What to measure, and how (for this and future playbooks)

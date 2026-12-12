@@ -104,30 +104,30 @@ fn installers_and_init_never_ask_for_feedback() {
 
 #[test]
 fn agent_docs_and_mcp_carry_the_consent_rule() {
-    for rel in ["landing/llms-full.txt"] {
-        let text = repo_file(rel);
-        assert!(
-            text.contains(SEND_LINE),
-            "{rel} is missing the consent line"
-        );
-        assert_no_retired(rel, &text);
-        assert!(
-            !text.contains("to your operator"),
-            "{rel} still hands the report to an operator"
-        );
-    }
+    // landing/llms.txt is locked by its own tests (one PR edits it at a
+    // time); llms-full.txt is the agent doc this change rewrote.
+    let rel = "landing/llms-full.txt";
+    let text = repo_file(rel);
+    assert!(
+        text.contains(SEND_LINE),
+        "{rel} is missing the consent line"
+    );
+    assert_no_retired(rel, &text);
+    assert!(
+        !text.contains("to your operator"),
+        "{rel} still hands the report to an operator"
+    );
 
     // The MCP instructions every session loads carry no feedback request at
-    // all; the rendered text is asserted by xerj-mcp's
-    // `initialize_echoes_client_protocol_version`, this locks the source.
-    let mcp = repo_file("engine/crates/xerj-mcp/src/lib.rs");
-    let start = mcp
-        .find("\"instructions\":")
-        .expect("initialize instructions");
-    let tail = &mcp[start..];
-    let end = tail
-        .find("\n        ),\n")
-        .expect("the instructions format! closes");
+    // all. xerj-mcp's `profile::instructions` builds them (#3873); its body
+    // is read here, and the rendered text is asserted by xerj-mcp's
+    // `initialize_echoes_client_protocol_version`.
+    let profile = repo_file("engine/crates/xerj-mcp/src/profile.rs");
+    let start = profile
+        .find("pub(crate) fn instructions(")
+        .expect("profile::instructions");
+    let tail = &profile[start..];
+    let end = tail.find("\n}\n").expect("profile::instructions closes");
     let instructions = &tail[..end];
     for ask in ASKS.iter().chain(["SEND_LINE", "AUTO_SEND_LINE"].iter()) {
         assert!(

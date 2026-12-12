@@ -273,7 +273,7 @@
   </section>
 
   <p class="asx-note">
-    <b>Honest by design.</b> XERJ's built-in embedder is a <b>lexical / sub-word</b> vectorizer, not a neural model — it scores on shared words and word-stems, so paraphrases that reuse vocabulary rank high, while pure synonyms with no shared characters do not. That is exactly what ships zero-config with <code class="mono">semantic_text</code>. When you configure a neural <code class="mono">[embedding]</code> endpoint, XERJ swaps the model in at ingest and query time through the <em>same</em> wire path and the <em>same</em> <code class="mono">semantic</code> query shown below — nothing else in your code changes.
+    <b>Honest by design.</b> Which embedder answers depends on the index. From rc.106 a new <code class="mono">semantic_text</code> index gets a bundled neural model (all-MiniLM-L6-v2, on the CPU) when the node can load it. An index built earlier, or on an offline node, uses a <b>lexical / sub-word</b> vectorizer, not a neural model — it scores on shared words and word-stems, so paraphrases that reuse vocabulary rank high, while pure synonyms with no shared characters do not. When you configure a neural <code class="mono">[embedding]</code> endpoint, XERJ swaps the model in at ingest and query time through the <em>same</em> wire path and the <em>same</em> <code class="mono">semantic</code> query shown below — nothing else in your code changes.
   </p>
 
   <h2 class="asx-h2">What XERJ just did</h2>

@@ -8,6 +8,12 @@
 > `--facts-model-dir` flag and no `xerj_facts_ask` tool. Everything below describes
 > the release binaries.
 
+> **Query-1 is the facts model of the rc.101-rc.105 bundles.** From rc.106 the
+> release bundle serves [XERJ Query-1.5](./XERJ_QUERY_1_5.md) in its place; the
+> rc.106 binary still serves Query-1 from the rc.105 bundle
+> ([how](./XERJ_QUERY_1_5.md#8-keep-query-1-or-go-back-to-it)). This page describes
+> Query-1 as it was measured on rc.101.
+
 Retrieval finds documents. XERJ Query-1 writes a small program over the facts
 you stored, and the engine executes it. Lookup and comparison answers carry the
 program, the facts they used and the character span each one quotes; counting

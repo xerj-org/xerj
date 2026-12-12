@@ -287,11 +287,11 @@
   <p>Do not read this section as parity. No faceting comparison was measured, so treat the two as different tools that can answer some of the same questions.</p>
   <h2>Two ways to merge full-text and vector results</h2>
   <p>Typesense publishes its formula: <code class="inline">rank_fusion_score = 0.7 * K + 0.3 * S</code>, where <code class="inline">K</code> and <code class="inline">S</code> are the two rankings, tunable through <code class="inline">alpha</code>. XERJ fuses with Reciprocal Rank Fusion or with a weighted linear sum inside one query.</p>
-  <p>The disclosure matters more than the formula. The XERJ default embedder is lexical feature hashing, not neural, so the default path carries no meaning-based signal at all. Neural embeddings are opt-in through <code class="inline">--embed-mode neural</code>, and they are CPU-only.</p>
+  <p>The disclosure matters more than the formula. From rc.106 a new XERJ index embeds with the built-in neural model, on the CPU, when the node can load it. An older index uses lexical feature hashing, not neural, and carries no meaning-based signal at all.</p>
   <h2>Licenses and who runs it</h2>
   <p>The Typesense server is GPL-3.0. XERJ is Apache-2.0. If you plan to embed either one in a product, read both license texts rather than this sentence.</p>
   <p>Typesense Cloud sells a dedicated cluster at a fixed hourly cost rather than charging per document or per search. XERJ ships self-hosted only, with no managed product at all, so a managed plan is a reason to pick Typesense.</p>
-  <p>Typesense documents conversational search and natural-language search as first-party features. Its documentation index lists no MCP server page, so treat any MCP server for Typesense as a community project until the vendor documents one. XERJ ships <code class="inline">xerj mcp</code> in the same binary, serving 25 tools.</p>
+  <p>Typesense documents conversational search and natural-language search as first-party features. Its documentation index lists no MCP server page, so treat any MCP server for Typesense as a community project until the vendor documents one. XERJ ships <code class="inline">xerj mcp</code> in the same binary, serving 25 tools. By default <code class="inline">tools/list</code> shows 10 of them, and <code class="inline">--tools all</code> lists the rest.</p>
   <h2>The limits you inherit with XERJ</h2>
   <p>XERJ is single-node only. There is no data-plane replication, no failover and no multi-region mode, so one host is the whole deployment.</p>
   <p>The server retains heap for every document it indexes, which is an open tracked defect. Corpora past a few million documents can exhaust memory on one node.</p>

@@ -59,7 +59,7 @@ faq:
     a: "No. Start the node, then run `xerj mcp`. The handshake can succeed and every tool call can still fail if nothing is listening."
 ---
 
-**TL;DR**: A search tool for a Codex agent starts with `xerj init`. The command writes the MCP entry for Claude Code, and it writes Cursor and Codex only when those folders already exist. Codex reads the entry in trusted projects only. On main `xerj mcp` serves 25 tools from a running node.
+**TL;DR**: A search tool for a Codex agent starts with `xerj init`. The command writes the MCP entry for Claude Code, and it writes Cursor and Codex only when those folders already exist. Codex reads the entry in trusted projects only. On main `xerj mcp` serves 25 tools from a running node. By default `tools/list` shows 10 of them, and `--tools all` lists the rest.
 
 XERJ is a new way for AI to search for data.
 
@@ -91,7 +91,7 @@ xerj mcp --url http://127.0.0.1:9217 --disable-feedback
 
 `xerj mcp` talks to the node. It does not start one. Agents that read `https://xerj.org/llms.txt` before the first call get the field names and the caveats in that file.
 
-The capture sent MCP `initialize` and `tools/list` to `xerj mcp`. The server named itself `xerj-mcp` version `1.0.0-rc.97` and returned 17 tools. The first is `xerj_search`. On main the server serves 25. Codex itself was not installed on the capture machine, so this is the tool list Codex would be handed, not a Codex session.
+The capture sent MCP `initialize` and `tools/list` to `xerj mcp`. The server named itself `xerj-mcp` version `1.0.0-rc.97` and returned 17 tools. The first is `xerj_search`. On main the server serves 25. By default `tools/list` shows 10 of them, and `--tools all` lists the rest. Codex itself was not installed on the capture machine, so this is the tool list Codex would be handed, not a Codex session.
 
 ## Measured on 2026-10-20
 
