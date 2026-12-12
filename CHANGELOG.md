@@ -179,8 +179,11 @@ cover it another way.
   `XERJ_AUTO_NEURAL=0`.
 - **Neural ingest uses more CPU per passage**: the thread-pool fix that
   main carries with #3909 is not in this build.
-- **`terms` on `_index` returns no hits, and `_count` ignores an `_index`
-  query** (fixed in rc.106 by #3887, not in this build).
+- **`terms` on `_index` matches nothing, and so does `_count` with an
+  `_index` query** (fixed in rc.106 by #3887, not in this build).
+  Measured over two indexes of 3 documents each, `idx-*`: `terms` on
+  `_index: ["idx-a"]` 0 hits (rc.106: 3), `_count` with `term` on
+  `_index` 0 (rc.106: 3); a `term` query on `_index` still finds 3.
 - rc.106's MCP text answers and 10-tool default list (#3873), plain-words
   code ranking (#3878), the `xerj search` layout of #3881, a bare `xerj
   ask` question answered from the local index first (#3872), the 15 ms
