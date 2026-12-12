@@ -600,8 +600,8 @@ fn select_column_rows(
                 .map_err(|error| StorageError::Other(anyhow::anyhow!("lz4 decode: {error}")))?;
             stats.decompressed_buffer_bytes += raw.len();
             stats.encoded_rows_visited += directory.num_docs;
-            match select_json_rows(
-                raw.as_slice(),
+            match select_json_rows_slice(
+                &raw,
                 selected,
                 directory.num_docs,
                 "lz4 json",
@@ -980,10 +980,10 @@ where
             if column_index == id_index || column_index == seq_index {
                 continue;
             }
-            let Some(values) = columns[column_index].as_ref() else {
+            let Some(values) = columns[column_index].as_mut() else {
                 continue;
             };
-            let value = values[selected_index].clone();
+            let value = std::mem::take(&mut values[selected_index]);
             if !value.is_null() {
                 source.insert(column.name.to_string(), value);
                 stats.output_values_cloned += 1;
@@ -1000,10 +1000,12 @@ where
             }
         }
         stats.output_values_cloned += 2;
+        let id = std::mem::take(&mut columns[id_index].as_mut().unwrap()[selected_index]);
+        let seq_no = std::mem::take(&mut columns[seq_index].as_mut().unwrap()[selected_index]);
         rows.push(StoredV2HydratedRow {
             ordinal,
-            id: columns[id_index].as_ref().unwrap()[selected_index].clone(),
-            seq_no: columns[seq_index].as_ref().unwrap()[selected_index].clone(),
+            id,
+            seq_no,
             source,
         });
     }

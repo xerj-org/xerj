@@ -58,9 +58,12 @@ pub struct Sq8CodeStore {
     dim: usize,
     /// The live codebook. `maxs` are kept alongside so an out-of-range
     /// ingest can extend the range exactly rather than through the
-    /// dequantized grid.
+    /// dequantized grid. `scales` (`maxs[d] - mins[d]`) is cached in sync so
+    /// in-range upserts encode straight through SIMD without cloning a
+    /// temporary `Sq8Params`.
     mins: Vec<f32>,
     maxs: Vec<f32>,
+    scales: Vec<f32>,
     /// slot → doc id. Slots of tombstoned documents keep their last id
     /// (never read again; `slot_of` is the live set).
     ids: Vec<String>,
@@ -97,6 +100,7 @@ impl Sq8CodeStore {
             dim,
             mins: vec![0.0; dim],
             maxs: vec![0.0; dim],
+            scales: vec![0.0; dim],
             ids: Vec::new(),
             slot_of: HashMap::new(),
             codes: Vec::new(),
@@ -114,15 +118,9 @@ impl Sq8CodeStore {
 
     /// The current codebook (mins/scales), for decoding at query time.
     pub fn codebook(&self) -> Sq8Params {
-        let scales = self
-            .mins
-            .iter()
-            .zip(self.maxs.iter())
-            .map(|(&mn, &mx)| mx - mn)
-            .collect();
         Sq8Params {
             mins: self.mins.clone(),
-            scales,
+            scales: self.scales.clone(),
         }
     }
 
@@ -237,12 +235,17 @@ impl Sq8CodeStore {
             }
         }
         let slot = match live {
-            Some(slot) => slot,
+            Some(slot) => {
+                let start = slot as usize * self.dim;
+                self.originals[start..][..self.dim].copy_from_slice(vector);
+                self.tomb[slot as usize] = false;
+                slot
+            }
             None => {
                 let slot = self.ids.len() as u32;
                 self.ids.push(doc_id.to_string());
-                self.codes.extend(vec![0u8; self.dim]);
-                self.originals.extend(vec![0.0f32; self.dim]);
+                self.codes.resize(self.codes.len() + self.dim, 0u8);
+                self.originals.extend_from_slice(vector);
                 self.tomb.push(false);
                 self.slot_of.insert(doc_id.to_string(), slot);
                 self.expected += 1;
@@ -250,14 +253,13 @@ impl Sq8CodeStore {
             }
         };
         let start = slot as usize * self.dim;
-        self.originals[start..][..self.dim].copy_from_slice(vector);
-        self.tomb[slot as usize] = false;
         if !had_live {
             // The first live vector adopts the degenerate per-dimension
             // range [v, v]: every code is 0 and decodes back to v exactly,
             // so the first document carries no quantization error.
-            self.mins = vector.to_vec();
-            self.maxs = vector.to_vec();
+            self.mins.copy_from_slice(vector);
+            self.maxs.copy_from_slice(vector);
+            self.scales.fill(0.0);
         }
         if refit {
             self.refits += 1;
@@ -266,8 +268,12 @@ impl Sq8CodeStore {
             // Even without a re-fit the slot's own codes must reflect its
             // current vector under the CURRENT codebook (an update inside
             // the range changes nothing else).
-            let codebook = self.codebook();
-            codebook.encode_into(vector, &mut self.codes[start..][..self.dim]);
+            Sq8Params::encode_slices_into(
+                &self.mins,
+                &self.scales,
+                vector,
+                &mut self.codes[start..][..self.dim],
+            );
         }
         true
     }
@@ -313,32 +319,31 @@ impl Sq8CodeStore {
     fn refit_from_originals(&mut self) {
         let dim = self.dim;
         if self.slot_of.is_empty() {
-            self.mins = vec![0.0; dim];
-            self.maxs = vec![0.0; dim];
+            self.mins.fill(0.0);
+            self.maxs.fill(0.0);
+            self.scales.fill(0.0);
             return;
         }
-        let mut mins = vec![f32::MAX; dim];
-        let mut maxs = vec![f32::MIN; dim];
+        self.mins.fill(f32::MAX);
+        self.maxs.fill(f32::MIN);
         for &slot in self.slot_of.values() {
             let start = slot as usize * dim;
-            for d in 0..dim {
-                let x = self.originals[start + d];
-                if x < mins[d] {
-                    mins[d] = x;
-                }
-                if x > maxs[d] {
-                    maxs[d] = x;
-                }
-            }
+            Sq8Params::update_min_max_simd(
+                &self.originals[start..start + dim],
+                &mut self.mins,
+                &mut self.maxs,
+            );
         }
-        self.mins = mins;
-        self.maxs = maxs;
-        let codebook = self.codebook();
+        for d in 0..dim {
+            self.scales[d] = self.maxs[d] - self.mins[d];
+        }
         for &slot in self.slot_of.values() {
             let start = slot as usize * dim;
-            codebook.encode_into(
-                &self.originals[start..][..dim],
-                &mut self.codes[start..][..dim],
+            Sq8Params::encode_slices_into(
+                &self.mins,
+                &self.scales,
+                &self.originals[start..start + dim],
+                &mut self.codes[start..start + dim],
             );
         }
     }
