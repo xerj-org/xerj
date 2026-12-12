@@ -21079,36 +21079,157 @@ impl Index {
         if remaining.is_zero() {
             return None;
         }
-        let doc_id_refs: Vec<&str> = doc_ids.iter().map(String::as_str).collect();
-        let fetched =
-            match tokio::time::timeout(remaining, self.get_documents_uncounted(&doc_id_refs)).await
-            {
-                Ok(docs) => docs,
-                Err(_) => return None,
-            };
-        let mut scored: Vec<(String, f32, Value, Option<u32>)> = Vec::with_capacity(doc_ids.len());
-        for (doc_id, doc) in doc_ids.into_iter().zip(fetched) {
-            let src = match doc {
-                Ok(Some(source)) => source,
-                _ => return None,
-            };
-            // Multi-chunk semantic docs score by best passage in brute —
-            // single-vector rescore would diverge, so hand the request back.
-            if get_field_value(&src, &chunk_field).is_some() {
-                return None;
+
+        // Columnar HNSW rescore fast path: score all `ef` HNSW candidates
+        // directly from flat `f32` `SegmentVectorColumn`s (bit-identical to
+        // `compute_vector_similarity`), rank to top `k`, and hydrate `_source`
+        // ONLY for the winning `k` documents (or zero when `defer_source` is
+        // set, e.g. hybrid RRF legs). Avoids decoding `ef` full JSON documents
+        // (and their 128–1536 float arrays) only to discard `ef - k` of them.
+        let mut columnar_scored: Option<Vec<(String, f32, Value, Option<u32>)>> = {
+            use crate::vector_column::{ColumnMode, DocVectorsView};
+            let snap = self.store.snapshot();
+            let scorer = QueryScorer::new(similarity, query_vec);
+            let mut seg_cols: HashMap<
+                String,
+                Option<Resident<crate::vector_column::SegmentVectorColumn>>,
+            > = HashMap::new();
+            let mut scores_out: Vec<(String, f32, Value, Option<u32>)> =
+                Vec::with_capacity(doc_ids.len());
+            let mut all_columnar = true;
+            for doc_id in &doc_ids {
+                match self.store.version_map.get(doc_id.as_str()) {
+                    Some(entry) if !entry.deleted => {}
+                    _ => return None,
+                }
+                if self.memtable.contains(doc_id.as_str()) {
+                    all_columnar = false;
+                    break;
+                }
+                let Some((seg_id, doc_count)) = self.get_owning_segment(&snap, doc_id.as_str())
+                else {
+                    all_columnar = false;
+                    break;
+                };
+                let Some(pos_map) = self.id_pos_map_for(&seg_id, doc_count) else {
+                    all_columnar = false;
+                    break;
+                };
+                let Some(&pos) = pos_map.get(doc_id.as_str()) else {
+                    all_columnar = false;
+                    break;
+                };
+                if !seg_cols.contains_key(seg_id.as_ref()) {
+                    let column_key = format!(
+                        "{seg_id}\u{1}{field}\u{1}{}",
+                        ColumnMode::BestPassage.key_tag()
+                    );
+                    let col = if let Some(entry) = self.vector_column_cache.get(&column_key) {
+                        Some(Arc::clone(entry.value()))
+                    } else {
+                        match tokio::time::timeout_at(
+                            tokio::time::Instant::from_std(deadline),
+                            self.projected_vector_column(&seg_id, field, column_key),
+                        )
+                        .await
+                        {
+                            Ok(ProjectedColumn::Built(c)) => Some(c),
+                            Ok(ProjectedColumn::NoStoredSection)
+                            | Ok(ProjectedColumn::Unavailable) => None,
+                            Err(_) => return None,
+                        }
+                    };
+                    seg_cols.insert(seg_id.to_string(), col);
+                }
+                let Some(col) = seg_cols.get(seg_id.as_ref()).and_then(|c| c.as_ref()) else {
+                    all_columnar = false;
+                    break;
+                };
+                match col.doc(pos as usize) {
+                    DocVectorsView::Chunks(_) => return None,
+                    DocVectorsView::Pooled(v) if v.values.len() == query_vec.len() => {
+                        let score = scorer.score(v);
+                        scores_out.push((doc_id.clone(), score, Value::Null, None));
+                    }
+                    _ => return None,
+                }
             }
-            // Packed embeddings are the retained source form (#1940). A
-            // number array is still valid for segments written before that.
-            // `extract_numeric_vector` reads both. Any other shape, or a
-            // vector whose length is not the query's, is an extract anomaly:
-            // hand the whole request back to the exact scan.
-            let doc_vec = extract_numeric_vector(&src, field)?;
-            if doc_vec.len() != query_vec.len() {
-                return None;
+            if all_columnar {
+                Some(scores_out)
+            } else {
+                None
             }
-            let score = compute_vector_similarity(similarity, query_vec, &doc_vec);
-            scored.push((doc_id, score, src, None));
-        }
+        };
+
+        let scored: Vec<(String, f32, Value, Option<u32>)> = if let Some(mut cscored) =
+            columnar_scored.take()
+        {
+            order_knn_pool_page_order(self, &mut cscored);
+            cscored.truncate(k.max(1));
+            let defer_columnar = request.defer_source
+                && request.aggs.is_none()
+                && request.highlight.is_none()
+                && request.fields.is_empty();
+            if defer_columnar || (request.size == 0 && request.aggs.is_none()) {
+                cscored
+            } else {
+                let win_refs: Vec<&str> = cscored.iter().map(|(id, _, _, _)| id.as_str()).collect();
+                let rem = deadline.saturating_duration_since(std::time::Instant::now());
+                if rem.is_zero() {
+                    return None;
+                }
+                let fetched = match tokio::time::timeout(
+                    rem,
+                    self.get_documents_uncounted(&win_refs),
+                )
+                .await
+                {
+                    Ok(docs) => docs,
+                    Err(_) => return None,
+                };
+                for (entry, doc) in cscored.iter_mut().zip(fetched) {
+                    match doc {
+                        Ok(Some(source)) => entry.2 = source,
+                        _ => return None,
+                    }
+                }
+                cscored
+            }
+        } else {
+            let doc_id_refs: Vec<&str> = doc_ids.iter().map(String::as_str).collect();
+            let fetched =
+                match tokio::time::timeout(remaining, self.get_documents_uncounted(&doc_id_refs))
+                    .await
+                {
+                    Ok(docs) => docs,
+                    Err(_) => return None,
+                };
+            let mut fallback_scored: Vec<(String, f32, Value, Option<u32>)> =
+                Vec::with_capacity(doc_ids.len());
+            for (doc_id, doc) in doc_ids.into_iter().zip(fetched) {
+                let src = match doc {
+                    Ok(Some(source)) => source,
+                    _ => return None,
+                };
+                // Multi-chunk semantic docs score by best passage in brute —
+                // single-vector rescore would diverge, so hand the request back.
+                if get_field_value(&src, &chunk_field).is_some() {
+                    return None;
+                }
+                // Packed embeddings are the retained source form (#1940). A
+                // number array is still valid for segments written before that.
+                // `extract_numeric_vector` reads both. Any other shape, or a
+                // vector whose length is not the query's, is an extract anomaly:
+                // hand the whole request back to the exact scan.
+                let doc_vec = extract_numeric_vector(&src, field)?;
+                if doc_vec.len() != query_vec.len() {
+                    return None;
+                }
+                let score = compute_vector_similarity(similarity, query_vec, &doc_vec);
+                fallback_scored.push((doc_id, score, src, None));
+            }
+            fallback_scored
+        };
         if std::time::Instant::now() >= deadline {
             return None;
         }
@@ -22478,6 +22599,35 @@ impl Index {
             snap.segments.iter().map(|meta| meta.id.as_str()).collect();
         // Track seen IDs so later-segment copies don't duplicate memtable entries.
         let mut seen: HashSet<String> = mem_docs.iter().map(|(id, _)| id.clone()).collect();
+        // When the captured snapshot has no tombstones, no recorded ghost events,
+        // and no memtable docs, every document across all segments is provably
+        // live and unique — skip per-doc `version_map` DashMap lookups and
+        // `seen: HashSet<String>` heap clones.
+        let clean_segments = mem_docs.is_empty()
+            && self.store.version_map.ghost_events() == 0
+            && snap.segments.iter().all(|m| !m.has_tombstones);
+        // Columnar `.dv` pre-filter for exact keyword `term` filters on non-SQ8
+        // scans: evaluates `field == target` directly on the segment's
+        // `KeywordColumn` without hydrating `stored_values_for` JSON.
+        let dv_kw_term_filter: Option<(&str, &str)> = if !use_sq8 {
+            match filter.as_deref() {
+                Some(QueryNode::Term {
+                    field: filter_field,
+                    value: Value::String(target),
+                    ..
+                }) if !filter_field.starts_with('_')
+                    && dmq_schema
+                        .field(filter_field)
+                        .is_some_and(|fc| fc.field_type == FieldType::Keyword) =>
+                {
+                    Some((filter_field.as_str(), target.as_str()))
+                }
+                _ => None,
+            }
+        } else {
+            None
+        };
+        let segments_dir = self.data_dir.join("segments");
         let mut segment_views: Vec<KnnSegmentView> = Vec::with_capacity(snap.segments.len());
         for meta in snap.segments.iter() {
             let segment_started = std::time::Instant::now();
@@ -22510,6 +22660,81 @@ impl Index {
             // passage-chunked corpus tens of kilobytes a document, so they
             // overflow the hydration budget and every query used to decode
             // the whole corpus again (FiQA, 57,638 documents: 6-7 s a query).
+            // Columnar `.dv` keyword `term` pre-filter fast path: when the
+            // segment has both a `KeywordColumn` for the filtered field and a
+            // `SegmentVectorColumn`, filter directly on ordinals and skip
+            // `stored_values_for` JSON hydration completely.
+            if let Some((filter_field, target_val)) = dv_kw_term_filter {
+                if let Some(dv_cols) = self.dv_columns_for(&segments_dir, &meta.id) {
+                    if let Some(xerj_storage::doc_values::Column::Keyword(kw_col)) =
+                        dv_cols.get(filter_field)
+                    {
+                        let Some(target_ord) = kw_col.ord_for_term(target_val) else {
+                            // Term does not exist in this segment at all.
+                            continue;
+                        };
+                        let column = match cached_column.as_ref() {
+                            Some(column) => Some(Arc::clone(column)),
+                            None => match tokio::time::timeout_at(
+                                tokio::time::Instant::from_std(deadline),
+                                self.projected_vector_column(&meta.id, field, column_key.clone()),
+                            )
+                            .await
+                            {
+                                Ok(ProjectedColumn::Built(column)) => Some(column),
+                                Ok(ProjectedColumn::NoStoredSection) => continue,
+                                Ok(ProjectedColumn::Unavailable) => None,
+                                Err(_) => {
+                                    timed_out = true;
+                                    break;
+                                }
+                            },
+                        };
+                        if let Some(column) = column {
+                            if kw_col.doc_count as usize == column.len() {
+                                let view = segment_views.len();
+                                let mut segment_complete = true;
+                                for position in 0..column.len() {
+                                    if position & 127 == 0
+                                        && self.exact_scan_checkpoint(position, deadline).await
+                                    {
+                                        timed_out = true;
+                                        segment_complete = false;
+                                        break;
+                                    }
+                                    if kw_col.ord_for(position as u32) != Some(target_ord) {
+                                        continue;
+                                    }
+                                    let Some((id, doc_seq)) = column.identity(position) else {
+                                        continue;
+                                    };
+                                    if clean_segments
+                                        || self.admit_exact_scan_candidate(
+                                            &mut seen,
+                                            id,
+                                            doc_seq,
+                                            &meta.id,
+                                            &captured_segment_ids,
+                                        )
+                                    {
+                                        candidates.push(KnnCandidateAt::Segment { view, position });
+                                    }
+                                }
+                                segment_views.push(KnnSegmentView {
+                                    segment_id: meta.id.clone(),
+                                    docs: None,
+                                    column,
+                                    pre_filtered: true,
+                                });
+                                if !segment_complete {
+                                    break;
+                                }
+                                continue;
+                            }
+                        }
+                    }
+                }
+            }
             if columns_only {
                 let column = match cached_column.as_ref() {
                     Some(column) => Some(Arc::clone(column)),
@@ -22546,13 +22771,15 @@ impl Index {
                         let Some((id, doc_seq)) = column.identity(position) else {
                             continue;
                         };
-                        if self.admit_exact_scan_candidate(
-                            &mut seen,
-                            id,
-                            doc_seq,
-                            &meta.id,
-                            &captured_segment_ids,
-                        ) {
+                        if clean_segments
+                            || self.admit_exact_scan_candidate(
+                                &mut seen,
+                                id,
+                                doc_seq,
+                                &meta.id,
+                                &captured_segment_ids,
+                            )
+                        {
                             candidates.push(KnnCandidateAt::Segment { view, position });
                         }
                     }
@@ -22560,6 +22787,7 @@ impl Index {
                         segment_id: meta.id.clone(),
                         docs: None,
                         column,
+                        pre_filtered: false,
                     });
                     if trace_phases {
                         tracing::info!(index=%self.name, segment=%meta.id, elapsed_ms=segment_started.elapsed().as_millis() as u64, candidates=candidates.len(), "semantic_phase=column_segment");
@@ -22625,13 +22853,15 @@ impl Index {
                     continue;
                 };
                 let doc_seq = doc.get("_seq_no").and_then(Value::as_u64);
-                if self.admit_exact_scan_candidate(
-                    &mut seen,
-                    id,
-                    doc_seq,
-                    &meta.id,
-                    &captured_segment_ids,
-                ) {
+                if clean_segments
+                    || self.admit_exact_scan_candidate(
+                        &mut seen,
+                        id,
+                        doc_seq,
+                        &meta.id,
+                        &captured_segment_ids,
+                    )
+                {
                     candidates.push(KnnCandidateAt::Segment { view, position });
                 }
             }
@@ -22678,6 +22908,7 @@ impl Index {
                 segment_id: meta.id.clone(),
                 docs: Some(docs_arc),
                 column,
+                pre_filtered: false,
             });
             if trace_phases {
                 tracing::info!(index=%self.name, segment=%meta.id, elapsed_ms=segment_started.elapsed().as_millis() as u64, candidates=candidates.len(), "semantic_phase=load_segment");
@@ -22827,10 +23058,17 @@ impl Index {
                     break;
                 }
                 // Apply filter: if the filter doesn't match this doc, skip.
-                if let (Some(plan), Some(f)) = (filter_plan.as_ref(), filter.as_deref()) {
-                    let (id, source) = at.id_and_source(&mem_docs, &segment_views);
-                    if !plan.matches(f, id, source, &dmq_schema) {
-                        continue;
+                // Segments pre-filtered via `.dv` keyword columns already matched.
+                let already_filtered = matches!(
+                    *at,
+                    KnnCandidateAt::Segment { view, .. } if segment_views[view].pre_filtered
+                );
+                if !already_filtered {
+                    if let (Some(plan), Some(f)) = (filter_plan.as_ref(), filter.as_deref()) {
+                        let (id, source) = at.id_and_source(&mem_docs, &segment_views);
+                        if !plan.matches(f, id, source, &dmq_schema) {
+                            continue;
+                        }
                     }
                 }
                 let vectors = match *at {
@@ -53295,6 +53533,7 @@ struct KnnSegmentView {
     segment_id: String,
     docs: Option<Resident<Vec<Value>>>,
     column: Resident<crate::vector_column::SegmentVectorColumn>,
+    pre_filtered: bool,
 }
 
 /// What [`Index::projected_vector_column`] made of a segment (#1091).

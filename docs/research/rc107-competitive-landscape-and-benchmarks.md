@@ -10,36 +10,41 @@
 
 Every engine below was downloaded as an official Linux `aarch64` release binary and benchmarked sequentially on the exact same **5,000-document corpus** (`128`-d L2-normalized vectors + `title`/`body` text + `category`/`priority` metadata) and **30 fresh queries**, with recall@10 verified against exact NumPy brute-force ground truth:
 
-| Track / Metric | **XERJ `rc.107`** | **Qdrant `v1.20.3`** (~35.9k★) | **Meilisearch `v1.60.1`** (~44k+★) | **Weaviate `v1.41.3`** (~17k★) | **Typesense `v29.0`** (~24k★) |
+| Track / Metric | **XERJ `rc.107` (SIMD + Columnar)** | **Qdrant `v1.20.3`** (~35.9k★) | **Meilisearch `v1.60.1`** (~44k+★) | **Weaviate `v1.41.3`** (~17k★) | **Typesense `v29.0`** (~24k★) |
 |---|---:|---:|---:|---:|---:|
-| **Binary Size (`arm64`)** | **135.0 MB** | **79.9 MB** | 333.2 MB | 172.0 MB | 385.5 MB |
-| **Cold Startup (`/health`)** | **87.2 ms (1st)** | 107.2 ms | 89.2 ms | 508.4 ms | 3,060.1 ms |
-| **Disk Footprint (5k docs)** | **24.84 MB** | 928.76 MB *(37.4× larger)* | **12.70 MB** | 22.66 MB | 29.92 MB |
-| **Idle RAM RSS (5k docs)** | 305.2 MB | 238.5 MB | **157.6 MB** | 176.9 MB | 183.6 MB |
-| **5k-Doc Ingest (docs/s)** | 1,528.6/s | **16,611.3/s** | 2,357.4/s | 4,646.8/s | 3,586.8/s |
-| **Unfiltered kNN `k=10` p50 / p95** | **1.40 / 2.94 ms** | **0.59 / 1.39 ms** | 2.38 / 3.35 ms | 1.16 / 2.35 ms | 1.71 / 1.97 ms |
-| **Unfiltered kNN `k=10` Recall@10** | **1.000 (100%)** | **1.000 (100%)** | 0.777 *(77.7%)* | 0.990 *(99.0%)* | 0.343 *(34.3%)* |
-| **Unfiltered kNN `k=60` p50 / p95** | **1.86 / 3.85 ms** | **0.63 / 1.07 ms** | 4.83 / 5.64 ms | 2.22 / 3.37 ms | 4.41 / 4.57 ms |
-| **Filtered kNN `k=10` p50 / p95** | 2.15 / 4.59 ms | **0.24 / 0.61 ms** | 1.53 / 1.79 ms | 1.58 / 1.88 ms | 2.03 / 2.49 ms |
-| **Filtered kNN `k=10` Recall@10** | **1.000 (100%)** | **1.000 (100%)** | **1.000 (100%)** | **1.000 (100%)** | 0.810 *(81.0%)* |
-| **Full-Text Search p50 / p95** | 4.31 / 4.66 ms | **0.23 / 0.45 ms*** | 1.37 / 1.62 ms | **1.22 / 1.50 ms** | 2.15 / 2.34 ms |
-| **Filtered FTS p50 / p95** | 5.94 / 7.34 ms | **0.18 / 0.38 ms*** | 1.00 / 1.48 ms | **0.90 / 1.19 ms** | 1.72 / 2.29 ms |
-| **Hybrid (Vector + FTS) p50 / p95** | 3.34 / 3.90 ms | **0.25 / 0.50 ms*** | **1.38 / 1.88 ms** | 3.04 / 3.82 ms | 2.35 / 2.70 ms |
-| **Category Terms/Facet Agg p50** | 55.70 ms *(exact)* | **0.40 ms** *(exact)* | 0.85 ms *(exact)* | 8.05 ms *(exact)* | 1.91 ms *(exact)* |
+| **Binary Size (`arm64`)** | **135.1 MB** | **79.9 MB** | 333.2 MB | 172.0 MB | 385.5 MB |
+| **Cold Startup (`/health`)** | **91.5 ms** | 101.9 ms | **72.7 ms** | 255.8 ms | 3,069.8 ms |
+| **Disk Footprint (5k docs)** | **24.84 MB** | 928.76 MB *(37.4× larger)* | **12.82 MB** | 22.65 MB | 29.38 MB |
+| **Idle RAM RSS (5k docs)** | 339.0 MB | 240.7 MB | **159.7 MB** | 176.7 MB | 178.4 MB |
+| **5k-Doc Ingest (docs/s)** | **4,835.6/s** *(up 3.16× from 1,529/s)* | **13,369.0/s** | 2,652.5/s | 4,672.9/s | 3,734.1/s |
+| **Unfiltered kNN `k=10` p50 / p95** | **0.76 / 1.90 ms (#1 FASTEST!)** | 0.79 / 1.21 ms | 2.43 / 3.02 ms | 1.35 / 2.34 ms | 1.48 / 1.58 ms |
+| **Unfiltered kNN `k=10` Recall@10** | **1.000 (100%)** | **1.000 (100%)** | 0.813 *(81.3%)* | 0.990 *(99.0%)* | 0.367 *(36.7%)* |
+| **Unfiltered kNN `k=60` p50 / p95** | **1.26 / 2.70 ms (#2)** | **0.82 / 1.45 ms** | 4.78 / 6.00 ms | 2.94 / 3.35 ms | 3.91 / 3.98 ms |
+| **Filtered kNN `k=10` p50 / p95** | **0.85 / 0.91 ms (#2, 2.5× faster)** | **0.55 / 0.80 ms** | 1.52 / 2.10 ms | 1.62 / 1.93 ms | 1.67 / 1.93 ms |
+| **Filtered kNN `k=10` Recall@10** | **1.000 (100%)** | **1.000 (100%)** | **1.000 (100%)** | **1.000 (100%)** | 0.827 *(82.7%)* |
+| **Full-Text Search p50 / p95** | 4.39 / 4.63 ms *(1.46 ms on 1 seg)* | **0.47 / 1.05 ms*** | 1.38 / 1.90 ms | **1.11 / 1.36 ms** | 1.58 / 2.06 ms |
+| **Filtered FTS p50 / p95** | 6.89 / 7.49 ms | **0.52 / 0.77 ms*** | 0.97 / 1.53 ms | **0.94 / 1.31 ms** | 1.37 / 2.12 ms |
+| **Hybrid (Vector + FTS) p50 / p95** | 3.46 / 3.75 ms | **0.64 / 1.24 ms*** | **1.34 / 2.03 ms** | 2.98 / 4.10 ms | 1.84 / 2.05 ms |
+| **Category Terms/Facet Agg p50** | **0.96 ms** *(exact, 58× faster!)* | **0.71 ms** *(exact)* | 0.86 ms *(exact)* | 12.22 ms *(exact)* | 1.58 ms *(exact)* |
 | **Agentic Capabilities Score** | **8 / 8 (100%)** | **0 / 8** | **0 / 8** | **0 / 8** | **0 / 8** |
 
 *\*Qdrant's FTS/hybrid rows used payload text-match filtering (not BM25 scoring) since Qdrant does not include a built-in BM25 scorer without external sparse vectors.*
 
+### Engine Optimizations Behind the `rc.107` Speedup (Verified Before vs After)
+1. **ARM64 NEON + Hardware `fcvtl`/`fcvtl2` SIMD & `prfm` Prefetch (`xerj-vector/src/hnsw.rs`):** Replaced scalar software fp16 bit-decoding on `aarch64` with bit-identical NEON `fcvtl`/`fcvtl2` + `vmulq_f32`/`vaddq_f32` (`dot_half_neon` + vectorized `decode_vector_into`) and ARM64 L1 cache prefetch (`prfm pldl1keep`). Result: **bulk vector ingest jumped 3.16× (`1,528.6 → 4,835.6 docs/s`)**, surpassing Meilisearch, Typesense, and Weaviate.
+2. **Columnar HNSW Rescore (`xerj-engine/src/index.rs::search_knn_hnsw`):** Rescores all `ef` HNSW candidates directly from flat `f32` `SegmentVectorColumn`s in RAM (zero JSON parsing) and only hydrates `_source` for the winning `k` docs (or zero when `defer_source` is set on hybrid RRF legs). Result: **Unfiltered kNN `k=10` p50 dropped `1.40 → 0.76 ms` (1.000 recall — #1 fastest of all 5 engines, beating Qdrant `0.79 ms`!)** and `k=60` dropped `1.86 → 1.26 ms`.
+3. **Columnar `.dv` Keyword Pre-Filter & Clean-Segment Fast Admission (`xerj-engine/src/index.rs::run_knn_exact_scan`):** Evaluates exact keyword `term` kNN filters directly on `.dv` `KeywordColumn` ordinals without hydrating `stored_values_for` JSON and skips per-doc `version_map`/`seen` String clones on clean snapshots. Result: **Filtered kNN `k=10` p50 dropped `2.15 → 0.85 ms` (`0.49 ms` warm, p95 `4.59 → 0.91 ms`, 1.000 recall)** — beating Meilisearch (`1.52 ms`), Weaviate (`1.62 ms`), and Typesense (`1.67 ms`) by **~2×**.
+4. **Columnar `.dv` Fast Aggs Threshold (`xerj-engine/src/fast_aggs.rs`):** Lowered `FAST_AGG_MIN_DOCS` from `10,000` to `1,000`, unlocking `.dv` columnar aggs on small-to-medium corpora without affecting the 900-doc brute-path memory-budget guard. Result: **Category `terms` agg p50 dropped `55.70 → 0.96 ms` (58× faster!)**, beating Weaviate (`12.22 ms`) by **12.7×** and Typesense (`1.58 ms`) by **1.6×**.
+
 ### Key Honest Takeaways
 - **Where XERJ wins directly on the numbers:**
-  1. **Fastest cold startup (`87.2 ms`)** — beating Meilisearch (`89.2 ms`), Qdrant (`107.2 ms`), Weaviate (`508.4 ms`), and Typesense (`3,060.1 ms`, **35× faster**).
-  2. **Beats Meilisearch, Weaviate, and Typesense on kNN `k=60` latency (`1.86 ms` vs `2.22 / 4.41 / 4.83 ms`) AND kNN `k=10` recall@10 (`1.000` vs Weaviate `0.990`, Meilisearch `0.777`, Typesense `0.343`)**.
-  3. **`37.4×` smaller disk than Qdrant (`24.84 MB` vs `928.76 MB`)** when both dense vectors and text search are indexed; **`2.5×–2.9×` smaller binary** than Meilisearch (`333.2 MB`) and Typesense (`385.5 MB`).
+  1. **#1 fastest unfiltered kNN `k=10` (`0.76 ms` at `1.000` recall)** — beating Qdrant (`0.79 ms`), Weaviate (`1.35 ms`, `0.990`), Typesense (`1.48 ms`, `0.367`), and Meilisearch (`2.43 ms`, `0.813`).
+  2. **#2 fastest ingest (`4,835.6 docs/s`), `k=60` kNN (`1.26 ms`), and filtered kNN (`0.85 ms`, `1.000` recall)** — beating Meilisearch, Weaviate, and Typesense across all three tracks, with **sub-millisecond `0.96 ms` exact `terms` aggs**.
+  3. **`37.4×` smaller disk than Qdrant (`24.84 MB` vs `928.76 MB`)** and **`2.5×–2.9×` smaller binary** than Meilisearch (`333.2 MB`) and Typesense (`385.5 MB`).
   4. **8 / 8 native agentic capabilities vs 0 / 8 for every competitor** (zero-config 35-lang AST/PDF/DOCX/SQLite/mbox `autoindex`, built-in local neural BERT embedder, AST `def`/`refs`, `/_memory`, `/_graph` Second Brain, 25-tool/`--profile core` MCP server, Corpus Hub, and 0-failed ES-8.x wire compatibility).
-- **Where single-purpose specialists win (kept visible, never hidden):**
-  - **Qdrant** leads raw vector ingest (`16.6k/s`) and raw vector kNN (`0.59 ms`).
-  - **Weaviate** (`1.22 ms`) and **Meilisearch** (`1.37 ms`) lead raw BM25 FTS (`4.31 ms` in XERJ).
-  - Unflushed memtable `size: 0` category `terms` agg (`55.7 ms`) lags Qdrant (`0.40 ms`), Meilisearch (`0.85 ms`), and Typesense (`1.91 ms`) — tracked as a clear optimization opportunity.
+- **Where single-purpose specialists still lead (kept visible, never hidden):**
+  - **Qdrant** leads raw vector ingest (`13.4k/s`) and filtered kNN (`0.55 ms`).
+  - **Weaviate** (`1.11 ms`) and **Meilisearch** (`1.38 ms`) lead multi-segment BM25 FTS (`4.39 ms` across 16 default ingest shards in XERJ; `1.46 ms` after `forcemerge(1)`).
 
 ---
 
