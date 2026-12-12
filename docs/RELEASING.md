@@ -51,13 +51,15 @@ XERJ_AUTO_NEURAL=0 engine/target/release/xerj --detach --insecure --embed-mode l
 engine/target/release/es-yaml-runner --url http://127.0.0.1:19577 --dir engine/tests/es-compat-yaml/yaml
 ```
 
-Run the **6-harness + P2 safety verification**:
+Run the **default 16-harness × 10-use-case release matrix gate** (verifies all 16 coding-agent harnesses' MCP/rules/hooks + LEANE vs Fixed MEATL vs Legacy CLI vs Raw JSON savings + P2 live memory safety):
 
 ```bash
-XERJ_AUTO_NEURAL=0 python3 scripts/bench/harness-eval/verify_all_harnesses.py \
+XERJ_AUTO_NEURAL=0 python3 scripts/bench/harness-eval/run_release_matrix.py \
   --bin engine/target/release/xerj \
-  --out scripts/bench/harness-eval/results/all-6-harnesses-default-init.json
+  --out scripts/bench/harness-eval/results/release-16harness-10uc-matrix.json
 ```
+
+(Legacy 6-harness check `scripts/bench/harness-eval/verify_all_harnesses.py` remains available too.)
 
 ### 2. Version Bump Commit (Public Repo PR)
 

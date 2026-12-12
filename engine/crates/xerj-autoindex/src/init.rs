@@ -793,6 +793,8 @@ enum McpJsonLayout {
     Standard,
     /// OpenCode `{ "mcp": { "servers": { "xerj": { "type": "local", "command": [...], "environment" } } } }`.
     OpenCode,
+    /// VS Code / GitHub Copilot `{ "servers": { "xerj": { "type": "stdio", "command", "args", "env" } } }`.
+    VsCode,
 }
 
 /// Merge the xerj server into a JSON MCP config, preserving all other keys.
@@ -870,6 +872,27 @@ fn register_json_mcp(
                     "type": "local",
                     "command": [bin, "mcp"],
                     "environment": { "XERJ_URL": url }
+                }),
+            );
+        }
+        McpJsonLayout::VsCode => {
+            let servers = root_obj.entry("servers").or_insert_with(|| json!({}));
+            let Some(servers_obj) = servers.as_object_mut() else {
+                return Err(format!(
+                    "existing {} servers is not an object; not touching it",
+                    path.display()
+                ));
+            };
+            if servers_obj.contains_key("xerj") {
+                return Ok(report("kept", path, dry));
+            }
+            servers_obj.insert(
+                "xerj".into(),
+                json!({
+                    "type": "stdio",
+                    "command": bin,
+                    "args": ["mcp"],
+                    "env": { "XERJ_URL": url }
                 }),
             );
         }
@@ -964,6 +987,103 @@ fn register_opencode_mcp(path: &Path, url: &str, dry: bool) -> Result<String, St
     register_json_mcp(path, url, dry, McpJsonLayout::OpenCode)
 }
 
+/// Merge the xerj server into VS Code / GitHub Copilot's `.vscode/mcp.json`
+/// under `servers.xerj` with `"type": "stdio"`.
+fn register_vscode_mcp(path: &Path, url: &str, dry: bool) -> Result<String, String> {
+    register_json_mcp(path, url, dry, McpJsonLayout::VsCode)
+}
+
+/// Write Continue's `.continue/mcpServers/xerj.yaml` server definition.
+fn write_continue_mcp_yaml(path: &Path, url: &str, dry: bool) -> Result<String, String> {
+    if path.exists() {
+        return Ok(report("kept", path, dry));
+    }
+    let bin = self_bin();
+    let content = format!(
+        "name: xerj\nversion: 0.0.1\nschema: v1\nmcpServers:\n  - name: xerj\n    command: {bin}\n    args:\n      - mcp\n    env:\n      XERJ_URL: {url}\n"
+    );
+    write_file(path, &content, dry).map_err(|e| e.to_string())?;
+    Ok(report("wrote", path, dry))
+}
+
+/// Merge a `PreToolUse` Bash grep/rg rewrite hook into a standalone JSON hook
+/// file (`.cursor/hooks.json`, `.kiro/hooks/xerj-search.json`,
+/// `.github/hooks/xerj-search.json`, `.agents/plugins/xerj/hooks/hooks.json`).
+/// Never clobbers an existing file that already references `xerj`.
+fn write_json_hook_file(path: &Path, payload: Value, dry: bool) -> Result<String, String> {
+    if let Some(existing) = read_optional_file(path)? {
+        if existing.contains("xerj") {
+            return Ok(report("kept", path, dry));
+        }
+        // Preserve existing non-xerj file without clobbering user hooks.
+        return Ok(report("kept", path, dry));
+    }
+    let body = serde_json::to_string_pretty(&payload).map_err(|e| e.to_string())?;
+    write_file(path, &format!("{body}\n"), dry).map_err(|e| e.to_string())?;
+    Ok(report("wrote", path, dry))
+}
+
+/// Real `xerj init hook --project <cwd>` command string shared across native
+/// harness hook manifests (Cursor, Qwen Code, Kiro, GitHub Copilot CLI, Goose).
+fn hook_command_for(cwd: &Path) -> String {
+    format!(
+        "{} init hook --project {}",
+        shell_quote(&self_bin()),
+        shell_quote(&cwd.display().to_string())
+    )
+}
+
+/// Merge Claude-compatible `PreToolUse` Bash rewrite + `PostToolUse` Grep
+/// compaction hooks into Qwen Code's `.qwen/settings.json` without touching
+/// `mcpServers` or other user settings.
+fn merge_qwen_hooks(cwd: &Path, path: &Path, dry: bool) -> Result<String, String> {
+    let existing = read_optional_file(path)?;
+    let mut root: Value = match existing.as_deref() {
+        Some(text) => serde_json::from_str(text)
+            .map_err(|e| format!("existing {} is not valid JSON ({e})", path.display()))?,
+        None => json!({}),
+    };
+    let Some(root_obj) = root.as_object_mut() else {
+        return Err(format!("existing {} is not a JSON object", path.display()));
+    };
+    if root_obj.get("hooks").is_some_and(|h| {
+        let s = h.to_string();
+        s.contains("xerj-hints") || s.contains("init hook --project")
+    }) {
+        return Ok(report("kept", path, dry));
+    }
+    let cmd = hook_command_for(cwd);
+    let hooks = root_obj.entry("hooks").or_insert_with(|| json!({}));
+    let Some(hooks_obj) = hooks.as_object_mut() else {
+        return Ok(report("kept", path, dry));
+    };
+    hooks_obj
+        .entry("PreToolUse")
+        .or_insert_with(|| json!([]))
+        .as_array_mut()
+        .map(|arr| {
+            arr.push(json!({
+                "matcher": "Bash|run_shell_command",
+                "hooks": [{"type": "command", "command": cmd, "timeout": 4}]
+            }));
+        });
+    hooks_obj
+        .entry("PostToolUse")
+        .or_insert_with(|| json!([]))
+        .as_array_mut()
+        .map(|arr| {
+            arr.push(json!({
+                "matcher": "Grep|grep_search",
+                "hooks": [{"type": "command", "command": cmd, "timeout": 6}]
+            }));
+        });
+    let merged = serde_json::to_string_pretty(&root).map_err(|e| e.to_string())?;
+    let bak_exists = path.with_extension("json.bak").exists();
+    let had = if bak_exists { true } else { backup(path, dry)? };
+    write_file(path, &format!("{merged}\n"), dry).map_err(|e| e.to_string())?;
+    Ok(report(if had { "merged" } else { "wrote" }, path, dry))
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Platform {
     Claude,
@@ -974,6 +1094,14 @@ pub(crate) enum Platform {
     Qwen,
     Kiro,
     Factory,
+    VsCode,
+    Cline,
+    Roo,
+    Kimi,
+    Continue,
+    Goose,
+    Windsurf,
+    Aider,
 }
 
 impl Platform {
@@ -987,8 +1115,16 @@ impl Platform {
             "qwen" | "qwen-code" => Ok(Self::Qwen),
             "kiro" => Ok(Self::Kiro),
             "factory" | "droid" | "factory-droid" => Ok(Self::Factory),
+            "vscode" | "copilot" | "github-copilot" => Ok(Self::VsCode),
+            "cline" => Ok(Self::Cline),
+            "roo" | "roo-code" => Ok(Self::Roo),
+            "kimi" | "kimi-code" => Ok(Self::Kimi),
+            "continue" => Ok(Self::Continue),
+            "goose" => Ok(Self::Goose),
+            "windsurf" => Ok(Self::Windsurf),
+            "aider" | "zed" | "openhands" => Ok(Self::Aider),
             _ => Err(format!(
-                "unknown platform '{value}'; use claude, cursor, codex, opencode, gemini, qwen, kiro, or factory"
+                "unknown platform '{value}'; use claude, cursor, codex, opencode, gemini, qwen, kiro, factory, vscode, copilot, cline, roo, kimi, continue, goose, windsurf, or aider"
             )),
         }
     }
@@ -1461,6 +1597,131 @@ pub(crate) fn run_init_with_platforms(
     if cwd.join(".factory").is_dir() || force(Platform::Factory) {
         out.push(register_mcp(&cwd.join(".factory/mcp.json"), url, dry)?);
     }
+    let vscode_present = cwd.join(".vscode").is_dir()
+        || cwd.join(".github/copilot-instructions.md").exists()
+        || cwd.join(".github/hooks").is_dir();
+    if vscode_present || force(Platform::VsCode) {
+        out.push(register_vscode_mcp(
+            &cwd.join(".vscode/mcp.json"),
+            url,
+            dry,
+        )?);
+        let copilot_section =
+            notes_section("copilot-instructions.md", notes.prefix.as_deref(), url);
+        out.push(write_notes(
+            &cwd.join(".github/copilot-instructions.md"),
+            &copilot_section,
+            notes.prefix.is_some(),
+            dry,
+        )?);
+        let cmd = hook_command_for(cwd);
+        out.push(write_json_hook_file(
+            &cwd.join(".github/hooks/xerj-search.json"),
+            json!({
+                "version": 1,
+                "hooks": {
+                    "preToolUse": [{
+                        "matcher": "bash|shell|terminal",
+                        "command": cmd
+                    }]
+                }
+            }),
+            dry,
+        )?);
+    }
+    if cwd.join(".cline").is_dir() || cwd.join(".clinerules").is_dir() || force(Platform::Cline) {
+        out.push(register_mcp(&cwd.join(".cline/mcp.json"), url, dry)?);
+        out.push(write_teaching_file(
+            &cwd.join(".cline/rules/xerj.md"),
+            &skill_md(),
+            dry,
+        )?);
+    }
+    if cwd.join(".roo").is_dir() || force(Platform::Roo) {
+        out.push(register_mcp(&cwd.join(".roo/mcp.json"), url, dry)?);
+        out.push(write_teaching_file(
+            &cwd.join(".roo/rules/xerj.md"),
+            &skill_md(),
+            dry,
+        )?);
+    }
+    if cwd.join(".kimi-code").is_dir() || force(Platform::Kimi) {
+        out.push(register_mcp(&cwd.join(".kimi-code/mcp.json"), url, dry)?);
+    }
+    if cwd.join(".continue").is_dir() || force(Platform::Continue) {
+        out.push(write_continue_mcp_yaml(
+            &cwd.join(".continue/mcpServers/xerj.yaml"),
+            url,
+            dry,
+        )?);
+        out.push(write_teaching_file(
+            &cwd.join(".continue/rules/xerj.md"),
+            &skill_md(),
+            dry,
+        )?);
+    }
+    if cwd.join(".goose").is_dir() || cwd.join(".agents").is_dir() || force(Platform::Goose) {
+        let cmd = hook_command_for(cwd);
+        out.push(write_json_hook_file(
+            &cwd.join(".agents/plugins/xerj/hooks/hooks.json"),
+            json!({
+                "hooks": {
+                    "PreToolUse": [{
+                        "matcher": "Bash|shell",
+                        "hooks": [{"type": "command", "command": cmd, "timeout": 4}]
+                    }]
+                }
+            }),
+            dry,
+        )?);
+        out.push(write_teaching_file(
+            &cwd.join(".agents/skills/xerj/SKILL.md"),
+            &skill_md(),
+            dry,
+        )?);
+    }
+    if cwd.join(".windsurf").is_dir()
+        || cwd.join(".windsurfrules").exists()
+        || force(Platform::Windsurf)
+    {
+        out.push(register_mcp(&cwd.join(".windsurf/mcp.json"), url, dry)?);
+        out.push(write_teaching_file(
+            &cwd.join(".windsurf/rules/xerj.md"),
+            &skill_md(),
+            dry,
+        )?);
+    }
+    if cwd.join(".aider.conf.yml").exists() || force(Platform::Aider) {
+        let aider_section = notes_section("CONVENTIONS.md", notes.prefix.as_deref(), url);
+        out.push(write_notes(
+            &cwd.join("CONVENTIONS.md"),
+            &aider_section,
+            notes.prefix.is_some(),
+            dry,
+        )?);
+    }
+    // Native PreToolUse / PostToolUse hooks for Qwen Code, Kiro, and Cursor
+    // whenever those harness directories exist (or are explicitly forced).
+    if cwd.join(".qwen").is_dir() || force(Platform::Qwen) {
+        out.push(merge_qwen_hooks(
+            cwd,
+            &cwd.join(".qwen/settings.json"),
+            dry,
+        )?);
+    }
+    if cwd.join(".kiro").is_dir() || force(Platform::Kiro) {
+        let cmd = hook_command_for(cwd);
+        out.push(write_json_hook_file(
+            &cwd.join(".kiro/hooks/xerj-search.json"),
+            json!({
+                "name": "xerj-search-rewrite",
+                "version": "1",
+                "when": {"type": "preToolUse", "toolTypes": ["shell"]},
+                "then": {"type": "runCommand", "command": cmd}
+            }),
+            dry,
+        )?);
+    }
 
     // 2) Claude Code skills — always written. They used to wait for a
     //    `.claude/` directory in the project or the home folder; a fresh clone
@@ -1481,12 +1742,23 @@ pub(crate) fn run_init_with_platforms(
         )?);
     }
 
-    // 3) Cursor rules — only when the project already has a .cursor directory.
-    //    The same two teaching files, one rule each.
+    // 3) Cursor rules + native `.cursor/hooks.json` — only when the project
+    //    already has a `.cursor` directory (or `--platform cursor`).
     if cwd.join(".cursor").is_dir() || force(Platform::Cursor) {
         out.push(write_teaching_file(
             &cwd.join(".cursor/rules/xerj.mdc"),
             &skill_md(),
+            dry,
+        )?);
+        let cmd = hook_command_for(cwd);
+        out.push(write_json_hook_file(
+            &cwd.join(".cursor/hooks.json"),
+            json!({
+                "version": 1,
+                "hooks": {
+                    "beforeShellExecution": [{"command": cmd}]
+                }
+            }),
             dry,
         )?);
         if hub {
