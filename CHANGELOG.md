@@ -44,7 +44,8 @@ this build does not have, the known issues say so.
   and unrelated prompts get no memory block.
 - **`xerj mcp --profile core`**: five tools (`xerj_search`, `xerj_def`,
   `xerj_references`, `xerj_memory_store`, `xerj_memory_recall`); a call
-  to any other tool is refused.
+  to any other tool is refused. Its `tools/list` is 13,915 bytes, against
+  53,617 for the default 25-tool list (measured on the rc.107 binary).
 - Neon's cold suite, 15 categories and 80 checks without a live node,
   every node lexical and throwaway with the query cache off, on one
   x86_64 host: rc.106 release 44/80, rc.107 80/80. The suite is Neon's
@@ -147,8 +148,11 @@ this build does not have, the known issues say so.
   text blocks, and `tools/list` lists all 25 tools unless the server
   runs with `--profile core`. A client that parses rc.106's text answers
   must parse the JSON.
-- **`xerj search` output**: the compact layout with a two-line header
-  and `NOT FOUND: ...` on a miss, not rc.106's one-block-per-file layout.
+- **`xerj search` output**: a header line names the index prefix, the
+  search mode and the embedder; then one entry per file (`path:line (of N
+  lines)` and its numbered lines). A miss prints `NOT FOUND: ...` on
+  stdout and exits 1. rc.106's layout (`also:` lines, a 6-line cut, an
+  `N file(s)` footer, #3881) is not in this build.
 - `xerj prefetch` prints nothing on non-search turns (see Highlights);
   a hook that expects a block on every prompt gets none on those turns.
 - Field reports: an agent sends one only with the user's consent.
@@ -175,11 +179,12 @@ cover it another way.
 - **`terms` on `_index` returns no hits, and `_count` ignores an `_index`
   query** (fixed in rc.106 by #3887, not in this build).
 - rc.106's MCP text answers and 10-tool default list (#3873), plain-words
-  code ranking (#3878), `xerj search` one block per file (#3881), `xerj
-  ask` answering from the local index first and `xerj search` exiting 1
-  on a miss (#3872), the 15 ms `xerj search` / `xerj def` start in a
-  folder with ignored files (#3870), and `xerj init` writing a CLAUDE.md
-  section and MCP-first wording (#3869, #3884) are not in this build.
+  code ranking (#3878), the `xerj search` layout of #3881, a bare `xerj
+  ask` question answered from the local index first (#3872), the 15 ms
+  `xerj search` / `xerj def` start in a folder with ignored files
+  (#3870), and `xerj init` writing a CLAUDE.md section and MCP-first
+  wording (#3869, #3884; this build's `xerj init` writes AGENTS.md) are
+  not in this build.
 - Field reports: main's rule that an agent in YOLO mode may send a field
   report without asking (#3913, merged after this build's base) is not
   in this build; every report needs the user's consent.
