@@ -191,6 +191,10 @@ cover it another way.
   Measured over two indexes of 3 documents each, `idx-*`: `terms` on
   `_index: ["idx-a"]` 0 hits (rc.106: 3), `_count` with `term` on
   `_index` 0 (rc.106: 3); a `term` query on `_index` still finds 3.
+- **`xerj mcp --tools <set>` is refused** ("unknown argument `--tools`"):
+  rc.106's tool sets (#3873) are not in this build, and main's `llms.txt`
+  tells agents to register `xerj mcp --tools all`. On rc.107 plain
+  `xerj mcp` already lists all 25 tools; `--profile core` lists 5.
 - rc.106's MCP text answers and 10-tool default list (#3873), plain-words
   code ranking (#3878), the `xerj search` layout of #3881, a bare `xerj
   ask` question answered from the local index first (#3872), the 15 ms
