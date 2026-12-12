@@ -16782,19 +16782,17 @@ impl Index {
         // each file is a FlushFileBuffers plus a write-through MoveFileExW.
         // With 10 ms injected per fsync on Linux the same 3-file run's
         // commit took 1.75 s serially and 0.5 s concurrently.
-        let n_shards = self.memtable.shard_count();
-        let mut shard_tasks = Vec::new();
+        // #2929 — small refreshes coalesce every non-empty shard into ONE
+        // segment (`plan_flush_shard_batches`), avoiding N_shards tiny
+        // segments (~117 per-field files each on wide schemas like
+        // `autoindex-catalog`). Larger refreshes still drain shards
+        // concurrently (`do_flush_shards` per shard), bounded by the data-dir
+        // finalize gate and #2427's working-set reservation, with #1015
+        // detach-on-timeout and #1226 empty-shard skipping preserved.
+        let shard_batches = plan_flush_shard_batches(&self.memtable, true);
+        let mut shard_tasks = Vec::with_capacity(shard_batches.len());
         let mut out_of_budget = false;
-        for shard_idx in 0..n_shards {
-            // #1226 — skip empty shards (same reasoning as `flush()`): a
-            // no-op shard finalize still acquires the data-dir
-            // `flush_finalize_gate`, so an empty shard would make this
-            // refresh wait behind unrelated indices' ingest flushes for
-            // nothing. Bound the work to the shards actually holding
-            // documents.
-            if self.memtable.shard_load(shard_idx).0 == 0 {
-                continue;
-            }
+        for shard_batch in shard_batches {
             if deadline
                 .saturating_duration_since(std::time::Instant::now())
                 .is_zero()
@@ -16805,34 +16803,42 @@ impl Index {
             // Spawn so a timeout detaches the shard task instead of
             // cancelling a publication that has already frozen the
             // memtable (#1015). The success path still waits for it.
-            let flush = do_flush_shard(
-                shard_idx,
-                Arc::clone(&self.store),
-                Arc::clone(&self.memtable),
-                Arc::clone(&self.collection_publication),
-                Arc::clone(&self.registry),
-                self.data_dir.clone(),
-                field_configs.clone(),
-                excluded_fts_fields.clone(),
-                dv_skip.clone(),
-                || {}, // refresh holds its permit — none to drop early
-                self.publish_warm_caches(),
-                index_name.clone(),
-                admit_timeout,
-                Arc::clone(&self.finalize_gate),
-                #[cfg(test)]
-                None,
-            );
-            #[cfg(not(test))]
-            shard_tasks.push(tokio::spawn(flush));
+            let store = Arc::clone(&self.store);
+            let memtable = Arc::clone(&self.memtable);
+            let collection_publication = Arc::clone(&self.collection_publication);
+            let registry = Arc::clone(&self.registry);
+            let data_dir = self.data_dir.clone();
+            let field_configs = field_configs.clone();
+            let excluded_fts_fields = excluded_fts_fields.clone();
+            let dv_skip = dv_skip.clone();
+            let warm_caches = self.publish_warm_caches();
+            let task_index_name = index_name.clone();
+            let finalize_gate = Arc::clone(&self.finalize_gate);
             #[cfg(test)]
-            {
-                let probe_index = index_name.clone();
-                shard_tasks.push(tokio::spawn(async move {
-                    let _in_flight = FlushShardProbe::enter(&probe_index).await;
-                    flush.await
-                }));
-            }
+            let probe_index = index_name.clone();
+            shard_tasks.push(tokio::spawn(async move {
+                #[cfg(test)]
+                let _in_flight = FlushShardProbe::enter(&probe_index).await;
+                do_flush_shards(
+                    &shard_batch,
+                    store,
+                    memtable,
+                    collection_publication,
+                    registry,
+                    data_dir,
+                    field_configs,
+                    excluded_fts_fields,
+                    dv_skip,
+                    || {}, // refresh holds its permit — none to drop early
+                    warm_caches,
+                    task_index_name,
+                    admit_timeout,
+                    finalize_gate,
+                    #[cfg(test)]
+                    None,
+                )
+                .await
+            }));
         }
         let mut result: Result<()> = if out_of_budget {
             Err(flush_budget_timeout_error(&index_name, flush_timeout))
@@ -33817,7 +33823,6 @@ impl Index {
         // shard and join them concurrently.  The `flush_sema` still
         // bounds global flush concurrency against ingest-time
         // background flushes on other indices.
-        let n_shards = self.memtable.shard_count();
         #[cfg(test)]
         let flush_test_hook = FLUSH_PUBLISHER_TEST_HOOK
             .try_with(FlushPublisherTestHook::clone)
@@ -33841,28 +33846,11 @@ impl Index {
         // The await below uses the same detach on timeout (#1635): the
         // coordinator is not aborted (#1015).
         let coordinator = tokio::spawn(async move {
-            let mut shard_futures = Vec::with_capacity(n_shards);
+            let shard_batches =
+                plan_flush_shard_batches(&memtable, fanout == FlushFanout::Parallel);
+            let mut shard_futures = Vec::with_capacity(shard_batches.len());
             let mut result: Result<()> = Ok(());
-            for shard_idx in 0..n_shards {
-                // #1226 — do not fan a finalize out for an EMPTY shard.
-                //
-                // `do_flush_shard` acquires the *process-global*
-                // `flush_finalize_gate` (a handful of permits shared by every
-                // index) before it discovers the shard has nothing to drain,
-                // and it first takes a per-index `flush_sema` permit. Under a
-                // multi-index bulk storm that global gate is saturated by
-                // other indices' ingest flushes, so each no-op shard task
-                // still queues behind the whole backlog. A user-visible
-                // `_refresh` / `delete_by_query?refresh=true` therefore paid
-                // one full admission wait PER SHARD even when the memtable was
-                // already drained — the "latency tracks write load, not index
-                // size" signature in #1226. Skipping empty shards bounds a
-                // flush's finalize-admission cost to the shards it actually
-                // has to drain; an all-empty memtable now does zero finalize
-                // work (just the durability tail below).
-                if memtable.shard_load(shard_idx).0 == 0 {
-                    continue;
-                }
+            for shard_batch in shard_batches {
                 let sema = Arc::clone(&flush_sema);
                 let store = Arc::clone(&store);
                 let memtable = Arc::clone(&memtable);
@@ -33898,8 +33886,8 @@ impl Index {
                             let _ = guard.take();
                         }
                     };
-                    let result = do_flush_shard(
-                        shard_idx,
+                    let result = do_flush_shards(
+                        &shard_batch,
                         store,
                         memtable,
                         collection_publication,
@@ -43964,9 +43952,89 @@ mod flush_working_set_tests {
     }
 }
 
+/// Maximum buffered doc count for a `refresh` / parallel `flush` to coalesce
+/// every non-empty shard into a single segment (#2929).
+pub(crate) const SMALL_FLUSH_COALESCE_MAX_DOCS: usize = 256;
+/// Maximum buffered memtable bytes for coalescing into one segment (#2929).
+pub(crate) const SMALL_FLUSH_COALESCE_MAX_BYTES: usize = 2 * 1024 * 1024;
+
+/// Group non-empty shards for `Index::refresh` and `Index::flush_with` (#2929).
+///
+/// Small drains (`<= SMALL_FLUSH_COALESCE_MAX_DOCS` docs and
+/// `<= SMALL_FLUSH_COALESCE_MAX_BYTES` bytes) coalesce into one multi-shard
+/// batch when `coalesce_small` is true, writing one segment family instead of
+/// up to `ingest_shards` tiny ones. Large drains (and `FlushFanout::Serial`)
+/// emit one single-shard batch per non-empty shard, skipping empty shards (#1226).
+fn plan_flush_shard_batches(
+    memtable: &crate::memtable::ShardedFtsMemtable,
+    coalesce_small: bool,
+) -> Vec<Vec<usize>> {
+    let loads = memtable.shard_loads();
+    let mut non_empty = Vec::new();
+    let mut total_docs = 0usize;
+    let mut total_bytes = 0usize;
+    for (shard_idx, docs, bytes) in loads {
+        if docs > 0 {
+            non_empty.push(shard_idx);
+            total_docs = total_docs.saturating_add(docs);
+            total_bytes = total_bytes.saturating_add(bytes);
+        }
+    }
+    if non_empty.is_empty() {
+        return Vec::new();
+    }
+    if coalesce_small
+        && non_empty.len() > 1
+        && total_docs <= SMALL_FLUSH_COALESCE_MAX_DOCS
+        && total_bytes <= SMALL_FLUSH_COALESCE_MAX_BYTES
+    {
+        return vec![non_empty];
+    }
+    non_empty.into_iter().map(|s| vec![s]).collect()
+}
+
 #[allow(clippy::too_many_arguments)]
 async fn do_flush_shard(
     shard_idx: usize,
+    store: Arc<IndexStore>,
+    memtable: Arc<crate::memtable::ShardedFtsMemtable>,
+    collection_publication: Arc<crate::collection_publication::CollectionPublication>,
+    registry: Arc<AnalyzerRegistry>,
+    data_dir: PathBuf,
+    field_configs: HashMap<String, xerj_fts::index::FieldIndexConfig>,
+    excluded_fts_fields: std::collections::HashSet<String>,
+    dv_skip_for_flush: std::collections::HashSet<String>,
+    on_drained: impl FnOnce() + Send + 'static,
+    warm_caches: PublishWarmCaches,
+    index_name: String,
+    admit_timeout: std::time::Duration,
+    finalize_gate: Arc<tokio::sync::Semaphore>,
+    #[cfg(test)] test_hook: Option<FlushPublisherTestHook>,
+) -> Result<()> {
+    do_flush_shards(
+        &[shard_idx],
+        store,
+        memtable,
+        collection_publication,
+        registry,
+        data_dir,
+        field_configs,
+        excluded_fts_fields,
+        dv_skip_for_flush,
+        on_drained,
+        warm_caches,
+        index_name,
+        admit_timeout,
+        finalize_gate,
+        #[cfg(test)]
+        test_hook,
+    )
+    .await
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn do_flush_shards(
+    shard_indices: &[usize],
     store: Arc<IndexStore>,
     memtable: Arc<crate::memtable::ShardedFtsMemtable>,
     collection_publication: Arc<crate::collection_publication::CollectionPublication>,
@@ -43995,10 +44063,11 @@ async fn do_flush_shard(
     // and the ingest-triggered paths call in here directly. Same outcome as
     // the empty-drain branch below (`on_drained` fired, nothing published),
     // minus a wait behind every other index's in-flight finalize.
-    if memtable.shard_load(shard_idx).0 == 0 {
+    if shard_indices.iter().all(|&s| memtable.shard_load(s).0 == 0) {
         on_drained();
         return Ok(());
     }
+    let primary_shard = shard_indices[0];
     // Acquire admission before draining. Once the memtable has been drained
     // there must be no cancellation point until a non-cancellable blocking
     // worker owns both rollback data and the publication barrier.
@@ -44064,14 +44133,18 @@ async fn do_flush_shard(
     // before-the-freeze failure as the gates above.
     let flush_reservation = match crate::governor::global() {
         Some(governor) if !bypass_finalize_gate && flush_working_set_pct() > 0 => {
-            let shard_bytes = memtable.shard_load(shard_idx).1;
+            let shard_bytes: usize = shard_indices
+                .iter()
+                .map(|&s| memtable.shard_load(s).1)
+                .sum();
             let bytes = flush_working_set_bytes(shard_bytes);
             let wait_started = std::time::Instant::now();
             match within_wall_clock(admit_timeout, governor.reserve_flush_build(bytes)).await {
                 Some(reservation) => {
                     tracing::debug!(
                         index = %index_name,
-                        shard = shard_idx,
+                        shard = primary_shard,
+                        shard_count = shard_indices.len(),
                         shard_bytes,
                         reserved = bytes,
                         wait_ms = wait_started.elapsed().as_millis() as u64,
@@ -44079,7 +44152,8 @@ async fn do_flush_shard(
                     );
                     if std::env::var_os("XERJ_PROF").is_some() {
                         eprintln!(
-                            "XERJ_PROF flush-reserve shard={shard_idx} shard_bytes={shard_bytes} reserved={bytes} wait_us={}",
+                            "XERJ_PROF flush-reserve shard={primary_shard} shards={} shard_bytes={shard_bytes} reserved={bytes} wait_us={}",
+                            shard_indices.len(),
                             wait_started.elapsed().as_micros()
                         );
                     }
@@ -44134,7 +44208,9 @@ async fn do_flush_shard(
     // set — and therefore the ordinals we encode in FTS side-cars match
     // the row positions in the stored section.
     // Peek BEFORE drain to determine if docs came from raw-bytes or FTS insert.
-    let is_raw_bytes_path = memtable.peek_shard_has_raw_bytes(shard_idx);
+    let is_raw_bytes_path = shard_indices
+        .iter()
+        .any(|&s| memtable.peek_shard_has_raw_bytes(s));
     #[cfg(test)]
     let test_target = Arc::as_ptr(&memtable) as usize;
 
@@ -44175,12 +44251,12 @@ async fn do_flush_shard(
             .map(|hook| hook.ledger);
         #[cfg(test)]
         let (raw, claim) = if let Some(ledger) = test_ledger {
-            memtable.freeze_shard_accounted_for_test(shard_idx, is_raw_bytes_path, ledger)
+            memtable.freeze_shards_accounted_for_test(shard_indices, is_raw_bytes_path, ledger)
         } else {
-            memtable.freeze_shard_accounted(shard_idx, is_raw_bytes_path)
+            memtable.freeze_shards_accounted(shard_indices, is_raw_bytes_path)
         };
         #[cfg(not(test))]
-        let (raw, claim) = memtable.freeze_shard_accounted(shard_idx, is_raw_bytes_path);
+        let (raw, claim) = memtable.freeze_shards_accounted(shard_indices, is_raw_bytes_path);
         // #3640: read the normalizers captured under the exact same shard write
         // lock as the drain above, so a dynamic template that evolved the schema
         // before the document landed in this shard is always honoured here —
@@ -44724,8 +44800,9 @@ async fn do_flush_shard(
     }
     if prof {
         eprintln!(
-            "XERJ_PROF flush-total shard={} docs={} drain_us={} prep_us={} finalize_us={} total_us={}",
-            shard_idx,
+            "XERJ_PROF flush-total shard={} shards={} docs={} drain_us={} prep_us={} finalize_us={} total_us={}",
+            primary_shard,
+            shard_indices.len(),
             fts_doc_count,
             prof_drain_us,
             prof_prep_us,
@@ -78005,6 +78082,244 @@ mod flush_memory_integration_tests {
     async fn real_flush_cleans_warmed_owners_on_post_warm_error_and_panic() {
         run_post_warm_failure_case("flush-post-warm-error", false).await;
         run_post_warm_failure_case("flush-post-warm-panic", true).await;
+    }
+
+    /// #2929: a failure during a coalesced multi-shard `do_flush_shards`
+    /// releases every spanned shard's frozen generation cleanly, leaves all
+    /// documents reader-visible, clears warmed caches/budget, and lets a
+    /// subsequent `refresh()` succeed into one segment.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn coalesced_multi_shard_flush_failure_releases_all_shards_and_recovers() {
+        let ledger: &'static Ledger = Box::leak(Box::new(Ledger::new()));
+        let dir = tempfile::tempdir().unwrap();
+        let mut config = Config::default();
+        config.server.data_dir = dir.path().to_string_lossy().into_owned();
+        config.engine.ingest_shards = 16;
+        config.merge.min_merge_count = 100_000;
+        let engine = crate::Engine::new(config).unwrap();
+        engine
+            .create_index("coalesce-fail-recover", Schema::empty())
+            .unwrap();
+        let idx = engine.get_index("coalesce-fail-recover").unwrap();
+        for i in 0..12 {
+            idx.index_document(
+                Some(format!("cfr-{i}")),
+                json!({"body": format!("retained-{i}"), "rank": i}),
+            )
+            .await
+            .unwrap();
+        }
+        let non_empty: Vec<usize> = idx
+            .memtable
+            .shard_loads()
+            .into_iter()
+            .filter_map(|(s, docs, _)| (docs > 0).then_some(s))
+            .collect();
+        assert!(non_empty.len() > 1);
+
+        let (field_configs, excluded_fts_fields, dv_skip) = {
+            let schema = idx.schema.read().await;
+            let field_analyzers = idx.segment_field_analyzers_snapshot();
+            (
+                build_fts_field_configs(
+                    &schema.schema,
+                    idx.segment_text_analyzer(),
+                    &field_analyzers,
+                ),
+                crate::memtable::fts_excluded_fields(&schema.schema),
+                doc_values_skip_set(&schema.schema),
+            )
+        };
+        let mut warm_caches = idx.publish_warm_caches();
+        let budget = SegmentHydrationBudget::new(16 * 1024 * 1024);
+        warm_caches.budget = Arc::clone(&budget);
+        let warmed_id = Arc::new(parking_lot::Mutex::new(None::<String>));
+        let callback_id = Arc::clone(&warmed_id);
+        let hook = FlushPublisherTestHook {
+            callback: Arc::new(|| false),
+            after_warm: Some(Arc::new(move |segment_id| {
+                *callback_id.lock() = Some(segment_id.to_string());
+                true
+            })),
+            ledger,
+            target_memtable: Arc::as_ptr(&idx.memtable) as usize,
+            bypass_finalize_gate: false,
+            before_blocking_spawn: None,
+        };
+
+        let result = do_flush_shards(
+            &non_empty,
+            Arc::clone(&idx.store),
+            Arc::clone(&idx.memtable),
+            Arc::clone(&idx.collection_publication),
+            Arc::clone(&idx.registry),
+            idx.data_dir.clone(),
+            field_configs,
+            excluded_fts_fields,
+            dv_skip,
+            || {},
+            warm_caches,
+            idx.name.as_str().to_string(),
+            std::time::Duration::from_secs(30),
+            Arc::clone(&idx.finalize_gate),
+            Some(hook),
+        )
+        .await;
+        assert!(result.is_err());
+        assert_eq!(idx.memtable.doc_count(), 12);
+        assert_eq!(idx.memtable.claimed_frozen_generation_count(), 0);
+        assert_eq!(idx.store_snapshot().segments.len(), 0);
+        let seg_id = warmed_id.lock().clone().expect("warm hook ran");
+        assert!(!idx.stored_slices_cache.contains_key(&seg_id));
+        assert!(!idx.dv_cache.contains_key(&seg_id));
+        assert_eq!(budget.snapshot().current, 0);
+        assert_eq!(budget.snapshot().accounting_errors, 0);
+
+        // Retry via refresh: recycles the released frozen generations across
+        // every shard into a single published segment.
+        idx.refresh().await.unwrap();
+        assert_eq!(idx.memtable.doc_count(), 0);
+        assert_eq!(idx.memtable.frozen_generation_count(), 0);
+        assert_eq!(idx.store_snapshot().segments.len(), 1);
+        assert_eq!(idx.store_snapshot().segments[0].doc_count, 12);
+        let hits = idx.search(&SearchRequest::default()).await.unwrap();
+        assert_eq!(hits.total.value, 12);
+    }
+
+    /// #2929: coalesced refresh handles mixed raw-bytes (`index_batch_turbo_raw`)
+    /// and parsed (`index_document`) shards plus deletes in one segment.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn coalesced_refresh_handles_mixed_raw_bytes_and_parsed_shards_and_deletes() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut config = Config::default();
+        config.server.data_dir = dir.path().to_string_lossy().into_owned();
+        config.engine.ingest_shards = 16;
+        config.merge.min_merge_count = 100_000;
+        let engine = crate::Engine::new(config).unwrap();
+        engine
+            .create_index("coalesce-mixed", Schema::empty())
+            .unwrap();
+        let idx = engine.get_index("coalesce-mixed").unwrap();
+        idx.abort_background_tasks();
+
+        let raw_docs: Vec<(String, Arc<[u8]>)> = (0..4)
+            .map(|i| {
+                let bytes: Arc<[u8]> =
+                    Arc::from(format!(r#"{{"body":"raw-item-{i}","tag":"raw"}}"#).into_bytes());
+                (format!("raw-{i}"), bytes)
+            })
+            .collect();
+        idx.index_batch_turbo_raw(raw_docs).await.unwrap();
+
+        for i in 0..4 {
+            idx.index_document(
+                Some(format!("parsed-{i}")),
+                json!({"body": format!("parsed-item-{i}"), "tag": "parsed"}),
+            )
+            .await
+            .unwrap();
+        }
+        assert!(idx.delete_document("raw-1").await.unwrap());
+
+        let non_empty = idx
+            .memtable
+            .shard_loads()
+            .into_iter()
+            .filter(|(_, docs, _)| *docs > 0)
+            .count();
+        assert!(non_empty > 1);
+
+        idx.refresh().await.unwrap();
+        assert_eq!(idx.memtable.doc_count(), 0);
+        // One coalesced data segment (`doc_count == 7`); `after_flush_publish`
+        // may also persist a `doc_count == 0` tombstone-only segment for `raw-1`.
+        let snap = idx.store_snapshot();
+        let data_segments: Vec<_> = snap.segments.iter().filter(|s| s.doc_count > 0).collect();
+        assert_eq!(data_segments.len(), 1);
+        assert_eq!(data_segments[0].doc_count, 7);
+        assert!(idx.get_document("raw-1").await.unwrap().is_none());
+        for i in [0, 2, 3] {
+            let doc = idx
+                .get_document(&format!("raw-{i}"))
+                .await
+                .unwrap()
+                .unwrap();
+            assert_eq!(doc["body"], format!("raw-item-{i}"));
+        }
+        for i in 0..4 {
+            let doc = idx
+                .get_document(&format!("parsed-{i}"))
+                .await
+                .unwrap()
+                .unwrap();
+            assert_eq!(doc["body"], format!("parsed-item-{i}"));
+        }
+        let res = idx.search(&SearchRequest::default()).await.unwrap();
+        assert_eq!(res.total.value, 7);
+    }
+
+    /// #2929: on a 25-field wide schema (modeling `autoindex-catalog`), a
+    /// 5-document refresh across 5 shards emits 1 segment family instead of 5,
+    /// keeping segment file count at 1×.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn coalesced_wide_schema_refresh_writes_one_segment_family() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut config = Config::default();
+        config.server.data_dir = dir.path().to_string_lossy().into_owned();
+        config.engine.ingest_shards = 16;
+        config.merge.min_merge_count = 100_000;
+        let engine = crate::Engine::new(config).unwrap();
+
+        let mut schema = Schema::empty();
+        for f in 0..25 {
+            schema
+                .add_field(xerj_common::types::FieldConfig::new(
+                    format!("field_{f:02}"),
+                    xerj_common::types::FieldType::Keyword,
+                ))
+                .unwrap();
+        }
+        engine.create_index("wide-catalog-repro", schema).unwrap();
+        let idx = engine.get_index("wide-catalog-repro").unwrap();
+
+        // Pick 5 IDs that hash to 5 distinct shards so the pre-fix path would
+        // emit 5 segment families.
+        let mut chosen = Vec::new();
+        let mut seen_shards = std::collections::HashSet::new();
+        for n in 0..200 {
+            let id = format!("cat-{n}");
+            let shard = idx.memtable.shard_for_dynamic(&id);
+            if seen_shards.insert(shard) {
+                chosen.push(id);
+                if chosen.len() == 5 {
+                    break;
+                }
+            }
+        }
+        assert_eq!(chosen.len(), 5);
+        for id in &chosen {
+            let mut doc = serde_json::Map::new();
+            for f in 0..25 {
+                doc.insert(format!("field_{f:02}"), json!(format!("{id}-{f}")));
+            }
+            idx.index_document(Some(id.clone()), Value::Object(doc))
+                .await
+                .unwrap();
+        }
+
+        idx.refresh().await.unwrap();
+        let snap = idx.store_snapshot();
+        assert_eq!(snap.segments.len(), 1);
+        assert_eq!(snap.segments[0].doc_count, 5);
+        let seg_files = std::fs::read_dir(idx.data_dir.join("segments"))
+            .unwrap()
+            .count();
+        // 25 fields × 4 FTS sidecars + .seg + .dv + .ids + .manifest = 104 files
+        // for 1 segment family (vs ~520 files across 5 segments pre-fix).
+        assert!(
+            seg_files <= 110,
+            "expected 1 segment family (~104 files), got {seg_files}"
+        );
     }
 }
 
