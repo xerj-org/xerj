@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Rust queries this for how luyh7/codex-usage-dashboard implements it: luyh7/codex-usage-dashboard (Rust) (selected work: crates/usage-core, tools, crates/usage-server)",
+ "domain": "an agent working on Go queries this for how luyh7/codex-usage-dashboard implements it: luyh7/codex-usage-dashboard (Go) (selected work: crates/usage-core, tools, crates/usage-server)",
  "repos": [
   {
    "repo": "codex-usage-dashboard",
