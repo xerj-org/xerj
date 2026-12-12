@@ -50,7 +50,7 @@ Every result from `xerj hub find --json` gives you the exact decision fields:
 
 | Field | What to check |
 |---|---|
-| `routing` | `confident` = good match; `no_coverage` (exit `1`) = nothing on the hub covers this topic → fall back to §3 (`xerj corpus add` or `xerj autoindex`). Exit `4` = same-slug collision (e.g. `fabric.js` vs Python `fabric`) → do not pull silently. |
+| `routing` | `confident` = good match; `no_corpus` (exit `1`) = nothing on the hub covers this topic → fall back to §3 (`xerj corpus add` or `xerj autoindex`). Exit `4` = same-slug collision (e.g. `fabric.js` vs Python `fabric`) → do not pull silently. |
 | `licence_spdx` & `licence_class` | Verify `adapt-with-attribution` vs `approach-only` against your project's licence. |
 | `pin_date` & `pin_sha` | Check whether the pinned commit is recent enough for the API version you target. |
 | `pack_bytes` | Packs `<= 50 MB` auto-pull on `xerj ask`; larger packs require explicit `xerj hub pull <slug>`. |

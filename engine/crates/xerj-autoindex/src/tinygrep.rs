@@ -440,7 +440,18 @@ fn stdin_is_data() -> bool {
             return false;
         }
         let fmt = st.st_mode & libc::S_IFMT;
-        fmt == libc::S_IFIFO || fmt == libc::S_IFREG
+        if fmt == libc::S_IFREG {
+            return st.st_size > 0;
+        }
+        if fmt == libc::S_IFIFO {
+            // Agent harnesses spawn subprocesses with an empty piped stdin;
+            // only treat a FIFO as piped input when bytes are actually queued.
+            let mut avail: libc::c_int = 0;
+            if unsafe { libc::ioctl(0, libc::FIONREAD, &mut avail) } == 0 {
+                return avail > 0;
+            }
+        }
+        false
     }
     #[cfg(not(unix))]
     {

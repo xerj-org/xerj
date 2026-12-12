@@ -769,11 +769,14 @@ fn guard(project: &Path, event: &Value) -> Result<Option<Value>> {
     }))
 }
 
-/// The project, checked against the event's cwd (no subdirectory guessing).
+/// The project, checked against the event's cwd (root or any subdirectory inside it).
 fn same_cwd(project: &Path, event: &Value) -> Result<PathBuf> {
     let project = project.canonicalize()?;
     let cwd = Path::new(event["cwd"].as_str().context("missing cwd")?).canonicalize()?;
-    ensure!(cwd == project, "different working directory");
+    ensure!(
+        cwd == project || cwd.starts_with(&project),
+        "different working directory"
+    );
     Ok(project)
 }
 

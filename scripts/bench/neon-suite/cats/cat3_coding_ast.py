@@ -135,7 +135,13 @@ def run(xerj_bin: str, repo_root: str, live_url: str | None = None, keep: bool =
                 ["def", "--brief", "--url", node.url, "--prefix", "astbench", "--kind", "struct", "ResponseCacheConfig"],
                 cwd=repo,
             )
-            brief_ok = r_brief["rc"] == 0 and "src/cache.rs" in r_brief["stdout"] and "dissections.json" not in r_brief["stdout"] and ".log" not in r_brief["stdout"]
+            brief_ok = (
+                r_brief["rc"] == 0
+                and "src/cache.rs" in r_brief["stdout"]
+                and "struct ResponseCacheConfig" in r_brief["stdout"]
+                and "dissections.json" not in r_brief["stdout"]
+                and ".log" not in r_brief["stdout"]
+            )
             checks.append({
                 "name": "ast_bug4_def_brief_flags_and_no_noise_files",
                 "passed": brief_ok,

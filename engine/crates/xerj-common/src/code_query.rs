@@ -1419,6 +1419,7 @@ fn build_search_query(
                     "query": parts.join(" "),
                     "fields": fields,
                     "type": "most_fields",
+                    "operator": "and",
                     "boost": 2.0
                 }
             }));

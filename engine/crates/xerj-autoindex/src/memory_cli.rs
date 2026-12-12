@@ -195,7 +195,7 @@ pub fn run_memory_from(args: &[String]) -> i32 {
             let mut payload = json!({
                 "query": query,
                 "k": k,
-                "recency_weight": 0.4,
+                "recency_weight": 0.15,
             });
             if mode.eq_ignore_ascii_case("hybrid") {
                 payload["hybrid"] = json!(true);
@@ -263,7 +263,8 @@ pub fn run_memory_from(args: &[String]) -> i32 {
                 return 0;
             }
             let items = body
-                .get("memories")
+                .get("entries")
+                .or_else(|| body.get("memories"))
                 .or_else(|| body.get("hits"))
                 .and_then(Value::as_array)
                 .cloned()

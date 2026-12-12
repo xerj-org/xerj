@@ -478,7 +478,18 @@ pub fn run_def_brief(args: &[String]) -> i32 {
                 let code = h
                     .pointer("/_source/code")
                     .and_then(Value::as_str)
-                    .and_then(|c| c.lines().find(|l| !l.trim().is_empty()).map(str::to_string))
+                    .and_then(|c| {
+                        c.lines()
+                            .find(|l| {
+                                let t = l.trim();
+                                !t.is_empty()
+                                    && !t.starts_with("#[")
+                                    && !t.starts_with('@')
+                                    && !t.starts_with("//")
+                            })
+                            .or_else(|| c.lines().find(|l| !l.trim().is_empty()))
+                            .map(str::to_string)
+                    })
                     .or_else(|| disk_line(&path, line))
                     .unwrap_or_default();
                 let kind = h

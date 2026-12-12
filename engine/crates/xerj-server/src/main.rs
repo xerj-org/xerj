@@ -386,6 +386,13 @@ fn help_text(feedback: bool) -> String {
          \x20\x20\x20\x20is read as xerj corpus index <name> --url URL.\n\
          \n\
          \x20\x20\x20\x20xerj [OPTIONS]                      start the server (options below)\n\
+         \x20\x20\x20\x20xerj search \"<query>\"               ranked code/docs search (explicit NOT FOUND on miss)\n\
+         \x20\x20\x20\x20xerj def [--brief] <symbol>         go-to-definition with partial camelCase/snake_case\n\
+         \x20\x20\x20\x20xerj refs <symbol> [PATH...]        exact identifier references, definitions first\n\
+         \x20\x20\x20\x20xerj rg <pattern> [PATH...]         smart-reranked local grep (zero-wait, budget-capped)\n\
+         \x20\x20\x20\x20xerj prefetch \"<prompt>\"            time-budgeted Turn-1 context + memory injection\n\
+         \x20\x20\x20\x20xerj batch-search --input <file|->  ordered multi-query batch retrieval (up to 50)\n\
+         \x20\x20\x20\x20xerj memory store|recall|list|forget  agentic long-term memory CLI\n\
          \x20\x20\x20\x20xerj autoindex <folder> [OPTIONS]   zero-config discovery + indexing — the\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20flagship path for most agents (see xerj\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20autoindex --help)\n\

@@ -2072,12 +2072,20 @@ pub fn render_find(found: &FindOutcome) -> String {
     }
     let mut lines: Vec<String> = Vec::new();
     for c in &found.corpora {
+        let size_mb = (c.pack_bytes as f64) / (1024.0 * 1024.0);
+        let class = match c.licence_class {
+            xerj_common::hub::LicenceClass::AdaptWithAttribution => ", adapt-with-attribution",
+            xerj_common::hub::LicenceClass::ApproachOnly => ", approach-only",
+            xerj_common::hub::LicenceClass::Excluded => ", excluded",
+        };
         lines.push(format!(
-            "{}  (score {:.2}, pin {}, {}{})",
+            "{}  (score {:.2}, pin {}, {}{}, {:.1} MB{})",
             identity_line(&c.slug, &c.upstream, &c.ask_for),
             c.score,
             printable(&c.pin_date),
             printable(&c.licence_spdx),
+            class,
+            size_mb,
             if c.cached { ", cached" } else { "" }
         ));
         if !c.different_project.is_empty() {
@@ -2094,8 +2102,8 @@ pub fn render_find(found: &FindOutcome) -> String {
              ask it with xerj_hub_ask {question, corpus} only if that pack is the one you meant"
                 .to_string(),
         );
-    } else if found.routing == "no_coverage" {
-        lines.push(format!("routing: no_coverage; {NO_COVERAGE_MESSAGE}"));
+    } else if found.routing == "no_coverage" || found.routing == "no_corpus" {
+        lines.push(format!("routing: {}; {NO_COVERAGE_MESSAGE}", found.routing));
     } else {
         lines.push(format!(
             "routing: {}; ask one with xerj_hub_ask {{question, corpus}}",

@@ -182,7 +182,7 @@ def run(xerj_bin: str, repo_root: str, live_url: str | None = None, keep: bool =
 
             # --- Check 2: Cross-file SQLi source -> sink trace (`xerj def` + `xerj refs`) ---
             r_def = run_cli(xerj_bin, ["def", "--url", node.url, "--prefix", "sec", "runRawOrderQuery"])
-            r_refs = run_cli(xerj_bin, ["refs", "--url", node.url, "--prefix", "sec", "runRawOrderQuery"])
+            r_refs = run_cli(xerj_bin, ["refs", "runRawOrderQuery"], cwd=repo)
             taint_ok = (
                 "queryHelper.ts" in r_def["stdout"]
                 and "orders.ts" in r_refs["stdout"]

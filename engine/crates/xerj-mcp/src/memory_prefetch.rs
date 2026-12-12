@@ -316,11 +316,24 @@ fn memories_filtered_and_ranked(reply: &Value, query: &str, hybrid: bool) -> Vec
                 .filter(|s| !s.is_empty())
                 .map(str::to_string)
         };
-        let saved_at = s("saved_at");
+        let saved_at = s("saved_at").or_else(|| {
+            h.get("stored_at")
+                .and_then(Value::as_str)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+        });
         let is_superseded = low.contains("superseded by")
             || low.contains("deprecated in favor of")
             || low.contains("obsolete:");
-        let eff_score = if is_superseded { score * 0.65 } else { score };
+        let is_superseding =
+            meta.and_then(|m| m.get("supersedes")).is_some() || low.contains("supersedes ");
+        let eff_score = if is_superseded {
+            score * 0.65
+        } else if is_superseding {
+            score * 1.25
+        } else {
+            score
+        };
         let mem = Memory {
             id: h
                 .get("id")

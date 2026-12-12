@@ -221,6 +221,11 @@ OPTIONS:
                     With --http, admit browser requests from ORIGIN
                     (scheme://host[:port]); repeatable. Requests with no
                     Origin and loopback origins are always admitted.
+    --profile <core|full>
+                    Tool profile to expose and enforce. `full` (default) serves
+                    all tools; `core` serves the 5 core coding/memory tools
+                    (xerj_search, xerj_def, xerj_references, xerj_memory_store,
+                    xerj_memory_recall) in < 15 KB and rejects non-core calls.
     -h, --help      Show this help
     -V, --version   Print version and exit
     --disable-feedback
@@ -2458,6 +2463,16 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
     // reused when an outer `xerj prefetch` already started it).
     let mut literal: Option<floor::SharedHandle> = None;
     let tool_started = std::time::Instant::now();
+    if CORE_PROFILE.load(std::sync::atomic::Ordering::Relaxed)
+        && !CORE_PROFILE_TOOLS.contains(&name)
+    {
+        return tool_text(
+            format!(
+                "tool '{name}' is not enabled under --profile core; start `xerj mcp` with `--profile full` (default) to use it"
+            ),
+            true,
+        );
+    }
     let mut early_staleness: Option<StalenessTask> = None;
     let mut mapping_index_count: usize = 0;
     let result = match name {

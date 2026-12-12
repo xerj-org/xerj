@@ -129,16 +129,20 @@ def run(xerj_bin: str, repo_root: str, live_url: str | None = None, keep: bool =
                 "target": "rc=0 (native Rust hooks support --mode prefetch,memory with zero Node)",
             })
 
-            # 6. `xerj memory recall` CLI subcommand
+            # 6. `xerj memory recall` + `xerj memory list` CLI subcommands
             r_mcli = run_cli(
                 xerj_bin,
                 ["memory", "recall", ns, "--url", node.url, "snapshot orphan gc"],
             )
+            r_mlist = run_cli(
+                xerj_bin,
+                ["memory", "list", ns, "--url", node.url],
+            )
             checks.append({
                 "name": "memory_cli_supports_recall_subcommand",
-                "passed": r_mcli["rc"] == 0 and "04-snapshot-gc" in r_mcli["stdout"],
-                "observed": f"rc={r_mcli['rc']}, out={r_mcli['stdout'].strip()[:140]!r}, err={r_mcli['stderr'].strip()[:140]!r}",
-                "target": "rc=0 and recalls 04-snapshot-gc without raw curl",
+                "passed": r_mcli["rc"] == 0 and "04-snapshot-gc" in r_mcli["stdout"] and r_mlist["rc"] == 0 and "04-snapshot-gc" in r_mlist["stdout"],
+                "observed": f"recall_rc={r_mcli['rc']}, list_rc={r_mlist['rc']}, list_bytes={r_mlist['bytes']}",
+                "target": "recall & list both return rc=0 and show 04-snapshot-gc without --json or raw curl",
             })
 
             # 7. MCP `tools/list` payload size (default vs `--profile core`)
@@ -150,23 +154,32 @@ def run(xerj_bin: str, repo_root: str, live_url: str | None = None, keep: bool =
                     full_bytes = len(json.dumps(r["result"]).encode("utf-8"))
                     full_count = len(r["result"].get("tools", []))
             rep_core = mcp_stdio_calls(
-                xerj_bin, node.url, [{"method": "tools/list", "params": {}}], extra_args=["--profile", "core"]
+                xerj_bin,
+                node.url,
+                [
+                    {"method": "tools/list", "params": {}},
+                    {"method": "tools/call", "params": {"name": "xerj_status", "arguments": {}}},
+                ],
+                extra_args=["--profile", "core"],
             )
             core_bytes = 0
             core_count = 0
+            non_core_blocked = False
             for r in rep_core:
                 if r.get("id") == 2 and "result" in r:
                     core_bytes = len(json.dumps(r["result"]).encode("utf-8"))
                     core_count = len(r["result"].get("tools", []))
+                if r.get("id") == 3 and "result" in r:
+                    non_core_blocked = r["result"].get("isError") is True
             metrics["mcp_full_tools_count"] = full_count
             metrics["mcp_full_tools_bytes"] = full_bytes
             metrics["mcp_core_tools_count"] = core_count
             metrics["mcp_core_tools_bytes"] = core_bytes
             checks.append({
                 "name": "mcp_core_profile_cuts_schema_below_15kb",
-                "passed": core_count > 0 and core_bytes < 15000,
-                "observed": f"full={full_count} tools ({full_bytes:,} B), core={core_count} tools ({core_bytes:,} B)",
-                "target": "`xerj mcp --profile core` serves lean core tools in < 15,000 B",
+                "passed": core_count > 0 and core_bytes < 15000 and non_core_blocked,
+                "observed": f"full={full_count} tools ({full_bytes:,} B), core={core_count} tools ({core_bytes:,} B), non_core_blocked={non_core_blocked}",
+                "target": "`xerj mcp --profile core` serves lean core tools in < 15,000 B and blocks non-core calls",
             })
 
             # 8. Public-tree Query-1 CLI ergonomics (`xerj sources --types` & `autoindex --facts` preflight)

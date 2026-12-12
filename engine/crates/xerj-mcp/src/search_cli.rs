@@ -879,23 +879,42 @@ async fn run_search_cli_inner(args: &[String], prefetch: bool) -> i32 {
                 }
                 return 0;
             }
+            let has_hits = !text.is_empty() && v.get("not_found") != Some(&Value::Bool(true));
+            let is_no_index = v.get("hints").and_then(Value::as_array).is_some_and(|hs| {
+                hs.iter().any(|h| {
+                    let code = h.get("code").and_then(Value::as_str).unwrap_or("");
+                    let reason = h.get("reason").and_then(Value::as_str).unwrap_or("");
+                    code == "no_index"
+                        || code == "index_not_found"
+                        || reason.contains("no index matches")
+                })
+            });
             for line in hint_lines(&v) {
+                // When a dirty working-tree overlay produced hits, suppress a
+                // contradictory "none matched" zero-hits hint from the stale index.
+                if has_hits && line.contains("none matched") {
+                    continue;
+                }
                 eprintln!("xerj search: {line}");
             }
             if let Some(failed) = v.get("semantic_failed") {
                 eprintln!("xerj search: the semantic leg failed, results are BM25 only: {failed}");
             }
-            if text.is_empty() || v.get("not_found") == Some(&Value::Bool(true)) {
-                let reason = v
-                    .get("reason")
-                    .and_then(Value::as_str)
-                    .unwrap_or("no matching documents");
-                println!(
-                    "NOT FOUND: {:?} in {} ({})",
-                    o.query,
-                    scope_words(&o),
-                    reason
-                );
+            if !has_hits {
+                // Never print `NOT FOUND` on stdout when no index exists for the
+                // prefix: stderr already told the caller this is not a search result.
+                if !is_no_index {
+                    let reason = v
+                        .get("reason")
+                        .and_then(Value::as_str)
+                        .unwrap_or("no matching documents");
+                    println!(
+                        "NOT FOUND: {:?} in {} ({})",
+                        o.query,
+                        scope_words(&o),
+                        reason
+                    );
+                }
                 return 1;
             }
             println!("{text}");

@@ -502,6 +502,22 @@ fn sniff_bytes(
             out.family = txt_kind(&nonblank);
         }
     }
+    // A `.md`/`.markdown` document containing Markdown headings or pipe tables
+    // (`| col | ... |`) is prose, never bulk `txt-lines` or CSV — keeping it in
+    // `body` so graph detectors (`supersedes`, `mdlink`, `pathcite`) run on it.
+    if md_named && matches!(out.family, Family::TxtLines | Family::Csv) {
+        let has_md_structure = nonblank.iter().any(|l| {
+            let t = l.trim_start();
+            t.starts_with("# ")
+                || t.starts_with("## ")
+                || t.starts_with("### ")
+                || (t.starts_with('|') && t.contains("---"))
+        });
+        if has_md_structure {
+            out.family = Family::TxtProse;
+            out.csv = None;
+        }
+    }
     // #2337: `.sql` is not a tree-sitter extension. Claiming it before this
     // point would mark every dump as code and the row extractor would never
     // run. A file that survived the dump test is schema, a migration, or a
