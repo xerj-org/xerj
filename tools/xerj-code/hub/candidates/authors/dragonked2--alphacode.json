@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, ai-agent, ai-agents queries this for how dragonked2/alphacode implements it: Free MIT AI coding agent \u2014 no API key needed. Built-in free model, or bring Claude, GPT, Gemini, DeepSeek, Ollama +50 more. Swarm mode, 40+  (selected work: src/alphacode_tui, src/alphacode_config_types)",
+ "domain": "an agent working on ai, ai-agent, ai-agents queries this for how dragonked2/alphacode implements it: Free MIT AI coding agent \u2014 bring Claude, GPT, Gemini, DeepSeek, Ollama +50 more. Swarm mode, 40+ tools, browser & desktop automation, built  (selected work: src/alphacode_tui, src/alphacode_config_types)",
  "repos": [
   {
    "repo": "alphacode",
