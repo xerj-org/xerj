@@ -8,15 +8,15 @@
   {
    "repo": "GoldenCheetah",
    "url": "https://github.com/GoldenCheetah/GoldenCheetah",
-   "sha": "909e1d6841f12f8f77ae296fdc3cb45fe810f883",
-   "licence": "GPL-3.0 (LICENSE file at pin 909e1d6841f1, GitHub licence API 2026-12-13)",
+   "sha": "6afa3ab79677c62cf765f7c1a1931472ce93f059",
+   "licence": "GPL-3.0 (LICENSE file at pin 6afa3ab79677, GitHub licence API 2026-12-13)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-30T05:57Z",
     "consent_receipt": "c3bba93241a4",
-    "note": "Inclusion consented by the commit author by email at 2026-10-30T05:57Z (receipt c3bba93241a4); selected commit 909e1d6841f1: \"Add VideoHtml Train chart (video under HTML overlay) (#4929)\". LICENSE file at pin 909e1d6841f1 detected as GPL-3.0 by the GitHub licence API on 2026-12-13; used under that licence with attribution. Pinned to head 909e1d6841f1 (contains the selected commit): the LICENSE at the selected commit was GPL-2.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @GoldenCheetah, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-30T05:57Z (receipt c3bba93241a4); selected commit 6afa3ab79677: \"Add VideoHtml Train chart (video under HTML overlay) (#4929)\". LICENSE file at pin 6afa3ab79677 detected as GPL-3.0 by the GitHub licence API on 2026-12-13; used under that licence with attribution. Pinned to head 6afa3ab79677 (contains the selected commit): the LICENSE at the selected commit was GPL-2.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @GoldenCheetah, who has not added it."
    },
    "paths": [
     "src",

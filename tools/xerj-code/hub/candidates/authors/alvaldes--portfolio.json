@@ -8,15 +8,15 @@
   {
    "repo": "portfolio",
    "url": "https://github.com/alvaldes/portfolio",
-   "sha": "98c867974f9d80467e178c21da5d71dd7ef3bf35",
-   "licence": "MIT (LICENSE file at pin 98c867974f9d, GitHub licence API 2026-12-13)",
+   "sha": "0c4be5b05abe029c8a39fbe33d0588c05250cb95",
+   "licence": "MIT (LICENSE file at pin 0c4be5b05abe, GitHub licence API 2026-12-13)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-23T15:51Z",
     "consent_receipt": "55ec56112df8",
-    "note": "Inclusion consented by the commit author by email at 2026-10-23T15:51Z (receipt 55ec56112df8); selected commit 98c867974f9d: \"feat(footer): port footer with contact form, socials and go-to-top bu\u2026\". LICENSE file at pin 98c867974f9d detected as MIT by the GitHub licence API on 2026-12-13; used under that licence with attribution. Pinned to head 98c867974f9d (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-23T15:51Z (receipt 55ec56112df8); selected commit 0c4be5b05abe: \"feat(footer): port footer with contact form, socials and go-to-top bu\u2026\". LICENSE file at pin 0c4be5b05abe detected as MIT by the GitHub licence API on 2026-12-13; used under that licence with attribution. Pinned to head 0c4be5b05abe (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
