@@ -471,3 +471,86 @@ async fn verify_snapshot_endpoint_checks_integrity_without_touching_live_index()
     assert_eq!(status, StatusCode::OK, "{count}");
     assert_eq!(count["count"], 8);
 }
+
+#[tokio::test]
+async fn snapshot_repo_registration_and_deletion_persist_across_restart() {
+    let data = tempfile::tempdir().unwrap();
+    let mut config = Config::default();
+    config.server.data_dir = data.path().to_str().unwrap().into();
+    config.auth.enabled = false;
+    let repository = json!({
+        "type": "fs",
+        "settings": { "location": data.path().join("my-backups") }
+    });
+
+    // Boot 1: register repo, create an index, take a snapshot.
+    {
+        let router = app(&config);
+        let (status, body) = send(&router, "PUT", "/_snapshot/my_repo", repository.clone()).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert_eq!(body, json!({"acknowledged": true}));
+
+        assert_eq!(
+            send(&router, "PUT", "/docs", json!({})).await.0,
+            StatusCode::OK
+        );
+        let (status, snap) = send(
+            &router,
+            "PUT",
+            "/_snapshot/my_repo/snap1",
+            json!({"indices": "docs"}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{snap}");
+    }
+
+    // Boot 2: reopen on the same data_dir WITHOUT re-registering `my_repo`.
+    // Both GET /_snapshot/my_repo and GET /_snapshot/my_repo/_all must work immediately.
+    {
+        let restarted = app(&config);
+        let (status, repo_body) = send(&restarted, "GET", "/_snapshot/my_repo", json!({})).await;
+        assert_eq!(status, StatusCode::OK, "{repo_body}");
+        assert_eq!(repo_body, json!({"my_repo": repository}));
+
+        let (status, all_repos) = send(&restarted, "GET", "/_snapshot/_all", json!({})).await;
+        assert_eq!(status, StatusCode::OK, "{all_repos}");
+        assert_eq!(all_repos, json!({"my_repo": repository}));
+
+        let (status, snaps) = send(&restarted, "GET", "/_snapshot/my_repo/_all", json!({})).await;
+        assert_eq!(status, StatusCode::OK, "{snaps}");
+        let list = snaps["snapshots"].as_array().unwrap();
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0]["snapshot"], "snap1");
+
+        let (status, del) = send(&restarted, "DELETE", "/_snapshot/my_repo", json!({})).await;
+        assert_eq!(status, StatusCode::OK, "{del}");
+        assert_eq!(del, json!({"acknowledged": true}));
+
+        assert_eq!(
+            send(&restarted, "DELETE", "/_snapshot/my_repo", json!({}))
+                .await
+                .0,
+            StatusCode::NOT_FOUND
+        );
+    }
+
+    // Boot 3: deletion persisted durably across restart.
+    {
+        let restarted = app(&config);
+        assert_eq!(
+            send(&restarted, "GET", "/_snapshot/my_repo", json!({}))
+                .await
+                .0,
+            StatusCode::NOT_FOUND
+        );
+        assert_eq!(
+            send(&restarted, "GET", "/_snapshot/my_repo/_all", json!({}))
+                .await
+                .0,
+            StatusCode::NOT_FOUND
+        );
+        let (status, all_repos) = send(&restarted, "GET", "/_snapshot/_all", json!({})).await;
+        assert_eq!(status, StatusCode::OK, "{all_repos}");
+        assert_eq!(all_repos, json!({}));
+    }
+}

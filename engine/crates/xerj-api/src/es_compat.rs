@@ -45000,9 +45000,9 @@ pub async fn get_index_alias(
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// Validate a snapshot repository name. The `repo` is used as a key in the
-/// in-memory `snapshot_repos` map, but it is also echoed in API responses and
-/// surfaced in logs, and a future change could path-join it. Reject anything
-/// that could traverse (`..`) or contain a path separator.
+/// persisted `snapshot_repos` map, is echoed in API responses and surfaced in
+/// logs, and a future change could path-join it. Reject anything that could
+/// traverse (`..`) or contain a path separator.
 fn validate_snapshot_repo_name(repo: &str) -> Result<(), xerj_common::XerjError> {
     if repo.is_empty() {
         return Err(xerj_common::XerjError::invalid_mapping(
@@ -45055,7 +45055,9 @@ pub async fn put_snapshot_repo(
     if let Err(e) = validate_snapshot_repo_name(&repo) {
         return ApiError::new(e).into_response();
     }
-    state.engine.snapshot_repos.insert(repo, body);
+    if let Err(e) = state.engine.register_snapshot_repo(repo, body) {
+        return ApiError::new(xerj_common::XerjError::from(e)).into_response();
+    }
     Json(json!({ "acknowledged": true })).into_response()
 }
 
@@ -45083,11 +45085,13 @@ pub async fn delete_snapshot_repo(
     State(state): State<AppState>,
     Path(repo): Path<String>,
 ) -> impl IntoResponse {
-    if state.engine.snapshot_repos.remove(&repo).is_some() {
-        Json(json!({ "acknowledged": true })).into_response()
-    } else {
-        let e = xerj_common::XerjError::index_not_found(format!("repository [{repo}] missing"));
-        ApiError::new(e).into_response()
+    match state.engine.unregister_snapshot_repo(&repo) {
+        Ok(true) => Json(json!({ "acknowledged": true })).into_response(),
+        Ok(false) => {
+            let e = xerj_common::XerjError::index_not_found(format!("repository [{repo}] missing"));
+            ApiError::new(e).into_response()
+        }
+        Err(e) => ApiError::new(xerj_common::XerjError::from(e)).into_response(),
     }
 }
 

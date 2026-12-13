@@ -824,3 +824,141 @@ async fn delete_snapshot_removes_snapshot_and_protects_non_snapshot_dirs() {
     assert!(dir.path().join("d").is_dir());
     assert_eq!(count(&engine, "d").await, 5);
 }
+
+#[tokio::test]
+async fn snapshot_repos_persist_and_unregister_across_restart() {
+    let dir = TempDir::new().unwrap();
+    let repos_file = dir.path().join(xerj_engine::engine::SNAPSHOT_REPOS_FILE);
+    let repo_a_v1 = json!({
+        "type": "fs",
+        "settings": { "location": dir.path().join("backups-a") }
+    });
+    let repo_a_v2 = json!({
+        "type": "fs",
+        "settings": { "location": dir.path().join("backups-a-v2"), "compress": true }
+    });
+    let repo_b = json!({
+        "type": "fs",
+        "settings": { "location": dir.path().join("backups-b") }
+    });
+
+    {
+        let engine = make_engine(&dir);
+        assert!(!repos_file.exists());
+        engine
+            .register_snapshot_repo("repo_a".into(), repo_a_v1.clone())
+            .unwrap();
+        engine
+            .register_snapshot_repo("repo_b".into(), repo_b.clone())
+            .unwrap();
+        // Updating an existing repository replaces its persisted config.
+        engine
+            .register_snapshot_repo("repo_a".into(), repo_a_v2.clone())
+            .unwrap();
+        assert!(repos_file.is_file());
+    }
+
+    // Reopen on the same data_dir: both repositories are restored automatically.
+    {
+        let engine = make_engine(&dir);
+        assert_eq!(
+            engine.snapshot_repos.get("repo_a").map(|r| r.clone()),
+            Some(repo_a_v2.clone())
+        );
+        assert_eq!(
+            engine.snapshot_repos.get("repo_b").map(|r| r.clone()),
+            Some(repo_b.clone())
+        );
+        assert!(engine.unregister_snapshot_repo("repo_a").unwrap());
+        assert!(!engine.unregister_snapshot_repo("repo_a").unwrap());
+        assert!(engine.snapshot_repos.get("repo_a").is_none());
+    }
+
+    // Reopen again: unregistered repo stays gone while repo_b remains.
+    {
+        let engine = make_engine(&dir);
+        assert!(engine.snapshot_repos.get("repo_a").is_none());
+        assert_eq!(
+            engine.snapshot_repos.get("repo_b").map(|r| r.clone()),
+            Some(repo_b)
+        );
+    }
+}
+
+#[tokio::test]
+async fn snapshot_repos_boot_survives_corrupt_file_and_failed_persist_keeps_memory_consistent() {
+    let dir = TempDir::new().unwrap();
+    let repos_file = dir.path().join(xerj_engine::engine::SNAPSHOT_REPOS_FILE);
+
+    // Corrupt JSON on disk must not crash boot.
+    std::fs::write(&repos_file, b"{truncated").unwrap();
+    {
+        let engine = make_engine(&dir);
+        assert!(engine.snapshot_repos.is_empty());
+    }
+
+    // Valid JSON that is not an object must not crash boot either.
+    std::fs::write(&repos_file, b"[1, 2, 3]").unwrap();
+    {
+        let engine = make_engine(&dir);
+        assert!(engine.snapshot_repos.is_empty());
+
+        let r1_cfg = json!({"type": "fs", "settings": {"location": dir.path().join("r1")}});
+        let r1_new = json!({"type": "fs", "settings": {"location": dir.path().join("r1-new")}});
+        let r2_cfg = json!({"type": "fs", "settings": {"location": dir.path().join("r2")}});
+        engine
+            .register_snapshot_repo("r1".into(), r1_cfg.clone())
+            .unwrap();
+
+        // Replace `_snapshot_repos.json` with a directory so atomic rename fails
+        // with EISDIR on Linux, even under root.
+        std::fs::remove_file(&repos_file).unwrap();
+        std::fs::create_dir(&repos_file).unwrap();
+
+        // Failed register/replace/unregister must all error AND keep in-memory state unchanged.
+        assert!(engine.register_snapshot_repo("r2".into(), r2_cfg).is_err());
+        assert!(engine.snapshot_repos.get("r2").is_none());
+
+        assert!(engine.register_snapshot_repo("r1".into(), r1_new).is_err());
+        assert_eq!(
+            engine.snapshot_repos.get("r1").map(|r| r.clone()),
+            Some(r1_cfg)
+        );
+
+        assert!(engine.unregister_snapshot_repo("r1").is_err());
+        assert!(engine.snapshot_repos.get("r1").is_some());
+    }
+
+    // Booting while `_snapshot_repos.json` is an unreadable directory also succeeds.
+    {
+        let engine = make_engine(&dir);
+        assert!(engine.snapshot_repos.is_empty());
+    }
+}
+
+#[tokio::test]
+async fn snapshot_repos_respects_cluster_state_fence() {
+    let dir = TempDir::new().unwrap();
+    let repos_file = dir.path().join(xerj_engine::engine::SNAPSHOT_REPOS_FILE);
+    let existing = json!({"keep": {"type": "fs", "settings": {"location": dir.path().join("k")}}});
+    let existing_bytes = serde_json::to_vec_pretty(&existing).unwrap();
+    std::fs::write(&repos_file, &existing_bytes).unwrap();
+    // Future-version cluster_state.json latches the boot-time storage fence.
+    std::fs::write(dir.path().join("cluster_state.json"), b"{\"version\": 99}").unwrap();
+
+    let engine = make_engine(&dir);
+    assert!(
+        engine.snapshot_repos.is_empty(),
+        "fenced boot must not load storage sidecars"
+    );
+    assert!(engine
+        .register_snapshot_repo("new_repo".into(), json!({"type": "fs"}))
+        .is_err());
+    assert!(engine.unregister_snapshot_repo("keep").is_err());
+    assert!(engine.snapshot_repos.is_empty());
+    assert_eq!(
+        std::fs::read(&repos_file).unwrap(),
+        existing_bytes,
+        "fenced writes must not overwrite _snapshot_repos.json"
+    );
+}

@@ -1152,7 +1152,11 @@ pub struct Engine {
     /// [`Engine::delete_component_template`], or the change will not survive
     /// a restart (issue #203).
     pub component_templates: Arc<DashMap<String, Value>>,
-    /// snapshot repository name → repo config JSON
+    /// snapshot repository name → repo config JSON.
+    /// Persisted in `<data_dir>/_snapshot_repos.json`; mutate only through
+    /// [`Engine::register_snapshot_repo`] /
+    /// [`Engine::unregister_snapshot_repo`], or the change will not survive
+    /// a restart (#3745).
     pub snapshot_repos: Arc<DashMap<String, Value>>,
     /// snapshot repo/snapshot_name → snapshot info JSON
     pub snapshots: Arc<DashMap<String, Value>>,
@@ -1300,6 +1304,13 @@ pub struct Engine {
     ///
     /// Never taken while holding a `DashMap` guard.
     cluster_state_write: Arc<parking_lot::Mutex<()>>,
+
+    /// Serializes rewrites of `<data_dir>/_snapshot_repos.json` (#3745) so
+    /// concurrent register/unregister calls cannot lose updates and a failed
+    /// atomic write leaves `snapshot_repos` untouched.
+    ///
+    /// Never taken while holding a `DashMap` guard.
+    snapshot_repos_write: Arc<parking_lot::Mutex<()>>,
 
     /// Immutable classification of the one `cluster_state.json` document read
     /// after `node.lock` and before any index/WAL open. A blocked status keeps
@@ -1506,6 +1517,7 @@ impl Engine {
             adoption_hold: Arc::new(parking_lot::Mutex::new(None)),
             _node_lock: node_lock,
             cluster_state_write: Arc::new(parking_lot::Mutex::new(())),
+            snapshot_repos_write: Arc::new(parking_lot::Mutex::new(())),
             cluster_state_boot: Arc::new(cluster_state_status),
             cluster: Arc::new(parking_lot::Mutex::new(None)),
             deleted_names: Arc::new(DashMap::new()),
@@ -1659,6 +1671,7 @@ impl Engine {
             // rollover action operates on.
             engine.load_persisted_ism_policies();
             engine.load_persisted_managed_indices();
+            engine.load_persisted_snapshot_repos();
 
             // Spawn the PIT sweeper. Pre-v0.6.2 PITs accumulated forever;
             // every open without close was a memory leak. The sweeper
@@ -2745,6 +2758,102 @@ impl Engine {
                 );
                 self.pipeline_refusals_unreadable
                     .store(true, std::sync::atomic::Ordering::SeqCst);
+            }
+        }
+    }
+
+    // ── Snapshot repository persistence (#3745) ──────────────────────────────
+
+    /// Path of the persisted snapshot repository registry
+    /// (`<data_dir>/_snapshot_repos.json`).
+    fn snapshot_repos_path(&self) -> PathBuf {
+        self.data_dir.join(SNAPSHOT_REPOS_FILE)
+    }
+
+    /// Register or replace a snapshot repository and persist the registry
+    /// atomically to `<data_dir>/_snapshot_repos.json`.
+    ///
+    /// Refuses writes when the boot-time cluster-state fence is latched.
+    /// Writes the updated registry atomically before mutating
+    /// `self.snapshot_repos` while holding `snapshot_repos_write`, so a failed
+    /// write never leaves an unpersisted entry in memory and concurrent updates
+    /// cannot overwrite each other.
+    pub fn register_snapshot_repo(&self, name: String, config: Value) -> Result<()> {
+        self.ensure_cluster_state_writable()?;
+        let _writing = self.snapshot_repos_write.lock();
+        self.ensure_cluster_state_writable()?;
+        let mut snapshot: std::collections::BTreeMap<String, Value> = self
+            .snapshot_repos
+            .iter()
+            .map(|e| (e.key().clone(), e.value().clone()))
+            .collect();
+        snapshot.insert(name.clone(), config.clone());
+        let bytes = serde_json::to_vec_pretty(&snapshot)?;
+        crate::index::write_file_atomic(&self.snapshot_repos_path(), &bytes)?;
+        self.snapshot_repos.insert(name, config);
+        Ok(())
+    }
+
+    /// Unregister a snapshot repository and persist the removal atomically to
+    /// `<data_dir>/_snapshot_repos.json`.
+    ///
+    /// Returns `Ok(false)` when no repository with `name` is registered.
+    /// Refuses writes when the boot-time cluster-state fence is latched, and
+    /// leaves `self.snapshot_repos` untouched if persisting to disk fails.
+    pub fn unregister_snapshot_repo(&self, name: &str) -> Result<bool> {
+        self.ensure_cluster_state_writable()?;
+        let _writing = self.snapshot_repos_write.lock();
+        self.ensure_cluster_state_writable()?;
+        if !self.snapshot_repos.contains_key(name) {
+            return Ok(false);
+        }
+        let mut snapshot: std::collections::BTreeMap<String, Value> = self
+            .snapshot_repos
+            .iter()
+            .map(|e| (e.key().clone(), e.value().clone()))
+            .collect();
+        snapshot.remove(name);
+        let bytes = serde_json::to_vec_pretty(&snapshot)?;
+        crate::index::write_file_atomic(&self.snapshot_repos_path(), &bytes)?;
+        self.snapshot_repos.remove(name);
+        Ok(true)
+    }
+
+    /// Load persisted snapshot repository configurations from
+    /// `<data_dir>/_snapshot_repos.json` into `self.snapshot_repos` at boot.
+    ///
+    /// A missing file is normal for a fresh node; an unreadable or corrupt file
+    /// is logged with `warn!` and ignored so boot does not crash.
+    fn load_persisted_snapshot_repos(&self) {
+        let path = self.snapshot_repos_path();
+        let bytes = match std::fs::read(&path) {
+            Ok(bytes) => bytes,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return,
+            Err(e) => {
+                warn!(
+                    path = %path.display(),
+                    error = %e,
+                    "ignoring unreadable _snapshot_repos.json"
+                );
+                return;
+            }
+        };
+        match serde_json::from_slice::<std::collections::BTreeMap<String, Value>>(&bytes) {
+            Ok(map) => {
+                let count = map.len();
+                for (name, config) in map {
+                    self.snapshot_repos.insert(name, config);
+                }
+                if count > 0 {
+                    info!(count, "restored persisted snapshot repositories");
+                }
+            }
+            Err(e) => {
+                warn!(
+                    path = %path.display(),
+                    error = %e,
+                    "ignoring corrupt _snapshot_repos.json"
+                );
             }
         }
     }
@@ -7088,6 +7197,9 @@ fn now_millis() -> i64 {
 /// index name must start with a lowercase letter or `.`, and boot discovery
 /// only opens directories that hold a `wal/` subdirectory.
 pub const SNAPSHOT_RESTORE_DIR: &str = "_restore";
+
+/// Persisted snapshot repository registry file under `data_dir` (#3745).
+pub const SNAPSHOT_REPOS_FILE: &str = "_snapshot_repos.json";
 
 /// Why one index's restore swap failed (#3745). `previous_kept` is false
 /// only when the rollback itself failed: the previous copy is then still in

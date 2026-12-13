@@ -88,9 +88,13 @@ Response:
 {"acknowledged": true}
 ```
 
-The repository registry is an in-memory map built empty at engine start
-(`engine.rs:257`, `engine.rs:405`). Nothing reloads it from disk, so
-repositories have to be registered again after a restart.
+The repository registry is persisted atomically to
+`<data_dir>/_snapshot_repos.json` on every `PUT /_snapshot/{repo}` and
+`DELETE /_snapshot/{repo}` (`Engine::register_snapshot_repo`,
+`Engine::unregister_snapshot_repo` in `engine.rs`), and reloaded on boot when
+storage is available. If `_snapshot_repos.json` is corrupt or unreadable at
+boot, XERJ logs a warning and starts with an empty registry rather than failing
+startup.
 
 ## Take a snapshot
 
@@ -268,7 +272,7 @@ Returns `{"snapshots": [<manifest>]}`, or 404
 (`es_compat.rs:23265-23283`).
 
 The handler reads committed `manifest.json` files from the registered
-filesystem repository. An exact name remains readable after restarting and
+filesystem repository. Snapshots remain readable across restarts without
 re-registering the repository. Internal file checksums are omitted from the
 response.
 
@@ -544,8 +548,6 @@ Confirmed absent from the code, not merely undocumented:
   Rejected with 400, as listed above.
 - **`ignore_unavailable`, `include_global_state`, `partial`,
   `include_aliases`.** Not parsed on either verb.
-- **Persistent repository registration.** Repository configurations are lost
-  on restart. Re-register the same location to list and restore its snapshots.
 - **Cluster-wide coordination.** Both operations act on the local node's
   `data_dir`.
 - **Compression or encryption of the copy.** Files are copied as they are on
