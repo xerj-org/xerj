@@ -8,15 +8,15 @@
   {
    "repo": "ex-search",
    "url": "https://github.com/Ink01101011/ex-search",
-   "sha": "69f0d79a048c08035f168e9e60eff135c64745c0",
-   "licence": "MIT (LICENSE file at pin 69f0d79a048c, GitHub licence API 2026-11-25)",
+   "sha": "eeb88314c5c14b05a99c2c3746ecefb50cbc91cf",
+   "licence": "MIT (LICENSE file at pin eeb88314c5c1, GitHub licence API 2026-12-13)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-25T10:57Z",
     "consent_receipt": "57b98aee5ea8",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T10:57Z (receipt 57b98aee5ea8); pinned to the default-branch head. LICENSE file at pin 69f0d79a048c detected as MIT by the GitHub licence API on 2026-11-25; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T10:57Z (receipt 57b98aee5ea8); pinned to the default-branch head. LICENSE file at pin eeb88314c5c1 detected as MIT by the GitHub licence API on 2026-12-13; used under that licence with attribution."
    }
   }
  ]

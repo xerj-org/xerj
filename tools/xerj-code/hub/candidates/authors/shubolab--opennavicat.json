@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Python queries this for how shubolab/opennavicat implements it: shubolab/opennavicat (Python) (selected work: opennavicat, tests)",
+ "domain": "an agent working on Python queries this for how shubolab/opennavicat implements it: 1:1 \u8fd8\u539f\u672c\u673a Navicat \u7684\u754c\u9762\u548c\u5b8c\u6574\u6570\u636e\u5e93\u5de5\u5177\u529f\u80fd (selected work: opennavicat, tests)",
  "repos": [
   {
    "repo": "opennavicat",
