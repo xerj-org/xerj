@@ -2,8 +2,8 @@
  "corpus": "ngosangns--ns-bridge",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on TypeScript queries this for how ngosangns/ns-bridge implements it: Model providers (Kiro, Devin, Grok) for coding agents: Pi, oh-my-pi (OMP) and the DeepSeek Harness (selected work: scripts, packages/pi-provider, packages/bridge-core)",
+ "shelf": "API",
+ "domain": "an agent working on TypeScript queries this for how ngosangns/ns-bridge implements it: Use Kiro, Devin, Grok, Arnict, and Qoder models in Pi, OMP, OpenCode, DeepSeek Harness, and ZCode (selected work: scripts, packages/pi-provider, packages/bridge-core)",
  "repos": [
   {
    "repo": "ns-bridge",
