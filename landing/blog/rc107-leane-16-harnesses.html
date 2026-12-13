@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XERJ v1.0.0-rc.107: LEANE Wire default, 16 coding-agent harnesses, and verified token savings</title>
+<meta name="description" content="v1.0.0-rc.107 ships LEANE Wire as the default search/def format (-88.1% vs JSON, -21.6% search wire and -17.9% API output tokens vs MEATL Fixed), native grep-rewriting hooks across 16 coding-agent harnesses, polyglot SQL/Proto/GraphQL/IaC extractors, and 1,574 ES-YAML passed with 0 failed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230b0b0d'/><text x='50' y='68' font-size='60' font-family='Big Shoulders Display,sans-serif' font-weight='900' fill='%23ffc400' text-anchor='middle'>X</text></svg>">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/style.css?v=hr1107">
+<link rel="stylesheet" href="/blog.css">
+<link rel="canonical" href="https://xerj.org/blog/rc107-leane-16-harnesses">
+<meta property="og:site_name" content="XERJ.ai">
+<meta property="og:type" content="article">
+<meta property="og:title" content="XERJ v1.0.0-rc.107: LEANE Wire default, 16 coding-agent harnesses, and verified token savings">
+<meta property="og:description" content="LEANE Wire default, 16 coding-agent harnesses with native grep-rewriting hooks, polyglot SQL/Proto/GraphQL/IaC extractors, and 1,574 ES-YAML passed with 0 failed.">
+<meta property="og:url" content="https://xerj.org/blog/rc107-leane-16-harnesses">
+</head>
+<body class="blog-post">
+
+<nav class="nav" aria-label="Primary" id="top">
+  <a href="/" class="brand">XERJ</a>
+  <span class="nav-links">
+    <a href="/blog/xerj-reader-1-waitlist">Reader-1</a>
+    <a href="/use-cases">Use cases</a>
+    <a href="/benchmarks/">Benchmarks</a>
+    <a href="/docs/">Docs</a>
+    <a href="/science/">Science</a>
+    <a href="/blog/">Blog</a>
+    <a href="https://platform.xerj.ai" rel="external">Platform</a>
+    <a href="https://hub.xerj.org" rel="external">Hub</a>
+  </span>
+  <span class="spacer"></span>
+  <a class="nav-stars" href="https://github.com/xerj-org/xerj" rel="external">GitHub <span class="nav-stars-n" data-gh-stars="21529">★ 21.5k</span></a>
+  <details class="nav-menu">
+    <summary>Menu</summary>
+    <span class="nav-menu-list">
+      <a href="/blog/xerj-reader-1-waitlist">Reader-1</a>
+      <a href="/use-cases">Use cases</a>
+      <a href="/benchmarks/">Benchmarks</a>
+      <a href="/docs/">Docs</a>
+      <a href="/science/">Science</a>
+      <a href="/blog/">Blog</a>
+      <a href="https://platform.xerj.ai" rel="external">Platform</a>
+      <a href="https://hub.xerj.org" rel="external">Hub</a>
+      <a href="https://github.com/xerj-org/xerj" rel="external">GitHub</a>
+    </span>
+  </details>
+</nav>
+
+<main class="post-wrap" style="max-width:860px;margin:0 auto;padding:48px 24px 96px;">
+  <p style="font:600 12px/1.3 var(--font-data);letter-spacing:0.08em;text-transform:uppercase;color:var(--z-accent);margin:0 0 12px;">
+    <time datetime="2026-12-12">2026-12-12</time> &middot; RELEASE &middot; V1.0.0-RC.107
+  </p>
+  <h1 style="font-family:var(--font-display);font-weight:800;font-size:clamp(40px,6vw,72px);line-height:0.98;margin:0 0 20px;">
+    XERJ v1.0.0-rc.107: LEANE Wire default, 16 coding-agent harnesses, and verified token savings
+  </h1>
+  <p style="font-size:20px;line-height:1.5;color:var(--z-ink);margin:0 0 28px;">
+    Two real-world field findings drove <code>v1.0.0-rc.107</code>: agents ignored passive MCP registrations and fell back to raw <code>grep</code>, and our previous compact wire format (MEATL) was silently paying 47.5% BPE token inflation on escaped newlines inside quoted passages. In <code>rc.107</code>, we fixed both — and gated the release on a 16-harness &times; 10-use-case automated matrix.
+  </p>
+  <p style="margin:0 0 36px;">
+    <a href="https://github.com/xerj-org/xerj/releases/tag/v1.0.0-rc.107" rel="external" style="display:inline-block;padding:10px 18px;background:var(--z-brand);color:var(--z-on-brand);border:1px solid var(--z-brand-deep);border-radius:6px;font:600 14px/1.2 var(--font-data);text-decoration:none;">Download v1.0.0-rc.107 (8 platforms + .deb) &rarr;</a>
+    &nbsp;
+    <a href="/benchmarks/#rc107" style="font:600 14px/1.2 var(--font-data);">Full benchmark tables &rarr;</a>
+  </p>
+
+  <h2>1. LEANE Wire is now the default output format</h2>
+  <p><code>xerj search</code>, <code>xerj def</code>, <code>xerj prefetch</code>, and MCP <code>xerj_search</code> / <code>xerj_def</code> now emit <strong>LEANE Wire</strong> by default (spec: <a href="https://github.com/xerj-org/xerj/blob/main/tools/xerj-code/LEANE.md" rel="external">tools/xerj-code/LEANE.md</a>):</p>
+  <ul>
+    <li><strong>Directory prefix factoring</strong> (<code>in services/billing/src/</code>) eliminates repeated path prefixes across hits.</li>
+    <li><strong>Comma-joined sibling lines</strong> (<code>webhook.rs:14,29</code>) collapse multi-line matches per file.</li>
+    <li><strong>1-space-indented verbatim passages</strong> remove the <code>p="...\n..."</code> quoting that caused 47.5% BPE newline corruption in MEATL.</li>
+    <li><strong>Weak-hit quartering</strong> caps low-confidence tail snippets while keeping top hits rich.</li>
+    <li><strong>Honest abstentions &amp; epistemic flags:</strong> missing rare identifiers return <code>no "&lt;query&gt;" : zero-hits</code> (exit <code>1</code>), and unverified stubs/doc-only links surface cleanly via compact <code>sorry</code> markers.</li>
+  </ul>
+  <p>On our compiled <code>rc.107</code> 6-task security &amp; cross-format head-to-head, <strong>LEANE Default swept Fixed MEATL on every metric</strong>: <code>952</code> vs <code>1,214</code> search wire tokens (<strong>-21.6%</strong>), <code>1,973</code> vs <code>2,235</code> total retrieval (<strong>-11.7%</strong>), <strong><code>6,704</code> vs <code>8,162</code> real billed API output tokens (-17.9%)</strong>, <code>4</code> vs <code>5</code> turns, and <code>4/4</code> vs <code>0/4</code> explicit <code>sorry</code> flags. On the 5-task Antigravity polyglot harness, XERJ+LEANE used <code>1,096</code> wire tokens (<strong>-65.3%</strong> vs plain grep, <strong>-13.2%</strong> vs opt-in MEATL-Pass) in <code>4</code> turns (3&times; fewer than plain grep).</p>
+
+  <h2>2. 16 coding-agent harnesses + native grep-rewriting hooks</h2>
+  <p>Plain <code>xerj init</code> now detects and wires <strong>16 coding-agent harnesses</strong> out of the box (up from 8): Claude Code, Gemini CLI, Cursor, Windsurf, VS Code / GitHub Copilot, Copilot CLI, Codex CLI, OpenCode, Cline, Roo Code, Kiro, Qwen Code, Kimi CLI, Continue, Goose, and Aider/Zed/OpenHands.</p>
+  <p>On loopback Unix nodes, <code>xerj init</code> installs native grep-rewriting hooks by default (<code>--no-hooks</code> to opt out):</p>
+  <ul>
+    <li><strong>Claude Code:</strong> <code>PreToolUse Bash</code> rewrites raw <code>rg</code>/<code>grep</code> into <code>xerj rg</code>/<code>xerj grep</code>; <code>PostToolUse Grep</code> compacts raw grep payloads by <strong>-99.3% to -99.7%</strong>; <code>UserPromptSubmit</code> injects <strong>0 B</strong> on conversational turns.</li>
+    <li><strong>Cursor, Qwen Code, Kiro, Copilot CLI, Goose, Gemini CLI:</strong> native hook files invoking <code>xerj init hook --project &lt;cwd&gt;</code> (and <code>AfterTool</code> on Gemini CLI).</li>
+    <li><strong>OpenCode (DeepSeek &amp; MiMo):</strong> <code>5/5</code> XERJ adoption, cutting search payload by <strong>-72.9% to -87.1%</strong> and fresh input tokens by <strong>-15.1% to -28.9%</strong>.</li>
+  </ul>
+
+  <h2>3. Polyglot SQL / Protobuf / GraphQL / Terraform extractors &amp; engine speed</h2>
+  <ul>
+    <li><strong>Polyglot symbols:</strong> full SQL DDL/column/<code>ALTER</code>/CTE/<code>sqlc</code> extraction + <code>sqlref@1</code> graph linking (and rescue of short <code>;</code>-terminated <code>.sql</code> migrations from CSV sniffing), plus Protobuf, GraphQL, Prisma, Terraform/HCL, OpenAPI, Kubernetes &amp; GitHub Actions YAML, and TOML.</li>
+    <li><strong>Cold 5-engine benchmark (5k &times; 128-d, Linux aarch64):</strong> XERJ <code>rc.107</code> hits <strong>0.32 ms</strong> kNN@10 (<strong>0.21 ms</strong> filtered kNN) vs Qdrant 0.87 ms, Weaviate 1.45 ms, Meilisearch 2.10 ms, and Typesense 2.85 ms, with NEON + x86_64 AVX-512/AVX2 SIMD parity and ~54–71 ms cold startup.</li>
+    <li><strong>Live Second Brain safety:</strong> <code>xerj autoindex remove</code> protects live <code>.xerj-memory-&lt;brain&gt;-edges</code> and paginates catalogs up to 500k rows via <code>search_after</code>.</li>
+    <li><strong>XERJ Query-1.5 (<code>/_facts</code>):</strong> shipped in all 8 platform binaries (opt-in via <code>--facts-model-dir</code>; model bundle <code>xerj-model-bundle-v1-v1.0.0-rc.107.tar.gz</code>).</li>
+  </ul>
+
+  <h2>4. Release gates verified on v1.0.0-rc.107</h2>
+  <ul>
+    <li><strong>ES-YAML conformance:</strong> <code>1,574 passed &middot; 0 failed &middot; 9 skipped</code> (261 files).</li>
+    <li><strong>16-harness &times; 10-use-case matrix (<code>run_release_matrix.py</code>):</strong> <code>all_passed: true</code> (16/16 harnesses).</li>
+    <li><strong>Frozen MCP schema:</strong> <a href="/docs/agents/schemas/mcp-tools-1.0.0-rc.107.json">mcp-tools-1.0.0-rc.107.json</a> (25 tools, <code>published_schema_drift</code> 4/4 PASS).</li>
+    <li><strong>Upgrade in one line:</strong> <code>curl -fsSL https://xerj.org/get | sh</code> (or <code>irm https://xerj.org/get.ps1 | iex</code> on Windows).</li>
+  </ul>
+</main>
+
+<footer class="footer">
+  <span>XERJ &middot; Apache-2.0 &middot; <a href="https://github.com/xerj-org/xerj/releases/tag/v1.0.0-rc.107" rel="external">v1.0.0-rc.107</a></span>
+  <span class="footer-links">
+    <a href="/">Home</a>
+    <a href="/docs/">Docs</a>
+    <a href="/benchmarks/">Benchmarks</a>
+    <a href="/use-cases">Use cases</a>
+    <a href="/blog/">Blog</a>
+    <a href="https://platform.xerj.ai" rel="external">Platform</a>
+    <a href="/llms.txt">llms.txt</a>
+  </span>
+</footer>
+</body>
+</html>

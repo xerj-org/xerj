@@ -113,11 +113,13 @@
 <nav class="nav" aria-label="Primary">
   <a href="/" class="brand">XERJ</a>
   <span class="nav-links">
-    <a href="/xerj-query-1">Query-1</a>
-    <a href="/#use-cases" class="active" aria-current="page">Use cases</a>
+    <a href="/blog/xerj-reader-1-waitlist">Reader-1</a>
+    <a href="/use-cases" class="active" aria-current="page">Use cases</a>
     <a href="/benchmarks/">Benchmarks</a>
     <a href="/docs/">Docs</a>
+    <a href="/science/">Science</a>
     <a href="/blog/">Blog</a>
+    <a href="https://platform.xerj.ai" rel="external">Platform</a>
     <a href="https://hub.xerj.org" rel="external">Hub</a>
   </span>
   <span class="spacer"></span>
@@ -130,7 +132,8 @@
       <a href="/benchmarks/">Benchmarks</a>
       <a href="/docs/">Docs</a>
       <a href="/blog/">Blog</a>
-      <a href="https://hub.xerj.org" rel="external">Hub</a>
+      <a href="https://platform.xerj.ai" rel="external">Platform</a>
+    <a href="https://hub.xerj.org" rel="external">Hub</a>
       <a href="https://github.com/xerj-org/xerj" rel="external">GitHub</a>
     </span>
   </details>
@@ -164,6 +167,32 @@
     Every section's live chart says exactly what it measured — and we removed
     the demos that had no real scenario behind them.
   </p>
+</section>
+
+
+<!-- ═══ GROUP: V1.0.0-RC.107 AI CODING HARNESSES ═══ -->
+<section class="scene-section" id="rc107-harnesses" style="border-top:1px solid var(--z-line);">
+  <div class="kicker"><span>V1.0.0-RC.107</span><span class="dash">&middot;</span><span>16 CODING-AGENT HARNESSES &amp; 10 VERIFIED USE CASES</span></div>
+  <h2 class="scene" style="font-size:var(--fs-56);">BUILT FOR AGENT<br><span class="accent">HARNESSES FIRST.</span></h2>
+  <p class="wide">In <code class="inline">v1.0.0-rc.107</code>, <code class="inline">xerj init</code> auto-wires <strong>16 coding-agent harnesses</strong> (Claude Code, Gemini CLI, Cursor, Windsurf, VS Code / GitHub Copilot, Copilot CLI, Codex CLI, OpenCode, Cline, Roo Code, Kiro, Qwen Code, Kimi CLI, Continue, Goose, and Aider/Zed/OpenHands) with MCP, <strong>LEANE Wire</strong> default output, and native grep-rewriting hooks. Every release is gated by <code class="inline">scripts/bench/harness-eval/run_release_matrix.py</code> (<code class="inline">16/16 PASS</code>).</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:24px;">
+    <div style="border:1px solid var(--z-line);border-radius:8px;padding:18px;">
+      <div style="font:600 11px/1.3 var(--font-data);letter-spacing:0.08em;text-transform:uppercase;color:var(--z-accent);">Polyglot Code, SQL &amp; IaC</div>
+      <h3 style="margin:8px 0;font-size:24px;">SQL, Proto, GraphQL, Terraform, YAML</h3>
+      <p style="font-size:15px;margin:0;">Full SQL DDL/column/ALTER/CTE/<code>sqlc</code> symbol extraction + <code>sqlref@1</code> graph linking alongside 25+ code languages, Protobuf, GraphQL, Prisma, HCL, OpenAPI, K8s &amp; TOML.</p>
+    </div>
+    <div style="border:1px solid var(--z-line);border-radius:8px;padding:18px;">
+      <div style="font:600 11px/1.3 var(--font-data);letter-spacing:0.08em;text-transform:uppercase;color:var(--z-accent);">Native Grep-Rewriting Hooks</div>
+      <h3 style="margin:8px 0;font-size:24px;">-99.3% Grep Compaction</h3>
+      <p style="font-size:15px;margin:0;">Claude Code, Cursor, Qwen Code, Kiro, Copilot CLI, Goose &amp; Gemini CLI install native hooks that rewrite shell <code>rg</code>/<code>grep</code> to <code>xerj rg</code>/<code>xerj grep</code> and compact grep output.</p>
+    </div>
+    <div style="border:1px solid var(--z-line);border-radius:8px;padding:18px;">
+      <div style="font:600 11px/1.3 var(--font-data);letter-spacing:0.08em;text-transform:uppercase;color:var(--z-accent);">Honest Abstentions &amp; Memory Safety</div>
+      <h3 style="margin:8px 0;font-size:24px;">Explicit NOT FOUND &amp; <code>sorry</code></h3>
+      <p style="font-size:15px;margin:0;">Missing rare symbols emit <code>no "&lt;query&gt;" : zero-hits</code> (exit 1); unverified stubs carry <code>sorry</code>; <code>xerj autoindex remove</code> protects live <code>/_memory</code> Second Brain edges.</p>
+    </div>
+  </div>
+  <p style="margin-top:20px;"><a href="/benchmarks/#rc107">See full rc.107 benchmark tables &rarr;</a> &nbsp;&middot;&nbsp; <a href="/blog/rc107-leane-16-harnesses">Read rc.107 release notes &rarr;</a></p>
 </section>
 
 <!-- ═══ GROUP: CYBERSECURITY ═══ -->

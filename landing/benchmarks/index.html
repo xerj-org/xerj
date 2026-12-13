@@ -212,6 +212,7 @@
     <a href="/benchmarks/" class="active" aria-current="page">Benchmarks</a>
     <a href="/docs/">Docs</a>
     <a href="/blog/">Blog</a>
+    <a href="https://platform.xerj.ai" rel="external">Platform</a>
     <a href="https://hub.xerj.org" rel="external">Hub</a>
   </span>
   <span class="spacer"></span>
@@ -224,7 +225,8 @@
       <a href="/benchmarks/" class="active" aria-current="page">Benchmarks</a>
       <a href="/docs/">Docs</a>
       <a href="/blog/">Blog</a>
-      <a href="https://hub.xerj.org" rel="external">Hub</a>
+      <a href="https://platform.xerj.ai" rel="external">Platform</a>
+    <a href="https://hub.xerj.org" rel="external">Hub</a>
       <a href="https://github.com/xerj-org/xerj" rel="external">GitHub</a>
     </span>
   </details>
@@ -241,12 +243,85 @@
 </div>
 
 <nav class="uc-subnav" aria-label="Sections">
+  <a href="#rc107">RC.107 HARNESSES &amp; LEANE</a>
   <a href="#performance">PERFORMANCE</a>
   <a href="#retrieval">RETRIEVAL</a>
   <a href="#ranking">RANKING QUALITY</a>
   <a href="#tokens">TOKEN SAVINGS</a>
   <a href="#zta">ZERO-TOKEN ARCHITECTURE</a>
 </nav>
+
+
+<section class="scene-section" id="rc107">
+  <div class="kicker"><span>V1.0.0-RC.107</span><span class="dash">&middot;</span><span>HARNESS IMPACT &amp; LEANE WIRE</span></div>
+  <h2 class="scene" style="font-size:var(--fs-56);">16 HARNESSES.<br><span class="accent">-65% TO -88% WIRE TOKENS.</span></h2>
+  <p class="wide">Every number below was measured on the compiled <code class="inline">v1.0.0-rc.107</code> binary (<a href="https://github.com/xerj-org/xerj/releases/tag/v1.0.0-rc.107" rel="external">GitHub Release</a> · <a href="/blog/rc107-leane-16-harnesses">release notes</a>). Gated by <code class="inline">scripts/bench/harness-eval/run_release_matrix.py</code> (16 harnesses &times; 10 use cases: <code class="inline">all_passed: true</code>) and ES-YAML conformance (<code class="inline">1,574 passed &middot; 0 failed &middot; 9 skipped</code>).</p>
+
+  <div class="stat-band" style="margin-top:24px;">
+    <div class="stat"><div class="v">-88.1%</div><div class="k">LEANE Default vs Raw JSON (16&times;10 gate: 686 vs 5,785 o200k tok)</div></div>
+    <div class="stat"><div class="v">-21.6%</div><div class="k">LEANE Default vs Fixed MEATL search wire (952 vs 1,214 tok; -17.9% API output)</div></div>
+    <div class="stat"><div class="v">-99.3%</div><div class="k">Claude Code PostToolUse Grep compaction (PreToolUse Bash rewrites rg/grep)</div></div>
+    <div class="stat"><div class="v">0.32 ms</div><div class="k">Cold kNN@10 (5k&times;128-d, aarch64) vs Qdrant 0.87 ms, Weaviate 1.45 ms, Meilisearch 2.10 ms</div></div>
+  </div>
+
+  <div style="overflow-x:auto;margin-top:28px;">
+    <table style="width:100%;border-collapse:collapse;font:400 14px/1.45 var(--font-data);font-variant-numeric:tabular-nums;">
+      <thead>
+        <tr style="border-bottom:2px solid var(--z-ink);text-align:left;">
+          <th style="padding:10px 12px;">Live Harness Evaluation (rc.107)</th>
+          <th style="padding:10px 12px;">Measured Metric</th>
+          <th style="padding:10px 12px;">Baseline</th>
+          <th style="padding:10px 12px;">XERJ v1.0.0-rc.107</th>
+          <th style="padding:10px 12px;">Verified Delta</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom:1px solid var(--z-faint);background:var(--z-highlight);font-weight:600;">
+          <td style="padding:10px 12px;">Compiled rc.107 6-Task Head-to-Head</td>
+          <td style="padding:10px 12px;">Search wire / API output / <code>sorry</code></td>
+          <td style="padding:10px 12px;">MEATL Fixed: 1,214 / 8,162 / 0</td>
+          <td style="padding:10px 12px;">LEANE Default: 952 / 6,704 / 4</td>
+          <td style="padding:10px 12px;">-21.6% wire &middot; -17.9% API out &middot; 4/4 catches</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--z-faint);">
+          <td style="padding:10px 12px;">Antigravity 5-Task Polyglot Harness</td>
+          <td style="padding:10px 12px;">Search wire (o200k) &amp; turns</td>
+          <td style="padding:10px 12px;">Plain grep: 3,157 tok &middot; 12 turns</td>
+          <td style="padding:10px 12px;">XERJ+LEANE: 1,096 tok &middot; 4 turns</td>
+          <td style="padding:10px 12px;">-65.3% wire &middot; 3&times; fewer turns &middot; 0 PTY hangs</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--z-faint);">
+          <td style="padding:10px 12px;">Claude Code Native Hooks</td>
+          <td style="padding:10px 12px;">PostToolUse Grep &amp; chat prefetch</td>
+          <td style="padding:10px 12px;">Raw Grep: 101,209 B</td>
+          <td style="padding:10px 12px;">Compacted: 296 B &middot; 0 B chat</td>
+          <td style="padding:10px 12px;">-99.7% live (-99.3% matrix) &middot; rg/grep rewritten</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--z-faint);">
+          <td style="padding:10px 12px;">OpenCode (DeepSeek &amp; MiMo)</td>
+          <td style="padding:10px 12px;">Search payload &amp; fresh input</td>
+          <td style="padding:10px 12px;">Plain baseline</td>
+          <td style="padding:10px 12px;">5/5 XERJ adoption</td>
+          <td style="padding:10px 12px;">-72.9% to -87.1% payload &middot; -15.1% to -28.9% input</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--z-faint);">
+          <td style="padding:10px 12px;">10-Query Polyglot Wire Suite</td>
+          <td style="padding:10px 12px;">7-way tokenizer total (o200k)</td>
+          <td style="padding:10px 12px;">JSON 13,350 &middot; CLI 1,625 &middot; MEATL 1,306</td>
+          <td style="padding:10px 12px;">LEANE Default 901 &middot; Loc 293</td>
+          <td style="padding:10px 12px;">-93.3% vs JSON &middot; -44.6% vs CLI &middot; -31.0% vs MEATL</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--z-faint);">
+          <td style="padding:10px 12px;">5-Engine Cold kNN (5k&times;128-d, aarch64)</td>
+          <td style="padding:10px 12px;">kNN@10 / Filtered kNN p50</td>
+          <td style="padding:10px 12px;">Qdrant 0.87/0.64 &middot; Weaviate 1.45/1.52 ms</td>
+          <td style="padding:10px 12px;">XERJ rc.107: 0.32 / 0.21 ms</td>
+          <td style="padding:10px 12px;">2.7&times;&ndash;8.9&times; faster cold kNN &middot; 54&ndash;71 ms cold start</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
 
 <section class="scene-section" style="border-top:0; padding-top:0;">
   <div class="stat-band">
