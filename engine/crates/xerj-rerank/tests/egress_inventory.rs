@@ -161,6 +161,13 @@ const KNOWN: &[(&str, Role)] = &[
         Role::Client("`xerj search`"),
     ),
     ("xerj-mcp/src/prefetch.rs", Role::Client("`xerj mcp`")),
+    // Opt-in hub-first MCP cache (#2760 / #3297) and declarative TOML pack
+    // recipe tools (#2762 / #3160): both run inside the `xerj mcp` client
+    // process only when explicitly enabled (`--hub-cache-dir` / `--recipe-dir`),
+    // talking to the configured local node URL or fetching signed read-only
+    // packs from XERJ_HUB_URL like `xerj hub pull`. No node-side egress added.
+    ("xerj-mcp/src/hub/first.rs", Role::Client("`xerj mcp`")),
+    ("xerj-mcp/src/recipes.rs", Role::Client("`xerj mcp`")),
     (
         "xerj-autoindex/src/feedback.rs",
         Role::Client("`xerj feedback --open-pr`"),
