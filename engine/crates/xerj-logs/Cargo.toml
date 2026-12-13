@@ -18,6 +18,12 @@ tracing.workspace = true
 thiserror.workspace = true
 anyhow.workspace = true
 rayon.workspace = true
+xxhash-rust.workspace = true
+crc32fast.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
+
+[[example]]
+name = "columnar_logs_bench"
+path = "../../../benchmarks/columnar-logs-3856/bench.rs"

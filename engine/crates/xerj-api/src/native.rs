@@ -1838,11 +1838,16 @@ pub async fn ingest_logs(
     let mut indexed = 0u64;
     let mut ids: Vec<String> = Vec::with_capacity(records.len());
 
+    let mirror_columnar = state.engine.is_columnar_logs_index(&name);
     for record in records {
         // Auto-generate a unique ID for every log record.
         let id = Uuid::new_v4().to_string();
+        let columnar_doc = mirror_columnar.then(|| record.clone());
         match idx.index_document(Some(id.clone()), record).await {
             Ok(_) => {
+                if let Some(doc) = columnar_doc {
+                    state.engine.mirror_doc_to_columnar_logs(&name, &doc);
+                }
                 indexed += 1;
                 ids.push(id);
                 state.metrics.record_doc_indexed(&name);

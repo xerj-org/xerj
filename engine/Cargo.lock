@@ -7886,6 +7886,7 @@ dependencies = [
  "byteorder",
  "bytes",
  "chrono",
+ "crc32fast",
  "rayon",
  "serde",
  "serde_json",
@@ -7894,6 +7895,7 @@ dependencies = [
  "tracing",
  "xerj-common",
  "xerj-compress",
+ "xxhash-rust",
 ]
 
 [[package]]

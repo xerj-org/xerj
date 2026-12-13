@@ -1360,6 +1360,11 @@ pub struct Engine {
     /// delete finishes, instead of building a new index in the directory
     /// the delete is about to move away.
     deleting_names: Arc<DashMap<String, ()>>,
+
+    /// Adaptive columnar time-series & log store manager (#3856), backed by
+    /// `<data_dir>/_logs/`. Lazily initialized with zero startup overhead when
+    /// unused.
+    pub log_stores: Arc<crate::logs_engine::LogStoreManager>,
 }
 
 impl Engine {
@@ -1407,6 +1412,7 @@ impl Engine {
         // owns a live, runtime-editable copy (PUT /_xerj/wal_tap) rather than
         // reading the frozen boot config.
         let wal_tap_config = config.wal_tap.clone();
+        let logs_config = config.logs.clone();
 
         // Built HERE, ahead of the struct literal, because `WalTap::new` is
         // what loads the persisted runtime configuration and it can override
@@ -1522,6 +1528,10 @@ impl Engine {
             cluster: Arc::new(parking_lot::Mutex::new(None)),
             deleted_names: Arc::new(DashMap::new()),
             deleting_names: Arc::new(DashMap::new()),
+            log_stores: Arc::new(crate::logs_engine::LogStoreManager::new(
+                data_dir.join("_logs"),
+                logs_config,
+            )),
         };
 
         // A rejected cluster-state document means this binary cannot know the
@@ -2118,6 +2128,9 @@ impl Engine {
             }
         }
 
+        let enable_columnar_logs = crate::logs_engine::is_columnar_logs_settings(&settings);
+        let columnar_settings = enable_columnar_logs.then(|| settings.clone());
+
         let idx = Index::create_with_settings(
             index_name,
             schema,
@@ -2131,6 +2144,15 @@ impl Engine {
         // the wrong floor.
         idx.set_wal_min_retained_generations(self.wal_retention_floor());
         self.indices.insert(name.to_string(), idx);
+        if let Some(ref csettings) = columnar_settings {
+            if let Err(e) = self.log_stores.get_or_open(name, Some(csettings)) {
+                warn!(
+                    name,
+                    error = %e,
+                    "failed to initialize columnar log store for time_series/columnar_logs index"
+                );
+            }
+        }
         self.record_index_created_at(name);
         info!(name, "index created with custom settings");
         Ok(())
@@ -2297,6 +2319,9 @@ impl Engine {
         match std::fs::read(&path) {
             Ok(bytes) => match serde_json::from_slice::<Value>(&bytes) {
                 Ok(settings) if !settings.is_null() => {
+                    if crate::logs_engine::is_columnar_logs_settings(&settings) {
+                        self.log_stores.mark_enabled(name);
+                    }
                     self.index_settings.insert(name.to_string(), settings);
                 }
                 Ok(_) => {
@@ -3137,6 +3162,10 @@ impl Engine {
                     return; // engine dropped
                 };
                 crate::lifecycle::tick(&engine).await;
+                let eng_logs = Arc::clone(&engine);
+                let _ =
+                    tokio::task::spawn_blocking(move || eng_logs.enforce_columnar_logs_retention())
+                        .await;
             }
         });
     }
@@ -4251,6 +4280,9 @@ impl Engine {
         }
 
         self.forget_index_metadata(name);
+        if let Err(e) = self.log_stores.delete_index(name) {
+            warn!(name, error = %e, "failed to remove columnar log store on index delete");
+        }
         self.deleted_names.insert(name.to_string(), ());
         info!(name, "index deleted");
         Ok(())

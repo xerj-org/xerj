@@ -29,7 +29,7 @@ use xerj_common::config::CorsConfig;
 
 use crate::{
     ask_api, audit_mw, auth::auth_middleware, authz, es_compat, graph_api, hub_api, ism_api,
-    memory_api, native, share, state::AppState, systemone_api, wal_tap_api,
+    logs_api, memory_api, native, share, state::AppState, systemone_api, wal_tap_api,
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -174,6 +174,8 @@ pub fn build_native_router(state: AppState) -> Router {
             "/v1/indices/:name/ingest",
             post(native::ingest_with_pipeline),
         )
+        // Adaptive columnar time-series & log endpoints (#3856)
+        .merge(logs_api::logs_routes())
         // Shared state
         .with_state(state.clone())
         // Middleware stack (applied outermost-last)
@@ -1066,6 +1068,8 @@ pub fn build_es_compat_router_with_hub(
         .route("/_graph/:brain/link/:edge_id", delete(graph_api::unlink))
         .route("/_graph/:brain/ego", get(graph_api::ego))
         .route("/_graph/:brain/overview", get(graph_api::overview))
+        // ── Adaptive columnar time-series & log endpoints (#3856) ────────────
+        .merge(logs_api::logs_routes())
         // Shared state
         .with_state(state.clone())
         // Middleware stack (applied outermost-last)

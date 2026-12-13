@@ -1751,16 +1751,15 @@ pub enum VectorQuantization {
 pub struct LogsConfig {
     /// How long to retain log data before automatic deletion (default: `90` days).
     ///
-    /// **DORMANT — accepted, but nothing reads it, and nothing deletes log
-    /// data.** `xerj_logs::RetentionPolicy` exists but is constructed only by
-    /// that crate's own tests; no server or engine code uses `xerj-logs`.
+    /// Configures the default [`xerj_logs::RetentionPolicy`] for columnar
+    /// time-series log stores managed by `Engine::log_stores` (`<data_dir>/_logs/`).
+    /// Set to `0` to retain indefinitely.
     pub retention_days: u32,
     /// Time-based partition granularity (default: `"1h"`).
     ///
     /// Supported values: `"1m"`, `"5m"`, `"15m"`, `"1h"`, `"6h"`, `"1d"`.
-    ///
-    /// **DORMANT — accepted, but nothing reads it.** Log indices are not
-    /// partitioned by time.
+    /// Configures the default time partition width for columnar log stores
+    /// managed by `Engine::log_stores`.
     pub time_partition: String,
 }
 
@@ -1774,30 +1773,10 @@ impl Default for LogsConfig {
 }
 
 impl LogsConfig {
-    /// `[logs]` settings this build accepts but does not act on, in the
-    /// [`MergeConfig::dormant_overrides`] shape.
-    ///
-    /// Unlike the merge and compression knobs, the cost of ignoring these is
-    /// data, not latency: an operator who sets `retention_days = 30` to keep a
-    /// log volume bounded gets unbounded growth. They stay accepted so a
-    /// config the project handed out still boots, and are named at startup.
+    /// `[logs]` settings are wired to `xerj-logs` columnar time-series stores
+    /// via `Engine::log_stores` (#3856), so neither setting is dormant.
     pub fn dormant_overrides(&self) -> Vec<(&'static str, &'static str)> {
-        let d = LogsConfig::default();
-        let mut out = Vec::new();
-        if self.retention_days != d.retention_days {
-            out.push((
-                "logs.retention_days",
-                "nothing deletes log data in this build — no retention job \
-                 runs; delete old indices or documents yourself",
-            ));
-        }
-        if self.time_partition != d.time_partition {
-            out.push((
-                "logs.time_partition",
-                "nothing reads it — log indices are not partitioned by time",
-            ));
-        }
-        out
+        Vec::new()
     }
 }
 
@@ -4270,8 +4249,6 @@ mod tests {
                 "vector.default_quantization",
             ),
             ("[vector]\nmax_dimensions = 4", "vector.max_dimensions"),
-            ("[logs]\nretention_days = 30", "logs.retention_days"),
-            ("[logs]\ntime_partition = \"1d\"", "logs.time_partition"),
             (
                 "[indexing]\nturbo_batch_size = 2000",
                 "indexing.turbo_batch_size",

@@ -51,12 +51,17 @@ impl RetentionPolicy {
 
     /// Returns `true` if the given hour bucket has expired under this policy.
     pub fn is_expired(&self, bucket: &HourBucket) -> bool {
+        self.is_expired_at(bucket, Utc::now())
+    }
+
+    /// Deterministic variant of [`is_expired`](Self::is_expired) evaluated
+    /// against an explicit reference timestamp `now`.
+    pub fn is_expired_at(&self, bucket: &HourBucket, now: chrono::DateTime<Utc>) -> bool {
         let retention_days = match self.retention_days {
             Some(d) => d,
             None => return false, // retain forever
         };
 
-        let now = Utc::now();
         let cutoff = now - chrono::Duration::days(retention_days as i64);
 
         // Build an approximate timestamp from the bucket
@@ -75,6 +80,21 @@ impl RetentionPolicy {
                 false
             }
         }
+    }
+
+    /// Returns `true` if a time partition whose exclusive/inclusive upper bound
+    /// timestamp (Unix nanoseconds) is `partition_end_ts_ns` has expired as of `now`.
+    pub fn is_timestamp_expired_at(
+        &self,
+        partition_end_ts_ns: i64,
+        now: chrono::DateTime<Utc>,
+    ) -> bool {
+        let Some(retention_days) = self.retention_days else {
+            return false;
+        };
+        let cutoff = now - chrono::Duration::days(retention_days as i64);
+        let cutoff_ns = cutoff.timestamp_nanos_opt().unwrap_or(i64::MIN);
+        partition_end_ts_ns < cutoff_ns
     }
 
     /// Identify expired buckets from a list of active buckets.

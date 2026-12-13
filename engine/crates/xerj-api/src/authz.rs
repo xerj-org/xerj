@@ -436,6 +436,7 @@ const POST_READ_OPS: &[&str] = &[
     "search",
     "explain-plan",
     "encodings",
+    "_query",
 ];
 
 /// Index-lifecycle ops. These reshape or destroy the index itself, so they
@@ -529,9 +530,9 @@ fn classify(path: &str) -> Target {
         // `GET /v1/indices/.xerj-memory-alice-edges` must be no more reachable
         // than `GET /.xerj-memory-alice-edges`.
         "v1" => match (segs.get(1).map(String::as_str), segs.get(2)) {
-            (Some("indices"), Some(expr)) | (Some("schema"), Some(expr)) => {
-                Target::Indices(split_expressions(expr), 3)
-            }
+            (Some("indices"), Some(expr))
+            | (Some("schema"), Some(expr))
+            | (Some("logs"), Some(expr)) => Target::Indices(split_expressions(expr), 3),
             // `POST /v1/indices` names its index in the body — authorized as
             // `BodyShape::NativeCreate`, not refused for lack of a path target.
             _ => Target::Cluster,

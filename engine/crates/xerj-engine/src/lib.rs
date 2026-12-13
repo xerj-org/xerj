@@ -36,6 +36,7 @@ pub mod index_guard;
 pub mod index_trash;
 pub mod ingest_memory;
 pub mod lifecycle;
+pub mod logs_engine;
 pub mod memtable;
 mod merge_budget;
 mod merge_reserve;
@@ -74,7 +75,12 @@ pub use node_lock::data_dir_lock_held;
 // index). Lives under `index` for private-field access; re-exported at the
 // crate root so callers write `xerj_engine::graph::GraphExpandRequest`.
 pub use index::graph;
+pub use logs_engine::{
+    is_columnar_logs_settings, json_value_to_log_record, log_record_to_json_doc,
+    ColumnarIngestSummary, LogStoreManager,
+};
 pub use memtable::FtsMemtable;
+pub use xerj_logs;
 
 // ── Process-global metrics handle ─────────────────────────────────────────────
 //

@@ -4939,8 +4939,15 @@ pub async fn index_doc_auto(
         }
     };
 
+    let columnar_doc = state
+        .engine
+        .is_columnar_logs_index(&index)
+        .then(|| doc.clone());
     match idx.index_document(preset_id, doc).await {
         Ok(resp) => {
+            if let Some(mirror) = columnar_doc {
+                state.engine.mirror_doc_to_columnar_logs(&index, &mirror);
+            }
             state.metrics.record_doc_indexed(&index);
             let er = EsDocResponse::created(
                 &index,
@@ -5139,9 +5146,16 @@ pub async fn index_doc(
         }
     };
 
+    let columnar_doc = state
+        .engine
+        .is_columnar_logs_index(&index)
+        .then(|| doc.clone());
     if is_create_op {
         match idx.create_document(id.clone(), doc).await {
             Ok(resp) => {
+                if let Some(mirror) = columnar_doc {
+                    state.engine.mirror_doc_to_columnar_logs(&index, &mirror);
+                }
                 state.metrics.record_doc_indexed(&index);
                 let er = EsDocResponse::created(
                     &index,
@@ -5179,6 +5193,9 @@ pub async fn index_doc(
         };
         match result {
             Ok(resp) => {
+                if let Some(mirror) = columnar_doc {
+                    state.engine.mirror_doc_to_columnar_logs(&index, &mirror);
+                }
                 state.metrics.record_doc_indexed(&index);
                 let is_update = resp.result == "updated";
                 let wire_seq = resp.seq_no.saturating_sub(1);

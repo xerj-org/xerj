@@ -81,6 +81,7 @@ pub mod graph_api;
 pub mod hub_api;
 pub mod ism_api;
 pub mod judge_stage;
+pub mod logs_api;
 pub mod memory_api;
 pub mod native;
 pub mod rerank_stage;
