@@ -1,0 +1,28 @@
+{
+  "corpus": "xerj-math-formalizations",
+  "cloned_at": "2026-12-11T07:36:43Z",
+  "repos": [
+    {
+      "repo": "xerj-math-formalizations",
+      "url": "https://github.com/miolini/xerj-math-formalizations",
+      "licence": "Apache-2.0",
+      "sha": "afcf95df55abf9f728d4729ae36750c4a7f2e902",
+      "paths": [
+        "XerjMath",
+        "XerjMath.lean",
+        "lakefile.toml",
+        "lean-toolchain",
+        "README.md"
+      ],
+      "files": 235,
+      "bytes": 5625801,
+      "review": {
+        "spdx": "Apache-2.0",
+        "use": "adapt-with-attribution",
+        "by": "miolini",
+        "at": "2026-12-11",
+        "note": "Apache-2.0 verified by reading LICENSE verbatim; 231 verified Lean 4 formalizations of missing Xerj Math (math.xerj.org) theorems against Mathlib (Lean v4.37.0-rc2) with zero sorry/admit/custom axioms."
+      }
+    }
+  ]
+}
