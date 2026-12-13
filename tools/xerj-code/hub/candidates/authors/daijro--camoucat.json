@@ -1,9 +1,9 @@
 {
- "corpus": "daijro--camoufox",
+ "corpus": "daijro--camoucat",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on antidetect, antidetect-browser, fingerprint queries this for how daijro/camoufox implements it: \ud83d\udc31 Anti-detect browser based on Mozilla's Firefox (selected work: typescript, python, browser)",
+ "domain": "an agent working on antidetect, antidetect-browser, fingerprint queries this for how daijro/camoucat implements it: \ud83d\udc31 Anti-detect browser based on Mozilla's Firefox (selected work: typescript, python, browser)",
  "repos": [
   {
    "repo": "camoufox",

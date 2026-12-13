@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C# queries this for how yesung-dev/PCue implements it: yesung-dev/PCue (C#) (selected work: PCue)",
+ "domain": "an agent working on TypeScript queries this for how yesung-dev/PCue implements it: yesung-dev/PCue (TypeScript) (selected work: PCue)",
  "repos": [
   {
    "repo": "PCue",

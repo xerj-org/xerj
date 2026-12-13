@@ -8,15 +8,15 @@
   {
    "repo": "StabiLink-Desktop",
    "url": "https://github.com/sany86russ/StabiLink-Desktop",
-   "sha": "cfb34405cc35f78cdcff4a1cc1cf9c0eedb9d7b3",
-   "licence": "author's permission (LICENSE at pin cfb34405cc35: NOASSERTION; repository: NOASSERTION)",
+   "sha": "52b7835eb39bddd4eb5a5fcca1b33c3dbd867421",
+   "licence": "author's permission (LICENSE at pin 52b7835eb39b: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-06T09:03Z",
     "consent_receipt": "b30c523c937b",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T09:03Z (receipt b30c523c937b); pinned to the default-branch head. LICENSE at pin cfb34405cc35: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T09:03Z (receipt b30c523c937b); pinned to the default-branch head. LICENSE at pin 52b7835eb39b: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]
