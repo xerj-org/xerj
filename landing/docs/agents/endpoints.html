@@ -473,6 +473,7 @@ no local pack for 'lz4' and --no-fetch forbids downloading it; run: xerj hub pul
   <h2 id="mcp-schema">MCP tool schemas, per release</h2>
   <p>Two files, both generated from a real <code class="inline">tools/list</code>, never written by hand:</p>
   <ul>
+    <li><a href="/docs/agents/schemas/mcp-tools-1.0.0-rc.107.json">mcp-tools-1.0.0-rc.107.json</a>: exactly what the rc.107 binary serves (25 tools, LEANE wire default).</li>
     <li><a href="/docs/agents/schemas/mcp-tools-1.0.0-rc.104.json">mcp-tools-1.0.0-rc.104.json</a>: exactly what the rc.104 binary serves (24 tools). Each release adds <code class="inline">mcp-tools-&lt;version&gt;.json</code>, named by the version the binary itself reports, and attaches the same file to its GitHub release. A published one never changes.</li>
     <li><a href="/docs/agents/schemas/mcp-tools.json">mcp-tools.json</a>: what main serves with <code class="inline">xerj mcp --tools all</code> (25 tools; 22 with no hub key). The default <code class="inline">tools/list</code> shows 10 of them, and a tool that is not listed still answers a call. It can list a tool your installed binary does not have yet.</li>
   </ul>

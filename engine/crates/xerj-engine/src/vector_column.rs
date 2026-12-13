@@ -834,9 +834,7 @@ fn detect_uniform_pooled_dim(column: &SegmentVectorColumn) -> Option<usize> {
         if e.start != p * dim || e.len != dim || e.ordinal != 0 {
             return None;
         }
-        if column.identities[p].is_none() {
-            return None;
-        }
+        column.identities[p].as_ref()?;
     }
     Some(dim)
 }

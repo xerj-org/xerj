@@ -699,16 +699,21 @@ fn pick_section_lines(sections: &[(u64, String)], query: &str, shown_block: &str
             // If a doc/comment line matched, also pull its immediately
             // following declaration line so the function/type signature shows.
             if is_comment_line(raw_lines[idx].trim()) {
-                for next in (idx + 1)..(idx + 4).min(raw_lines.len()) {
-                    let nt = raw_lines[next].trim();
+                for (offset, next_line) in raw_lines
+                    .iter()
+                    .enumerate()
+                    .take((idx + 4).min(raw_lines.len()))
+                    .skip(idx + 1)
+                {
+                    let nt = next_line.trim();
                     if nt.is_empty() || nt.starts_with("#[") || nt.starts_with('@') {
                         continue;
                     }
                     if is_declaration_line(nt)
                         && !shown_lines.contains(nt)
-                        && !chosen.contains(&next)
+                        && !chosen.contains(&offset)
                     {
-                        chosen.push(next);
+                        chosen.push(offset);
                     }
                     break;
                 }

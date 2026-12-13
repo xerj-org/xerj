@@ -40925,7 +40925,6 @@ impl Index {
     // needs, and they are all borrowed from `search_inner`'s frame — bundling
     // them into a struct would only move the same list one level out.
     #[allow(clippy::too_many_arguments)]
-    #[allow(clippy::too_many_arguments)]
     fn build_collection_stats(
         &self,
         snap: &xerj_storage::index_store::IndexSnapshot,

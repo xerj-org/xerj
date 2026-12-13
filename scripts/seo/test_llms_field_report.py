@@ -62,14 +62,15 @@ RETIRED = (
 # note, and a no-shell line.
 HOME_PROMPT = (
     "Set up XERJ for me, following https://xerj.org/llms.txt.\n"
-    "1. Install XERJ with the XERJ Query-1 model and start it.\n"
-    "2. Index the folder I point you to (ask before reading anything outside it) and run one search.\n"
+    "1. Install XERJ (v1.0.0-rc.107+) with the XERJ Query-1 model and start it.\n"
+    "2. Run `xerj init` in this project to wire MCP, LEANE wire output, and grep-rewriting hooks "
+    "for this harness (16 harnesses supported), then index the folder I point you to (ask before "
+    "reading anything outside it) and run one `xerj search`.\n"
     "3. Write three facts from that data into a facts namespace and ask XERJ Query-1 one question "
     "about them. Show me the answer, the program and the evidence.\n"
     "4. Set up reference coding: index one open-source repo close to this project and look up one "
-    "definition in it.\n"
-    "5. If this client takes MCP servers, register XERJ (llms.txt has the line for each client) "
-    "and save one memory note through it.\n"
+    "definition with `xerj def`.\n"
+    "5. Save one memory note through MCP (`xerj_memory_store`) and verify recall.\n"
     "If you have no shell, use the HTTP or MCP steps in llms.txt instead."
 )
 HOME_PROMPT_RE = r'data-copy="(Set up XERJ for me, following https://xerj.org/llms.txt\.[^"]*)"'

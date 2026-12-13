@@ -1057,26 +1057,26 @@ fn merge_qwen_hooks(cwd: &Path, path: &Path, dry: bool) -> Result<String, String
     let Some(hooks_obj) = hooks.as_object_mut() else {
         return Ok(report("kept", path, dry));
     };
-    hooks_obj
+    if let Some(arr) = hooks_obj
         .entry("PreToolUse")
         .or_insert_with(|| json!([]))
         .as_array_mut()
-        .map(|arr| {
-            arr.push(json!({
-                "matcher": "Bash|run_shell_command",
-                "hooks": [{"type": "command", "command": cmd, "timeout": 4}]
-            }));
-        });
-    hooks_obj
+    {
+        arr.push(json!({
+            "matcher": "Bash|run_shell_command",
+            "hooks": [{"type": "command", "command": cmd, "timeout": 4}]
+        }));
+    }
+    if let Some(arr) = hooks_obj
         .entry("PostToolUse")
         .or_insert_with(|| json!([]))
         .as_array_mut()
-        .map(|arr| {
-            arr.push(json!({
-                "matcher": "Grep|grep_search",
-                "hooks": [{"type": "command", "command": cmd, "timeout": 6}]
-            }));
-        });
+    {
+        arr.push(json!({
+            "matcher": "Grep|grep_search",
+            "hooks": [{"type": "command", "command": cmd, "timeout": 6}]
+        }));
+    }
     let merged = serde_json::to_string_pretty(&root).map_err(|e| e.to_string())?;
     let bak_exists = path.with_extension("json.bak").exists();
     let had = if bak_exists { true } else { backup(path, dry)? };

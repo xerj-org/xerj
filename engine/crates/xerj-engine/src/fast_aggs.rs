@@ -3794,9 +3794,8 @@ impl<'a> FastCtx<'a> {
                         .per_ord_count
                         .iter()
                         .enumerate()
-                        .filter_map(|(ord, &cnt)| {
-                            (cnt > 0).then(|| (Cow::Borrowed(k.terms[ord].as_str()), cnt as u64))
-                        })
+                        .filter(|&(_, &cnt)| cnt > 0)
+                        .map(|(ord, &cnt)| (Cow::Borrowed(k.terms[ord].as_str()), cnt as u64))
                         .collect(),
                     Some(Column::Numeric(n)) if is_bool => {
                         let zeros = n.range_count(0.0, 0.0, true, true);
