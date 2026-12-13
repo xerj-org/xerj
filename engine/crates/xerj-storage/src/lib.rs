@@ -34,6 +34,7 @@
 pub mod backend;
 pub mod bundle;
 pub mod cache;
+pub mod cos;
 pub mod doc_values;
 pub mod index_store;
 pub mod merge;
@@ -49,13 +50,16 @@ pub mod wal_fsync;
 // ── Public re-exports ────────────────────────────────────────────────────────
 
 pub use backend::{
-    ConditionalWrite, FileMetadata, LocalFsBackend, ObjectStoreOps, ObjectStoreOpsSnapshot,
-    OpBudget, OpClass, SimulatedObjectStore, StorageBackend, WriteCondition,
+    BatchDeleteError, ConditionalWrite, FileMetadata, IncompleteUpload, LocalFsBackend,
+    ObjectStoreOps, ObjectStoreOpsSnapshot, OpBudget, OpClass, SimulatedObjectStore,
+    StorageBackend, WriteCondition,
 };
 pub use cache::SegmentCache;
+pub use cos::{CosBackend, CosConfig, CosCredentials, CosCredentialsSource};
 pub use index_store::{
-    DrainedMemtable, FsckReport, FsckSectionReport, FsckSegmentReport, IndexSnapshot, IndexStore,
-    IndexStoreConfig, RawJsonDoc, StorageMode, ValidatedRawBatch,
+    block_on_storage_future, DrainedMemtable, FsckReport, FsckSectionReport, FsckSegmentReport,
+    IndexSnapshot, IndexStore, IndexStoreConfig, RawJsonDoc, StorageMode, ValidatedRawBatch,
+    VectorSnapshotRef,
 };
 pub use s3::{credentials_from_env, RetryPolicy, S3Backend, S3Config};
 // `MergeExecutor` is intentionally NOT re-exported here: it is a

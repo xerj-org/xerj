@@ -989,6 +989,7 @@ impl StorageBackend for S3Backend {
                 .e_tag()
                 .map(|e| e.trim_matches('"').to_owned())
                 .filter(|e| !e.is_empty()),
+            crc64ecma: None,
         })
     }
 

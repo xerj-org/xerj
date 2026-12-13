@@ -83,6 +83,17 @@ async-trait = "0.1"
 aws-sdk-s3 = { workspace = true }
 aws-smithy-http-client = { workspace = true }
 
+# Tencent Cloud COS native XML API backend — pure Rust + rustls/ring only,
+# reusing crates already resolved in engine/Cargo.lock (no OpenSSL / aws-lc-rs).
+reqwest = { workspace = true }
+hmac = "0.13"
+sha1 = "0.11"
+md-5 = "0.11"
+base64 = "0.22"
+quick-xml = "0.41"
+httpdate = "1.0"
+chrono = { workspace = true }
+
 [dev-dependencies]
 tokio = { workspace = true }
 tempfile = { workspace = true }
