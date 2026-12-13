@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agent, android, octop queries this for how larens/linoni-assistant implements it: Linoni Personal Assistant \u2014 your gentle thought muse (selected work: app/src)",
+ "domain": "an agent working on ai-agent, android, octop queries this for how larens/linoni-assistant implements it: Self-hosted personal AI assistant for Android: router plans, task approvals, background agents, Today inbox and long-term memory. Kotlin/Com (selected work: app/src)",
  "repos": [
   {
    "repo": "octop-android",

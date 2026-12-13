@@ -1,0 +1,23 @@
+{
+ "corpus": "postoroniy--zlang-hdl",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on asic, formal-verification, fpga queries this for how postoroniy/zlang-hdl implements it: ZLang HDL - a strongly typed hardware description language for FPGA and ASIC design with formal verification, automatic optimisation and Sys (selected work: stdlib, tests, examples)",
+ "repos": [
+  {
+   "repo": "zlang-hdl",
+   "url": "https://github.com/postoroniy/zlang-hdl",
+   "sha": "3b083ca4a593b875a72b94474509143481cf8797",
+   "licence": "Apache-2.0 (LICENSE file at pin 3b083ca4a593, GitHub licence API 2026-12-13)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-13T01:26Z",
+    "consent_receipt": "a1e58ac09665",
+    "note": "Inclusion consented by the commit author by email at 2026-12-13T01:26Z (receipt a1e58ac09665); selected commit 3b083ca4a593: \"Add coding and DSP libraries, compiler fixes and refreshed a24 RC\". LICENSE file at pin 3b083ca4a593 detected as Apache-2.0 by the GitHub licence API on 2026-12-13; used under that licence with attribution."
+   }
+  }
+ ]
+}

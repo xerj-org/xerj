@@ -2,8 +2,8 @@
  "corpus": "corvelis--irodori-tts-coreml",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how Corvelis/irodori-tts-coreml implements it: Community Core ML runtime, Swift SDK, and iOS/macOS samples for Irodori TTS v4.1 Small MF (selected work: Conversion, Sources, Scripts)",
+ "shelf": "WEB",
+ "domain": "an agent working on Swift queries this for how Corvelis/irodori-tts-coreml implements it: On-device Japanese speech synthesis with Irodori TTS v5 Small MF. Community Core ML runtime, Swift Package, and sample apps for iOS and macO (selected work: Conversion, Sources, Scripts)",
  "repos": [
   {
    "repo": "irodori-tts-coreml",
