@@ -1,0 +1,24 @@
+{
+ "corpus": "echarts",
+ "cloned_at": "2026-12-13T19:30:00Z",
+ "repos": [
+  {
+   "repo": "echarts",
+   "url": "https://github.com/apache/echarts",
+   "licence": "Apache-2.0 AND BSD-3-Clause",
+   "sha": "0be78660a549db06a1539282430509ba92ab8dfe",
+   "files": 596,
+   "bytes": 4873434,
+   "paths": [
+    "src"
+   ],
+   "review": {
+    "spdx": "Apache-2.0 AND BSD-3-Clause",
+    "use": "adapt-with-attribution",
+    "by": "xerj-team",
+    "at": "2026-12-13",
+    "note": "Read LICENSE directly at pin 0be78660a549 (Apache License 2.0; four files under src/ embed BSD-3-Clause d3.js code as listed in LICENSE and licenses/LICENSE-d3). Scoped to src (596 files, 6,359 indexed records). Retrieval spot-check passed 5/5 queries in top-5."
+   }
+  }
+ ]
+}

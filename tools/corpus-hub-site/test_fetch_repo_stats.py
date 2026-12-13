@@ -159,6 +159,12 @@ class MainTest(Quiet):
             out = self.run_main(d, json.dumps(old))
             self.assertNotIn("tree", json.loads(out.read_text())["repos"]["a/b"])
 
+    def test_pypi_stats_preserved_across_refresh(self):
+        old = {"repos": {"a/b": {"repo": "a/b", "pypi": {"package": "b", "downloads_month": 500, "downloads_180d": 3000}}}}
+        with tempfile.TemporaryDirectory() as d:
+            out = self.run_main(d, json.dumps(old))
+            self.assertEqual(json.loads(out.read_text())["repos"]["a/b"]["pypi"]["downloads_month"], 500)
+
     def test_bad_token_leaves_output_alone(self):
         def deny(tok, w, done):
             done["a/b"] = {"repo": "a/b"}
@@ -169,6 +175,27 @@ class MainTest(Quiet):
             self.assertIn("401", str(cm.exception.code))
             self.assertEqual(pathlib.Path(d, "repo_stats.json").read_text(), '{"repos": {}}')
             self.assertIn("a/b", json.loads(pathlib.Path(d, ".partial.json").read_text())["repos"])
+
+
+class PypiTest(unittest.TestCase):
+    def test_candidates_and_verification(self):
+        st = {"language": "Python", "homepage": "https://docs.example.com",
+              "release": {"tag": "langchain-litellm==0.11.2"}}
+        cands = f.pypi_candidates(st, "langchain-ai/langchain-litellm")
+        self.assertEqual(cands, [("langchain-litellm", False)])
+        # Must match github.com/owner/repo, not a squatter repo
+        self.assertTrue(f.verify_pypi_repo(
+            {"project_urls": {"Repository": "https://github.com/langchain-ai/langchain-litellm"}},
+            "langchain-ai/langchain-litellm",
+        ))
+        self.assertFalse(f.verify_pypi_repo(
+            {"project_urls": {"Repository": "https://github.com/someone-else/langchain-litellm"}},
+            "langchain-ai/langchain-litellm",
+        ))
+        # Explicit pypi.org homepage link on GitHub is trusted
+        st_hp = {"language": "Python", "homepage": "https://pypi.org/project/my-pkg/"}
+        self.assertEqual(f.pypi_candidates(st_hp, "owner/repo")[0], ("my-pkg", True))
+        self.assertTrue(f.verify_pypi_repo({}, "owner/repo", homepage_linked=True))
 
 
 if __name__ == "__main__":

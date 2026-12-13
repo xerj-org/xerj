@@ -1,0 +1,24 @@
+{
+ "corpus": "zrender",
+ "cloned_at": "2026-12-13T19:30:00Z",
+ "repos": [
+  {
+   "repo": "zrender",
+   "url": "https://github.com/ecomfe/zrender",
+   "licence": "BSD-3-Clause",
+   "sha": "cdd838695175f2ac3cc10ce6972da8233420ca44",
+   "files": 123,
+   "bytes": 1000128,
+   "paths": [
+    "src"
+   ],
+   "review": {
+    "spdx": "BSD-3-Clause",
+    "use": "adapt-with-attribution",
+    "by": "xerj-team",
+    "at": "2026-12-13",
+    "note": "Read LICENSE directly at pin cdd838695175 (BSD 3-Clause, Copyright (c) 2017 Baidu Inc.). Scoped to src (123 files, 1,756 indexed records). Retrieval spot-check passed 5/5 queries in top-5 (canvas dirty-rect painter, svg patcher, bounding rect, animator, path proxy)."
+   }
+  }
+ ]
+}

@@ -43,7 +43,10 @@ background:linear-gradient(100deg,#6d28d9,#9333ea,#7c3aed,#6d28d9);background-si
 .contrib{border:1px solid var(--z-line);background:#fff;padding:var(--sp-5) var(--sp-6);margin:var(--sp-4) 0}
 .contrib h3{margin:0 0 var(--sp-2);font-family:var(--font-data);font-size:var(--fs-20)}
 .contrib h3 a{text-decoration:none}
-.contrib .stars{float:right;font-family:var(--font-data);font-weight:600;color:var(--z-accent)}
+.contrib .metrics{float:right;display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:baseline;justify-content:flex-end}
+.contrib .stars{font-family:var(--font-data);font-weight:600;color:var(--z-accent)}
+.contrib .pypi{font-family:var(--font-data);font-weight:600;font-size:var(--fs-13);color:var(--z-ink);text-decoration:none;border-bottom:1px solid var(--z-line)}
+.contrib .pypi:hover{border-bottom-color:var(--z-ink)}
 .contrib .commit{font-family:var(--font-mono);font-size:var(--fs-13);color:var(--z-mute);margin:var(--sp-2) 0}
 .contrib .repofacts p{margin:var(--sp-2) 0}
 .chips{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-3)}
@@ -191,6 +194,7 @@ def load(hub_dir, registry=None):
                 "paths": (r.get("scope") or {}).get("paths") or [],
                 # 2026-11-21 (owner): a note the author asked to have shown with the entry (framing, status, caveat)
                 "author_note": (r.get("author_note") or "").strip(),
+                "region": (r.get("region") or "").strip().upper(),
             })
             if r["corpus"] not in w["corpora"]:
                 w["corpora"].append(r["corpus"])
@@ -321,6 +325,26 @@ def xposts_section(posts, esc):
     return f'<section class="xposts"><h2>On X</h2>{"".join(items)}</section>\n'
 
 
+def pypi_badge_html(st, esc):
+    """Verified PyPI download counts from data/repo_stats.json, or '' when absent."""
+    py = (st or {}).get("pypi")
+    if not isinstance(py, dict) or not py.get("package"):
+        return ""
+    pkg = str(py["package"]).strip()
+    d180 = py.get("downloads_180d")
+    dm = py.get("downloads_month")
+    parts = []
+    if isinstance(d180, int) and d180 > 0:
+        parts.append(f"{compact(d180)} / 180d")
+    if isinstance(dm, int) and dm > 0:
+        parts.append(f"{compact(dm)}/mo")
+    if not parts:
+        return ""
+    url = f"https://pypi.org/project/{urllib.parse.quote(pkg)}/"
+    tip = f"PyPI downloads for {pkg} (excluding mirrors, via pypistats.org)"
+    return f'<a class="pypi" href="{esc(url)}" rel="noopener" title="{esc(tip)}">PyPI {" · ".join(parts)}</a>'
+
+
 def repo_facts_html(st, esc):
     """The repository as GitHub reports it (data/repo_stats.json): description, history, size and languages.
     Only fields GitHub returned are shown; nothing is filled in when a field is missing."""
@@ -379,9 +403,12 @@ def person_body(pp, esc, live_slugs, pages=(), agent="", xposts="", gh=None):
         corp = "".join(f'<a class="chip" href="../corpus/{esc(c)}">corpus {esc(c)}</a>' if c in pages
                        else f'<span class="chip">corpus {esc(c)}</span>' for c in w["corpora"])
         owns = w.get("owns", True)
+        st = (gh or {}).get(repo_pages.key(w["repo_url"])) or {}
         ghs = (f'<span class="stars" title="GitHub stars on the repository">GitHub ★ {_n(w.get("repo_stars"))}</span>'
                if owns and isinstance(w.get("repo_stars"), int) else "")
-        facts = repo_facts_html((gh or {}).get(repo_pages.key(w["repo_url"])) or {}, esc) if owns else ""
+        pyb = pypi_badge_html(st, esc)
+        metrics = f'<div class="metrics">{ghs}{pyb}</div>' if (ghs or pyb) else ""
+        facts = repo_facts_html(st, esc) if owns else ""
         mnt = esc(w.get("maintainer") or w["repo"].split("/")[0])
         head = (f'<h3><a href="{esc(w["repo_url"])}">{esc(w["repo"])}</a></h3>' if owns else
                 f'<h3>Commit to <a href="{esc(w["repo_url"])}">{esc(w["repo"])}</a></h3>'
@@ -393,11 +420,12 @@ def person_body(pp, esc, live_slugs, pages=(), agent="", xposts="", gh=None):
                  ("The corpus covers only the directories this commit changed (" + esc(", ".join(w["paths"])[:200]) + "). "
                   f"The repository is @{mnt}'s; this page credits @{esc(login)} for this commit only." if not w.get("whole_repo", True) else
                   f"The repository is @{mnt}'s and is in the hub with its owner's agreement; this page credits @{esc(login)} for this commit only."))
-        cards.append(f"""<div class="contrib">{ghs}
+        reg_chip = f'<span class="chip">REGION: {esc(w["region"])}</span>' if w.get("region") else ""
+        cards.append(f"""<div class="contrib">{metrics}
 {head}{facts}{commit}
 <div class="commit">{"selected commit: " + esc(size) if size else ""}{" · " + esc(", ".join(w["areas"])[:120]) if w["areas"] else ""}</div>
 <p class="note">{scope}</p>{f'<p class="note">{esc(w["author_note"])}</p>' if w.get("author_note") else ""}
-<div class="chips">{status}{corp}{f'<span class="chip">{esc(w["shelf"])}</span>' if w["shelf"] else ""}<span class="chip">{esc(w["spdx"])}</span>{chips}
+<div class="chips">{status}{corp}{f'<span class="chip">{esc(w["shelf"])}</span>' if w["shelf"] else ""}{reg_chip}<span class="chip">{esc(w["spdx"])}</span>{chips}
 <span class="chip">agreed {esc(w["agreed"][:10])}</span></div>{pending}</div>""")
     other = sorted(c for c in pp["corpora"] if not any(c in w["corpora"] for w in work))
     also = ""
@@ -420,7 +448,7 @@ def person_body(pp, esc, live_slugs, pages=(), agent="", xposts="", gh=None):
 <p>{esc(name)}'s work was selected for the XERJ Corpus Hub, the open reference memory AI coding agents search before they write code.
 When an agent meets the same problem, it gets this implementation back as a worked example, with the author and the repository attached.</p>
 <div class="kpis">{kpis}</div>
-<p class="note">{f"Totals count @{esc(login)}'s own selected commits. The repositories belong to their maintainers; their stars are not counted here." if v["commit_only"] else f"Totals across every corpus @{esc(login)} appears in; a commit selected for two corpora counts once. Files and lines count the selected commits; each corpus indexes the whole repository at its pinned commit."}</p>
+<p class="note">{f"Totals count @{esc(login)}'s own selected commits. The repositories belong to their maintainers; their stars are not counted here." if v["commit_only"] else f"Totals across every corpus @{esc(login)} appears in; a commit selected for two corpora counts once. Files and lines count the selected commits; {'each corpus indexes the scope shown on its card at its pinned commit.' if any(not w.get('whole_repo', True) for w in work) else 'each corpus indexes the whole repository at its pinned commit.'}"}</p>
 <div class="share"><a href="https://twitter.com/intent/tweet?text={urllib.parse.quote(tweet)}" target="_blank" rel="noopener">Share on X</a>
 <a href="https://www.linkedin.com/sharing/share-offsite/?url={urllib.parse.quote(url)}" target="_blank" rel="noopener">Share on LinkedIn</a>
 <a href="https://news.ycombinator.com/submitlink?u={urllib.parse.quote(url)}&t={urllib.parse.quote(name + ' on the XERJ Corpus Hub')}" target="_blank" rel="noopener">Hacker News</a>

@@ -26,6 +26,8 @@ API = "https://api.github.com"
 BATCH = 25
 AGGREGATE = 50
 GH = re.compile(r"^https://github\.com/([^/]+)/([^/#?]+?)(?:\.git)?/?$")
+PYPI_URL = re.compile(r"^https?://pypi\.org/project/([A-Za-z0-9._-]+)/?", re.I)
+GH_ANY = re.compile(r"^https?://(?:www\.)?github\.com/([^/\s]+)/([^/\s#?]+)", re.I)
 FIELDS = """nameWithOwner stargazerCount forkCount description homepageUrl isArchived isFork createdAt pushedAt
 licenseInfo{spdxId} primaryLanguage{name}
 languages(first:6,orderBy:{field:SIZE,direction:DESC}){totalSize edges{size node{name}}}
@@ -237,6 +239,103 @@ def fetch_trees(tok, want, done, floor=800):
                 print(f"trees {n}/{len(todo)}", file=sys.stderr)
 
 
+def _gh_repo_from_url(url):
+    m = GH_ANY.match(str(url or "").strip())
+    if not m:
+        return ""
+    repo = m.group(2).removesuffix(".git")
+    return f"{m.group(1)}/{repo}".lower()
+
+
+def pypi_candidates(st, repo_key_lower):
+    """Candidate PyPI distribution names for a Python repository (most specific first)."""
+    out = []
+    m = PYPI_URL.match(str(st.get("homepage") or "").strip())
+    if m:
+        out.append((m.group(1), True))  # explicitly linked from GitHub homepage
+    tag = str((st.get("release") or {}).get("tag") or "").strip()
+    if "==" in tag:
+        pkg = tag.split("==", 1)[0].strip()
+        if re.fullmatch(r"[A-Za-z0-9._-]+", pkg) and pkg.lower() not in {p.lower() for p, _ in out}:
+            out.append((pkg, False))
+    short = repo_key_lower.split("/", 1)[-1] if "/" in repo_key_lower else ""
+    if short and re.fullmatch(r"[A-Za-z0-9._-]+", short) and short.lower() not in {p.lower() for p, _ in out}:
+        out.append((short, False))
+    return out
+
+
+def verify_pypi_repo(pypi_info, repo_key_lower, homepage_linked=False):
+    """True iff the PyPI package metadata links back to github.com/<owner>/<repo>,
+    or the GitHub repo's own homepage explicitly links to this PyPI project."""
+    if homepage_linked:
+        return True
+    if not isinstance(pypi_info, dict):
+        return False
+    urls = []
+    if pypi_info.get("home_page"):
+        urls.append(pypi_info["home_page"])
+    proj = pypi_info.get("project_urls")
+    if isinstance(proj, dict):
+        urls.extend(proj.values())
+    return any(_gh_repo_from_url(u) == repo_key_lower for u in urls)
+
+
+def _http_json(url, timeout=20):
+    req = urllib.request.Request(url, headers={"User-Agent": "xerj-hub-stats", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read())
+
+
+def fetch_pypi_one(repo_key_lower, st):
+    """Verified PyPI download counts for one Python repo, or None when unverified/absent."""
+    if st.get("language") != "Python" and not PYPI_URL.match(str(st.get("homepage") or "").strip()):
+        return None
+    for pkg, homepage_linked in pypi_candidates(st, repo_key_lower):
+        try:
+            meta = _http_json(f"https://pypi.org/pypi/{pkg}/json")
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ValueError):
+            continue
+        info = meta.get("info") if isinstance(meta, dict) else None
+        if not verify_pypi_repo(info, repo_key_lower, homepage_linked=homepage_linked):
+            continue
+        canonical = (info or {}).get("name") or pkg
+        out = {"package": canonical, "fetched": datetime.date.today().isoformat()}
+        try:
+            rec = _http_json(f"https://pypistats.org/api/packages/{canonical.lower()}/recent")
+            dm = (rec.get("data") or {}).get("last_month")
+            if isinstance(dm, int) and dm >= 0:
+                out["downloads_month"] = dm
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ValueError):
+            pass
+        try:
+            ov = _http_json(f"https://pypistats.org/api/packages/{canonical.lower()}/overall?mirrors=false")
+            rows = ov.get("data") if isinstance(ov, dict) else None
+            if isinstance(rows, list) and rows:
+                d180 = sum(int(x.get("downloads") or 0) for x in rows if isinstance(x, dict))
+                if d180 > 0:
+                    out["downloads_180d"] = d180
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ValueError):
+            pass
+        if "downloads_month" in out or "downloads_180d" in out:
+            return out
+        return None
+    return None
+
+
+def fetch_pypi(done, only_keys=None):
+    """Fetch verified PyPI download stats for Python repos in `done`."""
+    keys = [k for k in sorted(done) if not done[k].get("missing")
+            and (only_keys is None or k in only_keys)
+            and (done[k].get("language") == "Python" or PYPI_URL.match(str(done[k].get("homepage") or "")))]
+    hits = 0
+    for k in keys:
+        res = fetch_pypi_one(k, done[k])
+        if res:
+            done[k]["pypi"] = res
+            hits += 1
+    print(f"pypi: checked {len(keys)}, matched {hits}", file=sys.stderr)
+
+
 def saved_repos(d):
     """{key: facts} from a parsed stats file; {} when it is None or not in the
     {"repos": {...}} shape (a renamed or absent key must not crash a run)."""
@@ -254,6 +353,7 @@ def main():
         if not isinstance(t, dict) or t.get("sha") not in (None, want[k]["sha"]):
             v.pop("tree", None)
     refresh = {k: v.get("tree") for k, v in done.items()}
+    refresh_pypi = {k: v.get("pypi") for k, v in done.items() if isinstance(v.get("pypi"), dict)}
     done = {}
     # resume a run that stopped part way (same day only)
     p = read_json(PARTIAL) if PARTIAL.exists() else None
@@ -269,8 +369,13 @@ def main():
     for k, t in refresh.items():
         if t and k in done and not done[k].get("missing"):
             done[k]["tree"] = t
+    for k, py in refresh_pypi.items():
+        if py and k in done and not done[k].get("missing"):
+            done[k]["pypi"] = py
     if "--no-trees" not in sys.argv:
         fetch_trees(tok, want, done)
+    if "--pypi" in sys.argv:
+        fetch_pypi(done)
     OUT.parent.mkdir(exist_ok=True)
     body = ",\n".join(f"{json.dumps(k)}: {json.dumps(done[k], ensure_ascii=False, sort_keys=True)}" for k in sorted(done))
     OUT.write_text('{"fetched": "%s", "source": "GitHub GraphQL and REST git trees", "repos": {\n%s\n}}\n'

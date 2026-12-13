@@ -14666,3 +14666,4 @@ Every manifest here is a **candidate** (`review.use: UNREVIEWED`): it goes live 
 | [rootsiemen/ukpaycalc](https://github.com/rootsiemen/ukpaycalc) | [@rootsiemen](https://github.com/rootsiemen) Muhamad Raza Haider (owner) | 2026-11-18T06:11Z | repo head | None | 0 |
 | [rootsiemen/usa-attorneys-resources](https://github.com/rootsiemen/usa-attorneys-resources) | [@rootsiemen](https://github.com/rootsiemen) Muhamad Raza Haider (owner) | 2026-11-18T06:11Z | repo head | None | 0 |
 
+| [ariaci/rawverx](https://github.com/ariaci/rawverx) | [@ariaci](https://github.com/ariaci) Patrick Morgenstern (owner) | 2026-10-18T20:02Z | [e87df71b42](https://github.com/ariaci/rawverx/commit/e87df71b42af25b67ca1c5cf69359ad40d912dfa) * initial implementation of appverx and genverx | MIT | 1 |

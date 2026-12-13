@@ -585,7 +585,49 @@ class ContributorVolumeTest(unittest.TestCase):
             people = contributors.load(hub, [])
         html = contributors.person_body(people["own"], gen.esc, set())
         self.assertNotIn("whole repository at the pinned commit", html)
+        self.assertNotIn("whole repository at its pinned commit", html)
         self.assertIn("covers only crates/repl-app at the pinned commit", html)
+
+    def test_contributor_and_repo_pages_show_pypi_downloads_and_region(self):
+        # issues #2584 (PyPI downloads alongside GitHub stars) and #3871 (REGION: BR tag)
+        import contributors, repo_pages
+        with tempfile.TemporaryDirectory() as d:
+            hub = pathlib.Path(d); (hub / "candidates" / "authors").mkdir(parents=True)
+            rows = [
+                {"corpus": "org--pkg", "repo": "org/pkg", "repo_url": "https://github.com/org/pkg", "repo_stars": 61,
+                 "contributor": {"login": "dev", "name": "Dev", "owns_repo": False}, "consent": {"at": "2026-10-25T19:38Z"},
+                 "contribution": {"commit": "a" * 40, "commit_url": "u", "title": "fix", "files": 2, "lines": 50},
+                 "licence": {"spdx": "MIT", "reviewed": True},
+                 "scope": {"maintainer": "org", "whole_repo": False, "paths": ["pkg"]}},
+                {"corpus": "dev--jwt", "repo": "dev/jwt", "repo_url": "https://github.com/dev/jwt", "repo_stars": 1,
+                 "region": "BR",
+                 "contributor": {"login": "dev", "name": "Dev", "owns_repo": True}, "consent": {"at": "2026-10-23T21:28Z"},
+                 "contribution": {"commit": "b" * 40, "commit_url": "u2", "title": "v2", "files": 3, "lines": 100},
+                 "licence": {"spdx": "MIT", "reviewed": True}},
+            ]
+            (hub / "candidates" / "authors" / "CONTRIBUTORS.jsonl").write_text(
+                "\n".join(json.dumps(r) for r in rows) + "\n")
+            people = contributors.load(hub, [])
+        gh = {
+            "org/pkg": {"repo": "org/pkg", "stars": 61,
+                        "pypi": {"package": "pkg", "downloads_month": 1_231_249, "downloads_180d": 11_727_059, "fetched": "2026-12-13"}},
+        }
+        html = contributors.person_body(people["dev"], gen.esc, set(), gh=gh)
+        self.assertIn("https://pypi.org/project/pkg/", html)
+        self.assertIn("11.7M / 180d", html)
+        self.assertIn("1.2M/mo", html)
+        self.assertIn("REGION: BR", html)
+        # Repo page also renders PyPI downloads tile and REGION chip
+        e_pkg = {"works": [("dev", people["dev"]["work"]["a" * 40])], "repos": [{"url": "https://github.com/org/pkg", "sha": "a" * 40}]}
+        f_pkg = repo_pages.repo_facts("org--pkg", e_pkg, gh, {})
+        body_pkg, _ = repo_pages.repo_body(f_pkg, gen.esc, people, {}, ([], []), "2026-12-13")
+        self.assertIn("PyPI downloads (180d, pkg)", body_pkg)
+        self.assertIn("11.7M", body_pkg)
+        self.assertIn("pypistats.org", body_pkg)
+        e_jwt = {"works": [("dev", people["dev"]["work"]["b" * 40])], "repos": [{"url": "https://github.com/dev/jwt", "sha": "b" * 40}]}
+        f_jwt = repo_pages.repo_facts("dev--jwt", e_jwt, gh, {})
+        body_jwt, _ = repo_pages.repo_body(f_jwt, gen.esc, people, {}, ([], []), "2026-12-13")
+        self.assertIn("REGION: BR", body_jwt)
 
     def test_card_shows_only_the_github_facts_that_exist(self):
         # Search Console: contributor pages "crawled, not indexed" carried only a handle, stars and the

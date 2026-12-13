@@ -609,8 +609,9 @@ def repo_facts(slug, e, stats, descs):
     topics = [t for t in (st.get("topics") or w.get("topics") or []) if t]
     langs = [l for l, _ in st.get("languages", [])] or list(w.get("langs") or [])
     stars = st.get("stars") if "stars" in st else w.get("repo_stars")
+    region = (w.get("region") or (e.get("tags") or {}).get("region") or "").strip().upper()
     return dict(slug=slug, login=login, w=w, others=others, url=url, st=st, repo=repo, owner=owner, short=short, sha=sha,
-                spdx=spdx, use=use, desc=desc, topics=topics, langs=langs, stars=stars,
+                spdx=spdx, use=use, desc=desc, topics=topics, langs=langs, stars=stars, region=region,
                 lang=langs[0] if langs else "", shelf=w.get("shelf") or "",
                 tree=st.get("tree") if "files" in (st.get("tree") or {}) else None)
 
@@ -632,7 +633,7 @@ def _stat(v, label):
 
 
 def repo_body(f, esc, people, cats, related, fetched, rel="../", extra=""):
-    from contributors import clean_title
+    from contributors import clean_title, compact
     st, w, login = f["st"], f["w"], f["login"]
     page_url = f"{SITE}/corpus/{f['slug']}"
     shelf = f["shelf"]
@@ -643,6 +644,15 @@ def repo_body(f, esc, people, cats, related, fetched, rel="../", extra=""):
     stats = []
     if isinstance(f["stars"], int):
         stats.append(_stat(f"{f['stars']:,}", "GitHub stars"))
+    py = st.get("pypi") if isinstance(st.get("pypi"), dict) else None
+    if py and py.get("package"):
+        if isinstance(py.get("downloads_180d"), int) and py["downloads_180d"] > 0:
+            lbl = f'PyPI downloads (180d, {esc(py["package"])})'
+            if isinstance(py.get("downloads_month"), int) and py["downloads_month"] > 0:
+                lbl += f' · {compact(py["downloads_month"])}/mo'
+            stats.append(_stat(compact(py["downloads_180d"]), lbl))
+        elif isinstance(py.get("downloads_month"), int) and py["downloads_month"] > 0:
+            stats.append(_stat(compact(py["downloads_month"]), f'PyPI downloads/mo ({esc(py["package"])})'))
     if isinstance(st.get("commits"), int):
         stats.append(_stat(f"{st['commits']:,}", f"commits on {esc(st.get('branch') or 'the default branch')}"))
     if isinstance(st.get("forks"), int):
@@ -724,10 +734,14 @@ def repo_body(f, esc, people, cats, related, fetched, rel="../", extra=""):
     if cat:
         links.append(f'<a href="{rel}category/{esc(shelf)}">{esc(cat)} corpora</a>')
     links += [f'<a href="{rel}corpus/{esc(s)}">{esc(lbl)}</a>' for s, lbl, *_ in live + repos]
-    topics = "".join(f'<span class="chip">{esc(t)}</span>' for t in f["topics"][:8])
+    reg_chip = f'<span class="chip">REGION: {esc(f["region"])}</span>' if f.get("region") else ""
+    topics = reg_chip + "".join(f'<span class="chip">{esc(t)}</span>' for t in f["topics"][:8])
     src = ["Selected work and consent: the XERJ registry."]
     if st:
         src.insert(0, f"Stats: GitHub API{f', fetched {esc(fetched)}' if fetched else ''}.")
+    if py and py.get("package"):
+        py_at = f" ({esc(py['fetched'])})" if py.get("fetched") else ""
+        src.append(f"PyPI downloads: pypistats.org{py_at}.")
     if f["tree"]:
         src.insert(1, "Snapshot: the git tree at the pinned commit.")
     desc = esc(f["desc"]) if f["desc"] else "A GitHub repository, pinned at one commit so AI agents can search it."

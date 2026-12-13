@@ -147,6 +147,41 @@ class TestOwnerOverrides(Fixture):
         self.run_main()
         self.assertFalse((self.a / "own--keep.json").exists())
 
+    def test_restore_recreates_dropped_entry_and_survives_refresh(self):
+        """An explicit maintainer-approved restore entry recreates a dropped corpus."""
+        restored_row = row("back--repo", "back/repo", stars=2, name="Back Owner")
+        restored_manifest = manifest("back--repo", "back/repo")
+        ov = self.tmp / "restore-overrides.json"
+        ov.write_text(json.dumps({"overrides": [{
+            "corpus": "back--repo", "issue": 3854, "manifest": {}, "ledger": {},
+            "restore": {"manifest": restored_manifest, "ledger": restored_row},
+        }]}), encoding="utf-8")
+        self.assertEqual(oo.main(["--authors", str(self.a), "--overrides", str(ov),
+                                  "--dnc", str(self.dnc()), "--check"]), 1)
+        self.assertEqual(oo.main(["--authors", str(self.a), "--overrides", str(ov),
+                                  "--dnc", str(self.dnc())]), 0)
+        self.assertTrue((self.a / "back--repo.json").exists())
+        self.assertIn("back--repo", self.rows())
+        self.assertIn("| [back/repo](https://github.com/back/repo) |",
+                      (self.a / "CONTRIBUTORS.md").read_text(encoding="utf-8"))
+        self.assertEqual(oo.main(["--authors", str(self.a), "--overrides", str(ov),
+                                  "--dnc", str(self.dnc()), "--check"]), 0)
+
+    def test_opt_out_wins_over_restore(self):
+        """do-not-contact.json still blocks an explicit restore entry."""
+        restored_row = row("back--repo", "back/repo", stars=2, name="Back Owner")
+        restored_manifest = manifest("back--repo", "back/repo")
+        ov = self.tmp / "restore-overrides.json"
+        ov.write_text(json.dumps({"overrides": [{
+            "corpus": "back--repo", "issue": 3854, "manifest": {}, "ledger": {},
+            "restore": {"manifest": restored_manifest, "ledger": restored_row},
+        }]}), encoding="utf-8")
+        dnc = [{"login": "back", "issue": 99, "actions": ["no-include"]}]
+        self.assertEqual(oo.main(["--authors", str(self.a), "--overrides", str(ov),
+                                  "--dnc", str(self.dnc(dnc))]), 0)
+        self.assertFalse((self.a / "back--repo.json").exists())
+        self.assertNotIn("back--repo", self.rows())
+
 
 class TestNoInclude(Fixture):
     """do-not-contact.json no-include entries are removed like an override is applied."""

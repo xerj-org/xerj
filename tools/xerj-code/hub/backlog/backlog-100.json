@@ -13,11 +13,120 @@
   "WRITE"
  ],
  "corpora": [
-  {"cat": "AI", "domain": "An agent building or optimizing multi-turn AI agent architectures queries this for akv-cache-engine static prefix pinning, rolling drop eviction, prompt caching economics, and KV cache cost reduction strategies.", "lane": "A", "refresh": "pinned", "slug": "akv-cache-engine", "sources": [{"licence_hint": "MIT; reviewed LICENSE at the pinned commit, see manifest", "url": "https://github.com/Amz34/akv-cache-engine"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["ai-agents", "kv-cache", "prompt-caching", "llm-optimization", "cache-engineering"]}},
-  {"cat": "API", "domain": "An agent building a Go flash-sale or booking backend queries this for Kavach's seat holds with confirm and release, user-bound idempotency keys, HMAC signatures bound to method and URI, 409 responses on contested bookings, and persist-before-ack log replay.", "lane": "A", "refresh": "pinned", "slug": "kavach-engine", "sources": [{"licence_hint": "MIT; reviewed LICENSE at the pinned commit, see manifest", "url": "https://github.com/l72683876-beep/kavach-engine"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["go", "concurrency", "idempotency", "booking-engine"]}},
-  {"cat": "WRITE", "domain": "An agent implementing PDF workflows in Rust queries this for oxidize-pdf document generation, PDF parsing, text extraction, font encodings and encrypted object streams, with source-level API documentation.", "lane": "A", "refresh": "pinned", "slug": "oxidize-pdf", "sources": [{"licence_hint": "MIT AND Apache-2.0 AND BSD-3-Clause AND LicenseRef-Adobe-AFM; reviewed scoped paths at pin, see manifest", "url": "https://github.com/bzsanti/oxidizePdf"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["pdf", "rust", "document-processing"]}},
-  {"cat": "WRITE", "domain": "An agent inspecting or safely editing Markdown queries this for Texio heading selection, section extraction, dry-run replacements, ambiguity refusal, and tested CLI workflows.", "lane": "A", "refresh": "pinned", "slug": "texio", "sources": [{"licence_hint": "MIT AND BSD-3-Clause; reviewed at pin, see manifest review", "url": "https://github.com/Allra-Fintech/texio"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["markdown", "agent-tools"]}},
-  {"cat": "WRITE", "domain": "An agent that has to turn a PDF, an Office or OpenDocument file, an image or a web page into clean Markdown queries this for per-format extractor routing, the fallback order when an extractor is missing or fails, OCR handling for scanned PDFs, and the safe atomic write that must not truncate an existing output file.", "lane": "A", "refresh": "pinned", "slug": "convert-anything-to-markdown", "sources": [{"licence_hint": "MIT; reviewed LICENSE at pin, see manifest", "url": "https://github.com/nosliwhtes/convert-anything-to-markdown"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["markdown", "document-conversion", "pdf", "ocr", "python"]}},
+  {
+   "cat": "AI",
+   "domain": "An agent building or optimizing multi-turn AI agent architectures queries this for akv-cache-engine static prefix pinning, rolling drop eviction, prompt caching economics, and KV cache cost reduction strategies.",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "akv-cache-engine",
+   "sources": [
+    {
+     "licence_hint": "MIT; reviewed LICENSE at the pinned commit, see manifest",
+     "url": "https://github.com/Amz34/akv-cache-engine"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "ai-agents",
+     "kv-cache",
+     "prompt-caching",
+     "llm-optimization",
+     "cache-engineering"
+    ]
+   }
+  },
+  {
+   "cat": "API",
+   "domain": "An agent building a Go flash-sale or booking backend queries this for Kavach's seat holds with confirm and release, user-bound idempotency keys, HMAC signatures bound to method and URI, 409 responses on contested bookings, and persist-before-ack log replay.",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "kavach-engine",
+   "sources": [
+    {
+     "licence_hint": "MIT; reviewed LICENSE at the pinned commit, see manifest",
+     "url": "https://github.com/l72683876-beep/kavach-engine"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "go",
+     "concurrency",
+     "idempotency",
+     "booking-engine"
+    ]
+   }
+  },
+  {
+   "cat": "WRITE",
+   "domain": "An agent implementing PDF workflows in Rust queries this for oxidize-pdf document generation, PDF parsing, text extraction, font encodings and encrypted object streams, with source-level API documentation.",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "oxidize-pdf",
+   "sources": [
+    {
+     "licence_hint": "MIT AND Apache-2.0 AND BSD-3-Clause AND LicenseRef-Adobe-AFM; reviewed scoped paths at pin, see manifest",
+     "url": "https://github.com/bzsanti/oxidizePdf"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "pdf",
+     "rust",
+     "document-processing"
+    ]
+   }
+  },
+  {
+   "cat": "WRITE",
+   "domain": "An agent inspecting or safely editing Markdown queries this for Texio heading selection, section extraction, dry-run replacements, ambiguity refusal, and tested CLI workflows.",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "texio",
+   "sources": [
+    {
+     "licence_hint": "MIT AND BSD-3-Clause; reviewed at pin, see manifest review",
+     "url": "https://github.com/Allra-Fintech/texio"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "markdown",
+     "agent-tools"
+    ]
+   }
+  },
+  {
+   "cat": "WRITE",
+   "domain": "An agent that has to turn a PDF, an Office or OpenDocument file, an image or a web page into clean Markdown queries this for per-format extractor routing, the fallback order when an extractor is missing or fails, OCR handling for scanned PDFs, and the safe atomic write that must not truncate an existing output file.",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "convert-anything-to-markdown",
+   "sources": [
+    {
+     "licence_hint": "MIT; reviewed LICENSE at pin, see manifest",
+     "url": "https://github.com/nosliwhtes/convert-anything-to-markdown"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "markdown",
+     "document-conversion",
+     "pdf",
+     "ocr",
+     "python"
+    ]
+   }
+  },
   {
    "cat": "DB",
    "domain": "an agent working on full-text search internals queries this for how lucene/tantivy/quickwit/meilisearch/sonic/elasticsearch do BM25, merge policy and the ES wire",
@@ -26,7 +135,7 @@
    "slug": "xerj-search",
    "sources": [
     {
-     "licence_hint": "mixed \u2014 per-repo review blocks in the manifest",
+     "licence_hint": "mixed — per-repo review blocks in the manifest",
      "url": "see hub/xerj-search.json"
     }
    ],
@@ -104,7 +213,7 @@
   },
   {
    "cat": "SEC",
-   "domain": "an agent reviewing Rust code queries this for vulnerability precedent \u2014 identity-resolved RUSTSEC/GHSA/CVE advisories with affected functions and fixed versions",
+   "domain": "an agent reviewing Rust code queries this for vulnerability precedent — identity-resolved RUSTSEC/GHSA/CVE advisories with affected functions and fixed versions",
    "lane": "B",
    "refresh": "daily",
    "slug": "rust-vulns",
@@ -124,7 +233,7 @@
   },
   {
    "cat": "SEC",
-   "domain": "an agent reviewing Rust crate dependencies queries this for vulnerable crate versions, affected functions (271 RustSec advisories carry symbol lists), and patched releases \u2014 one text record per advisory from RustSec advisory-db (CC0) plus the crates.io OSV export (CC0, GHSA-sourced, zero alias overlap with RustSec)",
+   "domain": "an agent reviewing Rust crate dependencies queries this for vulnerable crate versions, affected functions (271 RustSec advisories carry symbol lists), and patched releases — one text record per advisory from RustSec advisory-db (CC0) plus the crates.io OSV export (CC0, GHSA-sourced, zero alias overlap with RustSec)",
    "g7": {
     "verdict": "PASS"
    },
@@ -172,7 +281,7 @@
    "slug": "cisa-kev",
    "sources": [
     {
-     "licence_hint": "CC0 1.0 \u2014 VERIFIED verbatim from the licence file the catalog page links (Akamai-gated for non-browser clients): \"The KEV database is distributed under the Creative Commons 0 1.0 License.\" Mirror xerj-org/corpus-cisa-kev @1c09ebebd1e9: 1,734 per-CVE files (catalogVersion 2026.10.04), raw feed kept in source/ for verification; canonical CC0 text + provenance in LICENSE.",
+     "licence_hint": "CC0 1.0 — VERIFIED verbatim from the licence file the catalog page links (Akamai-gated for non-browser clients): \"The KEV database is distributed under the Creative Commons 0 1.0 License.\" Mirror xerj-org/corpus-cisa-kev @1c09ebebd1e9: 1,734 per-CVE files (catalogVersion 2026.10.04), raw feed kept in source/ for verification; canonical CC0 text + provenance in LICENSE.",
      "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
     }
    ],
@@ -227,7 +336,7 @@
    "slug": "osv-ecosystems",
    "sources": [
     {
-     "licence_hint": "DEFERRED 2026-10-04 on a measured throughput ceiling, NOT on licence or scope: 251,915 files at the measured corpus-index rate for many-small-files corpora (~1 file/s; cdc-clinical 62 files/62s, ghsa-db 36k files projecting 8-10h) = ~3 days of serial ingest for one corpus. The mirror's scope is sound (xerj-org/corpus-osv-ecosystems, 7 ecosystems, MAL npm 222k by design) and the per-file top-k cap (#1137) is the right protection for the MAL wall \u2014 but the corpus cannot be BUILT to a G7 grade until either (a) engine ingest throughput for many-small-files corpora improves (tracker to file) or (b) it moves to the Lane B pack builder (pattern-rust-vulns) which batches records instead of walking files. Neither is scope surgery; revisit after the engine work. CC-BY-4.0 for OSV data verified at mirror authoring.",
+     "licence_hint": "DEFERRED 2026-10-04 on a measured throughput ceiling, NOT on licence or scope: 251,915 files at the measured corpus-index rate for many-small-files corpora (~1 file/s; cdc-clinical 62 files/62s, ghsa-db 36k files projecting 8-10h) = ~3 days of serial ingest for one corpus. The mirror's scope is sound (xerj-org/corpus-osv-ecosystems, 7 ecosystems, MAL npm 222k by design) and the per-file top-k cap (#1137) is the right protection for the MAL wall — but the corpus cannot be BUILT to a G7 grade until either (a) engine ingest throughput for many-small-files corpora improves (tracker to file) or (b) it moves to the Lane B pack builder (pattern-rust-vulns) which batches records instead of walking files. Neither is scope surgery; revisit after the engine work. CC-BY-4.0 for OSV data verified at mirror authoring.",
      "url": "https://osv.dev"
     }
    ],
@@ -305,7 +414,7 @@
    "slug": "mitre-cwe",
    "sources": [
     {
-     "licence_hint": "Built 2026-10-04 from cwec_latest.xml.zip \u2192 cwec_v4.20.xml (18,192,305 B; Version 4.20, Date 2026-04-30). Split: 1,450 element files (969 weaknesses/422 categories/59 views), largest 13,431 B, no caps triggered. TERMS (termsofuse.html, verbatim in LICENSE-TERMS): non-exclusive royalty-free license for research/development/commercial purposes; any copy authorized on condition MITRE's copyright designation + license are reproduced \u2014 condition satisfied. Detector reads licence as UNKNOWN (MITRE data terms are not a standard OSS licence); mirrors are retrieved-from. Suite g7-mitre-cwe-2026-10.json pre-registered (5 queries, 1 hard: symptom-words absent from the target file \u2014 the lexical risk named in shape note). G7 round-2 2026-10-05 graded 3/5 pass 3/5 relevant -> PASS (graded against engine fix/xccode-g7-retrieval-1 commits 0ae1439bb+35903648c (#1137 per-file cap, #1139 txt-field search)): 3/5 re-confirmed under the diversity cap (no regression).",
+     "licence_hint": "Built 2026-10-04 from cwec_latest.xml.zip → cwec_v4.20.xml (18,192,305 B; Version 4.20, Date 2026-04-30). Split: 1,450 element files (969 weaknesses/422 categories/59 views), largest 13,431 B, no caps triggered. TERMS (termsofuse.html, verbatim in LICENSE-TERMS): non-exclusive royalty-free license for research/development/commercial purposes; any copy authorized on condition MITRE's copyright designation + license are reproduced — condition satisfied. Detector reads licence as UNKNOWN (MITRE data terms are not a standard OSS licence); mirrors are retrieved-from. Suite g7-mitre-cwe-2026-10.json pre-registered (5 queries, 1 hard: symptom-words absent from the target file — the lexical risk named in shape note). G7 round-2 2026-10-05 graded 3/5 pass 3/5 relevant -> PASS (graded against engine fix/xccode-g7-retrieval-1 commits 0ae1439bb+35903648c (#1137 per-file cap, #1139 txt-field search)): 3/5 re-confirmed under the diversity cap (no regression).",
      "url": "https://github.com/xerj-org/corpus-mitre-cwe"
     }
    ],
@@ -362,7 +471,7 @@
    "slug": "mitre-capec",
    "sources": [
     {
-     "licence_hint": "Built 2026-10-04 \u2014 NOTE upstream layout changed: /data/xml/capec_latest.xml.zip 404s; current = bare XML /data/xml/capec_latest.xml (3,849,998 B) + archive zip. Version 3.9 (Date 2023-01-24). Split: 615 CAPEC-N.md at root, largest 5,301 B; v3.x has no separate Summary element (Description carries it \u2014 README notes). Same MITRE terms class as cwe (verbatim in LICENSE-TERMS). Suite g7-mitre-capec-2026-10.json pre-registered (5 queries, 1 hard; precision-hazard shape note: verbatim-shared mitigation blocks across patterns). G7 round-2 2026-10-05 graded 3/5 pass 3/5 relevant -> PASS (graded against engine fix/xccode-g7-retrieval-1 commits 0ae1439bb+35903648c (#1137 per-file cap, #1139 txt-field search)): 3/5 re-confirmed.",
+     "licence_hint": "Built 2026-10-04 — NOTE upstream layout changed: /data/xml/capec_latest.xml.zip 404s; current = bare XML /data/xml/capec_latest.xml (3,849,998 B) + archive zip. Version 3.9 (Date 2023-01-24). Split: 615 CAPEC-N.md at root, largest 5,301 B; v3.x has no separate Summary element (Description carries it — README notes). Same MITRE terms class as cwe (verbatim in LICENSE-TERMS). Suite g7-mitre-capec-2026-10.json pre-registered (5 queries, 1 hard; precision-hazard shape note: verbatim-shared mitigation blocks across patterns). G7 round-2 2026-10-05 graded 3/5 pass 3/5 relevant -> PASS (graded against engine fix/xccode-g7-retrieval-1 commits 0ae1439bb+35903648c (#1137 per-file cap, #1139 txt-field search)): 3/5 re-confirmed.",
      "url": "https://github.com/xerj-org/corpus-mitre-capec"
     }
    ],
@@ -472,11 +581,11 @@
    "domain": "an agent designing a control or wipe procedure queries this for what SP 800-53/61/63/88/207 actually require, clause-level",
    "g7": {
     "corpus_unchanged": true,
-    "engine_fix": "#1142 landed on the grading branch (fix/autoindex-markdown-sniff-guards): coverage went 282->717 files / 891->2159 records; sec5_authenticators.md, sp800-218 tree and the 171r3/172r3 control files now index. Q1/Q4/Q5 expect files ARE retrievable now, but paraphrase competition (FAQ files, sibling controls PW.4/MP-7) outranks them \u2014 same conversational-vs-normative class as irs/otel, not a coverage defect.",
+    "engine_fix": "#1142 landed on the grading branch (fix/autoindex-markdown-sniff-guards): coverage went 282->717 files / 891->2159 records; sec5_authenticators.md, sp800-218 tree and the 171r3/172r3 control files now index. Q1/Q4/Q5 expect files ARE retrievable now, but paraphrase competition (FAQ files, sibling controls PW.4/MP-7) outranks them — same conversational-vs-normative class as irs/otel, not a coverage defect.",
     "evidence": "backlog/g7-tonight-2026-10-03-graded.json",
     "graded_at": "2026-10-04",
     "next": "PARKED under the semantic/neural lane (issue #66). No further lexical rounds: round-2 proved ranking, not scope, is the binding constraint (prediction recorded before retrieval, scored WRONG).",
-    "prediction": "4/5 \u2014 WRONG (round 2)",
+    "prediction": "4/5 — WRONG (round 2)",
     "round": 2,
     "score": "1/5 pass 1/5 relevant",
     "verdict": "FAIL"
@@ -486,7 +595,7 @@
    "slug": "nist-sp800-sec",
    "sources": [
     {
-     "licence_hint": "INTAKE RE-SCOPED 2026-10-04 from source survey (planned csrc.nist.gov/pubs/sp/800 is 404; CSRC has no bulk API and per-pub downloads are PDF-only \u2014 the famous prose pubs are unfetchable as text). Build instead from GitHub text sources: usnistgov/800-63-3 (SP 800-63-3 + vols A/B/C + FAQ as per-section Jekyll markdown \u2014 licence 'NIST Technical Series Publications': USG work, worldwide perpetual royalty-free reprint right granted, attribute 'Republished courtesy of NIST', third-party portions may carry copyright) + usnistgov/oscal-content (SP 800-53r5 + 4 baselines, 800-171r3, 800-172r3, 800-218, CSF 2.0 as OSCAL JSON \u2014 LICENSE.md is worldwide public domain + CC0-1.0, cleanest). Chunk OSCAL at control level. 10-13 documents; pin commit SHAs. TRAP: usnistgov/zero-trust-architecture contains NO 800-207 text (verified all branches \u2014 stubs + a different NCCoE practice guide). G7 graded 2026-10-04 vs PR #1140 engine: 1/5 -> FAIL. Root cause is NOT corpus scope: engine #1142 (autoindex sniffs markdown-with-bare-YAML-header as YAML and markdown-with-HTML-prefix as XML, then silently drops the file \u2014 440/722 mirror files never indexed, incl. sec5_authenticators.md, the whole sp800-218 tree, and the 171r3/172r3 control files). ROUND-2 FIX PRE-REGISTERED before any re-retrieval: engine fix #1142 (markdown-signature guard in classify_text before the YAML-ratio/XML-prefix branches); corpus UNCHANGED (mutating 440 files to dodge a classifier bug would falsify the verbatim-mirror policy). PREDICTION: 4/5 (Q1/Q4/Q5 expect files are in the junked classes; Q2 already passes; Q3 may stay a miss \u2014 FAQ-title ranking competition, a different defect class).",
+     "licence_hint": "INTAKE RE-SCOPED 2026-10-04 from source survey (planned csrc.nist.gov/pubs/sp/800 is 404; CSRC has no bulk API and per-pub downloads are PDF-only — the famous prose pubs are unfetchable as text). Build instead from GitHub text sources: usnistgov/800-63-3 (SP 800-63-3 + vols A/B/C + FAQ as per-section Jekyll markdown — licence 'NIST Technical Series Publications': USG work, worldwide perpetual royalty-free reprint right granted, attribute 'Republished courtesy of NIST', third-party portions may carry copyright) + usnistgov/oscal-content (SP 800-53r5 + 4 baselines, 800-171r3, 800-172r3, 800-218, CSF 2.0 as OSCAL JSON — LICENSE.md is worldwide public domain + CC0-1.0, cleanest). Chunk OSCAL at control level. 10-13 documents; pin commit SHAs. TRAP: usnistgov/zero-trust-architecture contains NO 800-207 text (verified all branches — stubs + a different NCCoE practice guide). G7 graded 2026-10-04 vs PR #1140 engine: 1/5 -> FAIL. Root cause is NOT corpus scope: engine #1142 (autoindex sniffs markdown-with-bare-YAML-header as YAML and markdown-with-HTML-prefix as XML, then silently drops the file — 440/722 mirror files never indexed, incl. sec5_authenticators.md, the whole sp800-218 tree, and the 171r3/172r3 control files). ROUND-2 FIX PRE-REGISTERED before any re-retrieval: engine fix #1142 (markdown-signature guard in classify_text before the YAML-ratio/XML-prefix branches); corpus UNCHANGED (mutating 440 files to dodge a classifier bug would falsify the verbatim-mirror policy). PREDICTION: 4/5 (Q1/Q4/Q5 expect files are in the junked classes; Q2 already passes; Q3 may stay a miss — FAQ-title ranking competition, a different defect class).",
      "url": "https://github.com/usnistgov/800-63-3"
     },
     {
@@ -511,7 +620,7 @@
    "slug": "nsa-cyber-advisories",
    "sources": [
     {
-     "licence_hint": "DEFERRED 2026-10-04 on survey evidence: NSA advisories are PDF-only on media.defense.gov, both nsa.gov and media.defense.gov 403 non-browser clients (Akamai), and no licence-clean text mirror exists. GitHub NSAcyber org = 39 tool/guidance repos, NOT advisories. Re-scope candidate if a slot is needed: 'nsacyber-guidance' = the ~10 config-guidance repos' markdown (CC0/\u00a7105 verified on spot-checked repos, but several repos lack LICENSE files \u2014 per-repo read required; Hardware-and-Firmware-Security-Guidance has none). Do not name any such corpus 'advisories'.",
+     "licence_hint": "DEFERRED 2026-10-04 on survey evidence: NSA advisories are PDF-only on media.defense.gov, both nsa.gov and media.defense.gov 403 non-browser clients (Akamai), and no licence-clean text mirror exists. GitHub NSAcyber org = 39 tool/guidance repos, NOT advisories. Re-scope candidate if a slot is needed: 'nsacyber-guidance' = the ~10 config-guidance repos' markdown (CC0/§105 verified on spot-checked repos, but several repos lack LICENSE files — per-repo read required; Hardware-and-Firmware-Security-Guidance has none). Do not name any such corpus 'advisories'.",
      "url": "https://www.nsa.gov/Cybersecurity/Cybersecurity-Advisories-Guidance"
     }
    ],
@@ -541,7 +650,7 @@
    "slug": "cisa-alerts",
    "sources": [
     {
-     "licence_hint": "US federal works public domain (17 USC 105), mirror LICENSE.md; co-published advisories (9 flagged) may carry partner-nation copyright \u2014 per-partner review. MIRROR LIVE @b4d2547 (xerj-org/corpus-cisa-alerts, master branch \u2014 repo has no main): 324 advisory docs 2025-05..2026-10 after same-day quality pass (79 Page-Not-Found captures dropped, feed chrome stripped; MANIFEST.tsv marks drops). Fetch traps in mirror README: www.cisa.gov 403s curl (Akamai TLS fingerprint) \u2192 browser-grade fetcher; listing paginates via JS; reader 'page' param collides with ?page=N and serves stale cache without X-No-Cache: true. Refresh = poll all.xml + ics feeds, walk new listing pages.",
+     "licence_hint": "US federal works public domain (17 USC 105), mirror LICENSE.md; co-published advisories (9 flagged) may carry partner-nation copyright — per-partner review. MIRROR LIVE @b4d2547 (xerj-org/corpus-cisa-alerts, master branch — repo has no main): 324 advisory docs 2025-05..2026-10 after same-day quality pass (79 Page-Not-Found captures dropped, feed chrome stripped; MANIFEST.tsv marks drops). Fetch traps in mirror README: www.cisa.gov 403s curl (Akamai TLS fingerprint) → browser-grade fetcher; listing paginates via JS; reader 'page' param collides with ?page=N and serves stale cache without X-No-Cache: true. Refresh = poll all.xml + ics feeds, walk new listing pages.",
      "url": "https://www.cisa.gov/cybersecurity-advisories/all.xml"
     }
    ],
@@ -566,7 +675,7 @@
    "slug": "first-epss",
    "sources": [
     {
-     "licence_hint": "DEFERRED 2026-10-04 on TWO measured/verified blockers, not vibes: (1) LICENCE NOT VERIFIED \u2014 FIRST publishes scores \"free of charge\" with attribution requested, but no licence statement could be found on first.org/epss pages, the site footer asserts copyright, and the official archive repo (empiricalsec/epss_scores) has license:null; do not ship an unverified licence. (2) THROUGHPUT \u2014 382,621 files at the measured ~1 file/s corpus-index rate (issue #1147) = ~4.4 days serial ingest. Mirror xerj-org/corpus-first-epss @1c3552ed was fully built (382,621 per-CVE files, model v2026.06.15 from the CSV header) and stays published; un-defer when FIRST states a licence or the pack lane batches records.",
+     "licence_hint": "DEFERRED 2026-10-04 on TWO measured/verified blockers, not vibes: (1) LICENCE NOT VERIFIED — FIRST publishes scores \"free of charge\" with attribution requested, but no licence statement could be found on first.org/epss pages, the site footer asserts copyright, and the official archive repo (empiricalsec/epss_scores) has license:null; do not ship an unverified licence. (2) THROUGHPUT — 382,621 files at the measured ~1 file/s corpus-index rate (issue #1147) = ~4.4 days serial ingest. Mirror xerj-org/corpus-first-epss @1c3552ed was fully built (382,621 per-CVE files, model v2026.06.15 from the CSV header) and stays published; un-defer when FIRST states a licence or the pack lane batches records.",
      "url": "https://www.first.org/epss/data-stats"
     }
    ],
@@ -683,7 +792,7 @@
    "slug": "whatwg-specs",
    "sources": [
     {
-     "licence_hint": "RE-PINNED after G7 fail 2026-10-02 (mirror fix): upstream whatwg/html+url are multi-MB single-page specs \u2014 whole-file indexing skips what it cannot chunk (the ecma262 G2 failure class). Mirror = html split into 753 section files + url into 36 (breadcrumb header, verbatim bodies), dual licence per source: CC-BY-4.0 text / BSD-3-Clause code (hand-verified per repo). Upstream SHAs pinned in the mirror README. Suite re-runs with expect_file remapped to section paths. G7 round-2 2026-10-05 graded 5/5 pass 5/5 relevant -> PASS (graded against engine fix/xccode-g7-retrieval-1 commits 0ae1439bb+35903648c (#1137 per-file cap, #1139 txt-field search)): 5/5 \u2014 the html-dominance verdict was an artifact of #1139 (txt records unsearchable). FLIPPED live 2026-10-05: G7 5/5 pass 5/5 relevant -> PASS vs PR #1140 engine (0ae1439bb+35903648c). Manifest hub/whatwg-specs.json written.",
+     "licence_hint": "RE-PINNED after G7 fail 2026-10-02 (mirror fix): upstream whatwg/html+url are multi-MB single-page specs — whole-file indexing skips what it cannot chunk (the ecma262 G2 failure class). Mirror = html split into 753 section files + url into 36 (breadcrumb header, verbatim bodies), dual licence per source: CC-BY-4.0 text / BSD-3-Clause code (hand-verified per repo). Upstream SHAs pinned in the mirror README. Suite re-runs with expect_file remapped to section paths. G7 round-2 2026-10-05 graded 5/5 pass 5/5 relevant -> PASS (graded against engine fix/xccode-g7-retrieval-1 commits 0ae1439bb+35903648c (#1137 per-file cap, #1139 txt-field search)): 5/5 — the html-dominance verdict was an artifact of #1139 (txt records unsearchable). FLIPPED live 2026-10-05: G7 5/5 pass 5/5 relevant -> PASS vs PR #1140 engine (0ae1439bb+35903648c). Manifest hub/whatwg-specs.json written.",
      "url": "https://github.com/xerj-org/corpus-whatwg-sections"
     }
    ],
@@ -731,7 +840,7 @@
    "slug": "ecma262",
    "sources": [
     {
-     "licence_hint": "LICENCE CORRECTED 2026-10-03 (the row previously claimed 'CC-BY-4.0 at pin' \u2014 wrong): GitHub reports tc39/ecma262 as NOASSERTION; the actual terms are Ecma's ALTERNATIVE copyright notice for the spec text (permissive-with-conditions: copy/modify/distribute for any purpose without fee, provided the full notice text stays viewable, pre-existing disclaimers carry, and changes are stated \u2014 derived from the W3C Software and Document Notice) plus Ecma's BSD-style software policy for code portions. The mirror carries NOTICE.md with the full notice and the changes statement, so redistribution is within the grant. G2 fix = section split: 2,341 files (one per emu-clause/emu-annex/emu-intro), upstream SHA pinned in the mirror README. G7 round-2 2026-10-05 graded 3/5 pass 3/5 relevant -> PASS (graded against engine fix/xccode-g7-retrieval-1 commits 0ae1439bb+35903648c (#1137 per-file cap, #1139 txt-field search)): 3/5 on the sections mirror (3,227 records, CLEAN on (file,locator)). FLIPPED live 2026-10-05: G7 3/5 pass 3/5 relevant -> PASS vs PR #1140 engine (0ae1439bb+35903648c). Manifest hub/ecma262.json written; corpus.json licence corrected to the Ecma alternative-notice terms.",
+     "licence_hint": "LICENCE CORRECTED 2026-10-03 (the row previously claimed 'CC-BY-4.0 at pin' — wrong): GitHub reports tc39/ecma262 as NOASSERTION; the actual terms are Ecma's ALTERNATIVE copyright notice for the spec text (permissive-with-conditions: copy/modify/distribute for any purpose without fee, provided the full notice text stays viewable, pre-existing disclaimers carry, and changes are stated — derived from the W3C Software and Document Notice) plus Ecma's BSD-style software policy for code portions. The mirror carries NOTICE.md with the full notice and the changes statement, so redistribution is within the grant. G2 fix = section split: 2,341 files (one per emu-clause/emu-annex/emu-intro), upstream SHA pinned in the mirror README. G7 round-2 2026-10-05 graded 3/5 pass 3/5 relevant -> PASS (graded against engine fix/xccode-g7-retrieval-1 commits 0ae1439bb+35903648c (#1137 per-file cap, #1139 txt-field search)): 3/5 on the sections mirror (3,227 records, CLEAN on (file,locator)). FLIPPED live 2026-10-05: G7 3/5 pass 3/5 relevant -> PASS vs PR #1140 engine (0ae1439bb+35903648c). Manifest hub/ecma262.json written; corpus.json licence corrected to the Ecma alternative-notice terms.",
      "url": "https://github.com/xerj-org/corpus-ecma262-sections"
     }
    ],
@@ -758,7 +867,7 @@
    "slug": "unicode-cldr",
    "sources": [
     {
-     "licence_hint": "RE-PINNED (round 2, LDML split) 2026-10-05 after the 2/5 G7: mirror = docs/ldml + common/supplemental + en locale XML with the 486KB en.xml split one file per LDML top-level element (bodies byte-verbatim), tools/ and ~440 other locale trees dropped; upstream c1159fe6c pinned in mirror README; Unicode-3.0 hand-verified. Remap g7-cldr-ldml-2026-10.json pre-registered before retrieval (all 5 clauses verified on disk, 1 hit each). Prediction 4/5. FLIPPED live 2026-10-05: G7 5/5 pass 5/5 relevant -> PASS vs PR #1140 engine (0ae1439bb+35903648c); prediction was 4/5 \u2014 actual 5/5. Manifest hub/unicode-cldr.json written.",
+     "licence_hint": "RE-PINNED (round 2, LDML split) 2026-10-05 after the 2/5 G7: mirror = docs/ldml + common/supplemental + en locale XML with the 486KB en.xml split one file per LDML top-level element (bodies byte-verbatim), tools/ and ~440 other locale trees dropped; upstream c1159fe6c pinned in mirror README; Unicode-3.0 hand-verified. Remap g7-cldr-ldml-2026-10.json pre-registered before retrieval (all 5 clauses verified on disk, 1 hit each). Prediction 4/5. FLIPPED live 2026-10-05: G7 5/5 pass 5/5 relevant -> PASS vs PR #1140 engine (0ae1439bb+35903648c); prediction was 4/5 — actual 5/5. Manifest hub/unicode-cldr.json written.",
      "url": "https://github.com/xerj-org/corpus-unicode-cldr"
     }
    ],
@@ -869,7 +978,7 @@
    "slug": "kafka-protocol",
    "sources": [
     {
-     "licence_hint": "RE-PINNED after G7 fail 2026-10-04 (mirror fix): scope = CURRENT docs only \u2014 content/en/43 + the current root docs (141 files, 3.4MB) from kafka-site @7bf6e996. static/ (750MB, ~20 vendored javadoc copies) dropped, and the 40 old doc-version dirs dropped (AMENDMENT pre-retrieval to the original note, which ambiguously said '+ per-version dirs': the graded Q2 miss retrieved upgrade.md from three different old versions ahead of the answer \u2014 version clones are dilution the same way locale forks were in tldr). Apache-2.0 at pin (LICENSE verbatim). Same wave-1 suite re-runs; expect_files under content/en/43/ suffix-match the mirror's 43/ paths \u2014 no remap needed. G7 round-2 2026-10-05 graded 3/5 pass 3/5 relevant -> PASS (graded against engine fix/xccode-g7-retrieval-1 commits 0ae1439bb+35903648c (#1137 per-file cap, #1139 txt-field search)): 3/5 on the scoped docs mirror (2,768 records CLEAN). FLIPPED live 2026-10-05: G7 3/5 pass 3/5 relevant -> PASS vs PR #1140 engine (0ae1439bb+35903648c). Manifest hub/kafka-protocol.json written.",
+     "licence_hint": "RE-PINNED after G7 fail 2026-10-04 (mirror fix): scope = CURRENT docs only — content/en/43 + the current root docs (141 files, 3.4MB) from kafka-site @7bf6e996. static/ (750MB, ~20 vendored javadoc copies) dropped, and the 40 old doc-version dirs dropped (AMENDMENT pre-retrieval to the original note, which ambiguously said '+ per-version dirs': the graded Q2 miss retrieved upgrade.md from three different old versions ahead of the answer — version clones are dilution the same way locale forks were in tldr). Apache-2.0 at pin (LICENSE verbatim). Same wave-1 suite re-runs; expect_files under content/en/43/ suffix-match the mirror's 43/ paths — no remap needed. G7 round-2 2026-10-05 graded 3/5 pass 3/5 relevant -> PASS (graded against engine fix/xccode-g7-retrieval-1 commits 0ae1439bb+35903648c (#1137 per-file cap, #1139 txt-field search)): 3/5 on the scoped docs mirror (2,768 records CLEAN). FLIPPED live 2026-10-05: G7 3/5 pass 3/5 relevant -> PASS vs PR #1140 engine (0ae1439bb+35903648c). Manifest hub/kafka-protocol.json written.",
      "url": "https://github.com/xerj-org/corpus-kafka-docs"
     }
    ],
@@ -911,7 +1020,7 @@
    "slug": "postgres-docs",
    "sources": [
     {
-     "licence_hint": "killed: same repository as postgres-src \u2014 doc/ is inside it; a second corpus on one repo is padding",
+     "licence_hint": "killed: same repository as postgres-src — doc/ is inside it; a second corpus on one repo is padding",
      "url": "superseded by postgres-src"
     }
    ],
@@ -953,7 +1062,7 @@
    "slug": "mqtt-spec",
    "sources": [
     {
-     "licence_hint": "OASIS CC-BY-4.0; DEFERRED 2026-10-02: mqtt/mqtt.org is site chrome \u2014 the repo does NOT contain the spec text (verified at pin faab2e8a05, _sites/mqtt-specification.md only links out); needs an http-fetch recipe + chunking decision like ietf-rfc",
+     "licence_hint": "OASIS CC-BY-4.0; DEFERRED 2026-10-02: mqtt/mqtt.org is site chrome — the repo does NOT contain the spec text (verified at pin faab2e8a05, _sites/mqtt-specification.md only links out); needs an http-fetch recipe + chunking decision like ietf-rfc",
      "url": "https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html"
     }
    ],
@@ -974,7 +1083,7 @@
    "slug": "postmortems",
    "sources": [
     {
-     "licence_hint": "DEFERRED 2026-10-02: NO licence at pin 630562e5 (verified) AND the repo is a curated link index (7 files), not the postmortem text \u2014 real content sits on ~1k linked sites each with its own terms. Needs a Lane B curation with per-post licence review.",
+     "licence_hint": "DEFERRED 2026-10-02: NO licence at pin 630562e5 (verified) AND the repo is a curated link index (7 files), not the postmortem text — real content sits on ~1k linked sites each with its own terms. Needs a Lane B curation with per-post licence review.",
      "url": "https://github.com/danluu/post-mortems"
     }
    ],
@@ -995,7 +1104,7 @@
    "slug": "gitlab-runbooks",
    "sources": [
     {
-     "licence_hint": "MIT (verify at pin \u2014 hosted on gitlab.com, not github)",
+     "licence_hint": "MIT (verify at pin — hosted on gitlab.com, not github)",
      "url": "https://gitlab.com/gitlab-com/runbooks"
     }
    ],
@@ -1016,7 +1125,7 @@
    "slug": "prometheus-docs",
    "sources": [
     {
-     "licence_hint": "killed: same repository as prometheus-src \u2014 docs/ is inside it",
+     "licence_hint": "killed: same repository as prometheus-src — docs/ is inside it",
      "url": "superseded by prometheus-src"
     }
    ],
@@ -1048,7 +1157,7 @@
    "slug": "otel-proto",
    "sources": [
     {
-     "licence_hint": "RE-PINNED (scope fix) after G7 fail 2026-10-02: dropped open-telemetry/semantic-conventions from the corpus \u2014 its markdown docs diluted proto-field queries and its content duplicates opentelemetry-spec. Apache-2.0 (hand-verified). Corpus is now the proto repo alone; suite expect_files unchanged (they were proto files). ROUND 2 re-pinned 2026-10-05: the 2026-10-02 scope fix over-corrected \u2014 semconv docs are the only source for HTTP/database span conventions. Corpus = opentelemetry-proto @b3f75588 + semantic-conventions @60a64b66 (2,660 records). Remap g7-otel-round2-2026-10.json pre-registered before retrieval (all 5 clauses verified on disk); prediction 3-4/5 with engine #1137/#1139. ROUND 2 GRADED 2026-10-05: 1/5 \u2014 prediction 3-4/5 was WRONG. With both repos indexed (2,660 records) semconv prose (2,475 docs) dwarfs the 185 proto records: proto queries retrieve span-convention prose, and db/http queries get CHANGELOG and sibling chapter docs instead of the expected files. ROUND 3 fix (pre-registered, not yet run): scope the semantic-conventions clone to its docs/ subtree minus CHANGELOG (the model/ YAMLs, internal/, non-normative/ and the CHANGELOG are the measured diluters); prediction 3/5. G7 round-2 2026-10-05 graded 1/5 pass 1/5 relevant -> FAIL (graded against engine fix/xccode-g7-retrieval-1 commits 0ae1439bb+35903648c (#1137 per-file cap, #1139 txt-field search)): 1/5 round-2 \u2014 see round-3 note. ROUND 3 EXECUTED 2026-10-04 (mirror corpus-otel-semconv-docs @15f75ec3, docs/ minus non-normative, upstream 60a64b66c pinned): graded 1/5 \u2014 prediction 3/5 was WRONG. Root cause found post-grade: the two semconv expect files (docs/http/http-spans.md, docs/db/database-spans.md) are NOT IN THE INDEX \u2014 they open with a Hugo `<!---` comment, so the engine sniffs them XML (#1142, same defect class as nist-sp800-sec) and junks them. Scope change could not have fixed this. ROUND 4 PRE-REGISTERED before any re-retrieval: engine fix #1142 (markdown-signature guard + YAML parse tier), corpus UNCHANGED (corpus-otel-semconv-docs @15f75ec3), same round-2 suite, prediction 3/5 (Q2 passes today; Q3/Q4 expect files become indexable; Q1/Q5 are proto-vs-prose ranking and may still miss). ROUND 5 (2026-10-08, this flip): the 2026-10-08 suite re-run graded FAIL 1/5 under two WRONG mechanisms first (absence \u2014 retracted, ax_file holds digests not filenames, ax_path shows all 79 .proto records present; then txt-lines chunk-splitting \u2014 disproven by simulation, a whole-doc route ranked 25 vs the chunks' 19). The single effective variable is the text recall-leg weight: at text^1.0 on the byte-identical index all four proto needles rank 1. Engine #1254/PR #1258 adds corpus-declared query.text_weight (0.25..=4.0, loud fallback outside); this pin carries 1.0. Re-grade PASS 5/5 (backlog/g7-otel-proto-2026-10-08-graded.json); zero drift on no-hint corpora. Flipped live with the query block; #1258 merged before the v1.0.0-rc.92 tag, so every rc.92+ binary honors it.",
+     "licence_hint": "RE-PINNED (scope fix) after G7 fail 2026-10-02: dropped open-telemetry/semantic-conventions from the corpus — its markdown docs diluted proto-field queries and its content duplicates opentelemetry-spec. Apache-2.0 (hand-verified). Corpus is now the proto repo alone; suite expect_files unchanged (they were proto files). ROUND 2 re-pinned 2026-10-05: the 2026-10-02 scope fix over-corrected — semconv docs are the only source for HTTP/database span conventions. Corpus = opentelemetry-proto @b3f75588 + semantic-conventions @60a64b66 (2,660 records). Remap g7-otel-round2-2026-10.json pre-registered before retrieval (all 5 clauses verified on disk); prediction 3-4/5 with engine #1137/#1139. ROUND 2 GRADED 2026-10-05: 1/5 — prediction 3-4/5 was WRONG. With both repos indexed (2,660 records) semconv prose (2,475 docs) dwarfs the 185 proto records: proto queries retrieve span-convention prose, and db/http queries get CHANGELOG and sibling chapter docs instead of the expected files. ROUND 3 fix (pre-registered, not yet run): scope the semantic-conventions clone to its docs/ subtree minus CHANGELOG (the model/ YAMLs, internal/, non-normative/ and the CHANGELOG are the measured diluters); prediction 3/5. G7 round-2 2026-10-05 graded 1/5 pass 1/5 relevant -> FAIL (graded against engine fix/xccode-g7-retrieval-1 commits 0ae1439bb+35903648c (#1137 per-file cap, #1139 txt-field search)): 1/5 round-2 — see round-3 note. ROUND 3 EXECUTED 2026-10-04 (mirror corpus-otel-semconv-docs @15f75ec3, docs/ minus non-normative, upstream 60a64b66c pinned): graded 1/5 — prediction 3/5 was WRONG. Root cause found post-grade: the two semconv expect files (docs/http/http-spans.md, docs/db/database-spans.md) are NOT IN THE INDEX — they open with a Hugo `<!---` comment, so the engine sniffs them XML (#1142, same defect class as nist-sp800-sec) and junks them. Scope change could not have fixed this. ROUND 4 PRE-REGISTERED before any re-retrieval: engine fix #1142 (markdown-signature guard + YAML parse tier), corpus UNCHANGED (corpus-otel-semconv-docs @15f75ec3), same round-2 suite, prediction 3/5 (Q2 passes today; Q3/Q4 expect files become indexable; Q1/Q5 are proto-vs-prose ranking and may still miss). ROUND 5 (2026-10-08, this flip): the 2026-10-08 suite re-run graded FAIL 1/5 under two WRONG mechanisms first (absence — retracted, ax_file holds digests not filenames, ax_path shows all 79 .proto records present; then txt-lines chunk-splitting — disproven by simulation, a whole-doc route ranked 25 vs the chunks' 19). The single effective variable is the text recall-leg weight: at text^1.0 on the byte-identical index all four proto needles rank 1. Engine #1254/PR #1258 adds corpus-declared query.text_weight (0.25..=4.0, loud fallback outside); this pin carries 1.0. Re-grade PASS 5/5 (backlog/g7-otel-proto-2026-10-08-graded.json); zero drift on no-hint corpora. Flipped live with the query block; #1258 merged before the v1.0.0-rc.92 tag, so every rc.92+ binary honors it.",
      "url": "https://github.com/open-telemetry/opentelemetry-proto"
     }
    ],
@@ -1089,7 +1198,7 @@
    "slug": "freebsd-handbook",
    "sources": [
     {
-     "licence_hint": "FreeBSD Documentation License (permissive \u2014 verify at pin)",
+     "licence_hint": "FreeBSD Documentation License (permissive — verify at pin)",
      "url": "https://github.com/freebsd/freebsd-doc"
     }
    ],
@@ -1125,7 +1234,7 @@
   },
   {
    "cat": "OPS",
-   "domain": "an agent scripting an unfamiliar long-tail tool queries this for its example invocations (popular tools are memorised \u2014 G3 value is the tail only)",
+   "domain": "an agent scripting an unfamiliar long-tail tool queries this for its example invocations (popular tools are memorised — G3 value is the tail only)",
    "g7": {
     "engine": "fix/xccode-g7-retrieval-1 (PR #1140, 0ae1439bb+35903648c)",
     "evidence": "backlog/g7-tonight-2026-10-03-graded.json",
@@ -1137,7 +1246,7 @@
    "slug": "tldr-pages",
    "sources": [
     {
-     "licence_hint": "RE-PINNED after G7 fail 2026-10-02 (mirror fix): upstream tldr-pages/tldr detector said MIT but the LICENSE is CC-BY-4.0 (hand-verified); full tree is ~40k pages across 30+ locales and the G7 miss was dilution \u2014 queries retrieved locale forks of the wrong page. Mirror = pages/common ONLY (4,705 en pages, the curated core), upstream SHA pinned in its README. Same wave-1 suite re-runs; expect_file paths remapped to pages/common layout, clauses and queries unchanged. G7 round-2 2026-10-05 graded 2/5 pass 2/5 relevant -> FAIL (graded against engine fix/xccode-g7-retrieval-1 commits 0ae1439bb+35903648c (#1137 per-file cap, #1139 txt-field search)): 2/5 pre-fix rows (unbracket rebuild pending). FLIPPED live 2026-10-05: G7 3/5 pass 4/5 relevant (1 partial: correct file, clause off-screen) -> PASS vs PR #1140 engine (0ae1439bb+35903648c) \u2014 the in-row 2/5 FAIL note was an intermediate pre-#1139 re-grade, superseded by the final g7-tonight-graded run. Manifest hub/tldr-pages.json written.",
+     "licence_hint": "RE-PINNED after G7 fail 2026-10-02 (mirror fix): upstream tldr-pages/tldr detector said MIT but the LICENSE is CC-BY-4.0 (hand-verified); full tree is ~40k pages across 30+ locales and the G7 miss was dilution — queries retrieved locale forks of the wrong page. Mirror = pages/common ONLY (4,705 en pages, the curated core), upstream SHA pinned in its README. Same wave-1 suite re-runs; expect_file paths remapped to pages/common layout, clauses and queries unchanged. G7 round-2 2026-10-05 graded 2/5 pass 2/5 relevant -> FAIL (graded against engine fix/xccode-g7-retrieval-1 commits 0ae1439bb+35903648c (#1137 per-file cap, #1139 txt-field search)): 2/5 pre-fix rows (unbracket rebuild pending). FLIPPED live 2026-10-05: G7 3/5 pass 4/5 relevant (1 partial: correct file, clause off-screen) -> PASS vs PR #1140 engine (0ae1439bb+35903648c) — the in-row 2/5 FAIL note was an intermediate pre-#1139 re-grade, superseded by the final g7-tonight-graded run. Manifest hub/tldr-pages.json written.",
      "url": "https://github.com/xerj-org/corpus-tldr-common"
     }
    ],
@@ -1152,7 +1261,7 @@
   },
   {
    "cat": "OPS",
-   "domain": "an agent stepping into an SRE task queries this for the curriculum's concrete replication/signals/messaging/git/networking fundamentals (no incident-response or caching chapters exist \u2014 do not query for them)",
+   "domain": "an agent stepping into an SRE task queries this for the curriculum's concrete replication/signals/messaging/git/networking fundamentals (no incident-response or caching chapters exist — do not query for them)",
    "g7": {
     "engine": "fix/xccode-g7-retrieval-1 (PR #1140, 0ae1439bb+35903648c)",
     "evidence": "backlog/g7-tonight-2026-10-03-graded.json",
@@ -1355,7 +1464,7 @@
   },
   {
    "cat": "OPS",
-   "domain": "an agent containerising or configuring an app queries this for the factor's exact statement and rationale (G3 borderline: well-known prose \u2014 keep only if G7 shows retrieval value)",
+   "domain": "an agent containerising or configuring an app queries this for the factor's exact statement and rationale (G3 borderline: well-known prose — keep only if G7 shows retrieval value)",
    "lane": "A",
    "refresh": "pinned",
    "slug": "twelve-factor",
@@ -1563,7 +1672,7 @@
    "slug": "pebble",
    "sources": [
     {
-     "licence_hint": "BSD-2-Clause VERIFIED at pin e0818dd07ec5 (LICENSE is the LevelDB-Go-derived BSD text; no BUSL anywhere in the tree \u2014 CockroachDB's BUSL does not apply to Pebble). 1,492 files. Un-deferred 2026-10-04: the deferral note said VERIFY FIRST; verified permissive.",
+     "licence_hint": "BSD-2-Clause VERIFIED at pin e0818dd07ec5 (LICENSE is the LevelDB-Go-derived BSD text; no BUSL anywhere in the tree — CockroachDB's BUSL does not apply to Pebble). 1,492 files. Un-deferred 2026-10-04: the deferral note said VERIFY FIRST; verified permissive.",
      "url": "https://github.com/cockroachdb/pebble"
     }
    ],
@@ -1584,7 +1693,7 @@
    "slug": "badger",
    "sources": [
     {
-     "licence_hint": "MIT (verify at pin \u2014 dgraph BUSL era did not reach badger, confirm)",
+     "licence_hint": "MIT (verify at pin — dgraph BUSL era did not reach badger, confirm)",
      "url": "https://github.com/dgraph-io/badger"
     }
    ],
@@ -1668,7 +1777,7 @@
    "slug": "sqlite-src",
    "sources": [
     {
-     "licence_hint": "public domain (verify at pin; official read-only fossil\u2192git mirror)",
+     "licence_hint": "public domain (verify at pin; official read-only fossil→git mirror)",
      "url": "https://github.com/sqlite/sqlite"
     }
    ],
@@ -2088,7 +2197,7 @@
    "slug": "curl-src",
    "sources": [
     {
-     "licence_hint": "curl licence (permissive \u2014 verify at pin)",
+     "licence_hint": "curl licence (permissive — verify at pin)",
      "url": "https://github.com/curl/curl"
     }
    ],
@@ -2396,7 +2505,7 @@
   },
   {
    "cat": "LAW",
-   "domain": "an agent answering workplace/employment questions queries this for what 29 CFR actually says \u2014 OSHA guardrail height, FMLA 12-month/1250-hour eligibility, FLSA overtime, youth-employment hours (demand: employment-HR Ask-HN volume 57)",
+   "domain": "an agent answering workplace/employment questions queries this for what 29 CFR actually says — OSHA guardrail height, FMLA 12-month/1250-hour eligibility, FLSA overtime, youth-employment hours (demand: employment-HR Ask-HN volume 57)",
    "lane": "A",
    "refresh": "pinned",
    "slug": "ecfr-title-29",
@@ -2422,15 +2531,15 @@
   },
   {
    "cat": "LAW",
-   "domain": "an agent answering federal tax questions queries this for what the Treasury regulations actually say \u2014 de minimis safe harbor, estimated-tax safe harbor, home-office exclusive use (demand: tax Ask-HN volume 40)",
+   "domain": "an agent answering federal tax questions queries this for what the Treasury regulations actually say — de minimis safe harbor, estimated-tax safe harbor, home-office exclusive use (demand: tax Ask-HN volume 40)",
    "g7": {
-    "note": "insurance card \u2014 mirror public, suite blind-authored and registered; indexed when a round-2 slot fails",
+    "note": "insurance card — mirror public, suite blind-authored and registered; indexed when a round-2 slot fails",
     "registered": "2026-10-05",
     "suite": "backlog/g7-ecfr-title-26-2026-10.json",
     "verdict": "PASS"
    },
    "lane": "A",
-   "note": "G7 1/4 relevant (2026-10-02): paraphrase gap under lexical retrieval on tax phrasing; suite defect excluded (\u00a71.280A-2 proposed-only). Re-test pre-registered with neural embed mode. Pins and shape stand (WAVES.md wave N1).",
+   "note": "G7 1/4 relevant (2026-10-02): paraphrase gap under lexical retrieval on tax phrasing; suite defect excluded (§1.280A-2 proposed-only). Re-test pre-registered with neural embed mode. Pins and shape stand (WAVES.md wave N1).",
    "refresh": "pinned",
    "slug": "ecfr-title-26",
    "sources": [
@@ -2455,7 +2564,7 @@
   },
   {
    "cat": "LAW",
-   "domain": "an agent answering consumer-credit or mortgage questions queries this for what Regulation Z / TILA actually says \u2014 higher-priced APR triggers, ability-to-repay/QM, rescission windows, card late-fee safe harbors (demand: consumer-finance Ask-HN volume 71)",
+   "domain": "an agent answering consumer-credit or mortgage questions queries this for what Regulation Z / TILA actually says — higher-priced APR triggers, ability-to-repay/QM, rescission windows, card late-fee safe harbors (demand: consumer-finance Ask-HN volume 71)",
    "lane": "A",
    "refresh": "pinned",
    "slug": "ecfr-title-12",
@@ -2481,7 +2590,7 @@
   },
   {
    "cat": "LAW",
-   "domain": "an agent answering UK-law questions queries this for what the current statute actually says \u2014 Consumer Rights Act remedies, GDPR-adjacent DPA 2018 duties, Building Safety Act duties (demand: legal-courts Ask-HN volume 46; source chosen for best-in-class versioned OGL XML)",
+   "domain": "an agent answering UK-law questions queries this for what the current statute actually says — Consumer Rights Act remedies, GDPR-adjacent DPA 2018 duties, Building Safety Act duties (demand: legal-courts Ask-HN volume 46; source chosen for best-in-class versioned OGL XML)",
    "lane": "A",
    "refresh": "pinned",
    "slug": "uk-legislation",
@@ -2502,7 +2611,7 @@
   },
   {
    "cat": "HEALTH",
-   "domain": "an agent answering medication questions queries this for what the FDA-approved label actually says \u2014 indications, do-not-crush/dose-form rules, epidural-timing windows before/after anticoagulants, nitrate co-administration intervals, intraoperative floppy iris warnings (demand: patient-safety medication questions; 28k records over the current SPL set)",
+   "domain": "an agent answering medication questions queries this for what the FDA-approved label actually says — indications, do-not-crush/dose-form rules, epidural-timing windows before/after anticoagulants, nitrate co-administration intervals, intraoperative floppy iris warnings (demand: patient-safety medication questions; 28k records over the current SPL set)",
    "g7": {
     "engine": "PR #1140 (0ae1439bb+35903648c)",
     "evidence": "backlog/g7-tonight-2026-10-03-graded.json",
@@ -2514,7 +2623,7 @@
    "slug": "dailymed",
    "sources": [
     {
-     "licence_hint": "G7 graded 2026-10-04 vs PR #1140 engine (0ae1439bb+35903648c): 5/5 pass 5/5 relevant -> PASS; FLIPPED live same day. Licence: no terms ship with the data; NLM pages quoted verbatim in the mirror README \u2014 US-government works not subject to copyright, reproduction free, attribution 'Courtesy of the National Library of Medicine' requested (corpus.json carries the same). Manifest hub/dailymed.json.",
+     "licence_hint": "G7 graded 2026-10-04 vs PR #1140 engine (0ae1439bb+35903648c): 5/5 pass 5/5 relevant -> PASS; FLIPPED live same day. Licence: no terms ship with the data; NLM pages quoted verbatim in the mirror README — US-government works not subject to copyright, reproduction free, attribution 'Courtesy of the National Library of Medicine' requested (corpus.json carries the same). Manifest hub/dailymed.json.",
      "url": "https://github.com/xerj-org/corpus-dailymed"
     }
    ],
@@ -2529,7 +2638,7 @@
   },
   {
    "cat": "LAW",
-   "domain": "a pilot or mechanic queries this for the current FAR text \u2014 visibility minimums, transponder airspace, inspection intervals, right-of-way",
+   "domain": "a pilot or mechanic queries this for the current FAR text — visibility minimums, transponder airspace, inspection intervals, right-of-way",
    "g7": {
     "engine": "v1.0.0-rc.81 @9cefd8070 (PR #1144)",
     "evidence": "backlog/g7-night2-2026-10-04-graded.json",
@@ -2543,7 +2652,7 @@
    "slug": "ecfr-title-14",
    "sources": [
     {
-     "licence_hint": "US public domain (17 USC 105, government edict); GPO bulk data, no restriction. Mirror xerj-org/corpus-ecfr-title-14 @0520b312 (AMDDATE 2026-07-24, downloaded 2026-10-04): 6,421 per-section files, same split_ecfr.py pipeline as titles 12/26/29. Demand: legal/courts rank 8 overall; HN aviation volume 0 (HN skew \u2014 r/flying active), second-wave per demand-2026-10 action 3.",
+     "licence_hint": "US public domain (17 USC 105, government edict); GPO bulk data, no restriction. Mirror xerj-org/corpus-ecfr-title-14 @0520b312 (AMDDATE 2026-07-24, downloaded 2026-10-04): 6,421 per-section files, same split_ecfr.py pipeline as titles 12/26/29. Demand: legal/courts rank 8 overall; HN aviation volume 0 (HN skew — r/flying active), second-wave per demand-2026-10 action 3.",
      "url": "https://www.govinfo.gov/bulkdata/ECFR/title-14/ECFR-title14.xml"
     }
    ],
@@ -2727,7 +2836,7 @@
    "slug": "mutcd",
    "sources": [
     {
-     "licence_hint": "US public domain (17 USC 105) \u2014 the Manual's own Section 1D.06 mandates it. Mirror xerj-org/corpus-mutcd @b70b9188: 11th Edition with Revision 1 (Dec 2025, 1,162 pp; FHWA no longer publishes an HTML lane) split into 955 per-section files via pypdf; monotonic-order heading check caught a corrupted 2G.19 boundary; documented source ligature defects. Source PDF sha256 in README.",
+     "licence_hint": "US public domain (17 USC 105) — the Manual's own Section 1D.06 mandates it. Mirror xerj-org/corpus-mutcd @b70b9188: 11th Edition with Revision 1 (Dec 2025, 1,162 pp; FHWA no longer publishes an HTML lane) split into 955 per-section files via pypdf; monotonic-order heading check caught a corrupted 2G.19 boundary; documented source ligature defects. Source PDF sha256 in README.",
      "url": "https://mutcd.fhwa.dot.gov/"
     }
    ],
@@ -2788,7 +2897,7 @@
    "slug": "ssa-poms",
    "sources": [
     {
-     "licence_hint": "US public domain (17 USC 105). Mirror xerj-org/corpus-ssa-poms @3af36df5: 8,989 POMS section files scoped to GN+DI+SI (54% of POMS; full corpus is 16,545 sections \u2014 scope decision + reason in README); robots.txt allows /poms.nsf/; 8,989/8,989 fetched with 0 failures; every file header carries its live source URL.",
+     "licence_hint": "US public domain (17 USC 105). Mirror xerj-org/corpus-ssa-poms @3af36df5: 8,989 POMS section files scoped to GN+DI+SI (54% of POMS; full corpus is 16,545 sections — scope decision + reason in README); robots.txt allows /poms.nsf/; 8,989/8,989 fetched with 0 failures; every file header carries its live source URL.",
      "url": "https://github.com/xerj-org/corpus-ssa-poms-v3"
     }
    ],
@@ -2836,7 +2945,7 @@
    "domain": "German federal statutes per norm: GG, BGB, StGB, StVO, VwGO (3,546 norm files)",
    "g7": {
     "evidence": "backlog/g7-night2-2026-10-04-graded.json",
-    "fix_pre_registered": "round-3 parked to the semantic lane (with otel-proto): round-2 falsified the ASCII-umlaut hypothesis \u2014 native-umlaut queries still rank adjacent paragraphs (Q1 \u00a7250 over \u00a7249, Q2 \u00a7212 over \u00a7211, Q5 \u00a726 over \u00a72). Real gap is German morphology + doctrinal paraphrase: the query compound 'Menschenw\u00fcrde' never occurs in Art 1 GG's 'W\u00fcrde des Menschen', 'Schadensersatz in Natur' never occurs in \u00a7 249's 'Zustand herzustellen'. A per-record header ('\u00a7 249 BGB \u2014 B\u00fcrgerliches Gesetzbuch') would fix the statute-number queries only (~3/5 ceiling, measured from top-5 lists); full pass needs compound folding / German-aware analysis in the engine.",
+    "fix_pre_registered": "round-3 parked to the semantic lane (with otel-proto): round-2 falsified the ASCII-umlaut hypothesis — native-umlaut queries still rank adjacent paragraphs (Q1 §250 over §249, Q2 §212 over §211, Q5 §26 over §2). Real gap is German morphology + doctrinal paraphrase: the query compound 'Menschenwürde' never occurs in Art 1 GG's 'Würde des Menschen', 'Schadensersatz in Natur' never occurs in § 249's 'Zustand herzustellen'. A per-record header ('§ 249 BGB — Bürgerliches Gesetzbuch') would fix the statute-number queries only (~3/5 ceiling, measured from top-5 lists); full pass needs compound folding / German-aware analysis in the engine.",
     "graded": "2026-10-05",
     "note": "round-2 suite (native umlauts, expect-clauses byte-identical to round 1) was committed pre-retrieval; retrieval 2026-10-05T07:5xZ on :19398 build b1791158901.",
     "pass": 1,
@@ -3843,7 +3952,30 @@
     ]
    }
   },
-  {"cat": "AI", "domain": "An agent producing or auditing a frontend queries this for original design grammars and style packets, navigation and state review, bounded browser evidence that blocks external requests, and the explicit limits of what a tool can and cannot claim about usability.", "lane": "A", "refresh": "pinned", "slug": "hardlight-ui", "sources": [{"licence_hint": "MIT; reviewed LICENSE at pin, see manifest", "url": "https://github.com/nosliwhtes/hardlight-ui"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["frontend", "design-system", "accessibility", "navigation", "python"]}},
+  {
+   "cat": "AI",
+   "domain": "An agent producing or auditing a frontend queries this for original design grammars and style packets, navigation and state review, bounded browser evidence that blocks external requests, and the explicit limits of what a tool can and cannot claim about usability.",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "hardlight-ui",
+   "sources": [
+    {
+     "licence_hint": "MIT; reviewed LICENSE at pin, see manifest",
+     "url": "https://github.com/nosliwhtes/hardlight-ui"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "frontend",
+     "design-system",
+     "accessibility",
+     "navigation",
+     "python"
+    ]
+   }
+  },
   {
    "cat": "WRITE",
    "domain": "an agent reviewing prose queries this for sourced style checks: redundancy, jargon, hedging, misused phrases, each with a citation",
@@ -7363,7 +7495,30 @@
     ]
    }
   },
-  {"cat": "AI", "domain": "An agent deciding how much code to write queries this for a YAGNI decision ladder: reuse the responsible layer before writing new code, separate required behaviour from speculative scaffolding, name the smallest sufficient proof, and compress the guidance without dropping safety or verification obligations.", "lane": "A", "refresh": "pinned", "slug": "hermes-minimizer", "sources": [{"licence_hint": "MIT; reviewed LICENSE at pin, see manifest", "url": "https://github.com/nosliwhtes/hermes-minimizer"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["hermes-agent", "plugin", "yagni", "refactoring", "python"]}},
+  {
+   "cat": "AI",
+   "domain": "An agent deciding how much code to write queries this for a YAGNI decision ladder: reuse the responsible layer before writing new code, separate required behaviour from speculative scaffolding, name the smallest sufficient proof, and compress the guidance without dropping safety or verification obligations.",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "hermes-minimizer",
+   "sources": [
+    {
+     "licence_hint": "MIT; reviewed LICENSE at pin, see manifest",
+     "url": "https://github.com/nosliwhtes/hermes-minimizer"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "hermes-agent",
+     "plugin",
+     "yagni",
+     "refactoring",
+     "python"
+    ]
+   }
+  },
   {
    "cat": "WEB",
    "domain": "An agent building against IBM's design system queries this for Carbon component APIs, design tokens and accessibility/content guidance.",
@@ -8848,7 +9003,7 @@
   },
   {
    "cat": "SEC",
-   "domain": "An agent operationalizing threat-research output queries this for ESET investigation IOCs \u2014 YARA (.yar), Snort (.rules) and sample-hash lists tied to named campaigns.",
+   "domain": "An agent operationalizing threat-research output queries this for ESET investigation IOCs — YARA (.yar), Snort (.rules) and sample-hash lists tied to named campaigns.",
    "lane": "A",
    "refresh": "pinned",
    "slug": "eset-malware-ioc",
@@ -10882,7 +11037,30 @@
     ]
    }
   },
-  {"cat": "AI", "domain": "An agent that must answer from a user's own Markdown rather than from training queries this for local lexical recall over a vault: index construction, citation back to the source file, the cold- or missing-index fallback, collection scoping, and the optional read-only QMD evidence path.", "lane": "A", "refresh": "pinned", "slug": "ozark-wayfinder", "sources": [{"licence_hint": "MIT; reviewed LICENSE at pin, see manifest", "url": "https://github.com/nosliwhtes/ozark-wayfinder"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["hermes-agent", "retrieval", "markdown", "citations", "python"]}},
+  {
+   "cat": "AI",
+   "domain": "An agent that must answer from a user's own Markdown rather than from training queries this for local lexical recall over a vault: index construction, citation back to the source file, the cold- or missing-index fallback, collection scoping, and the optional read-only QMD evidence path.",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "ozark-wayfinder",
+   "sources": [
+    {
+     "licence_hint": "MIT; reviewed LICENSE at pin, see manifest",
+     "url": "https://github.com/nosliwhtes/ozark-wayfinder"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "hermes-agent",
+     "retrieval",
+     "markdown",
+     "citations",
+     "python"
+    ]
+   }
+  },
   {
    "cat": "API",
    "domain": "An agent designing declarative resource APIs (spec/status, list/watch, server-side apply, versioned groups) queries this for the Kubernetes API conventions and SIG-architecture design docs.",
@@ -13396,7 +13574,7 @@
    "slug": "vectra-core",
    "sources": [
     {
-     "licence_hint": "MIT \u2014 per-repo review block in the manifest",
+     "licence_hint": "MIT — per-repo review block in the manifest",
      "url": "see hub/vectra-core.json"
     }
    ],
@@ -13418,7 +13596,7 @@
    "slug": "plan-and-act",
    "sources": [
     {
-     "licence_hint": "MIT \u2014 per-repo review block in the manifest",
+     "licence_hint": "MIT — per-repo review block in the manifest",
      "url": "see hub/plan-and-act.json"
     }
    ],
@@ -13441,7 +13619,7 @@
    "slug": "atoma-run--atoma",
    "sources": [
     {
-     "licence_hint": "AGPL-3.0-only \u2014 approach-only, per-repo review block in the manifest",
+     "licence_hint": "AGPL-3.0-only — approach-only, per-repo review block in the manifest",
      "url": "see hub/atoma-run--atoma.json"
     }
    ],
@@ -13465,7 +13643,7 @@
    "slug": "r2r-mcp",
    "sources": [
     {
-     "licence_hint": "Apache-2.0 \u2014 author confirmation in #2310, LICENSE at 244ac9520db9",
+     "licence_hint": "Apache-2.0 — author confirmation in #2310, LICENSE at 244ac9520db9",
      "url": "https://github.com/Thneoly/r2r-jev"
     }
    ],
@@ -13487,7 +13665,7 @@
    "slug": "r2r-enforce",
    "sources": [
     {
-     "licence_hint": "Apache-2.0 \u2014 author confirmation in #2310, LICENSE at 10c2f8ff2fe0",
+     "licence_hint": "Apache-2.0 — author confirmation in #2310, LICENSE at 10c2f8ff2fe0",
      "url": "https://github.com/Thneoly/r2r-jev"
     }
    ],
@@ -13509,7 +13687,7 @@
    "slug": "admission-compare",
    "sources": [
     {
-     "licence_hint": "Apache-2.0 \u2014 author confirmation in #2310, LICENSE at 7a439382d306",
+     "licence_hint": "Apache-2.0 — author confirmation in #2310, LICENSE at 7a439382d306",
      "url": "https://github.com/Thneoly/r2r-jev"
     }
    ],
@@ -13655,7 +13833,7 @@
    "slug": "faah",
    "sources": [
     {
-     "licence_hint": "MIT \u2014 manually confirmed against LICENSE at 065a15037b2f",
+     "licence_hint": "MIT — manually confirmed against LICENSE at 065a15037b2f",
      "url": "https://github.com/kiron0/faah"
     }
    ],
@@ -13807,48 +13985,1060 @@
     ]
    }
   },
-  {"cat": "AI", "domain": "an agent building paid, verifiable services queries this for production patterns: x402 payment verification, A2A inboxes, Ed25519 signed receipts, deterministic guardrails, streaming recall, anti-SSRF and rate limiting — distilled from a live sovereign node (mesh-01.com)", "lane": "A", "refresh": "pinned", "slug": "mesh-patterns", "sources": [{"licence_hint": "MIT; reviewed at pin, see manifest review", "url": "https://github.com/autobanco-frd/mesh-patterns"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["agent-infrastructure", "x402", "a2a", "ed25519", "payments", "guardrails"]}},
-  {"cat": "AI", "domain": "an agent writing or maintaining Claude Code artifacts queries this for how to author prompts, Agent Skills, subagents and output styles: routing metadata that makes a skill activate, what belongs in a skill body against its references, subagent frontmatter and system prompts, output-style voice and rules, and a terseness pass for prompts that drifted", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-ai-helpers", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["claude-code", "agent-skills", "prompt-engineering", "subagents", "output-styles"]}},
-  {"cat": "AI", "domain": "an agent authoring an Agent Skill queries this for the routing metadata that makes a skill activate, what belongs in SKILL.md against bundled references and scripts, evaluation and distribution, and the symptoms of a skill that never fires, fires on the wrong request, or stops steering", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-ai-helpers-skill-engineering", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["claude-code", "agent-skills", "skill-authoring", "evaluation"]}},
-  {"cat": "AI", "domain": "an agent writing instruction text for a model (a request, a system prompt, CLAUDE.md, a tool description, a brief for another agent) queries this for how to state a rule so the model follows it, and how to debug a rule that gets ignored, output in the wrong shape, or a prompt that grew too long", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-ai-helpers-prompt-engineering", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["prompt-engineering", "system-prompts", "instructions", "llm"]}},
-  {"cat": "OPS", "domain": "an agent instrumenting a service queries this for observability rules written for agents: structured logging, Prometheus metric types, names and label cardinality, StatsD and DogStatsD emission, OpenTelemetry spans, context propagation and semantic conventions, and correlation between the signals", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-backend", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["observability", "prometheus", "statsd", "opentelemetry", "tracing", "logging"]}},
-  {"cat": "OPS", "domain": "an agent building a command-line tool or a shell script queries this for argument conventions, output streams, exit codes, configuration precedence and interactive terminal UX, and for shell strict mode, quoting, portability and common pitfalls", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-cli", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["cli", "terminal-ux", "shell-scripting", "bash"]}},
-  {"cat": "WRITE", "domain": "an agent committing its work queries this for splitting a diff into atomic commits and ordering them, the quality gate before each commit, and commit message conventions (a subject that states the change, a body that records why instead of narrating the diff, breaking changes, trailers), with the validator that checks them", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-git-commit", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["git", "commit-messages", "atomic-commits", "conventions"]}},
-  {"cat": "API", "domain": "an agent writing Go queries this for idioms, error handling, concurrency, testing, project layout and the toolchain features the module's go directive permits, plus Charm v2 terminal UIs (Bubble Tea, Bubbles, Lip Gloss, Huh), templ templates and Zog schema validation", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-golang", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["go", "idioms", "error-handling", "concurrency", "testing", "bubbletea", "templ"]}},
-  {"cat": "OPS", "domain": "an agent building on Grafana queries this for dashboard JSON (Classic and V2), PromQL, VictoriaMetrics MetricsQL and VictoriaLogs LogsQL query writing, unified alerting and notification routing, provisioning as code, and data-visualization rules for monitoring dashboards", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-grafana", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["grafana", "promql", "metricsql", "logsql", "alerting", "dashboards", "dataviz"]}},
-  {"cat": "OPS", "domain": "an agent changing self-hosted infrastructure queries this for Ansible under the ansible-core line a project pins, Docker and Podman containers with Compose and Quadlet, Proxmox VE guests, storage and clustering, nftables, DNS, reverse proxies and tunnels, and the evidence that closes an infrastructure change", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-infrastructure", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["ansible", "docker", "podman", "proxmox", "networking", "nftables", "self-hosted"]}},
-  {"cat": "WEB", "domain": "an agent writing JavaScript or TypeScript queries this for language semantics, the type system and tsconfig, the Node.js and Bun runtimes, and Vitest, each tied to the engine, runtime or compiler version the project pins", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-javascript", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["javascript", "typescript", "nodejs", "bun", "vitest"]}},
-  {"cat": "WRITE", "domain": "an agent contributing to a repository it does not maintain queries this for finding the project's AI-contribution rules before writing code, routing an issue and meeting its evidence bar, and shaping a pull request a volunteer reviewer can accept", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-open-source", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["open-source", "contributing", "pull-requests", "issues", "ai-policy"]}},
-  {"cat": "API", "domain": "an agent writing PHP queries this for modern PHP conventions, idioms and the type system, and for Pest and PHPUnit testing practice", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-php", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["php", "idioms", "type-system", "pest", "phpunit"]}},
-  {"cat": "API", "domain": "an agent writing Python queries this for modern Python conventions, idioms, typing and the toolchain, and for pytest fixtures, parametrization and mocking", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-python", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["python", "idioms", "typing", "pytest"]}},
-  {"cat": "API", "domain": "an agent writing Rust queries this for ownership idioms, error handling, CPU parallelism with threads and rayon against async I/O with Tokio, the cargo, clippy and rustfmt toolchain, and testing with nextest, proptest, insta, criterion, mockall and rstest", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-rust", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["rust", "ownership", "error-handling", "rayon", "tokio", "testing"]}},
-  {"cat": "AI", "domain": "an agent planning a change before writing code queries this for the DRAFT pipeline (requirements discovery, objective codebase research, alignment on a direction, vertical-slice phase framing, task decomposition) plus work-item writing, a project glossary, decision records and diagrams", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-the-blueprint", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["planning", "requirements", "codebase-research", "task-decomposition", "agents"]}},
-  {"cat": "WRITE", "domain": "an agent recording an architecture decision queries this for living ADRs that state the decision in force: when to write, rewrite or delete a record, the always-loaded one-line index, and what to do when code or a task conflicts with a recorded decision", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-the-blueprint-adr", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["adr", "architecture-decisions", "documentation", "agents"]}},
-  {"cat": "API", "domain": "an agent changing code in any language queries this for the language-agnostic workflow: discovery before editing, splitting a change into reviewable units, comment and naming policy, and the evidence that lets it call a task done", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-the-coder", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["coding-workflow", "code-review", "naming", "comments", "agents"]}},
-  {"cat": "AI", "domain": "an agent writing CLAUDE.md or .claude/rules files queries this for which layer loads when, what content belongs in each, and why a stated rule gets ignored, cites a path that does not exist, or disappears after compaction", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-the-workflow-claude-md", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["claude-code", "claude-md", "instructions", "context"]}},
-  {"cat": "AI", "domain": "an agent improving its own instructions queries this for how to harvest user corrections, retractions, tool errors and repeated procedures from Claude Code session transcripts and auto memory, and route each lasting lesson into the instruction file, permission rule or hook it belongs in, with the transcript-parsing and replay scripts that do it", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-the-workflow-debrief", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["claude-code", "transcripts", "self-improvement", "corrections", "hooks"]}},
-  {"cat": "AI", "domain": "an agent about to cross a context boundary (a session restart, a delegation, a compaction) queries this for how to triage a conversation into a standalone transfer document: decisions, constraints, resource identifiers, verification state and remaining work", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-the-workflow-handoff", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["claude-code", "handoff", "context-transfer", "compaction"]}},
-  {"cat": "WRITE", "domain": "an agent drafting prose people read queries this for the AI-writing tells, the mechanisms that produce them, the thresholds that mark a passage, and edits that remove them without flattening the author's voice", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-the-writer", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["writing", "ai-writing", "prose", "editing"]}},
-  {"cat": "SEC", "domain": "an agent building MCP/A2A security gates, scope guards, or trace verifiers queries this for clause-level IETF Internet-Drafts (RFC 8785 JCS trace verification, WIMSE context isolation, ML-DSA-65 post-quantum delegation, pre-release transactional compensation leases), the 100-scenario OWASP ASI01-ASI10 benchmark (DOI 10.57967/hf/11352), and reference Python verifiers", "lane": "A", "refresh": "pinned", "slug": "agentic-security-ietf-corpus", "sources": [{"licence_hint": "Apache-2.0 \u2014 first-party author repo, LICENSE verified at e72caa0c3068", "url": "https://github.com/drk-ram/agentic-security-ietf-corpus"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["agentic-security", "mcp", "a2a", "ietf", "owasp-asi", "post-quantum", "trace-verification", "scope-guard"]}},
-  {"cat": "AI", "domain": "an agent formalizing spectral graph inequalities in Lean queries this for the edge-clique scalar certificate, completely positive spectral transfer and localized two-eigenvalue bound for finite noncomplete graphs", "g7": {"verdict": "PENDING", "note": "Retrieval evaluation pending.", "queries": ["How does edgeLocalizedNoncompleteUnordered prove the localized two eigenvalue bound for noncomplete graphs?", "Where is edgeCliqueNum defined as the largest clique containing an edge?", "How does the homogeneous edge clique scalar certificate compress support to a clique?", "How does the completely positive spectral lift use weighted Cauchy Schwarz to transfer a scalar certificate?", "Why is the second ordered adjacency eigenvalue nonnegative when the graph has a nonedge?"]}, "lane": "A", "refresh": "pinned", "slug": "kkp-localized-spectral-bound", "sources": [{"licence_hint": "Apache-2.0; see LICENSE and bundled attribution at the pinned commit", "url": "https://github.com/shaikidris/kkp-localized-spectral-bound"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["lean4", "formal-verification", "spectral-graph-theory", "edge-clique-bounds"]}},
-  {"cat": "OPS", "domain": "an agent building or maintaining a local-first file-automation engine queries this for workflow-graph execution, scope-enforced filesystem mutations, dry-run and approval policy, append-only audit and rollback, the .ldsq DSL grammar and compiler, and the CLI contracts", "lane": "A", "refresh": "pinned", "slug": "lokdocsqr", "sources": [{"licence_hint": "Apache-2.0; first-party, LICENSE verified at e17f591b71d0, see manifest review", "url": "https://github.com/badretd/lokdocsqr"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["file-automation", "workflow-engine", "local-first", "python", "audit", "rollback", "dsl"]}},
-  {"cat": "HEALTH", "domain": "an agent building ocean and coastal-safety software for Brazil queries this for how wave models (WAVEWATCH III-style physics on CPU/GPU in Rust), bathing-water quality, rip currents, storm surges and beach alerts are sourced, modelled and served: the marola water app and its backend, its open ocean data store layout, sourced Portuguese marine-safety notes, the marolaGPT fine-tune, and alert bots for the South of Brazil", "lane": "A", "refresh": "pinned", "slug": "marola-ocean", "sources": [{"licence_hint": "CC-BY-4.0 AND AGPL-3.0-only AND MIT (REUSE.toml); first-party, reviewed at ba501bb9082b, see manifest review", "url": "https://github.com/marola-dev/marola"}, {"licence_hint": "MIT; first-party, LICENSE verified at 7061a08e643c", "url": "https://github.com/marola-dev/marola-app"}, {"licence_hint": "MIT; first-party, LICENSE verified at 3db811386ae4", "url": "https://github.com/marola-dev/marola-oods"}, {"licence_hint": "CC-BY-4.0 AND MIT; marola-bench/ is all rights reserved and excluded via paths, see manifest review", "url": "https://github.com/marola-dev/marola-research"}, {"licence_hint": "MIT AND CC-BY-4.0 (REUSE.toml); first-party, reviewed at 1137cd4745b3", "url": "https://github.com/marola-dev/marola-corpus"}, {"licence_hint": "MIT; first-party, LICENSE verified at e63f0ad6520e", "url": "https://github.com/marola-dev/marola-ml"}, {"licence_hint": "MPL-2.0; first-party, LICENSE verified at 0c098fe1b039", "url": "https://github.com/h0ffmann/chaceon"}, {"licence_hint": "MIT; first-party, LICENSE verified at 32aa2ef4a1ee", "url": "https://github.com/h0ffmann/ww3-dia-gpu-v2"}, {"licence_hint": "MPL-2.0; first-party, LICENSE verified at a6675479bebc", "url": "https://github.com/h0ffmann/astrbot_dw_ext_br_south_disaster"}, {"licence_hint": "MPL-2.0; first-party, LICENSE verified at 12b71ac048ad", "url": "https://github.com/h0ffmann/astrbot_dw_ext_br_south_waterq"}, {"licence_hint": "MPL-2.0 AND ODbL-1.0 (REUSE.toml); first-party, reviewed at d69858c13066", "url": "https://github.com/piabrota/alerts"}], "status": "live", "tags": {"region": "BR", "topics": ["ocean", "waves", "wavewatch-iii", "bathing-water", "coastal-safety", "rust", "brazil"]}},
-  {"cat": "OPS", "domain": "an agent working on ShaniOS tooling queries this for how the Chronoa AI assistant, niri/Quickshell desktop shell, OS install media, builder, deploy, keyring, pkgbuilds, reusable CI workflows, docs, blog and wiki are assembled at the pinned shani8dev commits", "lane": "A", "refresh": "pinned", "slug": "shani8dev", "sources": [{"licence_hint": "GPL-3.0-only (approach-only) x11, MIT x2, BSD-3-Clause x1; per-repo review blocks in hub/shani8dev.json; 5 repos excluded (no LICENSE file): shani-backup, shani-docs, shani-repo, shani-website, shani-wiki", "url": "hub/shani8dev.json"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["shanios", "linux-desktop", "ai-assistant", "shell", "os-tooling", "ci", "pkgbuilds"]}},
-  {"cat": "AI", "domain": "an agent running or coordinating several coding agents (Claude Code, Codex, OpenCode, Gemini CLI) in one tmux workspace queries this for session lifecycle and status detection, git worktrees per session, the MCP tools for messaging and driving other sessions and terminals, SSH-connected remote hosts, notifications, and the configuration file", "lane": "A", "refresh": "pinned", "slug": "agent-manager", "sources": [{"licence_hint": "Apache-2.0; first-party, LICENSE verified at ed8e52d79ee8 (v0.48.1), see manifest review", "url": "https://github.com/wainmann/agent-manager"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["claude-code", "codex", "tmux", "multi-agent", "mcp"]}},
-  {"cat": "SEC", "domain": "An agent implementing Python security-assessment components queries selected HunterQA-AI references for native GPO policy-file review, assessment sessions, cloud-token-vault tests, read-only AD analysis, bounded AWS inventory, and cooperative host-local quotas. Ten source/test excerpts plus MIT LICENSE only; not a standalone application or proof of real-provider validation. Exact-file-aware ingestion is required; no whole-repository fallback.", "lane": "A", "refresh": "pinned", "slug": "hunterqa-selected-security-components", "sources": [{"licence_hint": "MIT; owner-reviewed pinned LICENSE; exact files only", "url": "https://github.com/ManeaAl-Shabrain/HunterQA-AI"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["security-assessment", "python", "active-directory", "gpo", "aws"]}},
-  {"cat": "OPS", "domain": "An agent writing ESP32-P4 firmware queries this for stepper-motor motion control, e-stop and safety interlocks, LVGL touch UI on the GUITION JC4880P443 board, FreeRTOS task layout and LittleFS settings storage, from a working PlatformIO/arduino-esp32 TIG welding rotator.", "lane": "A", "refresh": "pinned", "slug": "esp32-p4-welding-positioner", "sources": [{"licence_hint": "MIT AND Apache-2.0; reviewed at pin 35932fae3d2c, see manifest review", "url": "https://github.com/catorendal-a11y/DIY-Welding-Positioner-ESP32-P4"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["esp32-p4", "embedded", "stepper-motor", "lvgl", "freertos", "arduino-esp32"]}},
-  {"cat": "AI", "domain": "An agent building MCP memory servers or Python FastAPI Streamable HTTP/SSE gateways queries this for bi-temporal fact supersession (valid_from, valid_until, superseded_by), Okapi BM25 plus 2-hop graph token-budgeted context compilation, semantic contradiction audits, SHA-256 Merkle integrity verification, TruthGate grounded source-bundle exports, and an interactive serverless developer portal.", "lane": "A", "refresh": "pinned", "slug": "cortex-mcp", "sources": [{"licence_hint": "MIT; first-party owner repo, LICENSE verified at a63623f7d314, see manifest review", "url": "https://github.com/codesphere-u/cortex-mcp"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["mcp", "bitemporal-memory", "knowledge-graph", "context-compiler", "bm25", "fastapi", "python"]}},
-  {"cat": "WRITE", "domain": "An agent writing bilingual C++ technical docs or study material queries this for compile-verified minimal reproductions of C++ pitfalls, one-to-one EN/ZH article pairs for a concept, and the actual header implementations with tests inside a 43-stage learning project.", "lane": "A", "refresh": "pinned", "slug": "cppuccino", "sources": [{"licence_hint": "MIT; reviewed LICENSE at the pinned commit, see manifest review block", "url": "https://github.com/polarours/Cppuccino.git"}], "status": "candidate", "tags": {"region": "GLOBAL", "topics": ["cpp", "bilingual-docs", "pitfalls", "examples", "study-notes"]}},
-  {"cat": "LAW", "domain": "An agent answering Chinese civil, commercial, corporate, audit, accounting, data-security, or capital-market regulation questions queries this for exact PRC statutory text split one pure-text file per article (Civil Code, Company Law 2023, Securities Law, Data Security Law, PIPL, CSRC & MoF accounting rules, SPC securities misrepresentation interpretation).", "lane": "A", "refresh": "pinned", "slug": "cn-statutes", "sources": [{"licence_hint": "CC0-1.0 / PRC Copyright Law Art. 5(1) statutory public domain; verified at pin 11ff988beb67 (GitHub spdx_id CC0-1.0), pre-registered blind suite backlog/g7-cn-statutes-2026-11.json", "url": "https://github.com/wasabihu/corpus-cn-statutes"}], "status": "live", "tags": {"region": "CN", "topics": ["chinese-law", "statutes", "securities-law", "accounting-standards", "data-security", "public-domain"]}},
-  {"cat": "HEALTH", "domain": "An agent auditing drug efficacy claims, sample sizes, confidence intervals, or adverse-event tables queries this for 55 table-verified quantitative clinical trial Markdown pipe-table records (271 tables) from US NIH/NLM ClinicalTrials.gov v2 (US-government public domain; attribution requested; non-US rights reserved) and Europe PMC Open Access JATS XML papers (CC-BY-4.0), complementing corpus-dailymed.", "lane": "A", "refresh": "pinned", "slug": "clinical-trials-outcomes", "sources": [{"licence_hint": "US-government public domain (NLM ClinicalTrials.gov; attribution requested; non-US rights reserved) AND CC-BY-4.0; ClinicalTrials.gov attribution & retrieval date (2026-11-21) plus full JATS Section 3(a) attribution verified at pin 086fc293e58a (GitHub spdx_id CC-BY-4.0), pre-registered blind suite backlog/g7-clinical-trials-outcomes-2026-11.json", "url": "https://github.com/wasabihu/corpus-clinical-trials"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["clinical-trials", "clinicaltrials-gov", "biomedical-nlp", "tables", "dailymed", "cc-by-4"]}},
-  {"cat": "AI", "domain": "An agent building a tool executor that must not leave partial side effects queries this for a transactional try-then-commit pattern: prepare and validate before commit, journal each step so an interrupted run resumes, compensate or roll back a failed commit, and the plugin API that exposes the boundary to the host agent.", "lane": "A", "refresh": "pinned", "slug": "forgebox", "sources": [{"licence_hint": "MIT; reviewed LICENSE at pin, see manifest", "url": "https://github.com/nosliwhtes/forgebox"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["hermes-agent", "plugin", "transactions", "rollback", "python"]}},
-  {"cat": "AI", "domain": "An agent building developer-productivity or stand-up tooling queries this for Shiplogue's multi-agent capture, MCP tools, grounded draft generation, and cloud review/posting workflow.", "lane": "A", "refresh": "pinned", "slug": "shiplogue", "sources": [{"licence_hint": "MIT; reviewed root and extension LICENSE at pin, see manifest review", "url": "https://github.com/Phenzic/shiplogue"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["standup", "developer-productivity", "mcp", "claude-code", "codex"]}}
+  {
+   "cat": "AI",
+   "domain": "an agent building paid, verifiable services queries this for production patterns: x402 payment verification, A2A inboxes, Ed25519 signed receipts, deterministic guardrails, streaming recall, anti-SSRF and rate limiting — distilled from a live sovereign node (mesh-01.com)",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "mesh-patterns",
+   "sources": [
+    {
+     "licence_hint": "MIT; reviewed at pin, see manifest review",
+     "url": "https://github.com/autobanco-frd/mesh-patterns"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "agent-infrastructure",
+     "x402",
+     "a2a",
+     "ed25519",
+     "payments",
+     "guardrails"
+    ]
+   }
+  },
+  {
+   "cat": "AI",
+   "domain": "an agent writing or maintaining Claude Code artifacts queries this for how to author prompts, Agent Skills, subagents and output styles: routing metadata that makes a skill activate, what belongs in a skill body against its references, subagent frontmatter and system prompts, output-style voice and rules, and a terseness pass for prompts that drifted",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-ai-helpers",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "claude-code",
+     "agent-skills",
+     "prompt-engineering",
+     "subagents",
+     "output-styles"
+    ]
+   }
+  },
+  {
+   "cat": "AI",
+   "domain": "an agent authoring an Agent Skill queries this for the routing metadata that makes a skill activate, what belongs in SKILL.md against bundled references and scripts, evaluation and distribution, and the symptoms of a skill that never fires, fires on the wrong request, or stops steering",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-ai-helpers-skill-engineering",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "claude-code",
+     "agent-skills",
+     "skill-authoring",
+     "evaluation"
+    ]
+   }
+  },
+  {
+   "cat": "AI",
+   "domain": "an agent writing instruction text for a model (a request, a system prompt, CLAUDE.md, a tool description, a brief for another agent) queries this for how to state a rule so the model follows it, and how to debug a rule that gets ignored, output in the wrong shape, or a prompt that grew too long",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-ai-helpers-prompt-engineering",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "prompt-engineering",
+     "system-prompts",
+     "instructions",
+     "llm"
+    ]
+   }
+  },
+  {
+   "cat": "OPS",
+   "domain": "an agent instrumenting a service queries this for observability rules written for agents: structured logging, Prometheus metric types, names and label cardinality, StatsD and DogStatsD emission, OpenTelemetry spans, context propagation and semantic conventions, and correlation between the signals",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-backend",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "observability",
+     "prometheus",
+     "statsd",
+     "opentelemetry",
+     "tracing",
+     "logging"
+    ]
+   }
+  },
+  {
+   "cat": "OPS",
+   "domain": "an agent building a command-line tool or a shell script queries this for argument conventions, output streams, exit codes, configuration precedence and interactive terminal UX, and for shell strict mode, quoting, portability and common pitfalls",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-cli",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "cli",
+     "terminal-ux",
+     "shell-scripting",
+     "bash"
+    ]
+   }
+  },
+  {
+   "cat": "WRITE",
+   "domain": "an agent committing its work queries this for splitting a diff into atomic commits and ordering them, the quality gate before each commit, and commit message conventions (a subject that states the change, a body that records why instead of narrating the diff, breaking changes, trailers), with the validator that checks them",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-git-commit",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "git",
+     "commit-messages",
+     "atomic-commits",
+     "conventions"
+    ]
+   }
+  },
+  {
+   "cat": "API",
+   "domain": "an agent writing Go queries this for idioms, error handling, concurrency, testing, project layout and the toolchain features the module's go directive permits, plus Charm v2 terminal UIs (Bubble Tea, Bubbles, Lip Gloss, Huh), templ templates and Zog schema validation",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-golang",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "go",
+     "idioms",
+     "error-handling",
+     "concurrency",
+     "testing",
+     "bubbletea",
+     "templ"
+    ]
+   }
+  },
+  {
+   "cat": "OPS",
+   "domain": "an agent building on Grafana queries this for dashboard JSON (Classic and V2), PromQL, VictoriaMetrics MetricsQL and VictoriaLogs LogsQL query writing, unified alerting and notification routing, provisioning as code, and data-visualization rules for monitoring dashboards",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-grafana",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "grafana",
+     "promql",
+     "metricsql",
+     "logsql",
+     "alerting",
+     "dashboards",
+     "dataviz"
+    ]
+   }
+  },
+  {
+   "cat": "OPS",
+   "domain": "an agent changing self-hosted infrastructure queries this for Ansible under the ansible-core line a project pins, Docker and Podman containers with Compose and Quadlet, Proxmox VE guests, storage and clustering, nftables, DNS, reverse proxies and tunnels, and the evidence that closes an infrastructure change",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-infrastructure",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "ansible",
+     "docker",
+     "podman",
+     "proxmox",
+     "networking",
+     "nftables",
+     "self-hosted"
+    ]
+   }
+  },
+  {
+   "cat": "WEB",
+   "domain": "an agent writing JavaScript or TypeScript queries this for language semantics, the type system and tsconfig, the Node.js and Bun runtimes, and Vitest, each tied to the engine, runtime or compiler version the project pins",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-javascript",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "javascript",
+     "typescript",
+     "nodejs",
+     "bun",
+     "vitest"
+    ]
+   }
+  },
+  {
+   "cat": "WRITE",
+   "domain": "an agent contributing to a repository it does not maintain queries this for finding the project's AI-contribution rules before writing code, routing an issue and meeting its evidence bar, and shaping a pull request a volunteer reviewer can accept",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-open-source",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "open-source",
+     "contributing",
+     "pull-requests",
+     "issues",
+     "ai-policy"
+    ]
+   }
+  },
+  {
+   "cat": "API",
+   "domain": "an agent writing PHP queries this for modern PHP conventions, idioms and the type system, and for Pest and PHPUnit testing practice",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-php",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "php",
+     "idioms",
+     "type-system",
+     "pest",
+     "phpunit"
+    ]
+   }
+  },
+  {
+   "cat": "API",
+   "domain": "an agent writing Python queries this for modern Python conventions, idioms, typing and the toolchain, and for pytest fixtures, parametrization and mocking",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-python",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "python",
+     "idioms",
+     "typing",
+     "pytest"
+    ]
+   }
+  },
+  {
+   "cat": "API",
+   "domain": "an agent writing Rust queries this for ownership idioms, error handling, CPU parallelism with threads and rayon against async I/O with Tokio, the cargo, clippy and rustfmt toolchain, and testing with nextest, proptest, insta, criterion, mockall and rstest",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-rust",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "rust",
+     "ownership",
+     "error-handling",
+     "rayon",
+     "tokio",
+     "testing"
+    ]
+   }
+  },
+  {
+   "cat": "AI",
+   "domain": "an agent planning a change before writing code queries this for the DRAFT pipeline (requirements discovery, objective codebase research, alignment on a direction, vertical-slice phase framing, task decomposition) plus work-item writing, a project glossary, decision records and diagrams",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-the-blueprint",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "planning",
+     "requirements",
+     "codebase-research",
+     "task-decomposition",
+     "agents"
+    ]
+   }
+  },
+  {
+   "cat": "WRITE",
+   "domain": "an agent recording an architecture decision queries this for living ADRs that state the decision in force: when to write, rewrite or delete a record, the always-loaded one-line index, and what to do when code or a task conflicts with a recorded decision",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-the-blueprint-adr",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "adr",
+     "architecture-decisions",
+     "documentation",
+     "agents"
+    ]
+   }
+  },
+  {
+   "cat": "API",
+   "domain": "an agent changing code in any language queries this for the language-agnostic workflow: discovery before editing, splitting a change into reviewable units, comment and naming policy, and the evidence that lets it call a task done",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-the-coder",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "coding-workflow",
+     "code-review",
+     "naming",
+     "comments",
+     "agents"
+    ]
+   }
+  },
+  {
+   "cat": "AI",
+   "domain": "an agent writing CLAUDE.md or .claude/rules files queries this for which layer loads when, what content belongs in each, and why a stated rule gets ignored, cites a path that does not exist, or disappears after compaction",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-the-workflow-claude-md",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "claude-code",
+     "claude-md",
+     "instructions",
+     "context"
+    ]
+   }
+  },
+  {
+   "cat": "AI",
+   "domain": "an agent improving its own instructions queries this for how to harvest user corrections, retractions, tool errors and repeated procedures from Claude Code session transcripts and auto memory, and route each lasting lesson into the instruction file, permission rule or hook it belongs in, with the transcript-parsing and replay scripts that do it",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-the-workflow-debrief",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "claude-code",
+     "transcripts",
+     "self-improvement",
+     "corrections",
+     "hooks"
+    ]
+   }
+  },
+  {
+   "cat": "AI",
+   "domain": "an agent about to cross a context boundary (a session restart, a delegation, a compaction) queries this for how to triage a conversation into a standalone transfer document: decisions, constraints, resource identifiers, verification state and remaining work",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-the-workflow-handoff",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "claude-code",
+     "handoff",
+     "context-transfer",
+     "compaction"
+    ]
+   }
+  },
+  {
+   "cat": "WRITE",
+   "domain": "an agent drafting prose people read queries this for the AI-writing tells, the mechanisms that produce them, the thresholds that mark a passage, and edits that remove them without flattening the author's voice",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-the-writer",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "writing",
+     "ai-writing",
+     "prose",
+     "editing"
+    ]
+   }
+  },
+  {
+   "cat": "SEC",
+   "domain": "an agent building MCP/A2A security gates, scope guards, or trace verifiers queries this for clause-level IETF Internet-Drafts (RFC 8785 JCS trace verification, WIMSE context isolation, ML-DSA-65 post-quantum delegation, pre-release transactional compensation leases), the 100-scenario OWASP ASI01-ASI10 benchmark (DOI 10.57967/hf/11352), and reference Python verifiers",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "agentic-security-ietf-corpus",
+   "sources": [
+    {
+     "licence_hint": "Apache-2.0 — first-party author repo, LICENSE verified at e72caa0c3068",
+     "url": "https://github.com/drk-ram/agentic-security-ietf-corpus"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "agentic-security",
+     "mcp",
+     "a2a",
+     "ietf",
+     "owasp-asi",
+     "post-quantum",
+     "trace-verification",
+     "scope-guard"
+    ]
+   }
+  },
+  {
+   "cat": "AI",
+   "domain": "an agent formalizing spectral graph inequalities in Lean queries this for the edge-clique scalar certificate, completely positive spectral transfer and localized two-eigenvalue bound for finite noncomplete graphs",
+   "g7": {
+    "verdict": "PENDING",
+    "note": "Retrieval evaluation pending.",
+    "queries": [
+     "How does edgeLocalizedNoncompleteUnordered prove the localized two eigenvalue bound for noncomplete graphs?",
+     "Where is edgeCliqueNum defined as the largest clique containing an edge?",
+     "How does the homogeneous edge clique scalar certificate compress support to a clique?",
+     "How does the completely positive spectral lift use weighted Cauchy Schwarz to transfer a scalar certificate?",
+     "Why is the second ordered adjacency eigenvalue nonnegative when the graph has a nonedge?"
+    ]
+   },
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "kkp-localized-spectral-bound",
+   "sources": [
+    {
+     "licence_hint": "Apache-2.0; see LICENSE and bundled attribution at the pinned commit",
+     "url": "https://github.com/shaikidris/kkp-localized-spectral-bound"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "lean4",
+     "formal-verification",
+     "spectral-graph-theory",
+     "edge-clique-bounds"
+    ]
+   }
+  },
+  {
+   "cat": "OPS",
+   "domain": "an agent building or maintaining a local-first file-automation engine queries this for workflow-graph execution, scope-enforced filesystem mutations, dry-run and approval policy, append-only audit and rollback, the .ldsq DSL grammar and compiler, and the CLI contracts",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "lokdocsqr",
+   "sources": [
+    {
+     "licence_hint": "Apache-2.0; first-party, LICENSE verified at e17f591b71d0, see manifest review",
+     "url": "https://github.com/badretd/lokdocsqr"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "file-automation",
+     "workflow-engine",
+     "local-first",
+     "python",
+     "audit",
+     "rollback",
+     "dsl"
+    ]
+   }
+  },
+  {
+   "cat": "HEALTH",
+   "domain": "an agent building ocean and coastal-safety software for Brazil queries this for how wave models (WAVEWATCH III-style physics on CPU/GPU in Rust), bathing-water quality, rip currents, storm surges and beach alerts are sourced, modelled and served: the marola water app and its backend, its open ocean data store layout, sourced Portuguese marine-safety notes, the marolaGPT fine-tune, and alert bots for the South of Brazil",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "marola-ocean",
+   "sources": [
+    {
+     "licence_hint": "CC-BY-4.0 AND AGPL-3.0-only AND MIT (REUSE.toml); first-party, reviewed at ba501bb9082b, see manifest review",
+     "url": "https://github.com/marola-dev/marola"
+    },
+    {
+     "licence_hint": "MIT; first-party, LICENSE verified at 7061a08e643c",
+     "url": "https://github.com/marola-dev/marola-app"
+    },
+    {
+     "licence_hint": "MIT; first-party, LICENSE verified at 3db811386ae4",
+     "url": "https://github.com/marola-dev/marola-oods"
+    },
+    {
+     "licence_hint": "CC-BY-4.0 AND MIT; marola-bench/ is all rights reserved and excluded via paths, see manifest review",
+     "url": "https://github.com/marola-dev/marola-research"
+    },
+    {
+     "licence_hint": "MIT AND CC-BY-4.0 (REUSE.toml); first-party, reviewed at 1137cd4745b3",
+     "url": "https://github.com/marola-dev/marola-corpus"
+    },
+    {
+     "licence_hint": "MIT; first-party, LICENSE verified at e63f0ad6520e",
+     "url": "https://github.com/marola-dev/marola-ml"
+    },
+    {
+     "licence_hint": "MPL-2.0; first-party, LICENSE verified at 0c098fe1b039",
+     "url": "https://github.com/h0ffmann/chaceon"
+    },
+    {
+     "licence_hint": "MIT; first-party, LICENSE verified at 32aa2ef4a1ee",
+     "url": "https://github.com/h0ffmann/ww3-dia-gpu-v2"
+    },
+    {
+     "licence_hint": "MPL-2.0; first-party, LICENSE verified at a6675479bebc",
+     "url": "https://github.com/h0ffmann/astrbot_dw_ext_br_south_disaster"
+    },
+    {
+     "licence_hint": "MPL-2.0; first-party, LICENSE verified at 12b71ac048ad",
+     "url": "https://github.com/h0ffmann/astrbot_dw_ext_br_south_waterq"
+    },
+    {
+     "licence_hint": "MPL-2.0 AND ODbL-1.0 (REUSE.toml); first-party, reviewed at d69858c13066",
+     "url": "https://github.com/piabrota/alerts"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "BR",
+    "topics": [
+     "ocean",
+     "waves",
+     "wavewatch-iii",
+     "bathing-water",
+     "coastal-safety",
+     "rust",
+     "brazil"
+    ]
+   }
+  },
+  {
+   "cat": "OPS",
+   "domain": "an agent working on ShaniOS tooling queries this for how the Chronoa AI assistant, niri/Quickshell desktop shell, OS install media, builder, deploy, keyring, pkgbuilds, reusable CI workflows, docs, blog and wiki are assembled at the pinned shani8dev commits",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "shani8dev",
+   "sources": [
+    {
+     "licence_hint": "GPL-3.0-only (approach-only) x11, MIT x2, BSD-3-Clause x1; per-repo review blocks in hub/shani8dev.json; 5 repos excluded (no LICENSE file): shani-backup, shani-docs, shani-repo, shani-website, shani-wiki",
+     "url": "hub/shani8dev.json"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "shanios",
+     "linux-desktop",
+     "ai-assistant",
+     "shell",
+     "os-tooling",
+     "ci",
+     "pkgbuilds"
+    ]
+   }
+  },
+  {
+   "cat": "AI",
+   "domain": "an agent running or coordinating several coding agents (Claude Code, Codex, OpenCode, Gemini CLI) in one tmux workspace queries this for session lifecycle and status detection, git worktrees per session, the MCP tools for messaging and driving other sessions and terminals, SSH-connected remote hosts, notifications, and the configuration file",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "agent-manager",
+   "sources": [
+    {
+     "licence_hint": "Apache-2.0; first-party, LICENSE verified at ed8e52d79ee8 (v0.48.1), see manifest review",
+     "url": "https://github.com/wainmann/agent-manager"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "claude-code",
+     "codex",
+     "tmux",
+     "multi-agent",
+     "mcp"
+    ]
+   }
+  },
+  {
+   "cat": "SEC",
+   "domain": "An agent implementing Python security-assessment components queries selected HunterQA-AI references for native GPO policy-file review, assessment sessions, cloud-token-vault tests, read-only AD analysis, bounded AWS inventory, and cooperative host-local quotas. Ten source/test excerpts plus MIT LICENSE only; not a standalone application or proof of real-provider validation. Exact-file-aware ingestion is required; no whole-repository fallback.",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "hunterqa-selected-security-components",
+   "sources": [
+    {
+     "licence_hint": "MIT; owner-reviewed pinned LICENSE; exact files only",
+     "url": "https://github.com/ManeaAl-Shabrain/HunterQA-AI"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "security-assessment",
+     "python",
+     "active-directory",
+     "gpo",
+     "aws"
+    ]
+   }
+  },
+  {
+   "cat": "OPS",
+   "domain": "An agent writing ESP32-P4 firmware queries this for stepper-motor motion control, e-stop and safety interlocks, LVGL touch UI on the GUITION JC4880P443 board, FreeRTOS task layout and LittleFS settings storage, from a working PlatformIO/arduino-esp32 TIG welding rotator.",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "esp32-p4-welding-positioner",
+   "sources": [
+    {
+     "licence_hint": "MIT AND Apache-2.0; reviewed at pin 35932fae3d2c, see manifest review",
+     "url": "https://github.com/catorendal-a11y/DIY-Welding-Positioner-ESP32-P4"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "esp32-p4",
+     "embedded",
+     "stepper-motor",
+     "lvgl",
+     "freertos",
+     "arduino-esp32"
+    ]
+   }
+  },
+  {
+   "cat": "AI",
+   "domain": "An agent building MCP memory servers or Python FastAPI Streamable HTTP/SSE gateways queries this for bi-temporal fact supersession (valid_from, valid_until, superseded_by), Okapi BM25 plus 2-hop graph token-budgeted context compilation, semantic contradiction audits, SHA-256 Merkle integrity verification, TruthGate grounded source-bundle exports, and an interactive serverless developer portal.",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "cortex-mcp",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party owner repo, LICENSE verified at a63623f7d314, see manifest review",
+     "url": "https://github.com/codesphere-u/cortex-mcp"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "mcp",
+     "bitemporal-memory",
+     "knowledge-graph",
+     "context-compiler",
+     "bm25",
+     "fastapi",
+     "python"
+    ]
+   }
+  },
+  {
+   "cat": "WRITE",
+   "domain": "An agent writing bilingual C++ technical docs or study material queries this for compile-verified minimal reproductions of C++ pitfalls, one-to-one EN/ZH article pairs for a concept, and the actual header implementations with tests inside a 43-stage learning project.",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "cppuccino",
+   "sources": [
+    {
+     "licence_hint": "MIT; reviewed LICENSE at the pinned commit, see manifest review block",
+     "url": "https://github.com/polarours/Cppuccino.git"
+    }
+   ],
+   "status": "candidate",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "cpp",
+     "bilingual-docs",
+     "pitfalls",
+     "examples",
+     "study-notes"
+    ]
+   }
+  },
+  {
+   "cat": "LAW",
+   "domain": "An agent answering Chinese civil, commercial, corporate, audit, accounting, data-security, or capital-market regulation questions queries this for exact PRC statutory text split one pure-text file per article (Civil Code, Company Law 2023, Securities Law, Data Security Law, PIPL, CSRC & MoF accounting rules, SPC securities misrepresentation interpretation).",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "cn-statutes",
+   "sources": [
+    {
+     "licence_hint": "CC0-1.0 / PRC Copyright Law Art. 5(1) statutory public domain; verified at pin 11ff988beb67 (GitHub spdx_id CC0-1.0), pre-registered blind suite backlog/g7-cn-statutes-2026-11.json",
+     "url": "https://github.com/wasabihu/corpus-cn-statutes"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "CN",
+    "topics": [
+     "chinese-law",
+     "statutes",
+     "securities-law",
+     "accounting-standards",
+     "data-security",
+     "public-domain"
+    ]
+   }
+  },
+  {
+   "cat": "HEALTH",
+   "domain": "An agent auditing drug efficacy claims, sample sizes, confidence intervals, or adverse-event tables queries this for 55 table-verified quantitative clinical trial Markdown pipe-table records (271 tables) from US NIH/NLM ClinicalTrials.gov v2 (US-government public domain; attribution requested; non-US rights reserved) and Europe PMC Open Access JATS XML papers (CC-BY-4.0), complementing corpus-dailymed.",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "clinical-trials-outcomes",
+   "sources": [
+    {
+     "licence_hint": "US-government public domain (NLM ClinicalTrials.gov; attribution requested; non-US rights reserved) AND CC-BY-4.0; ClinicalTrials.gov attribution & retrieval date (2026-11-21) plus full JATS Section 3(a) attribution verified at pin 086fc293e58a (GitHub spdx_id CC-BY-4.0), pre-registered blind suite backlog/g7-clinical-trials-outcomes-2026-11.json",
+     "url": "https://github.com/wasabihu/corpus-clinical-trials"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "clinical-trials",
+     "clinicaltrials-gov",
+     "biomedical-nlp",
+     "tables",
+     "dailymed",
+     "cc-by-4"
+    ]
+   }
+  },
+  {
+   "cat": "AI",
+   "domain": "An agent building a tool executor that must not leave partial side effects queries this for a transactional try-then-commit pattern: prepare and validate before commit, journal each step so an interrupted run resumes, compensate or roll back a failed commit, and the plugin API that exposes the boundary to the host agent.",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "forgebox",
+   "sources": [
+    {
+     "licence_hint": "MIT; reviewed LICENSE at pin, see manifest",
+     "url": "https://github.com/nosliwhtes/forgebox"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "hermes-agent",
+     "plugin",
+     "transactions",
+     "rollback",
+     "python"
+    ]
+   }
+  },
+  {
+   "cat": "AI",
+   "domain": "An agent building developer-productivity or stand-up tooling queries this for Shiplogue's multi-agent capture, MCP tools, grounded draft generation, and cloud review/posting workflow.",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "shiplogue",
+   "sources": [
+    {
+     "licence_hint": "MIT; reviewed root and extension LICENSE at pin, see manifest review",
+     "url": "https://github.com/Phenzic/shiplogue"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "standup",
+     "developer-productivity",
+     "mcp",
+     "claude-code",
+     "codex"
+    ]
+   }
+  },
+  {
+   "cat": "WEB",
+   "domain": "An agent building financial or time-series charts queries this for TradingView lightweight-charts time-scale logical-to-coordinate mapping, price-scale autoscale/log/percentage modes, custom series pane views, crosshair magnet positioning, and canvas plugin primitives.",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "lightweight-charts",
+   "sources": [
+    {
+     "licence_hint": "Apache-2.0; reviewed LICENSE at pinned commit, see manifest",
+     "url": "https://github.com/tradingview/lightweight-charts"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "charting",
+     "financial-charts",
+     "canvas",
+     "typescript",
+     "timeseries"
+    ]
+   }
+  },
+  {
+   "cat": "WEB",
+   "domain": "An agent building 2D Canvas or SVG graphics and chart renderers queries this for ecomfe/zrender dirty-rect canvas painting, virtual-DOM SVG patching, bounding-rect matrix hit testing, keyframe animation timelines, and bezier path proxies.",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "zrender",
+   "sources": [
+    {
+     "licence_hint": "BSD-3-Clause; reviewed LICENSE at pinned commit, see manifest",
+     "url": "https://github.com/ecomfe/zrender"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "charting",
+     "canvas",
+     "svg",
+     "2d-graphics",
+     "typescript"
+    ]
+   }
+  },
+  {
+   "cat": "WEB",
+   "domain": "An agent implementing candlestick/K-line financial charts queries this for KLineChart bar spacing and zoom coordinates, technical indicator registration and tooltip rendering, interactive overlay drawing/hit-testing, and logarithmic Y-axis ticks.",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "klinecharts",
+   "sources": [
+    {
+     "licence_hint": "Apache-2.0; reviewed LICENSE at pinned commit, see manifest",
+     "url": "https://github.com/klinecharts/KLineChart"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "charting",
+     "candlestick",
+     "financial-charts",
+     "canvas",
+     "typescript"
+    ]
+   }
+  },
+  {
+   "cat": "WEB",
+   "domain": "An agent implementing Apache ECharts visualisations or custom chart extensions queries this for Cartesian2D coordinate systems, candlestick/bar/line series layout, dataZoom slider/inside processors, axisPointer tooltip triggers, and LTTB decimation/progressive rendering.",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "echarts",
+   "sources": [
+    {
+     "licence_hint": "Apache-2.0 AND BSD-3-Clause; reviewed LICENSE at pinned commit, see manifest",
+     "url": "https://github.com/apache/echarts"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "charting",
+     "data-visualization",
+     "echarts",
+     "typescript",
+     "canvas"
+    ]
+   }
+  },
+  {
+   "cat": "API",
+   "domain": "An agent building crypto exchange integrations or market-data pipelines queries this for CCXT base Exchange internals: token/leaky-bucket rate throttling, WebSocket orderbook cache delta updates, HMAC/RSA request signing, tick-size decimal precision rounding, and WS reconnect/heartbeat handling.",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "ccxt",
+   "sources": [
+    {
+     "licence_hint": "MIT; reviewed LICENSE at pinned commit, see manifest",
+     "url": "https://github.com/ccxt/ccxt"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "crypto",
+     "exchange-api",
+     "trading",
+     "websocket",
+     "typescript"
+    ]
+   }
+  }
  ],
  "lanes": [
   "A",
   "B"
  ],
- "note": "licence_hint is a HINT (memory + detector shape), never the verdict. Gate G4 requires a human review block at the pinned SHA; several hints below WILL be wrong \u2014 that is the point of the gate. domain is the G1 sentence. cat/lane drive wave assignment (PROGRAM-100.md \u00a74/\u00a78).",
+ "note": "licence_hint is a HINT (memory + detector shape), never the verdict. Gate G4 requires a human review block at the pinned SHA; several hints below WILL be wrong — that is the point of the gate. domain is the G1 sentence. cat/lane drive wave assignment (PROGRAM-100.md §4/§8).",
  "opened": "2026-10-02",
  "program": "corpus-hub-100",
  "refreshes": [

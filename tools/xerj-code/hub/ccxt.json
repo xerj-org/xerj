@@ -1,0 +1,24 @@
+{
+ "corpus": "ccxt",
+ "cloned_at": "2026-12-13T19:30:00Z",
+ "repos": [
+  {
+   "repo": "ccxt",
+   "url": "https://github.com/ccxt/ccxt",
+   "licence": "MIT",
+   "sha": "4f2eb4cc742ad3636839692edbe7ca13e6106eed",
+   "files": 33,
+   "bytes": 1084479,
+   "paths": [
+    "ts/src/base"
+   ],
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "xerj-team",
+    "at": "2026-12-13",
+    "note": "Read LICENSE.txt directly at pin 4f2eb4cc742a (MIT License, Copyright (c) 2024 Igor Kroitor). Scoped to ts/src/base core runtime (33 files, 1,477 indexed records) to avoid 100+ generated per-exchange wrappers dominating retrieval. Retrieval spot-check passed 5/5 queries in top-5."
+   }
+  }
+ ]
+}

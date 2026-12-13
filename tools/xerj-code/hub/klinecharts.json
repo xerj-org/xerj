@@ -1,0 +1,24 @@
+{
+ "corpus": "klinecharts",
+ "cloned_at": "2026-12-13T19:30:00Z",
+ "repos": [
+  {
+   "repo": "KLineChart",
+   "url": "https://github.com/klinecharts/KLineChart",
+   "licence": "Apache-2.0",
+   "sha": "4a67cb9c0ac5395b0f0c65197ba5c1230b09cda0",
+   "files": 154,
+   "bytes": 658768,
+   "paths": [
+    "src"
+   ],
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "xerj-team",
+    "at": "2026-12-13",
+    "note": "Read LICENSE directly at pin 4a67cb9c0ac5 (Apache License 2.0). Scoped to src (154 files, 1,164 indexed records). Retrieval spot-check passed 5/5 queries in top-5 (candlestick bar spacing, technical indicators, overlays, Y-axis precision, crosshair/pane layout)."
+   }
+  }
+ ]
+}

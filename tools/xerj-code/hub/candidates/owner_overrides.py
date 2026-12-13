@@ -147,7 +147,48 @@ def render_md_row(r: dict) -> str:
 
 
 def _ledger_files(authors: Path) -> list[Path]:
-    return sorted(authors.glob("CONTRIBUTORS*.jsonl"))
+    return sorted(
+        authors.glob("CONTRIBUTORS*.jsonl"),
+        key=lambda p: int(p.stem.partition("-")[2] or 1),
+    )
+
+
+def _insert_md_row(md: list[str], row_text: str, shelf: str) -> bool:
+    """Insert row_text into CONTRIBUTORS.md under its shelf table (or end)."""
+    if row_text in md:
+        return False
+    if shelf:
+        heading = f"## {shelf}"
+        for i, line in enumerate(md):
+            if line.strip() == heading:
+                # Find the end of this section's table
+                j = i + 1
+                while j < len(md) and not md[j].startswith("## "):
+                    j += 1
+                k = j
+                while k > i + 1 and not md[k - 1].strip():
+                    k -= 1
+                md.insert(k, row_text)
+                return True
+    md.append(row_text)
+    return True
+
+
+def _target_ledger(authors: Path, ledgers: dict[Path, list[str]]) -> Path:
+    """Return the highest-numbered CONTRIBUTORS*.jsonl shard with room under 4.8 MB."""
+    ordered = sorted(ledgers, key=lambda p: int(p.stem.partition("-")[2] or 1))
+    if not ordered:
+        p = authors / "CONTRIBUTORS.jsonl"
+        ledgers[p] = []
+        return p
+    last = ordered[-1]
+    cur_bytes = sum(len(l.encode("utf-8")) + 1 for l in ledgers[last])
+    if cur_bytes < 4_800_000:
+        return last
+    n = int(last.stem.partition("-")[2] or 1) + 1
+    nxt = authors / f"CONTRIBUTORS-{n}.jsonl"
+    ledgers[nxt] = []
+    return nxt
 
 
 def plan(authors: Path, overrides: list[dict],
@@ -190,18 +231,26 @@ def plan(authors: Path, overrides: list[dict],
     for e in overrides:
         slug, old = e["corpus"], e.get("replaces")
         names = [slug] + ([old] if old else [])
+        restore = e.get("restore")
         if set(names) & gone:
             problems.append(f"{slug}: on do-not-contact.json (no-include) - not re-adding")
+            continue
+        if restore and banned and banned_by(restore.get("ledger") or {}, banned):
+            problems.append(f"{slug}: on do-not-contact.json (no-include) - not restoring")
             continue
 
         # manifest
         src = next((authors / f"{n}.json" for n in names if (authors / f"{n}.json").exists()), None)
         if src is None:
-            problems.append(f"{slug}: no manifest ({' or '.join(names)}.json); "
-                            "the pipeline dropped it (opt-out?) - not re-adding")
-            continue
-        want = dump_manifest(patch(json.loads(src.read_text(encoding="utf-8")),
-                                   {"corpus": slug, **e["manifest"]}))
+            if restore and isinstance(restore.get("manifest"), dict):
+                base_manifest = restore["manifest"]
+            else:
+                problems.append(f"{slug}: no manifest ({' or '.join(names)}.json); "
+                                "the pipeline dropped it (opt-out?) - not re-adding")
+                continue
+        else:
+            base_manifest = json.loads(src.read_text(encoding="utf-8"))
+        want = dump_manifest(patch(base_manifest, {"corpus": slug, **e["manifest"]}))
         dst = authors / f"{slug}.json"
         if not dst.exists() or dst.read_text(encoding="utf-8") != want:
             writes[dst] = want
@@ -212,6 +261,14 @@ def plan(authors: Path, overrides: list[dict],
         hits = [(p, i) for p, lines in ledgers.items() for i, l in enumerate(lines)
                 if l.strip() and json.loads(l).get("corpus") in names]
         if not hits:
+            if restore and isinstance(restore.get("ledger"), dict):
+                before = restore["ledger"]
+                row = patch(before, {"corpus": slug, **e["ledger"]})
+                lp = _target_ledger(authors, ledgers)
+                ledgers[lp].append(dump_row(row))
+                if md and _insert_md_row(md, render_md_row(row), row.get("shelf") or ""):
+                    md_changed = True
+                continue
             problems.append(f"{slug}: no ledger row")
             continue
         (lp, li), dupes = hits[0], hits[1:]
@@ -226,7 +283,11 @@ def plan(authors: Path, overrides: list[dict],
         new_link = f"| [{row['repo']}]({row['repo_url']}) |"
         idx = [i for i, l in enumerate(md) if l.startswith(old_link) or l.startswith(new_link)]
         if md and not idx:
-            problems.append(f"{slug}: no CONTRIBUTORS.md row")
+            if restore:
+                if _insert_md_row(md, render_md_row(row), row.get("shelf") or ""):
+                    md_changed = True
+            else:
+                problems.append(f"{slug}: no CONTRIBUTORS.md row")
         for i in idx:
             r = render_md_row(row)
             if md[i] != r:
@@ -235,7 +296,7 @@ def plan(authors: Path, overrides: list[dict],
 
     for p, lines in ledgers.items():
         text = "\n".join(lines) + "\n" if lines else ""
-        if text != p.read_text(encoding="utf-8"):
+        if not p.exists() or text != p.read_text(encoding="utf-8"):
             writes[p] = text
     if md_changed:
         writes[md_path] = "\n".join(md) + "\n"

@@ -181,6 +181,110 @@
      "crates/repl-app"
     ]
    }
+  },
+  {
+   "corpus": "kaikegm--zerojwt",
+   "issue": 3871,
+   "approved": "Owner request in #3871, applied 2026-12-13.",
+   "request": "Owner (@KaikeGM): re-pin to tag v2/v2.4.0 (commit c2f8453c5bbd2374bbeff7228ee03b67d5d955d8, MIT at pin), enable weekly refresh, and add REGION: BR tag.",
+   "manifest": {
+    "repos.0.sha": "c2f8453c5bbd2374bbeff7228ee03b67d5d955d8",
+    "repos.0.licence": "MIT (LICENSE file at pin c2f8453c5bbd, GitHub licence API 2026-12-13)",
+    "repos.0.review.note": "Inclusion consented by the commit author by email at 2026-10-23T21:28Z (receipt ba6304f9cbe1); originally selected commit 3fccd2fde4eb. Re-pinned to tag v2/v2.4.0 (c2f8453c5bbd) with REGION: BR and weekly refresh at the owner's request (#3871). LICENSE file at pin c2f8453c5bbd detected as MIT by the GitHub licence API on 2026-12-13; used under that licence with attribution.",
+    "tags.region": "BR"
+   },
+   "ledger": {
+    "pin.sha": "c2f8453c5bbd2374bbeff7228ee03b67d5d955d8",
+    "pin.to": "tag v2/v2.4.0 (owner request, #3871)",
+    "region": "BR"
+   },
+   "refresh": "weekly"
+  },
+  {
+   "corpus": "ariaci--rawverx",
+   "issue": 3854,
+   "approved": "Owner request in #3854 (accidental withdraw + re-add on 2026-10-29; dropped in #3074 refresh), restored 2026-12-13.",
+   "request": "Owner (@ariaci): restore ariaci/rawverx with original contributor attribution after accidental withdraw and re-add on 2026-10-29.",
+   "manifest": {},
+   "ledger": {},
+   "restore": {
+    "manifest": {
+     "corpus": "ariaci--rawverx",
+     "cloned_at": null,
+     "status": "draft",
+     "shelf": "API",
+     "domain": "an agent working on Go queries this for how ariaci/rawverx implements it: A lightweight, idiomatic Go library for application version information (selected work: the project root, genverx)",
+     "repos": [
+      {
+       "repo": "rawverx",
+       "url": "https://github.com/ariaci/rawverx",
+       "sha": "e87df71b42af25b67ca1c5cf69359ad40d912dfa",
+       "licence": "MIT (LICENSE file at pin e87df71b42af, GitHub licence API 2026-12-13)",
+       "review": {
+        "spdx": "MIT",
+        "use": "adapt-with-attribution",
+        "by": "author-consent",
+        "at": "2026-10-18T20:02Z",
+        "consent_receipt": "60f949835b04",
+        "note": "Inclusion consented by the commit author by email at 2026-10-18T20:02Z (receipt 60f949835b04); selected commit e87df71b42af: \"* initial implementation of appverx and genverx\". Restored after accidental withdrawal and re-add on 2026-10-29 at the owner's request (#3854). LICENSE file at pin e87df71b42af detected as MIT by the GitHub licence API on 2026-12-13; used under that licence with attribution."
+       }
+      }
+     ]
+    },
+    "ledger": {
+     "corpus": "ariaci--rawverx",
+     "repo": "ariaci/rawverx",
+     "repo_url": "https://github.com/ariaci/rawverx",
+     "shelf": "API",
+     "topics": [],
+     "contributor": {
+      "login": "ariaci",
+      "profile": "https://github.com/ariaci",
+      "name": "Patrick Morgenstern",
+      "owns_repo": true
+     },
+     "consent": {
+      "at": "2026-10-18T20:02Z",
+      "receipt": "60f949835b04",
+      "channel": "email reply to Corpus Hub outreach",
+      "scope": "the selected work in this repository, under the repository's licence, with attribution",
+      "attribution_asked": true,
+      "link_asked": false
+     },
+     "contribution": {
+      "commit": "e87df71b42af25b67ca1c5cf69359ad40d912dfa",
+      "commit_url": "https://github.com/ariaci/rawverx/commit/e87df71b42af25b67ca1c5cf69359ad40d912dfa",
+      "title": "* initial implementation of appverx and genverx",
+      "committed_at": "2026-09-24T16:06:44Z",
+      "files": 4,
+      "lines": 266,
+      "areas": [
+       "the project root",
+       "genverx"
+      ],
+      "langs": [
+       "Go"
+      ]
+     },
+     "pin": {
+      "sha": "e87df71b42af25b67ca1c5cf69359ad40d912dfa",
+      "to": "selected commit"
+     },
+     "licence": {
+      "spdx": "MIT",
+      "suggested_use": "adapt-with-attribution",
+      "reviewed": true,
+      "basis": "LICENSE file",
+      "at_pin": "MIT"
+     },
+     "repo_stars": 1,
+     "scope": {
+      "maintainer": "ariaci",
+      "whole_repo": true,
+      "paths": []
+     }
+    }
+   }
   }
  ]
 }

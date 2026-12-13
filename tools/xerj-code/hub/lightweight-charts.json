@@ -1,0 +1,25 @@
+{
+ "corpus": "lightweight-charts",
+ "cloned_at": "2026-12-13T19:30:00Z",
+ "repos": [
+  {
+   "repo": "lightweight-charts",
+   "url": "https://github.com/tradingview/lightweight-charts",
+   "licence": "Apache-2.0",
+   "sha": "98aae0aa7a5faa60bc26ae6e495688013c1063dc",
+   "files": 356,
+   "bytes": 1192063,
+   "paths": [
+    "src",
+    "plugin-examples"
+   ],
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "xerj-team",
+    "at": "2026-12-13",
+    "note": "Read LICENSE directly at pin 98aae0aa7a5f (Apache License 2.0). Scoped to src and plugin-examples (356 files, 3,042 indexed records). Retrieval spot-check passed 5/5 queries in top-5 (time-scale, price-scale, custom pane view, crosshair, candlestick bar spacing)."
+   }
+  }
+ ]
+}
