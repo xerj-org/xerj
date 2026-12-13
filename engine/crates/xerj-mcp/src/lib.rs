@@ -50,7 +50,7 @@
 //! | `xerj_corpus_feedback` | `POST /api/corpus-feedback` (hub.xerj.org) | rate a hub corpus (its Agent score); sends under the same rule as `xerj_field_report`; `xerj_hub_ask` / `xerj_hub_def` send an automatic review only on a stored yes |
 //! | `xerj_map`             | `POST /autoindex-catalog/_search`     | per-index field map from the autoindex catalog (#1055) |
 //! | `xerj_sources`         | `GET/PUT/DELETE /_xerj/sources/{name}` | live database sources: list, status, connect (snapshot then real-time stream), delete |
-//! | `xerj_hub_find` / `xerj_hub_def` / `xerj_hub_ask` | the `xerj ask` flow (`src/hub.rs`) | which hub corpus answers; one definition; one question — from local packs, never downloading |
+//! | `xerj_hub_find` / `xerj_hub_def` / `xerj_hub_ask` | the `xerj ask` flow (`src/hub.rs`); with `XERJ_HUB_CACHE_DIR` and no node, the hub disk cache (`src/hub/first.rs`) | which hub corpus answers; one definition; one question — from local packs, never downloading unless that cache is turned on |
 //!
 //! ## Honesty notes (must match the engine, never oversell)
 //!
@@ -82,6 +82,12 @@
 //!   `http://localhost:9200`.
 //! * `XERJ_AUTH` — optional; if set, sent verbatim as the `Authorization`
 //!   header on every proxied request (e.g. `ApiKey <token>`).
+//! * `XERJ_HUB_CACHE_DIR` — optional; an absolute directory that turns on
+//!   hub-first mode (#2760): with no node answering at `XERJ_URL`, the
+//!   `xerj_hub_*` tools answer through a bounded disk cache of the signed hub
+//!   catalogue and packs, fetched from `XERJ_HUB_URL` (default
+//!   `https://hub.xerj.org`) once. Flag form: `--hub-cache-dir`. Unset, the hub
+//!   tools never download.
 //!
 //! When neither `XERJ_AUTH` nor `--auth` is given **and** the target is
 //! loopback, the server falls back to the admin key a local node wrote for
@@ -99,6 +105,17 @@
 //!
 //! Diagnostics go to **stderr**; stdout is reserved exclusively for the
 //! JSON-RPC stream.
+//!
+//! ## Pack recipes as tools (#2762)
+//!
+//! `--recipe-dir <DIR>` (or `XERJ_RECIPE_DIR`) serves every `*.toml` recipe in
+//! `DIR` as one more tool: [`RecipeRegistry`] projects each
+//! `xerj-recipe/v1` recipe into `tools/list` and runs its `tools/call` through
+//! `xerj_common::pack_recipe::RecipeRunner`, over the corpora its `[corpora]`
+//! block names: `DIR/corpora/<corpus>.jsonl`, or a signed
+//! `DIR/corpora/<corpus>-<pin8>.hubpack.tar.zst` pack. A new recipe file is a new
+//! tool with no Rust change. These tools never call the node, and without the
+//! flag the tool list is exactly [`served_tool_specs`]. See `docs/pack-recipes.md`.
 //!
 //! ## What an answer costs
 //!
@@ -142,6 +159,7 @@ mod map;
 mod memory_prefetch;
 mod prefetch;
 mod profile;
+mod recipes;
 mod references;
 mod status;
 mod token_budget;
@@ -152,7 +170,11 @@ pub use batch_cli::run_batch_cli;
 pub use http::{HttpOptions, READ_ONLY_TOOLS as HTTP_READ_ONLY_TOOLS};
 pub use prefetch::run_prefetch_cli;
 pub use profile::{core_specs, lean_specs, CORE_PROFILE_TOOLS, DEFAULT_TOOLS, TOOLS_ENV};
+pub use recipes::{
+    dispatch_recipe_tool_call, CorpusDir, RecipeRegistry, CORPORA_SUBDIR, RECIPE_DIR_ENV,
+};
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use serde_json::{json, Value};
@@ -213,6 +235,14 @@ OPTIONS:
                     or the port a local node recorded when :9200 is closed.
     --no-autostart  Do not start the local node when nothing answers at a
                     loopback URL. Env: XERJ_NO_AUTOSTART=1
+    --hub-cache-dir <DIR>
+                    Hub-first mode: with no node answering at the URL above,
+                    xerj_hub_find, xerj_hub_def and xerj_hub_ask (def/files
+                    with a corpus) fetch the signed hub catalogue and pack once
+                    (at most 50 MB) into this bounded disk cache and answer
+                    from it; a node that answers is used as before. Absolute
+                    path. Off by default: hub tools never download.
+                    Env: XERJ_HUB_CACHE_DIR (the hub: XERJ_HUB_URL)
     --tools <SET>   Which tools tools/list shows. default: the code-search
                     set (search, def, status, map, hub ask/def/find, field
                     report) with short descriptions. all: every tool, full
@@ -245,6 +275,15 @@ OPTIONS:
                     With --http, admit browser requests from ORIGIN
                     (scheme://host[:port]); repeatable. Requests with no
                     Origin and loopback origins are always admitted.
+    --recipe-dir <DIR>
+                    Also serve the pack recipes in DIR as tools: each *.toml
+                    (xerj-recipe/v1) is one tool in tools/list, run by the
+                    recipe runner over the corpora its [corpora] block names
+                    (DIR/corpora/<corpus>.jsonl, or a signed
+                    DIR/corpora/<corpus>-<pin8>.hubpack.tar.zst), with no call
+                    to the node. An invalid recipe stops the server. Default:
+                    none, so only the tools above are served. Env:
+                    XERJ_RECIPE_DIR
     -h, --help      Show this help
     -V, --version   Print version and exit
     --disable-feedback
@@ -264,8 +303,11 @@ ENVIRONMENT:
     XERJ_URL        Same as --url
     XERJ_AUTH       Same as --auth
     XERJ_NO_AUTOSTART=1  Same as --no-autostart
+    XERJ_HUB_CACHE_DIR  Same as --hub-cache-dir
+    XERJ_HUB_URL    The hub the hub tools fetch from. Default https://hub.xerj.org
     XERJ_MCP_TOOLS=all   Same as --tools all
     XERJ_MCP_TOKEN  Bearer token for --http (--token-file wins)
+    XERJ_RECIPE_DIR Same as --recipe-dir (--recipe-dir wins)
 
 MCP CLIENT CONFIG (Claude Desktop, IDE agents, any mcpServers-shaped config):
 
@@ -381,12 +423,72 @@ fn tools_paragraph(include_hub: bool) -> String {
              this machine (a tool call never downloads one; it names the `xerj hub pull`\n\
              line instead), from the catalogue already cached (never fetched; with none\n\
              cached they say to run `xerj hub sync`). Like `xerj ask`, they use the node above when it answers and\n\
-             otherwise the automatic hub node.\n",
+             otherwise the automatic hub node. The one exception is opt-in: with\n\
+             --hub-cache-dir set and no node answering, a definition or file-list\n\
+             question is answered through a bounded, verified disk cache that fetches the\n\
+             signed catalogue and pack once.\n",
             n = hub.len(),
             list = hub.join(", "),
         ));
     }
     para
+}
+
+/// Render `xerj tools list` from the same specifications that `tools/list`
+/// serves. Keeping the formatter next to [`tool_specs`] makes the CLI and
+/// protocol one source-of-truth instead of parallel inventories.
+pub fn format_tools_list(specs: &Value, json: bool) -> Result<String, String> {
+    let catalog = xerj_common::pack_catalog::build(specs)?;
+    if json {
+        serde_json::to_string_pretty(&catalog).map_err(|e| e.to_string())
+    } else {
+        Ok(xerj_common::pack_catalog::format_table(&catalog))
+    }
+}
+
+pub fn run_tools_cli(args: &[String]) -> i32 {
+    const HELP: &str = "\
+xerj tools list — list the MCP tools grouped by pack
+
+USAGE:
+    xerj tools list [--json]
+
+The table and JSON come directly from the same tool specifications served by
+the MCP `tools/list` method. Empty packs stay visible so the catalog can
+describe a release honestly before every planned pack has shipped.
+";
+    if args.is_empty() || matches!(args.first().map(String::as_str), Some("-h" | "--help")) {
+        print!("{HELP}");
+        return 0;
+    }
+    if args.first().map(String::as_str) != Some("list") {
+        eprintln!("xerj tools: expected `list`\n\n{HELP}");
+        return 2;
+    }
+    let mut json = false;
+    for arg in &args[1..] {
+        match arg.as_str() {
+            "--json" => json = true,
+            "-h" | "--help" => {
+                print!("{HELP}");
+                return 0;
+            }
+            other => {
+                eprintln!("xerj tools list: unexpected argument '{other}'");
+                return 2;
+            }
+        }
+    }
+    match format_tools_list(&tool_specs(), json) {
+        Ok(text) => {
+            println!("{text}");
+            0
+        }
+        Err(error) => {
+            eprintln!("xerj tools list: {error}");
+            1
+        }
+    }
 }
 
 /// Resolve the `Authorization` header value every proxied request will carry.
@@ -450,6 +552,8 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
     let mut allowed_origins: Vec<String> = Vec::new();
     let mut tools: Option<String> = None;
     let mut profile_arg: Option<String> = None;
+    let mut recipe_dir: Option<String> = None;
+    let mut hub_cache_dir: Option<String> = None;
 
     let mut it = args.iter();
     while let Some(arg) = it.next() {
@@ -466,6 +570,13 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
             "-V" | "--version" => {
                 println!("xerj-mcp {}", env!("CARGO_PKG_VERSION"));
                 return Ok(());
+            }
+            "--hub-cache-dir" => {
+                hub_cache_dir = Some(
+                    it.next()
+                        .ok_or_else(|| anyhow::anyhow!("--hub-cache-dir requires a directory"))?
+                        .clone(),
+                );
             }
             "--url" => {
                 url_override = Some(
@@ -517,6 +628,13 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
                     .ok_or_else(|| anyhow::anyhow!("--allow-origin requires an origin"))?
                     .clone(),
             ),
+            "--recipe-dir" => {
+                recipe_dir = Some(
+                    it.next()
+                        .ok_or_else(|| anyhow::anyhow!("--recipe-dir requires a directory"))?
+                        .clone(),
+                );
+            }
             other => {
                 // Fail loudly: a typo'd flag that is silently ignored leaves the
                 // agent talking to the wrong node with no way to notice.
@@ -562,6 +680,8 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
     };
     profile::set_core_profile(core_profile);
     profile::set_all_tools(all_tools);
+    // Hub-first mode (#2760): a setting that cannot work stops the server here.
+    hub::configure(hub_cache_dir)?;
     let http_setup = if http_mode {
         let addr: std::net::SocketAddr = bind
             .as_deref()
@@ -613,6 +733,9 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
         .unwrap_or_else(xerj_common::localnode::default_url)
         .trim_end_matches('/')
         .to_string();
+    // Before a node is started or a socket is bound: an invalid recipe stops
+    // the server rather than leaving a tool the operator expects missing.
+    let recipes = Arc::new(load_recipes(recipe_dir)?);
     let autostart = !no_autostart
         && !xerj_common::localnode::autostart_disabled()
         && xerj_common::localauth::url_is_loopback(&base_url);
@@ -644,7 +767,9 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
                     .filter(|n| opts.allow_writes || http::READ_ONLY_TOOLS.contains(n))
                     .count()
             })
-            .unwrap_or(0);
+            .unwrap_or(0)
+            // Recipe tools read operator files and change nothing: always served.
+            + recipes.len();
         eprintln!(
             "xerj-mcp v{} — MCP Streamable HTTP server at http://{local}/mcp, proxying to {}",
             env!("CARGO_PKG_VERSION"),
@@ -666,7 +791,7 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
                 )
             }
         );
-        return http::serve(ctx, listener, opts).await;
+        return http::serve(ctx, recipes, listener, opts).await;
     }
 
     eprintln!(
@@ -689,7 +814,35 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
     announce_key_file(auth_key_file.as_ref());
 
     // stdout is the JSON-RPC channel; stderr is for logs only.
-    serve(ctx, BufReader::new(tokio::io::stdin()), tokio::io::stdout()).await
+    serve(
+        ctx,
+        recipes,
+        BufReader::new(tokio::io::stdin()),
+        tokio::io::stdout(),
+    )
+    .await
+}
+
+/// The recipes `--recipe-dir` (else `XERJ_RECIPE_DIR`) names, announced on
+/// stderr; the empty registry when neither is set.
+fn load_recipes(flag: Option<String>) -> anyhow::Result<RecipeRegistry> {
+    let Some(dir) = flag
+        .or_else(|| std::env::var(RECIPE_DIR_ENV).ok())
+        .filter(|dir| !dir.is_empty())
+    else {
+        return Ok(RecipeRegistry::new());
+    };
+    let registry = RecipeRegistry::load_dir(std::path::Path::new(&dir))?;
+    if registry.is_empty() {
+        eprintln!("xerj-mcp: warning: no *.toml recipe in {dir}; no recipe tool is served");
+    } else {
+        eprintln!(
+            "xerj-mcp: serving {} recipe tool(s) from {dir}: {}",
+            registry.len(),
+            registry.tool_names().join(", ")
+        );
+    }
+    Ok(registry)
 }
 
 /// Say on stderr which `admin.key` the loopback fallback used, never silent.
@@ -724,7 +877,29 @@ pub async fn serve_http_for_test(
         base_url,
         auth,
     };
-    http::serve(ctx, listener, opts).await
+    http::serve(ctx, Arc::new(RecipeRegistry::new()), listener, opts).await
+}
+
+/// [`serve_http_for_test`] with `recipes` served as tools, for the end-to-end
+/// recipe tests in `tests/`. Not a supported API.
+#[doc(hidden)]
+pub async fn serve_http_with_recipes_for_test(
+    listener: tokio::net::TcpListener,
+    base_url: &str,
+    auth: Option<String>,
+    recipes: RecipeRegistry,
+    opts: http::HttpOptions,
+) -> anyhow::Result<()> {
+    let base_url = base_url.trim_end_matches('/').to_string();
+    let client = node_http_builder(&base_url)
+        .timeout(REQUEST_TIMEOUT)
+        .build()?;
+    let ctx = Ctx {
+        client,
+        base_url,
+        auth,
+    };
+    http::serve(ctx, Arc::new(recipes), listener, opts).await
 }
 
 /// The JSON-RPC loop over newline-delimited messages, apart from the process'
@@ -739,12 +914,17 @@ pub async fn serve_http_for_test(
 /// is written for it. Every reply goes through one writer task, so lines never
 /// interleave. At end of input the loop waits for the calls still running and
 /// writes their replies before returning, as the serial loop did.
-async fn serve<R, W>(ctx: Ctx, reader: R, stdout: W) -> anyhow::Result<()>
+async fn serve<R, W>(
+    ctx: Ctx,
+    recipes: Arc<RecipeRegistry>,
+    reader: R,
+    stdout: W,
+) -> anyhow::Result<()>
 where
     R: tokio::io::AsyncBufRead + Unpin,
     W: tokio::io::AsyncWrite + Unpin + Send + 'static,
 {
-    let ctx = std::sync::Arc::new(ctx);
+    let ctx = Arc::new(ctx);
     let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<Value>();
     let writer = tokio::spawn(async move {
         let mut stdout = stdout;
@@ -786,7 +966,7 @@ where
             Value::Array(batch) => {
                 let mut out = Vec::new();
                 for m in batch {
-                    if let Some(r) = handle_message(&ctx, m).await {
+                    if let Some(r) = handle_message(&ctx, &recipes, m).await {
                         out.push(r);
                     }
                 }
@@ -800,12 +980,12 @@ where
             }
             msg if is_tool_call(&msg) => {
                 let key = msg.get("id").filter(|id| !id.is_null()).map(id_key);
-                let (ctx, tx) = (ctx.clone(), tx.clone());
+                let (ctx, recipes, tx) = (ctx.clone(), recipes.clone(), tx.clone());
                 match key {
                     Some(key) => {
                         let registry = in_flight.clone();
                         in_flight.start(&mut calls, key, move |token| async move {
-                            let reply = handle_message(&ctx, msg).await;
+                            let reply = handle_message(&ctx, &recipes, msg).await;
                             // A cancellation that got here first means: say nothing.
                             if registry.finish(token) {
                                 if let Some(reply) = reply {
@@ -821,7 +1001,7 @@ where
                     // each other's reply.
                     None => {
                         calls.spawn(async move {
-                            if let Some(reply) = handle_message(&ctx, msg).await {
+                            if let Some(reply) = handle_message(&ctx, &recipes, msg).await {
                                 let _ = tx.send(reply);
                             }
                         });
@@ -829,7 +1009,10 @@ where
                 }
                 Vec::new()
             }
-            other => handle_message(&ctx, other).await.into_iter().collect(),
+            other => handle_message(&ctx, &recipes, other)
+                .await
+                .into_iter()
+                .collect(),
         };
 
         if responses.into_iter().any(|resp| tx.send(resp).is_err()) {
@@ -935,7 +1118,7 @@ where
 /// A notification is never answered, whatever its method (JSON-RPC 2.0 §4.1;
 /// #2898); a `tools/call` notification still runs. An `id` of `null` is a
 /// request and is answered with `id: null`.
-async fn handle_message(ctx: &Ctx, msg: Value) -> Option<Value> {
+async fn handle_message(ctx: &Ctx, recipes: &RecipeRegistry, msg: Value) -> Option<Value> {
     let id = msg.get("id").cloned();
     let is_notification = id.is_none();
     let method = msg.get("method").and_then(Value::as_str)?.to_string();
@@ -948,9 +1131,12 @@ async fn handle_message(ctx: &Ctx, msg: Value) -> Option<Value> {
 
         "ping" => rpc_result(id, json!({})),
 
-        "tools/list" => rpc_result(id, json!({ "tools": served_tool_specs() })),
+        "tools/list" => rpc_result(
+            id,
+            json!({ "tools": served_tool_specs_with_recipes(recipes) }),
+        ),
 
-        "tools/call" => rpc_result(id, call_tool(ctx, &msg).await),
+        "tools/call" => rpc_result(id, call_tool_or_recipe(ctx, recipes, &msg).await),
 
         _ => rpc_error(
             id.unwrap_or(Value::Null),
@@ -961,6 +1147,21 @@ async fn handle_message(ctx: &Ctx, msg: Value) -> Option<Value> {
     (!is_notification).then_some(reply)
 }
 
+/// A recipe tool runs the recipe runner over its own corpus hits and never
+/// touches the node, so it is answered before the node-proxy dispatch (and
+/// before the loopback auto-start that dispatch may attempt). Every other name
+/// goes to [`call_tool`]; a registered recipe cannot shadow one of those, as the
+/// registry refuses built-in names.
+async fn call_tool_or_recipe(ctx: &Ctx, recipes: &RecipeRegistry, msg: &Value) -> Value {
+    let name = msg.pointer("/params/name").and_then(Value::as_str);
+    if let Some(name) = name.filter(|name| recipes.contains(name)) {
+        if let Some(result) = recipes.call(name, &recipes::call_arguments(msg)).await {
+            return result;
+        }
+    }
+    call_tool(ctx, msg).await
+}
+
 /// Handle one JSON-RPC message exactly as the stdio loop does, against the node
 /// at `base_url` — for the end-to-end tests in `tests/`, which cannot reach the
 /// private dispatch. Not part of the supported API.
@@ -968,6 +1169,18 @@ async fn handle_message(ctx: &Ctx, msg: Value) -> Option<Value> {
 pub async fn handle_message_for_test(
     base_url: &str,
     auth: Option<String>,
+    msg: Value,
+) -> Option<Value> {
+    handle_message_with_recipes_for_test(base_url, auth, &RecipeRegistry::new(), msg).await
+}
+
+/// [`handle_message_for_test`] with `recipes` served as tools, for the
+/// end-to-end recipe tests in `tests/`. Not part of the supported API.
+#[doc(hidden)]
+pub async fn handle_message_with_recipes_for_test(
+    base_url: &str,
+    auth: Option<String>,
+    recipes: &RecipeRegistry,
     msg: Value,
 ) -> Option<Value> {
     let base_url = base_url.trim_end_matches('/').to_string();
@@ -980,7 +1193,7 @@ pub async fn handle_message_for_test(
         base_url,
         auth,
     };
-    handle_message(&ctx, msg).await
+    handle_message(&ctx, recipes, msg).await
 }
 
 /// Build the `initialize` result, echoing the client's requested protocol
@@ -2113,6 +2326,30 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
         if let Value::Array(tools) = &mut specs {
             tools.extend(hub::specs());
         }
+    }
+    specs
+}
+
+/// [`served_tool_specs`] followed by one descriptor per registered recipe, each
+/// projected from its TOML (`PackRecipe::to_mcp_tool_spec`). With no recipe
+/// registered this is exactly [`served_tool_specs`].
+pub fn served_tool_specs_with_recipes(recipes: &RecipeRegistry) -> Value {
+    let mut specs = served_tool_specs();
+    if let Some(list) = specs.as_array_mut() {
+        list.extend(recipes.tool_specs());
+    }
+    specs
+}
+
+/// [`tool_specs_with`] followed by one descriptor per registered recipe, each
+/// projected from its TOML (`PackRecipe::to_mcp_tool_spec`). With no recipe
+/// registered this is exactly [`tool_specs_with`], so the published schema and
+/// the tool counts the docs state are the list a server without
+/// `--recipe-dir` serves.
+pub fn tool_specs_with_recipes(include_hub: bool, recipes: &RecipeRegistry) -> Value {
+    let mut specs = tool_specs_with(include_hub);
+    if let Some(list) = specs.as_array_mut() {
+        list.extend(recipes.tool_specs());
     }
     specs
 }
@@ -5731,7 +5968,12 @@ mod tests {
             base_url,
             auth: None,
         };
-        tokio::spawn(serve(ctx, BufReader::new(server_in), server_out));
+        tokio::spawn(serve(
+            ctx,
+            Arc::new(RecipeRegistry::new()),
+            BufReader::new(server_in),
+            server_out,
+        ));
         (client_in, BufReader::new(client_out).lines())
     }
 

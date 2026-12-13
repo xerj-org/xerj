@@ -7705,10 +7705,12 @@ dependencies = [
  "chrono",
  "libc",
  "prometheus",
+ "ring",
  "serde",
  "serde_json",
  "serde_json_canonicalizer",
  "sha2 0.10.9",
+ "tar",
  "tempfile",
  "thiserror 2.0.18",
  "toml",
@@ -7716,6 +7718,7 @@ dependencies = [
  "unicode-normalization",
  "url",
  "uuid",
+ "zstd",
 ]
 
 [[package]]
@@ -7899,6 +7902,7 @@ version = "1.0.0-rc.107"
 dependencies = [
  "anyhow",
  "axum",
+ "chrono",
  "futures-util",
  "http 1.4.0",
  "hyper-util",
