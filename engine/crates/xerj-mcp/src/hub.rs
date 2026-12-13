@@ -39,7 +39,10 @@
 mod first;
 
 use serde_json::{json, Value};
-use xerj_common::hub_evidence::AnswerEvidence;
+use xerj_common::hub_evidence::{
+    local_evidence_report, resolve_corpus_pin, sha256, AnswerEvidence, CorpusPin, CorpusPinKind,
+    LocalHitRef, TraceEvidenceReport, DEFAULT_P_MIN,
+};
 use xerj_hub::ask::{
     self, AskArgs, AskOutcome, ModeRequest, EXIT_NEEDS_DECISION, FIND_DEFAULT_K, FIND_MAX_K,
 };
@@ -412,7 +415,9 @@ const MCP_CORPUS_HINT: &str = "call xerj_hub_ask again with the `corpus` argumen
 
 /// An [`AskOutcome`] as a tool result. An answer — including one with no hits
 /// (a miss is an answer, not an error) — carries the Answer JSON as structured
-/// content. More than one candidate corpus is not an error either: the text
+/// content plus a default-on calibrated `evidence_receipt` (#1786) with
+/// calibrated `confidence`, `abstain`, `abstain_reason`, `coverage_gaps`, and
+/// `escalate`. More than one candidate corpus is not an error either: the text
 /// lists them for a re-ask with `corpus`. Anything else is `isError`.
 fn outcome_result(o: AskOutcome, question: &str, evidence: Option<EvidenceRequest>) -> Value {
     let mut text = String::new();
@@ -424,37 +429,142 @@ fn outcome_result(o: AskOutcome, question: &str, evidence: Option<EvidenceReques
     text.push_str(&o.stdout);
     match o.answer {
         Some(answer) => {
-            let receipt = if let Some(request) = evidence {
-                let context = AnswerEvidence {
-                    session_id: request.session_id,
-                    tool_call_id: request.tool_call_id,
-                    question: question.into(),
-                    shown_answer: text.clone(),
-                    confidence: None,
-                    p_min: request.p_min,
-                    coverage_gaps: vec!["question-specific coverage not assessed".into()],
-                };
-                // Packs expose rendered index records, not original pinned files.
-                // Never read mutable local files or accept caller-supplied evidence.
-                match answer.evidence_report(context, |_| Ok(None)) {
-                    Ok(report) => Some(report),
-                    Err(e) => return tool_text(format!("evidence receipt: {e}"), true),
+            let (session_id, tool_call_id, p_min) = match evidence {
+                Some(request) => (request.session_id, request.tool_call_id, request.p_min),
+                None => {
+                    let q_hash = sha256(question.as_bytes());
+                    (
+                        "mcp-default".to_string(),
+                        format!("hub-{}-{}", answer.corpus, &q_hash[..12]),
+                        DEFAULT_P_MIN,
+                    )
                 }
-            } else {
-                None
+            };
+            let context = AnswerEvidence {
+                session_id,
+                tool_call_id,
+                question: question.into(),
+                shown_answer: text.clone(),
+                confidence: None,
+                p_min,
+                coverage_gaps: vec!["question-specific coverage not assessed".into()],
+            };
+            // Packs expose rendered index records, not original pinned files.
+            // Never read mutable local files or accept caller-supplied evidence.
+            let receipt = match answer.calibrated_evidence_report(context, |_| Ok(None)) {
+                Ok(report) => report,
+                Err(e) => return tool_text(format!("evidence receipt: {e}"), true),
             };
             let mut result = json!({
                 "content": [ { "type": "text", "text": text } ],
                 "structuredContent": answer,
                 "isError": false,
             });
-            if let Some(receipt) = receipt {
-                result["structuredContent"]["evidence_receipt"] = json!(receipt);
-            }
+            result["structuredContent"]["evidence_receipt"] = json!(receipt);
             result
         }
         None => tool_text(text, o.exit != EXIT_NEEDS_DECISION),
     }
+}
+
+/// Build a calibrated, version-pinned [`TraceEvidenceReport`] for a local-node
+/// `xerj_search` / `xerj_def` response (#1786, #1789), without issuing any
+/// additional network requests.
+pub(crate) fn build_local_evidence_receipt(
+    tool_name: &str,
+    scope: &str,
+    query: &str,
+    shown_answer: &str,
+    es_response: &Value,
+    args: &Value,
+    root: Option<&std::path::Path>,
+) -> Option<TraceEvidenceReport> {
+    let parsed_ev = evidence_arg(args).ok().flatten();
+    let question = if query.trim().is_empty() {
+        scope.to_string()
+    } else {
+        query.trim().to_string()
+    };
+    let (session_id, tool_call_id, p_min) = match parsed_ev {
+        Some(req) => (req.session_id, req.tool_call_id, req.p_min),
+        None => {
+            let q_hash = sha256(format!("{tool_name}:{scope}:{question}").as_bytes());
+            (
+                "mcp-default".to_string(),
+                format!("{tool_name}-{}", &q_hash[..12]),
+                DEFAULT_P_MIN,
+            )
+        }
+    };
+    let pin = match root {
+        Some(dir) => resolve_corpus_pin(dir, None),
+        None => {
+            let digest = sha256(scope.as_bytes());
+            CorpusPin {
+                kind: CorpusPinKind::CatalogDigest,
+                pin: digest[..40].to_string(),
+                repository: scope.trim_end_matches("-*").to_string(),
+            }
+        }
+    };
+    let mut hits = Vec::new();
+    if let Some(arr) = es_response.pointer("/hits/hits").and_then(Value::as_array) {
+        for hit in arr.iter().take(10) {
+            let src = hit.get("_source").unwrap_or(&Value::Null);
+            let file = ["ax_path", "path", "file"]
+                .iter()
+                .find_map(|k| src.get(*k).and_then(Value::as_str))
+                .unwrap_or_default()
+                .trim_start_matches('/')
+                .to_string();
+            let line = ["match_line", "line", "start_line"]
+                .iter()
+                .find_map(|k| src.get(*k).and_then(Value::as_u64))
+                .or_else(|| {
+                    hit.pointer("/fields/_passage/0/start_line")
+                        .and_then(Value::as_u64)
+                })
+                .unwrap_or(0);
+            let excerpt = ["code", "body", "text", "content"]
+                .iter()
+                .find_map(|k| src.get(*k).and_then(Value::as_str))
+                .or_else(|| {
+                    hit.pointer("/fields/_passage/0/text")
+                        .and_then(Value::as_str)
+                })
+                .unwrap_or_default()
+                .to_string();
+            let score = hit.get("_score").and_then(Value::as_f64).unwrap_or(0.0);
+            if !excerpt.trim().is_empty() {
+                hits.push(LocalHitRef {
+                    file,
+                    line,
+                    excerpt,
+                    score,
+                });
+            }
+        }
+    }
+    let context = AnswerEvidence {
+        session_id,
+        tool_call_id,
+        question,
+        shown_answer: shown_answer.to_string(),
+        confidence: None,
+        p_min,
+        coverage_gaps: vec!["question-specific coverage not assessed".into()],
+    };
+    local_evidence_report(scope, &pin, &hits, context, |hit| {
+        let Some(dir) = root else {
+            return Ok(None);
+        };
+        let path = dir.join(&hit.file);
+        match std::fs::read(&path) {
+            Ok(bytes) => Ok(Some(bytes)),
+            Err(_) => Ok(None),
+        }
+    })
+    .ok()
 }
 
 /// What starts the automatic hub node: this executable when it is `xerj`
@@ -650,12 +760,32 @@ mod tests {
                 stderr: vec!["notice".into()],
                 answer: Some(answer.clone()),
             };
-            let expected = json!({
+            let expected_base = json!({
                 "content":[{"type":"text","text":format!("notice\n{}",xerj_common::hub::render(&answer))}],
                 "structuredContent":answer,"isError":false,
             });
-            let default = outcome_result(outcome(), "question", None);
-            assert_eq!(default, expected);
+            let mut default = outcome_result(outcome(), "question", None);
+            let default_receipt = default["structuredContent"]
+                .as_object_mut()
+                .unwrap()
+                .remove("evidence_receipt")
+                .expect("default hub response carries calibrated evidence_receipt");
+            assert_eq!(default, expected_base);
+            let default_report: TraceEvidenceReport =
+                serde_json::from_value(default_receipt).unwrap();
+            let default_entry = &default_report.entries[0];
+            assert!(default_entry.abstain && default_entry.escalate);
+            let default_conf = default_entry
+                .confidence
+                .as_ref()
+                .expect("calibrated confidence attached by default");
+            assert!(default_conf.ece <= 0.04, "ECE {}", default_conf.ece);
+            assert!(default_entry.abstain_reason.is_some());
+            TraceEvidenceReport::verify(&default_report.to_jcs().unwrap(), |_| {
+                panic!("no source bytes")
+            })
+            .unwrap();
+
             let request = EvidenceRequest {
                 session_id: "s".into(),
                 tool_call_id: "c".into(),
@@ -670,8 +800,11 @@ mod tests {
             assert_eq!(opted, default);
             let report: TraceEvidenceReport = serde_json::from_value(receipt).unwrap();
             let entry = &report.entries[0];
+            assert_eq!(report.session_id, "s");
+            assert_eq!(entry.tool_call_id, "c");
             assert!(entry.abstain && entry.escalate);
-            assert!(entry.confidence.is_none());
+            assert!(entry.confidence.is_some());
+            assert!(entry.abstain_reason.is_some());
             assert_eq!(
                 entry.shown_answer,
                 default["content"][0]["text"].as_str().unwrap()

@@ -5,16 +5,21 @@
 //! question-specific coverage and an in-domain calibration assessment.
 
 use crate::calibration::{
-    ece_from_curve, reliability_curve, CalibrationPair, IsotonicCalibration, CALIBRATION_BINS,
+    default_retrieval_calibration, ece_from_curve, reliability_curve, retrieval_scores_to_p_raw,
+    CalibrationPair, IsotonicCalibration, CALIBRATION_BINS,
 };
 use crate::hub::{Answer, Hit};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::HashSet;
+use std::path::{Path, PathBuf};
 
 const VERSION: &str = "xerj-trace-evidence/v1";
 const MAX_SAFE_INTEGER: u64 = (1_u64 << 53) - 1;
 const MAX_REPORT_BYTES: usize = 4 * 1024 * 1024;
+/// Default calibrated-confidence threshold below which MCP and local-ask
+/// evidence receipts abstain and escalate (#1786).
+pub const DEFAULT_P_MIN: f64 = 0.8;
 
 #[derive(Debug, thiserror::Error)]
 pub enum EvidenceError {
@@ -158,6 +163,195 @@ impl PinnedCitation {
             "span digest or line mismatch",
         )
     }
+
+    /// Exact `[byte_start, byte_end]` byte span in the pinned file.
+    pub fn byte_span(&self) -> [u64; 2] {
+        [self.byte_start, self.byte_end]
+    }
+
+    /// Resolve a 1-based line number (and optional exact UTF-8 excerpt starting
+    /// on that line) in `bytes` into a byte-exact [`PinnedCitation`] with
+    /// `file_sha256` and `span_sha256` (#1789).
+    ///
+    /// When `excerpt` is `Some(ex)` and non-empty, `ex` must appear verbatim
+    /// starting on `line` (indentation on that line is allowed; newline
+    /// normalization and searching other lines are not). When `excerpt` is
+    /// `None` (or empty), the full line bytes are pinned (excluding the
+    /// trailing `\n` unless the line is empty).
+    pub fn from_file_line(
+        corpus: String,
+        repository: String,
+        commit: String,
+        file: String,
+        bytes: &[u8],
+        line: u64,
+        excerpt: Option<&str>,
+    ) -> Result<Self> {
+        require(line > 0, "line number must be >= 1")?;
+        let line_idx = usize::try_from(line - 1)
+            .map_err(|_| EvidenceError::Invalid("line number overflow"))?;
+        let line_start = if line_idx == 0 {
+            0
+        } else {
+            bytes
+                .iter()
+                .enumerate()
+                .filter(|&(_, &b)| b == b'\n')
+                .nth(line_idx - 1)
+                .map(|(i, _)| i + 1)
+                .ok_or(EvidenceError::Invalid("line beyond source"))?
+        };
+        require(line_start < bytes.len(), "line beyond source")?;
+        let (byte_start, byte_end) = match excerpt.filter(|ex| !ex.is_empty()) {
+            Some(ex) => {
+                let text = std::str::from_utf8(bytes)
+                    .map_err(|_| EvidenceError::Invalid("source is not UTF-8"))?;
+                let offset = text[line_start..]
+                    .find(ex)
+                    .filter(|&off| !text[line_start..line_start + off].contains('\n'))
+                    .ok_or(EvidenceError::Invalid("excerpt does not match source line"))?;
+                let start = line_start + offset;
+                (start, start + ex.len())
+            }
+            None => {
+                let next_nl = bytes[line_start..]
+                    .iter()
+                    .position(|&b| b == b'\n')
+                    .map(|p| line_start + p);
+                let end = match next_nl {
+                    Some(nl) if nl > line_start => nl,
+                    Some(nl) => nl + 1, // empty line: pin the newline byte so start < end
+                    None => bytes.len(),
+                };
+                (line_start, end)
+            }
+        };
+        Self::from_bytes(
+            corpus,
+            repository,
+            commit,
+            file,
+            bytes,
+            byte_start..byte_end,
+        )
+    }
+}
+
+/// Whether a local corpus pin came from a git HEAD commit or from a fallback
+/// catalog run digest (#1789).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CorpusPinKind {
+    GitCommit,
+    CatalogDigest,
+}
+
+/// Immutable pin resolved for a local indexed folder or repository (#1789).
+///
+/// `pin` is always 40 lowercase hex characters so it can be embedded directly
+/// in [`PinnedCitation::commit`] and verified by `xerj trace`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CorpusPin {
+    pub kind: CorpusPinKind,
+    pub pin: String,
+    pub repository: String,
+}
+
+fn find_git_dirs(dir: &Path) -> Option<(PathBuf, PathBuf)> {
+    let mut cur = Some(dir);
+    for _ in 0..64 {
+        let here = cur?;
+        let dot_git = here.join(".git");
+        let git_dir = if dot_git.is_dir() {
+            Some(dot_git)
+        } else if dot_git.is_file() {
+            let text = std::fs::read_to_string(&dot_git).ok()?;
+            let target = text.lines().find_map(|l| l.strip_prefix("gitdir:"))?.trim();
+            let target = Path::new(target);
+            Some(if target.is_absolute() {
+                target.to_path_buf()
+            } else {
+                here.join(target)
+            })
+        } else {
+            None
+        };
+        if let Some(git_dir) = git_dir {
+            let common_dir = std::fs::read_to_string(git_dir.join("commondir"))
+                .ok()
+                .map(|c| {
+                    let c = Path::new(c.trim());
+                    if c.is_absolute() {
+                        c.to_path_buf()
+                    } else {
+                        git_dir.join(c)
+                    }
+                })
+                .unwrap_or_else(|| git_dir.clone());
+            return Some((git_dir, common_dir));
+        }
+        cur = here.parent();
+    }
+    None
+}
+
+fn git_head_sha40(dir: &Path) -> Option<String> {
+    let (git_dir, common_dir) = find_git_dirs(dir)?;
+    let head = std::fs::read_to_string(git_dir.join("HEAD")).ok()?;
+    let head = head.trim();
+    let lower = |s: &str| {
+        let s = s.trim().to_ascii_lowercase();
+        hex(&s, 40).then_some(s)
+    };
+    if let Some(sha) = lower(head) {
+        return Some(sha);
+    }
+    let name = head.strip_prefix("ref:")?.trim();
+    if name.contains("..") {
+        return None;
+    }
+    for base in [&git_dir, &common_dir] {
+        if let Ok(text) = std::fs::read_to_string(base.join(name)) {
+            if let Some(sha) = lower(&text) {
+                return Some(sha);
+            }
+        }
+    }
+    let packed = std::fs::read_to_string(common_dir.join("packed-refs")).ok()?;
+    packed.lines().find_map(|line| {
+        let (sha, refname) = line.split_once(' ')?;
+        (refname.trim() == name).then(|| lower(sha)).flatten()
+    })
+}
+
+/// Resolve the version pin for a local root directory: its git HEAD commit SHA
+/// when inside a git repository, or a deterministic 40-hex catalog run digest
+/// otherwise (#1789).
+pub fn resolve_corpus_pin(root: &Path, catalog_run_id: Option<&str>) -> CorpusPin {
+    let canonical = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
+    let repository = canonical
+        .file_name()
+        .map(|s| s.to_string_lossy().trim().to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "local".to_string());
+    if let Some(sha) = git_head_sha40(&canonical) {
+        return CorpusPin {
+            kind: CorpusPinKind::GitCommit,
+            pin: sha,
+            repository,
+        };
+    }
+    let seed = catalog_run_id
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+        .unwrap_or_else(|| canonical.to_string_lossy().into_owned());
+    let digest = sha256(seed.as_bytes());
+    CorpusPin {
+        kind: CorpusPinKind::CatalogDigest,
+        pin: digest[..40].to_string(),
+        repository,
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -275,6 +469,28 @@ impl Confidence {
     }
 }
 
+/// Compute a validated, in-domain calibrated [`Confidence`] for raw retrieval
+/// scores (highest first) using the default PAVA isotonic calibrator fitted on
+/// the verified FiQA retrieval baseline (`calibration::default_retrieval_calibration`,
+/// #1786).
+///
+/// The calibration curve metadata (`calibration_sha256`, `ece`, `heldout_n`,
+/// `reliability`) is computed once per process and reused across calls, yielding
+/// bit-identical results to calling [`Confidence::isotonic`] per query.
+pub fn calibrated_retrieval_confidence(scores: &[f64]) -> Confidence {
+    static BASE: std::sync::OnceLock<Confidence> = std::sync::OnceLock::new();
+    let model = default_retrieval_calibration();
+    let template = BASE.get_or_init(|| {
+        Confidence::isotonic(0.5, model.domain.clone(), &model.isotonic, &model.heldout)
+            .expect("default retrieval calibration model is valid")
+    });
+    let p_raw = retrieval_scores_to_p_raw(scores);
+    let mut conf = template.clone();
+    conf.p_raw = p_raw;
+    conf.p_cal = model.isotonic.apply(p_raw);
+    conf
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Claim {
@@ -298,6 +514,10 @@ pub struct TraceEntry {
     pub coverage_gaps: Vec<String>,
     pub abstain: bool,
     pub escalate: bool,
+    /// Concise summary of why the entry abstained and escalated (omitted when
+    /// not populated so legacy receipts preserve bit-identical JCS digests).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub abstain_reason: Option<String>,
 }
 
 impl TraceEntry {
@@ -327,6 +547,18 @@ impl TraceEntry {
         Ok(self)
     }
 
+    /// Finalize the entry and populate [`TraceEntry::abstain_reason`] when
+    /// abstaining (#1786).
+    pub fn finalize_with_reason(mut self) -> Result<Self> {
+        let gaps = self.gaps();
+        let abstain = !gaps.is_empty();
+        self.abstain = abstain;
+        self.escalate = abstain;
+        self.abstain_reason = if abstain { Some(gaps.join("; ")) } else { None };
+        self.validate()?;
+        Ok(self)
+    }
+
     pub fn abstain_gaps(&self) -> Vec<String> {
         self.gaps()
     }
@@ -339,6 +571,12 @@ impl TraceEntry {
                 && self.coverage_gaps.iter().all(|g| !g.trim().is_empty()),
             "entry metadata",
         )?;
+        if let Some(reason) = &self.abstain_reason {
+            require(
+                self.abstain && !reason.trim().is_empty(),
+                "abstain_reason requires abstention",
+            )?;
+        }
         if let Some(c) = &self.confidence {
             c.validate()?;
         }
@@ -538,6 +776,7 @@ impl Answer {
             coverage_gaps: context.coverage_gaps,
             abstain: true,
             escalate: true,
+            abstain_reason: None,
         };
         if self.truncated {
             entry.coverage_gaps.push("answer was truncated".into());
@@ -573,6 +812,184 @@ impl Answer {
         }
         TraceEvidenceReport::new(context.session_id, vec![entry.finalize()?])
     }
+
+    /// Build a calibrated evidence receipt (#1786): fills in the default
+    /// in-domain PAVA isotonic retrieval [`Confidence`] when `context.confidence`
+    /// is `None`, and populates `abstain_reason` when abstaining.
+    pub fn calibrated_evidence_report(
+        &self,
+        mut context: AnswerEvidence,
+        mut resolve: impl FnMut(&Hit) -> Result<Option<PinnedSource>>,
+    ) -> Result<TraceEvidenceReport> {
+        if context.confidence.is_none() {
+            let scores: Vec<f64> = self.hits.iter().map(|h| f64::from(h.score)).collect();
+            context.confidence = Some(calibrated_retrieval_confidence(&scores));
+        }
+        let mut entry = TraceEntry {
+            tool_call_id: context.tool_call_id,
+            question: context.question,
+            shown_answer: context.shown_answer,
+            claims: Vec::new(),
+            citations: Vec::new(),
+            confidence: context.confidence,
+            p_min: context.p_min,
+            coverage_gaps: context.coverage_gaps,
+            abstain: true,
+            escalate: true,
+            abstain_reason: None,
+        };
+        if self.truncated {
+            entry.coverage_gaps.push("answer was truncated".into());
+        }
+        if self.hits.is_empty() {
+            entry.coverage_gaps.push("no hits returned".into());
+        }
+        for (i, hit) in self.hits.iter().enumerate() {
+            if hit.text.trim().is_empty() {
+                entry.coverage_gaps.push(format!("hit {i} has no excerpt"));
+                continue;
+            }
+            let mut evidence_indices = Vec::new();
+            if let Some(source) = resolve(hit)? {
+                let citation = hit.pinned_citation(&self.corpus, &self.pin_sha, &source)?;
+                evidence_indices.push(
+                    u32::try_from(entry.citations.len())
+                        .map_err(|_| EvidenceError::Invalid("too many citations"))?,
+                );
+                entry.citations.push(citation);
+            } else {
+                entry
+                    .coverage_gaps
+                    .push(format!("hit {i}: pinned source unavailable"));
+            }
+            if hit.value.is_some() {
+                entry
+                    .coverage_gaps
+                    .push(format!("hit {i}: separate value not assessed"));
+            }
+            entry.claims.push(Claim {
+                id: format!("hit-{i}"),
+                text: hit.text.clone(),
+                evidence_indices,
+            });
+        }
+        TraceEvidenceReport::new(context.session_id, vec![entry.finalize_with_reason()?])
+    }
+}
+
+/// One local-node search or definition hit to bind into a version-pinned
+/// evidence receipt (#1789, #1786).
+#[derive(Debug, Clone)]
+pub struct LocalHitRef {
+    pub file: String,
+    pub line: u64,
+    pub excerpt: String,
+    pub score: f64,
+}
+
+/// Build a calibrated, version-pinned [`TraceEvidenceReport`] for local-node
+/// `xerj search` / `xerj def` hits (#1789, #1786).
+///
+/// `resolve` reads the original file bytes for a hit relative to the pinned
+/// corpus root (or git commit). When a file cannot be resolved or the excerpt
+/// does not match the declared line, that gap is recorded and the receipt
+/// abstains rather than fabricating a byte span.
+pub fn local_evidence_report(
+    corpus: &str,
+    pin: &CorpusPin,
+    hits: &[LocalHitRef],
+    mut context: AnswerEvidence,
+    mut resolve: impl FnMut(&LocalHitRef) -> Result<Option<Vec<u8>>>,
+) -> Result<TraceEvidenceReport> {
+    if context.confidence.is_none() {
+        let scores: Vec<f64> = hits.iter().map(|h| h.score).collect();
+        context.confidence = Some(calibrated_retrieval_confidence(&scores));
+    }
+    let mut entry = TraceEntry {
+        tool_call_id: context.tool_call_id,
+        question: context.question,
+        shown_answer: context.shown_answer,
+        claims: Vec::new(),
+        citations: Vec::new(),
+        confidence: context.confidence,
+        p_min: context.p_min,
+        coverage_gaps: context.coverage_gaps,
+        abstain: true,
+        escalate: true,
+        abstain_reason: None,
+    };
+    if hits.is_empty() {
+        entry.coverage_gaps.push("no hits returned".into());
+    }
+    for (i, hit) in hits.iter().enumerate() {
+        if hit.excerpt.trim().is_empty() {
+            entry.coverage_gaps.push(format!("hit {i} has no excerpt"));
+            continue;
+        }
+        let mut evidence_indices = Vec::new();
+        if hit.line == 0 || hit.file.trim().is_empty() {
+            entry
+                .coverage_gaps
+                .push(format!("hit {i}: missing file or line locator"));
+        } else if let Some(bytes) = resolve(hit)? {
+            let trimmed_first = hit.excerpt.lines().next().unwrap_or(&hit.excerpt).trim();
+            let citation = PinnedCitation::from_file_line(
+                corpus.into(),
+                pin.repository.clone(),
+                pin.pin.clone(),
+                hit.file.clone(),
+                &bytes,
+                hit.line,
+                Some(hit.excerpt.as_str()),
+            )
+            .or_else(|_| {
+                PinnedCitation::from_file_line(
+                    corpus.into(),
+                    pin.repository.clone(),
+                    pin.pin.clone(),
+                    hit.file.clone(),
+                    &bytes,
+                    hit.line,
+                    (!trimmed_first.is_empty()).then_some(trimmed_first),
+                )
+            })
+            .or_else(|_| {
+                PinnedCitation::from_file_line(
+                    corpus.into(),
+                    pin.repository.clone(),
+                    pin.pin.clone(),
+                    hit.file.clone(),
+                    &bytes,
+                    hit.line,
+                    None,
+                )
+            });
+            match citation {
+                Ok(c) => {
+                    evidence_indices.push(
+                        u32::try_from(entry.citations.len())
+                            .map_err(|_| EvidenceError::Invalid("too many citations"))?,
+                    );
+                    entry.citations.push(c);
+                }
+                Err(e) => {
+                    entry
+                        .coverage_gaps
+                        .push(format!("hit {i}: could not pin bytes ({e})"));
+                }
+            }
+        } else {
+            entry
+                .coverage_gaps
+                .push(format!("hit {i}: pinned source unavailable"));
+        }
+        entry.claims.push(Claim {
+            id: format!("hit-{i}"),
+            text: hit.excerpt.clone(),
+            evidence_indices,
+        });
+    }
+    TraceEvidenceReport::new(context.session_id, vec![entry.finalize_with_reason()?])
 }
 
 #[cfg(test)]
@@ -628,6 +1045,7 @@ mod tests {
             coverage_gaps: vec![],
             abstain: false,
             escalate: false,
+            abstain_reason: None,
         }
         .finalize()
         .unwrap()
@@ -895,5 +1313,117 @@ mod tests {
         )
         .is_err());
         assert!(TraceEvidenceReport::new("s".into(), vec![entry(), entry()]).is_err());
+    }
+
+    #[test]
+    fn from_file_line_pins_exact_byte_span_and_verifies() {
+        let src = b"line one\n    pub struct Cache { pub cap: usize }\nline three\n";
+        let c = PinnedCitation::from_file_line(
+            "ax".into(),
+            "xerj".into(),
+            "b".repeat(40),
+            "src/cache.rs".into(),
+            src,
+            2,
+            Some("pub struct Cache"),
+        )
+        .unwrap();
+        assert_eq!(c.line_start, 2);
+        assert_eq!(c.line_end, 2);
+        let [start, end] = c.byte_span();
+        assert_eq!(&src[start as usize..end as usize], b"pub struct Cache");
+        c.verify_bytes(src).unwrap();
+
+        // Full-line pin when excerpt is None.
+        let full = PinnedCitation::from_file_line(
+            "ax".into(),
+            "xerj".into(),
+            "b".repeat(40),
+            "src/cache.rs".into(),
+            src,
+            2,
+            None,
+        )
+        .unwrap();
+        let [s, e] = full.byte_span();
+        assert_eq!(
+            &src[s as usize..e as usize],
+            b"    pub struct Cache { pub cap: usize }"
+        );
+        full.verify_bytes(src).unwrap();
+
+        // Excerpt on wrong line is rejected.
+        assert!(PinnedCitation::from_file_line(
+            "ax".into(),
+            "xerj".into(),
+            "b".repeat(40),
+            "src/cache.rs".into(),
+            src,
+            1,
+            Some("pub struct Cache"),
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn resolve_corpus_pin_uses_git_head_or_catalog_digest() {
+        let dir = tempfile::tempdir().unwrap();
+        let pin = resolve_corpus_pin(dir.path(), Some("run-2026-12-13"));
+        assert_eq!(pin.kind, CorpusPinKind::CatalogDigest);
+        assert!(hex(&pin.pin, 40), "{}", pin.pin);
+
+        // Simulated git repo with loose ref.
+        let sha = "c".repeat(40);
+        let git = dir.path().join(".git");
+        std::fs::create_dir_all(git.join("refs/heads")).unwrap();
+        std::fs::write(git.join("HEAD"), "ref: refs/heads/main\n").unwrap();
+        std::fs::write(git.join("refs/heads/main"), format!("{sha}\n")).unwrap();
+        let git_pin = resolve_corpus_pin(dir.path(), Some("run-2026-12-13"));
+        assert_eq!(git_pin.kind, CorpusPinKind::GitCommit);
+        assert_eq!(git_pin.pin, sha);
+    }
+
+    #[test]
+    fn calibrated_retrieval_confidence_and_local_evidence_report_verify() {
+        let conf = calibrated_retrieval_confidence(&[25.0, 10.0]);
+        conf.validate().unwrap();
+        assert!(conf.p_raw > 0.5);
+        assert!(conf.p_cal <= conf.p_raw);
+        assert!(conf.ece <= 0.04, "held-out ECE {}", conf.ece);
+
+        let src = b"fn alpha() {}\nfn beta() {}\n";
+        let pin = CorpusPin {
+            kind: CorpusPinKind::GitCommit,
+            pin: "d".repeat(40),
+            repository: "demo".into(),
+        };
+        let hits = vec![LocalHitRef {
+            file: "src/lib.rs".into(),
+            line: 2,
+            excerpt: "fn beta() {}".into(),
+            score: 18.0,
+        }];
+        let ctx = AnswerEvidence {
+            session_id: "sess-local".into(),
+            tool_call_id: "call-local-1".into(),
+            question: "where is beta".into(),
+            shown_answer: "src/lib.rs:2\nfn beta() {}".into(),
+            confidence: None,
+            p_min: DEFAULT_P_MIN,
+            coverage_gaps: vec![],
+        };
+        let report =
+            local_evidence_report("ax", &pin, &hits, ctx, |_| Ok(Some(src.to_vec()))).unwrap();
+        let e = &report.entries[0];
+        assert!(e.confidence.is_some());
+        assert_eq!(e.citations.len(), 1);
+        assert!(e.abstain && e.escalate);
+        assert!(e
+            .abstain_reason
+            .as_deref()
+            .unwrap()
+            .contains("calibrated confidence below threshold"));
+        let jcs = report.to_jcs().unwrap();
+        TraceEvidenceReport::verify(&jcs, |_| Ok(src.to_vec())).unwrap();
     }
 }

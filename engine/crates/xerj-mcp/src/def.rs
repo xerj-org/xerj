@@ -158,28 +158,52 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
             xerj_autoindex::staleness::attach(&mut response, hint);
         }
         let roots = crate::answer_folder_roots(ctx, args, &response).await;
-        return tool_text(
-            answer::render(
-                &response,
-                &answer::AnswerRequest {
-                    surface: answer::Surface::Def,
-                    format,
-                    files,
-                    full,
-                    max_tokens: budget,
-                    pattern: &index,
-                    query: symbol,
-                    roots: &roots,
-                    literal: None,
-                    ranked: None,
-                },
-            ),
-            false,
+        let rendered = answer::render(
+            &response,
+            &answer::AnswerRequest {
+                surface: answer::Surface::Def,
+                format,
+                files,
+                full,
+                max_tokens: budget,
+                pattern: &index,
+                query: symbol,
+                roots: &roots,
+                literal: None,
+                ranked: None,
+            },
         );
+        let mut out = tool_text(rendered.clone(), false);
+        if args.get("evidence").is_some() {
+            let root = hint.as_ref().map(|h| std::path::PathBuf::from(&h.root));
+            if let Some(receipt) = crate::hub::build_local_evidence_receipt(
+                "xerj_def",
+                &index,
+                symbol,
+                &rendered,
+                &response,
+                args,
+                root.as_deref(),
+            ) {
+                out["structuredContent"] = json!({ "evidence_receipt": receipt });
+            }
+        }
+        return out;
     }
     let text = response.to_string();
-    crate::apply_staleness(
-        tool_text(token_budget::budget_json_response(&text, budget), false),
-        hint,
-    )
+    let budgeted = token_budget::budget_json_response(&text, budget);
+    let mut out = crate::apply_staleness(tool_text(budgeted.clone(), false), hint.clone());
+    let root = hint.as_ref().map(|h| std::path::PathBuf::from(&h.root));
+    if let Some(receipt) = crate::hub::build_local_evidence_receipt(
+        "xerj_def",
+        &index,
+        symbol,
+        &budgeted,
+        &response,
+        args,
+        root.as_deref(),
+    ) {
+        out["structuredContent"] = json!({ "evidence_receipt": receipt });
+    }
+    out
 }

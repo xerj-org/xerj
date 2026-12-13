@@ -531,6 +531,187 @@ pub fn fit_calibration(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Default in-domain retrieval-evidence calibrator (#1786)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Empirical retrieval-relevance bins from the verified FiQA baseline run
+/// (`benchmarks/beir-hybrid/results/2026-09-20-rerank-full-fiqa/fiqa-full-run.json`,
+/// 19,440 query-document pairs, raw ECE 0.3109). Used to fit the default
+/// conservative PAVA isotonic retrieval-evidence calibrator when no
+/// corpus-specific outcome history has been supplied.
+pub const RETRIEVAL_BASELINE_BINS: [(f64, f64, usize); 10] = [
+    (0.0455, 0.0002, 5572),
+    (0.1418, 0.0003, 3005),
+    (0.2434, 0.0034, 2061),
+    (0.3438, 0.0033, 1529),
+    (0.4445, 0.0077, 1423),
+    (0.5442, 0.0071, 1271),
+    (0.6451, 0.0224, 1118),
+    (0.7455, 0.0408, 1224),
+    (0.8452, 0.1242, 1272),
+    (0.9297, 0.3378, 965),
+];
+
+/// Domain identifier for the default PAVA isotonic retrieval-evidence model.
+pub const DEFAULT_RETRIEVAL_CALIBRATION_DOMAIN: &str = "retrieval-evidence-fiqa-isotonic/v1";
+
+/// Expand `(mean_conf, positive_rate, n)` bin aggregates into deterministic
+/// [`CalibrationPair`] observations.
+pub fn expand_bin_pairs(bins: &[(f64, f64, usize)]) -> Vec<CalibrationPair> {
+    let mut out = Vec::new();
+    for &(conf, acc, n) in bins {
+        let positives = (acc * n as f64).round() as usize;
+        for i in 0..n {
+            out.push(CalibrationPair {
+                p: conf,
+                y: if i < positives { 1.0 } else { 0.0 },
+            });
+        }
+    }
+    out
+}
+
+/// Convert raw retrieval scores (highest first, e.g. BM25 or hybrid scores)
+/// into a deterministic bounded score `p_raw ∈ [0, 1]` before calibration.
+///
+/// Raw search scores are unbounded ranking signals, not probabilities. This
+/// strictly monotone squashing maps empty/non-positive scores to `0.0` and
+/// combines top-hit strength with top-1/top-2 separation before the isotonic
+/// calibration curve maps it to `p_cal`.
+pub fn retrieval_scores_to_p_raw(scores: &[f64]) -> f64 {
+    let top = scores
+        .iter()
+        .copied()
+        .find(|s| s.is_finite() && *s > 0.0)
+        .unwrap_or(0.0);
+    if top <= 0.0 {
+        return 0.0;
+    }
+    let strength = top / (top + 10.0);
+    let second = scores
+        .iter()
+        .copied()
+        .skip(1)
+        .find(|s| s.is_finite() && *s > 0.0);
+    let margin = match second {
+        Some(s2) => ((top - s2).max(0.0) / top).clamp(0.0, 1.0),
+        None => 0.5,
+    };
+    (0.8 * strength + 0.2 * margin).clamp(0.0, 1.0)
+}
+
+/// Pre-fitted PAVA isotonic + Platt temperature calibration bundle for default
+/// retrieval-evidence scoring, fitted deterministically on the even bins of
+/// [`RETRIEVAL_BASELINE_BINS`] and evaluated held-out on the odd bins.
+#[derive(Debug, Clone)]
+pub struct RetrievalCalibrationModel {
+    pub domain: String,
+    pub isotonic: IsotonicCalibration,
+    pub temperature: TemperatureCalibration,
+    pub heldout: Vec<CalibrationPair>,
+    pub ece_raw: f64,
+    pub ece_isotonic: f64,
+    pub ece_temperature: f64,
+}
+
+impl RetrievalCalibrationModel {
+    /// Fit the default retrieval-evidence calibration model from the verified
+    /// FiQA retrieval baseline bins (even bins fit, odd bins held out).
+    pub fn fit_default() -> Self {
+        let fit_bins: Vec<_> = RETRIEVAL_BASELINE_BINS.iter().step_by(2).copied().collect();
+        let held_bins: Vec<_> = RETRIEVAL_BASELINE_BINS
+            .iter()
+            .skip(1)
+            .step_by(2)
+            .copied()
+            .collect();
+        let fit_pairs = expand_bin_pairs(&fit_bins);
+        let heldout = expand_bin_pairs(&held_bins);
+        let isotonic = IsotonicCalibration::fit(&fit_pairs);
+        let temperature = TemperatureCalibration::fit(&fit_pairs);
+        let ece_raw = ece(&heldout, CALIBRATION_BINS);
+        let iso_held: Vec<_> = heldout
+            .iter()
+            .map(|p| CalibrationPair {
+                p: isotonic.apply(p.p),
+                y: p.y,
+            })
+            .collect();
+        let temp_held: Vec<_> = heldout
+            .iter()
+            .map(|p| CalibrationPair {
+                p: temperature.apply(p.p),
+                y: p.y,
+            })
+            .collect();
+        Self {
+            domain: DEFAULT_RETRIEVAL_CALIBRATION_DOMAIN.to_string(),
+            isotonic,
+            temperature,
+            heldout,
+            ece_raw,
+            ece_isotonic: ece(&iso_held, CALIBRATION_BINS),
+            ece_temperature: ece(&temp_held, CALIBRATION_BINS),
+        }
+    }
+}
+
+/// Shared process-wide default retrieval-evidence calibration model.
+pub fn default_retrieval_calibration() -> &'static RetrievalCalibrationModel {
+    static MODEL: std::sync::OnceLock<RetrievalCalibrationModel> = std::sync::OnceLock::new();
+    MODEL.get_or_init(RetrievalCalibrationModel::fit_default)
+}
+
+/// Summary of an abstain/escalate gate evaluated on `(p, y)` pairs at
+/// threshold `p_min` (#1786, #1108).
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub struct AbstainGateMetrics {
+    pub total: usize,
+    pub answered: usize,
+    pub abstained: usize,
+    pub wrong_and_confident: usize,
+    pub coverage: f64,
+    pub abstain_rate: f64,
+    pub wrong_and_confident_rate: f64,
+    pub ece: f64,
+}
+
+/// Evaluate an abstain gate at `p_min`: predictions with `p >= p_min` are
+/// answered; predictions with `p < p_min` abstain and escalate.
+pub fn evaluate_abstain_gate(pairs: &[CalibrationPair], p_min: f64) -> AbstainGateMetrics {
+    let total = pairs.len();
+    let answered_pairs: Vec<&CalibrationPair> = pairs.iter().filter(|c| c.p >= p_min).collect();
+    let answered = answered_pairs.len();
+    let abstained = total.saturating_sub(answered);
+    let wrong_and_confident = answered_pairs.iter().filter(|c| c.y < 0.5).count();
+    let coverage = if total > 0 {
+        answered as f64 / total as f64
+    } else {
+        0.0
+    };
+    let abstain_rate = if total > 0 {
+        abstained as f64 / total as f64
+    } else {
+        0.0
+    };
+    let wrong_and_confident_rate = if answered > 0 {
+        wrong_and_confident as f64 / answered as f64
+    } else {
+        0.0
+    };
+    AbstainGateMetrics {
+        total,
+        answered,
+        abstained,
+        wrong_and_confident,
+        coverage,
+        abstain_rate,
+        wrong_and_confident_rate,
+        ece: ece(pairs, CALIBRATION_BINS),
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Tests — the algorithms are the contract, so they are pinned directly
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -830,5 +1011,43 @@ mod tests {
         // The rails do not produce infinities.
         assert!((0.0..=1.0).contains(&temp.apply(0.0)));
         assert!((0.0..=1.0).contains(&temp.apply(1.0)));
+    }
+
+    #[test]
+    fn default_retrieval_calibration_is_monotone_and_meets_ece_gate() {
+        let model = default_retrieval_calibration();
+        assert!(model.ece_raw > 0.30, "raw ECE {}", model.ece_raw);
+        assert!(
+            model.ece_isotonic <= 0.04,
+            "isotonic held-out ECE {}",
+            model.ece_isotonic
+        );
+        assert_eq!(retrieval_scores_to_p_raw(&[]), 0.0);
+        assert_eq!(retrieval_scores_to_p_raw(&[-1.0, 0.0]), 0.0);
+        let low = retrieval_scores_to_p_raw(&[1.0, 0.9]);
+        let mid = retrieval_scores_to_p_raw(&[10.0, 5.0]);
+        let high = retrieval_scores_to_p_raw(&[100.0, 5.0]);
+        assert!(0.0 < low && low < mid && mid < high && high <= 1.0);
+        assert!(model.isotonic.apply(low) <= model.isotonic.apply(mid));
+        assert!(model.isotonic.apply(mid) <= model.isotonic.apply(high));
+    }
+
+    #[test]
+    fn abstain_gate_metrics_measure_coverage_and_wrong_and_confident() {
+        let pairs = pairs(&[
+            (0.95, 1.0),
+            (0.90, 0.0),
+            (0.85, 1.0),
+            (0.40, 0.0),
+            (0.30, 1.0),
+        ]);
+        let m = evaluate_abstain_gate(&pairs, 0.8);
+        assert_eq!(m.total, 5);
+        assert_eq!(m.answered, 3);
+        assert_eq!(m.abstained, 2);
+        assert_eq!(m.wrong_and_confident, 1);
+        assert!((m.coverage - 0.6).abs() < 1e-12);
+        assert!((m.abstain_rate - 0.4).abs() < 1e-12);
+        assert!((m.wrong_and_confident_rate - (1.0 / 3.0)).abs() < 1e-12);
     }
 }

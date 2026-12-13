@@ -383,8 +383,19 @@ async fn hub_tools_answer_with_no_node_and_the_second_call_is_served_from_disk()
     assert_eq!(answer["hits"][0]["line"], 133);
     assert_eq!(answer["answered_from"], "hosted", "fetched on this call");
     assert!(answer["age_days"].is_u64());
-    // Exactly an Answer (deny_unknown_fields): the shape every surface renders.
-    let _: xerj_common::hub::Answer = serde_json::from_value(answer.clone()).unwrap();
+    // Default hub response carries a calibrated evidence_receipt (#1786);
+    // removing it leaves exactly an Answer (deny_unknown_fields).
+    let mut answer_only = answer.clone();
+    let receipt = answer_only
+        .as_object_mut()
+        .unwrap()
+        .remove("evidence_receipt")
+        .expect("default hub-first response includes calibrated evidence_receipt");
+    let report: xerj_common::hub_evidence::TraceEvidenceReport =
+        serde_json::from_value(receipt).unwrap();
+    assert!(report.entries[0].confidence.is_some());
+    assert!(report.entries[0].abstain && report.entries[0].escalate);
+    let _: xerj_common::hub::Answer = serde_json::from_value(answer_only).unwrap();
     let said = text(&first);
     assert!(said.contains("value: 0"), "{said}");
     assert!(said.contains("answered from: hosted hub"), "{said}");

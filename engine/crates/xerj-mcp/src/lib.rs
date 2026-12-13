@@ -3468,7 +3468,34 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                     )
                     .await
                 }
-                None => result,
+                None => {
+                    let mut out = result;
+                    if name == "xerj_search" && out.get("isError") != Some(&Value::Bool(true)) {
+                        if let Some(text) = out.pointer("/content/0/text").and_then(Value::as_str) {
+                            if let Ok(es_resp) = serde_json::from_str::<Value>(text) {
+                                let scope = search_index(&args).unwrap_or_else(|_| "ax-*".into());
+                                let query = args
+                                    .get("query")
+                                    .and_then(Value::as_str)
+                                    .unwrap_or("query-dsl");
+                                let shown = text.to_string();
+                                if let Some(receipt) = hub::build_local_evidence_receipt(
+                                    "xerj_search",
+                                    &scope,
+                                    query,
+                                    &shown,
+                                    &es_resp,
+                                    &args,
+                                    None,
+                                ) {
+                                    out["structuredContent"] =
+                                        json!({ "evidence_receipt": receipt });
+                                }
+                            }
+                        }
+                    }
+                    out
+                }
             }
         }
         Err(msg) => tool_text(msg, true),
@@ -3736,7 +3763,23 @@ async fn search_text_answer(
         roots: &roots,
         ..request
     };
-    tool_text(answer::render(&resp, &request), false)
+    let rendered = answer::render(&resp, &request);
+    let mut out = tool_text(rendered.clone(), false);
+    if args.get("evidence").is_some() {
+        let root = roots.values().next().map(std::path::PathBuf::from);
+        if let Some(receipt) = hub::build_local_evidence_receipt(
+            "xerj_search",
+            request.pattern,
+            request.query,
+            &rendered,
+            &resp,
+            args,
+            root.as_deref(),
+        ) {
+            out["structuredContent"] = json!({ "evidence_receipt": receipt });
+        }
+    }
+    out
 }
 
 /// The catalog's index-to-folder map for a text answer, read only when its

@@ -287,9 +287,25 @@ async fn hub_tools_answer_from_a_local_pack_and_never_download() {
         "{}",
         text(&r)
     );
-    // The structured content is exactly an Answer (deny_unknown_fields).
-    let _: xerj_common::hub::Answer = serde_json::from_value(a.clone()).unwrap();
-    let default_answer = a.clone();
+    // Default hub responses carry a calibrated evidence_receipt (#1786);
+    // removing it leaves exactly an Answer (deny_unknown_fields).
+    let mut default_answer = a.clone();
+    let default_receipt = default_answer
+        .as_object_mut()
+        .unwrap()
+        .remove("evidence_receipt")
+        .expect("default xerj_hub_def includes calibrated evidence_receipt");
+    let default_report: xerj_common::hub_evidence::TraceEvidenceReport =
+        serde_json::from_value(default_receipt).unwrap();
+    assert!(default_report.entries[0].abstain && default_report.entries[0].escalate);
+    assert!(default_report.entries[0].confidence.is_some());
+    assert!(default_report.entries[0].abstain_reason.is_some());
+    xerj_common::hub_evidence::TraceEvidenceReport::verify(
+        &default_report.to_jcs().unwrap(),
+        |_| panic!("no pinned bytes available"),
+    )
+    .unwrap();
+    let _: xerj_common::hub::Answer = serde_json::from_value(default_answer.clone()).unwrap();
     for (name, args) in [
         (
             "xerj_hub_def",
@@ -316,7 +332,9 @@ async fn hub_tools_answer_from_a_local_pack_and_never_download() {
         assert_eq!(opted["structuredContent"], default_answer);
         let report: xerj_common::hub_evidence::TraceEvidenceReport =
             serde_json::from_value(receipt).unwrap();
+        assert_eq!(report.session_id, "session-1");
         assert!(report.entries[0].abstain && report.entries[0].escalate);
+        assert!(report.entries[0].confidence.is_some());
         assert_eq!(report.entries[0].shown_answer, text(&opted));
         xerj_common::hub_evidence::TraceEvidenceReport::verify(&report.to_jcs().unwrap(), |_| {
             panic!("no pinned bytes available")

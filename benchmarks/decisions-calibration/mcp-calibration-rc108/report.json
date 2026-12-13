@@ -1,0 +1,532 @@
+{
+  "issue": [
+    1786,
+    1108
+  ],
+  "release": "v1.0.0-rc.108",
+  "default_p_min": 0.8,
+  "watcher_gate_1108": {
+    "dataset": "benchmarks/systemone-watcher-gate/results/run.json (#1108 boundary tier)",
+    "n_fires": 120,
+    "accuracy_all": 0.7833,
+    "raw_all": {
+      "ece": 0.2336,
+      "brier": 0.2152,
+      "gate_at_0_80": {
+        "p_min": 0.8,
+        "total": 120,
+        "answered": 98,
+        "abstained": 22,
+        "wrong_and_confident": 24,
+        "coverage": 0.8167,
+        "abstain_rate": 0.1833,
+        "wrong_and_confident_rate": 0.2449,
+        "meets_5pct_gate": false
+      },
+      "reliability_curve": [
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "n": 3,
+          "mean_p": 0.536152,
+          "positive_rate": 0.333333
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "n": 7,
+          "mean_p": 0.635686,
+          "positive_rate": 1.0
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "n": 12,
+          "mean_p": 0.716863,
+          "positive_rate": 1.0
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "n": 13,
+          "mean_p": 0.858399,
+          "positive_rate": 0.769231
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "n": 85,
+          "mean_p": 0.99193,
+          "positive_rate": 0.752941
+        }
+      ]
+    },
+    "held_out_20pct": {
+      "fit_n": 96,
+      "held_n": 24,
+      "raw_ece": 0.2832,
+      "isotonic_ece": 0.0585,
+      "temperature_ece": 0.1181,
+      "temperature_t": 11.0258,
+      "raw_at_0_80": {
+        "p_min": 0.8,
+        "total": 24,
+        "answered": 20,
+        "abstained": 4,
+        "wrong_and_confident": 6,
+        "coverage": 0.8333,
+        "abstain_rate": 0.1667,
+        "wrong_and_confident_rate": 0.3,
+        "meets_5pct_gate": false
+      },
+      "isotonic_at_0_80": {
+        "p_min": 0.8,
+        "total": 24,
+        "answered": 24,
+        "abstained": 0,
+        "wrong_and_confident": 6,
+        "coverage": 1.0,
+        "abstain_rate": 0.0,
+        "wrong_and_confident_rate": 0.25,
+        "meets_5pct_gate": false
+      },
+      "temperature_at_0_80": {
+        "p_min": 0.8,
+        "total": 24,
+        "answered": 0,
+        "abstained": 24,
+        "wrong_and_confident": 0,
+        "coverage": 0.0,
+        "abstain_rate": 1.0,
+        "wrong_and_confident_rate": 0.0,
+        "meets_5pct_gate": true
+      }
+    },
+    "oof_5fold_all_120": {
+      "raw_ece": 0.2336,
+      "isotonic_ece": 0.0392,
+      "isotonic_brier": 0.1621,
+      "temperature_ece": 0.1317,
+      "temperature_brier": 0.205,
+      "pre_abstain_raw_at_0_80": {
+        "p_min": 0.8,
+        "total": 120,
+        "answered": 98,
+        "abstained": 22,
+        "wrong_and_confident": 24,
+        "coverage": 0.8167,
+        "abstain_rate": 0.1833,
+        "wrong_and_confident_rate": 0.2449,
+        "meets_5pct_gate": false
+      },
+      "post_abstain_isotonic_at_0_80": {
+        "p_min": 0.8,
+        "total": 120,
+        "answered": 70,
+        "abstained": 50,
+        "wrong_and_confident": 16,
+        "coverage": 0.5833,
+        "abstain_rate": 0.4167,
+        "wrong_and_confident_rate": 0.2286,
+        "meets_5pct_gate": false
+      },
+      "post_abstain_temperature_at_0_80": {
+        "p_min": 0.8,
+        "total": 120,
+        "answered": 0,
+        "abstained": 120,
+        "wrong_and_confident": 0,
+        "coverage": 0.0,
+        "abstain_rate": 1.0,
+        "wrong_and_confident_rate": 0.0,
+        "meets_5pct_gate": true
+      },
+      "isotonic_threshold_sweep": [
+        {
+          "p_min": 0.5,
+          "total": 120,
+          "answered": 117,
+          "abstained": 3,
+          "wrong_and_confident": 24,
+          "coverage": 0.975,
+          "abstain_rate": 0.025,
+          "wrong_and_confident_rate": 0.2051,
+          "meets_5pct_gate": false
+        },
+        {
+          "p_min": 0.6,
+          "total": 120,
+          "answered": 117,
+          "abstained": 3,
+          "wrong_and_confident": 24,
+          "coverage": 0.975,
+          "abstain_rate": 0.025,
+          "wrong_and_confident_rate": 0.2051,
+          "meets_5pct_gate": false
+        },
+        {
+          "p_min": 0.7,
+          "total": 120,
+          "answered": 117,
+          "abstained": 3,
+          "wrong_and_confident": 24,
+          "coverage": 0.975,
+          "abstain_rate": 0.025,
+          "wrong_and_confident_rate": 0.2051,
+          "meets_5pct_gate": false
+        },
+        {
+          "p_min": 0.75,
+          "total": 120,
+          "answered": 117,
+          "abstained": 3,
+          "wrong_and_confident": 24,
+          "coverage": 0.975,
+          "abstain_rate": 0.025,
+          "wrong_and_confident_rate": 0.2051,
+          "meets_5pct_gate": false
+        },
+        {
+          "p_min": 0.8,
+          "total": 120,
+          "answered": 70,
+          "abstained": 50,
+          "wrong_and_confident": 16,
+          "coverage": 0.5833,
+          "abstain_rate": 0.4167,
+          "wrong_and_confident_rate": 0.2286,
+          "meets_5pct_gate": false
+        },
+        {
+          "p_min": 0.85,
+          "total": 120,
+          "answered": 0,
+          "abstained": 120,
+          "wrong_and_confident": 0,
+          "coverage": 0.0,
+          "abstain_rate": 1.0,
+          "wrong_and_confident_rate": 0.0,
+          "meets_5pct_gate": true
+        },
+        {
+          "p_min": 0.9,
+          "total": 120,
+          "answered": 0,
+          "abstained": 120,
+          "wrong_and_confident": 0,
+          "coverage": 0.0,
+          "abstain_rate": 1.0,
+          "wrong_and_confident_rate": 0.0,
+          "meets_5pct_gate": true
+        }
+      ],
+      "isotonic_reliability_curve": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "n": 2,
+          "mean_p": 0.0,
+          "positive_rate": 0.0
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "n": 1,
+          "mean_p": 0.491847,
+          "positive_rate": 1.0
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "n": 47,
+          "mean_p": 0.78746,
+          "positive_rate": 0.829787
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "n": 70,
+          "mean_p": 0.802918,
+          "positive_rate": 0.771429
+        }
+      ],
+      "temperature_reliability_curve": [
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "n": 48,
+          "mean_p": 0.535134,
+          "positive_rate": 0.833333
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "n": 72,
+          "mean_p": 0.770665,
+          "positive_rate": 0.75
+        }
+      ]
+    }
+  },
+  "fiqa_retrieval_evidence": {
+    "dataset": "benchmarks/decisions-calibration/results/2026-09-30-pairlevel-fiqa/pairs.jsonl (FiQA-2018 BEIR)",
+    "fit_n": 15840,
+    "held_out_n": 3600,
+    "raw": {
+      "ece": 0.2872,
+      "brier": 0.1625,
+      "gate_at_0_80": {
+        "p_min": 0.8,
+        "total": 3600,
+        "answered": 400,
+        "abstained": 3200,
+        "wrong_and_confident": 292,
+        "coverage": 0.1111,
+        "abstain_rate": 0.8889,
+        "wrong_and_confident_rate": 0.73,
+        "meets_5pct_gate": false
+      },
+      "reliability_curve": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "n": 1145,
+          "mean_p": 0.045598,
+          "positive_rate": 0.0
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "n": 562,
+          "mean_p": 0.142687,
+          "positive_rate": 0.0
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "n": 364,
+          "mean_p": 0.243681,
+          "positive_rate": 0.002747
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "n": 276,
+          "mean_p": 0.344384,
+          "positive_rate": 0.003623
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "n": 273,
+          "mean_p": 0.445421,
+          "positive_rate": 0.003663
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "n": 216,
+          "mean_p": 0.545833,
+          "positive_rate": 0.0
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "n": 159,
+          "mean_p": 0.644591,
+          "positive_rate": 0.037736
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "n": 205,
+          "mean_p": 0.746683,
+          "positive_rate": 0.063415
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "n": 217,
+          "mean_p": 0.842488,
+          "positive_rate": 0.142857
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "n": 183,
+          "mean_p": 0.928634,
+          "positive_rate": 0.420765
+        }
+      ]
+    },
+    "isotonic": {
+      "ece": 0.0088,
+      "brier": 0.0256,
+      "gate_at_0_80": {
+        "p_min": 0.8,
+        "total": 3600,
+        "answered": 0,
+        "abstained": 3600,
+        "wrong_and_confident": 0,
+        "coverage": 0.0,
+        "abstain_rate": 1.0,
+        "wrong_and_confident_rate": 0.0,
+        "meets_5pct_gate": true
+      },
+      "gate_at_0_50": {
+        "p_min": 0.5,
+        "total": 3600,
+        "answered": 4,
+        "abstained": 3596,
+        "wrong_and_confident": 0,
+        "coverage": 0.0011,
+        "abstain_rate": 0.9989,
+        "wrong_and_confident_rate": 0.0,
+        "meets_5pct_gate": true
+      },
+      "gate_at_0_30": {
+        "p_min": 0.3,
+        "total": 3600,
+        "answered": 99,
+        "abstained": 3501,
+        "wrong_and_confident": 53,
+        "coverage": 0.0275,
+        "abstain_rate": 0.9725,
+        "wrong_and_confident_rate": 0.5354,
+        "meets_5pct_gate": false
+      },
+      "reliability_curve": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "n": 3311,
+          "mean_p": 0.007991,
+          "positive_rate": 0.008759
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "n": 90,
+          "mean_p": 0.129194,
+          "positive_rate": 0.2
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "n": 100,
+          "mean_p": 0.241595,
+          "positive_rate": 0.37
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "n": 59,
+          "mean_p": 0.311111,
+          "positive_rate": 0.40678
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "n": 36,
+          "mean_p": 0.43244,
+          "positive_rate": 0.5
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "n": 4,
+          "mean_p": 0.534884,
+          "positive_rate": 1.0
+        }
+      ]
+    },
+    "temperature": {
+      "t": 1.4589,
+      "ece": 0.3163,
+      "brier": 0.1597,
+      "gate_at_0_80": {
+        "p_min": 0.8,
+        "total": 3600,
+        "answered": 199,
+        "abstained": 3401,
+        "wrong_and_confident": 116,
+        "coverage": 0.0553,
+        "abstain_rate": 0.9447,
+        "wrong_and_confident_rate": 0.5829,
+        "meets_5pct_gate": false
+      },
+      "reliability_curve": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "n": 474,
+          "mean_p": 0.068577,
+          "positive_rate": 0.0
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "n": 794,
+          "mean_p": 0.141776,
+          "positive_rate": 0.0
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "n": 554,
+          "mean_p": 0.246537,
+          "positive_rate": 0.0
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "n": 415,
+          "mean_p": 0.346855,
+          "positive_rate": 0.00241
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "n": 383,
+          "mean_p": 0.448296,
+          "positive_rate": 0.005222
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "n": 297,
+          "mean_p": 0.545741,
+          "positive_rate": 0.013468
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "n": 238,
+          "mean_p": 0.652421,
+          "positive_rate": 0.042017
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "n": 246,
+          "mean_p": 0.747847,
+          "positive_rate": 0.121951
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "n": 195,
+          "mean_p": 0.849293,
+          "positive_rate": 0.405128
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "n": 4,
+          "mean_p": 0.915501,
+          "positive_rate": 1.0
+        }
+      ]
+    }
+  }
+}

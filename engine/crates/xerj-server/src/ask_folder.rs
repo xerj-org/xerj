@@ -43,21 +43,23 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
+use serde::Serialize;
 use serde_json::{json, Value};
 use xerj_autoindex::esclient::Es;
 use xerj_autoindex::staleness::{self, IndexStamp, WalkLimits};
+use xerj_common::hub_evidence::{calibrated_retrieval_confidence, sha256, DEFAULT_P_MIN};
 use xerj_common::localauth;
 use xerj_common::localnode;
 use xerj_hub::ask::{EXIT_HUB_UNAVAILABLE, EXIT_NEEDS_DECISION, EXIT_NO_ANSWER, EXIT_OK};
 
-pub const USAGE: &str = "usage: xerj ask <folder> \"<question>\" [options]
+pub const USAGE: &str = "usage: xerj ask <source> \"<question>\" [options]
 
-Indexes the folder (the `xerj autoindex` pipeline), then answers from it with
-cited passages (`xerj search`). A folder that is already indexed, under any
-prefix, is answered from that index; it is indexed again only when a file in
-it is newer than the index or was removed, and then only what changed.
-The folder needs a path separator (./notes, ~/docs, /srv/data) unless the
-question is a single quoted argument.
+Indexes a local folder, single .jsonl/.csv file (including GitHub issue exports),
+git repo URL, or web URL / urls.txt list using `xerj autoindex`, then answers
+with cited passages (`xerj search`) and calibrated abstention by default.
+A folder that is already indexed, under any prefix, is answered from that index;
+it is indexed again only when a file in it is newer than the index or was
+removed, and then only what changed.
 
 options:
   --url <node>        the node to index into (default: XERJ_URL, then the local
@@ -67,27 +69,48 @@ options:
   --api-key <key>     node credential (default: XERJ_API_KEY, then the local
                       node's admin key)
   --prefix <p>        index prefix (default: the prefix the folder is already
-                      indexed under, else ask-<hash>-<folder name>)
+                      indexed under, else ask-<hash>-<name>)
   -k <n>              passages to return (default 5)
   --json              print the search response as JSON (the source line then
                       goes to stderr)
-  --fresh             rebuild the folder's index from scratch
+  --fresh             rebuild the source's index from scratch
   --no-reindex        answer from what is already indexed, without the
                       changed-file check
+  --fast-first        emit a fast partial-index first answer (partial: true)
+                      before finishing full indexing of a large directory
+  --p-min <prob>      calibrated confidence threshold for abstention (default 0.8)
   --yes               approve a large folder's indexing plan up front
 
 The last line names what was searched: answered from: local index <prefix>-*
-(<folder>), plus any other indexed folder that pattern also holds.
+(<source>), plus any other indexed folder that pattern also holds.
 
 exit codes: those of `xerj search` (0 answered, 1 nothing matched); 2 usage;
 4 the folder is large enough that autoindex stopped to ask first (run the
 printed `xerj autoindex` command, then ask again); otherwise the failing
 step's code.";
 
-/// One `xerj ask <folder>` request.
+/// Supported zero-setup sources for `xerj ask <source> "<question>"` (#1800).
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AskSource {
+    /// A local directory (including a `.github`/issues directory or git checkout).
+    Directory(PathBuf),
+    /// A single structured data file (`.jsonl`, `.ndjson`, `.csv`, `.tsv`,
+    /// including GitHub/repo issue JSONL exports).
+    SingleFile(PathBuf),
+    /// A git repository URL (`https://...git`, `git@...`, `ssh://...`, or
+    /// `file://` git repository).
+    GitUrl(String),
+    /// A single HTTP(S) web URL.
+    WebUrl(String),
+    /// A local file containing a list of HTTP(S) URLs (e.g. `urls.txt`).
+    UrlListFile(PathBuf),
+}
+
+/// One `xerj ask <source>` request.
+#[derive(Debug, Clone, PartialEq)]
 pub struct FolderAsk {
     pub root: PathBuf,
+    pub source: AskSource,
     pub question: String,
     pub url: Option<String>,
     pub api_key: Option<String>,
@@ -98,6 +121,8 @@ pub struct FolderAsk {
     pub fresh: bool,
     pub no_reindex: bool,
     pub yes: bool,
+    pub fast_first: bool,
+    pub p_min: f64,
 }
 
 /// `~` and `~/…` against the home directory; anything else unchanged.
@@ -119,25 +144,111 @@ fn looks_like_path(arg: &str) -> bool {
         || arg.contains(std::path::MAIN_SEPARATOR)
 }
 
-/// The folder form of `xerj ask`, if `args` (what follows `ask`) is one.
+/// True when the argument reads as a git repository URL.
+pub fn looks_like_git_url(arg: &str) -> bool {
+    if arg.starts_with("git@") || arg.starts_with("ssh://") {
+        return true;
+    }
+    if let Some(local) = arg.strip_prefix("file://") {
+        let p = Path::new(local);
+        return arg.ends_with(".git") || p.join(".git").exists() || p.join("HEAD").is_file();
+    }
+    if !(arg.starts_with("https://") || arg.starts_with("http://")) {
+        return false;
+    }
+    if arg.ends_with(".git") {
+        return true;
+    }
+    let rest = arg
+        .strip_prefix("https://")
+        .or_else(|| arg.strip_prefix("http://"))
+        .unwrap_or("");
+    let rest = rest
+        .split(['?', '#'])
+        .next()
+        .unwrap_or(rest)
+        .trim_end_matches('/');
+    let mut parts = rest.split('/');
+    let Some(host) = parts.next() else {
+        return false;
+    };
+    let host_lower = host.to_ascii_lowercase();
+    let known_host = matches!(
+        host_lower.as_str(),
+        "github.com" | "gitlab.com" | "bitbucket.org" | "codeberg.org"
+    );
+    known_host && parts.clone().count() == 2 && parts.all(|p| !p.is_empty())
+}
+
+/// True when the argument reads as a non-git HTTP(S) web URL.
+pub fn looks_like_web_url(arg: &str) -> bool {
+    (arg.starts_with("https://") || arg.starts_with("http://")) && !looks_like_git_url(arg)
+}
+
+/// True when a local file is a supported structured data file (`.jsonl`,
+/// `.ndjson`, `.csv`, `.tsv`, including GitHub/repo issue JSONL exports).
+pub fn is_single_data_file(path: &Path) -> bool {
+    let ext = path
+        .extension()
+        .and_then(|s| s.to_str())
+        .map(|s| s.to_ascii_lowercase());
+    matches!(ext.as_deref(), Some("jsonl" | "ndjson" | "csv" | "tsv"))
+}
+
+/// True when a local file is a web URL list (`urls.txt`, `*.urls`, or a `.txt`
+/// file whose first non-empty non-comment line is an HTTP(S) URL).
+pub fn is_url_list_file(path: &Path) -> bool {
+    let name = path
+        .file_name()
+        .and_then(|s| s.to_str())
+        .map(|s| s.to_ascii_lowercase())
+        .unwrap_or_default();
+    if name == "urls.txt" || name.ends_with(".urls") {
+        return true;
+    }
+    if name.ends_with(".txt") {
+        if let Ok(text) = std::fs::read_to_string(path) {
+            return text
+                .lines()
+                .map(str::trim)
+                .find(|l| !l.is_empty() && !l.starts_with('#'))
+                .is_some_and(|l| l.starts_with("http://") || l.starts_with("https://"));
+        }
+    }
+    false
+}
+
+/// The source form of `xerj ask`, if `args` (what follows `ask`) names one
+/// (#1800: local directory, single `.jsonl`/`.csv` file, git repo URL, web URL,
+/// or URL list file).
 ///
-/// `None` hands the arguments to the hub ask unchanged. The first argument
-/// must be an existing directory, and it is only taken as the folder when it
-/// reads as a path (`./src`, `~/notes`) or the question is one quoted
-/// argument (`xerj ask notes "what changed"`). Without either, an unquoted
-/// question whose first word happens to name a directory in the working
-/// directory stays a hub question.
+/// `None` hands the arguments to the hub ask unchanged.
 pub fn folder_request(args: &[String]) -> Option<Result<FolderAsk, String>> {
     let first = args.first()?;
     if first.starts_with('-') {
         return None;
     }
-    let root = expand_home(first);
-    if !root.is_dir() {
-        return None;
-    }
-    let path_like = looks_like_path(first);
-    match parse_rest(root, &args[1..]) {
+    let (source, root, path_like) = if looks_like_git_url(first) {
+        (AskSource::GitUrl(first.clone()), PathBuf::from(first), true)
+    } else if looks_like_web_url(first) {
+        (AskSource::WebUrl(first.clone()), PathBuf::from(first), true)
+    } else {
+        let candidate = expand_home(first);
+        if candidate.is_dir() {
+            (
+                AskSource::Directory(candidate.clone()),
+                candidate,
+                looks_like_path(first),
+            )
+        } else if candidate.is_file() && is_single_data_file(&candidate) {
+            (AskSource::SingleFile(candidate.clone()), candidate, true)
+        } else if candidate.is_file() && is_url_list_file(&candidate) {
+            (AskSource::UrlListFile(candidate.clone()), candidate, true)
+        } else {
+            return None;
+        }
+    };
+    match parse_rest(root, source, &args[1..]) {
         Ok((ask, words)) => match words {
             0 if path_like => Some(Err("a question is required".to_string())),
             0 => None,
@@ -150,11 +261,16 @@ pub fn folder_request(args: &[String]) -> Option<Result<FolderAsk, String>> {
     }
 }
 
-/// Parse the options and question words after the folder. Returns the
+/// Parse the options and question words after the source. Returns the
 /// request and how many question words there were.
-fn parse_rest(root: PathBuf, args: &[String]) -> Result<(FolderAsk, usize), String> {
+fn parse_rest(
+    root: PathBuf,
+    source: AskSource,
+    args: &[String],
+) -> Result<(FolderAsk, usize), String> {
     let mut ask = FolderAsk {
         root,
+        source,
         question: String::new(),
         url: None,
         api_key: None,
@@ -165,6 +281,8 @@ fn parse_rest(root: PathBuf, args: &[String]) -> Result<(FolderAsk, usize), Stri
         fresh: false,
         no_reindex: false,
         yes: false,
+        fast_first: false,
+        p_min: DEFAULT_P_MIN,
     };
     let mut words: Vec<&str> = Vec::new();
     let mut i = 0;
@@ -189,13 +307,21 @@ fn parse_rest(root: PathBuf, args: &[String]) -> Result<(FolderAsk, usize), Stri
                     _ => return Err(format!("-k must be a positive number, got '{v}'")),
                 }
             }
+            "--p-min" => {
+                let v = value("--p-min")?;
+                match v.parse::<f64>() {
+                    Ok(p) if p.is_finite() && (0.0..=1.0).contains(&p) => ask.p_min = p,
+                    _ => return Err(format!("--p-min must be in 0..=1, got '{v}'")),
+                }
+            }
             "--json" => ask.json = true,
             "--fresh" => ask.fresh = true,
             "--no-reindex" => ask.no_reindex = true,
             "--yes" => ask.yes = true,
+            "--fast-first" => ask.fast_first = true,
             xerj_common::feedback::DISABLE_FLAG => {}
             f if f.starts_with('-') => {
-                return Err(format!("unknown flag '{f}' for a folder question"))
+                return Err(format!("unknown flag '{f}' for a source question"))
             }
             word => words.push(word),
         }
@@ -668,12 +794,517 @@ fn changed_folder(
     FolderScan::Same
 }
 
+/// Maximum number of shallow-cloned git repositories retained in
+/// `<state_dir>/ask-repos` before oldest entries are evicted.
+const MAX_CACHED_REPOS: usize = 8;
+/// Maximum number of URLs read from a URL list file (`urls.txt`).
+const MAX_URL_LIST_ENTRIES: usize = 64;
+/// Default file-count threshold above which an unindexed local directory uses
+/// progressive fast-first partial indexing (#1800).
+const DEFAULT_FAST_FIRST_THRESHOLD: usize = 200;
+/// Maximum files staged into the fast partial slice for a quick first answer.
+const FAST_FIRST_SLICE_FILES: usize = 64;
+
+/// Directory where `xerj ask` caches staged single files, shallow git clones,
+/// downloaded URL pages, and partial first-answer slices.
+pub fn ask_state_dir() -> PathBuf {
+    if let Ok(custom) = std::env::var("XERJ_ASK_STATE_DIR") {
+        let trimmed = custom.trim();
+        if !trimmed.is_empty() {
+            return PathBuf::from(trimmed);
+        }
+    }
+    xerj_common::home::home_dir()
+        .unwrap_or_else(|| PathBuf::from("."))
+        .join(".xerj")
+        .join("ask-state")
+}
+
+/// Prepared local directory ready to hand to `xerj autoindex`, plus provenance
+/// metadata carried into the answer output.
+#[derive(Debug, Clone)]
+pub struct PreparedSource {
+    pub root: PathBuf,
+    pub display_label: String,
+    pub source_kind: &'static str,
+    pub pin_sha: Option<String>,
+    pub allow_fast_first: bool,
+}
+
+/// Detect whether a `.jsonl` / `.ndjson` file looks like a GitHub/repo issue
+/// export (records carrying `title` plus `number`/`state`/`labels`).
+pub fn looks_like_issue_jsonl(path: &Path) -> bool {
+    let Ok(text) = std::fs::read_to_string(path) else {
+        return false;
+    };
+    for line in text.lines().take(5) {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        if let Ok(Value::Object(obj)) = serde_json::from_str::<Value>(trimmed) {
+            let has_title = obj.get("title").is_some_and(Value::is_string);
+            let has_issue_field = obj.contains_key("number")
+                || obj.contains_key("issue_number")
+                || obj.contains_key("state")
+                || obj.contains_key("labels");
+            if has_title && has_issue_field {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Stage a single `.jsonl`/`.ndjson`/`.csv`/`.tsv` file into a deterministic
+/// directory under `<state_dir>/ask-files/<hash>/` so `xerj autoindex` can
+/// ingest it directly without a wrapper directory (#1800).
+pub fn stage_single_file(file: &Path, state_dir: &Path) -> Result<PreparedSource> {
+    let canonical = file
+        .canonicalize()
+        .with_context(|| format!("read file {}", file.display()))?;
+    let fname = canonical
+        .file_name()
+        .context("source file has no file name")?;
+    let digest = sha256(canonical.to_string_lossy().as_bytes());
+    let stage_dir = state_dir.join("ask-files").join(&digest[..12]);
+    std::fs::create_dir_all(&stage_dir)
+        .with_context(|| format!("create staging dir {}", stage_dir.display()))?;
+    let dest = stage_dir.join(fname);
+    let src_meta = std::fs::metadata(&canonical)?;
+    let needs_copy = match std::fs::metadata(&dest) {
+        Ok(dst_meta) => {
+            dst_meta.len() != src_meta.len()
+                || src_meta
+                    .modified()
+                    .ok()
+                    .zip(dst_meta.modified().ok())
+                    .is_some_and(|(s, d)| s > d)
+        }
+        Err(_) => true,
+    };
+    if needs_copy {
+        std::fs::copy(&canonical, &dest)
+            .with_context(|| format!("stage {} into {}", canonical.display(), dest.display()))?;
+    }
+    let is_issues = looks_like_issue_jsonl(&canonical);
+    let source_kind = if is_issues {
+        "github-issues-jsonl"
+    } else if canonical
+        .extension()
+        .and_then(|s| s.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("csv") || e.eq_ignore_ascii_case("tsv"))
+    {
+        "single-csv"
+    } else {
+        "single-jsonl"
+    };
+    Ok(PreparedSource {
+        root: stage_dir.canonicalize().unwrap_or(stage_dir),
+        display_label: canonical.to_string_lossy().into_owned(),
+        source_kind,
+        pin_sha: None,
+        allow_fast_first: false,
+    })
+}
+
+/// Evict oldest cached git clones when `<state_dir>/ask-repos` exceeds
+/// `max_repos`, never deleting `keep`.
+fn enforce_repo_cache_bound(repos_dir: &Path, keep: &Path, max_repos: usize) {
+    let Ok(entries) = std::fs::read_dir(repos_dir) else {
+        return;
+    };
+    let mut dirs: Vec<(std::time::SystemTime, PathBuf)> = entries
+        .flatten()
+        .filter_map(|e| {
+            let p = e.path();
+            if !p.is_dir() || p == keep {
+                return None;
+            }
+            let mtime = e
+                .metadata()
+                .ok()
+                .and_then(|m| m.modified().ok())
+                .unwrap_or(std::time::UNIX_EPOCH);
+            Some((mtime, p))
+        })
+        .collect();
+    if dirs.len() < max_repos {
+        return;
+    }
+    dirs.sort_by_key(|(t, _)| *t);
+    let to_remove = dirs.len().saturating_sub(max_repos.saturating_sub(1));
+    for (_, old) in dirs.into_iter().take(to_remove) {
+        let _ = std::fs::remove_dir_all(old);
+    }
+}
+
+/// Shallow-clone a git repository URL (`--depth 1`) into a bounded cache under
+/// `<state_dir>/ask-repos/<hash>` and resolve its exact `pin_sha` (#1800).
+pub fn stage_git_repo(url: &str, state_dir: &Path, fresh: bool) -> Result<PreparedSource> {
+    let repos_dir = state_dir.join("ask-repos");
+    std::fs::create_dir_all(&repos_dir)
+        .with_context(|| format!("create repo cache {}", repos_dir.display()))?;
+    let digest = sha256(url.as_bytes());
+    let dest = repos_dir.join(&digest[..12]);
+    enforce_repo_cache_bound(&repos_dir, &dest, MAX_CACHED_REPOS);
+    if fresh && dest.exists() {
+        let _ = std::fs::remove_dir_all(&dest);
+    }
+    if !dest.join(".git").exists() {
+        if dest.exists() {
+            let _ = std::fs::remove_dir_all(&dest);
+        }
+        eprintln!("xerj ask: shallow-cloning {url} into {}", dest.display());
+        let out = Command::new("git")
+            .args(["clone", "--depth", "1", "--single-branch", url])
+            .arg(&dest)
+            .stdin(Stdio::null())
+            .output()
+            .with_context(|| format!("run git clone for {url}"))?;
+        if !out.status.success() {
+            let stderr = String::from_utf8_lossy(&out.stderr);
+            bail!(
+                "git clone --depth 1 failed for {url}: {}",
+                stderr.lines().next().unwrap_or("unknown git error").trim()
+            );
+        }
+    }
+    let root = dest.canonicalize().unwrap_or(dest);
+    let pin_sha = xerj_autoindex::gitref::head_now(&root);
+    Ok(PreparedSource {
+        root,
+        display_label: url.to_string(),
+        source_kind: "git-repo",
+        pin_sha,
+        allow_fast_first: true,
+    })
+}
+
+/// Parse a URL list file (`urls.txt`), skipping blank lines and `#` comments.
+pub fn parse_url_list_file(path: &Path) -> Result<Vec<String>> {
+    let text = std::fs::read_to_string(path)
+        .with_context(|| format!("read URL list {}", path.display()))?;
+    let mut urls = Vec::new();
+    for (idx, raw) in text.lines().enumerate() {
+        let line = raw.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        if !(line.starts_with("http://") || line.starts_with("https://")) {
+            bail!(
+                "{}:{}: expected an http:// or https:// URL, got '{line}'",
+                path.display(),
+                idx + 1
+            );
+        }
+        urls.push(line.to_string());
+        if urls.len() >= MAX_URL_LIST_ENTRIES {
+            break;
+        }
+    }
+    if urls.is_empty() {
+        bail!("{} contains no http(s) URLs", path.display());
+    }
+    Ok(urls)
+}
+
+fn web_page_extension(url: &str) -> &'static str {
+    let path = url.split(['?', '#']).next().unwrap_or(url);
+    let lower = path.to_ascii_lowercase();
+    if lower.ends_with(".md") || lower.ends_with(".markdown") {
+        "md"
+    } else if lower.ends_with(".txt") {
+        "txt"
+    } else if lower.ends_with(".json") {
+        "json"
+    } else if lower.ends_with(".jsonl") {
+        "jsonl"
+    } else if lower.ends_with(".csv") {
+        "csv"
+    } else {
+        "html"
+    }
+}
+
+/// Fetch one or more web URLs into `<state_dir>/ask-web/<hash>/` using the
+/// existing registered `xerj_autoindex::harvest::httpget::download` helper
+/// (#1800, no unregistered HTTP client).
+pub fn stage_web_urls(
+    urls: &[String],
+    seed: &str,
+    state_dir: &Path,
+    fresh: bool,
+) -> Result<PreparedSource> {
+    let digest = sha256(seed.as_bytes());
+    let dest = state_dir.join("ask-web").join(&digest[..12]);
+    if fresh && dest.exists() {
+        let _ = std::fs::remove_dir_all(&dest);
+    }
+    std::fs::create_dir_all(&dest)
+        .with_context(|| format!("create web cache dir {}", dest.display()))?;
+    let mut manifest = Vec::new();
+    for (idx, url) in urls.iter().enumerate() {
+        let ext = web_page_extension(url);
+        let name = format!("page-{idx:03}.{ext}");
+        let file_path = dest.join(&name);
+        if fresh || !file_path.is_file() {
+            xerj_autoindex::harvest::httpget::download(url, &file_path)
+                .with_context(|| format!("fetch {url}"))?;
+        }
+        manifest.push(json!({ "file": name, "url": url }));
+    }
+    let manifest_path = dest.join("manifest.json");
+    if fresh || !manifest_path.is_file() {
+        let _ = std::fs::write(
+            &manifest_path,
+            serde_json::to_vec_pretty(&json!({ "sources": manifest })).unwrap_or_default(),
+        );
+    }
+    let root = dest.canonicalize().unwrap_or(dest);
+    Ok(PreparedSource {
+        root,
+        display_label: seed.to_string(),
+        source_kind: if urls.len() == 1 {
+            "web-url"
+        } else {
+            "web-url-list"
+        },
+        pin_sha: None,
+        allow_fast_first: false,
+    })
+}
+
+fn prepare_source(req: &FolderAsk, state_dir: &Path) -> Result<PreparedSource> {
+    match &req.source {
+        AskSource::Directory(dir) => {
+            let root = dir
+                .canonicalize()
+                .with_context(|| format!("read folder {}", dir.display()))?;
+            let pin_sha = xerj_autoindex::gitref::head_now(&root);
+            let is_github_dir = root.file_name().and_then(|s| s.to_str()).is_some_and(|n| {
+                n.eq_ignore_ascii_case(".github") || n.eq_ignore_ascii_case("issues")
+            });
+            Ok(PreparedSource {
+                display_label: root.to_string_lossy().into_owned(),
+                root,
+                source_kind: if is_github_dir {
+                    "github-issues-dir"
+                } else {
+                    "local-directory"
+                },
+                pin_sha,
+                allow_fast_first: true,
+            })
+        }
+        AskSource::SingleFile(path) => stage_single_file(path, state_dir),
+        AskSource::GitUrl(url) => stage_git_repo(url, state_dir, req.fresh),
+        AskSource::WebUrl(url) => {
+            stage_web_urls(std::slice::from_ref(url), url, state_dir, req.fresh)
+        }
+        AskSource::UrlListFile(path) => {
+            let urls = parse_url_list_file(path)?;
+            let label = path
+                .canonicalize()
+                .unwrap_or_else(|_| path.to_path_buf())
+                .to_string_lossy()
+                .into_owned();
+            stage_web_urls(&urls, &label, state_dir, req.fresh)
+        }
+    }
+}
+
+fn fast_first_threshold() -> usize {
+    std::env::var("XERJ_ASK_FAST_FIRST_THRESHOLD")
+        .ok()
+        .and_then(|v| v.trim().parse::<usize>().ok())
+        .filter(|&n| n > 0)
+        .unwrap_or(DEFAULT_FAST_FIRST_THRESHOLD)
+}
+
+/// Collect eligible files under `root` (respecting `.gitignore` and hidden
+/// directories), returning `(total_count, priority_slice)` for fast partial
+/// first-answer staging (#1800).
+pub fn select_fast_first_slice(
+    root: &Path,
+    question: &str,
+    max_slice: usize,
+) -> (usize, Vec<PathBuf>) {
+    use xerj_autoindex::ignore_rules::{IgnoreOptions, IgnoreStack};
+    let terms: Vec<String> = question
+        .split(|c: char| !c.is_alphanumeric() && c != '_')
+        .filter(|w| w.len() >= 3)
+        .map(|w| w.to_ascii_lowercase())
+        .collect();
+    let mut stack = IgnoreStack::new(root, IgnoreOptions::default());
+    let mut pending: Vec<(PathBuf, usize)> = vec![(root.to_path_buf(), 0)];
+    let mut total = 0usize;
+    let mut scored: Vec<(u8, usize, PathBuf)> = Vec::new();
+    while let Some((dir, depth)) = pending.pop() {
+        if depth >= MAX_FOLDER_DEPTH {
+            continue;
+        }
+        stack.truncate_to(depth);
+        stack.enter_dir(&dir, depth);
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            if entry.file_name().as_encoded_bytes().first() == Some(&b'.') {
+                continue;
+            }
+            let Ok(ft) = entry.file_type() else {
+                continue;
+            };
+            let path = entry.path();
+            if ft.is_dir() {
+                if stack.skip_dir(&path).is_none() {
+                    pending.push((path, depth + 1));
+                }
+            } else if ft.is_file() {
+                total += 1;
+                let rel = path
+                    .strip_prefix(root)
+                    .unwrap_or(&path)
+                    .to_string_lossy()
+                    .to_ascii_lowercase();
+                let priority = if terms.iter().any(|t| rel.contains(t)) {
+                    0
+                } else if rel.contains("readme") || depth == 0 {
+                    1
+                } else if rel.ends_with(".md") || rel.ends_with(".rs") || rel.ends_with(".py") {
+                    2
+                } else {
+                    3
+                };
+                if scored.len() < max_slice * 8 {
+                    scored.push((priority, depth, path));
+                }
+            }
+        }
+    }
+    scored.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.cmp(&b.1)).then(a.2.cmp(&b.2)));
+    let slice = scored
+        .into_iter()
+        .take(max_slice)
+        .map(|(_, _, p)| p)
+        .collect();
+    (total, slice)
+}
+
+/// Stage a fast partial slice of `root` into `<state_dir>/ask-partial/<hash>/`.
+fn stage_partial_slice(root: &Path, files: &[PathBuf], state_dir: &Path) -> Result<PathBuf> {
+    let digest = sha256(root.to_string_lossy().as_bytes());
+    let dir = state_dir.join("ask-partial").join(&digest[..12]);
+    if dir.exists() {
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+    std::fs::create_dir_all(&dir)?;
+    for file in files {
+        let Ok(rel) = file.strip_prefix(root) else {
+            continue;
+        };
+        let target = dir.join(rel);
+        if let Some(parent) = target.parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        if std::fs::hard_link(file, &target).is_err() {
+            let _ = std::fs::copy(file, &target);
+        }
+    }
+    Ok(dir)
+}
+
+/// Calibrated abstention assessment for `xerj ask <source>` (#1800, #1786).
+#[derive(Debug, Clone, Serialize, PartialEq)]
+pub struct AskAbstention {
+    pub abstain: bool,
+    pub escalate: bool,
+    pub p_min: f64,
+    pub p_raw: f64,
+    pub p_cal: f64,
+    pub ece: f64,
+    pub domain: String,
+    pub hits: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub abstain_reason: Option<String>,
+}
+
+/// Evaluate calibrated confidence and default abstention from an ES search
+/// response JSON (`hits.hits[]._score`) at threshold `p_min`.
+pub fn assess_abstention(search_json: &Value, p_min: f64) -> AskAbstention {
+    let hits_arr = search_json.pointer("/hits/hits").and_then(Value::as_array);
+    let scores: Vec<f64> = hits_arr
+        .into_iter()
+        .flatten()
+        .filter_map(|h| h.get("_score").and_then(Value::as_f64))
+        .collect();
+    let hit_count = hits_arr.map_or(0, Vec::len);
+    let conf = calibrated_retrieval_confidence(&scores);
+    let (abstain, abstain_reason) = if hit_count == 0 {
+        (
+            true,
+            Some("no matching evidence found in indexed source".to_string()),
+        )
+    } else if conf.p_cal < p_min {
+        (
+            true,
+            Some(format!(
+                "calibrated confidence {:.3} below threshold {:.2} (raw {:.3}, ece {:.4})",
+                conf.p_cal, p_min, conf.p_raw, conf.ece
+            )),
+        )
+    } else {
+        (false, None)
+    };
+    AskAbstention {
+        abstain,
+        escalate: abstain,
+        p_min,
+        p_raw: conf.p_raw,
+        p_cal: conf.p_cal,
+        ece: conf.ece,
+        domain: conf.domain,
+        hits: hit_count,
+        abstain_reason,
+    }
+}
+
+fn enrich_json_output(
+    raw_stdout: &[u8],
+    abstention: &AskAbstention,
+    prepared: &PreparedSource,
+    partial: bool,
+) -> Option<String> {
+    let mut val: Value = serde_json::from_slice(raw_stdout).ok()?;
+    let obj = val.as_object_mut()?;
+    obj.insert("abstain".into(), json!(abstention.abstain));
+    obj.insert("escalate".into(), json!(abstention.escalate));
+    if let Some(reason) = &abstention.abstain_reason {
+        obj.insert("abstain_reason".into(), json!(reason));
+    }
+    obj.insert(
+        "confidence".into(),
+        json!({
+            "p_raw": abstention.p_raw,
+            "p_cal": abstention.p_cal,
+            "ece": abstention.ece,
+            "p_min": abstention.p_min,
+            "domain": abstention.domain,
+        }),
+    );
+    obj.insert("source_kind".into(), json!(prepared.source_kind));
+    if let Some(pin) = &prepared.pin_sha {
+        obj.insert("pin_sha".into(), json!(pin));
+    }
+    if partial {
+        obj.insert("partial".into(), json!(true));
+    }
+    serde_json::to_string_pretty(&val).ok()
+}
+
 fn run(req: FolderAsk) -> Result<i32> {
     let t0 = Instant::now();
-    let root = req
-        .root
-        .canonicalize()
-        .with_context(|| format!("read folder {}", req.root.display()))?;
     if let Some(reason) = req
         .prefix
         .as_deref()
@@ -684,6 +1315,9 @@ fn run(req: FolderAsk) -> Result<i32> {
     if req.no_reindex && req.fresh {
         bail!("--no-reindex and --fresh contradict each other");
     }
+    let state_dir = ask_state_dir();
+    let prepared = prepare_source(&req, &state_dir)?;
+    let root = prepared.root.clone();
     let node = resolve_node(&req)?;
     let exe = std::env::current_exe().context("locate the xerj binary")?;
     let t_node = t0.elapsed();
@@ -698,15 +1332,15 @@ fn run(req: FolderAsk) -> Result<i32> {
         (None, Some(stamp)) => stamp.prefix.clone(),
         (None, None) => default_prefix(&root),
     };
-    let search_command = || {
+    let search_command_for = |target_prefix: &str, force_json: bool| {
         let mut search = child(&exe, &node);
         search
             .arg("search")
-            .args(["--url", &node.url, "--prefix", &prefix]);
+            .args(["--url", &node.url, "--prefix", target_prefix]);
         if let Some(k) = req.k {
             search.args(["-k", &k.to_string()]);
         }
-        if req.json {
+        if req.json || force_json {
             search.arg("--json");
         }
         search.arg(&req.question);
@@ -716,16 +1350,17 @@ fn run(req: FolderAsk) -> Result<i32> {
     let mut answered: Option<std::process::Output> = None;
     let mut t_check = Duration::ZERO;
     let mut t_indexing = Duration::ZERO;
+    let mut emitted_partial = false;
     if !req.no_reindex {
         let reason = match &known {
             _ if req.fresh => Some("--fresh".to_string()),
-            None => Some("no index of this folder yet".to_string()),
+            None => Some("no index of this source yet".to_string()),
             Some(stamp) => {
                 // The usual case is an unchanged folder, so the search runs
                 // beside the changed-file check instead of after it, and its
                 // output is held until the check agrees. A changed folder
                 // throws that output away and searches again after indexing.
-                let early = search_command()
+                let early = search_command_for(&prefix, false)
                     .stdout(Stdio::piped())
                     .stderr(Stdio::piped())
                     .spawn()
@@ -753,9 +1388,78 @@ fn run(req: FolderAsk) -> Result<i32> {
         match reason {
             None => eprintln!(
                 "xerj ask: the index of {} (prefix {prefix}) is current; nothing to index",
-                root.display()
+                prepared.display_label
             ),
             Some(reason) => {
+                // Progressive fast-first partial indexing for large unindexed
+                // directories (#1800): emit a fast partial answer flagged
+                // `partial: true` before completing the full index.
+                if prepared.allow_fast_first && (req.fast_first || known.is_none()) {
+                    let threshold = fast_first_threshold();
+                    let (total_files, slice) =
+                        select_fast_first_slice(&root, &req.question, FAST_FIRST_SLICE_FILES);
+                    if (req.fast_first || total_files > threshold)
+                        && !slice.is_empty()
+                        && slice.len() < total_files
+                    {
+                        if let Ok(partial_dir) = stage_partial_slice(&root, &slice, &state_dir) {
+                            let partial_prefix = format!("{prefix}-p");
+                            eprintln!(
+                                "xerj ask: fast-first partial index ({}/{} files, prefix {partial_prefix})",
+                                slice.len(),
+                                total_files
+                            );
+                            if index_folder(
+                                &exe,
+                                &node,
+                                &partial_dir,
+                                &partial_prefix,
+                                &req,
+                                "fast-first partial slice",
+                            )?
+                            .is_none()
+                            {
+                                if let Ok(p_out) = search_command_for(&partial_prefix, req.json)
+                                    .stdout(Stdio::piped())
+                                    .stderr(Stdio::piped())
+                                    .output()
+                                {
+                                    use std::io::Write;
+                                    let mut stdout = std::io::stdout().lock();
+                                    if req.json {
+                                        let p_json: Value = serde_json::from_slice(&p_out.stdout)
+                                            .unwrap_or_else(|_| json!({"hits": {"hits": []}}));
+                                        let abs = assess_abstention(&p_json, req.p_min);
+                                        if let Some(enriched) =
+                                            enrich_json_output(&p_out.stdout, &abs, &prepared, true)
+                                        {
+                                            let _ = writeln!(stdout, "{enriched}");
+                                        }
+                                    } else {
+                                        let _ = writeln!(
+                                            stdout,
+                                            "[partial: true — fast first answer from {}/{} files; finishing full index...]",
+                                            slice.len(),
+                                            total_files
+                                        );
+                                        let _ = stdout.write_all(&p_out.stdout);
+                                        if !p_out.stdout.is_empty()
+                                            && !p_out.stdout.ends_with(b"\n")
+                                        {
+                                            let _ = stdout.write_all(b"\n");
+                                        }
+                                    }
+                                    let _ = stdout.flush();
+                                    emitted_partial = true;
+                                    eprintln!(
+                                        "xerj ask: partial time to first answer {:.2}s",
+                                        t0.elapsed().as_secs_f64()
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
                 let began = Instant::now();
                 if let Some(code) = index_folder(&exe, &node, &root, &prefix, &req, &reason)? {
                     return Ok(code);
@@ -769,18 +1473,77 @@ fn run(req: FolderAsk) -> Result<i32> {
 
     let out = match answered {
         Some(out) => out,
-        None => search_command()
+        None => search_command_for(&prefix, false)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .output()
             .context("run xerj search")?,
     };
     let code = out.status.code();
+    // Compute calibrated abstention assessment (#1800, #1786).
+    let abstention = if req.json {
+        let parsed: Value =
+            serde_json::from_slice(&out.stdout).unwrap_or_else(|_| json!({"hits": {"hits": []}}));
+        assess_abstention(&parsed, req.p_min)
+    } else if code == Some(0) {
+        let score_probe = es
+            .search_present(
+                &format!("{prefix}-*"),
+                &json!({
+                    "size": req.k.unwrap_or(5),
+                    "_source": false,
+                    "query": { "simple_query_string": { "query": req.question } }
+                }),
+            )
+            .ok()
+            .flatten()
+            .unwrap_or_else(|| json!({"hits": {"hits": []}}));
+        assess_abstention(&score_probe, req.p_min)
+    } else {
+        assess_abstention(&json!({"hits": {"hits": []}}), req.p_min)
+    };
     {
         use std::io::Write;
         let _ = std::io::stderr().write_all(&out.stderr);
         let mut stdout = std::io::stdout().lock();
-        let _ = stdout.write_all(&out.stdout);
+        if req.json {
+            if let Some(enriched) = enrich_json_output(&out.stdout, &abstention, &prepared, false) {
+                let _ = writeln!(stdout, "{enriched}");
+            } else {
+                let fallback = json!({
+                    "hits": {"total": {"value": 0}, "hits": []},
+                    "abstain": abstention.abstain,
+                    "escalate": abstention.escalate,
+                    "abstain_reason": abstention.abstain_reason,
+                    "confidence": {
+                        "p_raw": abstention.p_raw,
+                        "p_cal": abstention.p_cal,
+                        "ece": abstention.ece,
+                        "p_min": abstention.p_min,
+                        "domain": abstention.domain,
+                    },
+                    "source_kind": prepared.source_kind,
+                    "pin_sha": prepared.pin_sha,
+                });
+                let _ = writeln!(
+                    stdout,
+                    "{}",
+                    serde_json::to_string_pretty(&fallback).unwrap_or_default()
+                );
+            }
+        } else {
+            let _ = stdout.write_all(&out.stdout);
+            if !out.stdout.is_empty() && !out.stdout.ends_with(b"\n") {
+                let _ = stdout.write_all(b"\n");
+            }
+            if abstention.abstain {
+                let reason = abstention
+                    .abstain_reason
+                    .as_deref()
+                    .unwrap_or("insufficient calibrated evidence");
+                let _ = writeln!(stdout, "abstain: true — {reason} (escalate: true)");
+            }
+        }
         if code == Some(0) {
             // After indexing, the catalog holds this run too.
             let runs = if known.is_some() {
@@ -788,22 +1551,24 @@ fn run(req: FolderAsk) -> Result<i32> {
             } else {
                 catalog_runs(&es)
             };
-            let line = answered_from_line(&prefix, root.to_string_lossy().as_ref(), &runs);
+            let mut line = answered_from_line(&prefix, &prepared.display_label, &runs);
+            if let Some(pin) = &prepared.pin_sha {
+                line.push_str(&format!(" [pin {}]", &pin[..pin.len().min(12)]));
+            }
             if req.json {
                 eprintln!("{line}");
             } else {
-                if !out.stdout.is_empty() && !out.stdout.ends_with(b"\n") {
-                    let _ = stdout.write_all(b"\n");
-                }
                 let _ = writeln!(stdout, "{line}");
             }
         }
     }
     let total = t0.elapsed();
     eprintln!(
-        "xerj ask: time to first answer {:.2}s (node {:.2}s, changed-file check {:.2}s, \
-         index {:.2}s, search {:.2}s)",
+        "xerj ask: time to first answer {:.2}s (source {}, partial_emitted {}, node {:.2}s, \
+         changed-file check {:.2}s, index {:.2}s, search {:.2}s)",
         total.as_secs_f64(),
+        prepared.source_kind,
+        emitted_partial,
         t_node.as_secs_f64(),
         t_check.as_secs_f64(),
         t_indexing.as_secs_f64(),
@@ -1597,5 +2362,166 @@ mod tests {
         let folder = dir.path().to_string_lossy().to_string();
         let req = folder_request(&s(&[&folder, "--help"])).unwrap();
         assert_eq!(req, Err("help".to_string()));
+    }
+
+    #[test]
+    fn parses_all_zero_setup_source_types() {
+        let dir = tempfile::tempdir().unwrap();
+        // Single JSONL file (GitHub issues export)
+        let issues = dir.path().join("issues.jsonl");
+        std::fs::write(
+            &issues,
+            "{\"number\":1786,\"title\":\"Calibrate MCP confidence\",\"state\":\"open\"}\n",
+        )
+        .unwrap();
+        let req = folder_request(&s(&[issues.to_str().unwrap(), "calibration"]))
+            .unwrap()
+            .unwrap();
+        assert_eq!(req.source, AskSource::SingleFile(issues.clone()));
+        assert!(looks_like_issue_jsonl(&issues));
+
+        // Single CSV file
+        let csv = dir.path().join("metrics.csv");
+        std::fs::write(&csv, "name,latency_ms\nsearch,12\n").unwrap();
+        let req = folder_request(&s(&[csv.to_str().unwrap(), "what is search latency"]))
+            .unwrap()
+            .unwrap();
+        assert_eq!(req.source, AskSource::SingleFile(csv));
+
+        // URL list file
+        let urls = dir.path().join("urls.txt");
+        std::fs::write(&urls, "# docs\nhttps://example.com/a.md\n").unwrap();
+        let req = folder_request(&s(&[urls.to_str().unwrap(), "what does a say"]))
+            .unwrap()
+            .unwrap();
+        assert_eq!(req.source, AskSource::UrlListFile(urls.clone()));
+        assert_eq!(
+            parse_url_list_file(&urls).unwrap(),
+            vec!["https://example.com/a.md".to_string()]
+        );
+
+        // Git repo URLs
+        for git_url in [
+            "https://github.com/xerj-org/xerj.git",
+            "https://github.com/xerj-org/xerj",
+            "git@github.com:xerj-org/xerj.git",
+        ] {
+            let req = folder_request(&s(&[git_url, "how does WAL work", "--fast-first"]))
+                .unwrap()
+                .unwrap();
+            assert_eq!(req.source, AskSource::GitUrl(git_url.to_string()));
+            assert!(req.fast_first);
+        }
+
+        // Plain web URL
+        let req = folder_request(&s(&["https://example.com/docs/guide.html", "install"]))
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            req.source,
+            AskSource::WebUrl("https://example.com/docs/guide.html".to_string())
+        );
+    }
+
+    #[test]
+    fn stages_single_files_and_local_git_repos_with_pin_sha() {
+        let state = tempfile::tempdir().unwrap();
+        let work = tempfile::tempdir().unwrap();
+
+        // Single JSONL file staging
+        let issues = work.path().join("gh-issues.jsonl");
+        std::fs::write(
+            &issues,
+            "{\"number\":1800,\"title\":\"Zero-setup xerj ask\",\"state\":\"open\",\"body\":\"support csv and git\"}\n",
+        )
+        .unwrap();
+        let staged = stage_single_file(&issues, state.path()).unwrap();
+        assert_eq!(staged.source_kind, "github-issues-jsonl");
+        assert!(staged.root.join("gh-issues.jsonl").is_file());
+
+        // Shallow clone of a local git repo via file:// URL
+        let repo = work.path().join("sample-repo");
+        std::fs::create_dir(&repo).unwrap();
+        let git = |args: &[&str]| {
+            let out = Command::new("git")
+                .arg("-C")
+                .arg(&repo)
+                .args(args)
+                .env("GIT_CONFIG_GLOBAL", "/dev/null")
+                .env("GIT_CONFIG_NOSYSTEM", "1")
+                .output()
+                .unwrap();
+            assert!(
+                out.status.success(),
+                "{}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+            String::from_utf8(out.stdout).unwrap()
+        };
+        git(&["init", "-q"]);
+        std::fs::write(repo.join("README.md"), "# Sample Repo\n").unwrap();
+        git(&["add", "."]);
+        git(&[
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@example.invalid",
+            "commit",
+            "-qm",
+            "init",
+        ]);
+        let expected_sha = git(&["rev-parse", "HEAD"]).trim().to_string();
+        let file_url = format!("file://{}", repo.display());
+        assert!(looks_like_git_url(&file_url));
+        let cloned = stage_git_repo(&file_url, state.path(), false).unwrap();
+        assert_eq!(cloned.source_kind, "git-repo");
+        assert_eq!(cloned.pin_sha.as_deref(), Some(expected_sha.as_str()));
+        assert!(cloned.root.join("README.md").is_file());
+    }
+
+    #[test]
+    fn fast_first_slice_prioritizes_query_matching_files_and_abstention_fires_on_missing_evidence()
+    {
+        let dir = tempfile::tempdir().unwrap();
+        for i in 0..10 {
+            std::fs::write(dir.path().join(format!("other_{i}.txt")), "noise\n").unwrap();
+        }
+        std::fs::write(dir.path().join("README.md"), "# Overview\n").unwrap();
+        std::fs::write(dir.path().join("wal_rotation.rs"), "fn rotate() {}\n").unwrap();
+
+        let (total, slice) = select_fast_first_slice(dir.path(), "wal rotation", 3);
+        assert_eq!(total, 12);
+        assert_eq!(slice.len(), 3);
+        assert!(
+            slice[0].ends_with("wal_rotation.rs"),
+            "query-matching file ranked first: {slice:?}"
+        );
+
+        // Missing evidence abstains explicitly.
+        let empty = assess_abstention(&json!({"hits": {"hits": []}}), DEFAULT_P_MIN);
+        assert!(empty.abstain && empty.escalate);
+        assert!(empty
+            .abstain_reason
+            .as_deref()
+            .unwrap()
+            .contains("no matching evidence"));
+
+        // Weak/below-threshold calibrated score abstains explicitly.
+        let weak = assess_abstention(&json!({"hits": {"hits": [{"_score": 5.0}]}}), DEFAULT_P_MIN);
+        assert!(weak.abstain && weak.escalate);
+        assert!(weak.p_cal < DEFAULT_P_MIN);
+        assert!(weak
+            .abstain_reason
+            .as_deref()
+            .unwrap()
+            .contains("calibrated confidence"));
+
+        // Lowering p_min below calibrated confidence allows non-abstaining answer.
+        let strong_low_bar = assess_abstention(
+            &json!({"hits": {"hits": [{"_score": 100.0}, {"_score": 5.0}]}}),
+            0.10,
+        );
+        assert!(!strong_low_bar.abstain && !strong_low_bar.escalate);
+        assert!(strong_low_bar.abstain_reason.is_none());
     }
 }

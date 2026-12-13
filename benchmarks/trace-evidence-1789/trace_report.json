@@ -1,0 +1,218 @@
+{
+  "session": "xerj-rc108-trace-1789",
+  "lines": 9,
+  "unreadable_lines": 0,
+  "tool_calls": 4,
+  "answers": [
+    {
+      "line": 3,
+      "tool_call_id": "toolu_1789_01",
+      "tool": "mcp__xerj__xerj_def",
+      "question": "CALIBRATION_BINS",
+      "corpus": "ax",
+      "pin_sha": "8ad1b5cd96197b0c3379c38a73e2160f6947d474",
+      "pin_date": null,
+      "licence_spdx": null,
+      "answered_from": "local node",
+      "evidence": [
+        {
+          "file": "engine/crates/xerj-common/src/calibration.rs",
+          "line": 57,
+          "kind": "const",
+          "bytes": "verified"
+        }
+      ],
+      "receipt": {
+        "evidence_receipt_sha256": "80f9b902bf200fcac7e7f46dce0272da5610e0d74e1b5966b31132d1d38518bb",
+        "session_id": "xerj-rc108-trace-1789",
+        "digest_ok": true,
+        "error": null,
+        "abstain": true,
+        "escalate": true,
+        "gaps": [
+          "question-specific coverage not assessed",
+          "no in-domain calibration assessment"
+        ],
+        "citations": [
+          {
+            "repository": "xerj-org/xerj",
+            "commit": "8ad1b5cd96197b0c3379c38a73e2160f6947d474",
+            "file": "engine/crates/xerj-common/src/calibration.rs",
+            "line_start": 57,
+            "line_end": 57,
+            "byte_start": 3285,
+            "byte_end": 3324,
+            "span_sha256": "d286566ab85ff88dc2ca76e4f2d3f2a17340f1c0ab251c98fc3b4b2d00b2451e",
+            "bytes": "verified"
+          }
+        ]
+      }
+    },
+    {
+      "line": 5,
+      "tool_call_id": "toolu_1789_02",
+      "tool": "mcp__xerj__xerj_search",
+      "question": "IsotonicCalibration fit PAVA",
+      "corpus": "ax",
+      "pin_sha": "8ad1b5cd96197b0c3379c38a73e2160f6947d474",
+      "pin_date": null,
+      "licence_spdx": null,
+      "answered_from": "local node",
+      "evidence": [
+        {
+          "file": "engine/crates/xerj-common/src/calibration.rs",
+          "line": 167,
+          "kind": "struct",
+          "bytes": "verified"
+        },
+        {
+          "file": "engine/crates/xerj-common/src/calibration.rs",
+          "line": 179,
+          "kind": "function",
+          "bytes": "verified"
+        }
+      ],
+      "receipt": {
+        "evidence_receipt_sha256": "c2bb7213981b5b8b9e2c4f990bb8729a384c23167e50ecaf0df2057ece26653c",
+        "session_id": "xerj-rc108-trace-1789",
+        "digest_ok": true,
+        "error": null,
+        "abstain": true,
+        "escalate": true,
+        "gaps": [
+          "question-specific coverage not assessed",
+          "no in-domain calibration assessment"
+        ],
+        "citations": [
+          {
+            "repository": "xerj-org/xerj",
+            "commit": "8ad1b5cd96197b0c3379c38a73e2160f6947d474",
+            "file": "engine/crates/xerj-common/src/calibration.rs",
+            "line_start": 167,
+            "line_end": 167,
+            "byte_start": 7844,
+            "byte_end": 7876,
+            "span_sha256": "7f686be40ddc4fa54dd20fc6481efdf64cff9da76a4b9cb2391bd6f77f5b972e",
+            "bytes": "verified"
+          },
+          {
+            "repository": "xerj-org/xerj",
+            "commit": "8ad1b5cd96197b0c3379c38a73e2160f6947d474",
+            "file": "engine/crates/xerj-common/src/calibration.rs",
+            "line_start": 179,
+            "line_end": 179,
+            "byte_start": 8306,
+            "byte_end": 8353,
+            "span_sha256": "03ea34685097d0bb962ad0cf07fffdaf6a74d58eb5037de5e247f9586e78c35d",
+            "bytes": "verified"
+          }
+        ]
+      }
+    },
+    {
+      "line": 7,
+      "tool_call_id": "toolu_1789_03",
+      "tool": "mcp__xerj__xerj_hub_def",
+      "question": "PinnedCitation",
+      "corpus": "xerj",
+      "pin_sha": "8ad1b5cd96197b0c3379c38a73e2160f6947d474",
+      "pin_date": "2026-12-13",
+      "licence_spdx": "Apache-2.0",
+      "answered_from": "local pack",
+      "evidence": [
+        {
+          "file": "engine/crates/xerj-common/src/hub_evidence.rs",
+          "line": 64,
+          "kind": "struct",
+          "bytes": "verified"
+        }
+      ],
+      "receipt": {
+        "evidence_receipt_sha256": "74ba0754004a923c877dde818c4c9ca07b56a94e105ded51125896467bbbccb8",
+        "session_id": "xerj-rc108-trace-1789",
+        "digest_ok": true,
+        "error": null,
+        "abstain": true,
+        "escalate": true,
+        "gaps": [
+          "question-specific coverage not assessed",
+          "no in-domain calibration assessment"
+        ],
+        "citations": [
+          {
+            "repository": "xerj-org/xerj",
+            "commit": "8ad1b5cd96197b0c3379c38a73e2160f6947d474",
+            "file": "engine/crates/xerj-common/src/hub_evidence.rs",
+            "line_start": 64,
+            "line_end": 64,
+            "byte_start": 1849,
+            "byte_end": 1876,
+            "span_sha256": "7f4c83c7b38627f452a72a107390393b7c5760c08381ad0f11dc02d499fe6a48",
+            "bytes": "verified"
+          }
+        ]
+      }
+    },
+    {
+      "line": 9,
+      "tool_call_id": "toolu_1789_04",
+      "tool": "Bash",
+      "question": "xerj search --json \"default_prefix EXIT_VERIFY_FAILED\"",
+      "corpus": "ax",
+      "pin_sha": "8ad1b5cd96197b0c3379c38a73e2160f6947d474",
+      "pin_date": null,
+      "licence_spdx": null,
+      "answered_from": "local node",
+      "evidence": [
+        {
+          "file": "engine/crates/xerj-server/src/ask_folder.rs",
+          "line": 211,
+          "kind": "function",
+          "bytes": "verified"
+        },
+        {
+          "file": "engine/crates/xerj-hub/src/trace.rs",
+          "line": 49,
+          "kind": "const",
+          "bytes": "verified"
+        }
+      ],
+      "receipt": {
+        "evidence_receipt_sha256": "727c8415279d4fd43b3da57fcc8dca5d590c28a5dba6af7f1a9ad0ecd78a4511",
+        "session_id": "xerj-rc108-trace-1789",
+        "digest_ok": true,
+        "error": null,
+        "abstain": true,
+        "escalate": true,
+        "gaps": [
+          "question-specific coverage not assessed",
+          "no in-domain calibration assessment"
+        ],
+        "citations": [
+          {
+            "repository": "xerj-org/xerj",
+            "commit": "8ad1b5cd96197b0c3379c38a73e2160f6947d474",
+            "file": "engine/crates/xerj-server/src/ask_folder.rs",
+            "line_start": 211,
+            "line_end": 211,
+            "byte_start": 8980,
+            "byte_end": 9026,
+            "span_sha256": "3aad821fe5d6ae7a762bd07271d7b168a030161bb97f06b1d0bb25d001c41fe9",
+            "bytes": "verified"
+          },
+          {
+            "repository": "xerj-org/xerj",
+            "commit": "8ad1b5cd96197b0c3379c38a73e2160f6947d474",
+            "file": "engine/crates/xerj-hub/src/trace.rs",
+            "line_start": 49,
+            "line_end": 49,
+            "byte_start": 2401,
+            "byte_end": 2439,
+            "span_sha256": "2eeaa27f3722091041822d19c37cb89f30db2275e191a0473f1b460a57f59894",
+            "bytes": "verified"
+          }
+        ]
+      }
+    }
+  ]
+}

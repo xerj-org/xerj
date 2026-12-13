@@ -1,0 +1,67 @@
+{
+  "issue": 1800,
+  "release": "v1.0.0-rc.108",
+  "embed_mode": "lexical (XERJ_AUTO_NEURAL=0)",
+  "measurements": [
+    {
+      "source": "Local directory (25 files)",
+      "source_kind": "local-directory",
+      "cold_ttfa_s": 0.582,
+      "warm_ttfa_s": 0.172,
+      "hits": 3,
+      "abstain": true,
+      "exit_cold": 0,
+      "exit_warm": 0
+    },
+    {
+      "source": "Large local directory (210 files, --fast-first)",
+      "source_kind": "local-directory",
+      "partial_ttfa_s": 0.78,
+      "cold_ttfa_s": 2.474,
+      "warm_ttfa_s": 0.159,
+      "partial_flag_emitted": true,
+      "exit_cold": 0,
+      "exit_warm": 0
+    },
+    {
+      "source": "Single .jsonl (100 GitHub issues)",
+      "source_kind": "github-issues-jsonl",
+      "cold_ttfa_s": 0.427,
+      "warm_ttfa_s": 0.17,
+      "hits": 1,
+      "abstain": true,
+      "exit_cold": 0,
+      "exit_warm": 0
+    },
+    {
+      "source": "Single .csv (200 rows)",
+      "source_kind": "single-csv",
+      "cold_ttfa_s": 0.523,
+      "warm_ttfa_s": 0.182,
+      "hits": 0,
+      "abstain": true,
+      "exit_cold": 0,
+      "exit_warm": 0
+    },
+    {
+      "source": "Git repo URL (shallow --depth 1 clone)",
+      "source_kind": "git-repo",
+      "pin_sha_matches": true,
+      "pin_sha": "b575cb2b3cc3e79599e04357e2c11d13ed3dcceb",
+      "cold_ttfa_s": 0.46,
+      "warm_ttfa_s": 0.18,
+      "hits": 3,
+      "abstain": true,
+      "exit_cold": 0,
+      "exit_warm": 0
+    }
+  ],
+  "missing_evidence_abstention": {
+    "exit": 0,
+    "hits": 0,
+    "abstain": true,
+    "escalate": true,
+    "abstain_reason": "no matching evidence found in indexed source",
+    "wall_s": 0.171
+  }
+}

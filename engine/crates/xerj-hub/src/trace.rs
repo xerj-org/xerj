@@ -121,6 +121,9 @@ pub struct ReceiptCheck {
     pub digest_ok: bool,
     pub error: Option<String>,
     pub abstain: bool,
+    pub escalate: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub abstain_reason: Option<String>,
     pub gaps: Vec<String>,
     pub citations: Vec<CitationEvidence>,
 }
@@ -185,6 +188,8 @@ struct Found {
     call_count: usize,
     /// (line, enclosing tool_use_id, answer object without its receipt, receipt).
     answers: Vec<(usize, Option<String>, Value, Option<Value>)>,
+    /// (line, enclosing tool_use_id, local-node search/def ES JSON response).
+    local_searches: Vec<(usize, Option<String>, Value)>,
     /// (line, enclosing tool_use_id, receipt) not inside an answer.
     receipts: Vec<(usize, Option<String>, Value)>,
     session: Option<String>,
@@ -194,6 +199,29 @@ fn is_answer(o: &Map<String, Value>) -> bool {
     o.get("corpus").is_some_and(Value::is_string)
         && o.get("pin_sha").is_some_and(Value::is_string)
         && o.get("hits").is_some_and(Value::is_array)
+}
+
+fn is_local_search(o: &Map<String, Value>) -> bool {
+    let Some(hits_obj) = o.get("hits").and_then(Value::as_object) else {
+        return false;
+    };
+    let Some(hits_arr) = hits_obj.get("hits").and_then(Value::as_array) else {
+        return false;
+    };
+    if o.contains_key("_xerj")
+        || o.contains_key("corpus_pin")
+        || o.contains_key("took")
+        || o.contains_key("_shards")
+    {
+        return true;
+    }
+    hits_arr.iter().any(|h| {
+        h.get("_source")
+            .and_then(Value::as_object)
+            .is_some_and(|s| {
+                s.contains_key("ax_path") || s.contains_key("path") || s.contains_key("file")
+            })
+    })
 }
 
 fn is_receipt(o: &Map<String, Value>) -> bool {
@@ -228,7 +256,7 @@ fn tool_result_ids<'a>(v: &'a Value, out: &mut Vec<&'a str>, depth: usize) {
 }
 
 fn question_of(input: &Value) -> Option<String> {
-    ["question", "symbol", "command"]
+    ["question", "query", "symbol", "command"]
         .iter()
         .find_map(|k| input.get(*k).and_then(Value::as_str))
         .map(str::to_string)
@@ -281,6 +309,11 @@ impl Found {
                         .push((line, ctx.map(str::to_string), v.clone()));
                     return;
                 }
+                if is_local_search(o) {
+                    self.local_searches
+                        .push((line, ctx.map(str::to_string), v.clone()));
+                    return;
+                }
                 for child in o.values() {
                     self.walk(child, line, ctx, depth + 1);
                 }
@@ -306,6 +339,12 @@ impl Found {
 /// Reads a file as it was at a commit of a git checkout.
 pub trait PinnedReader {
     fn read(&self, commit: &str, file: &str) -> Result<Vec<u8>, String>;
+
+    /// Optional HEAD commit SHA of the repository (used as a fallback pin for
+    /// local-node `xerj search --json` records that did not embed `corpus_pin`).
+    fn head_commit(&self) -> Option<String> {
+        None
+    }
 }
 
 /// `git -C <repo> show <commit>:<file>`.
@@ -335,6 +374,82 @@ impl PinnedReader for GitReader {
                 err.lines().next().unwrap_or("git show failed").trim()
             ))
         }
+    }
+
+    fn head_commit(&self) -> Option<String> {
+        let out = Command::new("git")
+            .arg("-C")
+            .arg(&self.0)
+            .args(["rev-parse", "HEAD"])
+            .output()
+            .ok()?;
+        if !out.status.success() {
+            return None;
+        }
+        let sha = String::from_utf8_lossy(&out.stdout)
+            .trim()
+            .to_ascii_lowercase();
+        (sha.len() == 40 && sha.bytes().all(|b| b.is_ascii_hexdigit())).then_some(sha)
+    }
+}
+
+fn check_local_hit(
+    corpus: &str,
+    pin_sha: Option<&str>,
+    file: &str,
+    line: u32,
+    excerpt: &str,
+    reader: Option<&dyn PinnedReader>,
+) -> String {
+    let Some(reader) = reader else {
+        return NOT_CHECKED.to_string();
+    };
+    let Some(pin) = pin_sha else {
+        return "unresolved: no corpus_pin or commit id".to_string();
+    };
+    if file.is_empty() || line == 0 {
+        return "unresolved: hit missing file or line".to_string();
+    }
+    match reader.read(pin, file) {
+        Ok(bytes) => {
+            let first_line = excerpt.lines().next().unwrap_or(excerpt).trim();
+            let ex_opt = if excerpt.trim().is_empty() {
+                None
+            } else {
+                Some(excerpt)
+            };
+            let check = PinnedCitation::from_file_line(
+                corpus.into(),
+                corpus.into(),
+                pin.into(),
+                file.into(),
+                &bytes,
+                u64::from(line),
+                ex_opt,
+            )
+            .or_else(|_| {
+                if !first_line.is_empty() && Some(first_line) != ex_opt {
+                    PinnedCitation::from_file_line(
+                        corpus.into(),
+                        corpus.into(),
+                        pin.into(),
+                        file.into(),
+                        &bytes,
+                        u64::from(line),
+                        Some(first_line),
+                    )
+                } else {
+                    Err(xerj_common::hub_evidence::EvidenceError::Invalid(
+                        "excerpt does not match source line",
+                    ))
+                }
+            });
+            match check.and_then(|c| c.verify_bytes(&bytes)) {
+                Ok(()) => VERIFIED.to_string(),
+                Err(e) => format!("mismatch: {e}"),
+            }
+        }
+        Err(e) => format!("unresolved: {e}"),
     }
 }
 
@@ -371,6 +486,8 @@ fn check_receipt(receipt: &Value, reader: Option<&dyn PinnedReader>) -> ReceiptC
         digest_ok: false,
         error: None,
         abstain: true,
+        escalate: true,
+        abstain_reason: None,
         gaps: Vec::new(),
         citations: Vec::new(),
     };
@@ -386,6 +503,8 @@ fn check_receipt(receipt: &Value, reader: Option<&dyn PinnedReader>) -> ReceiptC
         Err(e) => check.error = Some(e.to_string()),
     }
     check.abstain = report.entries.iter().any(|e| e.abstain);
+    check.escalate = report.entries.iter().any(|e| e.escalate);
+    check.abstain_reason = report.entries.iter().find_map(|e| e.abstain_reason.clone());
     for entry in &report.entries {
         for gap in entry.abstain_gaps() {
             if !check.gaps.contains(&gap) {
@@ -514,6 +633,122 @@ pub fn trace_text(text: &str, name: &str, reader: Option<&dyn PinnedReader>) -> 
             pin_date: str_at("pin_date"),
             licence_spdx: str_at("licence_spdx"),
             answered_from: parsed.as_ref().map(|a| a.answered_from.label().to_string()),
+            evidence,
+            receipt: None,
+        });
+    }
+    // Local-node `xerj search` / `xerj def` JSON results (#1789): verify every
+    // file:line and excerpt against the pinned commit/digest.
+    for (line, ctx, search_value) in &found.local_searches {
+        let key = (ctx.clone(), search_value.to_string());
+        if seen.contains_key(&key) {
+            continue;
+        }
+        let (tool, question) = match ctx.as_ref().and_then(|id| found.calls.get(id)) {
+            Some((name, q)) => (Some(name.clone()), q.clone()),
+            None => (None, None),
+        };
+        let hits_arr = search_value
+            .pointer("/hits/hits")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        let corpus = search_value
+            .pointer("/_xerj/prefix")
+            .and_then(Value::as_str)
+            .or_else(|| {
+                hits_arr
+                    .first()
+                    .and_then(|h| h.get("_index"))
+                    .and_then(Value::as_str)
+            })
+            .unwrap_or("local")
+            .to_string();
+        let pin_sha = search_value
+            .pointer("/_xerj/corpus_pin/pin")
+            .and_then(Value::as_str)
+            .or_else(|| {
+                search_value
+                    .pointer("/corpus_pin/pin")
+                    .and_then(Value::as_str)
+            })
+            .or_else(|| search_value.get("corpus_pin").and_then(Value::as_str))
+            .or_else(|| search_value.get("pin_sha").and_then(Value::as_str))
+            .map(str::to_string)
+            .or_else(|| {
+                // If a receipt on the same tool call carries pinned citations,
+                // inherit its pinned commit before falling back to HEAD.
+                ctx.as_ref().and_then(|id| {
+                    found.receipts.iter().find_map(|(_, rctx, rval)| {
+                        (rctx.as_deref() == Some(id.as_str()))
+                            .then(|| {
+                                rval.pointer("/entries/0/citations/0/commit")
+                                    .and_then(Value::as_str)
+                                    .map(str::to_string)
+                            })
+                            .flatten()
+                    })
+                })
+            })
+            .or_else(|| reader.and_then(PinnedReader::head_commit));
+        let evidence: Vec<HitEvidence> = hits_arr
+            .iter()
+            .filter_map(|h| {
+                let src = h.get("_source").unwrap_or(&Value::Null);
+                let file = ["ax_path", "path", "file"]
+                    .iter()
+                    .find_map(|k| src.get(*k).and_then(Value::as_str))
+                    .unwrap_or_default()
+                    .trim_start_matches('/')
+                    .to_string();
+                let hit_line = ["match_line", "line", "start_line"]
+                    .iter()
+                    .find_map(|k| src.get(*k).and_then(Value::as_u64))
+                    .or_else(|| {
+                        h.pointer("/fields/_passage/0/start_line")
+                            .and_then(Value::as_u64)
+                    })
+                    .unwrap_or(0) as u32;
+                let kind = src
+                    .get("kind")
+                    .and_then(Value::as_str)
+                    .unwrap_or("passage")
+                    .to_string();
+                let excerpt = ["code", "body", "text", "content"]
+                    .iter()
+                    .find_map(|k| src.get(*k).and_then(Value::as_str))
+                    .or_else(|| h.pointer("/fields/_passage/0/text").and_then(Value::as_str))
+                    .unwrap_or_default();
+                if file.is_empty() && hit_line == 0 {
+                    return None;
+                }
+                let bytes = check_local_hit(
+                    &corpus,
+                    pin_sha.as_deref(),
+                    &file,
+                    hit_line,
+                    excerpt,
+                    reader,
+                );
+                Some(HitEvidence {
+                    file,
+                    line: hit_line,
+                    kind,
+                    bytes,
+                })
+            })
+            .collect();
+        seen.insert(key, answers.len());
+        answers.push(TracedAnswer {
+            line: *line,
+            tool_call_id: ctx.clone(),
+            tool,
+            question,
+            corpus: Some(corpus),
+            pin_sha,
+            pin_date: None,
+            licence_spdx: None,
+            answered_from: Some("local node".to_string()),
             evidence,
             receipt: None,
         });
@@ -1276,5 +1511,128 @@ mod tests {
         std::fs::write(&empty, "{}\n").unwrap();
         assert_eq!(run_trace(&s(&[empty.to_str().unwrap(), "--json"])), 1);
         assert_eq!(run_trace(&s(&["/no/such/session.jsonl"])), 2);
+    }
+
+    #[test]
+    fn traces_and_byte_verifies_local_node_search_and_def_records() {
+        use xerj_common::hub_evidence::{
+            local_evidence_report, CorpusPin, CorpusPinKind, LocalHitRef, DEFAULT_P_MIN,
+        };
+        let pin = CorpusPin {
+            kind: CorpusPinKind::GitCommit,
+            pin: PIN.to_string(),
+            repository: "demo-codec".to_string(),
+        };
+        let local_resp = json!({
+            "took": 2,
+            "_xerj": {
+                "prefix": "ax",
+                "corpus_pin": pin,
+            },
+            "hits": {
+                "total": {"value": 1},
+                "hits": [{
+                    "_index": "ax-code",
+                    "_score": 14.5,
+                    "_source": {
+                        "ax_path": FILE,
+                        "line": 2,
+                        "kind": "const",
+                        "code": "pub const MAGIC: u32 = 0x184D2204;"
+                    }
+                }]
+            }
+        });
+        let report = local_evidence_report(
+            "ax",
+            &pin,
+            &[LocalHitRef {
+                file: FILE.into(),
+                line: 2,
+                excerpt: "pub const MAGIC: u32 = 0x184D2204;".into(),
+                score: 14.5,
+            }],
+            AnswerEvidence {
+                session_id: SESSION.into(),
+                tool_call_id: "toolu_local_01".into(),
+                question: "MAGIC".into(),
+                shown_answer: serde_json::to_string(&local_resp).unwrap(),
+                confidence: None,
+                p_min: DEFAULT_P_MIN,
+                coverage_gaps: vec![],
+            },
+            |_| Ok(Some(FRAME_RS.as_bytes().to_vec())),
+        )
+        .unwrap();
+
+        let bad_resp = json!({
+            "took": 1,
+            "_xerj": { "prefix": "ax", "corpus_pin": pin },
+            "hits": {
+                "total": {"value": 1},
+                "hits": [{
+                    "_index": "ax-code",
+                    "_score": 5.0,
+                    "_source": {
+                        "ax_path": FILE,
+                        "line": 1,
+                        "kind": "const",
+                        "code": "pub const MAGIC: u32 = 0x184D2204;"
+                    }
+                }]
+            }
+        });
+
+        let session = [
+            serde_json::to_string(&tool_use(
+                "toolu_local_01",
+                "mcp__xerj__xerj_def",
+                json!({"symbol": "MAGIC", "format": "json"}),
+            ))
+            .unwrap(),
+            serde_json::to_string(&json!({
+                "type": "user",
+                "sessionId": SESSION,
+                "message": {"role": "user", "content": [
+                    {"type": "tool_result", "tool_use_id": "toolu_local_01",
+                     "content": [{"type": "text", "text": serde_json::to_string(&local_resp).unwrap()}]}
+                ]},
+                "toolUseResult": {
+                    "structuredContent": { "evidence_receipt": report }
+                }
+            }))
+            .unwrap(),
+            serde_json::to_string(&tool_use(
+                "toolu_local_02",
+                "mcp__xerj__xerj_search",
+                json!({"query": "MAGIC", "format": "json"}),
+            ))
+            .unwrap(),
+            serde_json::to_string(&text_result(
+                "toolu_local_02",
+                &serde_json::to_string(&bad_resp).unwrap(),
+            ))
+            .unwrap(),
+        ]
+        .join("\n");
+
+        let traced = trace_text(&session, "local", Some(&MemReader));
+        assert_eq!(traced.answers.len(), 2, "{traced:#?}");
+        let ok = &traced.answers[0];
+        assert_eq!(ok.answered_from.as_deref(), Some("local node"));
+        assert_eq!(ok.pin_sha.as_deref(), Some(PIN));
+        assert_eq!(ok.evidence[0].bytes, VERIFIED);
+        let r = ok.receipt.as_ref().expect("joined receipt");
+        assert!(r.digest_ok);
+        assert_eq!(r.citations.len(), 1);
+        assert_eq!(r.citations[0].bytes, VERIFIED);
+
+        let bad = &traced.answers[1];
+        assert!(
+            bad.evidence[0].bytes.starts_with("mismatch:"),
+            "{:?}",
+            bad.evidence[0]
+        );
+        assert_eq!(traced.failures(), 1);
     }
 }
