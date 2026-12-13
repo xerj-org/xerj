@@ -13291,14 +13291,14 @@ fn run_index_report_inner(
     let mut refresh_failures: Vec<String> = Vec::new();
     for dataset in &plan.datasets {
         let _waiting = pr.file(&dataset.index, 0);
-        if let Err(error) = es.refresh_once(&dataset.index) {
+        if let Err(error) = es.refresh_finalize_with_progress(&dataset.index, &pr) {
             refresh_failures.push(format!("{}: {error:#}", dataset.index));
         }
     }
     // The dot-prefixed edges index is outside the {prefix}-* pattern.
     if let Some(gr) = &graph {
         let _waiting = pr.file(&gr.edges_index, 0);
-        if let Err(error) = es.refresh_once(&gr.edges_index) {
+        if let Err(error) = es.refresh_finalize_with_progress(&gr.edges_index, &pr) {
             refresh_failures.push(format!("{}: {error:#}", gr.edges_index));
         }
     }

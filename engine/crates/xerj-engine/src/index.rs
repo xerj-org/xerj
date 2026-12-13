@@ -17405,6 +17405,20 @@ impl Index {
         self.test_refresh_finished.load(Ordering::Acquire)
     }
 
+    #[cfg(any(test, feature = "refresh-test-hook"))]
+    pub fn test_set_flush_admit_timeout_ms(&self, ms: u64) {
+        self.flush_admit_timeout_ms.store(ms, Ordering::Relaxed);
+    }
+
+    #[cfg(any(test, feature = "refresh-test-hook"))]
+    pub async fn test_hold_all_finalize_gate_permits(&self) -> tokio::sync::OwnedSemaphorePermit {
+        let permits = crate::pools::sizing().flush_finalize as u32;
+        Arc::clone(&self.finalize_gate)
+            .acquire_many_owned(permits)
+            .await
+            .expect("finalize gate semaphore open")
+    }
+
     /// Make recent writes searchable.
     ///
     /// This is the body of HTTP `_refresh` (#2234). An empty memtable is
@@ -47012,7 +47026,7 @@ fn flush_admit_timeout_error(index: &str, what: &str, budget: std::time::Duratio
         budget_ms = budget.as_millis() as u64,
         "flush timed out waiting for admission; the memtable was not frozen"
     );
-    EngineError::Common(xerj_common::XerjError::internal(format!(
+    EngineError::Common(xerj_common::XerjError::service_unavailable(format!(
         "index [{index}] flush timed out after {budget:?} waiting for {what}; \
          the memtable was not frozen, so this flush can be retried"
     )))
@@ -47024,7 +47038,7 @@ fn flush_budget_timeout_error(index: &str, budget: std::time::Duration) -> Engin
         budget_ms = budget.as_millis() as u64,
         "flush timed out; the publish coordinator was left running"
     );
-    EngineError::Common(xerj_common::XerjError::internal(format!(
+    EngineError::Common(xerj_common::XerjError::service_unavailable(format!(
         "index [{index}] flush timed out after {budget:?}; the publish coordinator was left \
          running so a publication already past the freeze can finish, and this refresh can be \
          retried"

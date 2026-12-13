@@ -323,6 +323,7 @@ impl IntoResponse for ApiError {
 /// | `ResultWindowTooLarge` | `illegal_argument_exception` | 400 |
 /// | `IndexBlocked` | `cluster_block_exception` | 403 |
 /// | `ClusterUnavailable` | `master_not_discovered_exception` or `cluster_unavailable_exception` | 503 |
+/// | `ServiceUnavailable` | `service_unavailable_exception` | 503 |
 /// | `Internal` | `internal_server_error_exception` | 500 |
 fn xerj_error_type(e: &XerjError) -> String {
     match e {
@@ -374,6 +375,8 @@ fn xerj_error_type(e: &XerjError) -> String {
                 "cluster_unavailable_exception"
             }
         }
+        // Transient server capacity / busy condition (e.g. flush finalize gate timeout).
+        XerjError::ServiceUnavailable { .. } => "service_unavailable_exception",
         // ── Catch-all ─────────────────────────────────────────────────────
         XerjError::Internal { .. } => "internal_server_error_exception",
     }

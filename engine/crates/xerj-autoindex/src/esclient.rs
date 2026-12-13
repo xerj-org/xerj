@@ -19,6 +19,10 @@ pub struct Es {
     bulk_timeout: Duration,
     retry_initial_delay: Duration,
     retry_max_delay: Duration,
+    finalize_refresh_initial_delay: Duration,
+    finalize_refresh_max_delay: Duration,
+    #[cfg(test)]
+    finalize_refresh_request_timeout: Option<Duration>,
     /// Shared by every clone of this client on purpose: congestion is a
     /// property of the server, so all of a run's workers must see the same
     /// admission limit.
@@ -77,6 +81,69 @@ pub struct Es {
 /// Set once this process has printed the `?savings` fallback warning (#3273).
 static SAVINGS_FALLBACK_WARNED: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
+
+/// Whether a `_refresh` HTTP failure is transient and worth retrying during
+/// finalize (#3900).
+///
+/// Retries only:
+/// - `429 Too Many Requests`
+/// - `503 Service Unavailable` (including `flush_finalize_gate` wait timeouts)
+/// - `500 Internal Server Error` whose body explicitly mentions `finalize gate`,
+///   `timed out`, or `busy` (older nodes returned 500 for flush gate waits)
+///
+/// Hard client errors (`400`, `401`, `403`, `404`, …) and non-transient `500`s
+/// always return `false`.
+fn is_transient_refresh_http(status: reqwest::StatusCode, body: &str) -> bool {
+    if status == reqwest::StatusCode::TOO_MANY_REQUESTS
+        || status == reqwest::StatusCode::SERVICE_UNAVAILABLE
+    {
+        return true;
+    }
+    if status == reqwest::StatusCode::INTERNAL_SERVER_ERROR {
+        let lower = body.to_ascii_lowercase();
+        return lower.contains("finalize gate")
+            || lower.contains("timed out")
+            || lower.contains("busy");
+    }
+    false
+}
+
+fn format_backoff_delay(delay: Duration) -> String {
+    if delay.as_secs() > 0 && delay.subsec_millis() == 0 {
+        format!("{}s", delay.as_secs())
+    } else {
+        format!("{}ms", delay.as_millis())
+    }
+}
+
+fn extract_refresh_http_reason(status: reqwest::StatusCode, body: &str) -> String {
+    if let Ok(json) = serde_json::from_str::<Value>(body) {
+        let extracted = json
+            .pointer("/_shards/failures/0/reason/reason")
+            .and_then(Value::as_str)
+            .or_else(|| json.pointer("/error/reason").and_then(Value::as_str))
+            .or_else(|| json.get("error").and_then(Value::as_str));
+        if let Some(reason) = extracted {
+            return compact_refresh_reason(&format!("HTTP {status}: {reason}"));
+        }
+    }
+    compact_refresh_reason(&format!("HTTP {status}: {body}"))
+}
+
+fn compact_refresh_reason(raw: &str) -> String {
+    const MAX_CHARS: usize = 160;
+    let one_line: String = raw
+        .chars()
+        .map(|c| if c == '\r' || c == '\n' { ' ' } else { c })
+        .collect();
+    let trimmed = one_line.trim();
+    if trimmed.chars().count() <= MAX_CHARS {
+        trimmed.to_string()
+    } else {
+        let head: String = trimmed.chars().take(MAX_CHARS).collect();
+        format!("{head}…")
+    }
+}
 
 /// Whether a 400 body is the server refusing the `savings` query parameter,
 /// not the search body.
@@ -1648,6 +1715,10 @@ impl Es {
             bulk_timeout,
             retry_initial_delay,
             retry_max_delay,
+            finalize_refresh_initial_delay: Self::FINALIZE_REFRESH_INITIAL_DELAY,
+            finalize_refresh_max_delay: Self::FINALIZE_REFRESH_MAX_DELAY,
+            #[cfg(test)]
+            finalize_refresh_request_timeout: None,
             admission: Arc::new(BulkAdmission::off()),
             throttle_patience: THROTTLE_PATIENCE,
             zero_progress_patience: ZERO_PROGRESS_PATIENCE,
@@ -1676,6 +1747,26 @@ impl Es {
     #[cfg(test)]
     fn with_throttle_patience(mut self, patience: Duration) -> Self {
         self.throttle_patience = patience;
+        self
+    }
+
+    /// Backoff schedule for [`Self::refresh_finalize`] (tests shrink it).
+    #[cfg(test)]
+    pub(crate) fn with_finalize_refresh_backoff(
+        mut self,
+        initial: Duration,
+        max: Duration,
+    ) -> Self {
+        self.finalize_refresh_initial_delay = initial;
+        self.finalize_refresh_max_delay = max;
+        self
+    }
+
+    /// Per-attempt HTTP timeout for [`Self::refresh_finalize`] (tests shrink it
+    /// to trigger deterministic transport timeouts).
+    #[cfg(test)]
+    pub(crate) fn with_finalize_refresh_request_timeout(mut self, timeout: Duration) -> Self {
+        self.finalize_refresh_request_timeout = Some(timeout);
         self
     }
 
@@ -2881,6 +2972,118 @@ impl Es {
             let body = resp.text().unwrap_or_default();
             Err(anyhow!("refresh {pattern}: HTTP {status}: {body}"))
         }
+    }
+
+    /// Bounded retry budget for [`Self::refresh_finalize`] (#3900): up to 4
+    /// retries (5 total attempts) with exponential backoff `1s, 2s, 4s, 8s`.
+    pub(crate) const FINALIZE_REFRESH_MAX_RETRIES: usize = 4;
+    const FINALIZE_REFRESH_INITIAL_DELAY: Duration = Duration::from_secs(1);
+    const FINALIZE_REFRESH_MAX_DELAY: Duration = Duration::from_secs(8);
+
+    /// Finalize `_refresh` with bounded exponential-backoff retry on transient
+    /// server busy / finalize-gate timeout failures (#3900).
+    ///
+    /// Unlike [`Self::refresh`] (which blindly retries every 5xx and transport
+    /// error 6 times, #2234) and [`Self::refresh_once`] (which aborts the whole
+    /// autoindex run on the first transient 503/429/finalize-gate timeout),
+    /// this retries **only** transient refresh failures:
+    /// - HTTP 429 (`Too Many Requests`)
+    /// - HTTP 503 (`Service Unavailable`, including `flush_finalize_gate` waits)
+    /// - HTTP 500 whose body mentions `finalize gate`, `timed out`, or `busy`
+    /// - Transient transport timeouts (`reqwest::Error::is_timeout`)
+    ///
+    /// Hard client errors (`400`, `401`, `403`, `404`, …) and non-transient
+    /// `500`s fail immediately with zero retries.
+    pub fn refresh_finalize(
+        &self,
+        pattern: &str,
+        on_retry: impl FnMut(usize, usize, Duration, &str),
+    ) -> Result<()> {
+        self.refresh_finalize_with_policy(
+            pattern,
+            Self::FINALIZE_REFRESH_MAX_RETRIES,
+            self.finalize_refresh_initial_delay,
+            self.finalize_refresh_max_delay,
+            on_retry,
+        )
+    }
+
+    /// [`Self::refresh_finalize`] wired to the autoindex progress surface so
+    /// the operator/agent sees why finalize-refresh is waiting on a busy
+    /// finalize gate (#3900).
+    pub(crate) fn refresh_finalize_with_progress(
+        &self,
+        pattern: &str,
+        pr: &crate::progress::Progress,
+    ) -> Result<()> {
+        self.refresh_finalize(pattern, |attempt, max_attempts, delay, reason| {
+            pr.note(&format!(
+                "autoindex: finalize-refresh for {pattern} hit transient server busy/timeout \
+                 ({reason}); waiting {} before retry (attempt {} of {max_attempts})",
+                format_backoff_delay(delay),
+                attempt + 1,
+            ));
+        })
+    }
+
+    pub(crate) fn refresh_finalize_with_policy(
+        &self,
+        pattern: &str,
+        max_retries: usize,
+        initial_delay: Duration,
+        max_delay: Duration,
+        mut on_retry: impl FnMut(usize, usize, Duration, &str),
+    ) -> Result<()> {
+        let max_attempts = max_retries.saturating_add(1).max(1);
+        let mut delay = initial_delay.min(max_delay);
+        for attempt in 1..=max_attempts {
+            if let Some(down) = self.latched_down() {
+                return Err(down);
+            }
+            let req = self.req(reqwest::Method::POST, &format!("/{pattern}/_refresh"));
+            #[cfg(test)]
+            let req = if let Some(timeout) = self.finalize_refresh_request_timeout {
+                req.timeout(timeout)
+            } else {
+                req
+            };
+            match req.send() {
+                Ok(resp) => {
+                    if resp.status().is_success() {
+                        return Ok(());
+                    }
+                    let status = resp.status();
+                    let body = resp.text().unwrap_or_default();
+                    if !is_transient_refresh_http(status, &body) {
+                        return Err(anyhow!("refresh {pattern}: HTTP {status}: {body}"));
+                    }
+                    if attempt >= max_attempts {
+                        return Err(anyhow!(
+                            "refresh {pattern} failed after {attempt} attempt(s): HTTP {status}: {body}"
+                        ));
+                    }
+                    let snippet = extract_refresh_http_reason(status, &body);
+                    on_retry(attempt, max_attempts, delay, &snippet);
+                }
+                Err(error) => {
+                    let transient = error.is_timeout();
+                    let err = anyhow::Error::new(error);
+                    if !transient && !chain_is_timeout(&err) {
+                        return Err(anyhow!("refresh {pattern}: {err}"));
+                    }
+                    if attempt >= max_attempts {
+                        return Err(anyhow!(
+                            "refresh {pattern} failed after {attempt} attempt(s): {err}"
+                        ));
+                    }
+                    let snippet = compact_refresh_reason(&format!("transport timeout: {err}"));
+                    on_retry(attempt, max_attempts, delay, &snippet);
+                }
+            }
+            self.backoff(delay);
+            delay = delay.saturating_mul(2).min(max_delay);
+        }
+        unreachable!("loop always returns on attempt == max_attempts")
     }
 
     fn search_raw(&self, index: &str, body: &Value) -> Result<(reqwest::StatusCode, Value)> {
@@ -4542,6 +4745,292 @@ mod tests {
             1,
             "a failed finalize refresh must not be retried"
         );
+    }
+
+    /// #3900 — two transient `503` / `finalize gate` failures followed by
+    /// `200 OK` must retry with exponential backoff, emit a progress note, and
+    /// succeed cleanly with zero error.
+    #[test]
+    fn refresh_finalize_retries_transient_503_and_finalize_gate_then_succeeds() {
+        let listener = crate::test_loopback::bind();
+        let address = listener.local_addr().unwrap();
+        let hits = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let hits_for_server = Arc::clone(&hits);
+        let server = std::thread::spawn(move || {
+            let responses: &[(&str, &[u8])] = &[
+                (
+                    "503 Service Unavailable",
+                    br#"{"_shards":{"total":1,"successful":0,"failed":1,"failures":[{"index":"refoss-docs","status":"SERVICE_UNAVAILABLE","reason":{"type":"service_unavailable_exception","reason":"index [refoss-docs] flush timed out after 120s waiting for the finalize gate"}}]}}"#,
+                ),
+                (
+                    "500 Internal Server Error",
+                    br#"{"_shards":{"total":1,"successful":0,"failed":1,"failures":[{"index":"refoss-docs","reason":{"reason":"index [refoss-docs] flush timed out waiting for the finalize gate"}}]}}"#,
+                ),
+                ("200 OK", br#"{"_shards":{"total":1,"successful":1,"failed":0}}"#),
+            ];
+            for (status, body) in responses {
+                let (mut stream, _) = listener.accept().unwrap();
+                hits_for_server.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                let _ = read_request(&mut stream);
+                respond_status(&mut stream, status, body);
+            }
+        });
+
+        let es = client(address, 1)
+            .with_finalize_refresh_backoff(Duration::from_millis(10), Duration::from_millis(80));
+        let (pr, captured) = crate::progress::Progress::capture(
+            crate::progress::Surface::Plain,
+            Duration::from_secs(60),
+        );
+        es.refresh_finalize_with_progress("refoss-docs", &pr)
+            .expect("two transient finalize-gate failures followed by 200 OK must succeed");
+        server.join().unwrap();
+
+        assert_eq!(hits.load(std::sync::atomic::Ordering::SeqCst), 3);
+        let delays: Vec<Duration> = es
+            .backoff_delays
+            .lock()
+            .unwrap()
+            .iter()
+            .map(|(req, _)| *req)
+            .collect();
+        assert_eq!(
+            delays,
+            vec![Duration::from_millis(10), Duration::from_millis(20)],
+            "backoff must double between transient retries"
+        );
+        let output = String::from_utf8(captured.lock().unwrap().clone()).unwrap();
+        assert!(
+            output.contains("finalize-refresh for refoss-docs")
+                && output.contains("finalize gate")
+                && output.contains("attempt 2 of 5")
+                && output.contains("attempt 3 of 5"),
+            "progress notes must explain why finalize-refresh is waiting: {output}"
+        );
+    }
+
+    /// #3900 — transient HTTP `429` and transient `500` containing `busy` or
+    /// `timed out` also recover on retry, while a non-transient `500` fails
+    /// immediately with zero retries.
+    #[test]
+    fn refresh_finalize_retries_429_and_transient_500_but_not_generic_500() {
+        let listener = crate::test_loopback::bind();
+        let address = listener.local_addr().unwrap();
+        let hits = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let hits_for_server = Arc::clone(&hits);
+        let server = std::thread::spawn(move || {
+            let responses: &[(&str, &[u8])] = &[
+                ("429 Too Many Requests", br#"{"error":"throttled"}"#),
+                ("500 Internal Server Error", br#"{"error":"node busy"}"#),
+                (
+                    "200 OK",
+                    br#"{"_shards":{"total":1,"successful":1,"failed":0}}"#,
+                ),
+            ];
+            for (status, body) in responses {
+                let (mut stream, _) = listener.accept().unwrap();
+                hits_for_server.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                let _ = read_request(&mut stream);
+                respond_status(&mut stream, status, body);
+            }
+        });
+        let es = client(address, 1)
+            .with_finalize_refresh_backoff(Duration::from_millis(5), Duration::from_millis(40));
+        let mut retries = 0usize;
+        es.refresh_finalize("busy-idx", |_, _, _, _| retries += 1)
+            .expect("429 and transient busy 500 followed by 200 must succeed");
+        server.join().unwrap();
+        assert_eq!(hits.load(std::sync::atomic::Ordering::SeqCst), 3);
+        assert_eq!(retries, 2);
+
+        // Generic 500 (no finalize gate / timed out / busy marker) must NOT retry.
+        let listener2 = crate::test_loopback::bind();
+        let address2 = listener2.local_addr().unwrap();
+        let hits2 = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let hits2_server = Arc::clone(&hits2);
+        let server2 = std::thread::spawn(move || {
+            let (mut stream, _) = listener2.accept().unwrap();
+            hits2_server.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            let _ = read_request(&mut stream);
+            respond_status(
+                &mut stream,
+                "500 Internal Server Error",
+                br#"{"error":"corrupt segment"}"#,
+            );
+        });
+        let es2 = client(address2, 1)
+            .with_finalize_refresh_backoff(Duration::from_millis(5), Duration::from_millis(40));
+        let mut retries2 = 0usize;
+        let err = es2
+            .refresh_finalize("broken-idx", |_, _, _, _| retries2 += 1)
+            .unwrap_err();
+        server2.join().unwrap();
+        assert_eq!(hits2.load(std::sync::atomic::Ordering::SeqCst), 1);
+        assert_eq!(retries2, 0);
+        assert!(format!("{err:#}").contains("broken-idx"));
+        assert!(format!("{err:#}").contains("500"));
+    }
+
+    /// #3900 — hard client errors (`400`, `401`, `403`, `404`) must fail
+    /// immediately with zero retries.
+    #[test]
+    fn refresh_finalize_never_retries_hard_client_errors() {
+        for (status_line, code, body) in [
+            (
+                "404 Not Found",
+                "404",
+                br#"{"error":"index_not_found_exception"}"#.as_slice(),
+            ),
+            (
+                "400 Bad Request",
+                "400",
+                br#"{"error":"illegal_argument_exception"}"#.as_slice(),
+            ),
+            (
+                "401 Unauthorized",
+                "401",
+                br#"{"error":"security_exception"}"#.as_slice(),
+            ),
+            (
+                "403 Forbidden",
+                "403",
+                br#"{"error":"cluster_block_exception"}"#.as_slice(),
+            ),
+        ] {
+            let listener = crate::test_loopback::bind();
+            let address = listener.local_addr().unwrap();
+            let hits = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+            let hits_for_server = Arc::clone(&hits);
+            let status_owned = status_line.to_string();
+            let body_owned = body.to_vec();
+            let server = std::thread::spawn(move || {
+                let (mut stream, _) = listener.accept().unwrap();
+                hits_for_server.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                let _ = read_request(&mut stream);
+                respond_status(&mut stream, &status_owned, &body_owned);
+            });
+
+            let es = client(address, 1)
+                .with_finalize_refresh_backoff(Duration::from_millis(5), Duration::from_millis(40));
+            let mut retries = 0usize;
+            let err = es
+                .refresh_finalize("missing-idx", |_, _, _, _| retries += 1)
+                .unwrap_err();
+            server.join().unwrap();
+
+            assert_eq!(
+                hits.load(std::sync::atomic::Ordering::SeqCst),
+                1,
+                "HTTP {code} must fail on the first attempt with zero retries"
+            );
+            assert_eq!(retries, 0, "HTTP {code} must not trigger retry callback");
+            assert!(
+                es.backoff_delays.lock().unwrap().is_empty(),
+                "HTTP {code} must not sleep"
+            );
+            let text = format!("{err:#}");
+            assert!(
+                text.contains("missing-idx") && text.contains(code),
+                "error must name index and status {code}: {text}"
+            );
+        }
+    }
+
+    /// #3900 — exhausting the retry cap returns an honest error naming the
+    /// index and total attempt count, with capped exponential backoff.
+    #[test]
+    fn refresh_finalize_exhausting_retries_reports_index_and_attempt_count() {
+        let listener = crate::test_loopback::bind();
+        let address = listener.local_addr().unwrap();
+        let hits = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let hits_for_server = Arc::clone(&hits);
+        let server = std::thread::spawn(move || {
+            for _ in 0..5 {
+                let (mut stream, _) = listener.accept().unwrap();
+                hits_for_server.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                let _ = read_request(&mut stream);
+                respond_status(
+                    &mut stream,
+                    "503 Service Unavailable",
+                    br#"{"error":"flush timed out waiting for the finalize gate"}"#,
+                );
+            }
+        });
+
+        let es = client(address, 1)
+            .with_finalize_refresh_backoff(Duration::from_millis(5), Duration::from_millis(20));
+        let mut retry_calls = Vec::new();
+        let err = es
+            .refresh_finalize("wedged-idx", |attempt, max, delay, _| {
+                retry_calls.push((attempt, max, delay));
+            })
+            .unwrap_err();
+        server.join().unwrap();
+
+        assert_eq!(
+            hits.load(std::sync::atomic::Ordering::SeqCst),
+            5,
+            "1 initial attempt + 4 retries = 5 total attempts"
+        );
+        assert_eq!(
+            retry_calls,
+            vec![
+                (1, 5, Duration::from_millis(5)),
+                (2, 5, Duration::from_millis(10)),
+                (3, 5, Duration::from_millis(20)),
+                (4, 5, Duration::from_millis(20)),
+            ],
+            "backoff must double and cap at max_delay without sleeping after the final attempt"
+        );
+        let text = format!("{err:#}");
+        assert!(
+            text.contains("wedged-idx") && text.contains("5 attempt(s)") && text.contains("503"),
+            "exhaustion error must name index, attempt count, and HTTP status: {text}"
+        );
+    }
+
+    /// #3900 — a transient transport timeout retries and succeeds once the
+    /// server answers cleanly.
+    #[test]
+    fn refresh_finalize_retries_transient_transport_timeout() {
+        let listener = crate::test_loopback::bind();
+        let address = listener.local_addr().unwrap();
+        let hits = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let hits_for_server = Arc::clone(&hits);
+        let server = std::thread::spawn(move || {
+            // Attempt 1: accept and hold open without answering until after
+            // the test finishes, without blocking accept() for Attempt 2.
+            let (mut slow, _) = listener.accept().unwrap();
+            hits_for_server.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            let _ = read_request(&mut slow);
+
+            // Attempt 2: respond 200 OK immediately while Attempt 1 is still held.
+            let (mut ok, _) = listener.accept().unwrap();
+            hits_for_server.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            let _ = read_request(&mut ok);
+            respond_status(
+                &mut ok,
+                "200 OK",
+                br#"{"_shards":{"total":1,"successful":1,"failed":0}}"#,
+            );
+            drop(slow);
+        });
+
+        let es = client(address, 1)
+            .with_finalize_refresh_backoff(Duration::from_millis(5), Duration::from_millis(40))
+            .with_finalize_refresh_request_timeout(Duration::from_millis(80));
+        let mut retries = 0usize;
+        es.refresh_finalize("slow-idx", |_, _, _, reason| {
+            assert!(
+                reason.contains("transport timeout"),
+                "retry note must mention transport timeout: {reason}"
+            );
+            retries += 1;
+        })
+        .expect("transport timeout followed by 200 OK must succeed");
+        server.join().unwrap();
+        assert_eq!(hits.load(std::sync::atomic::Ordering::SeqCst), 2);
+        assert_eq!(retries, 1);
     }
 
     /// A 429 must shrink the window the run offers load through, and a clean

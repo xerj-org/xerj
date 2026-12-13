@@ -158,6 +158,13 @@ pub enum XerjError {
     #[error("{reason}")]
     ClusterUnavailable { reason: String },
 
+    // ── Transient server overload / busy ──────────────────────────────────
+    /// A transient server busy / admission timeout condition (e.g. waiting for
+    /// the flush finalize gate). Surfaced as HTTP 503 so clients can
+    /// distinguish retryable back-pressure from an internal bug (HTTP 500).
+    #[error("{reason}")]
+    ServiceUnavailable { reason: String },
+
     // ── Catch-all ─────────────────────────────────────────────────────────
     /// An unexpected internal error. Indicates a bug.
     #[error("internal error: {reason}")]
@@ -280,6 +287,12 @@ impl XerjError {
         }
     }
 
+    pub fn service_unavailable(reason: impl Into<String>) -> Self {
+        Self::ServiceUnavailable {
+            reason: reason.into(),
+        }
+    }
+
     pub fn internal(reason: impl Into<String>) -> Self {
         Self::Internal {
             reason: reason.into(),
@@ -333,7 +346,8 @@ impl XerjError {
             // shape (no_shard_available_action_exception) with 503.
             Self::IndexUnavailable { .. }
             | Self::ClusterStateUnavailable
-            | Self::ClusterUnavailable { .. } => 503,
+            | Self::ClusterUnavailable { .. }
+            | Self::ServiceUnavailable { .. } => 503,
             Self::AuthError { .. } => 401,
             Self::ResourceExhausted { .. } | Self::CircuitBreaking { .. } => 429,
             Self::StorageError { .. }
@@ -355,6 +369,7 @@ impl XerjError {
                 | Self::WalError { .. }
                 | Self::EmbeddingError { .. }
                 | Self::ClusterUnavailable { .. }
+                | Self::ServiceUnavailable { .. }
         )
     }
 

@@ -2031,14 +2031,16 @@ impl SyncOperationBackend for EsSyncBackend<'_> {
             .collect();
         const REFRESH_WINDOW: usize = 50;
         for batch in indexes.chunks(REFRESH_WINDOW) {
-            // #2234: one attempt. `Es::refresh` would retry a timed-out window
-            // five more times (300s each) with no new information.
-            self.es.refresh_once(&batch.join(","))?;
+            // #2234 / #3900: retry only transient busy/finalize-gate timeouts
+            // with bounded exponential backoff; fail hard errors immediately.
+            self.es
+                .refresh_finalize_with_progress(&batch.join(","), self.pr)?;
             for _ in batch {
                 self.pr.item_done(0);
             }
         }
-        self.es.refresh_once(crate::catalog::CATALOG_INDEX)?;
+        self.es
+            .refresh_finalize_with_progress(crate::catalog::CATALOG_INDEX, self.pr)?;
         let prior_run_id =
             base.execution
                 .as_ref()
@@ -2112,10 +2114,11 @@ impl SyncOperationBackend for EsSyncBackend<'_> {
             self.commit_step("autoindex-catalog/_bulk", || {
                 checked_bulk_windowed(self.es, body, self.bulk_bytes)
             })?;
-            // #2234: one attempt. `Es::refresh` would retry a timed-out
-            // catalog refresh five more times (300s each).
+            // #2234 / #3900: bounded retry on transient busy/finalize-gate
+            // timeouts; hard errors fail immediately.
             self.commit_step("autoindex-catalog/_refresh", || {
-                self.es.refresh_once(crate::catalog::CATALOG_INDEX)
+                self.es
+                    .refresh_finalize_with_progress(crate::catalog::CATALOG_INDEX, self.pr)
             })?;
         }
         if !to_write.is_empty() {
@@ -2186,15 +2189,21 @@ impl SyncOperationBackend for EsSyncBackend<'_> {
         let mut refresh_failures: Vec<String> = Vec::new();
         for dataset in &desired.plan.datasets {
             let _refreshing = self.pr.file(&dataset.index, 0);
-            // #2234: one attempt per index. The file guard names the index
-            // on the progress line for as long as this request is in flight.
-            if let Err(error) = self.es.refresh_once(&dataset.index) {
+            // #2234 / #3900: retry transient busy/finalize-gate timeouts with
+            // bounded backoff while keeping the index named on the progress line.
+            if let Err(error) = self
+                .es
+                .refresh_finalize_with_progress(&dataset.index, self.pr)
+            {
                 refresh_failures.push(format!("{}: {error:#}", dataset.index));
             }
         }
         {
             let _refreshing = self.pr.file(crate::catalog::CATALOG_INDEX, 0);
-            if let Err(error) = self.es.refresh_once(crate::catalog::CATALOG_INDEX) {
+            if let Err(error) = self
+                .es
+                .refresh_finalize_with_progress(crate::catalog::CATALOG_INDEX, self.pr)
+            {
                 refresh_failures.push(format!("{}: {error:#}", crate::catalog::CATALOG_INDEX));
             }
         }
@@ -2467,7 +2476,8 @@ impl SyncOperationBackend for EsSyncBackend<'_> {
                     group.group_id,
                     Self::READBACK_WALK_ATTEMPTS
                 ));
-                self.es.refresh_once(crate::catalog::CATALOG_INDEX)?;
+                self.es
+                    .refresh_finalize_with_progress(crate::catalog::CATALOG_INDEX, self.pr)?;
                 catalog_counts = self.windowed_catalog_counts(&catalog_wanted, &snapshot.tx_id)?;
                 observed = catalog_counts.get(&group.content_id).copied().unwrap_or(0);
                 attempt += 1;

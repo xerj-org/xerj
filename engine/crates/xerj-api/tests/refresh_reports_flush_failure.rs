@@ -268,3 +268,61 @@ async fn multi_index_refresh_is_not_serialized_behind_one_index() {
         "{body}"
     );
 }
+
+/// #3900 — a refresh that times out waiting on `flush_finalize_gate` is a
+/// transient server-busy condition (`503 Service Unavailable`), not an
+/// internal server bug (`500`). Once the gate clears, retrying succeeds.
+#[tokio::test]
+async fn refresh_finalize_gate_timeout_returns_503_service_unavailable() {
+    let dir = tempfile::tempdir().expect("data dir");
+    let mut config = xerj_common::config::Config::default();
+    config.server.data_dir = dir.path().to_string_lossy().into_owned();
+    config.storage.wal_sync = xerj_common::config::WalSync::Async;
+    let metrics = xerj_common::metrics::Metrics::new().expect("metrics");
+    let engine = xerj_engine::Engine::new(config.clone()).expect("engine");
+    let probe = engine.clone();
+    let app = xerj_api::router::build_es_compat_router(xerj_api::state::AppState::new(
+        config, engine, metrics,
+    ));
+    create_text_index_with_document(&app, "gate-busy").await;
+
+    let idx = probe.get_index("gate-busy").expect("gate-busy index");
+    idx.test_set_flush_admit_timeout_ms(100);
+    let held = idx.test_hold_all_finalize_gate_permits().await;
+
+    let (status, body) = request(&app, "POST", "/gate-busy/_refresh", json!({})).await;
+    drop(held);
+
+    assert_eq!(
+        status,
+        StatusCode::SERVICE_UNAVAILABLE,
+        "finalize-gate admission timeout must surface as HTTP 503: {body}"
+    );
+    assert_eq!(
+        body.pointer("/_shards/failures/0/status"),
+        Some(&json!("SERVICE_UNAVAILABLE")),
+        "{body}"
+    );
+    assert_eq!(
+        body.pointer("/_shards/failures/0/reason/type"),
+        Some(&json!("service_unavailable_exception")),
+        "{body}"
+    );
+    let reason = body
+        .pointer("/_shards/failures/0/reason/reason")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    assert!(
+        reason.contains("finalize gate"),
+        "reason must name the finalize gate wait: {body}"
+    );
+
+    // Once the gate is free, retrying _refresh succeeds cleanly.
+    idx.test_set_flush_admit_timeout_ms(30_000);
+    let (status, body) = request(&app, "POST", "/gate-busy/_refresh", json!({})).await;
+    assert_eq!(
+        status,
+        StatusCode::OK,
+        "refresh must succeed once the finalize gate frees: {body}"
+    );
+}
