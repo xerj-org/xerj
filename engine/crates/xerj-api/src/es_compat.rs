@@ -22527,7 +22527,7 @@ async fn search_impl(
                 // are wrapped in a single-element array; missing fields are
                 // omitted from the response. Object-form entries support
                 // `format` (date patterns) and `include_unmapped` flags.
-                for (field_name, format, _include_unmapped) in &field_specs {
+                for (field_name, format, include_unmapped) in &field_specs {
                     // Pattern decomposition: when a wildcard pattern
                     // is `<nested_root>.<rest>` with `<nested_root>`
                     // being a `type: nested` mapping path, the
@@ -23051,8 +23051,10 @@ async fn search_impl(
                         }
                         // #3639: fields kept unmapped by root or object-level
                         // `dynamic: false` are omitted from `fields` output
-                        // (both explicit requests and wildcard expansions).
-                        {
+                        // (both explicit requests and wildcard expansions),
+                        // unless the caller explicitly passed
+                        // `"include_unmapped": true` (ES 7.11+ semantics).
+                        if !*include_unmapped {
                             let alias_tgt_check = alias_map.get(name.as_str()).map(String::as_str);
                             let effective_name = alias_tgt_check.unwrap_or(name.as_str());
                             if is_dynamic_false_hidden(effective_name) {
