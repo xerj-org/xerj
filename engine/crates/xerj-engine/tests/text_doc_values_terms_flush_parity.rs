@@ -273,3 +273,136 @@ async fn terms_on_unindexed_text_with_doc_values_stays_whole_value() {
         }
     }
 }
+
+/// #3320: `term`/`terms` on an analyzed `text` field must answer from the
+/// field's actual analyzed token stream (never whitespace-splitting or
+/// case-folding the query term). Verifies both the built-in `standard`
+/// analyzer and a custom index-level `keyword` default analyzer, before and
+/// after flush, across `search` and `size: 0` count.
+#[tokio::test]
+async fn term_and_terms_use_field_and_index_analyzer_3320() {
+    let dir = TempDir::new().unwrap();
+    let engine = make_engine(&dir);
+
+    // A. Default (`standard`) analyzer: splits on hyphens and lowercases at index time.
+    let mut std_schema = Schema::empty();
+    std_schema
+        .fields
+        .push(FieldConfig::new("body", FieldType::Text));
+    engine.create_index("tx", std_schema).unwrap();
+    let tx: Arc<Index> = engine.get_index("tx").unwrap();
+    tx.index_document(Some("1".into()), json!({"body": "the quick brown fox"}))
+        .await
+        .unwrap();
+    tx.index_document(Some("2".into()), json!({"body": "quick-brown"}))
+        .await
+        .unwrap();
+
+    // B. Index-level `keyword` default analyzer: whole value is one un-folded token.
+    let mut kw_schema = Schema::empty();
+    kw_schema
+        .fields
+        .push(FieldConfig::new("body", FieldType::Text));
+    let kw_settings = json!({
+        "analysis": {
+            "analyzer": {
+                "default": { "type": "keyword" }
+            }
+        }
+    });
+    engine
+        .create_index_with_settings("kw", kw_schema, kw_settings)
+        .unwrap();
+    let kw: Arc<Index> = engine.get_index("kw").unwrap();
+    kw.index_document(Some("1".into()), json!({"body": "New York"}))
+        .await
+        .unwrap();
+
+    let tx_cases = [
+        (
+            "tx term QUICK -> 0",
+            json!({"term": {"body": "QUICK"}}),
+            set(&[]),
+        ),
+        (
+            "tx terms [QUICK] -> 0",
+            json!({"terms": {"body": ["QUICK"]}}),
+            set(&[]),
+        ),
+        (
+            "tx term quick-brown -> 0",
+            json!({"term": {"body": "quick-brown"}}),
+            set(&[]),
+        ),
+        (
+            "tx terms [quick-brown] -> 0",
+            json!({"terms": {"body": ["quick-brown"]}}),
+            set(&[]),
+        ),
+        (
+            "tx term quick -> 2",
+            json!({"term": {"body": "quick"}}),
+            set(&["1", "2"]),
+        ),
+        (
+            "tx terms [brown] -> 2",
+            json!({"terms": {"body": ["brown"]}}),
+            set(&["1", "2"]),
+        ),
+    ];
+
+    let kw_cases = [
+        (
+            "kw term New York -> 1",
+            json!({"term": {"body": "New York"}}),
+            set(&["1"]),
+        ),
+        (
+            "kw terms [New York] -> 1",
+            json!({"terms": {"body": ["New York"]}}),
+            set(&["1"]),
+        ),
+        (
+            "kw term New -> 0",
+            json!({"term": {"body": "New"}}),
+            set(&[]),
+        ),
+        (
+            "kw terms [New] -> 0",
+            json!({"terms": {"body": ["New"]}}),
+            set(&[]),
+        ),
+        (
+            "kw term new york (case mismatch) -> 0",
+            json!({"term": {"body": "new york"}}),
+            set(&[]),
+        ),
+    ];
+
+    for phase in ["before", "after"] {
+        for (name, query, expected) in &tx_cases {
+            let (total, hits) = search(&tx, query).await;
+            assert_eq!(&hits, expected, "{phase} flush: {name}");
+            assert_eq!(total, expected.len() as u64, "{phase} flush total: {name}");
+            assert_eq!(
+                count_total(&tx, query).await,
+                expected.len() as u64,
+                "{phase} flush count: {name}"
+            );
+        }
+        for (name, query, expected) in &kw_cases {
+            let (total, hits) = search(&kw, query).await;
+            assert_eq!(&hits, expected, "{phase} flush: {name}");
+            assert_eq!(total, expected.len() as u64, "{phase} flush total: {name}");
+            assert_eq!(
+                count_total(&kw, query).await,
+                expected.len() as u64,
+                "{phase} flush count: {name}"
+            );
+        }
+        if phase == "before" {
+            tx.flush().await.unwrap();
+            kw.flush().await.unwrap();
+        }
+    }
+}

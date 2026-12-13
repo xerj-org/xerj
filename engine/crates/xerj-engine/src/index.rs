@@ -27048,6 +27048,7 @@ impl Index {
 
         // ── Score each parent by best-matching nested element ─────────
         // Pre-filter is applied before scoring (alias filter, knn.filter).
+        let nested_scan_analyzers = self.scan_analyzers();
         let mut scored: Vec<(String, f32, Value)> = Vec::new();
         let mut nested_position = 0usize;
         'candidates: for (position, (id, src)) in candidates.into_iter().enumerate() {
@@ -27060,6 +27061,7 @@ impl Index {
                 if let Some(obj) = src_with_id.as_object_mut() {
                     obj.insert("_id".to_string(), Value::String(id.clone()));
                 }
+                let _scan_guard = ScanPhraseAnalyzer::enter(nested_scan_analyzers.clone());
                 if !doc_matches_query_typed(f, &src_with_id, &dmq_schema) {
                     continue;
                 }
@@ -27114,6 +27116,7 @@ impl Index {
 
         // Apply post-filter (sibling bool.must clauses).
         if let Some(ref f) = post_filter {
+            let _scan_guard = ScanPhraseAnalyzer::enter(nested_scan_analyzers);
             scored.retain(|(id, _, src)| {
                 let mut src_with_id = src.clone();
                 if let Some(obj) = src_with_id.as_object_mut() {
@@ -28852,6 +28855,7 @@ impl Index {
         // the ghost-window check (below) only guards the window where the
         // live copy of an id moved to a segment between snapshot and now —
         // the segment walk covers that id instead.
+        let _scan_guard = ScanPhraseAnalyzer::enter(self.scan_analyzers());
         for (_seq_no, doc_id, source) in mem_docs {
             if ghost_filter {
                 if let Some(ver) = self.store.version_map.get(&doc_id) {
@@ -31579,6 +31583,7 @@ impl Index {
                 let gate_may_read_id: bool = serde_json::to_string(&bf_gate)
                     .map(|s| s.contains("_id") || s.contains("Ids") || s.contains("ids"))
                     .unwrap_or(true);
+                let _scan_guard = ScanPhraseAnalyzer::enter(self.scan_analyzers());
                 let kept: Vec<(String, f32)> = hits
                     .into_iter()
                     .filter(|h| {
@@ -31651,6 +31656,7 @@ impl Index {
                         .map(|s| s.contains("_id") || s.contains("Ids") || s.contains("ids"))
                         .unwrap_or(true)
                 };
+                let _scan_guard = ScanPhraseAnalyzer::enter(self.scan_analyzers());
                 let admit = |gate: &QueryNode, doc_id: &str| -> bool {
                     let Some(source) = mem.get_doc_source_arc(doc_id) else {
                         return false;
@@ -33450,7 +33456,12 @@ impl Index {
                                     if let Some(obj) = src_with_id.as_object_mut() {
                                         obj.insert("_id".to_string(), Value::String(id.clone()));
                                     }
-                                    if !doc_matches_query_typed(query, &src_with_id, &dmq_schema) {
+                                    let matched = {
+                                        let _scan_guard =
+                                            ScanPhraseAnalyzer::enter(self.scan_analyzers());
+                                        doc_matches_query_typed(query, &src_with_id, &dmq_schema)
+                                    };
+                                    if !matched {
                                         continue;
                                     }
                                     total_count += 1;
@@ -36079,6 +36090,7 @@ impl Index {
                         let fg: &[Value] = if is_match_all {
                             &all_docs[..]
                         } else {
+                            let _scan_guard = ScanPhraseAnalyzer::enter(self.scan_analyzers());
                             fg_owned = all_docs
                                 .iter()
                                 .filter(|d| doc_matches_query_typed(query, d, &dmq_schema))
@@ -39640,6 +39652,7 @@ impl Index {
             {
                 total
             } else {
+                let _scan_guard = ScanPhraseAnalyzer::enter(self.scan_analyzers());
                 let docs = self.memtable.all_docs_with_sources_arc();
                 docs.iter()
                     .filter(|(_, src)| doc_matches_query_typed(query, src, schema))
@@ -39895,6 +39908,7 @@ impl Index {
             let mem_matches: u64 = if self.memtable.doc_count() == 0 {
                 0
             } else {
+                let _scan_guard = ScanPhraseAnalyzer::enter(self.scan_analyzers());
                 let docs = self.memtable.all_docs_with_sources();
                 docs.iter()
                     .filter(|(_, src)| doc_matches_query_typed(query, src, schema))
@@ -45104,6 +45118,7 @@ impl Index {
                 } else {
                     source_ref.clone()
                 };
+                let _scan_guard = ScanPhraseAnalyzer::enter(self.scan_analyzers());
                 doc_matches_query_typed(query, &source_with_id, schema)
             };
             if !matched {
@@ -45898,6 +45913,7 @@ impl Index {
                     } else {
                         source_ref.clone()
                     };
+                    let _scan_guard = ScanPhraseAnalyzer::enter(self.scan_analyzers());
                     doc_matches_query_typed(query, &source_with_id, schema)
                 } else {
                     doc_matches_query_typed(query, source_ref, schema)
@@ -65501,27 +65517,49 @@ fn text_tokens_contain(doc_val: &Option<Value>, v: &Value) -> bool {
     analyzed_token_matches(dv, &target)
 }
 
-/// #3259 remainder: on a mapped, indexed `text` field a `term`/`terms`
-/// value matches only an analysed token, never the whole raw value. ES does
-/// not analyse the term query, so a multi-token raw phrase is not a term of
-/// the field. Same token rule as `text_tokens_contain`, but without its
-/// whitespace precondition, so a single-token value still matches its own
-/// token. Multi-valued fields match when any element does.
-fn text_token_equals(doc_val: &Option<Value>, v: &Value) -> bool {
+/// Cached built-in `standard` analyzer for stored-scan token matching (#3320).
+fn standard_scan_analyzer() -> &'static AnalyzerPipeline {
+    static STANDARD: std::sync::OnceLock<Arc<AnalyzerPipeline>> = std::sync::OnceLock::new();
+    STANDARD
+        .get_or_init(|| AnalyzerRegistry::with_defaults().standard())
+        .as_ref()
+}
+
+/// #3320: does `text`, analyzed with `field`'s recorded analyzer (or the
+/// built-in `standard` analyzer when none is bound), produce the exact
+/// unanalyzed token `target`? ES never analyzes or case-folds the query side
+/// of `term`/`terms`, so case folding and punctuation splitting happen only on
+/// the document side through the field's actual analyzer.
+fn analyzed_field_token_matches(field: &str, text: &str, target: &str) -> bool {
+    if let Some(analyzer) = scan_analyzer_for(field) {
+        analyzer.analyze(text).iter().any(|tok| tok.text == target)
+    } else {
+        standard_scan_analyzer()
+            .analyze(text)
+            .iter()
+            .any(|tok| tok.text == target)
+    }
+}
+
+/// #3259 remainder + #3320: on a mapped, indexed `text` field a `term`/`terms`
+/// value matches only an exact token produced by the field's analyzer, never
+/// the whole raw value and never by whitespace-splitting or case-folding the
+/// query value. Multi-valued fields match when any element produces the token.
+fn text_token_equals(field: &str, doc_val: &Option<Value>, v: &Value) -> bool {
     let target = match v {
-        Value::String(s) => s.to_lowercase(),
+        Value::String(s) => s.clone(),
         Value::Number(n) => n.to_string(),
         Value::Bool(b) => b.to_string(),
         _ => return false,
     };
     match doc_val {
-        Some(Value::String(s)) => analyzed_token_matches(s, &target),
-        Some(Value::Number(n)) => n.to_string() == target,
-        Some(Value::Bool(b)) => b.to_string() == target,
+        Some(Value::String(s)) => analyzed_field_token_matches(field, s, &target),
+        Some(Value::Number(n)) => analyzed_field_token_matches(field, &n.to_string(), &target),
+        Some(Value::Bool(b)) => analyzed_field_token_matches(field, &b.to_string(), &target),
         Some(Value::Array(arr)) => arr.iter().any(|elem| match elem {
-            Value::String(s) => analyzed_token_matches(s, &target),
-            Value::Number(n) => n.to_string() == target,
-            Value::Bool(b) => b.to_string() == target,
+            Value::String(s) => analyzed_field_token_matches(field, s, &target),
+            Value::Number(n) => analyzed_field_token_matches(field, &n.to_string(), &target),
+            Value::Bool(b) => analyzed_field_token_matches(field, &b.to_string(), &target),
             _ => false,
         }),
         _ => false,
@@ -65618,7 +65656,7 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
             // is also what `terms` gives for the same value, so `term`
             // stays `terms` with one value.
             if field_is_analyzed_text(schema, field) {
-                return text_token_equals(&doc_val, value);
+                return text_token_equals(field, &doc_val, value);
             }
             if json_values_equal(&doc_val, value) {
                 return true;
@@ -65634,7 +65672,7 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
             // #3259 remainder: same token-only rule as the `term` arm
             // above, so a raw phrase matches nothing on analysed text.
             if field_is_analyzed_text(schema, field) {
-                return values.iter().any(|v| text_token_equals(&doc_val, v));
+                return values.iter().any(|v| text_token_equals(field, &doc_val, v));
             }
             if values.iter().any(|v| json_values_equal(&doc_val, v)) {
                 return true;
