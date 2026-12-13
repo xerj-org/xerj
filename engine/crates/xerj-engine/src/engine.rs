@@ -8074,6 +8074,113 @@ mod serial_pressure_flush_tests {
         );
         assert_eq!(count_all(&engine, "parallel-refresh").await, 400);
     }
+
+    /// #2929: a small refresh whose few documents are spread across multiple
+    /// memtable shards coalesces them into ONE segment instead of publishing
+    /// one full segment family (~117 files on wide schemas) per non-empty shard.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn a_small_refresh_coalesces_shards_into_one_segment() {
+        let dir = TempDir::new().unwrap();
+        let mut config = Config::default();
+        config.server.data_dir = dir.path().to_str().unwrap().to_string();
+        config.engine.ingest_shards = 16;
+        config.merge.min_merge_count = 100_000;
+        let engine = Engine::new(config).expect("engine::new");
+
+        seed(&engine, "small-refresh", 12).await;
+        let idx = engine.get_index("small-refresh").unwrap();
+        assert!(idx.memtable_bytes() > 0);
+
+        idx.refresh().await.expect("refresh");
+        assert_eq!(idx.memtable_bytes(), 0);
+        assert_eq!(
+            idx.store_snapshot().segments.len(),
+            1,
+            "a small refresh across shards must coalesce into one segment"
+        );
+        assert_eq!(
+            FlushShardProbe::peak("small-refresh"),
+            1,
+            "a coalesced refresh must build one segment instead of fanning out"
+        );
+        assert_eq!(count_all(&engine, "small-refresh").await, 12);
+        for i in 0..12 {
+            let doc = idx.get_document(&format!("d{i}")).await.unwrap().unwrap();
+            assert_eq!(doc["body"], format!("document number {i}"));
+        }
+    }
+
+    /// #2929: a small parallel `flush` coalesces across shards into one segment
+    /// under the same threshold, avoiding N_shards tiny segments on idle/manual
+    /// flushes while leaving large flushes parallel.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn a_small_parallel_flush_coalesces_shards_into_one_segment() {
+        let dir = TempDir::new().unwrap();
+        let mut config = Config::default();
+        config.server.data_dir = dir.path().to_str().unwrap().to_string();
+        config.engine.ingest_shards = 16;
+        config.merge.min_merge_count = 100_000;
+        let engine = Engine::new(config).expect("engine::new");
+
+        seed(&engine, "small-flush", 12).await;
+        let idx = engine.get_index("small-flush").unwrap();
+        assert!(idx.memtable_bytes() > 0);
+
+        idx.flush().await.expect("flush");
+        assert_eq!(idx.memtable_bytes(), 0);
+        assert_eq!(
+            idx.store_snapshot().segments.len(),
+            1,
+            "a small parallel flush across shards must coalesce into one segment"
+        );
+        assert_eq!(count_all(&engine, "small-flush").await, 12);
+    }
+
+    /// #2929: a refresh with few docs that exceeds the byte budget stays
+    /// parallel across shards instead of serializing multi-MB builds into one
+    /// segment.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn a_refresh_exceeding_byte_budget_stays_parallel() {
+        let dir = TempDir::new().unwrap();
+        let mut config = Config::default();
+        config.server.data_dir = dir.path().to_str().unwrap().to_string();
+        config.engine.ingest_shards = 16;
+        config.merge.min_merge_count = 100_000;
+        let engine = Engine::new(config).expect("engine::new");
+
+        let mut schema = Schema::empty();
+        schema
+            .fields
+            .push(FieldConfig::new("body", FieldType::Text));
+        engine
+            .create_index("byte-threshold-refresh", schema)
+            .unwrap();
+        let idx = engine.get_index("byte-threshold-refresh").unwrap();
+        // 16 docs × ~200 KiB > SMALL_FLUSH_COALESCE_MAX_BYTES (2 MiB), while
+        // doc count (16) is well below SMALL_FLUSH_COALESCE_MAX_DOCS (256).
+        let payload = "alpha ".repeat(35_000);
+        for i in 0..16 {
+            idx.index_document(
+                Some(format!("big-{i}")),
+                json!({ "body": format!("doc-{i} {payload}") }),
+            )
+            .await
+            .unwrap();
+        }
+        assert!(idx.memtable_bytes() > crate::index::SMALL_FLUSH_COALESCE_MAX_BYTES);
+
+        idx.refresh().await.expect("refresh");
+        assert_eq!(idx.memtable_bytes(), 0);
+        assert!(
+            FlushShardProbe::peak("byte-threshold-refresh") > 1,
+            "byte-heavy refresh must stay parallel across shards"
+        );
+        assert!(
+            idx.store_snapshot().segments.len() > 1,
+            "byte-heavy refresh must build per-shard segments"
+        );
+        assert_eq!(count_all(&engine, "byte-threshold-refresh").await, 16);
+    }
 }
 
 /// #3745 review finding 2: a restore whose rollback itself fails must not
