@@ -14,7 +14,10 @@ use crate::esclient::Es;
 use crate::staleness;
 use serde_json::{json, Value};
 use xerj_common::xccode::demote_catalog_noise;
-use xerj_common::xccode::render::{render_answer, AnswerFormat, AnswerHit, AnswerOpts};
+use xerj_common::xccode::render::{
+    collect_folder_contexts, render_answer, render_folder_contexts, AnswerFormat, AnswerHit,
+    AnswerOpts, FolderContext,
+};
 
 const USAGE: &str = "\
 xerj search — retrieve code from a running XERJ node (reference coding, no scripts)
@@ -1431,6 +1434,97 @@ pub fn answer_hits(
         .collect()
 }
 
+/// Resolve deduplicated `.xerj-context` notes for `hits` under their indexed
+/// local folder roots (#3802). Never fails and returns an empty list when
+/// `roots` is empty, the roots are not local directories, or no `.xerj-context`
+/// file exists.
+pub(crate) fn folder_contexts_for_hits(
+    hits: &[Value],
+    roots: &std::collections::BTreeMap<String, String>,
+    fallback_root: Option<&str>,
+) -> Vec<FolderContext> {
+    if hits.is_empty() || (roots.is_empty() && fallback_root.is_none()) {
+        return Vec::new();
+    }
+    let resolved: Vec<(Option<&str>, String)> = hits
+        .iter()
+        .map(|h| {
+            let index = h.get("_index").and_then(Value::as_str).unwrap_or("");
+            let root = staleness::root_of_index(roots, index)
+                .or_else(|| {
+                    (roots.len() == 1 && index.is_empty())
+                        .then(|| roots.values().next().unwrap().as_str())
+                })
+                .or_else(|| fallback_root.filter(|r| !r.trim().is_empty()));
+            (root, hit_path(h))
+        })
+        .collect();
+    let unique_roots: BTreeSet<&str> = resolved.iter().filter_map(|(r, _)| *r).collect();
+    if unique_roots.is_empty() {
+        return Vec::new();
+    }
+    if unique_roots.len() == 1 {
+        let root = *unique_roots.iter().next().unwrap();
+        let rels: Vec<&str> = resolved
+            .iter()
+            .filter_map(|(r, p)| (r == &Some(root) && !p.is_empty()).then_some(p.as_str()))
+            .collect();
+        return collect_folder_contexts(std::path::Path::new(root), &rels);
+    }
+    let mut seen = BTreeSet::new();
+    let mut out = Vec::new();
+    for (root, path) in &resolved {
+        let Some(root) = root else {
+            continue;
+        };
+        if path.is_empty() {
+            continue;
+        }
+        for mut ctx in collect_folder_contexts(std::path::Path::new(root), &[path.as_str()]) {
+            ctx.dir = if ctx.dir == "." {
+                display_root(root)
+            } else {
+                display_join(root, &ctx.dir)
+            };
+            if seen.insert(ctx.dir.clone()) {
+                out.push(ctx);
+            }
+        }
+    }
+    out
+}
+
+/// Resolve deduplicated `.xerj-context` notes for the hits actually rendered
+/// (e.g. `shown` + `tail`), preserving display rank order (#3802).
+pub(crate) fn folder_contexts_for_answer(
+    displayed: &[AnswerHit],
+    raw_hits: &[Value],
+    roots: &std::collections::BTreeMap<String, String>,
+) -> Vec<FolderContext> {
+    if displayed.is_empty() || roots.is_empty() {
+        return Vec::new();
+    }
+    let locations = hit_locations(raw_hits, roots);
+    let mut by_display_path: std::collections::HashMap<String, &Value> =
+        std::collections::HashMap::new();
+    for (h, loc) in raw_hits.iter().zip(locations) {
+        let bare = hit_location(h);
+        let path = hit_path(h);
+        let display_path = match loc.strip_suffix(bare.as_str()) {
+            Some(folder) if !path.is_empty() => format!("{folder}{path}"),
+            _ => path,
+        };
+        if !display_path.is_empty() {
+            by_display_path.entry(display_path).or_insert(h);
+        }
+    }
+    let ordered: Vec<Value> = displayed
+        .iter()
+        .filter_map(|a| by_display_path.get(&a.path).map(|v| (*v).clone()))
+        .collect();
+    folder_contexts_for_hits(&ordered, roots, None)
+}
+
 /// The stale-index note as a MEATL line: `@weak why=index-stale fix="..."`.
 pub fn stale_meatl_line(hint: &staleness::StalenessHint) -> String {
     xerj_common::xccode::render::meatl_weak_line("index-stale", stale_fix_command(hint))
@@ -2013,6 +2107,8 @@ pub fn run_search_cli() -> i32 {
         // A locator list: one line per file, the other lines in `more`.
         let mut answer = xerj_common::xccode::render::one_hit_per_file(answer, k.max(1));
         xerj_common::xccode::render::mark_weak_hits(&mut answer);
+        let contexts = folder_contexts_for_answer(&answer, &hits, &folders);
+        print!("{}", render_folder_contexts(&contexts, output_format));
         print!(
             "{}",
             render_answer(
@@ -2037,11 +2133,13 @@ pub fn run_search_cli() -> i32 {
         };
         let mut shown = xerj_common::xccode::render::one_hit_per_file(answer, window);
         xerj_common::xccode::render::mark_weak_hits(&mut shown);
+        let contexts = folder_contexts_for_answer(&shown, &hits, &folders);
         let tail = if output_format == AnswerFormat::LeanePassage {
             shown.split_off(files.min(shown.len()))
         } else {
             Vec::new()
         };
+        print!("{}", render_folder_contexts(&contexts, output_format));
         print!(
             "{}",
             render_answer(
@@ -2078,7 +2176,10 @@ pub fn run_search_cli() -> i32 {
         }
         return 0;
     }
-    print!("{}", cli_text_page(answer, k, full, &pattern));
+    print!(
+        "{}",
+        cli_text_page_with_roots(answer, &hits, &folders, k, full, &pattern)
+    );
     0
 }
 
@@ -2117,6 +2218,7 @@ pub fn cli_text_window(k: usize) -> usize {
 /// Passage-first: `_passage` is the engine's matching snippet; `code` is the
 /// symbol declaration. Never the whole file body, the 9x token flood this
 /// command exists to avoid. A hit with neither prints its heading or title.
+#[cfg(test)]
 pub(crate) fn cli_text_page(
     answer: Vec<AnswerHit>,
     k: usize,
@@ -2126,8 +2228,34 @@ pub(crate) fn cli_text_page(
     let files = k.max(1);
     let mut shown = xerj_common::xccode::render::one_hit_per_file(answer, files + CLI_TAIL_FILES);
     xerj_common::xccode::render::mark_weak_hits(&mut shown);
+    cli_text_page_rendered(shown, files, full, pattern, &[])
+}
+
+pub(crate) fn cli_text_page_with_roots(
+    answer: Vec<AnswerHit>,
+    raw_hits: &[Value],
+    roots: &std::collections::BTreeMap<String, String>,
+    k: usize,
+    full: usize,
+    pattern: &str,
+) -> String {
+    let files = k.max(1);
+    let mut shown = xerj_common::xccode::render::one_hit_per_file(answer, files + CLI_TAIL_FILES);
+    xerj_common::xccode::render::mark_weak_hits(&mut shown);
+    let contexts = folder_contexts_for_answer(&shown, raw_hits, roots);
+    cli_text_page_rendered(shown, files, full, pattern, &contexts)
+}
+
+fn cli_text_page_rendered(
+    mut shown: Vec<AnswerHit>,
+    files: usize,
+    full: usize,
+    pattern: &str,
+    contexts: &[FolderContext],
+) -> String {
     let tail = shown.split_off(files.min(shown.len()));
-    let mut out = render_answer(
+    let mut out = render_folder_contexts(contexts, AnswerFormat::Cli);
+    out.push_str(&render_answer(
         &shown,
         &AnswerOpts {
             format: AnswerFormat::Cli,
@@ -2136,7 +2264,7 @@ pub(crate) fn cli_text_page(
             more_hint: Some(format!("--full {} to see more", fuller_than(full))),
             max_lines: (full == DEFAULT_FULL_CHARS).then_some(CLI_PASSAGE_LINES),
         },
-    );
+    ));
     if !tail.is_empty() {
         let locators: Vec<&str> = tail.iter().map(|h| h.loc.as_str()).collect();
         out.push_str(&format!("\nalso: {}\n", locators.join(" ")));
@@ -4327,6 +4455,84 @@ mod tests {
         assert_eq!(
             hits[1].pointer("/_source/ax_path").unwrap(),
             "packages/brain/src/docContent.ts"
+        );
+    }
+
+    #[test]
+    fn search_folder_context_inherits_overrides_dedups_and_stays_silent_when_absent() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        std::fs::create_dir_all(root.join("src/payments/v2")).unwrap();
+        std::fs::create_dir_all(root.join("src/payments/legacy")).unwrap();
+        std::fs::create_dir_all(root.join("src/util")).unwrap();
+
+        let hits = vec![
+            symbol("src/payments/legacy/charge.rs", "charge", 10, 12.0),
+            symbol("src/payments/legacy/refund.rs", "refund", 20, 11.0),
+            symbol("src/payments/v2/stripe.rs", "stripe_pay", 5, 10.0),
+            symbol("src/util/fmt.rs", "fmt_amt", 3, 9.0),
+        ];
+        let mut roots = std::collections::BTreeMap::new();
+        roots.insert("ax".to_string(), root.display().to_string());
+
+        // Absent: zero output change in both LEANE and legacy text.
+        let answer_absent = answer_hits(&hits, &roots);
+        assert!(folder_contexts_for_answer(&answer_absent, &hits, &roots).is_empty());
+        assert_eq!(
+            cli_text_page_with_roots(answer_absent.clone(), &hits, &roots, 5, 600, "ax-*"),
+            cli_text_page(answer_absent, 5, 600, "ax-*")
+        );
+
+        // Parent .xerj-context inherited by legacy/, overridden by v2/.
+        std::fs::write(
+            root.join("src/payments/.xerj-context"),
+            "PCI scope — never log card numbers.\n",
+        )
+        .unwrap();
+        std::fs::write(
+            root.join("src/payments/v2/.xerj-context"),
+            "v2 Stripe flow\x07\x1b[31m — feature-flagged\n",
+        )
+        .unwrap();
+
+        let answer = answer_hits(&hits, &roots);
+        let contexts = folder_contexts_for_answer(&answer, &hits, &roots);
+        assert_eq!(contexts.len(), 2, "{contexts:?}");
+        assert_eq!(contexts[0].dir, "src/payments");
+        assert_eq!(contexts[0].note, "PCI scope — never log card numbers.");
+        assert_eq!(contexts[1].dir, "src/payments/v2");
+        assert_eq!(contexts[1].note, "v2 Stripe flow — feature-flagged");
+
+        // LEANE output emits each unique directory once and passes leane_check.
+        let leane = format!(
+            "{}{}",
+            render_folder_contexts(&contexts, AnswerFormat::LeanePassage),
+            render_answer(
+                &answer,
+                &AnswerOpts {
+                    format: AnswerFormat::LeanePassage,
+                    snippet_chars: 200,
+                    show_score: false,
+                    more_hint: None,
+                    max_lines: None,
+                },
+            )
+        );
+        assert_eq!(leane.matches("ctx src/payments/ : ").count(), 1, "{leane}");
+        assert_eq!(
+            leane.matches("ctx src/payments/v2/ : ").count(),
+            1,
+            "{leane}"
+        );
+        assert_eq!(xerj_common::xccode::render::leane_check(&leane), Ok(()));
+
+        // Legacy text output also includes deduplicated context lines.
+        let cli = cli_text_page_with_roots(answer, &hits, &roots, 5, 600, "ax-*");
+        assert_eq!(cli.matches("context src/payments/: ").count(), 1, "{cli}");
+        assert_eq!(
+            cli.matches("context src/payments/v2/: ").count(),
+            1,
+            "{cli}"
         );
     }
 }

@@ -146,7 +146,7 @@ fn hit_path(src: &Value) -> Option<&str> {
         .and_then(Value::as_str)
 }
 
-fn read_capped(path: &Path, cap: u64) -> Option<String> {
+pub(crate) fn read_capped(path: &Path, cap: u64) -> Option<String> {
     let file = fs::File::open(path).ok()?;
     if file.metadata().ok()?.len() > cap {
         return None;
@@ -161,7 +161,7 @@ fn is_word_byte(b: u8) -> bool {
 }
 
 /// `name` occurs in `line` with no identifier character on either side.
-fn has_word(line: &str, name: &str) -> bool {
+pub(crate) fn has_word(line: &str, name: &str) -> bool {
     if name.is_empty() {
         return false;
     }
@@ -184,7 +184,7 @@ fn has_word(line: &str, name: &str) -> bool {
 
 /// The declaration line to look for: the first line of `code` that names
 /// the symbol, trimmed. `None` when `code` does not name it.
-fn signature_line<'a>(code: &'a str, name: &str) -> Option<&'a str> {
+pub(crate) fn signature_line<'a>(code: &'a str, name: &str) -> Option<&'a str> {
     code.lines()
         .map(str::trim)
         .find(|l| !l.is_empty() && has_word(l, name))

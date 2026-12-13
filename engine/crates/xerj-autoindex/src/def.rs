@@ -11,7 +11,10 @@
 //! agent act in one call instead of re-searching (~570 output tokens vs a
 //! whole-file dump).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::io::ErrorKind;
+use std::path::{Path, PathBuf};
 
 use crate::esclient::Es;
 use crate::search::{
@@ -20,7 +23,10 @@ use crate::search::{
     query_failure_message, weighted_query_fields,
 };
 use serde_json::{json, Value};
-use xerj_common::xccode::render::{render_answer, AnswerFormat, AnswerHit, AnswerOpts};
+use xerj_common::xccode::render::{
+    leane_weak_path_line, render_answer, render_folder_contexts, AnswerFormat, AnswerHit,
+    AnswerOpts,
+};
 
 const USAGE: &str = "\
 xerj def — find where a symbol is defined (go-to-definition, no scripts)
@@ -720,6 +726,364 @@ fn hit_notes(hit: &Value) -> Vec<String> {
     tags
 }
 
+/// Lines on either side of an indexed line checked during local disk
+/// verification (#3818).
+const DISK_VERIFY_NEAR_WINDOW: usize = 16;
+
+/// Outcome of verifying `xerj def` hits against local files on disk (#3818).
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct DiskVerifyResult {
+    /// Repo-relative (or local) paths whose indexed definition is missing or
+    /// drifted on disk, deduplicated in hit order.
+    pub stale_paths: Vec<String>,
+    /// Number of stale hits removed so they are not served as fresh.
+    pub dropped: usize,
+    /// First stale hit's `(root, rel_path, change)` used to synthesize a
+    /// [`crate::staleness::StalenessHint`] when the mtime walk stayed silent
+    /// inside `MTIME_GRACE`.
+    pub first_stale: Option<(String, String, &'static str)>,
+}
+
+impl DiskVerifyResult {
+    pub fn is_stale(&self) -> bool {
+        !self.stale_paths.is_empty()
+    }
+}
+
+fn has_word_match(line: &str, name: &str, case_sensitive: bool) -> bool {
+    if case_sensitive {
+        crate::freshness::has_word(line, name)
+    } else {
+        crate::freshness::has_word(&line.to_ascii_lowercase(), &name.to_ascii_lowercase())
+    }
+}
+
+fn lines_contain_word(
+    lines: &[&str],
+    start_1based: usize,
+    end_1based: usize,
+    name: &str,
+    case_sensitive: bool,
+) -> bool {
+    if lines.is_empty() || start_1based > end_1based {
+        return false;
+    }
+    let lo = start_1based.saturating_sub(1).min(lines.len());
+    let hi = end_1based.min(lines.len());
+    lines[lo..hi]
+        .iter()
+        .any(|l| has_word_match(l, name, case_sensitive))
+}
+
+fn ext_of_path(path: &str) -> String {
+    Path::new(path)
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase()
+}
+
+fn resolve_local_hit_path(
+    hit: &Value,
+    roots: &BTreeMap<String, String>,
+    fallback_root: Option<&str>,
+) -> Option<(PathBuf, String, String)> {
+    let src = hit.get("_source")?;
+    let raw = src
+        .get("ax_path")
+        .or_else(|| src.get("path"))
+        .and_then(Value::as_str)?
+        .trim();
+    if raw.is_empty() {
+        return None;
+    }
+    let index = hit.get("_index").and_then(Value::as_str).unwrap_or("");
+    let root = crate::staleness::root_of_index(roots, index)
+        .or_else(|| {
+            (roots.len() == 1 && index.is_empty()).then(|| roots.values().next().unwrap().as_str())
+        })
+        .or_else(|| fallback_root.filter(|r| !r.trim().is_empty()));
+
+    if let Some(root_str) = root {
+        let root_path = Path::new(root_str);
+        if !root_path.is_dir() {
+            return None;
+        }
+        let rel = crate::staleness::safe_rel(raw)?;
+        return Some((root_path.join(rel), rel.to_string(), root_str.to_string()));
+    }
+
+    let candidate = Path::new(raw);
+    if candidate.is_absolute() && candidate.parent().is_some_and(Path::is_dir) {
+        let root_str = candidate
+            .parent()
+            .map(|p| p.display().to_string())
+            .unwrap_or_default();
+        return Some((candidate.to_path_buf(), raw.to_string(), root_str));
+    }
+    None
+}
+
+enum HitDiskStatus {
+    Intact,
+    Stale {
+        drop: bool,
+        change: &'static str,
+        display_path: String,
+        root: String,
+    },
+}
+
+fn verify_single_hit_on_disk(
+    hit: &Value,
+    query: &str,
+    roots: &BTreeMap<String, String>,
+    fallback_root: Option<&str>,
+) -> HitDiskStatus {
+    let Some((local_path, display_path, root)) = resolve_local_hit_path(hit, roots, fallback_root)
+    else {
+        return HitDiskStatus::Intact;
+    };
+    let meta = match fs::metadata(&local_path) {
+        Ok(m) => m,
+        Err(err) if err.kind() == ErrorKind::NotFound => {
+            return HitDiskStatus::Stale {
+                drop: true,
+                change: "deleted",
+                display_path,
+                root,
+            };
+        }
+        Err(_) => return HitDiskStatus::Intact,
+    };
+    if !meta.is_file() || meta.len() > crate::extract::code::CODE_CAP {
+        return HitDiskStatus::Intact;
+    }
+    let Some(text) = crate::freshness::read_capped(&local_path, crate::extract::code::CODE_CAP)
+    else {
+        return HitDiskStatus::Intact;
+    };
+
+    let src = hit.get("_source").unwrap_or(&Value::Null);
+    let hit_name = src
+        .get("name")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+    let query_ident = {
+        let q = query.trim();
+        is_identifier(q).then_some(q)
+    };
+    let (sym, exact_case) = match (hit_name, query_ident) {
+        (Some(name), _) => (name, true),
+        (None, Some(q)) => (q, false),
+        (None, None) => return HitDiskStatus::Intact,
+    };
+    let indexed_line = src
+        .get("line")
+        .or_else(|| src.get("start_line"))
+        .and_then(Value::as_u64)
+        .map(|n| n as usize)
+        .filter(|&n| n >= 1);
+    let code = src.get("code").and_then(Value::as_str).unwrap_or("");
+    let lines: Vec<&str> = text.lines().collect();
+
+    // Fast path: signature line still sits verbatim at/near the indexed line
+    // -> zero extractor work and zero full-file scan.
+    if let Some(line_no) = indexed_line {
+        if let Some(sig) = crate::freshness::signature_line(code, sym) {
+            let lo = line_no.saturating_sub(3).min(lines.len());
+            let hi = (line_no + 2).min(lines.len());
+            if lines[lo..hi].iter().any(|l| l.trim() == sig) {
+                return HitDiskStatus::Intact;
+            }
+        } else if hit_name.is_none()
+            && lines_contain_word(
+                &lines,
+                line_no.saturating_sub(DISK_VERIFY_NEAR_WINDOW).max(1),
+                line_no.saturating_add(DISK_VERIFY_NEAR_WINDOW),
+                sym,
+                exact_case,
+            )
+        {
+            return HitDiskStatus::Intact;
+        }
+    }
+
+    // Slow path (only when the indexed line changed on disk):
+    // 1. If the symbol does not appear anywhere in the file, it was removed.
+    if !lines.iter().any(|l| has_word_match(l, sym, exact_case)) {
+        return HitDiskStatus::Stale {
+            drop: true,
+            change: "newer",
+            display_path,
+            root,
+        };
+    }
+
+    // 2. If the query itself was a distinct identifier that used to appear in
+    //    `code` (e.g. a string-list reference hit) and is now gone from the
+    //    file, flag stale.
+    if let (Some(name), Some(q)) = (hit_name, query_ident) {
+        if name != q
+            && has_word_match(code, q, false)
+            && !lines.iter().any(|l| has_word_match(l, q, false))
+        {
+            return HitDiskStatus::Stale {
+                drop: true,
+                change: "newer",
+                display_path,
+                root,
+            };
+        }
+    }
+
+    // 3. For indexed symbol docs in a language the extractor understands,
+    //    confirm a definition of `sym` still exists (so a surviving call site
+    //    does not mask a removed function!).
+    if hit_name.is_some() {
+        let ext = ext_of_path(&display_path);
+        if let Some(lang) = crate::extract::code::language_for(&ext, &text) {
+            let defs = crate::extract::code::definitions(&display_path, lang, &text);
+            let matching: Vec<_> = defs.iter().filter(|d| d.symbol == sym).collect();
+            if matching.is_empty() {
+                return HitDiskStatus::Stale {
+                    drop: true,
+                    change: "newer",
+                    display_path,
+                    root,
+                };
+            }
+            if let Some(line_no) = indexed_line {
+                let nearest = matching
+                    .iter()
+                    .map(|d| (d.line as usize).abs_diff(line_no))
+                    .min()
+                    .unwrap_or(0);
+                if nearest > DISK_VERIFY_NEAR_WINDOW {
+                    return HitDiskStatus::Stale {
+                        drop: false,
+                        change: "newer",
+                        display_path,
+                        root,
+                    };
+                }
+            }
+            return HitDiskStatus::Intact;
+        }
+    }
+
+    // 4. Fallback for file-level hits or unsupported extensions: symbol must
+    //    still appear near the indexed line when a line is known.
+    if let Some(line_no) = indexed_line {
+        let near = lines_contain_word(
+            &lines,
+            line_no.saturating_sub(DISK_VERIFY_NEAR_WINDOW).max(1),
+            line_no.saturating_add(DISK_VERIFY_NEAR_WINDOW),
+            sym,
+            exact_case,
+        );
+        if !near {
+            return HitDiskStatus::Stale {
+                drop: true,
+                change: "newer",
+                display_path,
+                root,
+            };
+        }
+    }
+    HitDiskStatus::Intact
+}
+
+/// Verify local-file definition hits against current files on disk (#3818).
+///
+/// Catches edits and deletions made within `staleness::MTIME_GRACE` (2s) so
+/// `xerj def` never silently returns a removed definition as fresh. Never
+/// fails when paths are remote or unreadable.
+pub fn verify_definition_hits_on_disk(
+    hits: &mut Vec<Value>,
+    query: &str,
+    roots: &BTreeMap<String, String>,
+    fallback_root: Option<&str>,
+) -> DiskVerifyResult {
+    let mut result = DiskVerifyResult::default();
+    if hits.is_empty() {
+        return result;
+    }
+    let mut seen_stale = BTreeSet::new();
+    let mut kept = Vec::with_capacity(hits.len());
+    for hit in hits.drain(..) {
+        match verify_single_hit_on_disk(&hit, query, roots, fallback_root) {
+            HitDiskStatus::Intact => kept.push(hit),
+            HitDiskStatus::Stale {
+                drop,
+                change,
+                display_path,
+                root,
+            } => {
+                if result.first_stale.is_none() {
+                    result.first_stale = Some((root, display_path.clone(), change));
+                }
+                if seen_stale.insert(display_path.clone()) {
+                    result.stale_paths.push(display_path);
+                }
+                if drop {
+                    result.dropped += 1;
+                } else {
+                    kept.push(hit);
+                }
+            }
+        }
+    }
+    *hits = kept;
+    result
+}
+
+/// [`verify_definition_hits_on_disk`] on `response["hits"]["hits"]`.
+pub fn verify_definition_response(
+    response: &mut Value,
+    query: &str,
+    roots: &BTreeMap<String, String>,
+    fallback_root: Option<&str>,
+) -> DiskVerifyResult {
+    let Some(hits) = response
+        .pointer_mut("/hits/hits")
+        .and_then(Value::as_array_mut)
+    else {
+        return DiskVerifyResult::default();
+    };
+    verify_definition_hits_on_disk(hits, query, roots, fallback_root)
+}
+
+/// Format stale-index notice lines for `xerj def` across LEANE, MEATL, and
+/// legacy CLI text (#3818).
+pub(crate) fn render_def_stale_notice(
+    output_format: AnswerFormat,
+    hint: Option<&crate::staleness::StalenessHint>,
+    verify: &DiskVerifyResult,
+) -> String {
+    if output_format.is_leane() {
+        if !verify.stale_paths.is_empty() {
+            let fix = hint.and_then(crate::search::stale_fix_command);
+            let mut out = String::new();
+            for path in &verify.stale_paths {
+                out.push_str(&leane_weak_path_line(path, "index-stale", fix));
+            }
+            return out;
+        }
+        return hint
+            .map(crate::search::stale_leane_line)
+            .unwrap_or_default();
+    }
+    if output_format.is_meatl() {
+        return hint
+            .map(crate::search::stale_meatl_line)
+            .unwrap_or_default();
+    }
+    hint.map(|h| format!("{}\n", h.cli_line_for("def")))
+        .unwrap_or_default()
+}
+
 /// Entry point for the `def` subcommand. Returns a process exit code.
 pub fn run_def_cli() -> i32 {
     let mut url = std::env::var("XERJ_URL")
@@ -880,6 +1244,12 @@ pub fn run_def_cli() -> i32 {
     // query: a definition from an index older than the folder can be stale
     // or missing (#2426), and the lookup should say so.
     let stale = crate::search::spawn_staleness_check(&url, api_key.as_deref(), &prefix);
+    let folders = {
+        let (url, api_key, prefix) = (url.to_string(), api_key.clone(), prefix.to_string());
+        xerj_common::thread_spawn::try_spawn_or_defer("xerj-def-folder-roots", move || {
+            crate::staleness::fetch_folder_roots(&url, api_key.as_deref(), &prefix)
+        })
+    };
     let mut resp = match es.search(&pattern, &body) {
         Ok(v) => v,
         Err(e) => {
@@ -889,10 +1259,11 @@ pub fn run_def_cli() -> i32 {
     };
 
     let mut hits = finalize_definition_response(&mut resp, &query, k);
-    let hint = stale.finish();
+    let mut hint = stale.finish();
+    let folders = folders.join().ok().flatten().unwrap_or_default();
     // #3268: only a prefix the check found stale is compared with the
     // folder, so a fresh tree reads no file and prints what it always did.
-    let correction = hint.as_ref().map(|hint| {
+    let mut correction = hint.as_ref().map(|hint| {
         let fixed = crate::freshness::correct_definition_response(
             &mut resp,
             hint,
@@ -910,6 +1281,30 @@ pub fn run_def_cli() -> i32 {
         }
         fixed
     });
+    // #3818: verify returned local-file hits against disk so quick edits or
+    // deletions inside the 2s MTIME_GRACE window are never served as fresh.
+    let verify = verify_definition_response(
+        &mut resp,
+        &query,
+        &folders,
+        hint.as_ref().map(|h| h.root.as_str()),
+    );
+    if verify.dropped > 0 {
+        hits = resp
+            .pointer("/hits/hits")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        let entry = correction.get_or_insert_with(Default::default);
+        entry.dropped += verify.dropped;
+    }
+    if hint.is_none() {
+        if let Some((root, rel, change)) = &verify.first_stale {
+            hint = Some(crate::staleness::hint_from_disk_drift(
+                &prefix, root, rel, change,
+            ));
+        }
+    }
 
     if as_json {
         if let Some(hint) = &hint {
@@ -925,15 +1320,10 @@ pub fn run_def_cli() -> i32 {
         return 0;
     }
 
-    if let Some(hint) = &hint {
-        if output_format.is_meatl() {
-            print!("{}", crate::search::stale_meatl_line(hint));
-        } else if output_format.is_leane() {
-            print!("{}", crate::search::stale_leane_line(hint));
-        } else {
-            println!("{}", hint.cli_line_for("def"));
-        }
-    }
+    print!(
+        "{}",
+        render_def_stale_notice(output_format, hint.as_ref(), &verify)
+    );
     if let Some(line) = correction.as_ref().and_then(|c| c.cli_line()) {
         if output_format.is_structured() {
             // A correction note is prose: off the structured stream.
@@ -982,8 +1372,14 @@ pub fn run_def_cli() -> i32 {
     // signature block; `_passage` covers file-level hits. The preview
     // keeps later short lines up to 600 characters — `xerj search
     // --full` exists for reading the whole file.
+    let contexts = crate::search::folder_contexts_for_hits(
+        &hits,
+        &folders,
+        hint.as_ref().map(|h| h.root.as_str()),
+    );
     let answer = answer_hits(&hits);
     if output_format.is_meatl() {
+        print!("{}", render_folder_contexts(&contexts, output_format));
         print!(
             "{}",
             render_answer(
@@ -1000,6 +1396,7 @@ pub fn run_def_cli() -> i32 {
         return 0;
     }
     if output_format.is_leane() {
+        print!("{}", render_folder_contexts(&contexts, output_format));
         print!(
             "{}",
             render_answer(
@@ -1019,6 +1416,7 @@ pub fn run_def_cli() -> i32 {
         );
         return 0;
     }
+    print!("{}", render_folder_contexts(&contexts, AnswerFormat::Cli));
     print!(
         "{}",
         render_answer(
@@ -1740,5 +2138,281 @@ mod tests {
 
         penalize_demoted_paths_for_query(&mut hits, "build hnsw");
         assert_eq!(hits[0]["_source"]["ax_path"], "src/lib.rs");
+    }
+
+    /// #3818: quick edit within 1s (inside staleness::MTIME_GRACE) removing a
+    /// function must be flagged stale and not served as fresh.
+    #[test]
+    fn quick_edit_within_mtime_grace_removing_function_is_flagged_stale() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        fs::create_dir_all(root.join("src")).unwrap();
+        let file = root.join("src/engine.rs");
+        fs::write(
+            &file,
+            "pub fn keep_me() -> i32 { 1 }\n\npub fn obsolete_helper(x: i32) -> i32 {\n    x + 1\n}\n",
+        )
+        .unwrap();
+
+        // Simulate indexing right now, then editing within < 1s (inside MTIME_GRACE = 2s).
+        let stamp = crate::staleness::IndexStamp {
+            prefix: "ax".into(),
+            run_id: "r1".into(),
+            root: root.display().to_string(),
+            indexed_at: std::time::SystemTime::now(),
+            indexed_at_raw: "2026-12-13T15:00:00Z".into(),
+        };
+        // Edit removes `obsolete_helper` while keeping a call/comment-free file.
+        fs::write(&file, "pub fn keep_me() -> i32 { 1 }\n").unwrap();
+        // Confirm the mtime walk stayed silent because the edit fell inside MTIME_GRACE.
+        let mtime_hint = crate::staleness::hint_for_stamp(
+            &stamp,
+            &crate::staleness::WalkLimits::default(),
+            Vec::new,
+        );
+        assert!(
+            mtime_hint.is_none(),
+            "edit inside MTIME_GRACE should not trigger mtime walk: {mtime_hint:?}"
+        );
+
+        let mut resp = json!({
+            "hits": {
+                "hits": [{
+                    "_index": "ax-code",
+                    "_score": 12.0,
+                    "_source": {
+                        "ax_path": "src/engine.rs",
+                        "path": "src/engine.rs",
+                        "name": "obsolete_helper",
+                        "kind": "function",
+                        "line": 3,
+                        "start_line": 3,
+                        "code": "pub fn obsolete_helper(x: i32) -> i32 {"
+                    }
+                }]
+            }
+        });
+        let mut roots = BTreeMap::new();
+        roots.insert("ax".into(), root.display().to_string());
+
+        let verify = verify_definition_response(&mut resp, "obsolete_helper", &roots, None);
+        assert!(verify.is_stale(), "{verify:?}");
+        assert_eq!(verify.stale_paths, vec!["src/engine.rs".to_string()]);
+        assert_eq!(verify.dropped, 1);
+        assert!(
+            resp["hits"]["hits"].as_array().unwrap().is_empty(),
+            "removed definition must not be served as fresh: {resp}"
+        );
+
+        let (stale_root, stale_rel, change) = verify.first_stale.as_ref().unwrap();
+        let hint = crate::staleness::hint_from_disk_drift("ax", stale_root, stale_rel, change);
+        crate::staleness::attach(&mut resp, &hint);
+        assert_eq!(resp["_xerj"]["hints"][0]["code"], "index_stale");
+
+        let leane_notice =
+            render_def_stale_notice(AnswerFormat::LeanePassage, Some(&hint), &verify);
+        assert!(
+            leane_notice.starts_with("weak src/engine.rs : index-stale"),
+            "{leane_notice}"
+        );
+        assert_eq!(
+            xerj_common::xccode::render::leane_check(&leane_notice),
+            Ok(())
+        );
+
+        let text_notice = render_def_stale_notice(AnswerFormat::Cli, Some(&hint), &verify);
+        assert!(
+            text_notice.contains("xerj def:") && text_notice.contains("src/engine.rs"),
+            "{text_notice}"
+        );
+    }
+
+    /// #3818: removing a definition while a call site still mentions the symbol
+    /// name in the same file is still detected and flagged stale.
+    #[test]
+    fn quick_edit_removing_def_with_surviving_call_site_is_flagged_stale() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        fs::create_dir_all(root.join("src")).unwrap();
+        fs::write(
+            root.join("src/caller.rs"),
+            "pub fn run() {\n    removed_fn();\n}\n",
+        )
+        .unwrap();
+
+        let mut resp = json!({
+            "hits": {
+                "hits": [{
+                    "_index": "ax-code",
+                    "_score": 12.0,
+                    "_source": {
+                        "ax_path": "src/caller.rs",
+                        "name": "removed_fn",
+                        "kind": "function",
+                        "line": 1,
+                        "code": "pub fn removed_fn() {}"
+                    }
+                }]
+            }
+        });
+        let mut roots = BTreeMap::new();
+        roots.insert("ax".into(), root.display().to_string());
+
+        let verify = verify_definition_response(&mut resp, "removed_fn", &roots, None);
+        assert!(verify.is_stale());
+        assert_eq!(verify.stale_paths, vec!["src/caller.rs".to_string()]);
+        assert_eq!(verify.dropped, 1);
+        assert!(resp["hits"]["hits"].as_array().unwrap().is_empty());
+    }
+
+    /// #3818: deleted file within the grace window is flagged stale & dropped.
+    #[test]
+    fn deleted_file_is_flagged_stale_and_dropped() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        fs::create_dir_all(root.join("src")).unwrap();
+        // File does not exist on disk.
+        let mut resp = json!({
+            "hits": {
+                "hits": [{
+                    "_index": "ax-code",
+                    "_score": 12.0,
+                    "_source": {
+                        "ax_path": "src/gone.rs",
+                        "name": "vanished",
+                        "kind": "function",
+                        "line": 5,
+                        "code": "pub fn vanished() {}"
+                    }
+                }]
+            }
+        });
+        let mut roots = BTreeMap::new();
+        roots.insert("ax".into(), root.display().to_string());
+
+        let verify = verify_definition_response(&mut resp, "vanished", &roots, None);
+        assert!(verify.is_stale());
+        assert_eq!(verify.stale_paths, vec!["src/gone.rs".to_string()]);
+        assert_eq!(verify.first_stale.as_ref().unwrap().2, "deleted");
+        assert_eq!(verify.dropped, 1);
+        assert!(resp["hits"]["hits"].as_array().unwrap().is_empty());
+    }
+
+    /// #3818: an intact definition on disk is served cleanly with zero stale
+    /// warning, and an unreadable/remote root never fails or drops hits.
+    #[test]
+    fn intact_definition_and_remote_root_have_no_stale_warning() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        fs::create_dir_all(root.join("src")).unwrap();
+        fs::write(
+            root.join("src/intact.rs"),
+            "pub fn steady_fn(x: usize) -> usize {\n    x * 2\n}\n",
+        )
+        .unwrap();
+
+        let hit = json!({
+            "_index": "ax-code",
+            "_score": 15.0,
+            "_source": {
+                "ax_path": "src/intact.rs",
+                "path": "src/intact.rs",
+                "name": "steady_fn",
+                "kind": "function",
+                "line": 1,
+                "start_line": 1,
+                "code": "pub fn steady_fn(x: usize) -> usize {"
+            }
+        });
+        let mut resp = json!({ "hits": { "hits": [hit.clone()] } });
+        let mut roots = BTreeMap::new();
+        roots.insert("ax".into(), root.display().to_string());
+
+        let verify = verify_definition_response(&mut resp, "steady_fn", &roots, None);
+        assert!(!verify.is_stale(), "{verify:?}");
+        assert_eq!(verify.dropped, 0);
+        assert_eq!(resp["hits"]["hits"], json!([hit]));
+        assert_eq!(
+            render_def_stale_notice(AnswerFormat::LeanePassage, None, &verify),
+            ""
+        );
+
+        // Remote / non-existent root must never fail or falsely flag stale.
+        let mut remote_roots = BTreeMap::new();
+        remote_roots.insert("ax".into(), "/nonexistent/remote/hub/repo".into());
+        let remote_verify = verify_definition_response(&mut resp, "steady_fn", &remote_roots, None);
+        assert!(!remote_verify.is_stale());
+        assert_eq!(remote_verify.dropped, 0);
+        assert_eq!(resp["hits"]["hits"].as_array().unwrap().len(), 1);
+    }
+
+    /// #3802: `xerj def` renders deduplicated `.xerj-context` notes in LEANE
+    /// and legacy text, with zero output change when absent.
+    #[test]
+    fn def_renders_folder_context_when_present_and_silent_when_absent() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        fs::create_dir_all(root.join("src/crypto")).unwrap();
+        let hits = vec![
+            json!({
+                "_index": "ax-code",
+                "_source": {
+                    "ax_path": "src/crypto/sign.rs",
+                    "name": "sign",
+                    "kind": "function",
+                    "line": 10,
+                    "code": "pub fn sign() {}"
+                }
+            }),
+            json!({
+                "_index": "ax-code",
+                "_source": {
+                    "ax_path": "src/crypto/verify.rs",
+                    "name": "verify",
+                    "kind": "function",
+                    "line": 20,
+                    "code": "pub fn verify() {}"
+                }
+            }),
+        ];
+        let mut roots = BTreeMap::new();
+        roots.insert("ax".into(), root.display().to_string());
+
+        let absent = crate::search::folder_contexts_for_hits(&hits, &roots, None);
+        assert!(absent.is_empty());
+        assert_eq!(
+            render_folder_contexts(&absent, AnswerFormat::LeanePassage),
+            ""
+        );
+
+        fs::write(
+            root.join("src/crypto/.xerj-context"),
+            "Constant-time crypto only; audited module.\n",
+        )
+        .unwrap();
+        let present = crate::search::folder_contexts_for_hits(&hits, &roots, None);
+        assert_eq!(present.len(), 1);
+        let leane = format!(
+            "{}{}",
+            render_folder_contexts(&present, AnswerFormat::LeanePassage),
+            render_answer(
+                &answer_hits(&hits),
+                &AnswerOpts {
+                    format: AnswerFormat::LeanePassage,
+                    snippet_chars: DECLARATION_PREVIEW_CHARS,
+                    show_score: false,
+                    more_hint: None,
+                    max_lines: None,
+                },
+            )
+        );
+        assert_eq!(
+            leane
+                .matches("ctx src/crypto/ : Constant-time crypto only; audited module.")
+                .count(),
+            1,
+            "{leane}"
+        );
+        assert_eq!(xerj_common::xccode::render::leane_check(&leane), Ok(()));
     }
 }

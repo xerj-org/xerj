@@ -487,6 +487,49 @@ fn compose(stamp: &IndexStamp, root: &Path, rel: &str, change: &str) -> Stalenes
     }
 }
 
+/// Build a [`StalenessHint`] from a local disk verification finding (#3818),
+/// e.g. when a file was edited or deleted within [`MTIME_GRACE`] so the mtime
+/// walk did not trigger.
+pub fn hint_from_disk_drift(
+    prefix: &str,
+    root: &str,
+    rel_path: &str,
+    change: &'static str,
+) -> StalenessHint {
+    let prefix_shown = sanitize_display(prefix);
+    let rel_shown = sanitize_display(rel_path);
+    let root_shown = sanitize_display(root);
+    let what = if change == "deleted" {
+        format!("`{rel_shown}` is no longer on disk")
+    } else {
+        format!("`{rel_shown}` changed on disk and no longer contains the indexed definition")
+    };
+    let reindex = if !root_shown.is_empty() && !prefix_shown.is_empty() {
+        format!(
+            " Reindex with: xerj autoindex {} --prefix {}",
+            shell_quote(&root_shown),
+            shell_quote(&prefix_shown),
+        )
+    } else {
+        String::new()
+    };
+    let reason = format!("The index for prefix `{prefix_shown}` is stale: {what}.{reindex}");
+    StalenessHint {
+        code: HINT_CODE,
+        reason,
+        indexed_at: String::new(),
+        root: root_shown,
+        run_id: String::new(),
+        prefix: prefix.to_string(),
+        path: rel_shown,
+        change: if change == "deleted" {
+            "deleted"
+        } else {
+            "newer"
+        },
+    }
+}
+
 fn sanitize_display(value: &str) -> String {
     value
         .chars()

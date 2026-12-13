@@ -7,7 +7,10 @@
 //! byte-identical to the unlabelled rendering, including every strong passage
 //! on a page whose tail alone is weak.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+use std::fs;
+use std::io::Read;
+use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
@@ -1446,6 +1449,255 @@ pub fn leane_weak_line(why: &str, fix: Option<&str>) -> String {
     out
 }
 
+/// `weak <path> : <why>[ | fix: <command>]` with the trailing newline (#3818).
+pub fn leane_weak_path_line(path: &str, why: &str, fix: Option<&str>) -> String {
+    let path = leane_clean_inline(path);
+    let slug = leane_clean_inline(why);
+    let mut out = if path.is_empty() {
+        format!("weak {slug}")
+    } else {
+        format!("weak {path} : {slug}")
+    };
+    if let Some(fix) = fix.map(leane_clean_inline).filter(|f| !f.is_empty()) {
+        out.push_str(&format!(" | fix: {fix}"));
+    }
+    out.push('\n');
+    out
+}
+
+/// Optional folder-level context note file (#3802).
+pub const FOLDER_CONTEXT_FILE: &str = ".xerj-context";
+
+/// Maximum display length (in Unicode scalar values, including ellipsis) of a
+/// `.xerj-context` note.
+pub const MAX_FOLDER_CONTEXT_CHARS: usize = 200;
+
+/// Maximum bytes read from a single `.xerj-context` file.
+const FOLDER_CONTEXT_READ_CAP: u64 = 4096;
+
+/// A folder-level context note loaded from `.xerj-context` (#3802).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FolderContext {
+    /// Directory prefix without trailing `/` (e.g. `"src/billing"`, or `"."`
+    /// for the project root).
+    pub dir: String,
+    /// Trimmed, control-character-free, length-capped context note.
+    pub note: String,
+}
+
+/// Sanitize raw `.xerj-context` file text into a single-line note safe for
+/// LEANE wire and terminal output: strips ANSI CSI/OSC escape sequences and
+/// control characters, collapses whitespace, and caps at
+/// [`MAX_FOLDER_CONTEXT_CHARS`] characters. Returns `None` when nothing
+/// printable remains.
+pub fn sanitize_folder_context_note(raw: &str) -> Option<String> {
+    let mut cleaned = String::with_capacity(raw.len().min(MAX_FOLDER_CONTEXT_CHARS + 32));
+    let mut chars = raw.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c == '\x1b' {
+            match chars.peek().copied() {
+                // CSI sequence: ESC [ ... <0x40..=0x7E>
+                Some('[') => {
+                    chars.next();
+                    for esc in chars.by_ref() {
+                        if ('@'..='~').contains(&esc) {
+                            break;
+                        }
+                    }
+                }
+                // OSC sequence: ESC ] ... (BEL | ESC \)
+                Some(']') => {
+                    chars.next();
+                    while let Some(esc) = chars.next() {
+                        if esc == '\x07' {
+                            break;
+                        }
+                        if esc == '\x1b' && chars.peek() == Some(&'\\') {
+                            chars.next();
+                            break;
+                        }
+                    }
+                }
+                _ => {}
+            }
+            continue;
+        }
+        match c {
+            '\n' | '\r' | '\t' => cleaned.push(' '),
+            ch if ch.is_control() => {}
+            ch => cleaned.push(ch),
+        }
+    }
+    let collapsed = cleaned.split_whitespace().collect::<Vec<_>>().join(" ");
+    if collapsed.is_empty() {
+        return None;
+    }
+    if collapsed.chars().count() > MAX_FOLDER_CONTEXT_CHARS {
+        let mut cut: String = collapsed
+            .chars()
+            .take(MAX_FOLDER_CONTEXT_CHARS.saturating_sub(1))
+            .collect();
+        while cut.ends_with(char::is_whitespace) {
+            cut.pop();
+        }
+        cut.push('…');
+        Some(cut)
+    } else {
+        Some(collapsed)
+    }
+}
+
+fn clean_context_dir(dir: &str) -> String {
+    let cleaned = leane_clean_inline(dir);
+    let trimmed = cleaned.trim_end_matches('/');
+    if trimmed.is_empty() {
+        ".".to_string()
+    } else {
+        trimmed.to_string()
+    }
+}
+
+/// `ctx <dir>/ : <note>` with the trailing newline (#3802).
+pub fn leane_ctx_line(dir: &str, note: &str) -> String {
+    let Some(note) = sanitize_folder_context_note(note) else {
+        return String::new();
+    };
+    let dir = clean_context_dir(dir);
+    format!("ctx {dir}/ : {note}\n")
+}
+
+/// Render deduplicated folder context lines for `format` (#3802). Returns an
+/// empty string when `contexts` is empty so responses with no `.xerj-context`
+/// files are byte-identical to before.
+pub fn render_folder_contexts(contexts: &[FolderContext], format: AnswerFormat) -> String {
+    if contexts.is_empty() {
+        return String::new();
+    }
+    let mut seen = HashSet::new();
+    let mut out = String::new();
+    for ctx in contexts {
+        let dir = clean_context_dir(&ctx.dir);
+        let Some(note) = sanitize_folder_context_note(&ctx.note) else {
+            continue;
+        };
+        if !seen.insert(dir.clone()) {
+            continue;
+        }
+        match format {
+            AnswerFormat::Leane | AnswerFormat::LeanePassage => {
+                out.push_str(&format!("ctx {dir}/ : {note}\n"));
+            }
+            AnswerFormat::Cli | AnswerFormat::Lean => {
+                out.push_str(&format!("context {dir}/: {note}\n"));
+            }
+            AnswerFormat::Meatl | AnswerFormat::MeatlPassage => {
+                out.push_str(&format!("@mode ctx {dir}/: {note}\n"));
+            }
+        }
+    }
+    out
+}
+
+/// Read a single regular `.xerj-context` file under `dir` (never following
+/// symlinks), bounded to [`FOLDER_CONTEXT_READ_CAP`] bytes.
+fn read_dir_context_file(dir: &Path) -> Option<String> {
+    let candidate = dir.join(FOLDER_CONTEXT_FILE);
+    let meta = fs::symlink_metadata(&candidate).ok()?;
+    if !meta.is_file() {
+        return None;
+    }
+    let file = fs::File::open(&candidate).ok()?;
+    let mut bytes = Vec::new();
+    file.take(FOLDER_CONTEXT_READ_CAP)
+        .read_to_end(&mut bytes)
+        .ok()?;
+    let text = String::from_utf8_lossy(&bytes);
+    sanitize_folder_context_note(&text)
+}
+
+/// Collect deduplicated `.xerj-context` notes for `rel_paths` under local
+/// directory `root` (#3802).
+///
+/// For each relative path, walks from its immediate parent directory up to
+/// `root` (never escaping above `root`). The nearest non-empty `.xerj-context`
+/// wins (child overrides parent). Results are deduplicated by owning directory
+/// prefix in first-seen hit order.
+pub fn collect_folder_contexts(root: &Path, rel_paths: &[&str]) -> Vec<FolderContext> {
+    if rel_paths.is_empty() || !root.is_dir() {
+        return Vec::new();
+    }
+    let mut dir_cache: HashMap<PathBuf, Option<String>> = HashMap::new();
+    let mut seen_dirs: HashSet<String> = HashSet::new();
+    let mut out = Vec::new();
+
+    for &rel in rel_paths {
+        let trimmed = rel.trim();
+        if trimmed.is_empty() || trimmed.starts_with('/') || trimmed.starts_with('\\') {
+            continue;
+        }
+        let mut parts: Vec<&str> = Vec::new();
+        let mut valid = true;
+        for seg in trimmed.split(['/', '\\']) {
+            match seg {
+                "" | "." => continue,
+                ".." => {
+                    valid = false;
+                    break;
+                }
+                s if s.contains(':') => {
+                    valid = false;
+                    break;
+                }
+                s => parts.push(s),
+            }
+        }
+        if !valid || parts.is_empty() {
+            continue;
+        }
+        // Walk from the hit's immediate parent directory up to project root (depth 0).
+        let max_depth = parts.len().saturating_sub(1);
+        for depth in (0..=max_depth).rev() {
+            let mut dir_abs = root.to_path_buf();
+            for seg in &parts[..depth] {
+                dir_abs.push(seg);
+            }
+            let note = dir_cache
+                .entry(dir_abs.clone())
+                .or_insert_with(|| read_dir_context_file(&dir_abs));
+            if let Some(note) = note {
+                let dir = if depth == 0 {
+                    ".".to_string()
+                } else {
+                    parts[..depth].join("/")
+                };
+                if seen_dirs.insert(dir.clone()) {
+                    out.push(FolderContext {
+                        dir,
+                        note: note.clone(),
+                    });
+                }
+                break;
+            }
+        }
+    }
+    out
+}
+
+/// Render optional deduplicated folder context lines followed by
+/// [`render_answer`]. Identical to [`render_answer`] when `contexts` is empty.
+pub fn render_answer_with_contexts(
+    hits: &[AnswerHit],
+    opts: &AnswerOpts,
+    contexts: &[FolderContext],
+) -> String {
+    if contexts.is_empty() {
+        return render_answer(hits, opts);
+    }
+    let mut out = render_folder_contexts(contexts, opts.format);
+    out.push_str(&render_answer(hits, opts));
+    out
+}
+
 /// Check a LEANE wire stream (one or more lines) against `tools/xerj-code/LEANE.md`.
 /// Verifies headers (`in`, `ok`, `no`, `weak`, `mode`) and that 1-space-indented
 /// verbatim passage lines only appear after an `ok` header.
@@ -1492,6 +1744,18 @@ pub fn leane_check(text: &str) -> Result<(), String> {
         } else if let Some(rest) = raw.strip_prefix("mode ") {
             if rest.trim().is_empty() {
                 return Err(format!("line {lineno}: `mode` requires text"));
+            }
+            after_ok = false;
+        } else if let Some(rest) = raw.strip_prefix("ctx ") {
+            let Some((dir, note)) = rest.split_once(" : ") else {
+                return Err(format!(
+                    "line {lineno}: `ctx` must be `ctx <dir>/ : <note>`"
+                ));
+            };
+            if dir.trim().is_empty() || !dir.ends_with('/') || note.trim().is_empty() {
+                return Err(format!(
+                    "line {lineno}: `ctx` must be `ctx <dir>/ : <note>`"
+                ));
             }
             after_ok = false;
         } else {
@@ -3822,14 +4086,222 @@ mod tests {
     #[test]
     fn leane_check_accepts_wire_lines_and_rejects_malformed_input() {
         let valid = format!(
-            "{}{}",
+            "{}{}{}{}",
             leane_weak_line("index-stale", Some("xerj autoindex /repo --prefix ax")),
+            leane_weak_path_line("src/lib.rs", "index-stale", None),
+            leane_ctx_line("src/billing", "Use Decimal, never f64"),
             leane_no_line("CircuitBreakerQuorum99", "zero-hits")
         );
         assert_eq!(leane_check(&valid), Ok(()));
         assert!(leane_check(" orphan indented line\n").is_err());
         assert!(leane_check("ok\n").is_err());
         assert!(leane_check("no bare : zero-hits\n").is_err());
+        assert!(leane_check("ctx src/billing : missing trailing slash\n").is_err());
+        assert!(leane_check("ctx src/billing/ : \n").is_err());
         assert!(leane_check("unknown something\n").is_err());
+    }
+
+    #[test]
+    fn folder_context_inherits_from_parent_and_deduplicates_per_dir() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        fs::create_dir_all(root.join("src/billing/v2/deep")).unwrap();
+        fs::create_dir_all(root.join("src/auth")).unwrap();
+        fs::write(
+            root.join("src/billing/.xerj-context"),
+            "Billing domain: always use Decimal, never f64.\n",
+        )
+        .unwrap();
+
+        let contexts = collect_folder_contexts(
+            root,
+            &[
+                "src/billing/v2/deep/invoice.rs",
+                "src/billing/tax.rs",
+                "src/auth/login.rs",
+            ],
+        );
+        assert_eq!(
+            contexts,
+            vec![FolderContext {
+                dir: "src/billing".into(),
+                note: "Billing domain: always use Decimal, never f64.".into(),
+            }]
+        );
+
+        let hits = vec![
+            answer_hit(
+                "src/billing/v2/deep/invoice.rs",
+                Some(12),
+                "function",
+                "pub fn invoice() {}",
+            ),
+            answer_hit("src/billing/tax.rs", Some(5), "function", "pub fn tax() {}"),
+        ];
+        let leane = render_answer_with_contexts(
+            &hits,
+            &AnswerOpts {
+                format: AnswerFormat::LeanePassage,
+                snippet_chars: 200,
+                show_score: false,
+                more_hint: None,
+                max_lines: None,
+            },
+            &contexts,
+        );
+        assert_eq!(
+            leane.matches("ctx src/billing/ : ").count(),
+            1,
+            "context line must appear once per unique directory: {leane}"
+        );
+        assert!(
+            leane
+                .starts_with("ctx src/billing/ : Billing domain: always use Decimal, never f64.\n"),
+            "{leane}"
+        );
+        assert_eq!(leane_check(&leane), Ok(()));
+
+        let cli = render_answer_with_contexts(
+            &hits,
+            &AnswerOpts {
+                format: AnswerFormat::Cli,
+                snippet_chars: 200,
+                show_score: false,
+                more_hint: None,
+                max_lines: None,
+            },
+            &contexts,
+        );
+        assert!(
+            cli.starts_with(
+                "context src/billing/: Billing domain: always use Decimal, never f64.\n"
+            ),
+            "{cli}"
+        );
+    }
+
+    #[test]
+    fn folder_context_nearest_child_overrides_parent_and_stops_at_root() {
+        // Put a .xerj-context ABOVE project root to prove walk never escapes root.
+        let outer = tempfile::tempdir().unwrap();
+        fs::write(outer.path().join(".xerj-context"), "MUST NOT LEAK").unwrap();
+        let root = outer.path().join("project");
+        fs::create_dir_all(root.join("src/billing/v2")).unwrap();
+        fs::create_dir_all(root.join("src/other")).unwrap();
+        fs::write(
+            root.join("src/billing/.xerj-context"),
+            "Parent billing note",
+        )
+        .unwrap();
+        fs::write(
+            root.join("src/billing/v2/.xerj-context"),
+            "Child v2 experimental override",
+        )
+        .unwrap();
+
+        let contexts = collect_folder_contexts(
+            &root,
+            &[
+                "src/billing/v2/new.rs",
+                "src/billing/old.rs",
+                "src/other/lib.rs",
+                "../escape.rs",
+            ],
+        );
+        assert_eq!(
+            contexts,
+            vec![
+                FolderContext {
+                    dir: "src/billing/v2".into(),
+                    note: "Child v2 experimental override".into(),
+                },
+                FolderContext {
+                    dir: "src/billing".into(),
+                    note: "Parent billing note".into(),
+                },
+            ]
+        );
+        assert!(
+            !contexts.iter().any(|c| c.note.contains("MUST NOT LEAK")),
+            "{contexts:?}"
+        );
+
+        // Root-level .xerj-context uses `.` -> `ctx ./ : ...`.
+        fs::write(root.join(".xerj-context"), "Project root guidance").unwrap();
+        let root_ctx = collect_folder_contexts(&root, &["Cargo.toml", "src/other/lib.rs"]);
+        assert_eq!(
+            root_ctx,
+            vec![FolderContext {
+                dir: ".".into(),
+                note: "Project root guidance".into(),
+            }]
+        );
+        let rendered = render_folder_contexts(&root_ctx, AnswerFormat::LeanePassage);
+        assert_eq!(rendered, "ctx ./ : Project root guidance\n");
+        assert_eq!(leane_check(&rendered), Ok(()));
+    }
+
+    #[test]
+    fn folder_context_sanitizes_control_chars_and_caps_length() {
+        let raw = "  \x1b[31mDanger\x1b[0m\x00\x07\nLine two\r\t  with   spaces  ";
+        let sanitized = sanitize_folder_context_note(raw).unwrap();
+        assert_eq!(sanitized, "Danger Line two with spaces");
+        assert!(!sanitized.chars().any(char::is_control));
+
+        // Whitespace / control-only input yields None.
+        assert_eq!(sanitize_folder_context_note(" \n\r\t\x00\x1b[31m "), None);
+
+        // Long input is capped strictly to MAX_FOLDER_CONTEXT_CHARS with ellipsis.
+        let long = "word ".repeat(80);
+        let capped = sanitize_folder_context_note(&long).unwrap();
+        assert!(
+            capped.chars().count() <= MAX_FOLDER_CONTEXT_CHARS,
+            "len={} > {MAX_FOLDER_CONTEXT_CHARS}: {capped}",
+            capped.chars().count()
+        );
+        assert!(capped.ends_with('…'), "{capped}");
+
+        // Wire line with hostile input still validates cleanly under leane_check.
+        let line = leane_ctx_line("src/ops\nfake", raw);
+        assert_eq!(line.lines().count(), 1, "{line:?}");
+        assert_eq!(leane_check(&line), Ok(()));
+    }
+
+    #[test]
+    fn folder_context_zero_output_change_when_absent() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        fs::create_dir_all(root.join("src")).unwrap();
+        fs::write(root.join("src/lib.rs"), "pub fn ok() {}\n").unwrap();
+
+        let contexts = collect_folder_contexts(root, &["src/lib.rs"]);
+        assert!(contexts.is_empty());
+
+        let hits = vec![answer_hit(
+            "src/lib.rs",
+            Some(1),
+            "function",
+            "pub fn ok() {}",
+        )];
+        for format in [
+            AnswerFormat::LeanePassage,
+            AnswerFormat::Leane,
+            AnswerFormat::Cli,
+            AnswerFormat::Lean,
+            AnswerFormat::Meatl,
+        ] {
+            let opts = AnswerOpts {
+                format,
+                snippet_chars: 200,
+                show_score: false,
+                more_hint: None,
+                max_lines: None,
+            };
+            assert_eq!(
+                render_answer_with_contexts(&hits, &opts, &contexts),
+                render_answer(&hits, &opts),
+                "format {format:?} changed when no .xerj-context exists"
+            );
+        }
     }
 }

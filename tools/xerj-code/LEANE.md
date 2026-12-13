@@ -7,21 +7,23 @@ LEANE is XERJ's default token-efficient wire format for `xerj search`, `xerj def
 Every line in a LEANE wire response is one of:
 
 ```text
+ctx <dir>/ : <note>
 in <dir>/
 ok <loc>[,<l2>,<l3>] [: <kind>] [#<score>] [weak] [archived] [| <notes>]
  <verbatim passage line 1>
  <verbatim passage line 2>
 no "<query>" : <reason>
-weak <reason> [| fix: <command>]
+weak [<path> : ]<reason> [| fix: <command>]
 mode <note>
 ```
 
 ### Rules
-1. **Directory factoring (`in <dir>/`):** Emitted when two or more consecutive hits share the same parent directory. Bare filenames (containing no `/`) under `ok` resolve relative to the active `in <dir>/`; any `<loc>` containing `/` is always root-relative. `in .` resets to root before a bare root-level filename.
-2. **Sibling lines (`:20,131,214`):** Additional matched line numbers in the same file are comma-appended directly to `<path:line>`.
-3. **Verbatim passages (` <line>`):** Lines starting with a single ASCII space immediately following an `ok` line belong to that hit's passage — zero quoting, zero `\n` escaping, zero BPE token corruption. Weak hits (score below half the page's top score) keep their header and a quarter of their passage budget.
-4. **Honest abstention (`no`):** Zero-hit searches emit `no "<query>" : <reason>` (e.g. `zero-hits`, `no-index`, `scope-empty`, `corpus-mismatch`).
-5. **Freshness / caveats (`weak`):** Stale-index notices emit `weak index-stale | fix: <command>`.
+1. **Folder context (`ctx <dir>/ : <note>`):** Optional deduplicated directory note from `.xerj-context` (nearest file up to the indexed project root, trimmed, control characters stripped, capped to 200 chars). Emitted once per unique directory prefix; omitted completely when no `.xerj-context` exists.
+2. **Directory factoring (`in <dir>/`):** Emitted when two or more consecutive hits share the same parent directory. Bare filenames (containing no `/`) under `ok` resolve relative to the active `in <dir>/`; any `<loc>` containing `/` is always root-relative. `in .` resets to root before a bare root-level filename.
+3. **Sibling lines (`:20,131,214`):** Additional matched line numbers in the same file are comma-appended directly to `<path:line>`.
+4. **Verbatim passages (` <line>`):** Lines starting with a single ASCII space immediately following an `ok` line belong to that hit's passage — zero quoting, zero `\n` escaping, zero BPE token corruption. Weak hits (score below half the page's top score) keep their header and a quarter of their passage budget.
+5. **Honest abstention (`no`):** Zero-hit searches emit `no "<query>" : <reason>` (e.g. `zero-hits`, `no-index`, `scope-empty`, `corpus-mismatch`).
+6. **Freshness / caveats (`weak`):** Stale-index notices emit `weak index-stale | fix: <command>` or per-path `weak <path> : index-stale [| fix: <command>]` when a local definition check detects drift inside the mtime grace window.
 
 ### Example
 
