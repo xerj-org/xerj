@@ -9371,10 +9371,20 @@ mod merge_publication_transaction_tests {
         for (id, expected) in [("a", "old-a"), ("b", "old-b")] {
             let entry = index.store.version_map.get(id).unwrap();
             assert_eq!(entry.segment_id.as_ref(), output_id);
-            let _ = expected;
-            assert!(index.get_document(id).await.is_err());
+            assert_eq!(
+                index.get_document(id).await.unwrap().unwrap()["value"],
+                expected
+            );
         }
-        assert!(index.search(&SearchRequest::default()).await.is_err());
+        assert_eq!(
+            index
+                .search(&SearchRequest::default())
+                .await
+                .unwrap()
+                .total
+                .value,
+            2
+        );
         drop(index);
         drop(engine);
 
@@ -9386,6 +9396,199 @@ mod merge_publication_transaction_tests {
                 expected
             );
         }
+        assert_eq!(
+            reopened_index
+                .search(&SearchRequest::default())
+                .await
+                .unwrap()
+                .total
+                .value,
+            2
+        );
+    }
+
+    /// #3351 Option 2 — `collection_publication` bracket must NOT be held
+    /// (`in_flight == 0`, readers unblocked) while `save_snapshot()` executes
+    /// during merge publication.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn collection_publication_bracket_is_not_held_during_merge_save_snapshot() {
+        let dir = TempDir::new().unwrap();
+        let (engine, index) = fixture(&dir).await;
+        assert_eq!(index.store.snapshot().segments.len(), 2);
+
+        // Call #0 is `disarm_merge_inputs`'s pre-bracket save; call #1 is
+        // `persist_published_merge`'s post-bracket publication save.
+        let (entered_tx, entered_rx) = tokio::sync::oneshot::channel::<()>();
+        let (resume_tx, resume_rx) = std::sync::mpsc::sync_channel::<()>(1);
+        let entered_tx = parking_lot::Mutex::new(Some(entered_tx));
+        let resume_rx = parking_lot::Mutex::new(Some(resume_rx));
+        let save_calls = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let save_calls_hook = Arc::clone(&save_calls);
+        index
+            .store
+            .set_snapshot_save_hook_for_test(Some(Arc::new(move || {
+                if save_calls_hook.fetch_add(1, Ordering::AcqRel) == 1 {
+                    if let Some(tx) = entered_tx.lock().take() {
+                        let _ = tx.send(());
+                    }
+                    if let Some(rx) = resume_rx.lock().take() {
+                        await_barrier(&rx, "resume_merge_save_snapshot");
+                    }
+                }
+            })));
+
+        let merge_index = Arc::clone(&index);
+        let merge = tokio::spawn(async move { merge_index.run_merge_once().await });
+
+        // Wait until `persist_published_merge` is actively inside `save_snapshot()`.
+        await_publication_barrier(entered_rx, "merge_save_snapshot_entered").await;
+
+        let (_generation, writers_in_flight, poisoned) = index.collection_publication.state();
+        assert_eq!(
+            writers_in_flight, 0,
+            "collection_publication bracket must be released before save_snapshot() runs"
+        );
+        assert!(
+            !poisoned,
+            "collection_publication must not be poisoned during save_snapshot()"
+        );
+        // The merged output is already visible in memory while save_snapshot() runs.
+        assert_eq!(index.store.snapshot().segments.len(), 1);
+
+        // Both point GET and search must complete immediately without waiting
+        // for `save_snapshot()` to finish.
+        for (id, expected) in [("a", "old-a"), ("b", "old-b")] {
+            let doc =
+                tokio::time::timeout(std::time::Duration::from_secs(2), index.get_document(id))
+                    .await
+                    .expect("GET was blocked while merge save_snapshot() was running")
+                    .unwrap()
+                    .unwrap();
+            assert_eq!(doc["value"], expected);
+        }
+        let search_resp = tokio::time::timeout(
+            std::time::Duration::from_secs(2),
+            index.search(&SearchRequest::default()),
+        )
+        .await
+        .expect("search was blocked while merge save_snapshot() was running")
+        .unwrap();
+        assert_eq!(search_resp.total.value, 2);
+
+        // Unblock `save_snapshot()` and verify merge completes cleanly.
+        resume_tx.send(()).unwrap();
+        assert_eq!(merge.await.unwrap().unwrap(), 1);
+        index.store.set_snapshot_save_hook_for_test(None);
+
+        drop(index);
+        drop(engine);
+
+        let (_reopened, reopened_index) = reopen_hand_driven(&dir, "post-save-panic");
+        assert_eq!(reopened_index.store.snapshot().segments.len(), 1);
+        assert_eq!(
+            reopened_index
+                .search(&SearchRequest::default())
+                .await
+                .unwrap()
+                .total
+                .value,
+            2
+        );
+    }
+
+    /// #3351 Option 2 — when post-bracket `save_snapshot()` fails, input `.seg`
+    /// files MUST NOT be retired (and `finalize_merge_output` is skipped), so
+    /// reopening the store recovers exact live documents with zero loss and
+    /// zero duplicates.
+    #[tokio::test]
+    async fn post_bracket_snapshot_save_failure_preserves_inputs_and_recovers_exact_docs() {
+        let dir = TempDir::new().unwrap();
+        let (engine, index) = fixture(&dir).await;
+        let input_ids: Vec<_> = index
+            .store
+            .snapshot()
+            .segments
+            .iter()
+            .map(|meta| meta.id.clone())
+            .collect();
+        assert_eq!(input_ids.len(), 2);
+        let segments_dir = dir.path().join("post-save-panic").join("segments");
+        for id in &input_ids {
+            assert!(
+                segments_dir.join(format!("{id}.seg")).exists(),
+                "fixture input segment {id}.seg missing before merge"
+            );
+        }
+
+        // Skip call #0 (`disarm_merge_inputs`) and fail call #1
+        // (`persist_published_merge` post-bracket `save_snapshot()`).
+        index.store.fail_snapshot_save_after_for_test(1);
+        assert_eq!(index.run_merge_once().await.unwrap(), 1);
+
+        // In-memory snapshot stays on the merged output and live reads work.
+        let live_snap = index.store.snapshot();
+        assert_eq!(live_snap.segments.len(), 1);
+        let output_id = live_snap.segments[0].id.clone();
+        drop(live_snap);
+        for (id, expected) in [("a", "old-a"), ("b", "old-b")] {
+            assert_eq!(
+                index.get_document(id).await.unwrap().unwrap()["value"],
+                expected
+            );
+        }
+        assert_eq!(
+            index
+                .search(&SearchRequest::default())
+                .await
+                .unwrap()
+                .total
+                .value,
+            2
+        );
+
+        // Input `.seg` files MUST still exist on disk (not retired!), and
+        // `finalize_merge_output` MUST have been skipped (no output `.ids`).
+        for id in &input_ids {
+            assert!(
+                segments_dir.join(format!("{id}.seg")).exists(),
+                "input segment {id}.seg was retired despite failed post-bracket save_snapshot()"
+            );
+        }
+        assert!(
+            !segments_dir.join(format!("{output_id}.ids")).exists(),
+            "output .ids sidecar must not be written when snapshot persistence was deferred"
+        );
+
+        // Drop without flushing (simulating crash) and reopen.
+        drop(index);
+        drop(engine);
+        let (_reopened, reopened_index) = reopen_hand_driven(&dir, "post-save-panic");
+        let reopened_ids: std::collections::HashSet<_> = reopened_index
+            .store
+            .snapshot()
+            .segments
+            .iter()
+            .map(|meta| meta.id.clone())
+            .collect();
+        let expected_input_ids: std::collections::HashSet<_> = input_ids.into_iter().collect();
+        assert_eq!(reopened_ids, expected_input_ids);
+        assert_eq!(reopened_index.store.version_map.live_count(), 2);
+        for (id, expected) in [("a", "old-a"), ("b", "old-b")] {
+            assert_eq!(
+                reopened_index.get_document(id).await.unwrap().unwrap()["value"],
+                expected
+            );
+        }
+        let reopened_search = reopened_index
+            .search(&SearchRequest::default())
+            .await
+            .unwrap();
+        assert_eq!(reopened_search.total.value, 2);
+        assert_eq!(reopened_search.hits.len(), 2);
+
+        // A retry merge after restart succeeds and converges to 1 segment.
+        assert_eq!(reopened_index.run_merge_once().await.unwrap(), 1);
+        assert_eq!(reopened_index.store.snapshot().segments.len(), 1);
         assert_eq!(
             reopened_index
                 .search(&SearchRequest::default())
@@ -19577,10 +19780,10 @@ impl Index {
                             continue;
                         }
                     };
-                    // Segment construction is private scratch work. Enter the
-                    // collection epoch only for the short authoritative
-                    // VersionMap + durable snapshot publication performed by
-                    // storage's transactional apply.
+                    // #3351 Option 2 — enter the collection epoch ONLY for the
+                    // pure in-memory VersionMap repoints + snapshot RCU swap
+                    // (zero fsyncs inside the bracket). `save_snapshot()` runs
+                    // after the bracket drops via `persist_published_merge`.
                     let mut collection_publication = self
                         .collection_publication
                         .begin()
@@ -19607,59 +19810,17 @@ impl Index {
                     #[cfg(test)]
                     tokio::task::yield_now().await;
                     #[cfg(test)]
-                    let apply_result = if self
+                    if self
                         .test_fail_merge_before_apply
                         .swap(false, Ordering::AcqRel)
                     {
-                        Err(
-                            xerj_storage::index_store::MergePublicationError::NotPublished(
-                                xerj_storage::StorageError::MergeAborted(
-                                    "injected merge apply failure before snapshot publication"
-                                        .into(),
-                                ),
-                            ),
-                        )
-                    } else if self
-                        .test_panic_after_merge_publish
-                        .swap(false, Ordering::AcqRel)
-                    {
-                        self.store.apply_merge_with_repoints_and_post_publish(
-                            disarmed_inputs,
-                            merged_meta.clone(),
-                            version_repoints,
-                            || panic!("injected panic after durable merge publication"),
-                        )
-                    } else {
-                        self.store.apply_merge_with_repoints(
-                            disarmed_inputs,
-                            merged_meta.clone(),
-                            version_repoints,
-                        )
-                    };
-                    #[cfg(not(test))]
-                    let apply_result = self.store.apply_merge_with_repoints(
-                        disarmed_inputs,
-                        merged_meta.clone(),
-                        version_repoints,
-                    );
-                    match &apply_result {
-                        Ok(xerj_storage::index_store::MergePublicationOutcome::Published {
-                            ..
-                        }) => collection_publication.commit(),
-                        Err(xerj_storage::index_store::MergePublicationError::NotPublished(_)) => {
-                            collection_publication.cancel();
-                        }
-                        Err(xerj_storage::index_store::MergePublicationError::Indeterminate {
-                            ..
-                        }) => {
-                            // Pending Drop poisons the index. Recovery/reopen is
-                            // the only authority that can classify this state.
-                        }
-                    }
-                    drop(collection_publication);
-                    self.collection_publication.handoff_to_readers().await;
-                    if let Err(e) = apply_result {
-                        tracing::warn!("merge: apply_merge failed: {e:?}");
+                        drop(version_repoints);
+                        collection_publication.cancel();
+                        drop(collection_publication);
+                        self.collection_publication.handoff_to_readers().await;
+                        tracing::warn!(
+                            "merge: injected merge apply failure before snapshot publication"
+                        );
                         failed_batches.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                         // Seeded shortcut counts for a segment that never
                         // became visible — drop them. The armed lease removes
@@ -19672,10 +19833,61 @@ impl Index {
                         launch_next!();
                         continue;
                     }
-                    // `apply_merge` has made the output authoritative. No
-                    // await is permitted between publication and this commit.
+                    let pending_persistence = self.store.publish_merge_in_memory(
+                        disarmed_inputs,
+                        merged_meta.clone(),
+                        version_repoints,
+                    );
+                    collection_publication.commit();
+                    drop(collection_publication);
+                    // `publish_merge_in_memory` has made the output
+                    // authoritative in memory. Commit the warm-cache lease
+                    // before awaiting so task cancellation cannot evict the
+                    // live segment's pre-warmed caches.
                     prepublication_lease.commit();
+                    self.collection_publication.handoff_to_readers().await;
+                    // Phase 2 (#3351 Option 2): persist `snapshot.json` OUTSIDE
+                    // the reader bracket so searches are never stalled on
+                    // fsyncs. Input `.seg` files remain intact on disk until
+                    // persistence succeeds cleanly.
+                    let maintenance_deferred =
+                        match self.store.persist_published_merge(pending_persistence) {
+                            Ok(xerj_storage::index_store::MergePublicationOutcome::Published {
+                                maintenance_deferred,
+                            }) => maintenance_deferred,
+                            Err(e) => {
+                                tracing::warn!(
+                                    merged_id = merged_meta.id.as_str(),
+                                    "merge: post-publication snapshot persistence failed: {e:?}"
+                                );
+                                true
+                            }
+                        };
+                    #[cfg(test)]
+                    if !maintenance_deferred
+                        && self
+                            .test_panic_after_merge_publish
+                            .swap(false, Ordering::AcqRel)
                     {
+                        panic!("injected panic after durable merge publication");
+                    }
+                    if maintenance_deferred {
+                        // `snapshot.json` still names the input segments on
+                        // disk. Skip `finalize_merge_output` (no `.ids` on the
+                        // merged output, so orphan recovery cannot resurrect it
+                        // alongside inputs) and MUST NOT retire input `.seg`
+                        // files so crash recovery stays lossless with zero
+                        // duplicates.
+                        tracing::warn!(
+                            merged_id = merged_meta.id.as_str(),
+                            inputs = batch_slice.len(),
+                            live_docs = live_doc_count,
+                            "segment merge published in memory with deferred snapshot persistence; \
+                             skipping finalize_merge_output and input retirement"
+                        );
+                        dropped_seg_ids.extend(batch_slice.iter().cloned());
+                        merged_batches += 1;
+                    } else {
                         // Write the merge output's `.ids` side-car AFTER the
                         // merge is committed: if we crashed before
                         // `apply_merge`, an output segment carrying a valid

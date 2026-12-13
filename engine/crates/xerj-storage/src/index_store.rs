@@ -755,6 +755,16 @@ pub struct IndexStore {
     /// passes from working on the same frozen generations at once. Appends
     /// never take it.
     wal_maintenance_lock: Mutex<()>,
+    /// #3351 Option 2 — serializes `save_snapshot()` across `snapshot.load()`
+    /// → serialize → tmp write → `sync_all` → `rename` → `fsync_dir` so
+    /// concurrent flush and merge snapshot saves are strictly monotonic and
+    /// can never regress `snapshot.json` back to retired inputs.
+    snapshot_save_lock: Mutex<()>,
+    /// #3351 Option 2 — merged-away input segment ids whose post-bracket
+    /// `save_snapshot()` failed. Retained on disk until a later merge
+    /// snapshot save succeeds, then drained (version-map sweep + local
+    /// retirement).
+    deferred_merge_retirements: Mutex<Vec<(Vec<SegmentId>, bool)>>,
     /// Issue #965 — serializes object-store publication sequences
     /// (pack → bundle PUT → catalog PUT) so a catalog can never be written
     /// while a snapshot-referenced bundle is still in flight (the flush-tail
@@ -778,12 +788,14 @@ pub struct IndexStore {
     /// write may have landed). A refused PUT that finds one of these in the
     /// bucket is this store's own earlier write, not another writer.
     unconfirmed_catalogs: Mutex<Vec<String>>,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-hooks"))]
     fail_next_snapshot_save: std::sync::atomic::AtomicBool,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-hooks"))]
     fail_snapshot_save_after: std::sync::atomic::AtomicUsize,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-hooks"))]
     snapshot_save_failures_remaining: std::sync::atomic::AtomicUsize,
+    #[cfg(any(test, feature = "test-hooks"))]
+    snapshot_save_hook: Mutex<Option<Arc<dyn Fn() + Send + Sync>>>,
     #[cfg(test)]
     fail_next_wal_maintenance: std::sync::atomic::AtomicBool,
     /// Parks a WAL maintenance pass after it froze a generation: the pass
@@ -815,6 +827,7 @@ pub enum MergePublicationError {
 /// Merge inputs whose orphan recovery is already durably disarmed.
 ///
 /// Returned by [`IndexStore::disarm_merge_inputs`] and consumed by
+/// [`IndexStore::publish_merge_in_memory`] or
 /// [`IndexStore::apply_merge_with_repoints`]. The disarm persists the
 /// snapshot and fsyncs the segments directory; doing it first lets a caller
 /// keep that disk work out of its reader-blocking publication bracket
@@ -822,7 +835,7 @@ pub enum MergePublicationError {
 /// publishes, so dropping this without publishing is the same handled state
 /// as an aborted merge.
 #[derive(Debug)]
-#[must_use = "pass the disarmed inputs to apply_merge_with_repoints"]
+#[must_use = "pass the disarmed inputs to publish_merge_in_memory or apply_merge_with_repoints"]
 pub struct DisarmedMergeInputs {
     ids: Vec<SegmentId>,
 }
@@ -831,6 +844,20 @@ impl DisarmedMergeInputs {
     pub fn segment_ids(&self) -> &[SegmentId] {
         &self.ids
     }
+}
+
+/// In-memory merge publication awaiting post-bracket manifest persistence
+/// (#3351 Option 2).
+///
+/// Returned by [`IndexStore::publish_merge_in_memory`] inside the reader
+/// publication bracket (zero fsyncs) and consumed by
+/// [`IndexStore::persist_published_merge`] after the bracket drops.
+#[derive(Debug)]
+#[must_use = "pass PendingMergePersistence to persist_published_merge outside the reader bracket"]
+pub struct PendingMergePersistence {
+    merged_ids: Vec<SegmentId>,
+    new_meta: SegmentMeta,
+    merged_total: u64,
 }
 
 /// Cached verification state of one rotated WAL generation.
@@ -1065,6 +1092,8 @@ impl IndexStore {
             pending_deletes: Mutex::new(std::collections::HashMap::new()),
             wal_prune_cache: Mutex::new(std::collections::HashMap::new()),
             wal_maintenance_lock: Mutex::new(()),
+            snapshot_save_lock: Mutex::new(()),
+            deferred_merge_retirements: Mutex::new(Vec::new()),
             object_publish_lock: Mutex::new(()),
             durable_bundles: Mutex::new(durable_bundles),
             catalog_version: Mutex::new(catalog_version),
@@ -1079,12 +1108,14 @@ impl IndexStore {
                     .map(|base| base.pending)
                     .unwrap_or_default(),
             ),
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-hooks"))]
             fail_next_snapshot_save: std::sync::atomic::AtomicBool::new(false),
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-hooks"))]
             fail_snapshot_save_after: std::sync::atomic::AtomicUsize::new(usize::MAX),
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-hooks"))]
             snapshot_save_failures_remaining: std::sync::atomic::AtomicUsize::new(1),
+            #[cfg(any(test, feature = "test-hooks"))]
+            snapshot_save_hook: Mutex::new(None),
             #[cfg(test)]
             fail_next_wal_maintenance: std::sync::atomic::AtomicBool::new(false),
             #[cfg(test)]
@@ -4057,13 +4088,32 @@ impl IndexStore {
     }
 
     fn save_snapshot(&self) -> Result<()> {
-        #[cfg(test)]
+        // #3351 Option 2 — serialize snapshot persistence across load → write →
+        // sync → rename → fsync_dir so concurrent flush and merge saves are
+        // strictly monotonic and can never regress `snapshot.json` back to
+        // retired inputs.
+        let _save_guard = self
+            .snapshot_save_lock
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        #[cfg(any(test, feature = "test-hooks"))]
+        {
+            let hook = self
+                .snapshot_save_hook
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .clone();
+            if let Some(hook) = hook {
+                hook();
+            }
+        }
+        #[cfg(any(test, feature = "test-hooks"))]
         if self.fail_next_snapshot_save.swap(false, Ordering::AcqRel) {
             return Err(StorageError::Io(std::io::Error::other(
                 "injected post-publication snapshot save failure",
             )));
         }
-        #[cfg(test)]
+        #[cfg(any(test, feature = "test-hooks"))]
         {
             let remaining = self.fail_snapshot_save_after.load(Ordering::Acquire);
             if remaining != usize::MAX {
@@ -5341,6 +5391,32 @@ impl IndexStore {
             .store(0, Ordering::Release);
     }
 
+    /// Install a callback invoked inside `save_snapshot()` while
+    /// `snapshot_save_lock` is held (#3351 Option 2 tests).
+    #[cfg(any(test, feature = "test-hooks"))]
+    pub fn set_snapshot_save_hook_for_test(&self, hook: Option<Arc<dyn Fn() + Send + Sync>>) {
+        *self
+            .snapshot_save_hook
+            .lock()
+            .unwrap_or_else(|e| e.into_inner()) = hook;
+    }
+
+    /// Fail the `(skip_saves + 1)`-th subsequent `save_snapshot()` call
+    /// (#3351 Option 2 fault-injection tests).
+    #[cfg(any(test, feature = "test-hooks"))]
+    pub fn fail_snapshot_save_after_for_test(&self, skip_saves: usize) {
+        self.snapshot_save_failures_remaining
+            .store(1, Ordering::Release);
+        self.fail_snapshot_save_after
+            .store(skip_saves, Ordering::Release);
+    }
+
+    /// Fail the very next `save_snapshot()` call.
+    #[cfg(any(test, feature = "test-hooks"))]
+    pub fn fail_next_snapshot_save_for_test(&self) {
+        self.fail_next_snapshot_save.store(true, Ordering::Release);
+    }
+
     // ── Segment version map rebuild ───────────────────────────────────────────
 
     /// Rebuild the version map from all flushed segments on disk.
@@ -5668,6 +5744,144 @@ impl IndexStore {
                     "merge publication is indeterminate: publication failed ({publication}); rollback persistence failed ({rollback})"
                 )),
             })
+    }
+
+    /// Phase 1 of split merge publication (#3351 Option 2): pure in-memory
+    /// snapshot swap and version-map commit, with zero fsyncs.
+    ///
+    /// Call INSIDE the engine's `collection_publication` bracket after
+    /// [`Self::disarm_merge_inputs`] has persisted the input snapshot and
+    /// removed input recovery markers. Pass the returned
+    /// [`PendingMergePersistence`] to [`Self::persist_published_merge`]
+    /// immediately after dropping the reader bracket.
+    pub fn publish_merge_in_memory(
+        &self,
+        inputs: DisarmedMergeInputs,
+        new_meta: SegmentMeta,
+        version_repoints: VersionRepointTransaction,
+    ) -> PendingMergePersistence {
+        let merged_ids = inputs.ids;
+        let merged_total: u64 = {
+            let snap = self.snapshot.load();
+            snap.segments
+                .iter()
+                .filter(|s| merged_ids.contains(&s.id))
+                .map(|meta| meta.doc_count)
+                .sum()
+        };
+        // Atomic replace via rcu — preserves any concurrent flush append.
+        self.snapshot
+            .rcu(|old| Arc::new(old.replace_segments(&merged_ids, new_meta.clone())));
+        // Commit provisional repoints immediately in the same synchronous
+        // scope once the snapshot swap has made `new_meta` visible to readers.
+        version_repoints.commit();
+        // #871 — notify merge scheduler that the segment set changed.
+        self.notify_segments_changed();
+        PendingMergePersistence {
+            merged_ids,
+            new_meta,
+            merged_total,
+        }
+    }
+
+    /// Phase 2 of split merge publication (#3351 Option 2): persist the
+    /// updated `snapshot.json` OUTSIDE the reader publication bracket.
+    ///
+    /// Serialized by `snapshot_save_lock` so concurrent flush and merge saves
+    /// are strictly monotonic.
+    /// - On `Ok(())`: sweeps stale tombstone entries from `version_map` when
+    ///   the merge dropped documents, drains any previously deferred
+    ///   retirements, and returns
+    ///   `Ok(MergePublicationOutcome::Published { maintenance_deferred: false })`.
+    /// - On `Err(e)`: logs a warning and does NOT roll back the in-memory
+    ///   snapshot (readers may already observe `new_meta`). Returns
+    ///   `Ok(MergePublicationOutcome::Published { maintenance_deferred: true })`
+    ///   so the caller skips `finalize_merge_output` and MUST NOT call
+    ///   `retire_segment_files` (leaving input `.seg` files intact on disk for
+    ///   lossless crash recovery).
+    pub fn persist_published_merge(
+        &self,
+        pending: PendingMergePersistence,
+    ) -> Result<MergePublicationOutcome> {
+        let PendingMergePersistence {
+            merged_ids,
+            new_meta,
+            merged_total,
+        } = pending;
+        let needs_version_sweep = new_meta.doc_count < merged_total;
+        if let Err(error) = self.save_snapshot() {
+            warn!(
+                merged_id = new_meta.id.as_str(),
+                inputs = merged_ids.len(),
+                %error,
+                "merge snapshot persistence deferred after in-memory publication; \
+                 input segment files remain on disk for crash recovery"
+            );
+            {
+                let mut deferred = self
+                    .deferred_merge_retirements
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner());
+                deferred.push((merged_ids, needs_version_sweep));
+            }
+            return Ok(MergePublicationOutcome::Published {
+                maintenance_deferred: true,
+            });
+        }
+        if needs_version_sweep {
+            self.version_map.remove_segment(&merged_ids);
+        }
+        self.drain_deferred_merge_retirements();
+        info!(merged = merged_ids.len(), "merge applied");
+        Ok(MergePublicationOutcome::Published {
+            maintenance_deferred: false,
+        })
+    }
+
+    /// Drain inputs from any earlier merge whose post-bracket `save_snapshot()`
+    /// failed. Called only immediately after a subsequent `save_snapshot()`
+    /// succeeded, so `snapshot.json` on disk is guaranteed not to reference
+    /// those replaced inputs.
+    fn drain_deferred_merge_retirements(&self) {
+        let drained: Vec<(Vec<SegmentId>, bool)> = {
+            let mut deferred = self
+                .deferred_merge_retirements
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
+            if deferred.is_empty() {
+                return;
+            }
+            std::mem::take(&mut *deferred)
+        };
+        let live_ids: std::collections::HashSet<SegmentId> = {
+            let snap = self.snapshot.load();
+            snap.segments.iter().map(|m| m.id.clone()).collect()
+        };
+        let mut to_retire = Vec::new();
+        for (ids, needs_version_sweep) in drained {
+            if needs_version_sweep {
+                self.version_map.remove_segment(&ids);
+            }
+            if !self.is_object_store_mode() {
+                for id in ids {
+                    if !live_ids.contains(&id) {
+                        to_retire.push(id);
+                    }
+                }
+            }
+        }
+        if !to_retire.is_empty() {
+            for id in &to_retire {
+                self.evict_segment_reader_cache(id.as_str());
+            }
+            if let Err(error) = self.retire_segment_files(&to_retire) {
+                warn!(
+                    inputs = to_retire.len(),
+                    %error,
+                    "deferred merge input retirement failed; files remain for orphan cleanup"
+                );
+            }
+        }
     }
 
     /// Publish a merge and take ownership of its provisional version-map
@@ -10026,6 +10240,226 @@ mod tests {
         assert_eq!(reopened.snapshot().segments.len(), 2);
         assert!(reopened.version_map.get("a").is_some());
         assert!(reopened.version_map.get("b").is_some());
+    }
+
+    /// #3351 Option 2 — `publish_merge_in_memory` does zero `save_snapshot()`
+    /// calls; if `persist_published_merge`'s post-bracket `save_snapshot()`
+    /// fails, it keeps the in-memory snapshot published, returns
+    /// `maintenance_deferred: true`, and leaves input `.seg` files intact for
+    /// lossless reopen.
+    #[test]
+    fn split_merge_publish_deferred_save_keeps_inputs_for_reopen() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = open_test_store(dir.path());
+        store.index("a", serde_json::json!({"value": "a"})).unwrap();
+        store.flush().unwrap().unwrap();
+        store.index("b", serde_json::json!({"value": "b"})).unwrap();
+        store.flush().unwrap().unwrap();
+
+        let before = store.snapshot();
+        assert_eq!(before.segments.len(), 2);
+        let input_ids: Vec<_> = before.segments.iter().map(|m| m.id.clone()).collect();
+        let segments_dir = dir.path().join("segments");
+
+        let inputs = store.disarm_merge_inputs(&input_ids).unwrap();
+        let mut output = before.segments[0].clone();
+        output.id = "split-deferred-output".into();
+        output.doc_count = 2;
+        output.seg_path = "segments/split-deferred-output.seg".into();
+        output.sidx_path = "segments/split-deferred-output.sidx".into();
+
+        // Count `save_snapshot()` calls during Phase 1: must be strictly zero.
+        let save_calls = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let save_calls_hook = Arc::clone(&save_calls);
+        store.set_snapshot_save_hook_for_test(Some(Arc::new(move || {
+            save_calls_hook.fetch_add(1, Ordering::AcqRel);
+        })));
+
+        let mut tx = VersionRepointTransaction::with_capacity(Arc::clone(&store.version_map), 2);
+        let out_arc: Arc<str> = Arc::from(output.id.as_str());
+        for id in ["a", "b"] {
+            let seq = store.version_map.get(id).unwrap().seq_no;
+            tx.repoint_if_latest(id, seq, Arc::clone(&out_arc), false);
+        }
+        let pending = store.publish_merge_in_memory(inputs, output.clone(), tx);
+        assert_eq!(
+            save_calls.load(Ordering::Acquire),
+            0,
+            "publish_merge_in_memory must perform zero snapshot saves"
+        );
+        assert_eq!(store.snapshot().segments.len(), 1);
+        assert_eq!(store.snapshot().segments[0].id, output.id);
+
+        // Fail Phase 2's `save_snapshot()`.
+        store.fail_next_snapshot_save_for_test();
+        let outcome = store.persist_published_merge(pending).unwrap();
+        assert!(matches!(
+            outcome,
+            MergePublicationOutcome::Published {
+                maintenance_deferred: true
+            }
+        ));
+        assert_eq!(save_calls.load(Ordering::Acquire), 1);
+        // In-memory snapshot stays on `output`; input `.seg` files remain on disk.
+        assert_eq!(store.snapshot().segments.len(), 1);
+        assert_eq!(store.snapshot().segments[0].id, output.id);
+        for id in &input_ids {
+            assert!(segments_dir.join(format!("{id}.seg")).exists());
+        }
+
+        // Crash & reopen recovers the two persisted input segments cleanly.
+        store.set_snapshot_save_hook_for_test(None);
+        drop(before);
+        drop(store);
+        let reopened = open_test_store(dir.path());
+        let reopened_ids: std::collections::HashSet<_> = reopened
+            .snapshot()
+            .segments
+            .iter()
+            .map(|m| m.id.clone())
+            .collect();
+        assert_eq!(reopened_ids, input_ids.iter().cloned().collect());
+        assert_eq!(reopened.version_map.live_count(), 2);
+        assert!(reopened.version_map.get("a").is_some());
+        assert!(reopened.version_map.get("b").is_some());
+    }
+
+    /// #3351 Option 2 — once a subsequent `persist_published_merge` persists
+    /// `snapshot.json` cleanly, previously deferred input retirements are
+    /// drained and unlinked from disk.
+    #[test]
+    fn split_merge_publish_drains_deferred_retirements_on_next_successful_save() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = open_test_store(dir.path());
+        for id in ["a", "b", "c", "d"] {
+            store.index(id, serde_json::json!({"value": id})).unwrap();
+            store.flush().unwrap().unwrap();
+        }
+        let segments_dir = dir.path().join("segments");
+        let all_ids: Vec<_> = store
+            .snapshot()
+            .segments
+            .iter()
+            .map(|m| m.id.clone())
+            .collect();
+        assert_eq!(all_ids.len(), 4);
+
+        let batch1 = all_ids[0..2].to_vec();
+        let batch2 = all_ids[2..4].to_vec();
+
+        // First merge: post-bracket save fails -> inputs stay on disk and are
+        // queued for deferred retirement.
+        let inputs1 = store.disarm_merge_inputs(&batch1).unwrap();
+        let mut out1 = store.snapshot().segments[0].clone();
+        out1.id = "drain-merged-1".into();
+        out1.doc_count = 2;
+        let tx1 = VersionRepointTransaction::with_capacity(Arc::clone(&store.version_map), 0);
+        let pending1 = store.publish_merge_in_memory(inputs1, out1, tx1);
+        store.fail_next_snapshot_save_for_test();
+        assert!(matches!(
+            store.persist_published_merge(pending1).unwrap(),
+            MergePublicationOutcome::Published {
+                maintenance_deferred: true
+            }
+        ));
+        for id in &batch1 {
+            assert!(segments_dir.join(format!("{id}.seg")).exists());
+        }
+
+        // Second merge: post-bracket save succeeds -> snapshot.json now omits
+        // batch1, and deferred retirements are drained immediately.
+        let inputs2 = store.disarm_merge_inputs(&batch2).unwrap();
+        let mut out2 = store.snapshot().segments[0].clone();
+        out2.id = "drain-merged-2".into();
+        out2.doc_count = 2;
+        let tx2 = VersionRepointTransaction::with_capacity(Arc::clone(&store.version_map), 0);
+        let pending2 = store.publish_merge_in_memory(inputs2, out2, tx2);
+        assert!(matches!(
+            store.persist_published_merge(pending2).unwrap(),
+            MergePublicationOutcome::Published {
+                maintenance_deferred: false
+            }
+        ));
+        for id in &batch1 {
+            assert!(
+                !segments_dir.join(format!("{id}.seg")).exists(),
+                "deferred input {id}.seg should be retired once a subsequent snapshot save succeeds"
+            );
+        }
+    }
+
+    /// #3351 Option 2 — `snapshot_save_lock` serializes `save_snapshot()` across
+    /// load → write → sync → rename → fsync_dir so a concurrent earlier save
+    /// cannot regress `snapshot.json` back to retired merge inputs.
+    #[test]
+    fn snapshot_save_lock_keeps_concurrent_merge_save_monotonic() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = open_test_store(dir.path());
+        store.index("a", serde_json::json!({"value": "a"})).unwrap();
+        store.flush().unwrap().unwrap();
+        store.index("b", serde_json::json!({"value": "b"})).unwrap();
+        store.flush().unwrap().unwrap();
+
+        let before = store.snapshot();
+        let input_ids: Vec<_> = before.segments.iter().map(|m| m.id.clone()).collect();
+        let mut output = before.segments[0].clone();
+        output.id = "monotonic-merged-output".into();
+        output.doc_count = 2;
+        let inputs = store.disarm_merge_inputs(&input_ids).unwrap();
+
+        // Park the first `save_snapshot()` (simulating an in-flight flush save)
+        // while `snapshot_save_lock` is held, then publish the merge in memory
+        // and invoke `persist_published_merge` concurrently.
+        let (entered_tx, entered_rx) = std::sync::mpsc::sync_channel::<()>(1);
+        let (resume_tx, resume_rx) = std::sync::mpsc::sync_channel::<()>(1);
+        let entered_tx = Mutex::new(Some(entered_tx));
+        let resume_rx = Mutex::new(Some(resume_rx));
+        let hook_calls = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let hook_calls_clone = Arc::clone(&hook_calls);
+        store.set_snapshot_save_hook_for_test(Some(Arc::new(move || {
+            if hook_calls_clone.fetch_add(1, Ordering::AcqRel) == 0 {
+                let _ = entered_tx.lock().unwrap().take().unwrap().send(());
+                resume_rx
+                    .lock()
+                    .unwrap()
+                    .take()
+                    .unwrap()
+                    .recv_timeout(std::time::Duration::from_secs(10))
+                    .expect("resume signal");
+            }
+        })));
+
+        let flush_store = Arc::clone(&store);
+        let flush_save = std::thread::spawn(move || flush_store.save_snapshot().unwrap());
+        entered_rx
+            .recv_timeout(std::time::Duration::from_secs(10))
+            .expect("flush save entered lock");
+
+        // Publish merge in memory while flush save holds `snapshot_save_lock`.
+        let tx = VersionRepointTransaction::with_capacity(Arc::clone(&store.version_map), 0);
+        let pending = store.publish_merge_in_memory(inputs, output.clone(), tx);
+        let merge_store = Arc::clone(&store);
+        let merge_save =
+            std::thread::spawn(move || merge_store.persist_published_merge(pending).unwrap());
+
+        // Release the flush save; merge save must run strictly after it.
+        resume_tx.send(()).unwrap();
+        flush_save.join().unwrap();
+        let outcome = merge_save.join().unwrap();
+        assert!(matches!(
+            outcome,
+            MergePublicationOutcome::Published {
+                maintenance_deferred: false
+            }
+        ));
+        store.set_snapshot_save_hook_for_test(None);
+
+        // On-disk `snapshot.json` must carry the post-merge output, never the
+        // pre-merge inputs.
+        let on_disk = IndexStore::load_snapshot(dir.path()).unwrap().unwrap();
+        assert_eq!(on_disk.segments.len(), 1);
+        assert_eq!(on_disk.segments[0].id, output.id);
+        drop(before);
     }
 
     // ── #948: storage memtable prune on flush completion ────────────────────
