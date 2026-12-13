@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The npm hook installer now passes `--prefetch-bytes` and `--prefetch-ms` to memory recall even without index prefetch. The hook also waits for the configured recall timeout instead of cutting it short at 4.5 seconds.
+
 ## [1.0.0-rc.107] - 2026-12-12
 
 <!-- notes-exempt: #3931 (rc.106 field-report rows, docs only) #3886 (agent wiring & llms.txt docs) -->
