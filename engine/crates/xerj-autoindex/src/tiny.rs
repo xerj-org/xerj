@@ -290,11 +290,130 @@ pub fn declaration_regex(name: &str) -> String {
     )
 }
 
+/// Declaration regex narrowed to an optional `--kind` filter when provided.
+fn declaration_regex_for_kind(name: &str, kind: Option<&str>) -> String {
+    let n = regex::escape(name);
+    match kind.map(|k| k.trim().to_ascii_lowercase()).as_deref() {
+        Some("fn" | "func" | "function" | "method") => {
+            format!(r"\b(?:fn|def|function|func)\s+{n}\b")
+        }
+        Some("struct") => format!(r"\bstruct\s+{n}\b"),
+        Some("enum") => format!(r"\benum\s+{n}\b"),
+        Some("trait") => format!(r"\btrait\s+{n}\b"),
+        Some("interface") => format!(r"\binterface\s+{n}\b"),
+        Some("class") => format!(r"\bclass\s+{n}\b"),
+        Some("type" | "typedef") => format!(r"\btype\s+{n}\b"),
+        Some("const" | "constant") => format!(r"\bconst\s+{n}\b"),
+        Some("static") => format!(r"\bstatic\s+(?:mut\s+)?{n}\b"),
+        Some("mod" | "module") => format!(r"\b(?:mod|module|namespace)\s+{n}\b"),
+        Some("macro") => format!(r"\bmacro_rules!\s*{n}\b"),
+        _ => declaration_regex(name),
+    }
+}
+
+/// Non-code data/doc/log extensions excluded from `xerj def --brief` disk scans
+/// so JSON dumps, logs, and Markdown prose never masquerade as definitions.
+const DEF_DISK_EXCLUDES: &[&str] = &[
+    "!*.json",
+    "!*.jsonl",
+    "!*.ndjson",
+    "!*.log",
+    "!*.txt",
+    "!*.csv",
+    "!*.tsv",
+    "!*.md",
+    "!*.markdown",
+    "!*.rst",
+    "!*.lock",
+    "!*.svg",
+    "!*.xml",
+    "!*.html",
+    "!*.htm",
+    "!*.yaml",
+    "!*.yml",
+    "!*.toml",
+];
+
+fn lang_globs(lang: &str) -> &'static [&'static str] {
+    match crate::extract::code::lang_filter_value(lang).as_str() {
+        "rust" => &["*.rs"],
+        "python" => &["*.py", "*.pyi"],
+        "javascript" => &["*.js", "*.mjs", "*.cjs", "*.jsx"],
+        "typescript" => &["*.ts", "*.mts", "*.cts", "*.tsx"],
+        "go" => &["*.go"],
+        "java" => &["*.java"],
+        "c" => &["*.c", "*.h"],
+        "cpp" => &[
+            "*.cc", "*.cpp", "*.cxx", "*.hpp", "*.hh", "*.hxx", "*.h", "*.cu", "*.cuh",
+        ],
+        "csharp" => &["*.cs"],
+        "ruby" => &["*.rb"],
+        "php" => &["*.php"],
+        "kotlin" => &["*.kt", "*.kts"],
+        "swift" => &["*.swift"],
+        "scala" => &["*.scala"],
+        "bash" | "shell" => &["*.sh", "*.bash", "*.zsh"],
+        "sql" => &["*.sql", "*.pgsql", "*.psql", "*.plsql", "*.tsql", "*.ddl"],
+        "proto" => &["*.proto"],
+        "graphql" => &["*.graphql", "*.gql"],
+        "prisma" => &["*.prisma"],
+        "hcl" => &["*.tf", "*.tfvars", "*.hcl"],
+        "dockerfile" => &[
+            "Dockerfile",
+            "Dockerfile.*",
+            "*.dockerfile",
+            "Containerfile",
+            "Containerfile.*",
+        ],
+        "makefile" => &[
+            "Makefile",
+            "GNUmakefile",
+            "*.mk",
+            "Justfile",
+            "justfile",
+            "*.just",
+        ],
+        "cmake" => &["CMakeLists.txt", "*.cmake"],
+        "starlark" => &[
+            "BUILD",
+            "BUILD.bazel",
+            "WORKSPACE",
+            "WORKSPACE.bazel",
+            "*.bzl",
+        ],
+        "css" => &["*.css", "*.scss", "*.sass", "*.less"],
+        "wgsl" => &["*.wgsl"],
+        "glsl" => &["*.glsl", "*.vert", "*.frag", "*.comp"],
+        "rego" => &["*.rego"],
+        "cue" => &["*.cue"],
+        "vue" => &["*.vue"],
+        "svelte" => &["*.svelte"],
+        "astro" => &["*.astro"],
+        "mdx" => &["*.mdx"],
+        _ => &[],
+    }
+}
+
 /// Declaration lines of `name` on disk under `paths`, ranked.
-fn disk_definitions(name: &str, paths: &[String]) -> Vec<(String, usize, String)> {
+fn disk_definitions(
+    name: &str,
+    paths: &[String],
+    kind: Option<&str>,
+    lang: Option<&str>,
+) -> Vec<(String, usize, String)> {
+    let lang_specific: &[&str] = lang.map(lang_globs).unwrap_or(&[]);
+    // When `--lang` resolves to explicit file globs (e.g. `CMakeLists.txt`),
+    // use those whitelist globs directly so `!*.txt` in `DEF_DISK_EXCLUDES`
+    // does not suppress `CMakeLists.txt`.
+    let globs: Vec<String> = if !lang_specific.is_empty() {
+        lang_specific.iter().map(|g| (*g).to_string()).collect()
+    } else {
+        DEF_DISK_EXCLUDES.iter().map(|g| (*g).to_string()).collect()
+    };
     let spec = Spec {
-        patterns: vec![declaration_regex(name)],
+        patterns: vec![declaration_regex_for_kind(name, kind)],
         paths: paths.to_vec(),
+        globs,
         budget: 0,
         no_index: true,
         ..Spec::default()
@@ -318,11 +437,35 @@ fn disk_definitions(name: &str, paths: &[String]) -> Vec<(String, usize, String)
 
 /// `xerj def --brief <symbol>` (dispatched from `def.rs` when `--brief` is given).
 pub fn run_def_brief(args: &[String]) -> i32 {
-    let (words, prefix, url, k, budget, all) =
-        match parse_common(args, "xerj def --brief [--prefix P] [-k N] <symbol>\n") {
-            Ok(v) => v,
-            Err(code) => return code,
-        };
+    let usage = "xerj def --brief [--prefix P] [--kind K] [--lang L] [--url U] [--api-key K] [-k N] <symbol>\n";
+    let mut words = Vec::new();
+    let mut prefix: Option<String> = None;
+    let mut url: Option<String> = None;
+    let mut api_key: Option<String> = None;
+    let mut kind: Option<String> = None;
+    let mut lang: Option<String> = None;
+    let mut k = 8usize;
+    let mut budget = DEFAULT_BUDGET;
+    let mut all = false;
+    let mut it = args.iter().cloned();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "-h" | "--help" => {
+                print!("{usage}");
+                return 0;
+            }
+            "--prefix" => prefix = it.next(),
+            "--url" => url = it.next(),
+            "--api-key" => api_key = it.next(),
+            "--kind" => kind = it.next(),
+            "--lang" => lang = it.next(),
+            "-k" => k = it.next().and_then(|v| v.parse().ok()).unwrap_or(k),
+            "--budget" => budget = it.next().and_then(|v| v.parse().ok()).unwrap_or(budget),
+            "--all" => all = true,
+            "--brief" | "--disable-feedback" => {}
+            _ => words.push(a),
+        }
+    }
     let query = words.join(" ");
     if query.trim().is_empty() {
         eprintln!("xerj def --brief: a symbol is required.");
@@ -344,6 +487,18 @@ pub fn run_def_brief(args: &[String]) -> i32 {
             dargs.push("--prefix".into());
             dargs.push(p.clone());
         }
+        if let Some(kd) = &kind {
+            dargs.push("--kind".into());
+            dargs.push(kd.clone());
+        }
+        if let Some(lg) = &lang {
+            dargs.push("--lang".into());
+            dargs.push(lg.clone());
+        }
+        if let Some(key) = &api_key {
+            dargs.push("--api-key".into());
+            dargs.push(key.clone());
+        }
         dargs.push(query.clone());
         if let Some(resp) = self_json("def", &dargs, &url) {
             sources.push("index");
@@ -362,7 +517,18 @@ pub fn run_def_brief(args: &[String]) -> i32 {
                 let code = h
                     .pointer("/_source/code")
                     .and_then(Value::as_str)
-                    .and_then(|c| c.lines().find(|l| !l.trim().is_empty()).map(str::to_string))
+                    .and_then(|c| {
+                        c.lines()
+                            .find(|l| {
+                                let t = l.trim();
+                                !t.is_empty()
+                                    && !t.starts_with("#[")
+                                    && !t.starts_with('@')
+                                    && !t.starts_with("//")
+                            })
+                            .or_else(|| c.lines().find(|l| !l.trim().is_empty()))
+                            .map(str::to_string)
+                    })
                     .or_else(|| disk_line(&path, line))
                     .unwrap_or_default();
                 let kind = h
@@ -381,7 +547,7 @@ pub fn run_def_brief(args: &[String]) -> i32 {
     }
     if crate::search::is_identifier(&query) && shown < k {
         sources.push("disk");
-        for (path, ln, text) in disk_definitions(&query, &[]) {
+        for (path, ln, text) in disk_definitions(&query, &[], kind.as_deref(), lang.as_deref()) {
             let loc = format!("{path}:{ln}");
             // The index may cite the same declaration a line or two apart.
             if seen.iter().any(|s: &String| {
@@ -538,5 +704,45 @@ mod tests {
         assert!(text.contains("neural index"), "{text}");
         let (tight, n) = render_find(&resp, "ef floor", 8, 60);
         assert_eq!(n, 1, "{tight}");
+    }
+
+    #[test]
+    fn lang_globs_cover_sql_idl_iac_build_frontend_and_shader_formats() {
+        for (lang, required) in [
+            ("sql", "*.sql"),
+            ("pgsql", "*.pgsql"),
+            ("ddl", "*.ddl"),
+            ("proto", "*.proto"),
+            ("protobuf", "*.proto"),
+            ("graphql", "*.graphql"),
+            ("gql", "*.gql"),
+            ("prisma", "*.prisma"),
+            ("tf", "*.tf"),
+            ("terraform", "*.hcl"),
+            ("astro", "*.astro"),
+            ("mdx", "*.mdx"),
+            ("zsh", "*.zsh"),
+            ("cu", "*.cu"),
+            ("cuh", "*.cuh"),
+            ("wgsl", "*.wgsl"),
+            ("glsl", "*.glsl"),
+            ("rego", "*.rego"),
+            ("cue", "*.cue"),
+            ("dockerfile", "*.dockerfile"),
+            ("docker", "Dockerfile"),
+            ("makefile", "Makefile"),
+            ("make", "*.mk"),
+            ("just", "Justfile"),
+            ("cmake", "CMakeLists.txt"),
+            ("cmake", "*.cmake"),
+            ("bazel", "BUILD"),
+            ("bzl", "*.bzl"),
+        ] {
+            let globs = lang_globs(lang);
+            assert!(
+                globs.contains(&required),
+                "lang_globs({lang:?}) missing {required:?}: {globs:?}"
+            );
+        }
     }
 }

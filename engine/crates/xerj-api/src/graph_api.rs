@@ -709,6 +709,11 @@ pub struct EgoParams {
     /// iterator: feed a slice of the previous response's `reachable` back in.
     #[serde(default)]
     pub nodes: Option<String>,
+    /// File-level path seed (e.g. `docs/architecture.md`): resolves all section
+    /// and file-card doc ids whose `ax_path`/`path`/`ax_paths` match `path` in
+    /// the brain's nodes index and expands from all of them in one call.
+    #[serde(default)]
+    pub path: Option<String>,
     /// 1 (default) or 2; anything else is a 400 with the not-a-graph-database
     /// wording.
     #[serde(default)]
@@ -766,16 +771,21 @@ pub async fn ego(
             return denied;
         }
     }
-    if params.node.is_some() && params.nodes.is_some() {
+    let seed_modes = usize::from(params.node.is_some())
+        + usize::from(params.nodes.is_some())
+        + usize::from(params.path.is_some());
+    if seed_modes > 1 {
         return error_response(
             StatusCode::BAD_REQUEST,
-            "`node` and `nodes` are mutually exclusive — `nodes` is the multi-seed form",
+            "`node`, `nodes`, and `path` are mutually exclusive",
         );
     }
-    // Seed list: `node` is the 1-element case of `nodes`. Deduped preserving
-    // order (the order is part of the `reachable` contract), then clamped to
+    let index = edges_index(&brain);
+    // Seed list: `node` is the 1-element case of `nodes`; `path` expands from
+    // every section/file-card doc matching that path. Deduped preserving order
+    // (the order is part of the `reachable` contract), then clamped to
     // EGO_SEEDS_CAP with the clip counted — never silent.
-    let raw_seeds: Vec<String> = match (params.node.as_deref(), params.nodes.as_deref()) {
+    let mut raw_seeds: Vec<String> = match (params.node.as_deref(), params.nodes.as_deref()) {
         (Some(n), None) if !n.is_empty() => vec![n.to_string()],
         (None, Some(ns)) => ns
             .split(',')
@@ -785,6 +795,51 @@ pub async fn ego(
             .collect(),
         _ => Vec::new(),
     };
+    if let Some(file_path) = params
+        .path
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        let nodes_idx = match params.nodes_index.as_deref() {
+            Some(explicit) => explicit.to_string(),
+            None => resolve_nodes_index(&state, &brain, &index).await,
+        };
+        if let Err(denied) = authorize_nodes_index(&principal, &nodes_idx) {
+            return denied;
+        }
+        let existing: Vec<&str> = nodes_index_names(&nodes_idx)
+            .filter(|name| index_exists(&state, name))
+            .collect();
+        if !existing.is_empty() {
+            let path_body = EsSearchBody {
+                query: Some(json!({
+                    "bool": {
+                        "should": [
+                            { "term": { "ax_path": file_path } },
+                            { "term": { "path": file_path } },
+                            { "term": { "ax_paths": file_path } }
+                        ],
+                        "minimum_should_match": 1
+                    }
+                })),
+                size: EGO_SEEDS_CAP,
+                source: Some(json!(false)),
+                ..Default::default()
+            };
+            if let Ok(resp) =
+                overview_search(&state, &existing.join(","), &principal, path_body).await
+            {
+                if let Some(hits) = resp.pointer("/hits/hits").and_then(Value::as_array) {
+                    for h in hits {
+                        if let Some(id) = h.get("_id").and_then(Value::as_str) {
+                            raw_seeds.push(id.to_string());
+                        }
+                    }
+                }
+            }
+        }
+    }
     let mut seeds: Vec<String> = Vec::with_capacity(raw_seeds.len());
     {
         let mut seen: HashSet<&str> = HashSet::with_capacity(raw_seeds.len());
@@ -846,7 +901,6 @@ pub async fn ego(
     let include_nodes = params.include_nodes.unwrap_or(false);
     let include_evidence = params.include_evidence.unwrap_or(true);
 
-    let index = edges_index(&brain);
     let Ok(idx) = state.engine.get_index(&index) else {
         return error_response(
             StatusCode::NOT_FOUND,
@@ -1300,8 +1354,8 @@ pub async fn overview(
         .unwrap_or(Value::Null);
     let (types, types_other) = terms_list(&aggs, "by_type", "type", "live");
     let (detectors, detectors_other) = terms_list(&aggs, "by_detector", "detector", "live");
-    let (hubs_out, hubs_out_other) = terms_list(&aggs, "top_src", "id", "live_edges");
-    let (hubs_in, hubs_in_other) = terms_list(&aggs, "top_dst", "id", "live_edges");
+    let (mut hubs_out, hubs_out_other) = terms_list(&aggs, "top_src", "id", "live_edges");
+    let (mut hubs_in, hubs_in_other) = terms_list(&aggs, "top_dst", "id", "live_edges");
 
     // 3. Created-over-time histogram (all asserted edges, not just live —
     // the timeline shows assertion activity, invalidation does not erase it).
@@ -1369,6 +1423,61 @@ pub async fn overview(
     } else {
         0
     };
+
+    // Hydrate human-readable `path` and `title` on overview hubs (bounded to
+    // at most the top 40 hub ids) so callers never have to decode opaque hex ids.
+    if !existing.is_empty() && (!hubs_out.is_empty() || !hubs_in.is_empty()) {
+        let mut hub_ids: Vec<String> = Vec::new();
+        for h in hubs_out.iter().chain(hubs_in.iter()) {
+            if let Some(id) = h.get("id").and_then(Value::as_str) {
+                if !hub_ids.iter().any(|x| x == id) {
+                    hub_ids.push(id.to_string());
+                }
+            }
+        }
+        if !hub_ids.is_empty() {
+            let hydrate_body = EsSearchBody {
+                query: Some(json!({ "ids": { "values": hub_ids } })),
+                size: hub_ids.len(),
+                source: Some(json!(["ax_path", "path", "title"])),
+                ..Default::default()
+            };
+            if let Ok(resp) =
+                overview_search(&state, &existing.join(","), &principal, hydrate_body).await
+            {
+                let mut meta: HashMap<String, (Option<String>, Option<String>)> = HashMap::new();
+                if let Some(hits) = resp.pointer("/hits/hits").and_then(Value::as_array) {
+                    for hit in hits {
+                        let Some(id) = hit.get("_id").and_then(Value::as_str) else {
+                            continue;
+                        };
+                        let src = hit.get("_source").unwrap_or(&Value::Null);
+                        let p = src
+                            .get("ax_path")
+                            .or_else(|| src.get("path"))
+                            .and_then(Value::as_str)
+                            .map(String::from);
+                        let t = src.get("title").and_then(Value::as_str).map(String::from);
+                        meta.insert(id.to_string(), (p, t));
+                    }
+                }
+                for h in hubs_out.iter_mut().chain(hubs_in.iter_mut()) {
+                    if let Some(id) = h.get("id").and_then(Value::as_str).map(String::from) {
+                        if let Some((p, t)) = meta.get(&id) {
+                            if let Some(obj) = h.as_object_mut() {
+                                if let Some(path_val) = p {
+                                    obj.insert("path".into(), json!(path_val));
+                                }
+                                if let Some(title_val) = t {
+                                    obj.insert("title".into(), json!(title_val));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     Json(json!({
         "brain": brain,
@@ -2183,6 +2292,113 @@ mod tests {
         assert_eq!(
             b["not_shown"]["dangling_ids"],
             json!(["note-delta", "note-gamma"])
+        );
+    }
+
+    #[tokio::test]
+    async fn ego_path_seeds_all_sections_and_overview_hydrates_hubs() {
+        let state = test_state();
+        link_fixture(&state).await;
+
+        async fn put_node(state: &AppState, id: &str, doc: Value) {
+            let resp = es_compat::index_doc(
+                State(state.clone()),
+                Path((".xerj-memory-notes".to_string(), id.to_string())),
+                Query(IndexDocParams::default()),
+                es_compat::document_body(&doc),
+            )
+            .await
+            .into_response();
+            let (s, b) = drain_json(resp).await;
+            assert!(s.is_success(), "storing node {id} failed: {b}");
+        }
+
+        // Two section docs sharing one file path (`notes/shared.md`), plus gamma.
+        put_node(
+            &state,
+            "note-alpha",
+            json!({ "title": "Alpha", "ax_path": "notes/shared.md" }),
+        )
+        .await;
+        put_node(
+            &state,
+            "note-beta",
+            json!({ "title": "Beta", "ax_path": "notes/shared.md" }),
+        )
+        .await;
+        put_node(
+            &state,
+            "note-gamma",
+            json!({ "title": "Gamma", "path": "notes/gamma.md" }),
+        )
+        .await;
+
+        // `ego?path=notes/shared.md` seeds from both `note-alpha` and `note-beta`.
+        let (s, b) = do_ego(
+            &state,
+            "notes",
+            EgoParams {
+                path: Some("notes/shared.md".into()),
+                as_of: Some(AS_OF.to_string()),
+                ..Default::default()
+            },
+        )
+        .await;
+        assert_eq!(s, StatusCode::OK, "{b}");
+        let mut seeds: Vec<&str> = b["seeds"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(Value::as_str)
+            .collect();
+        seeds.sort_unstable();
+        assert_eq!(seeds, vec!["note-alpha", "note-beta"]);
+
+        // Mutual exclusivity: `node` + `path` together → 400.
+        let (s, b) = do_ego(
+            &state,
+            "notes",
+            EgoParams {
+                node: Some("note-alpha".into()),
+                path: Some("notes/shared.md".into()),
+                as_of: Some(AS_OF.to_string()),
+                ..Default::default()
+            },
+        )
+        .await;
+        assert_eq!(s, StatusCode::BAD_REQUEST, "{b}");
+        assert!(b.to_string().contains("mutually exclusive"), "{b}");
+
+        // Overview hubs carry hydrated `path` and `title`.
+        let resp = overview(
+            State(state.clone()),
+            Path("notes".to_string()),
+            Principal::Superuser,
+            Query(OverviewParams {
+                as_of: Some(AS_OF.to_string()),
+                ..Default::default()
+            }),
+        )
+        .await;
+        let (s, b) = drain_json(resp).await;
+        assert_eq!(s, StatusCode::OK, "{b}");
+        assert_eq!(
+            b["hubs"]["out"][0],
+            json!({
+                "id": "note-alpha",
+                "live_edges": 3,
+                "path": "notes/shared.md",
+                "title": "Alpha"
+            })
+        );
+        assert_eq!(
+            b["hubs"]["in"][0],
+            json!({
+                "id": "note-gamma",
+                "live_edges": 3,
+                "path": "notes/gamma.md",
+                "title": "Gamma"
+            })
         );
     }
 }

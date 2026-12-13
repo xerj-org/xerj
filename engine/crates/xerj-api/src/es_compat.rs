@@ -24364,18 +24364,53 @@ async fn search_impl(
                     if !is_keyword {
                         continue;
                     }
-                    let Ok(sample_req) = xerj_query::parse_request(
-                        &json!({"query": {"match_all": {}}, "size": 256}),
-                    ) else {
-                        continue;
-                    };
-                    let Ok(sample) = idx.search(&sample_req).await else {
-                        continue;
-                    };
                     let mut seen = std::collections::BTreeSet::new();
-                    for hit in &sample.hits {
-                        if let Some(v) = hit.source.get(&base).and_then(Value::as_str) {
-                            seen.insert(v.to_string());
+                    // Prefer a columnar `size: 0` terms agg (capped at 26) so
+                    // zero-hit filtered queries on large or vector-bearing
+                    // indices never deserialize 256 full `_source` documents
+                    // just to enumerate a low-cardinality keyword taxonomy.
+                    let used_terms_agg = if let Ok(agg_req) = xerj_query::parse_request(&json!({
+                        "size": 0,
+                        "aggs": { "_v": { "terms": { "field": base, "size": 26 } } }
+                    })) {
+                        if let Ok(agg_res) = idx.search(&agg_req).await {
+                            if let Some(buckets) = agg_res
+                                .aggs
+                                .as_ref()
+                                .and_then(|a| a.get("_v"))
+                                .and_then(|v| v.get("buckets"))
+                                .and_then(Value::as_array)
+                            {
+                                for b in buckets {
+                                    if let Some(k) = b.get("key").and_then(Value::as_str) {
+                                        seen.insert(k.to_string());
+                                    }
+                                }
+                                true
+                            } else {
+                                false
+                            }
+                        } else {
+                            false
+                        }
+                    } else {
+                        false
+                    };
+                    if !used_terms_agg {
+                        let Ok(sample_req) = xerj_query::parse_request(&json!({
+                            "query": {"match_all": {}},
+                            "size": 256,
+                            "_source": [base]
+                        })) else {
+                            continue;
+                        };
+                        let Ok(sample) = idx.search(&sample_req).await else {
+                            continue;
+                        };
+                        for hit in &sample.hits {
+                            if let Some(v) = hit.source.get(&base).and_then(Value::as_str) {
+                                seen.insert(v.to_string());
+                            }
                         }
                     }
                     // High-cardinality fields (ids, paths) would produce a
@@ -26145,7 +26180,19 @@ pub(crate) async fn process_bulk_body(
     // `@timestamp`. Two docs collapse (later overwrites earlier) ONLY when all
     // dimensions and the instant are identical, matching ES. Returns `None`
     // when no action targets a TSDB index, so normal bulk bodies are unchanged.
-    let ts_rewritten = rewrite_bulk_time_series_ids(state, default_index, text);
+    let ts_rewritten = if state.engine.index_settings.is_empty()
+        || !state.engine.index_settings.iter().any(|e| {
+            let s = e.value();
+            s.get("index")
+                .and_then(|ix| ix.get("mode"))
+                .or_else(|| s.get("mode"))
+                .and_then(Value::as_str)
+                == Some("time_series")
+        }) {
+        None
+    } else {
+        rewrite_bulk_time_series_ids(state, default_index, text)
+    };
     let _ts_rewritten_memory = ts_rewritten.as_ref().map(|replacement| {
         xerj_engine::ingest_memory::Retained::new(
             xerj_engine::ingest_memory::Category::HttpRewriteBuffer,
@@ -26193,11 +26240,13 @@ pub(crate) async fn process_bulk_body(
     {
         (refused, Vec::new())
     } else {
-        (
-            xerj_engine::bulk::process_bulk_with_opts(&state.engine, default_index, text_ref, opts)
-                .await,
-            Vec::new(),
+        xerj_engine::bulk::process_bulk_with_opts_and_wire(
+            &state.engine,
+            default_index,
+            text_ref,
+            opts,
         )
+        .await
     };
     let took_ms = result.took_ms;
     let errors = result.errors;
@@ -26208,6 +26257,129 @@ pub(crate) async fn process_bulk_body(
     // per ES bulk semantics, and the client is expected to read per-item
     // statuses.
     let all_backpressure = !result.items.is_empty() && result.items.iter().all(|i| i.status == 429);
+
+    // Fast path (hot bulk-ingest): check once whether any index declares
+    // `disable_sequence_numbers`. When none does and all items succeeded
+    // without `_source` echoing, stream the ES bulk JSON directly into one
+    // pre-sized buffer — avoiding `Vec<EsBulkItem>`, per-item String clones,
+    // and `#[serde(flatten)]`'s internal `serde::Content` buffering.
+    let seq_disabled_anywhere = state.engine.index_settings.iter().any(|e| {
+        let s = e.value();
+        let as_bool = |val: &Value| {
+            val.as_bool()
+                .unwrap_or_else(|| val.as_str().map(|x| x == "true").unwrap_or(false))
+        };
+        s.pointer("/index/disable_sequence_numbers")
+            .map(as_bool)
+            .unwrap_or(false)
+            || s.get("index")
+                .and_then(|i| i.get("index.disable_sequence_numbers"))
+                .map(as_bool)
+                .unwrap_or(false)
+            || s.get("index.disable_sequence_numbers")
+                .map(as_bool)
+                .unwrap_or(false)
+    });
+
+    if !seq_disabled_anywhere
+        && !errors
+        && result
+            .items
+            .iter()
+            .all(|i| i.error.is_none() && i.get_source.is_none() && (200..300).contains(&i.status))
+    {
+        use std::io::Write as _;
+        let mut docs_indexed_tally: std::collections::HashMap<String, u64> =
+            std::collections::HashMap::new();
+        let mut audited_index_names: std::collections::BTreeSet<String> =
+            std::collections::BTreeSet::new();
+        let mut cached_idx: Option<(String, std::sync::Arc<xerj_engine::Index>)> = None;
+        let item_count = result.items.len();
+        let mut buf: Vec<u8> = Vec::with_capacity(64 + item_count * 192);
+        let _ = write!(buf, "{{\"took\":{},\"errors\":false,\"items\":[", took_ms);
+        let write_json_str = |out: &mut Vec<u8>, s: &str| {
+            if s.bytes().any(|b| b == b'"' || b == b'\\' || b < 0x20) {
+                let _ = serde_json::to_writer(&mut *out, s);
+            } else {
+                out.push(b'"');
+                out.extend_from_slice(s.as_bytes());
+                out.push(b'"');
+            }
+        };
+        for (ordinal, item) in result.items.into_iter().enumerate() {
+            if ordinal > 0 {
+                buf.push(b',');
+            }
+            if !audited_index_names.contains(&item.index) {
+                audited_index_names.insert(item.index.clone());
+            }
+            if matches!(item.action.as_str(), "index" | "create" | "update") {
+                if let Some(count) = docs_indexed_tally.get_mut(&item.index) {
+                    *count += 1;
+                } else {
+                    docs_indexed_tally.insert(item.index.clone(), 1);
+                }
+            }
+            let (version, seq_no) = if let Some((v, s)) = wire.get(ordinal).copied().flatten() {
+                (v, s)
+            } else {
+                let idx_ref = match &cached_idx {
+                    Some((name, idx)) if name == &item.index => Some(std::sync::Arc::clone(idx)),
+                    _ => match state.engine.get_index(&item.index) {
+                        Ok(idx) => {
+                            cached_idx = Some((item.index.clone(), std::sync::Arc::clone(&idx)));
+                            Some(idx)
+                        }
+                        Err(_) => None,
+                    },
+                };
+                idx_ref
+                    .map(|idx| idx.lookup_version_and_seq_no(&item.id))
+                    .unwrap_or((1, 0))
+            };
+            let action_key = match item.action.as_str() {
+                "index" => "index",
+                "create" => "create",
+                "update" => "update",
+                "delete" => "delete",
+                _ => "index",
+            };
+            let result_str = item.result.as_deref().unwrap_or("deleted");
+            buf.extend_from_slice(b"{\"");
+            buf.extend_from_slice(action_key.as_bytes());
+            buf.extend_from_slice(b"\":{\"_index\":");
+            write_json_str(&mut buf, &item.index);
+            buf.extend_from_slice(b",\"_id\":");
+            write_json_str(&mut buf, &item.id);
+            let _ = write!(buf, ",\"_version\":{},\"result\":", version);
+            write_json_str(&mut buf, result_str);
+            let _ = write!(
+                buf,
+                ",\"_shards\":{{\"total\":1,\"successful\":1,\"failed\":0}},\"_seq_no\":{},\"_primary_term\":1,\"status\":{}}}}}",
+                seq_no, item.status
+            );
+        }
+        buf.extend_from_slice(b"]}");
+
+        for (idx_name, n) in &docs_indexed_tally {
+            state.metrics.record_docs_indexed(idx_name, *n);
+        }
+        let audit_note = crate::audit_mw::AuditNote(format!(
+            "items={} failed=0 indices=[{}] took={took_ms}ms",
+            item_count,
+            render_index_list(&audited_index_names),
+        ));
+        let mut r = (
+            [(
+                axum::http::header::CONTENT_TYPE,
+                axum::http::HeaderValue::from_static("application/json"),
+            )],
+            buf,
+        )
+            .into_response();
+        r.extensions_mut().insert(audit_note);
+        return r;
+    }
 
     // RC4 W4 item 2: tally successfully-written docs per index so the
     // `docs_indexed` / `docs_indexed_by_index` counters reflect bulk ingest.
@@ -26223,14 +26395,21 @@ pub(crate) async fn process_bulk_body(
     let mut audited_index_names: std::collections::BTreeSet<String> =
         std::collections::BTreeSet::new();
     let mut items: Vec<EsBulkItem> = Vec::with_capacity(result.items.len());
+    let mut cached_idx: Option<(String, std::sync::Arc<xerj_engine::Index>)> = None;
     for (ordinal, item) in result.items.into_iter().enumerate() {
         let failed = item.error.is_some() || !(200..300).contains(&item.status);
         if failed {
             failed_items += 1;
         }
-        audited_index_names.insert(item.index.clone());
+        if !audited_index_names.contains(&item.index) {
+            audited_index_names.insert(item.index.clone());
+        }
         if !failed && matches!(item.action.as_str(), "index" | "create" | "update") {
-            *docs_indexed_tally.entry(item.index.clone()).or_insert(0) += 1;
+            if let Some(count) = docs_indexed_tally.get_mut(&item.index) {
+                *count += 1;
+            } else {
+                docs_indexed_tally.insert(item.index.clone(), 1);
+            }
         }
         let get = item.get_source.clone().map(|s| {
             serde_json::json!({
@@ -26253,16 +26432,18 @@ pub(crate) async fn process_bulk_body(
                 Some(crate::responses::EsShards::single_success()),
             )
         } else {
-            let (version, seq_no) = state
-                .engine
-                .get_index(&item.index)
-                .ok()
-                .map(|idx| {
-                    (
-                        idx.lookup_version(&item.id).unwrap_or(1),
-                        idx.lookup_seq_no(&item.id).unwrap_or(0),
-                    )
-                })
+            let idx_ref = match &cached_idx {
+                Some((name, idx)) if name == &item.index => Some(std::sync::Arc::clone(idx)),
+                _ => match state.engine.get_index(&item.index) {
+                    Ok(idx) => {
+                        cached_idx = Some((item.index.clone(), std::sync::Arc::clone(&idx)));
+                        Some(idx)
+                    }
+                    Err(_) => None,
+                },
+            };
+            let (version, seq_no) = idx_ref
+                .map(|idx| idx.lookup_version_and_seq_no(&item.id))
                 .unwrap_or((1, 0));
             (
                 Some(version),
@@ -26332,31 +26513,6 @@ pub(crate) async fn process_bulk_body(
         items,
     };
 
-    // Fast path (hot bulk-ingest): the Value round-trip below exists ONLY to
-    // patch `_seq_no`/`_primary_term` sentinels for indices that declare
-    // `disable_sequence_numbers`. Scan the (small) settings map ONCE per
-    // request; when no index declares the flag — the overwhelmingly common
-    // case — serialize the typed response directly. The old shape paid
-    // struct→Value (≈100 k node allocs for a 10 k-item batch), a per-item
-    // DashMap get + full settings-Value clone, and then a SECOND
-    // serialization of the Value to bytes, on every bulk response.
-    let seq_disabled_anywhere = state.engine.index_settings.iter().any(|e| {
-        let s = e.value();
-        let as_bool = |val: &Value| {
-            val.as_bool()
-                .unwrap_or_else(|| val.as_str().map(|x| x == "true").unwrap_or(false))
-        };
-        s.pointer("/index/disable_sequence_numbers")
-            .map(as_bool)
-            .unwrap_or(false)
-            || s.get("index")
-                .and_then(|i| i.get("index.disable_sequence_numbers"))
-                .map(as_bool)
-                .unwrap_or(false)
-            || s.get("index.disable_sequence_numbers")
-                .map(as_bool)
-                .unwrap_or(false)
-    });
     if !seq_disabled_anywhere {
         let mut r = Json(&resp).into_response();
         r.extensions_mut().insert(audit_note);
@@ -54923,6 +55079,18 @@ pub(crate) fn rewrite_bulk_time_series_ids(
     default_index: Option<&str>,
     text: &str,
 ) -> Option<String> {
+    if state.engine.index_settings.is_empty()
+        || !state.engine.index_settings.iter().any(|e| {
+            let s = e.value();
+            s.get("index")
+                .and_then(|ix| ix.get("mode"))
+                .or_else(|| s.get("mode"))
+                .and_then(Value::as_str)
+                == Some("time_series")
+        })
+    {
+        return None;
+    }
     let mut out = String::with_capacity(text.len());
     let mut lines = text.lines();
     let mut changed = false;

@@ -2551,7 +2551,7 @@ impl IndexStore {
             // size — ~90 ms serialise + ~25 ms LZ4 per 31k-doc flush,
             // ~3 s of background CPU per 1M ingested docs).  Small or
             // mixed segments keep the exact legacy behaviour.
-            const SKIP_JSON_MIN_DOCS: usize = 4096;
+            const SKIP_JSON_MIN_DOCS: usize = 128;
             let skip_json = all_parsed && live_entries.len() >= SKIP_JSON_MIN_DOCS && !parity;
 
             let t_ser = std::time::Instant::now();
@@ -2903,11 +2903,31 @@ impl IndexStore {
     /// caller to WARN on, never as a flush failure.
     pub fn after_flush_publish(&self, drained: &DrainedMemtable, meta: &SegmentMeta) -> Result<()> {
         let entries = &drained.entries;
-        let segment_id = meta.id.as_str();
         let doc_count = entries.iter().filter(|e| e.source.is_some()).count() as u64;
         let min_seq = entries.iter().map(|e| e.seq_no).min().unwrap_or(0);
         let max_seq = entries.iter().map(|e| e.seq_no).max().unwrap_or(0);
+        self.after_flush_publish_inner(meta.id.as_str(), doc_count, min_seq, max_seq)
+    }
 
+    /// Variant of [`after_flush_publish`] that takes only [`SegmentMeta`] so
+    /// callers can drop the drained memtable before running asynchronous
+    /// post-publish maintenance (preserving `#2427` bounded RSS).
+    pub fn after_flush_publish_meta(&self, meta: &SegmentMeta) -> Result<()> {
+        self.after_flush_publish_inner(
+            meta.id.as_str(),
+            meta.doc_count,
+            meta.min_seq_no,
+            meta.max_seq_no,
+        )
+    }
+
+    fn after_flush_publish_inner(
+        &self,
+        segment_id: &str,
+        doc_count: u64,
+        min_seq: u64,
+        max_seq: u64,
+    ) -> Result<()> {
         // Issue #965 — object-store mode: publish the bucket catalog NOW, on
         // every flush (not only on WAL-maintenance ticks), so that a flush
         // that returned successfully is bucket-durable — the property the
@@ -5931,6 +5951,42 @@ impl IndexStore {
         Self::parse_raw_batch(batch.docs)
     }
 
+    /// Validate document size and JSON nesting depth for a batch whose JSON DOM
+    /// was already parsed (e.g. during bulk parsing / type coercion), skipping
+    /// redundant `serde_json::from_slice` passes over the same bytes.
+    pub fn validate_preparsed_raw_batch(
+        docs: Vec<(
+            String,
+            std::sync::Arc<[u8]>,
+            std::sync::Arc<serde_json::Value>,
+        )>,
+    ) -> Result<ValidatedRawBatch> {
+        use rayon::prelude::*;
+        docs.par_iter()
+            .enumerate()
+            .map(|(position, (doc_id, source_bytes, _))| {
+                reject_oversized_indexed_document(doc_id, position + 1, source_bytes)?;
+                validate_raw_json_nesting(source_bytes).map_err(|reason| {
+                    StorageError::RawBatchValidation {
+                        doc_id: doc_id.clone(),
+                        position: position + 1,
+                        reason,
+                    }
+                })
+            })
+            .collect::<Result<()>>()?;
+        let mut raw_docs = Vec::with_capacity(docs.len());
+        let mut parsed = Vec::with_capacity(docs.len());
+        for (doc_id, source_bytes, value) in docs {
+            raw_docs.push((doc_id, source_bytes));
+            parsed.push(value);
+        }
+        Ok(ValidatedRawBatch {
+            docs: raw_docs,
+            parsed: Some(parsed),
+        })
+    }
+
     /// Append a validated raw batch to the WAL and publish its documents in
     /// the version map as memtable-resident.
     pub fn wal_append_batch_raw(&self, batch: &ValidatedRawBatch) -> Result<Vec<SeqNo>> {
@@ -5968,62 +6024,97 @@ impl IndexStore {
         let start_seq = self
             .seq_counter
             .fetch_add(n, std::sync::atomic::Ordering::AcqRel);
-        let mut seq_nos: Vec<SeqNo> = Vec::with_capacity(docs.len());
+        let seq_nos: Vec<SeqNo> = (0..docs.len()).map(|i| start_seq + i as u64).collect();
 
         let est_total: usize = docs.iter().map(|(id, sb)| id.len() + sb.len() + 100).sum();
-        let mut frames: Vec<u8> = Vec::with_capacity(est_total);
 
-        for (i, (doc_id, source_bytes)) in docs.iter().enumerate() {
-            let seq_no = start_seq + i as u64;
-            seq_nos.push(seq_no);
-
-            let payload_start = frames.len();
-            // Reserve space for entry_len (4) + seq_no (8) + op (1)
-            frames.extend_from_slice(&[0u8; 13]);
-            frames.extend_from_slice(br#"{"Index":{"doc_id":""#);
-            let needs_escape = doc_id.bytes().any(|b| b == b'"' || b == b'\\' || b < 0x20);
-            if needs_escape {
-                for &b in doc_id.as_bytes() {
-                    match b {
-                        b'"' => frames.extend_from_slice(br#"\""#),
-                        b'\\' => frames.extend_from_slice(br#"\\"#),
-                        b'\n' => frames.extend_from_slice(br"\n"),
-                        b'\r' => frames.extend_from_slice(br"\r"),
-                        b'\t' => frames.extend_from_slice(br"\t"),
-                        0x00..=0x1f => {
-                            frames.extend_from_slice(format!("\\u{:04x}", b).as_bytes());
-                        }
-                        _ => frames.push(b),
-                    }
-                }
-            } else {
-                frames.extend_from_slice(doc_id.as_bytes());
-            }
-            frames.extend_from_slice(br#"","source":"#);
-            frames.extend_from_slice(source_bytes);
-            frames.extend_from_slice(b"}}");
-            let payload_end = frames.len();
-
-            let payload_slice = &frames[payload_start + 13..payload_end];
-            let payload_len = payload_slice.len() as u32;
-
-            let mut hasher = crc32fast::Hasher::new();
-            let mut seq_buf = [0u8; 8];
+        fn encode_wal_index_frames_chunk(docs: &[RawJsonDoc], chunk_start_seq: u64) -> Vec<u8> {
             use byteorder::{LittleEndian, WriteBytesExt};
-            (&mut seq_buf[..])
-                .write_u64::<LittleEndian>(seq_no)
-                .unwrap();
-            hasher.update(&seq_buf);
-            hasher.update(&[0x01]); // OP_INDEX
-            hasher.update(payload_slice);
-            let crc = hasher.finalize();
+            let est: usize = docs.iter().map(|(id, sb)| id.len() + sb.len() + 64).sum();
+            let mut frames: Vec<u8> = Vec::with_capacity(est);
+            for (i, (doc_id, source_bytes)) in docs.iter().enumerate() {
+                let seq_no = chunk_start_seq + i as u64;
+                let payload_start = frames.len();
+                // Reserve space for entry_len (4) + seq_no (8) + op (1)
+                frames.extend_from_slice(&[0u8; 13]);
+                frames.extend_from_slice(br#"{"Index":{"doc_id":""#);
+                let needs_escape = doc_id.bytes().any(|b| b == b'"' || b == b'\\' || b < 0x20);
+                if needs_escape {
+                    for &b in doc_id.as_bytes() {
+                        match b {
+                            b'"' => frames.extend_from_slice(br#"\""#),
+                            b'\\' => frames.extend_from_slice(br#"\\"#),
+                            b'\n' => frames.extend_from_slice(br"\n"),
+                            b'\r' => frames.extend_from_slice(br"\r"),
+                            b'\t' => frames.extend_from_slice(br"\t"),
+                            0x00..=0x1f => {
+                                frames.extend_from_slice(format!("\\u{:04x}", b).as_bytes());
+                            }
+                            _ => frames.push(b),
+                        }
+                    }
+                } else {
+                    frames.extend_from_slice(doc_id.as_bytes());
+                }
+                frames.extend_from_slice(br#"","source":"#);
+                frames.extend_from_slice(source_bytes);
+                frames.extend_from_slice(b"}}");
+                let payload_end = frames.len();
 
-            frames[payload_start..payload_start + 4].copy_from_slice(&payload_len.to_le_bytes());
-            frames[payload_start + 4..payload_start + 12].copy_from_slice(&seq_buf);
-            frames[payload_start + 12] = 0x01; // OP_INDEX
-            frames.extend_from_slice(&crc.to_le_bytes());
+                let payload_slice = &frames[payload_start + 13..payload_end];
+                let payload_len = payload_slice.len() as u32;
+
+                let mut hasher = crc32fast::Hasher::new();
+                let mut seq_buf = [0u8; 8];
+                (&mut seq_buf[..])
+                    .write_u64::<LittleEndian>(seq_no)
+                    .unwrap();
+                hasher.update(&seq_buf);
+                hasher.update(&[0x01]); // OP_INDEX
+                hasher.update(payload_slice);
+                let crc = hasher.finalize();
+
+                frames[payload_start..payload_start + 4]
+                    .copy_from_slice(&payload_len.to_le_bytes());
+                frames[payload_start + 4..payload_start + 12].copy_from_slice(&seq_buf);
+                frames[payload_start + 12] = 0x01; // OP_INDEX
+                frames.extend_from_slice(&crc.to_le_bytes());
+            }
+            frames
         }
-        let total_written = frames.len() as u64;
+
+        // Parallelize WAL frame assembly and CRC32 computation across balanced
+        // chunks on large batches so vector-bearing / multi-MB bulks do not
+        // serialize CRC32 on one core.
+        const PARALLEL_WAL_MIN_DOCS: usize = 64;
+        const PARALLEL_WAL_MIN_BYTES: usize = 64 * 1024;
+        let chunks: Option<Vec<Vec<u8>>> =
+            if docs.len() >= PARALLEL_WAL_MIN_DOCS && est_total >= PARALLEL_WAL_MIN_BYTES {
+                use rayon::prelude::*;
+                let n_chunks = (docs.len() / 64).clamp(2, 8);
+                let chunk_size = docs.len().div_ceil(n_chunks);
+                Some(
+                    docs.par_chunks(chunk_size)
+                        .enumerate()
+                        .map(|(chunk_idx, slice)| {
+                            let chunk_start_seq = start_seq + (chunk_idx * chunk_size) as u64;
+                            encode_wal_index_frames_chunk(slice, chunk_start_seq)
+                        })
+                        .collect(),
+                )
+            } else {
+                None
+            };
+
+        let single_frames = if chunks.is_none() {
+            encode_wal_index_frames_chunk(docs, start_seq)
+        } else {
+            Vec::new()
+        };
+        let total_written: u64 = match &chunks {
+            Some(cs) => cs.iter().map(|c| c.len() as u64).sum(),
+            None => single_frames.len() as u64,
+        };
 
         {
             let ws = self.wal_shard_for(&docs[0].0);
@@ -6033,7 +6124,10 @@ impl IndexStore {
             // batch below (group commit).
             let saved_mode = wal.sync_mode();
             wal.set_sync_mode(SyncMode::Batched);
-            wal.append_frames_locked(&frames, total_written)?;
+            match &chunks {
+                Some(cs) => wal.append_frame_chunks_locked(cs, total_written)?,
+                None => wal.append_frames_locked(&single_frames, total_written)?,
+            }
             // RC4 W1 #9 — honor the operator's configured durability.
             // Pre-fix this path fsynced ONLY when the undocumented
             // XERJ_STRICT_SYNC env var was set; `wal_sync = "sync"` in the
@@ -10085,5 +10179,61 @@ mod object_io_runtime_tests {
                 sender.await.unwrap();
             }
         });
+    }
+
+    #[test]
+    fn parallel_wal_batch_raw_roundtrip_and_crash_replay() {
+        use super::{IndexStore, IndexStoreConfig};
+        use std::sync::Arc;
+
+        let dir = tempfile::tempdir().unwrap();
+        let padding = "x".repeat(512);
+        let docs: Vec<(String, Arc<[u8]>, Arc<serde_json::Value>)> = (0..200usize)
+            .map(|i| {
+                let id = format!("doc-{i:04}");
+                let val = serde_json::json!({
+                    "title": format!("entry {i}"),
+                    "pad": padding,
+                    "n": i,
+                });
+                let bytes = Arc::<[u8]>::from(serde_json::to_vec(&val).unwrap());
+                (id, bytes, Arc::new(val))
+            })
+            .collect();
+
+        {
+            let store = IndexStore::open(dir.path(), IndexStoreConfig::default()).unwrap();
+            let batch = IndexStore::validate_preparsed_raw_batch(docs.clone()).unwrap();
+            let seqs = store.wal_append_batch_raw(&batch).unwrap();
+            assert_eq!(seqs.len(), 200);
+            for (i, seq) in seqs.iter().enumerate() {
+                assert_eq!(*seq, (i as u64) + 1);
+            }
+            // Drop without flushing so reopen must replay every frame from WAL.
+        }
+
+        let reopened = IndexStore::open(dir.path(), IndexStoreConfig::default()).unwrap();
+        assert_eq!(reopened.version_map.live_count(), 200);
+        let drained = reopened
+            .take_memtable_for_flush()
+            .expect("replayed WAL entries must populate memtable");
+        assert_eq!(drained.entries.len(), 200);
+        let by_id: std::collections::HashMap<String, (u64, serde_json::Value)> = drained
+            .entries
+            .into_iter()
+            .map(|e| {
+                (
+                    e.doc_id,
+                    (e.seq_no, e.source.expect("live entry").as_ref().clone()),
+                )
+            })
+            .collect();
+        for (i, (id, _, expected)) in docs.iter().enumerate() {
+            let (seq, got) = by_id
+                .get(id)
+                .unwrap_or_else(|| panic!("missing replayed doc {id}"));
+            assert_eq!(*seq, (i as u64) + 1, "seq_no mismatch for doc {i}");
+            assert_eq!(got, expected.as_ref(), "payload mismatch for doc {i}");
+        }
     }
 }

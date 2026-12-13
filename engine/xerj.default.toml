@@ -612,12 +612,12 @@ turbo_fast_analyzer = false
 # How long a shard flush waits for a flush-admission permit before failing.
 # The wait is before the memtable is frozen, so a timeout loses no documents
 # and the flush can be retried.
-flush_admit_timeout_secs = 120
+flush_admit_timeout_secs = 300
 
 # How long one index's flush may run before refresh reports that index as
 # failed and moves on. A publication already past the freeze is not cancelled.
 # Must be at least flush_admit_timeout_secs.
-flush_timeout_secs = 300
+flush_timeout_secs = 600
 
 # ── Cluster (6 settings, all commented out below) ─────────────────────────────
 #

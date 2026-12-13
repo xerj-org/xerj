@@ -1,0 +1,54 @@
+# LEANE — Lean-Compatible Evidence Wire Grammar
+
+LEANE is XERJ's default token-efficient wire format for `xerj search`, `xerj def`, `xerj prefetch`, and MCP `xerj_search` / `xerj_def`. It replaces MEATL's quoted `p="...\n..."` attribute (which corrupted 47.5% of escaped newlines across BPE tokenizers) with **1-space-indented verbatim blocks** and **`in <dir>/` path prefix factoring**.
+
+## Wire Grammar (Tool → Agent)
+
+Every line in a LEANE wire response is one of:
+
+```text
+in <dir>/
+ok <loc>[,<l2>,<l3>] [: <kind>] [#<score>] [weak] [archived] [| <notes>]
+ <verbatim passage line 1>
+ <verbatim passage line 2>
+no "<query>" : <reason>
+weak <reason> [| fix: <command>]
+mode <note>
+```
+
+### Rules
+1. **Directory factoring (`in <dir>/`):** Emitted when two or more consecutive hits share the same parent directory. Bare filenames (containing no `/`) under `ok` resolve relative to the active `in <dir>/`; any `<loc>` containing `/` is always root-relative. `in .` resets to root before a bare root-level filename.
+2. **Sibling lines (`:20,131,214`):** Additional matched line numbers in the same file are comma-appended directly to `<path:line>`.
+3. **Verbatim passages (` <line>`):** Lines starting with a single ASCII space immediately following an `ok` line belong to that hit's passage — zero quoting, zero `\n` escaping, zero BPE token corruption. Weak hits (score below half the page's top score) keep their header and a quarter of their passage budget.
+4. **Honest abstention (`no`):** Zero-hit searches emit `no "<query>" : <reason>` (e.g. `zero-hits`, `no-index`, `scope-empty`, `corpus-mismatch`).
+5. **Freshness / caveats (`weak`):** Stale-index notices emit `weak index-stale | fix: <command>`.
+
+### Example
+
+```text
+in src/indexer/
+ok log_merge_policy.rs:20,131,214 : struct
+ pub struct LogMergePolicy {
+     pub min_merge_size: usize,
+ }
+ok mod.rs:50 : type
+ pub type Policy = LogMergePolicy;
+```
+
+## Optional Verification Extensions (Agent → Agent Audits)
+
+For security audits, invariant checks, and cross-agent verification handoffs (opt-in, not emitted by default retrieval), agents may pair LEANE wire locators with Lean-style typed propositions:
+
+```text
+req <name> : <predicate> @ <path:line> by <witness>
+inv <name> : <predicate> @ <path:line> by <witness>
+flow <name> : <kind> := <src> -[<via>]-> <sink> by <witness>
+```
+
+Allowed witnesses: `by ast`, `by schema`, `by test:<name>`, `by proof:<ref>`, `by manual`, or `sorry` / `by sorry` when unverified. Never emit `by test:<name>` unless the named test was actually verified to exist and pass on the current tree; otherwise mark `sorry`.
+
+## Backwards Compatibility
+
+- Legacy prose output: `--text` / `--prose` (CLI) or `format: "compact"` (MCP).
+- Legacy MEATL output: `--meatl` / `--meatl-passage` (CLI) or `format: "meatl"` / `"meatl_passage"` (MCP).
+- Raw engine JSON: `--json` (CLI) or `format: "json"` (MCP).

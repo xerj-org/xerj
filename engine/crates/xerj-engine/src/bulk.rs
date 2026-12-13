@@ -137,6 +137,7 @@ async fn publish_prepared_batch(
     index_name: &str,
     prepared: Vec<(usize, String, Result<Value>)>,
     items: &mut [Option<BulkItemResult>],
+    wire: &mut [Option<(u64, u64)>],
 ) -> bool {
     let mut errors = false;
     let mut docs = Vec::with_capacity(prepared.len());
@@ -150,7 +151,12 @@ async fn publish_prepared_batch(
                 };
                 match serde_json::to_vec(&source) {
                     Ok(bytes) => {
-                        docs.push((item_idx, id, std::sync::Arc::<[u8]>::from(bytes)));
+                        docs.push((
+                            item_idx,
+                            id,
+                            std::sync::Arc::<[u8]>::from(bytes),
+                            Some(std::sync::Arc::new(source)),
+                        ));
                         continue;
                     }
                     Err(e) => (id, 500, e.to_string()),
@@ -170,7 +176,7 @@ async fn publish_prepared_batch(
         });
         errors = true;
     }
-    errors | publish_explicit_id_batch(idx, index_name, docs, items).await
+    errors | publish_explicit_id_batch(idx, index_name, docs, items, wire).await
 }
 
 /// Publish `index` actions that carry an `_id` as one batch and fill their
@@ -178,8 +184,14 @@ async fn publish_prepared_batch(
 async fn publish_explicit_id_batch(
     idx: &crate::index::Index,
     index_name: &str,
-    docs: Vec<(usize, String, std::sync::Arc<[u8]>)>,
+    docs: Vec<(
+        usize,
+        String,
+        std::sync::Arc<[u8]>,
+        Option<std::sync::Arc<Value>>,
+    )>,
     items: &mut [Option<BulkItemResult>],
+    wire: &mut [Option<(u64, u64)>],
 ) -> bool {
     if docs.is_empty() {
         return false;
@@ -190,25 +202,31 @@ async fn publish_explicit_id_batch(
     let mut slots = Vec::with_capacity(docs.len());
     let batch = docs
         .into_iter()
-        .map(|(item_idx, id, bytes)| {
+        .map(|(item_idx, id, bytes, parsed)| {
             slots.push((item_idx, id.clone()));
-            (id, bytes)
+            (id, bytes, parsed)
         })
         .collect();
-    match idx.index_batch_explicit_ids_raw(batch).await {
+    let can_emit_wire = !idx.has_external_versions();
+    match idx.index_batch_explicit_ids_preparsed(batch).await {
         Ok(results) => {
             for ((item_idx, id), result) in slots.into_iter().zip(results) {
                 items[item_idx] = Some(match result {
-                    Ok(resp) => BulkItemResult {
-                        action: "index".into(),
-                        index: index_name.to_string(),
-                        id: resp.id,
-                        // 201 for a new doc, 200 for an overwrite (ES).
-                        status: if resp.result == "updated" { 200 } else { 201 },
-                        result: Some(resp.result),
-                        error: None,
-                        get_source: None,
-                    },
+                    Ok(resp) => {
+                        if can_emit_wire {
+                            wire[item_idx] = Some((resp.version, resp.seq_no.saturating_sub(1)));
+                        }
+                        BulkItemResult {
+                            action: "index".into(),
+                            index: index_name.to_string(),
+                            id: resp.id,
+                            // 201 for a new doc, 200 for an overwrite (ES).
+                            status: if resp.result == "updated" { 200 } else { 201 },
+                            result: Some(resp.result),
+                            error: None,
+                            get_source: None,
+                        }
+                    }
                     Err(e) => {
                         errors = true;
                         BulkItemResult {
@@ -670,6 +688,20 @@ pub async fn process_bulk_with_opts(
     body: &str,
     opts: BulkOpts,
 ) -> BulkResult {
+    process_bulk_with_opts_and_wire(engine, default_index, body, opts)
+        .await
+        .0
+}
+
+/// Variant of [`process_bulk_with_opts`] that also returns per-item wire
+/// `(_version, _seq_no)` pairs for local batch writes so the HTTP layer can
+/// build the ES bulk response without re-probing `version_map` per item.
+pub async fn process_bulk_with_opts_and_wire(
+    engine: &Engine,
+    default_index: Option<&str>,
+    body: &str,
+    opts: BulkOpts,
+) -> (BulkResult, Vec<Option<(u64, u64)>>) {
     use rayon::prelude::*;
 
     let started = std::time::Instant::now();
@@ -690,19 +722,22 @@ pub async fn process_bulk_with_opts(
         Some(g) => match g.acquire_bulk().await {
             Ok(p) => Some(p),
             Err(e) => {
-                return BulkResult {
-                    took_ms: started.elapsed().as_millis() as u64,
-                    errors: true,
-                    items: vec![BulkItemResult {
-                        action: "bulk".to_string(),
-                        index: default_index.unwrap_or("").to_string(),
-                        id: String::new(),
-                        status: 503,
-                        result: None,
-                        error: Some(e.to_string()),
-                        get_source: None,
-                    }],
-                };
+                return (
+                    BulkResult {
+                        took_ms: started.elapsed().as_millis() as u64,
+                        errors: true,
+                        items: vec![BulkItemResult {
+                            action: "bulk".to_string(),
+                            index: default_index.unwrap_or("").to_string(),
+                            id: String::new(),
+                            status: 503,
+                            result: None,
+                            error: Some(e.to_string()),
+                            get_source: None,
+                        }],
+                    },
+                    Vec::new(),
+                );
             }
         },
         None => None,
@@ -722,24 +757,27 @@ pub async fn process_bulk_with_opts(
     // `parsed` (the ~300 B/action amplifiers).
     let max_actions = engine.config().limits.max_actions_per_bulk;
     if max_actions > 0 && lines.len() > max_actions * 2 {
-        return BulkResult {
-            took_ms: started.elapsed().as_millis() as u64,
-            errors: true,
-            items: vec![BulkItemResult {
-                action: "bulk".to_string(),
-                index: default_index.unwrap_or("").to_string(),
-                id: String::new(),
-                status: 413,
-                result: None,
-                error: Some(format!(
-                    "bulk request contains {} lines (~{} actions); exceeds max_actions_per_bulk of {}",
-                    lines.len(),
-                    lines.len() / 2,
-                    max_actions,
-                )),
-                get_source: None,
-            }],
-        };
+        return (
+            BulkResult {
+                took_ms: started.elapsed().as_millis() as u64,
+                errors: true,
+                items: vec![BulkItemResult {
+                    action: "bulk".to_string(),
+                    index: default_index.unwrap_or("").to_string(),
+                    id: String::new(),
+                    status: 413,
+                    result: None,
+                    error: Some(format!(
+                        "bulk request contains {} lines (~{} actions); exceeds max_actions_per_bulk of {}",
+                        lines.len(),
+                        lines.len() / 2,
+                        max_actions,
+                    )),
+                    get_source: None,
+                }],
+            },
+            Vec::new(),
+        );
     }
 
     // M5.3 — PARALLEL NDJSON PARSE.
@@ -826,15 +864,32 @@ pub async fn process_bulk_with_opts(
                 // The refusal frees nothing by itself; ask for the drain on
                 // this 429 like `Index::governor_write_gate` (#2321).
                 crate::engine::request_memory_pressure_drain();
-                return BulkResult {
-                    took_ms: started.elapsed().as_millis() as u64,
-                    errors: true,
-                    items: refuse_every_action(&pairs, default_index, &EngineError::Common(e)),
-                };
+                return (
+                    BulkResult {
+                        took_ms: started.elapsed().as_millis() as u64,
+                        errors: true,
+                        items: refuse_every_action(&pairs, default_index, &EngineError::Common(e)),
+                    },
+                    Vec::new(),
+                );
             }
         },
         None => None,
     };
+    let mut wire: Vec<Option<(u64, u64)>> = vec![None; items.len()];
+
+    // Pre-check whether any mapped index carries `semantic_text`. For normal
+    // non-semantic indices, `index` actions parse directly into `Value` ONCE
+    // during the parallel pass below and hand that `Arc<Value>` straight into
+    // coercion and `index_batch_turbo_preparsed` (collapsing 4 parses -> 1).
+    let any_mapped_semantic = engine.index_mappings.iter().any(|m| {
+        let props = m.get("properties").cloned().or_else(|| {
+            m.get("mappings")
+                .and_then(|mm| mm.get("properties"))
+                .cloned()
+        });
+        mapping_has_semantic_text(&props.unwrap_or(Value::Null))
+    });
 
     // Step 2: parallel parse.  Each tuple yields either a
     // `ParsedAction` or an `ErrItem`.  The order of the output
@@ -1237,81 +1292,137 @@ pub async fn process_bulk_with_opts(
                     // — silent data loss. ES rejects the item with a 400
                     // `document_parsing_exception` instead; mirror that.
                     if action_type == "index" {
-                        if let Err(e) =
-                            serde_json::from_slice::<serde::de::IgnoredAny>(dl.as_bytes())
-                        {
-                            return ParseOutcome::Err(
-                                BulkItemResult {
-                                    action: action_type.to_string(),
-                                    index: target_index,
-                                    id: doc_id.clone().unwrap_or_default(),
-                                    status: 400,
-                                    result: None,
-                                    error: Some(malformed_document_reason(
-                                        doc_id.as_deref(),
+                        let skip_value_parse = any_mapped_semantic
+                            || semantic_lifecycle_hook_installed(&target_index)
+                            || (!engine.index_mappings.contains_key(&target_index)
+                                && engine.absent_index_template_has_semantic_text(&target_index));
+                        if !skip_value_parse {
+                            // Single-pass DOM parse for non-semantic `index`
+                            // actions: validates syntax, UTF-16 surrogates, and
+                            // top-level object shape in one pass, and hands the
+                            // parsed `Value` straight to coercion and
+                            // `index_batch_turbo_preparsed` (eliminating 3
+                            // redundant full-document JSON parses).
+                            match serde_json::from_slice::<Value>(dl.as_bytes()) {
+                                Ok(v) if v.is_object() => {
+                                    let bytes: std::sync::Arc<[u8]> =
+                                        std::sync::Arc::from(dl.as_bytes());
+                                    (Some(v), bytes)
+                                }
+                                Ok(_) => {
+                                    return ParseOutcome::Err(
+                                        BulkItemResult {
+                                            action: action_type.to_string(),
+                                            index: target_index,
+                                            id: doc_id.unwrap_or_default(),
+                                            status: 400,
+                                            result: None,
+                                            error: Some(
+                                                "failed to parse: invalid document JSON: \
+                                                 document body must be a JSON object"
+                                                    .to_string(),
+                                            ),
+                                            get_source: None,
+                                        },
                                         *item_index,
-                                        &e,
-                                    )),
-                                    get_source: None,
-                                },
-                                *item_index,
-                            );
-                        }
-                        // ES requires the doc body to be a JSON object;
-                        // a bare array / scalar is rejected per-item
-                        // (ES 8.13: `not_x_content_exception`; we report
-                        // the same condition as a 400 parse error).
-                        let is_object = dl
-                            .as_bytes()
-                            .iter()
-                            .find(|b| !b" \t\r\n".contains(b))
-                            .map(|b| *b == b'{')
-                            .unwrap_or(false);
-                        if !is_object {
-                            return ParseOutcome::Err(
-                                BulkItemResult {
-                                    action: action_type.to_string(),
-                                    index: target_index,
-                                    id: doc_id.unwrap_or_default(),
-                                    status: 400,
-                                    result: None,
-                                    error: Some(
-                                        "failed to parse: invalid document JSON: \
-                                         document body must be a JSON object"
-                                            .to_string(),
-                                    ),
-                                    get_source: None,
-                                },
-                                *item_index,
-                            );
-                        }
-                        // `IgnoredAny` above does not decode string escapes,
-                        // so an unpaired UTF-16 surrogate (`"a\ud83db"`) slips
-                        // through here but is rejected by the batch `Value`
-                        // parse on the turbo-raw ingest path — failing every
-                        // other document grouped with it (issue #1304). Reject
-                        // it per-item now so ES's bulk contract holds: the one
-                        // bad document errors and its neighbours still index.
-                        if let Some(detail) = lone_surrogate_escape_reason(dl.as_bytes()) {
-                            return ParseOutcome::Err(
-                                BulkItemResult {
-                                    action: action_type.to_string(),
-                                    index: target_index,
-                                    id: doc_id.clone().unwrap_or_default(),
-                                    status: 400,
-                                    result: None,
-                                    error: Some(lone_surrogate_document_reason(
-                                        doc_id.as_deref(),
+                                    );
+                                }
+                                Err(e) => {
+                                    let error = if let Some(detail) =
+                                        lone_surrogate_escape_reason(dl.as_bytes())
+                                    {
+                                        lone_surrogate_document_reason(
+                                            doc_id.as_deref(),
+                                            *item_index,
+                                            detail,
+                                        )
+                                    } else {
+                                        malformed_document_reason(
+                                            doc_id.as_deref(),
+                                            *item_index,
+                                            &e,
+                                        )
+                                    };
+                                    return ParseOutcome::Err(
+                                        BulkItemResult {
+                                            action: action_type.to_string(),
+                                            index: target_index,
+                                            id: doc_id.clone().unwrap_or_default(),
+                                            status: 400,
+                                            result: None,
+                                            error: Some(error),
+                                            get_source: None,
+                                        },
                                         *item_index,
-                                        detail,
-                                    )),
-                                    get_source: None,
-                                },
-                                *item_index,
-                            );
+                                    );
+                                }
+                            }
+                        } else {
+                            if let Err(e) =
+                                serde_json::from_slice::<serde::de::IgnoredAny>(dl.as_bytes())
+                            {
+                                return ParseOutcome::Err(
+                                    BulkItemResult {
+                                        action: action_type.to_string(),
+                                        index: target_index,
+                                        id: doc_id.clone().unwrap_or_default(),
+                                        status: 400,
+                                        result: None,
+                                        error: Some(malformed_document_reason(
+                                            doc_id.as_deref(),
+                                            *item_index,
+                                            &e,
+                                        )),
+                                        get_source: None,
+                                    },
+                                    *item_index,
+                                );
+                            }
+                            let is_object = dl
+                                .as_bytes()
+                                .iter()
+                                .find(|b| !b" \t\r\n".contains(b))
+                                .map(|b| *b == b'{')
+                                .unwrap_or(false);
+                            if !is_object {
+                                return ParseOutcome::Err(
+                                    BulkItemResult {
+                                        action: action_type.to_string(),
+                                        index: target_index,
+                                        id: doc_id.unwrap_or_default(),
+                                        status: 400,
+                                        result: None,
+                                        error: Some(
+                                            "failed to parse: invalid document JSON: \
+                                             document body must be a JSON object"
+                                                .to_string(),
+                                        ),
+                                        get_source: None,
+                                    },
+                                    *item_index,
+                                );
+                            }
+                            if let Some(detail) = lone_surrogate_escape_reason(dl.as_bytes()) {
+                                return ParseOutcome::Err(
+                                    BulkItemResult {
+                                        action: action_type.to_string(),
+                                        index: target_index,
+                                        id: doc_id.clone().unwrap_or_default(),
+                                        status: 400,
+                                        result: None,
+                                        error: Some(lone_surrogate_document_reason(
+                                            doc_id.as_deref(),
+                                            *item_index,
+                                            detail,
+                                        )),
+                                        get_source: None,
+                                    },
+                                    *item_index,
+                                );
+                            }
+                            let bytes: std::sync::Arc<[u8]> = std::sync::Arc::from(dl.as_bytes());
+                            (None, bytes)
                         }
-                        let bytes: std::sync::Arc<[u8]> = std::sync::Arc::from(dl.as_bytes());
-                        (None, bytes)
                     } else {
                         // See action_line fallback above for why serde_json beats
                         // simd_json + to_vec() on small bulk doc lines.
@@ -1552,17 +1663,14 @@ pub async fn process_bulk_with_opts(
     // Value straight into the batch.
     // M5.11 — index actions carry only `(item_index, doc_id, doc_bytes)`.
     // The parsed `Value` is never built for index actions on this path.
-    let mut index_batches: HashMap<String, Vec<(usize, String, std::sync::Arc<[u8]>)>> =
-        HashMap::new();
-    // AUTO-ID plain-index actions (no explicit `_id`).  These are
-    // guaranteed new — they can NEVER overwrite — so every one is a
-    // "created"/201.  That makes them safe to push through the single
-    // `index_batch_turbo_raw` batch call, whose response is hardcoded
-    // to "created".  Explicit-id index actions stay in `index_batches`
-    // and run the per-doc loop because they may overwrite and so need
-    // created-vs-updated / 201-vs-200 semantics turbo can't express.
-    let mut auto_id_batches: HashMap<String, Vec<(usize, String, std::sync::Arc<[u8]>)>> =
-        HashMap::new();
+    type PreparsedBatchEntry = (
+        usize,
+        String,
+        std::sync::Arc<[u8]>,
+        Option<std::sync::Arc<Value>>,
+    );
+    let mut index_batches: HashMap<String, Vec<PreparsedBatchEntry>> = HashMap::new();
+    let mut auto_id_batches: HashMap<String, Vec<PreparsedBatchEntry>> = HashMap::new();
     let mut semantic_index_batches: HashMap<
         String,
         Vec<(usize, Option<String>, std::sync::Arc<[u8]>)>,
@@ -1742,67 +1850,90 @@ pub async fn process_bulk_with_opts(
         })
         .collect();
 
-    for mut action in parsed {
-        // ── Numeric / boolean type enforcement (issue #781) ──────────────
-        //
-        // A field mapped `integer` used to keep whatever arrived — `1.9`,
-        // `9999999999`, `"abc"`, even an object — so `range {gte: 1.5}`
-        // matched a doc that ES stores as `1` and `term {i: 1}` missed it.
-        // Values ES coerces are coerced here (`1.9` → `1`, `"5"` → `5`,
-        // `"true"` → `true`); values ES refuses become a per-item 400
-        // `document_parsing_exception`, like the date-format check below.
-        //
-        // Runs at partition time so it covers the turbo batch path as well
-        // as the per-item loop. Actions carrying a pipeline are skipped: ES
-        // runs the pipeline before parsing the document, so those are
-        // checked after their pipeline in the per-item loop instead.
-        // `update` merges into a doc that was already validated on write.
+    // ── Numeric / boolean type enforcement (issue #781) ──────────────────────
+    //
+    // A field mapped `integer` used to keep whatever arrived — `1.9`,
+    // `9999999999`, `"abc"`, even an object — so `range {gte: 1.5}`
+    // matched a doc that ES stores as `1` and `term {i: 1}` missed it.
+    // Values ES coerces are coerced here (`1.9` → `1`, `"5"` → `5`,
+    // `"true"` → `true`); values ES refuses become a per-item 400
+    // `document_parsing_exception`, like the date-format check below.
+    //
+    // Pre-populate the per-index coercion properties map once, then run
+    // JSON parse + coercion in parallel on `ingest_pool` for batches >= 16 so
+    // vector-bearing / large documents do not pay a serial full-DOM parse on
+    // one core during bulk partitioning.
+    let mut coerce_candidates = 0usize;
+    for action in &parsed {
         if matches!(action.action_type.as_str(), "index" | "create") && action.pipeline.is_none() {
-            let props = typed_numeric_props(&action.target_index, &mut index_type_check_props);
-            if let Some(props) = props {
-                // `index` actions defer the JSON parse to the turbo path, so
-                // the body may not be built yet — parse it here, and only
-                // pay the re-serialize when a value actually changed.
-                let parsed_body = match action.doc_body.take() {
-                    Some(Value::Object(o)) => Some(o),
-                    Some(other) => {
-                        action.doc_body = Some(other);
-                        None
-                    }
-                    None => match serde_json::from_slice::<Value>(&action.doc_bytes) {
-                        Ok(Value::Object(o)) => Some(o),
-                        _ => None,
-                    },
-                };
-                if let Some(mut body) = parsed_body {
-                    match xerj_common::field_coercion::coerce_document(&mut body, &props) {
-                        Ok(changed) => {
-                            // Serialize from the map itself, not a clone of
-                            // it — `preserve_order` is on workspace-wide, so
-                            // the caller's `_source` key order survives.
-                            if changed {
-                                if let Ok(bytes) = serde_json::to_vec(&body) {
-                                    action.doc_bytes = std::sync::Arc::from(bytes.as_slice());
-                                }
-                            }
-                            action.doc_body = Some(Value::Object(body));
-                        }
-                        Err(bad) => {
-                            items[action.item_index] = Some(BulkItemResult {
-                                action: action.action_type.clone(),
-                                index: action.target_index.clone(),
-                                id: action.doc_id.clone().unwrap_or_default(),
-                                status: 400,
-                                result: None,
-                                error: Some(bad.reason(&action.doc_id.clone().unwrap_or_default())),
-                                get_source: None,
-                            });
-                            errors = true;
-                            continue;
+            if typed_numeric_props(&action.target_index, &mut index_type_check_props).is_some() {
+                coerce_candidates += 1;
+            }
+        }
+    }
+
+    let coerce_action = |action: &mut ParsedAction| -> Option<BulkItemResult> {
+        if !matches!(action.action_type.as_str(), "index" | "create") || action.pipeline.is_some() {
+            return None;
+        }
+        let props = index_type_check_props
+            .get(&action.target_index)
+            .and_then(|p| p.as_ref())?;
+        let parsed_body = match action.doc_body.take() {
+            Some(Value::Object(o)) => Some(o),
+            Some(other) => {
+                action.doc_body = Some(other);
+                None
+            }
+            None => match serde_json::from_slice::<Value>(&action.doc_bytes) {
+                Ok(Value::Object(o)) => Some(o),
+                _ => None,
+            },
+        };
+        if let Some(mut body) = parsed_body {
+            match xerj_common::field_coercion::coerce_document(&mut body, props) {
+                Ok(changed) => {
+                    // Serialize from the map itself, not a clone of it —
+                    // `preserve_order` is on workspace-wide, so the caller's
+                    // `_source` key order survives.
+                    if changed {
+                        if let Ok(bytes) = serde_json::to_vec(&body) {
+                            action.doc_bytes = std::sync::Arc::from(bytes.as_slice());
                         }
                     }
+                    // Retain the parsed DOM so downstream turbo-preparsed
+                    // ingest does not re-parse the same JSON bytes.
+                    action.doc_body = Some(Value::Object(body));
+                }
+                Err(bad) => {
+                    return Some(BulkItemResult {
+                        action: action.action_type.clone(),
+                        index: action.target_index.clone(),
+                        id: action.doc_id.clone().unwrap_or_default(),
+                        status: 400,
+                        result: None,
+                        error: Some(bad.reason(&action.doc_id.clone().unwrap_or_default())),
+                        get_source: None,
+                    });
                 }
             }
+        }
+        None
+    };
+
+    let coerce_errors: Vec<Option<BulkItemResult>> = if coerce_candidates >= 16 {
+        crate::ingest_pool().install(|| parsed.par_iter_mut().map(coerce_action).collect())
+    } else if coerce_candidates > 0 {
+        parsed.iter_mut().map(coerce_action).collect()
+    } else {
+        Vec::new()
+    };
+
+    for (idx_pos, action) in parsed.into_iter().enumerate() {
+        if let Some(err_item) = coerce_errors.get(idx_pos).and_then(|e| e.clone()) {
+            items[action.item_index] = Some(err_item);
+            errors = true;
+            continue;
         }
         // `index` with no `if_seq_no` / `routing` goes through the
         // turbo batch path. Actions that carry CAS or routing metadata
@@ -1832,23 +1963,23 @@ pub async fn process_bulk_with_opts(
                 }));
         let is_plain_index = has_plain_metadata && !has_embedding;
         if is_plain_index {
+            let parsed_arc = action.doc_body.map(std::sync::Arc::new);
             match action.doc_id {
                 None => {
                     // Auto-id: brand-new doc, always "created"/201. Route the
-                    // whole group through ONE `index_batch_turbo_raw` call.
+                    // whole group through ONE `index_batch_turbo_preparsed` call.
                     let id = uuid::Uuid::new_v4().to_string();
                     auto_id_batches
                         .entry(action.target_index)
                         .or_default()
-                        .push((action.item_index, id, action.doc_bytes));
+                        .push((action.item_index, id, action.doc_bytes, parsed_arc));
                 }
                 Some(id) => {
-                    // Explicit id: may overwrite → keep the per-doc path so
-                    // created/updated + 201/200 is resolved correctly.
                     index_batches.entry(action.target_index).or_default().push((
                         action.item_index,
                         id,
                         action.doc_bytes,
+                        parsed_arc,
                     ));
                 }
             }
@@ -2028,7 +2159,7 @@ pub async fn process_bulk_with_opts(
                 .zip(prepared)
                 .map(|((item_idx, id), prepared)| (item_idx, id.unwrap_or_default(), prepared))
                 .collect();
-            errors |= publish_prepared_batch(&idx, &index_name, docs, &mut items).await;
+            errors |= publish_prepared_batch(&idx, &index_name, docs, &mut items, &mut wire).await;
             continue;
         }
         let mut valid_memory = valid_memory.map(Vec::into_iter);
@@ -2127,7 +2258,7 @@ pub async fn process_bulk_with_opts(
         let idx = match engine.get_or_create_index(&index_name) {
             Ok(i) => i,
             Err(e) => {
-                for (item_idx, id, _) in batch {
+                for (item_idx, id, _, _) in batch {
                     items[item_idx] = Some(BulkItemResult {
                         action: "index".into(),
                         index: index_name.clone(),
@@ -2145,16 +2276,20 @@ pub async fn process_bulk_with_opts(
 
         // Keep item indices parallel to the docs we hand to turbo so we
         // can re-associate responses (turbo preserves input order).
-        let item_indices: Vec<usize> = batch.iter().map(|(i, _, _)| *i).collect();
-        let turbo_docs: Vec<(String, std::sync::Arc<[u8]>)> = batch
+        let item_indices: Vec<usize> = batch.iter().map(|(i, _, _, _)| *i).collect();
+        let turbo_docs: Vec<(String, std::sync::Arc<[u8]>, Option<std::sync::Arc<Value>>)> = batch
             .into_iter()
-            .map(|(_, id, bytes)| (id, bytes))
+            .map(|(_, id, bytes, parsed)| (id, bytes, parsed))
             .collect();
+        let can_emit_wire = !idx.has_external_versions();
 
-        match idx.index_batch_turbo_raw(turbo_docs).await {
+        match idx.index_batch_turbo_preparsed(turbo_docs).await {
             Ok(responses) => {
                 for (k, resp) in responses.into_iter().enumerate() {
                     let item_idx = item_indices[k];
+                    if can_emit_wire {
+                        wire[item_idx] = Some((1, resp.seq_no.saturating_sub(1)));
+                    }
                     items[item_idx] = Some(BulkItemResult {
                         action: "index".into(),
                         index: index_name.clone(),
@@ -2191,7 +2326,7 @@ pub async fn process_bulk_with_opts(
         let idx = match engine.get_or_create_index(&index_name) {
             Ok(i) => i,
             Err(e) => {
-                for (item_idx, id, _) in batch {
+                for (item_idx, id, _, _) in batch {
                     items[item_idx] = Some(BulkItemResult {
                         action: "index".into(),
                         index: index_name.clone(),
@@ -2207,22 +2342,17 @@ pub async fn process_bulk_with_opts(
             }
         };
 
-        // #2427: publish the whole explicit-id group as one batch. The
-        // per-document `index_document` loop this replaces held the WAL lock,
-        // copied the source into the storage memtable, and opened a
-        // publication bracket once per document; eight concurrent bulks
-        // used about two cores. `index_batch_explicit_ids_raw` keeps the
-        // per-doc answers (`created`/`updated`, `_version`, date errors).
-        //
-        // An index created from a native schema can carry embedding fields
-        // without a `semantic_text` mapping, so the partition above calls it
-        // plain. `index_document` embedded those documents itself; prepare
-        // them here in one shared pass before the batch publication.
         if !idx.semantic_vector_fields().await.is_empty() {
             let mut meta = Vec::with_capacity(batch.len());
             let mut sources = Vec::with_capacity(batch.len());
-            for (item_idx, doc_id, doc_bytes) in batch {
-                match serde_json::from_slice::<Value>(&doc_bytes) {
+            for (item_idx, doc_id, doc_bytes, parsed) in batch {
+                let parsed_val = match parsed {
+                    Some(arc) => {
+                        Ok(std::sync::Arc::try_unwrap(arc).unwrap_or_else(|a| (*a).clone()))
+                    }
+                    None => serde_json::from_slice::<Value>(&doc_bytes),
+                };
+                match parsed_val {
                     Ok(source) => {
                         meta.push((item_idx, doc_id));
                         sources.push(source);
@@ -2269,21 +2399,21 @@ pub async fn process_bulk_with_opts(
                 .zip(prepared)
                 .map(|((item_idx, id), prepared)| (item_idx, id, prepared))
                 .collect();
-            errors |= publish_prepared_batch(&idx, &index_name, docs, &mut items).await;
+            errors |= publish_prepared_batch(&idx, &index_name, docs, &mut items, &mut wire).await;
             continue;
         }
         let docs = batch
             .into_iter()
-            .map(|(item_idx, doc_id, doc_bytes)| {
+            .map(|(item_idx, doc_id, doc_bytes, parsed)| {
                 let doc_id = if doc_id.is_empty() {
                     uuid::Uuid::new_v4().to_string()
                 } else {
                     doc_id
                 };
-                (item_idx, doc_id, doc_bytes)
+                (item_idx, doc_id, doc_bytes, parsed)
             })
             .collect();
-        errors |= publish_explicit_id_batch(&idx, &index_name, docs, &mut items).await;
+        errors |= publish_explicit_id_batch(&idx, &index_name, docs, &mut items, &mut wire).await;
     }
 
     // Execute non-index ops individually (create, update, delete).
@@ -2821,7 +2951,14 @@ pub async fn process_bulk_with_opts(
     }
 
     // Flatten — any slot still None is a parse error that already set its slot.
-    let final_items: Vec<BulkItemResult> = items.into_iter().flatten().collect();
+    let mut final_items: Vec<BulkItemResult> = Vec::with_capacity(items.len());
+    let mut final_wire: Vec<Option<(u64, u64)>> = Vec::with_capacity(items.len());
+    for (item, w) in items.into_iter().zip(wire.into_iter()) {
+        if let Some(it) = item {
+            final_items.push(it);
+            final_wire.push(w);
+        }
+    }
 
     let exec_ms = t_exec.elapsed().as_millis() as u64;
     let took_ms = started.elapsed().as_millis() as u64;
@@ -2848,11 +2985,14 @@ pub async fn process_bulk_with_opts(
             "process_bulk timings"
         );
     }
-    BulkResult {
-        took_ms,
-        errors,
-        items: final_items,
-    }
+    (
+        BulkResult {
+            took_ms,
+            errors,
+            items: final_items,
+        },
+        final_wire,
+    )
 }
 
 /// Apply a bulk-action `_source` request to a fetched document.

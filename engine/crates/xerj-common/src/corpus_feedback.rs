@@ -290,15 +290,30 @@ pub fn detect_family(env: &dyn Fn(&str) -> Option<String>) -> String {
     if let Some(f) = env(FAMILY_ENV).filter(|v| !v.trim().is_empty()) {
         return normalise_family(&f);
     }
-    const HINTS: [(&str, &str); 8] = [
+    const HINTS: [(&str, &str); 23] = [
         ("CLAUDECODE", "claude-code"),
         ("CLAUDE_CODE_ENTRYPOINT", "claude-code"),
+        ("ANTIGRAVITY_AGENT", "antigravity"),
+        ("ANTIGRAVITY_CONVERSATION_ID", "antigravity"),
         ("CURSOR_AGENT", "cursor"),
         ("CURSOR_TRACE_ID", "cursor"),
         ("CODEX_SANDBOX", "codex"),
+        ("CODEX_CI", "codex"),
+        ("CODEX_THREAD_ID", "codex"),
+        ("CODEX_MANAGED_BY_NPM", "codex"),
         ("GEMINI_CLI", "gemini-cli"),
         ("AIDER_MODEL", "aider"),
         ("OPENCODE", "opencode"),
+        ("OPENCODE_SESSION_ID", "opencode"),
+        ("WINDSURF_AGENT", "windsurf"),
+        ("KIRO_AGENT", "kiro"),
+        ("QWEN_CODE", "qwen-code"),
+        ("FACTORY_DROID", "factory"),
+        ("GOOSE_AGENT", "goose"),
+        ("AMP_CURRENT_THREAD_ID", "amp"),
+        ("CLINE_ACTIVE", "cline"),
+        ("AI_AGENT", "agent"),
+        ("AGENT", "agent"),
     ];
     HINTS
         .iter()
@@ -686,6 +701,16 @@ mod tests {
         };
         assert_eq!(detect_family(&env(&[])), "cli");
         assert_eq!(detect_family(&env(&[("CLAUDECODE", "1")])), "claude-code");
+        assert_eq!(
+            detect_family(&env(&[("ANTIGRAVITY_AGENT", "1")])),
+            "antigravity"
+        );
+        assert_eq!(detect_family(&env(&[("CODEX_THREAD_ID", "t1")])), "codex");
+        assert_eq!(
+            detect_family(&env(&[("OPENCODE_SESSION_ID", "s1")])),
+            "opencode"
+        );
+        assert_eq!(detect_family(&env(&[("AI_AGENT", "1")])), "agent");
         assert_eq!(
             detect_family(&env(&[
                 ("CURSOR_AGENT", "1"),

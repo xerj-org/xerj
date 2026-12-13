@@ -687,10 +687,10 @@ fn matchers(s: &Value, event: &str) -> Vec<Value> {
 fn modes_parse_like_the_npm_installer() {
     let d = Modes::parse(Host::Claude, None, true).unwrap();
     assert_eq!(
-        (d.prefetch, d.compact, d.hint, d.guard),
-        (true, false, false, true)
+        (d.prefetch, d.compact, d.rewrite, d.hint, d.guard),
+        (true, false, true, false, true)
     );
-    assert_eq!(d.mode(), "prefetch");
+    assert_eq!(d.mode(), "prefetch,rewrite");
     assert_eq!(
         Modes::parse(Host::Claude, Some("compact,prefetch"), true)
             .unwrap()
@@ -726,8 +726,11 @@ fn default_install_owns_three_groups_and_upgrades_or_removes_cleanly() {
     // An existing #2642 hint (version-1 config) is replaced, not duplicated.
     install(p.path(), false, false).unwrap();
     let lines = install_default(p.path(), false).unwrap();
-    assert!(lines[0].contains("prefetch (UserPromptSubmit)") && lines[0].contains("shell guard"));
-    assert!(!lines[0].contains("compact"), "compact is opt-in");
+    assert!(
+        lines[0].contains("prefetch (UserPromptSubmit)")
+            && lines[0].contains("rewrite (PreToolUse Bash + PostToolUse Grep)")
+            && lines[0].contains("shell guard")
+    );
     let s = settings_of(p.path());
     assert_eq!(
         matchers(&s, "PreToolUse"),
@@ -737,7 +740,7 @@ fn default_install_owns_three_groups_and_upgrades_or_removes_cleanly() {
         s["hooks"]["PreToolUse"][0],
         foreign["hooks"]["PreToolUse"][0]
     );
-    assert!(matchers(&s, "PostToolUse").is_empty(), "compact is opt-in");
+    assert_eq!(matchers(&s, "PostToolUse"), vec![json!("Grep")]);
     assert_eq!(s["hooks"]["UserPromptSubmit"].as_array().unwrap().len(), 1);
     assert_eq!(s["hooks"]["UserPromptSubmit"][0]["hooks"][0]["timeout"], 7);
     let cmd = s["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
@@ -754,7 +757,7 @@ fn default_install_owns_three_groups_and_upgrades_or_removes_cleanly() {
             .unwrap();
     assert_eq!(
         (config.version, config.mode.as_deref(), config.guard),
-        (2, Some("prefetch"), true)
+        (2, Some("prefetch,rewrite"), true)
     );
     // Idempotent.
     let before = fs::read(p.path().join(SETTINGS)).unwrap();
@@ -1045,7 +1048,7 @@ fn shell_guard_rewrites_or_denies_bash_and_needs_no_node() {
     )
     .unwrap()
     .is_none());
-    // --no-shell-guard: Bash is not this hook's business.
+    // --no-shell-guard with --mode prefetch: Bash is not this hook's business.
     let off = project();
     configure_hooks(
         Host::Claude,
@@ -1053,7 +1056,7 @@ fn shell_guard_rewrites_or_denies_bash_and_needs_no_node() {
         "http://127.0.0.1:9200",
         (false, false),
         Path::new("/opt/xerj"),
-        Modes::parse(Host::Claude, None, false).unwrap(),
+        Modes::parse(Host::Claude, Some("prefetch"), false).unwrap(),
     )
     .unwrap();
     assert!(matchers(&settings_of(off.path()), "PreToolUse").is_empty());
@@ -1062,6 +1065,24 @@ fn shell_guard_rewrites_or_denies_bash_and_needs_no_node() {
         json!({"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"while pgrep -f \"x y\"; do sleep 1; done"}}),
     );
     assert!(handle_with(Host::Claude, off.path(), &e, no_probe).is_err());
+    // --no-shell-guard with default (prefetch,rewrite): guard stays off (pgrep is untouched).
+    let off_rw = project();
+    configure_hooks(
+        Host::Claude,
+        off_rw.path(),
+        "http://127.0.0.1:9200",
+        (false, false),
+        Path::new("/opt/xerj"),
+        Modes::parse(Host::Claude, None, false).unwrap(),
+    )
+    .unwrap();
+    let e_rw = ev(
+        off_rw.path(),
+        json!({"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"while pgrep -f \"x y\"; do sleep 1; done"}}),
+    );
+    assert!(handle_with(Host::Claude, off_rw.path(), &e_rw, no_probe)
+        .unwrap()
+        .is_none());
 }
 
 fn bash_event(p: &Path, sid: &str, command: &str) -> Vec<u8> {
@@ -1163,4 +1184,288 @@ fn bash_matcher_hints_on_a_search_and_ignores_every_other_command() {
         |_| panic!("gemini probe")
     )
     .is_err());
+}
+
+#[test]
+fn rewrite_bash_rewrites_plain_rg_grep_chains_and_head_pipes() {
+    let x = "/opt/x/xerj";
+    assert_eq!(
+        rewrite_bash(r#"rg -n "foo bar" engine"#, x).as_deref(),
+        Some(r#"/opt/x/xerj rg -n "foo bar" engine"#)
+    );
+    assert_eq!(
+        rewrite_bash("grep -rn foo . | head -20", x).as_deref(),
+        Some("/opt/x/xerj grep -rn foo . | head -20")
+    );
+    assert_eq!(
+        rewrite_bash("cd engine && rg -c x; rg -l y src", x).as_deref(),
+        Some("cd engine && /opt/x/xerj rg -c x; /opt/x/xerj rg -l y src")
+    );
+    assert_eq!(
+        rewrite_bash(r#"egrep -rn "a|b" src"#, x).as_deref(),
+        Some(r#"/opt/x/xerj grep -E -rn "a|b" src"#)
+    );
+    assert_eq!(
+        rewrite_bash("fgrep -rn needle src", x).as_deref(),
+        Some("/opt/x/xerj grep -F -rn needle src")
+    );
+    assert_eq!(
+        rewrite_bash("LC_ALL=C grep -rn foo src", x).as_deref(),
+        Some("LC_ALL=C /opt/x/xerj grep -rn foo src")
+    );
+    assert_eq!(
+        rewrite_bash("rg -n 'a|b' src 2>/dev/null | head", x).as_deref(),
+        Some("/opt/x/xerj rg -n 'a|b' src 2>/dev/null | head")
+    );
+    // Quoted operators and redirect characters stay inside the pattern.
+    assert_eq!(
+        rewrite_bash(r#"rg "x && y | z > w" src"#, x).as_deref(),
+        Some(r#"/opt/x/xerj rg "x && y | z > w" src"#)
+    );
+    // Binary paths with spaces are single-quoted cleanly.
+    assert_eq!(
+        rewrite_bash("rg foo src", "/my dir/xerj").as_deref(),
+        Some("'/my dir/xerj' rg foo src")
+    );
+}
+
+#[test]
+fn rewrite_bash_leaves_unsupported_commands_and_redirects_alone() {
+    let x = "/opt/x/xerj";
+    for cmd in [
+        "",
+        "   ",
+        "ls -la",
+        "rg foo | wc -l",
+        "rg foo | sort",
+        "cat f | grep x",
+        "rg --files",
+        "rg --json foo",
+        "rg --type-list",
+        "rg --passthru foo src",
+        "rg --replace bar foo src",
+        "echo $(rg foo)",
+        "rg foo `pwd`",
+        "rg -P \"(?<=a)b\"",
+        "rg -U \"a\\nb\"",
+        "grep -f pats.txt src",
+        "rg \"unbalanced",
+        "rg foo || echo none",
+        "sed -n 1,5p f",
+        "/opt/x/xerj rg foo",
+        "xerj rg foo",
+        "xerj grep foo",
+        "rg foo > out.txt",
+        "rg foo >> out.txt",
+        "grep foo < in.txt",
+        "rg foo <<EOF\nbar\nEOF",
+        "rg foo\nls",
+    ] {
+        assert_eq!(rewrite_bash(cmd, x), None, "must not rewrite: {cmd}");
+    }
+}
+
+#[test]
+fn modes_parse_supports_rewrite_and_memory_combinations() {
+    let rw = Modes::parse(Host::Claude, Some("prefetch,rewrite"), true).unwrap();
+    assert_eq!(rw.mode(), "prefetch,rewrite");
+    assert!(rw.prefetch && rw.rewrite && rw.guard && !rw.compact && !rw.memory);
+
+    let all = Modes::parse(Host::Claude, Some("memory,rewrite,compact,prefetch"), false).unwrap();
+    assert_eq!(all.mode(), "prefetch,compact,rewrite,memory");
+    assert!(!all.guard);
+
+    let mem = Modes::parse(Host::Claude, Some("memory"), true).unwrap();
+    assert_eq!(mem.mode(), "memory");
+
+    for bad in ["hint,rewrite", "hint,memory", "rewrite,hint", "unknown", ""] {
+        assert!(
+            Modes::parse(Host::Claude, Some(bad), true).is_err(),
+            "{bad}"
+        );
+    }
+    assert!(Modes::parse(Host::Gemini, Some("rewrite"), false).is_err());
+    assert!(Modes::parse(Host::Gemini, Some("memory"), false).is_err());
+}
+
+#[test]
+fn rewrite_mode_rewrites_bash_compacts_grep_and_works_in_subdirectories() {
+    let p = project();
+    let sub = p.path().join("src/nested");
+    fs::create_dir_all(&sub).unwrap();
+    let modes = Modes::parse(Host::Claude, Some("prefetch,rewrite,memory"), true).unwrap();
+    let lines = configure_hooks(
+        Host::Claude,
+        p.path(),
+        "http://127.0.0.1:9200",
+        (false, false),
+        Path::new("/usr/local/bin/xerj"),
+        modes,
+    )
+    .unwrap();
+    assert!(lines[0].contains("rewrite"), "{lines:?}");
+    assert!(lines[0].contains("memory"), "{lines:?}");
+
+    let s = settings_of(p.path());
+    assert_eq!(matchers(&s, "PreToolUse"), vec![json!("Bash")]);
+    assert_eq!(
+        matchers(&s, "PostToolUse"),
+        vec![json!("Grep"), json!("Write|Edit|MultiEdit")]
+    );
+    assert_eq!(s["hooks"]["UserPromptSubmit"].as_array().unwrap().len(), 1);
+
+    // 1. PreToolUse Bash in a subdirectory rewrites rg -> xerj rg and keeps other input keys.
+    let bash_sub = serde_json::to_vec(&json!({
+        "hook_event_name": "PreToolUse",
+        "cwd": sub.canonicalize().unwrap(),
+        "session_id": "s1",
+        "tool_name": "Bash",
+        "tool_input": {"command": "rg -n needle_fn src", "description": "search"}
+    }))
+    .unwrap();
+    let out = handle_full(
+        Host::Claude,
+        p.path(),
+        &bash_sub,
+        |_| Ok(Some("my-repo".into())),
+        &|_, _, _, _| panic!("rewrite does not spawn binary"),
+    )
+    .unwrap()
+    .unwrap();
+    assert_eq!(
+        out["hookSpecificOutput"]["hookEventName"],
+        json!("PreToolUse")
+    );
+    assert_eq!(
+        out["hookSpecificOutput"]["updatedInput"]["command"],
+        json!("/opt/x/xerj rg -n needle_fn src")
+    );
+    assert_eq!(
+        out["hookSpecificOutput"]["updatedInput"]["description"],
+        json!("search")
+    );
+
+    // Non-search Bash commands fail open before probing the node.
+    let non_search = serde_json::to_vec(&json!({
+        "hook_event_name": "PreToolUse",
+        "cwd": sub.canonicalize().unwrap(),
+        "session_id": "s1",
+        "tool_name": "Bash",
+        "tool_input": {"command": "cargo test -p xerj-autoindex"}
+    }))
+    .unwrap();
+    assert_eq!(
+        handle_full(
+            Host::Claude,
+            p.path(),
+            &non_search,
+            |_| panic!("must not probe on non-search bash"),
+            &|_, _, _, _| panic!("must not spawn"),
+        )
+        .unwrap(),
+        None
+    );
+
+    // Unindexed project fails open on rewrite.
+    assert_eq!(
+        handle_full(
+            Host::Claude,
+            p.path(),
+            &bash_sub,
+            |_| Ok(None),
+            &|_, _, _, _| panic!("must not spawn"),
+        )
+        .unwrap(),
+        None
+    );
+
+    // Unrelated cwd is rejected even with subdir support enabled.
+    let outside = serde_json::to_vec(&json!({
+        "hook_event_name": "PreToolUse",
+        "cwd": "/",
+        "session_id": "s1",
+        "tool_name": "Bash",
+        "tool_input": {"command": "rg -n needle_fn src"}
+    }))
+    .unwrap();
+    assert!(handle_full(
+        Host::Claude,
+        p.path(),
+        &outside,
+        |_| panic!("must not probe outside project"),
+        &|_, _, _, _| panic!("must not spawn"),
+    )
+    .is_err());
+
+    // 2. PostToolUse Grep under `--mode rewrite` runs the compact renderer, even from a subdir.
+    let big_content = "src/a.rs:1: matching line for needle_fn\n".repeat(120);
+    let grep_sub = serde_json::to_vec(&json!({
+        "hook_event_name": "PostToolUse",
+        "cwd": sub.canonicalize().unwrap(),
+        "session_id": "s1",
+        "tool_name": "Grep",
+        "tool_input": {"pattern": "needle_fn", "output_mode": "content"},
+        "tool_response": {"mode": "content", "content": big_content, "numLines": 120, "filenames": []}
+    }))
+    .unwrap();
+    let seen_cwd = std::cell::RefCell::new(None::<PathBuf>);
+    let compact_out = handle_full(
+        Host::Claude,
+        p.path(),
+        &grep_sub,
+        |_| Ok(Some("my-repo".into())),
+        &|args, cwd, _, _| {
+            assert_eq!(args[0], "rg");
+            assert!(args.windows(2).any(|w| w == ["--keep-top", "3"]));
+            *seen_cwd.borrow_mut() = Some(cwd.to_path_buf());
+            Ok("src/a.rs\n  1: matching line for needle_fn\n".into())
+        },
+    )
+    .unwrap()
+    .unwrap();
+    assert_eq!(
+        compact_out["hookSpecificOutput"]["hookEventName"],
+        json!("PostToolUse")
+    );
+    assert!(
+        compact_out["hookSpecificOutput"]["updatedToolOutput"]["content"]
+            .as_str()
+            .unwrap()
+            .contains("src/a.rs")
+    );
+    assert_eq!(seen_cwd.into_inner().unwrap(), sub.canonicalize().unwrap());
+
+    // Paged Grep (offset > 0) is skipped.
+    let paged = serde_json::to_vec(&json!({
+        "hook_event_name": "PostToolUse",
+        "cwd": sub.canonicalize().unwrap(),
+        "session_id": "s1",
+        "tool_name": "Grep",
+        "tool_input": {"pattern": "needle_fn", "output_mode": "content", "offset": 10},
+        "tool_response": {"mode": "content", "content": big_content, "numLines": 120, "filenames": []}
+    }))
+    .unwrap();
+    assert_eq!(
+        handle_full(
+            Host::Claude,
+            p.path(),
+            &paged,
+            |_| panic!("must not probe paged grep"),
+            &|_, _, _, _| panic!("must not spawn paged grep"),
+        )
+        .unwrap(),
+        None
+    );
+
+    // Removal cleans up every group installed by prefetch,rewrite,memory.
+    configure_hooks(
+        Host::Claude,
+        p.path(),
+        "http://127.0.0.1:9200",
+        (false, true),
+        Path::new("/usr/local/bin/xerj"),
+        modes,
+    )
+    .unwrap();
+    assert!(settings_of(p.path()).get("hooks").is_none());
 }

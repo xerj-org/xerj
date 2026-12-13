@@ -10,6 +10,13 @@
 //!   nothing on top of prefetch except on the docs corpus): PostToolUse Grep: a result over 1500 bytes is replaced by
 //!   `xerj rg --keep-top 3` (same matches from disk, ranked; every matching
 //!   line of the first three files kept) when that is >= 15% smaller.
+//! * `rewrite`: `compact` on PostToolUse Grep, plus PreToolUse Bash rewrites
+//!   standalone or `head`-piped `rg`/`grep`/`egrep`/`fgrep` search commands to
+//!   `<xerj> rg`/`grep` via `updatedInput` (matching `hook.cjs`'s safety guards
+//!   and failing open).
+//! * `memory`: UserPromptSubmit recalls matching notes via `xerj prefetch --memory`
+//!   and PostToolUse `Write|Edit|MultiEdit` captures notes under `notes/` into
+//!   `/_memory/{ns}` silently.
 //! * `hint`: the original #2642 advisory line on Grep/Glob/3rd Read, and on a
 //!   Bash command that runs a search: Claude Code builds without a Grep tool
 //!   search through Bash (`rg`, `grep`, `find`), so the Claude matcher
@@ -98,6 +105,8 @@ pub(crate) struct Modes {
     hint: bool,
     prefetch: bool,
     compact: bool,
+    rewrite: bool,
+    memory: bool,
     guard: bool,
 }
 
@@ -107,14 +116,17 @@ impl Modes {
         hint: true,
         prefetch: false,
         compact: false,
+        rewrite: false,
+        memory: false,
         guard: false,
     };
 
-    /// `mode`: a comma list of `prefetch`, `compact`, or `hint` alone; `None`
-    /// is the host default. `guard`: the shell guard (Claude only).
+    /// `mode`: a comma list of `prefetch`, `compact`, `rewrite`, `memory`, or
+    /// `hint` alone; `None` is the host default. `guard`: the shell guard
+    /// (Claude only).
     pub(crate) fn parse(host: Host, mode: Option<&str>, guard: bool) -> Result<Self> {
         let mode = mode.unwrap_or(match host {
-            Host::Claude => "prefetch",
+            Host::Claude => "prefetch,rewrite",
             Host::Gemini => "hint",
         });
         let mut m = Self {
@@ -126,18 +138,20 @@ impl Modes {
                 "hint" => m.hint = true,
                 "prefetch" => m.prefetch = true,
                 "compact" => m.compact = true,
+                "rewrite" => m.rewrite = true,
+                "memory" => m.memory = true,
                 other => anyhow::bail!(
-                    "unknown hook mode '{other}'; use prefetch and/or compact (comma list), or hint"
+                    "unknown hook mode '{other}'; use prefetch, compact, rewrite, and/or memory (comma list), or hint"
                 ),
             }
         }
         ensure!(
-            m.hint || m.prefetch || m.compact,
-            "--mode needs prefetch, compact or hint"
+            m.hint || m.prefetch || m.compact || m.rewrite || m.memory,
+            "--mode needs prefetch, compact, rewrite, memory or hint"
         );
         ensure!(
-            !(m.hint && (m.prefetch || m.compact)),
-            "hint does not combine with prefetch/compact"
+            !(m.hint && (m.prefetch || m.compact || m.rewrite || m.memory)),
+            "hint does not combine with prefetch/compact/rewrite/memory"
         );
         ensure!(
             host == Host::Claude || m == Self::HINT,
@@ -151,6 +165,8 @@ impl Modes {
             (self.hint, "hint"),
             (self.prefetch, "prefetch"),
             (self.compact, "compact"),
+            (self.rewrite, "rewrite"),
+            (self.memory, "memory"),
         ]
         .iter()
         .filter(|(on, _)| *on)
@@ -328,14 +344,24 @@ fn groups_for(host: Host, modes: Modes, project: &Path, binary: &Path) -> Result
         add(host.event(), group(host, project, binary)?);
     }
     // Seconds: above the binary's own budget (prefetch 4 s, rg 3.5 s) plus a probe.
-    if modes.prefetch {
+    if modes.prefetch || modes.memory {
         add("UserPromptSubmit", json!({"hooks": hook(7)}));
     }
-    if modes.compact {
+    if modes.compact || modes.rewrite {
         add("PostToolUse", json!({"matcher":"Grep", "hooks": hook(6)}));
     }
-    if modes.guard {
-        add("PreToolUse", json!({"matcher":"Bash", "hooks": hook(2)}));
+    if modes.memory {
+        add(
+            "PostToolUse",
+            json!({"matcher":"Write|Edit|MultiEdit", "hooks": hook(5)}),
+        );
+    }
+    if modes.guard || modes.rewrite {
+        let timeout = if modes.rewrite { 4 } else { 2 };
+        add(
+            "PreToolUse",
+            json!({"matcher":"Bash", "hooks": hook(timeout)}),
+        );
     }
     Ok(out)
 }
@@ -536,6 +562,14 @@ fn configure_with(
             let what: Vec<&str> = [
                 (modes.prefetch, "prefetch (UserPromptSubmit)"),
                 (modes.compact, "compact (PostToolUse Grep)"),
+                (
+                    modes.rewrite,
+                    "rewrite (PreToolUse Bash + PostToolUse Grep)",
+                ),
+                (
+                    modes.memory,
+                    "memory (UserPromptSubmit + PostToolUse Write|Edit)",
+                ),
                 (modes.hint, "hint"),
                 (modes.guard, "shell guard (PreToolUse Bash)"),
             ]
@@ -771,7 +805,11 @@ pub(crate) fn indexed_prefix_of(project: &Path, url: &str) -> Option<String> {
 type Runner<'a> = &'a dyn Fn(&[String], &Path, Duration, &str) -> Result<String>;
 
 fn handle(host: Host, project: &Path, input: &[u8]) -> Result<Option<Value>> {
-    handle_full(host, project, input, probe, &run_binary)
+    let exe = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.to_str().map(str::to_owned))
+        .unwrap_or_else(|| "xerj".into());
+    handle_full_with_bin(host, project, input, probe, &run_binary, &exe)
 }
 #[cfg(test)]
 fn handle_with(
@@ -799,12 +837,24 @@ fn load(host: Host, project: &Path) -> Result<(Config, Modes)> {
     Ok((config, modes))
 }
 
+#[cfg(test)]
 fn handle_full(
     host: Host,
     project: &Path,
     input: &[u8],
     probe: impl FnOnce(&Config) -> Result<Option<String>>,
     run: Runner<'_>,
+) -> Result<Option<Value>> {
+    handle_full_with_bin(host, project, input, probe, run, "/opt/x/xerj")
+}
+
+fn handle_full_with_bin(
+    host: Host,
+    project: &Path,
+    input: &[u8],
+    probe: impl FnOnce(&Config) -> Result<Option<String>>,
+    run: Runner<'_>,
+    xerj_cmd: &str,
 ) -> Result<Option<Value>> {
     ensure!(
         cfg!(unix) && input.len() as u64 <= INPUT_LIMIT,
@@ -817,22 +867,29 @@ fn handle_full(
         match (name, tool_name) {
             ("PreToolUse", "Bash") => {
                 // The guard first. A command it leaves alone may still be a
-                // search the hint answers (#3869), when the hint is on.
+                // rewrite target (`--mode rewrite`) or a search the hint
+                // answers (#3869), when enabled.
                 let guarded = guard(project, &event);
                 if let Ok(Some(out)) = guarded {
                     return Ok(Some(out));
                 }
-                let hint_on = project
+                let loaded_modes = project
                     .canonicalize()
                     .ok()
                     .and_then(|p| load(host, &p).ok())
-                    .is_some_and(|(_, modes)| modes.hint);
-                if !hint_on {
+                    .map(|(_, modes)| modes);
+                if loaded_modes.is_some_and(|m| m.rewrite) {
+                    return rewrite_bash_hook(project, &event, probe, xerj_cmd);
+                }
+                if !loaded_modes.is_some_and(|m| m.hint) {
                     return guarded;
                 }
             }
             ("UserPromptSubmit", _) => return prefetch(project, &event, probe, run),
             ("PostToolUse", "Grep") => return compact(project, &event, probe, run),
+            ("PostToolUse", "Write" | "Edit" | "MultiEdit") => {
+                return capture_memory(project, &event);
+            }
             _ => {}
         }
     }
@@ -858,12 +915,364 @@ fn guard(project: &Path, event: &Value) -> Result<Option<Value>> {
     }))
 }
 
-/// The project, checked against the event's cwd (no subdirectory guessing).
-fn same_cwd(project: &Path, event: &Value) -> Result<PathBuf> {
+// --- rewrite: Bash rg/grep -> xerj rg/grep (matching packaging/npm/xerj/lib/hook.cjs) ---
+
+const REWRITE_MAX_CMD: usize = 4096;
+
+/// Quote a command path only when it holds characters outside safe shell path bytes.
+fn shell_quote_minimal(s: &str) -> String {
+    if !s.is_empty()
+        && s.bytes().all(|b| {
+            b.is_ascii_alphanumeric()
+                || matches!(
+                    b,
+                    b'_' | b'/' | b'.' | b':' | b'=' | b'@' | b'%' | b'+' | b',' | b'-'
+                )
+        })
+    {
+        s.to_string()
+    } else {
+        quote(s)
+    }
+}
+
+/// Split at top-level separators (outside single/double quotes and backslash escapes).
+/// Returns `None` on unbalanced quotes so callers fail open.
+fn split_top<'a>(cmd: &str, seps: &[&'a str]) -> Option<Vec<(String, &'a str)>> {
+    let bytes = cmd.as_bytes();
+    let mut out = Vec::new();
+    let mut cur = String::new();
+    let mut q: Option<char> = None;
+    let mut i = 0;
+    while i < bytes.len() {
+        let rest = &cmd[i..];
+        let c = rest.chars().next()?;
+        let clen = c.len_utf8();
+        if let Some(quote_char) = q {
+            cur.push(c);
+            i += clen;
+            if c == quote_char {
+                q = None;
+            } else if c == '\\' && quote_char == '"' && i < bytes.len() {
+                let next = cmd[i..].chars().next()?;
+                cur.push(next);
+                i += next.len_utf8();
+            }
+            continue;
+        }
+        if c == '\'' || c == '"' {
+            q = Some(c);
+            cur.push(c);
+            i += clen;
+            continue;
+        }
+        if c == '\\' && i + clen < bytes.len() {
+            cur.push(c);
+            i += clen;
+            let next = cmd[i..].chars().next()?;
+            cur.push(next);
+            i += next.len_utf8();
+            continue;
+        }
+        if let Some(&sep) = seps.iter().find(|&&s| rest.starts_with(s)) {
+            out.push((std::mem::take(&mut cur), sep));
+            i += sep.len();
+            continue;
+        }
+        cur.push(c);
+        i += clen;
+    }
+    if q.is_some() {
+        return None;
+    }
+    out.push((cur, ""));
+    Some(out)
+}
+
+/// True when `seg` contains an unquoted stdout/stdin redirection (`>`, `>>`, `<`, `&>`),
+/// allowing benign stderr-only redirects `2>/dev/null` and `2>&1`.
+fn has_unsupported_redirect(seg: &str) -> bool {
+    let bytes = seg.as_bytes();
+    let mut q: Option<u8> = None;
+    let mut i = 0;
+    while i < bytes.len() {
+        let b = bytes[i];
+        if let Some(qc) = q {
+            if b == qc {
+                q = None;
+            } else if b == b'\\' && qc == b'"' && i + 1 < bytes.len() {
+                i += 2;
+                continue;
+            }
+            i += 1;
+            continue;
+        }
+        if b == b'\'' || b == b'"' {
+            q = Some(b);
+            i += 1;
+            continue;
+        }
+        if b == b'\\' && i + 1 < bytes.len() {
+            i += 2;
+            continue;
+        }
+        if b == b'<' {
+            return true;
+        }
+        if b == b'>' {
+            let preceded_by_2 =
+                i > 0 && bytes[i - 1] == b'2' && (i == 1 || bytes[i - 2].is_ascii_whitespace());
+            let tail = &seg[i + 1..];
+            let trimmed = tail.trim_start_matches([' ', '\t']);
+            let benign_stderr = preceded_by_2
+                && (trimmed.starts_with("/dev/null")
+                    && trimmed["/dev/null".len()..]
+                        .bytes()
+                        .next()
+                        .is_none_or(|c| c.is_ascii_whitespace())
+                    || tail.starts_with("&1")
+                        && tail["&1".len()..]
+                            .bytes()
+                            .next()
+                            .is_none_or(|c| c.is_ascii_whitespace()));
+            if !benign_stderr {
+                return true;
+            }
+        }
+        i += 1;
+    }
+    false
+}
+
+/// Rewrite one `&&`/`;` segment; `None` when it is not a plain `rg`/`grep` command.
+fn rewrite_segment(seg: &str, xerj_cmd: &str) -> Option<String> {
+    use std::sync::OnceLock;
+    static HEAD_RE: OnceLock<regex::Regex> = OnceLock::new();
+    static PROG_RE: OnceLock<regex::Regex> = OnceLock::new();
+    static UNSUPPORTED_RE: OnceLock<regex::Regex> = OnceLock::new();
+    let head_re = HEAD_RE.get_or_init(|| {
+        regex::Regex::new(r"^\s*head(\s+(-n\s*)?-?\d+|\s+-n\d+)?\s*$").expect("head regex")
+    });
+    let prog_re = PROG_RE.get_or_init(|| {
+        regex::Regex::new(
+            r"(?s)^(\s*)((?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*)(rg|grep|egrep|fgrep)(?:(\s.*)|())$",
+        )
+        .expect("prog regex")
+    });
+    let unsupported_re = UNSUPPORTED_RE.get_or_init(|| {
+        regex::Regex::new(
+            r"(^|\s)(--files|--json|--type-list|--pre|-f|--file|--null-data|-z|-U|--multiline|-P|--pcre2|-r\S*\s*--replace|--replace|--passthru)(\s|=|$)",
+        )
+        .expect("unsupported flag regex")
+    });
+
+    let pipes = split_top(seg, &["||", "|"])?;
+    if pipes.iter().any(|(_, sep)| *sep == "||") {
+        return None;
+    }
+    let head = &pipes[0].0;
+    if !pipes[1..].iter().all(|(text, _)| head_re.is_match(text)) {
+        return None;
+    }
+    if has_unsupported_redirect(head) {
+        return None;
+    }
+    let caps = prog_re.captures(head)?;
+    let lead = caps.get(1).map_or("", |m| m.as_str());
+    let env = caps.get(2).map_or("", |m| m.as_str());
+    let prog = caps.get(3).map_or("", |m| m.as_str());
+    let rest = caps.get(4).map_or("", |m| m.as_str());
+    if unsupported_re.is_match(rest) {
+        return None;
+    }
+    let sub = if prog == "rg" { "rg" } else { "grep" };
+    let extra = match prog {
+        "egrep" => " -E",
+        "fgrep" => " -F",
+        _ => "",
+    };
+    let mut out = format!(
+        "{lead}{env}{} {sub}{extra}{rest}",
+        shell_quote_minimal(xerj_cmd)
+    );
+    for (tail, _) in &pipes[1..] {
+        out.push('|');
+        out.push_str(tail);
+    }
+    Some(out)
+}
+
+/// Rewrite standalone or `&&`/`;`-chained `rg`/`grep` commands in Bash into
+/// `<xerj_cmd> rg`/`grep`. Returns `None` when nothing should be rewritten.
+pub(crate) fn rewrite_bash(cmd: &str, xerj_cmd: &str) -> Option<String> {
+    if cmd.trim().is_empty() || cmd.len() > REWRITE_MAX_CMD {
+        return None;
+    }
+    if cmd.contains('`')
+        || cmd.contains('\n')
+        || cmd.contains("$(")
+        || cmd.contains("<<")
+        || cmd.contains("<(")
+        || cmd.contains(">(")
+    {
+        return None;
+    }
+    let quoted_cmd = shell_quote_minimal(xerj_cmd);
+    if cmd.contains(&format!("{xerj_cmd} rg"))
+        || cmd.contains(&format!("{xerj_cmd} grep"))
+        || cmd.contains(&format!("{quoted_cmd} rg"))
+        || cmd.contains(&format!("{quoted_cmd} grep"))
+        || cmd.contains("xerj rg")
+        || cmd.contains("xerj grep")
+    {
+        return None;
+    }
+    let segs = split_top(cmd, &["&&", ";"])?;
+    let mut changed = 0usize;
+    let mut out = String::with_capacity(cmd.len() + 32);
+    for (text, sep) in segs {
+        if let Some(rewritten) = rewrite_segment(&text, xerj_cmd) {
+            changed += 1;
+            out.push_str(&rewritten);
+        } else {
+            out.push_str(&text);
+        }
+        out.push_str(sep);
+    }
+    (changed > 0).then_some(out)
+}
+
+fn rewrite_bash_hook(
+    project: &Path,
+    event: &Value,
+    probe: impl FnOnce(&Config) -> Result<Option<String>>,
+    xerj_cmd: &str,
+) -> Result<Option<Value>> {
+    let (project, _cwd) = same_cwd(project, event)?;
+    let (config, modes) = load(Host::Claude, &project)?;
+    ensure!(modes.rewrite, "rewrite off");
+    let command = event
+        .pointer("/tool_input/command")
+        .and_then(Value::as_str)
+        .context("missing command")?;
+    let Some(next) = rewrite_bash(command, xerj_cmd) else {
+        return Ok(None);
+    };
+    if probe(&config).ok().flatten().is_none() {
+        return Ok(None);
+    }
+    let mut input = event["tool_input"].clone();
+    input["command"] = json!(next);
+    Ok(Some(json!({"hookSpecificOutput":{
+        "hookEventName":"PreToolUse", "updatedInput":input}})))
+}
+
+/// The project and event cwd, verified to be the project root or any subdirectory inside it.
+fn same_cwd(project: &Path, event: &Value) -> Result<(PathBuf, PathBuf)> {
     let project = project.canonicalize()?;
     let cwd = Path::new(event["cwd"].as_str().context("missing cwd")?).canonicalize()?;
-    ensure!(cwd == project, "different working directory");
-    Ok(project)
+    ensure!(
+        cwd == project || cwd.starts_with(&project),
+        "different working directory"
+    );
+    Ok((project, cwd))
+}
+
+const MEMORY_DIR: &str = "notes";
+const MEMORY_MAX_BYTES: usize = 64 * 1024;
+
+fn memory_ns_for_dir(dir: &Path) -> String {
+    let real = dir.canonicalize().unwrap_or_else(|_| dir.to_path_buf());
+    format!("mem-{}", &digest(real.to_string_lossy().as_bytes())[..16])
+}
+
+fn capture_memory(project: &Path, event: &Value) -> Result<Option<Value>> {
+    let (project, cwd) = same_cwd(project, event)?;
+    let (config, modes) = load(Host::Claude, &project)?;
+    ensure!(modes.memory, "memory off");
+    let raw_path = event
+        .pointer("/tool_input/file_path")
+        .or_else(|| event.pointer("/tool_input/path"))
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
+        .context("missing file path")?;
+    let notes_dir = project.join(MEMORY_DIR);
+    let Ok(notes_real) = notes_dir.canonicalize() else {
+        return Ok(None);
+    };
+    let candidate = if Path::new(raw_path).is_absolute() {
+        PathBuf::from(raw_path)
+    } else {
+        cwd.join(raw_path)
+    };
+    let Ok(file_real) = candidate.canonicalize() else {
+        return Ok(None);
+    };
+    if !file_real.starts_with(&notes_real) || !file_real.is_file() {
+        return Ok(None);
+    }
+    let mut buf = Vec::new();
+    let f = fs::File::open(&file_real)?;
+    let total_len = f.metadata().map(|m| m.len()).unwrap_or(0);
+    f.take(MEMORY_MAX_BYTES as u64).read_to_end(&mut buf)?;
+    if buf.contains(&0) {
+        return Ok(None);
+    }
+    let text = String::from_utf8_lossy(&buf).into_owned();
+    if text.trim().is_empty() {
+        return Ok(None);
+    }
+    let rel = file_real
+        .strip_prefix(&project)
+        .unwrap_or(&file_real)
+        .to_string_lossy()
+        .into_owned();
+    let id = format!(
+        "file-{}",
+        &digest(file_real.to_string_lossy().as_bytes())[..24]
+    );
+    let ns = memory_ns_for_dir(&notes_real);
+    let mut headers = reqwest::header::HeaderMap::new();
+    let auth = std::env::var("XERJ_AUTH")
+        .ok()
+        .filter(|s| !s.is_empty())
+        .or_else(|| {
+            std::env::var("XERJ_API_KEY")
+                .ok()
+                .filter(|s| !s.is_empty())
+                .map(|s| format!("ApiKey {s}"))
+        })
+        .or_else(|| {
+            let key =
+                xerj_common::localauth::discover_local_admin_key_for_url_with_origin(&config.url)?;
+            key.foreign_warning("XERJ_AUTH")
+                .is_none()
+                .then(|| format!("ApiKey {}", key.key))
+        });
+    if let Some(auth) = auth {
+        headers.insert(reqwest::header::AUTHORIZATION, auth.parse()?);
+    }
+    let client = reqwest::blocking::Client::builder()
+        .no_proxy()
+        .redirect(reqwest::redirect::Policy::none())
+        .connect_timeout(Duration::from_millis(300))
+        .timeout(Duration::from_millis(3000))
+        .default_headers(headers)
+        .build()?;
+    let payload = json!({
+        "id": id,
+        "text": text,
+        "metadata": {
+            "path": rel,
+            "source": "file",
+            "truncated": total_len > MEMORY_MAX_BYTES as u64,
+        }
+    });
+    let _ = client
+        .post(format!("{}/_memory/{ns}", config.url))
+        .json(&payload)
+        .send();
+    Ok(None)
 }
 
 /// A benchmark-style prompt is rules + "QUESTION: ..."; a normal one is the question.
@@ -905,41 +1314,88 @@ fn prefetch(
     probe: impl FnOnce(&Config) -> Result<Option<String>>,
     run: Runner<'_>,
 ) -> Result<Option<Value>> {
-    let project = same_cwd(project, event)?;
+    let (project, _cwd) = same_cwd(project, event)?;
     let (config, modes) = load(Host::Claude, &project)?;
-    ensure!(modes.prefetch, "prefetch off");
+    ensure!(modes.prefetch || modes.memory, "prefetch off");
     let q = prompt_query(event["prompt"].as_str().context("missing prompt")?);
     if !worth_prefetching(&q) {
         return Ok(None);
     }
-    let Some(prefix) = probe(&config).ok().flatten() else {
-        return Ok(None);
-    };
-    let args: Vec<String> = [
-        "prefetch",
-        "--prefix",
-        &prefix,
-        "--url",
-        &config.url,
-        "--budget",
-        &PREFETCH_BYTES.to_string(),
-        "--timeout-ms",
-        &PREFETCH_MS.to_string(),
-        "--",
-        &q,
-    ]
-    .map(String::from)
-    .to_vec();
-    let out = run(
-        &args,
-        &project,
-        Duration::from_millis(PREFETCH_MS + 700),
-        &config.url,
-    )?;
-    let text = out.trim();
-    if text.is_empty() || text.len() > PREFETCH_BYTES {
+    let mut blocks: Vec<String> = Vec::new();
+    if modes.prefetch {
+        if let Some(prefix) = probe(&config).ok().flatten() {
+            let args: Vec<String> = [
+                "prefetch",
+                "--prefix",
+                &prefix,
+                "--url",
+                &config.url,
+                "--budget",
+                &PREFETCH_BYTES.to_string(),
+                "--timeout-ms",
+                &PREFETCH_MS.to_string(),
+                "--",
+                &q,
+            ]
+            .map(String::from)
+            .to_vec();
+            let out = run(
+                &args,
+                &project,
+                Duration::from_millis(PREFETCH_MS + 700),
+                &config.url,
+            );
+            if let Ok(out) = out {
+                let text = out.trim();
+                if !text.is_empty() && text.len() <= PREFETCH_BYTES {
+                    blocks.push(text.to_string());
+                }
+            } else if !modes.memory {
+                out?;
+            }
+        }
+    }
+    if modes.memory {
+        let notes_dir = project.join(MEMORY_DIR);
+        if notes_dir.is_dir() {
+            let ns = memory_ns_for_dir(&notes_dir);
+            let args: Vec<String> = [
+                "prefetch",
+                "--memory",
+                &ns,
+                "--url",
+                &config.url,
+                "--budget",
+                &PREFETCH_BYTES.to_string(),
+                "--timeout-ms",
+                &PREFETCH_MS.to_string(),
+                "--",
+                &q,
+            ]
+            .map(String::from)
+            .to_vec();
+            if let Ok(out) = run(
+                &args,
+                &project,
+                Duration::from_millis(PREFETCH_MS + 700),
+                &config.url,
+            ) {
+                let text = out.trim();
+                if !text.is_empty() && text.len() <= PREFETCH_BYTES {
+                    blocks.push(text.to_string());
+                }
+            }
+        }
+    }
+    if blocks.is_empty() {
         return Ok(None);
     }
+    let combined = blocks.join("\n\n");
+    let text = if combined.len() <= PREFETCH_BYTES {
+        combined
+    } else {
+        blocks.into_iter().next().unwrap_or_default()
+    };
     Ok(Some(json!({"hookSpecificOutput":{
         "hookEventName":"UserPromptSubmit", "additionalContext":text}})))
 }
@@ -993,9 +1449,9 @@ fn compact(
     probe: impl FnOnce(&Config) -> Result<Option<String>>,
     run: Runner<'_>,
 ) -> Result<Option<Value>> {
-    let project = same_cwd(project, event)?;
+    let (project, cwd) = same_cwd(project, event)?;
     let (config, modes) = load(Host::Claude, &project)?;
-    ensure!(modes.compact, "compact off");
+    ensure!(modes.compact || modes.rewrite, "compact off");
     let input = &event["tool_input"];
     // A paged call asks for a later page; a compacted first page would repeat.
     if input["offset"].as_u64().is_some_and(|o| o > 0) {
@@ -1033,7 +1489,7 @@ fn compact(
     .map(String::from)
     .to_vec();
     full.extend(args);
-    let out = run(&full, &project, Duration::from_millis(RG_MS), &config.url)?;
+    let out = run(&full, &cwd, Duration::from_millis(RG_MS), &config.url)?;
     // Replace only for a real saving (>= 15%): a near-equal swap just reorders.
     if out.trim().is_empty() || out.len() as f64 > 0.85 * orig.len() as f64 {
         return Ok(None);
@@ -1110,9 +1566,7 @@ fn hint(
         .as_str()
         .filter(|s| !s.is_empty() && s.len() <= 256)
         .context("invalid session id")?;
-    let project = project.canonicalize()?;
-    let cwd = Path::new(event["cwd"].as_str().context("missing cwd")?).canonicalize()?;
-    ensure!(cwd == project, "different working directory");
+    let (project, _cwd) = same_cwd(project, event)?;
     let dir = project.join(host.directory());
     let (config, modes) = load(host, &project)?;
     ensure!(modes.hint, "hint off");

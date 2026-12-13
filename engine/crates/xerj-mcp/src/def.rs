@@ -75,12 +75,13 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
             .ok_or("`symbol` is required, for example {\"symbol\":\"Cache\"}")?;
         let index = search_index(args)?;
         let kind = optional_text(args, "kind")?;
-        let lang = optional_text(args, "lang")?;
+        let lang =
+            optional_text(args, "lang")?.map(xerj_autoindex::extract::code::lang_filter_value);
         let k = opt_u64(args, "k")?.unwrap_or(5);
         if !(1..=50).contains(&k) {
             return Err("`k` must be an integer from 1 to 50".into());
         }
-        let format = answer::opt_format(args, answer::Format::Compact)?;
+        let format = answer::opt_format(args, answer::Format::LeanePassage)?;
         let full = answer::opt_full(args)?;
         let budget = if format.is_text() {
             token_budget::opt_max_tokens_or(args, token_budget::DEFAULT_MAX_TOKENS)?
@@ -101,7 +102,7 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
         files
     };
     let mapping = fetch_mapping(ctx, &index).await;
-    let body = definition_query(symbol, kind, lang, k, mapping.as_ref());
+    let body = definition_query(symbol, kind, lang.as_deref(), k, mapping.as_ref());
     let result = engine_request(
         ctx,
         Method::Post,
@@ -130,11 +131,7 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
     finalize_definition_response(&mut response, symbol, k);
     let hint = crate::search_staleness(ctx, "xerj_def", args).await;
     if let Some(hint) = hint.clone() {
-        let (symbol, kind, lang) = (
-            symbol.to_string(),
-            kind.map(str::to_string),
-            lang.map(str::to_string),
-        );
+        let (symbol, kind, lang) = (symbol.to_string(), kind.map(str::to_string), lang.clone());
         // File reads and a bounded walk: off the async runtime.
         let corrected = tokio::task::spawn_blocking(move || {
             let fixed = xerj_autoindex::freshness::correct_definition_response(

@@ -34,6 +34,10 @@ OPTIONS:
     --full <CHARS>  max characters of each passage to print (default 600, and at
                     most 6 lines; any other value lifts the line cut)
     --json          print the raw response instead of formatted passages
+    --leane-passage LEANE wire with 1-space verbatim passages (default; grammar:
+                    tools/xerj-code/LEANE.md)
+    --leane         LEANE locator lines only (`ok <path:line> : <kind>`, no passages)
+    --text, --prose legacy box-drawing prose output (`─── path:line`)
     --meatl         one MEATL line per file instead of passages:
                     @ok f=<path:line> kind=<kind> (grammar: tools/xerj-code/MEATL.md)
     --meatl-passage the same lines with the short passage in p=\"...\", so no
@@ -595,7 +599,7 @@ pub(crate) fn rank_plain_search_hits(
     if reranked {
         // Ordered above.
     } else if code_corpus {
-        crate::def::penalize_demoted_paths(hits);
+        crate::def::penalize_demoted_paths_for_query(hits, query);
         // README/docs/demo/icon hits behind implementation for a question
         // (#2513), then the sparse-definition pass. The same entry point
         // the `xerj_search` MCP tool calls.
@@ -609,6 +613,7 @@ pub(crate) fn rank_plain_search_hits(
     }
     prefer_citable_line_on_the_same_path(hits);
     let mut ordered = demote_catalog_noise(std::mem::take(hits));
+    xerj_common::code_query::demote_noise_sponges(&mut ordered, query);
     if code_corpus {
         ordered.truncate(page);
     }
@@ -1431,6 +1436,11 @@ pub fn stale_meatl_line(hint: &staleness::StalenessHint) -> String {
     xerj_common::xccode::render::meatl_weak_line("index-stale", stale_fix_command(hint))
 }
 
+/// The stale-index note as a LEANE line: `weak index-stale | fix: ...`.
+pub fn stale_leane_line(hint: &staleness::StalenessHint) -> String {
+    xerj_common::xccode::render::leane_weak_line("index-stale", stale_fix_command(hint))
+}
+
 /// The reindex command a stale-index reason ends with.
 pub fn stale_fix_command(hint: &staleness::StalenessHint) -> Option<&str> {
     hint.reason
@@ -1445,6 +1455,17 @@ pub(crate) fn no_match_slug(exit: i32) -> &'static str {
         "no-match"
     } else {
         "no-index-under-prefix"
+    }
+}
+
+/// Accurate LEANE `no` reason slug derived from the corpus snapshot: emits
+/// `no-index-under-prefix` only when the prefix actually has zero indices, and
+/// `zero-hits` when indices exist under the prefix but nothing matched.
+pub(crate) fn leane_no_match_slug(snap: &CorpusSnapshot) -> &'static str {
+    if matches!(snap.under_prefix, Some(ref names) if names.is_empty()) {
+        "no-index-under-prefix"
+    } else {
+        "zero-hits"
     }
 }
 
@@ -1477,8 +1498,9 @@ struct ParsedSearch {
     k: usize,
     full: usize,
     as_json: bool,
-    /// `--meatl` / `--meatl-passage`.
-    meatl: Option<AnswerFormat>,
+    /// Output layout (`--leane-passage` default, `--leane`, `--meatl`,
+    /// `--meatl-passage`, or `--text`/`--prose` for legacy CLI output).
+    output_format: AnswerFormat,
     all_terms_first: bool,
     query: Option<String>,
 }
@@ -1502,7 +1524,7 @@ fn parse_search_cli(
     let mut k: usize = 5;
     let mut full: usize = DEFAULT_FULL_CHARS;
     let mut as_json = false;
-    let mut meatl: Option<AnswerFormat> = None;
+    let mut output_format = AnswerFormat::LeanePassage;
     let mut all_terms_first = false;
     let mut query: Option<String> = None;
 
@@ -1516,8 +1538,11 @@ fn parse_search_cli(
             "-k" => k = parse_count_arg("-k", it.next())?,
             "--full" => full = parse_count_arg("--full", it.next())?,
             "--json" => as_json = true,
-            "--meatl" => meatl = Some(AnswerFormat::Meatl),
-            "--meatl-passage" => meatl = Some(AnswerFormat::MeatlPassage),
+            "--leane" => output_format = AnswerFormat::Leane,
+            "--leane-passage" => output_format = AnswerFormat::LeanePassage,
+            "--text" | "--prose" => output_format = AnswerFormat::Cli,
+            "--meatl" => output_format = AnswerFormat::Meatl,
+            "--meatl-passage" => output_format = AnswerFormat::MeatlPassage,
             "--all-terms-first" => all_terms_first = true,
             // Read by feedback::enabled from the raw argv. Accepted so
             // `xerj search --disable-feedback` is not an unexpected argument.
@@ -1526,6 +1551,19 @@ fn parse_search_cli(
                 let asked = it.next().unwrap_or_default();
                 eprintln!("{}", search_mode_refusal(&asked));
                 return Ok(SearchCli::Refuse);
+            }
+            "--" => {
+                if let Some(rest) = it.next() {
+                    if query.is_none() {
+                        query = Some(rest);
+                    } else {
+                        return Err(format!("unexpected argument '{rest}'"));
+                    }
+                }
+                if let Some(extra) = it.next() {
+                    return Err(format!("unexpected argument '{extra}'"));
+                }
+                break;
             }
             other if !other.starts_with('-') && query.is_none() => query = Some(other.to_string()),
             other if other.starts_with('-') => {
@@ -1542,7 +1580,7 @@ fn parse_search_cli(
         k,
         full,
         as_json,
-        meatl,
+        output_format,
         all_terms_first,
         query,
     }))
@@ -1567,6 +1605,94 @@ pub(crate) fn cjk_bigram_indices(es: &Es, pattern: &str) -> bool {
     es.get_json(&format!("/{pattern}/_settings"))
         .ok()
         .is_some_and(|settings| xerj_common::code_query::settings_use_cjk_bigrams(&settings))
+}
+
+/// Rare code/config identifiers explicitly named in a query (CamelCase with
+/// >= 2 humps, snake_case, or SCREAMING_SNAKE >= 7 chars).
+fn explicit_rare_identifiers(query: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for raw in query.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')) {
+        if raw.len() < 7 {
+            continue;
+        }
+        let has_snake = raw.contains('_')
+            && raw.chars().any(|c| c.is_ascii_alphabetic())
+            && !raw.starts_with('_')
+            && !raw.ends_with('_');
+        let has_camel = raw
+            .as_bytes()
+            .windows(2)
+            .any(|w| w[0].is_ascii_lowercase() && w[1].is_ascii_uppercase())
+            && raw.chars().any(|c| c.is_ascii_lowercase());
+        if has_snake || has_camel {
+            let low = raw.to_ascii_lowercase();
+            if !out.contains(&low) {
+                out.push(low);
+            }
+        }
+    }
+    out
+}
+
+fn value_contains_any_ci(v: &Value, needles: &[String]) -> bool {
+    match v {
+        Value::String(s) => {
+            let low = s.to_ascii_lowercase();
+            needles.iter().any(|n| low.contains(n.as_str()))
+        }
+        Value::Array(arr) => arr.iter().any(|item| value_contains_any_ci(item, needles)),
+        Value::Object(map) => map.values().any(|val| value_contains_any_ci(val, needles)),
+        _ => false,
+    }
+}
+
+/// Abstain cleanly when a search query names explicit rare CamelCase/snake_case
+/// identifiers and zero returned engine hits actually contain any of them —
+/// preventing BM25 OR-match noise from masquerading as a hit.
+fn apply_rare_identifier_abstention(resp: &mut Value, query: &str) {
+    let ids = explicit_rare_identifiers(query);
+    if ids.is_empty() {
+        return;
+    }
+    let has_hits = resp
+        .pointer("/hits/hits")
+        .and_then(Value::as_array)
+        .is_some_and(|hits| !hits.is_empty());
+    if !has_hits {
+        return;
+    }
+    let any_hit_matches_id = resp
+        .pointer("/hits/hits")
+        .and_then(Value::as_array)
+        .is_some_and(|hits| {
+            hits.iter().any(|h| {
+                h.get("_id").is_some_and(|v| value_contains_any_ci(v, &ids))
+                    || h.get("_source")
+                        .is_some_and(|v| value_contains_any_ci(v, &ids))
+                    || h.get("fields")
+                        .is_some_and(|v| value_contains_any_ci(v, &ids))
+            })
+        });
+    if !any_hit_matches_id {
+        if let Some(hits_obj) = resp.get_mut("hits").and_then(Value::as_object_mut) {
+            hits_obj.insert("hits".into(), json!([]));
+            hits_obj.insert("total".into(), json!({ "value": 0, "relation": "eq" }));
+        }
+        if let Some(obj) = resp.as_object_mut() {
+            obj.insert("not_found".into(), json!(true));
+            obj.insert(
+                "zero_hits_reason".into(),
+                json!(crate::zero_hits::REASON_NO_MATCH),
+            );
+            obj.insert(
+                "zero_hits_hint".into(),
+                json!(format!(
+                    "none of the requested identifier(s) ({}) matched any indexed document",
+                    ids.join(", ")
+                )),
+            );
+        }
+    }
 }
 
 /// Entry point for the `search` subcommand. Returns a process exit code.
@@ -1602,7 +1728,7 @@ pub fn run_search_cli() -> i32 {
         k,
         full,
         as_json,
-        meatl,
+        output_format,
         all_terms_first,
         query,
     } = parsed;
@@ -1788,6 +1914,7 @@ pub fn run_search_cli() -> i32 {
     // header cite the matched line. `xerj code --json` is the raw server
     // body and does not share this hit post-pass.
     xerj_common::xccode::passage::annotate_search_match_lines(&mut resp, &query);
+    apply_rare_identifier_abstention(&mut resp, &query);
     // #2513: say which embedder the searched indexes run, so a question that
     // missed is not read as a semantic miss. An old node or a refused read
     // adds nothing.
@@ -1817,9 +1944,12 @@ pub fn run_search_cli() -> i32 {
         eprintln!("{line}");
     }
     if let Some(hint) = &hint {
-        match meatl {
-            Some(_) => print!("{}", stale_meatl_line(hint)),
-            None => println!("{}", hint.cli_line()),
+        if output_format.is_meatl() {
+            print!("{}", stale_meatl_line(hint));
+        } else if output_format.is_leane() {
+            print!("{}", stale_leane_line(hint));
+        } else {
+            println!("{}", hint.cli_line());
         }
     }
 
@@ -1832,7 +1962,7 @@ pub fn run_search_cli() -> i32 {
         let snap = corpus_snapshot(&es, &prefix);
         let (lines, exit) =
             empty_lookup_report("search", &prefix, &query, suggests_def(&query), &snap);
-        if meatl.is_some() {
+        if output_format.is_meatl() {
             // The first line is the reason; the retry hints stay on stderr.
             print!(
                 "{}",
@@ -1843,6 +1973,34 @@ pub fn run_search_cli() -> i32 {
             }
             return exit;
         }
+        if output_format.is_leane() {
+            let prefix_absent = matches!(snap.under_prefix, Some(ref names) if names.is_empty());
+            let rare_ids = explicit_rare_identifiers(&query);
+            let slug = leane_no_match_slug(&snap);
+            print!(
+                "{}",
+                xerj_common::xccode::render::leane_no_line(&query, slug)
+            );
+            if !prefix_absent && !rare_ids.is_empty() {
+                println!(
+                    "mode NOT FOUND: none of the requested identifier(s) ({}) matched any indexed document",
+                    rare_ids.join(", ")
+                );
+            }
+            for line in lines {
+                eprintln!("{line}");
+            }
+            return exit;
+        }
+        let prefix_absent = matches!(snap.under_prefix, Some(ref names) if names.is_empty());
+        let rare_ids = explicit_rare_identifiers(&query);
+        if !prefix_absent && !rare_ids.is_empty() {
+            println!(
+                "NOT FOUND: {:?} in {pattern} (none of the requested identifier(s) ({}) matched any indexed document)",
+                query,
+                rare_ids.join(", ")
+            );
+        }
         for line in lines {
             println!("{line}");
         }
@@ -1851,15 +2009,16 @@ pub fn run_search_cli() -> i32 {
 
     let folders = folders.join().ok().flatten().unwrap_or_default();
     let answer = answer_hits(&hits, &folders);
-    if let Some(format) = meatl {
+    if output_format.is_meatl() {
         // A locator list: one line per file, the other lines in `more`.
-        let answer = xerj_common::xccode::render::one_hit_per_file(answer, k.max(1));
+        let mut answer = xerj_common::xccode::render::one_hit_per_file(answer, k.max(1));
+        xerj_common::xccode::render::mark_weak_hits(&mut answer);
         print!(
             "{}",
             render_answer(
                 &answer,
                 &AnswerOpts {
-                    format,
+                    format: output_format,
                     snippet_chars: full.min(MEATL_PASSAGE_CHARS),
                     show_score: false,
                     more_hint: None,
@@ -1867,6 +2026,56 @@ pub fn run_search_cli() -> i32 {
                 },
             )
         );
+        return 0;
+    }
+    if output_format.is_leane() {
+        let files = k.max(1);
+        let window = if output_format == AnswerFormat::LeanePassage {
+            files + CLI_TAIL_FILES
+        } else {
+            files
+        };
+        let mut shown = xerj_common::xccode::render::one_hit_per_file(answer, window);
+        xerj_common::xccode::render::mark_weak_hits(&mut shown);
+        let tail = if output_format == AnswerFormat::LeanePassage {
+            shown.split_off(files.min(shown.len()))
+        } else {
+            Vec::new()
+        };
+        print!(
+            "{}",
+            render_answer(
+                &shown,
+                &AnswerOpts {
+                    format: output_format,
+                    snippet_chars: if output_format == AnswerFormat::LeanePassage {
+                        full
+                    } else {
+                        0
+                    },
+                    show_score: false,
+                    more_hint: None,
+                    max_lines: (output_format == AnswerFormat::LeanePassage
+                        && full == DEFAULT_FULL_CHARS)
+                        .then_some(CLI_PASSAGE_LINES),
+                },
+            )
+        );
+        if !tail.is_empty() {
+            print!(
+                "{}",
+                render_answer(
+                    &tail,
+                    &AnswerOpts {
+                        format: AnswerFormat::Leane,
+                        snippet_chars: 0,
+                        show_score: false,
+                        more_hint: None,
+                        max_lines: None,
+                    },
+                )
+            );
+        }
         return 0;
     }
     print!("{}", cli_text_page(answer, k, full, &pattern));
@@ -2492,6 +2701,21 @@ mod tests {
         let err = parse_search_cli(words(&["one", "two"]).into_iter(), String::new(), None)
             .expect_err("two queries");
         assert!(err.contains("unexpected argument 'two'"), "{err}");
+
+        // POSIX `--` ends flag parsing so queries (including leading `-`) pass cleanly.
+        let parsed = parse_search_cli(
+            words(&["--prefix", "proj", "--", "-leading-dash query"]).into_iter(),
+            String::new(),
+            None,
+        )
+        .expect("posix -- separator");
+        match parsed {
+            SearchCli::Query(q) => {
+                assert_eq!(q.prefix, "proj");
+                assert_eq!(q.query.as_deref(), Some("-leading-dash query"));
+            }
+            other => panic!("expected Query after --, got {other:?}"),
+        }
     }
 
     #[test]
@@ -3799,16 +4023,37 @@ mod tests {
     }
 
     #[test]
-    fn meatl_flags_pick_the_format_and_leave_the_default_alone() {
-        assert_eq!(parsed(&["retry policy"]).meatl, None);
+    fn format_flags_default_to_leane_passage_and_preserve_legacy_modes() {
         assert_eq!(
-            parsed(&["--meatl", "retry policy"]).meatl,
-            Some(AnswerFormat::Meatl)
+            parsed(&["retry policy"]).output_format,
+            AnswerFormat::LeanePassage
         );
         assert_eq!(
-            parsed(&["retry policy", "--meatl-passage"]).meatl,
-            Some(AnswerFormat::MeatlPassage)
+            parsed(&["--leane", "retry policy"]).output_format,
+            AnswerFormat::Leane
         );
+        assert_eq!(
+            parsed(&["--leane-passage", "retry policy"]).output_format,
+            AnswerFormat::LeanePassage
+        );
+        assert_eq!(
+            parsed(&["--text", "retry policy"]).output_format,
+            AnswerFormat::Cli
+        );
+        assert_eq!(
+            parsed(&["--prose", "retry policy"]).output_format,
+            AnswerFormat::Cli
+        );
+        assert_eq!(
+            parsed(&["--meatl", "retry policy"]).output_format,
+            AnswerFormat::Meatl
+        );
+        assert_eq!(
+            parsed(&["retry policy", "--meatl-passage"]).output_format,
+            AnswerFormat::MeatlPassage
+        );
+        assert!(USAGE.contains("--leane ") && USAGE.contains("--leane-passage"));
+        assert!(USAGE.contains("tools/xerj-code/LEANE.md"), "{USAGE}");
         assert!(USAGE.contains("--meatl ") && USAGE.contains("--meatl-passage"));
         assert!(USAGE.contains("tools/xerj-code/MEATL.md"), "{USAGE}");
     }
@@ -4017,5 +4262,71 @@ mod tests {
         assert_eq!(cli_text_window(5), 30);
         assert_eq!(cli_text_window(20), 75);
         assert_eq!(cli_text_window(500), 500);
+    }
+
+    #[test]
+    fn rare_identifier_abstention_clears_unrelated_hits_and_keeps_matches() {
+        let mut noisy = json!({
+            "hits": {
+                "total": {"value": 1, "relation": "eq"},
+                "hits": [{
+                    "_id": "src/config.rs#configure",
+                    "_score": 5.0,
+                    "_source": {
+                        "ax_path": "src/config.rs",
+                        "code": "pub fn configure_engine() {}"
+                    }
+                }]
+            }
+        });
+        apply_rare_identifier_abstention(
+            &mut noisy,
+            "where is QuantumFluxStabilizer configured in the engine",
+        );
+        assert_eq!(noisy["not_found"], json!(true));
+        assert_eq!(noisy["hits"]["hits"], json!([]));
+
+        // Real match (including partial camelCase match) is preserved.
+        let mut matched = json!({
+            "hits": {
+                "total": {"value": 1, "relation": "eq"},
+                "hits": [{
+                    "_id": "src/liveDoc.ts#replaceLiveDocumentHtml",
+                    "_score": 10.0,
+                    "_source": {
+                        "ax_path": "packages/editor/src/liveDoc.ts",
+                        "code": "export function replaceLiveDocumentHtml() {}"
+                    }
+                }]
+            }
+        });
+        apply_rare_identifier_abstention(&mut matched, "where is replaceLiveDocument defined");
+        assert!(matched.get("not_found").is_none());
+        assert_eq!(matched["hits"]["hits"].as_array().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn rank_plain_search_hits_demotes_arb_grafana_and_minified_bundles() {
+        let mut hits = vec![
+            file_body("l10n/app_ru.arb", 30.0),
+            file_body("monitoring/grafana_dashboard.json", 25.0),
+            file_body("apps/web/spa/builds/chunk.0a9f.min.js", 20.0),
+            file_body("packages/editor/src/liveDoc.ts", 5.0),
+            file_body("packages/brain/src/docContent.ts", 4.0),
+        ];
+        rank_plain_search_hits(
+            &mut hits,
+            true,
+            5,
+            "replaceLiveDocumentHtml brain_update_doc_content",
+        );
+        assert_eq!(
+            hits[0].pointer("/_source/ax_path").unwrap(),
+            "packages/editor/src/liveDoc.ts"
+        );
+        assert_eq!(
+            hits[1].pointer("/_source/ax_path").unwrap(),
+            "packages/brain/src/docContent.ts"
+        );
     }
 }

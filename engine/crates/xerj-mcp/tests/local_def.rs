@@ -210,6 +210,20 @@ async fn local_def_answers_with_compact_text_by_default() {
     let text = ask(json!({"symbol":"Cache"})).await;
     assert_eq!(
         text,
+        "in src/\n\
+         ok cache.rs:7,31 : struct\n \
+         pub struct Cache {\n     map: HashMap<Key, Entry>,\n }\n\
+         ok alias.rs:3 : type weak\n \
+         type Cache = Store;\n"
+    );
+    assert_eq!(
+        xerj_common::xccode::render::leane_check(&text),
+        Ok(()),
+        "{text}"
+    );
+    let compact = ask(json!({"symbol":"Cache","format":"compact"})).await;
+    assert_eq!(
+        compact,
         "─── src/cache.rs:7 [struct] (also :31)\n\
          pub struct Cache {\n    map: HashMap<Key, Entry>,\n}\n\
          ─── src/alias.rs:3 [type]\n\
@@ -397,6 +411,21 @@ async fn local_def_returns_ranked_unique_declarations_in_the_requested_scope_inn
         let filtered = lookup(&url, args.clone()).await;
         assert_eq!(
             filtered["hits"]["hits"][0]["_source"]["ax_path"],
+            "src/cache.py"
+        );
+        // Extension aliases (`rs` -> `rust`, `py` -> `python`) match the CLI.
+        args["kind"] = json!("struct");
+        args["lang"] = json!("rs");
+        let rs_filtered = lookup(&url, args.clone()).await;
+        assert_eq!(
+            rs_filtered["hits"]["hits"][0]["_source"]["ax_path"],
+            "src/cache.rs"
+        );
+        args["kind"] = json!("class");
+        args["lang"] = json!("py");
+        let py_filtered = lookup(&url, args.clone()).await;
+        assert_eq!(
+            py_filtered["hits"]["hits"][0]["_source"]["ax_path"],
             "src/cache.py"
         );
         args["symbol"] = json!("MissingIdentifier");

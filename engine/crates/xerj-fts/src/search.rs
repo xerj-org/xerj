@@ -16,14 +16,325 @@
 
 use crate::{
     analyzer::AnalyzerRegistry,
-    bm25::{Bm25Scorer, CollectionStats, QueryExplanation, ScoreBreakdown},
-    index::FtsIndexReader,
+    bm25::{Bm25Scorer, CollectionStats, FieldStats, QueryExplanation, ScoreBreakdown},
+    index::{FieldLengths, FtsIndexReader},
     postings::PostingsReader,
 };
 use anyhow::Result;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
+use std::cell::RefCell;
 use std::sync::Arc;
+
+/// Maximum segment `doc_id` eligible for the O(1) dense thread-local scratch
+/// accumulators (~1 MiB per f32/u32 buffer max; segments above this fall back
+/// transparently to `FxHashMap`).
+const DENSE_SCRATCH_MAX_DOCS: usize = 262_144;
+
+/// Generation-stamped dense per-doc f32 score accumulator.
+/// Reused across queries via thread-local storage: O(1) array indexing,
+/// zero hashing, zero clearing (`gen += 1`), zero per-query heap allocations.
+struct DenseScoreAcc {
+    scores: Vec<f32>,
+    stamps: Vec<u32>,
+    touched: Vec<u32>,
+    gen: u32,
+}
+
+impl DenseScoreAcc {
+    fn new() -> Self {
+        Self {
+            scores: Vec::new(),
+            stamps: Vec::new(),
+            touched: Vec::new(),
+            gen: 0,
+        }
+    }
+
+    #[inline]
+    fn begin(&mut self, hint: usize) {
+        self.touched.clear();
+        self.gen = self.gen.wrapping_add(1);
+        if self.gen == 0 {
+            self.stamps.fill(0);
+            self.gen = 1;
+        }
+        let target = hint.min(DENSE_SCRATCH_MAX_DOCS);
+        if self.scores.len() < target {
+            self.scores.resize(target, 0.0);
+            self.stamps.resize(target, 0);
+        }
+    }
+
+    #[inline(always)]
+    fn add(&mut self, doc_id: u32, delta: f32) -> bool {
+        let idx = doc_id as usize;
+        if idx >= self.scores.len() {
+            if idx >= DENSE_SCRATCH_MAX_DOCS {
+                return false;
+            }
+            let next = (idx + 1).next_power_of_two().min(DENSE_SCRATCH_MAX_DOCS);
+            self.scores.resize(next, 0.0);
+            self.stamps.resize(next, 0);
+        }
+        if self.stamps[idx] != self.gen {
+            self.stamps[idx] = self.gen;
+            self.scores[idx] = delta;
+            self.touched.push(doc_id);
+        } else {
+            self.scores[idx] += delta;
+        }
+        true
+    }
+}
+
+/// Generation-stamped dense per-doc DisMax accumulator tracking `max` (and
+/// optionally `sum` when `tie_breaker != 0.0`).
+struct DenseDisMaxAcc {
+    max_scores: Vec<f32>,
+    sum_scores: Vec<f32>,
+    stamps: Vec<u32>,
+    touched: Vec<u32>,
+    gen: u32,
+}
+
+impl DenseDisMaxAcc {
+    fn new() -> Self {
+        Self {
+            max_scores: Vec::new(),
+            sum_scores: Vec::new(),
+            stamps: Vec::new(),
+            touched: Vec::new(),
+            gen: 0,
+        }
+    }
+
+    #[inline]
+    fn begin(&mut self, hint: usize, need_sum: bool) {
+        self.touched.clear();
+        self.gen = self.gen.wrapping_add(1);
+        if self.gen == 0 {
+            self.stamps.fill(0);
+            self.gen = 1;
+        }
+        let target = hint.min(DENSE_SCRATCH_MAX_DOCS);
+        if self.max_scores.len() < target {
+            self.max_scores.resize(target, 0.0);
+            self.stamps.resize(target, 0);
+        }
+        if need_sum && self.sum_scores.len() < target {
+            self.sum_scores.resize(target, 0.0);
+        }
+    }
+
+    #[inline(always)]
+    fn merge_max(&mut self, doc_id: u32, score: f32) -> bool {
+        let idx = doc_id as usize;
+        if idx >= self.max_scores.len() {
+            if idx >= DENSE_SCRATCH_MAX_DOCS {
+                return false;
+            }
+            let next = (idx + 1).next_power_of_two().min(DENSE_SCRATCH_MAX_DOCS);
+            self.max_scores.resize(next, 0.0);
+            self.stamps.resize(next, 0);
+        }
+        if self.stamps[idx] != self.gen {
+            self.stamps[idx] = self.gen;
+            self.max_scores[idx] = score;
+            self.touched.push(doc_id);
+        } else if score > self.max_scores[idx] {
+            self.max_scores[idx] = score;
+        }
+        true
+    }
+
+    #[inline(always)]
+    fn merge_max_sum(&mut self, doc_id: u32, score: f32) -> bool {
+        let idx = doc_id as usize;
+        if idx >= self.max_scores.len() || idx >= self.sum_scores.len() {
+            if idx >= DENSE_SCRATCH_MAX_DOCS {
+                return false;
+            }
+            let next = (idx + 1).next_power_of_two().min(DENSE_SCRATCH_MAX_DOCS);
+            self.max_scores.resize(next, 0.0);
+            self.sum_scores.resize(next, 0.0);
+            self.stamps.resize(next, 0);
+        }
+        if self.stamps[idx] != self.gen {
+            self.stamps[idx] = self.gen;
+            self.max_scores[idx] = score;
+            self.sum_scores[idx] = score;
+            self.touched.push(doc_id);
+        } else {
+            if score > self.max_scores[idx] {
+                self.max_scores[idx] = score;
+            }
+            self.sum_scores[idx] += score;
+        }
+        true
+    }
+}
+
+/// Reusable sparse-cleared dense bitset for filter pushdown (`doc_id >> 6`).
+struct DenseFilterBits {
+    bits: Vec<u64>,
+    touched_words: Vec<usize>,
+    count: usize,
+}
+
+impl DenseFilterBits {
+    fn new() -> Self {
+        Self {
+            bits: Vec::new(),
+            touched_words: Vec::new(),
+            count: 0,
+        }
+    }
+
+    #[inline]
+    fn clear(&mut self) {
+        for &w in &self.touched_words {
+            self.bits[w] = 0;
+        }
+        self.touched_words.clear();
+        self.count = 0;
+    }
+
+    #[inline]
+    fn prepare(&mut self, hint: usize) {
+        self.clear();
+        let words = hint.min(DENSE_SCRATCH_MAX_DOCS).div_ceil(64);
+        if self.bits.len() < words {
+            self.bits.resize(words, 0);
+        }
+    }
+
+    #[inline(always)]
+    fn set(&mut self, doc_id: u32) -> bool {
+        let idx = doc_id as usize;
+        if idx >= DENSE_SCRATCH_MAX_DOCS {
+            return false;
+        }
+        let w = idx >> 6;
+        if w >= self.bits.len() {
+            let next = (w + 1).next_power_of_two().min(DENSE_SCRATCH_MAX_DOCS / 64);
+            self.bits.resize(next, 0);
+        }
+        let mask = 1u64 << (idx & 63);
+        let prev = self.bits[w];
+        if prev == 0 {
+            self.touched_words.push(w);
+        }
+        if (prev & mask) == 0 {
+            self.bits[w] = prev | mask;
+            self.count += 1;
+        }
+        true
+    }
+
+    #[inline(always)]
+    fn clear_bit(&mut self, doc_id: u32) {
+        let idx = doc_id as usize;
+        let w = idx >> 6;
+        if w < self.bits.len() {
+            let mask = 1u64 << (idx & 63);
+            if (self.bits[w] & mask) != 0 {
+                self.bits[w] &= !mask;
+                self.count -= 1;
+            }
+        }
+    }
+
+    #[inline]
+    fn intersect_with(&mut self, other: &DenseFilterBits) {
+        let other_len = other.bits.len();
+        let mut new_count = 0usize;
+        for &w in &self.touched_words {
+            let ob = if w < other_len { other.bits[w] } else { 0 };
+            let v = self.bits[w] & ob;
+            self.bits[w] = v;
+            new_count += v.count_ones() as usize;
+        }
+        self.count = new_count;
+    }
+
+    #[inline]
+    fn retain_predicate(&mut self, pred: &dyn DocPredicate) {
+        let mut new_count = 0usize;
+        for &w in &self.touched_words {
+            let mut word = self.bits[w];
+            if word == 0 {
+                continue;
+            }
+            let base = (w as u32) << 6;
+            let mut kept = 0u64;
+            while word != 0 {
+                let tz = word.trailing_zeros();
+                let doc_id = base + tz;
+                if pred.matches(doc_id) {
+                    kept |= 1u64 << tz;
+                    new_count += 1;
+                }
+                word &= word - 1;
+            }
+            self.bits[w] = kept;
+        }
+        self.count = new_count;
+    }
+
+    #[inline]
+    fn exclude_predicate(&mut self, pred: &dyn DocPredicate) {
+        let mut new_count = 0usize;
+        for &w in &self.touched_words {
+            let mut word = self.bits[w];
+            if word == 0 {
+                continue;
+            }
+            let base = (w as u32) << 6;
+            let mut kept = 0u64;
+            while word != 0 {
+                let tz = word.trailing_zeros();
+                let doc_id = base + tz;
+                if !pred.matches(doc_id) {
+                    kept |= 1u64 << tz;
+                    new_count += 1;
+                }
+                word &= word - 1;
+            }
+            self.bits[w] = kept;
+        }
+        self.count = new_count;
+    }
+}
+
+struct SearchScratch {
+    sub: DenseScoreAcc,
+    dis: DenseDisMaxAcc,
+    filter: DenseFilterBits,
+    filter_tmp: DenseFilterBits,
+}
+
+impl SearchScratch {
+    fn new() -> Self {
+        Self {
+            sub: DenseScoreAcc::new(),
+            dis: DenseDisMaxAcc::new(),
+            filter: DenseFilterBits::new(),
+            filter_tmp: DenseFilterBits::new(),
+        }
+    }
+}
+
+thread_local! {
+    static SEARCH_SCRATCH: RefCell<SearchScratch> = RefCell::new(SearchScratch::new());
+}
+
+#[inline(always)]
+fn filter_bits_contains(bits: &[u64], doc_id: u32) -> bool {
+    let idx = doc_id as usize;
+    let w = idx >> 6;
+    w < bits.len() && ((bits[w] >> (idx & 63)) & 1) != 0
+}
 
 /// Per-term phrase postings: `doc_id → (term_freq, positions)`.
 type TermPostingsMap = std::collections::HashMap<u32, (u32, Vec<u32>)>;
@@ -757,10 +1068,10 @@ impl FtsSearcher {
             ord: usize,
             tq: &'b TermQuery,
             bm25: crate::bm25::Bm25Scorer,
-            /// The `doc_freq` the generic path would score with
-            /// (`scoring_df`, i.e. index-wide when collection stats are on).
-            score_df: u64,
+            /// Precomputed `bm25.idf(score_df)` hoisted out of the per-doc loop.
+            idf: f32,
             reader: PostingsReader<'a>,
+            lengths: FieldLengths<'a>,
             doc: u32,
             tf: u32,
             /// Supremum of this term's contribution over any (tf, dl):
@@ -781,31 +1092,31 @@ impl FtsSearcher {
             let Query::Term(tq) = q else {
                 unreachable!("checked above")
             };
-            let Some(tp) = self.reader.lookup_term(&tq.field, &tq.term) else {
+            // Single-lookup open: resolves field once and skips positions.
+            let Some((tp, mut reader, lengths, local_stats)) =
+                self.reader.open_term_scan(&tq.field, &tq.term)
+            else {
                 // Term absent from this segment: the clause matches nothing
                 // and contributes no score — exactly the generic path's
                 // empty per-clause `Vec`.
                 continue;
             };
-            // The factory reads the field's real positions layout and the
-            // envelope's block codec — a docs-only reader must synthesise
-            // tf=1 rather than misparse a positions-bearing stream, exactly
-            // like `scan_term`; the decoded positions are simply never read.
-            let Some(mut reader) = self.reader.postings_reader(&tq.field, &tp) else {
+            let Some((doc, tf)) = reader.next_doc_freq() else {
                 continue;
             };
-            let Some(first) = reader.next() else { continue };
-            let bm25 = self.make_scorer(&tq.field);
+            let bm25 = self.make_scorer_with_local(&tq.field, local_stats);
             let score_df = self.scoring_df(&tq.field, &tq.term, tp.doc_frequency as u64);
-            let ubound = bm25.idf(score_df) * (bm25.k1 + 1.0) * tq.boost;
+            let idf = bm25.idf(score_df);
+            let ubound = idf * (bm25.k1 + 1.0) * tq.boost;
             scorers.push(WandTerm {
                 ord,
                 tq,
                 bm25,
-                score_df,
+                idf,
                 reader,
-                doc: first.doc_id,
-                tf: first.term_freq,
+                lengths,
+                doc,
+                tf,
                 ubound,
             });
         }
@@ -846,7 +1157,7 @@ impl FtsSearcher {
                 // was measurable at 120k-doc disjunctions).
                 scorers[..k].sort_unstable_by_key(|s| s.ord);
                 let first_field = scorers[0].tq.field.as_str();
-                let first_len = self.reader.field_length(first_field, d).unwrap_or(1) as u32;
+                let first_len = scorers[0].lengths.get(d).unwrap_or(1) as u32;
                 let mut sum = 0.0f32;
                 for s in &scorers[..k] {
                     // Clauses usually share one field (`match`) — look the
@@ -854,9 +1165,9 @@ impl FtsSearcher {
                     let doc_len = if s.tq.field == first_field {
                         first_len
                     } else {
-                        self.reader.field_length(&s.tq.field, d).unwrap_or(1) as u32
+                        s.lengths.get(d).unwrap_or(1) as u32
                     };
-                    sum += s.bm25.score_term(s.score_df, s.tf, doc_len) * s.tq.boost;
+                    sum += s.bm25.score_term_with_idf(s.idf, s.tf, doc_len) * s.tq.boost;
                 }
                 top.push(ScoredHit {
                     doc_id: d,
@@ -874,10 +1185,10 @@ impl FtsSearcher {
             // scratch buffer a stable sort spills to on >20-element slices —
             // this re-sort runs once per DOC, so that alloc was per-doc too.
             for s in scorers.iter_mut().take(k) {
-                match s.reader.next() {
-                    Some(next) => {
-                        s.doc = next.doc_id;
-                        s.tf = next.term_freq;
+                match s.reader.next_doc_freq() {
+                    Some((doc, tf)) => {
+                        s.doc = doc;
+                        s.tf = tf;
                     }
                     None => s.doc = u32::MAX,
                 }
@@ -931,6 +1242,12 @@ impl FtsSearcher {
             return Ok((hits, total));
         }
 
+        if !explain && cap != usize::MAX {
+            if let Some(res) = self.fast_bounded_dense_observed(query, cap, &mut observe)? {
+                return Ok(res);
+            }
+        }
+
         let mut top = TopN::new(cap);
         match query {
             // Streaming leaf: push each scored posting directly into the heap.
@@ -948,6 +1265,361 @@ impl FtsSearcher {
             }
         }
         Ok(top.finish())
+    }
+
+    /// True if `q` is a pure-`should` `BoolQuery` with `min_should_match <= 1`
+    /// and every `should` clause a plain `TermQuery` (the shape a single-field
+    /// `match` or one field branch of `multi_match` compiles to).
+    #[inline]
+    fn is_pure_term_should_bool(q: &Query) -> Option<&BoolQuery> {
+        let Query::Bool(bq) = q else {
+            return None;
+        };
+        if !bq.must.is_empty()
+            || !bq.filter.is_empty()
+            || !bq.must_not.is_empty()
+            || bq.should.is_empty()
+            || bq.min_should_match.unwrap_or(1) > 1
+        {
+            return None;
+        }
+        if bq.should.iter().all(|c| matches!(c, Query::Term(_))) {
+            Some(bq)
+        } else {
+            None
+        }
+    }
+
+    /// True if `q` is eligible for the dense scratch scoring core: a plain
+    /// `Term`, a pure-`should` `Bool` of `Term`s, or a `DisMax` whose
+    /// sub-queries are each `Term` or pure-`should` `Bool` of `Term`s.
+    #[inline]
+    fn is_dense_scorable(q: &Query) -> bool {
+        match q {
+            Query::Term(_) => true,
+            Query::Bool(_) => Self::is_pure_term_should_bool(q).is_some(),
+            Query::DisMax(dq) => {
+                !dq.queries.is_empty()
+                    && dq.queries.iter().all(|sub| {
+                        matches!(sub, Query::Term(_))
+                            || Self::is_pure_term_should_bool(sub).is_some()
+                    })
+            }
+            _ => false,
+        }
+    }
+
+    /// Zero-allocation dense-accumulator bounded search for the two hottest
+    /// multi-term query shapes:
+    /// 1. Top-level `DisMax` (`multi_match` across fields, e.g. `title^2, body`)
+    ///    or pure-`should` `Bool` (when `observe` bypassed `wand_should_bool`).
+    /// 2. Filtered `Bool { must: [DisMax | pure-should Bool | Term], filter: [Term/Predicate..], must_not: [Term/Predicate..] }`:
+    ///    builds a compact dense bitset for the filter/must_not clauses and
+    ///    pushes it straight into `scan_term_filtered` so non-matching postings
+    ///    skip field-length lookups and BM25 scoring completely.
+    ///
+    /// Produces bit-identical f32 scores, exact `TopN` ordering, exact totals,
+    /// and exact `observe` invocations. Returns `Ok(None)` to fall back to the
+    /// generic path if the query shape doesn't match or any `doc_id` exceeds
+    /// `DENSE_SCRATCH_MAX_DOCS`.
+    fn fast_bounded_dense_observed<F: FnMut(u32)>(
+        &self,
+        query: &Query,
+        cap: usize,
+        observe: &mut F,
+    ) -> Result<Option<(Vec<ScoredHit>, u64)>> {
+        let max_doc_hint = self.reader.max_doc_hint() as usize;
+        if max_doc_hint > DENSE_SCRATCH_MAX_DOCS {
+            return Ok(None);
+        }
+
+        // Unpack either:
+        // - Filtered bool: `must: [scoring_query]`, `filter: [Term|Predicate..]`,
+        //   `should: []`, `must_not: [Term|Predicate..]`
+        // - Unfiltered `DisMax` or pure-`should` `Bool`
+        let (scoring_query, outer_boost, filters, must_nots): (&Query, f32, &[Query], &[Query]) =
+            match query {
+                Query::DisMax(_) if Self::is_dense_scorable(query) => (query, 1.0, &[], &[]),
+                Query::Bool(bq) => {
+                    if Self::is_pure_term_should_bool(query).is_some() {
+                        (query, 1.0, &[], &[])
+                    } else if bq.must.len() == 1
+                    && bq.should.is_empty()
+                    && bq.min_should_match.unwrap_or(0) == 0
+                    && (!bq.filter.is_empty() || !bq.must_not.is_empty())
+                    && Self::is_dense_scorable(&bq.must[0])
+                    && bq
+                        .filter
+                        .iter()
+                        .all(|f| matches!(f, Query::Term(_) | Query::Predicate(_)))
+                    && bq
+                        .must_not
+                        .iter()
+                        .all(|m| matches!(m, Query::Term(_) | Query::Predicate(_)))
+                    // Require at least one materialised filter Term when filters exist
+                    // (or no filter at all — only must_not isn't a filter set).
+                    && bq.filter.iter().any(|f| matches!(f, Query::Term(_)))
+                    {
+                        (&bq.must[0], bq.boost, &bq.filter, &bq.must_not)
+                    } else {
+                        return Ok(None);
+                    }
+                }
+                _ => return Ok(None),
+            };
+
+        SEARCH_SCRATCH.with(|cell| {
+            let Ok(mut scratch_guard) = cell.try_borrow_mut() else {
+                return Ok(None);
+            };
+            let SearchScratch {
+                sub: sub_acc,
+                dis: dis_acc,
+                filter: filter_bits,
+                filter_tmp,
+            } = &mut *scratch_guard;
+            let hint = max_doc_hint.max(64);
+
+            // Step 1: build dense filter bitset if `filters` is non-empty.
+            let has_filter = !filters.is_empty();
+            if has_filter {
+                let mut clauses_run = 0usize;
+                let mut first_term_done = false;
+                filter_bits.prepare(hint);
+                for f in filters {
+                    let Query::Term(tq) = f else {
+                        continue;
+                    };
+                    if clauses_run & 63 == 0 && self.deadline_hit() {
+                        return Ok(Some((Vec::new(), 0)));
+                    }
+                    clauses_run += 1;
+                    let mut overflow = false;
+                    if !first_term_done {
+                        self.scan_term_doc_ids(tq, |d| {
+                            if !filter_bits.set(d) {
+                                overflow = true;
+                            }
+                        });
+                        first_term_done = true;
+                    } else {
+                        filter_tmp.prepare(hint);
+                        self.scan_term_doc_ids(tq, |d| {
+                            if !filter_tmp.set(d) {
+                                overflow = true;
+                            }
+                        });
+                        if overflow {
+                            return Ok(None);
+                        }
+                        filter_bits.intersect_with(filter_tmp);
+                    }
+                    if overflow {
+                        return Ok(None);
+                    }
+                    if filter_bits.count == 0 {
+                        return Ok(Some((Vec::new(), 0)));
+                    }
+                }
+                for f in filters {
+                    if let Query::Predicate(p) = f {
+                        filter_bits.retain_predicate(p.predicate.as_ref());
+                        if filter_bits.count == 0 {
+                            return Ok(Some((Vec::new(), 0)));
+                        }
+                    }
+                }
+                for mn in must_nots {
+                    match mn {
+                        Query::Term(tq) => {
+                            if clauses_run & 63 == 0 && self.deadline_hit() {
+                                return Ok(Some((Vec::new(), 0)));
+                            }
+                            clauses_run += 1;
+                            self.scan_term_doc_ids(tq, |d| {
+                                filter_bits.clear_bit(d);
+                            });
+                            if filter_bits.count == 0 {
+                                return Ok(Some((Vec::new(), 0)));
+                            }
+                        }
+                        Query::Predicate(p) => {
+                            filter_bits.exclude_predicate(p.predicate.as_ref());
+                            if filter_bits.count == 0 {
+                                return Ok(Some((Vec::new(), 0)));
+                            }
+                        }
+                        _ => unreachable!("checked above"),
+                    }
+                }
+            }
+
+            let filter_slice: Option<&[u64]> = if has_filter {
+                Some(filter_bits.bits.as_slice())
+            } else {
+                None
+            };
+
+            let mut top = TopN::new(cap);
+            match scoring_query {
+                Query::Term(tq) => {
+                    self.scan_term_filtered(tq, filter_slice, |doc_id, score| {
+                        observe(doc_id);
+                        top.push(ScoredHit {
+                            doc_id,
+                            score: score * outer_boost,
+                            explanation: None,
+                        });
+                    });
+                    Ok(Some(top.finish()))
+                }
+                Query::Bool(bq) => {
+                    sub_acc.begin(hint);
+                    let mut overflow = false;
+                    for (clauses_run, q) in bq.should.iter().enumerate() {
+                        if clauses_run & 63 == 0 && self.deadline_hit() {
+                            break;
+                        }
+                        let Query::Term(tq) = q else {
+                            unreachable!("checked above")
+                        };
+                        self.scan_term_filtered(tq, filter_slice, |doc_id, score| {
+                            if !sub_acc.add(doc_id, score) {
+                                overflow = true;
+                            }
+                        });
+                        if overflow {
+                            return Ok(None);
+                        }
+                    }
+                    let sub_boost = bq.boost;
+                    for &doc_id in &sub_acc.touched {
+                        let s = sub_acc.scores[doc_id as usize] * sub_boost * outer_boost;
+                        observe(doc_id);
+                        top.push(ScoredHit {
+                            doc_id,
+                            score: s,
+                            explanation: None,
+                        });
+                    }
+                    Ok(Some(top.finish()))
+                }
+                Query::DisMax(dq) => {
+                    let tie = dq.tie_breaker;
+                    let need_sum = tie != 0.0;
+                    dis_acc.begin(hint, need_sum);
+                    let mut overflow = false;
+                    for sub in &dq.queries {
+                        match sub {
+                            Query::Term(tq) => {
+                                self.scan_term_filtered(tq, filter_slice, |doc_id, score| {
+                                    let ok = if need_sum {
+                                        dis_acc.merge_max_sum(doc_id, score)
+                                    } else {
+                                        dis_acc.merge_max(doc_id, score)
+                                    };
+                                    if !ok {
+                                        overflow = true;
+                                    }
+                                });
+                                if overflow {
+                                    return Ok(None);
+                                }
+                            }
+                            Query::Bool(sub_bq) => {
+                                if sub_bq.should.len() == 1 {
+                                    let Query::Term(tq) = &sub_bq.should[0] else {
+                                        unreachable!("checked above")
+                                    };
+                                    let sb = sub_bq.boost;
+                                    let apply_sb = (sb - 1.0).abs() > f32::EPSILON;
+                                    self.scan_term_filtered(tq, filter_slice, |doc_id, score| {
+                                        let s = if apply_sb { score * sb } else { score };
+                                        let ok = if need_sum {
+                                            dis_acc.merge_max_sum(doc_id, s)
+                                        } else {
+                                            dis_acc.merge_max(doc_id, s)
+                                        };
+                                        if !ok {
+                                            overflow = true;
+                                        }
+                                    });
+                                    if overflow {
+                                        return Ok(None);
+                                    }
+                                } else {
+                                    sub_acc.begin(hint);
+                                    for (clauses_run, q) in sub_bq.should.iter().enumerate() {
+                                        if clauses_run & 63 == 0 && self.deadline_hit() {
+                                            break;
+                                        }
+                                        let Query::Term(tq) = q else {
+                                            unreachable!("checked above")
+                                        };
+                                        self.scan_term_filtered(
+                                            tq,
+                                            filter_slice,
+                                            |doc_id, score| {
+                                                if !sub_acc.add(doc_id, score) {
+                                                    overflow = true;
+                                                }
+                                            },
+                                        );
+                                        if overflow {
+                                            return Ok(None);
+                                        }
+                                    }
+                                    let sb = sub_bq.boost;
+                                    if need_sum {
+                                        for &doc_id in &sub_acc.touched {
+                                            let s = sub_acc.scores[doc_id as usize] * sb;
+                                            if !dis_acc.merge_max_sum(doc_id, s) {
+                                                return Ok(None);
+                                            }
+                                        }
+                                    } else {
+                                        for &doc_id in &sub_acc.touched {
+                                            let s = sub_acc.scores[doc_id as usize] * sb;
+                                            if !dis_acc.merge_max(doc_id, s) {
+                                                return Ok(None);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            _ => unreachable!("checked above"),
+                        }
+                    }
+                    let dq_boost = dq.boost;
+                    if need_sum {
+                        for &doc_id in &dis_acc.touched {
+                            let idx = doc_id as usize;
+                            let max = dis_acc.max_scores[idx];
+                            let sum = dis_acc.sum_scores[idx];
+                            let s = (max + tie * (sum - max)) * dq_boost * outer_boost;
+                            observe(doc_id);
+                            top.push(ScoredHit {
+                                doc_id,
+                                score: s,
+                                explanation: None,
+                            });
+                        }
+                    } else {
+                        for &doc_id in &dis_acc.touched {
+                            let s = dis_acc.max_scores[doc_id as usize] * dq_boost * outer_boost;
+                            observe(doc_id);
+                            top.push(ScoredHit {
+                                doc_id,
+                                score: s,
+                                explanation: None,
+                            });
+                        }
+                    }
+                    Ok(Some(top.finish()))
+                }
+                _ => unreachable!("checked above"),
+            }
+        })
     }
 
     fn execute(&self, query: &Query, explain: bool) -> Result<Vec<ScoredHit>> {
@@ -1022,44 +1694,96 @@ impl FtsSearcher {
         explain: bool,
         mut emit: F,
     ) -> Result<()> {
-        let tp = match self.reader.lookup_term(&tq.field, &tq.term) {
-            Some(tp) => tp,
-            None => return Ok(()),
+        let Some((tp, mut reader, lengths, local_stats)) =
+            self.reader.open_term_scan(&tq.field, &tq.term)
+        else {
+            return Ok(());
         };
 
-        let scorer = self.make_scorer(&tq.field);
+        let scorer = self.make_scorer_with_local(&tq.field, local_stats);
         // IDF df: index-wide when the engine supplied collection stats (#188).
         // `tp.doc_frequency` below stays LOCAL — it is the postings-decode
         // length for this segment's list, a different quantity that happens to
         // share a name.
         let score_df = self.scoring_df(&tq.field, &tq.term, tp.doc_frequency as u64);
-        let mut reader = match self.reader.postings_reader(&tq.field, &tp) {
-            Some(r) => r,
-            None => return Ok(()),
-        };
+        let idf = scorer.idf(score_df);
+        let boost = tq.boost;
 
-        let lengths = self.reader.field_lengths(&tq.field);
-        while let Some(posting) = reader.next() {
-            let doc_len = lengths.get(posting.doc_id).unwrap_or(1) as u32;
-
-            let (score, explanation) = if explain {
-                let bd = scorer.score_term_explain(&tq.term, score_df, posting.term_freq, doc_len);
-                let s = bd.score * tq.boost;
+        if explain {
+            reader.for_each_doc_freq(|doc_id, term_freq| {
+                let doc_len = lengths.get(doc_id).unwrap_or(1) as u32;
+                let bd = scorer.score_term_explain(&tq.term, score_df, term_freq, doc_len);
+                let s = bd.score * boost;
                 let boosted_bd = ScoreBreakdown { score: s, ..bd };
-                (s, Some(QueryExplanation::new(vec![boosted_bd])))
-            } else {
-                let s = scorer.score_term(score_df, posting.term_freq, doc_len) * tq.boost;
-                (s, None)
-            };
-
-            emit(ScoredHit {
-                doc_id: posting.doc_id,
-                score,
-                explanation,
+                emit(ScoredHit {
+                    doc_id,
+                    score: s,
+                    explanation: Some(QueryExplanation::new(vec![boosted_bd])),
+                });
+            });
+        } else {
+            reader.for_each_doc_freq(|doc_id, term_freq| {
+                let doc_len = lengths.get(doc_id).unwrap_or(1) as u32;
+                let s = scorer.score_term_with_idf(idf, term_freq, doc_len) * boost;
+                emit(ScoredHit {
+                    doc_id,
+                    score: s,
+                    explanation: None,
+                });
             });
         }
 
         Ok(())
+    }
+
+    /// Fast non-explain scoring scan with optional dense filter bitset
+    /// pushdown: rejects filtered-out docs BEFORE `lengths.get` and BM25.
+    #[inline]
+    fn scan_term_filtered<F: FnMut(u32, f32)>(
+        &self,
+        tq: &TermQuery,
+        filter: Option<&[u64]>,
+        mut emit: F,
+    ) {
+        let Some((tp, mut reader, lengths, local_stats)) =
+            self.reader.open_term_scan(&tq.field, &tq.term)
+        else {
+            return;
+        };
+        let scorer = self.make_scorer_with_local(&tq.field, local_stats);
+        let score_df = self.scoring_df(&tq.field, &tq.term, tp.doc_frequency as u64);
+        let idf = scorer.idf(score_df);
+        let boost = tq.boost;
+
+        match filter {
+            Some(bits) => {
+                reader.for_each_doc_freq(|doc_id, term_freq| {
+                    if !filter_bits_contains(bits, doc_id) {
+                        return;
+                    }
+                    let doc_len = lengths.get(doc_id).unwrap_or(1) as u32;
+                    let s = scorer.score_term_with_idf(idf, term_freq, doc_len) * boost;
+                    emit(doc_id, s);
+                });
+            }
+            None => {
+                reader.for_each_doc_freq(|doc_id, term_freq| {
+                    let doc_len = lengths.get(doc_id).unwrap_or(1) as u32;
+                    let s = scorer.score_term_with_idf(idf, term_freq, doc_len) * boost;
+                    emit(doc_id, s);
+                });
+            }
+        }
+    }
+
+    /// Emit matching doc IDs for a non-scoring `TermQuery` (`filter` / `must_not`)
+    /// without BM25 scoring, field-length lookups, or position decoding.
+    #[inline]
+    fn scan_term_doc_ids<F: FnMut(u32)>(&self, tq: &TermQuery, mut emit: F) {
+        let Some(mut reader) = self.reader.open_term_doc_ids(&tq.field, &tq.term) else {
+            return;
+        };
+        reader.for_each_doc_freq(|doc_id, _| emit(doc_id));
     }
 
     // ── Phrase query ──────────────────────────────────────────────────────────
@@ -1516,6 +2240,84 @@ impl FtsSearcher {
                     0
                 });
 
+        // Fast path for pure `should` disjunctions (e.g., per-field multi-token
+        // `match`/`multi_match` children): stream Term clauses directly into a
+        // single FxHashMap instead of allocating per-term Vecs + 3 hash tables.
+        if !explain && bq.must.is_empty() && bq.filter.is_empty() && bq.must_not.is_empty() {
+            if bq.should.is_empty() {
+                return Ok(Vec::new());
+            }
+            if bq.should.len() == 1 && min_should <= 1 {
+                let mut hits = self.execute(&bq.should[0], false)?;
+                if (bq.boost - 1.0).abs() > f32::EPSILON {
+                    for h in &mut hits {
+                        h.score *= bq.boost;
+                    }
+                }
+                return Ok(hits);
+            }
+            if min_should <= 1 {
+                let mut score_map: rustc_hash::FxHashMap<u32, f32> =
+                    rustc_hash::FxHashMap::default();
+                for (clauses_run, q) in bq.should.iter().enumerate() {
+                    if clauses_run & 63 == 0 && self.deadline_hit() {
+                        break;
+                    }
+                    match q {
+                        Query::Term(tq) => {
+                            self.scan_term(tq, false, |h| {
+                                *score_map.entry(h.doc_id).or_insert(0.0) += h.score;
+                            })?;
+                        }
+                        _ => {
+                            for h in self.execute(q, false)? {
+                                *score_map.entry(h.doc_id).or_insert(0.0) += h.score;
+                            }
+                        }
+                    }
+                }
+                return Ok(score_map
+                    .into_iter()
+                    .map(|(doc_id, score)| ScoredHit {
+                        doc_id,
+                        score: score * bq.boost,
+                        explanation: None,
+                    })
+                    .collect());
+            }
+            let mut acc: rustc_hash::FxHashMap<u32, (f32, u32)> = rustc_hash::FxHashMap::default();
+            for (clauses_run, q) in bq.should.iter().enumerate() {
+                if clauses_run & 63 == 0 && self.deadline_hit() {
+                    break;
+                }
+                match q {
+                    Query::Term(tq) => {
+                        self.scan_term(tq, false, |h| {
+                            let e = acc.entry(h.doc_id).or_insert((0.0, 0));
+                            e.0 += h.score;
+                            e.1 += 1;
+                        })?;
+                    }
+                    _ => {
+                        for h in self.execute(q, false)? {
+                            let e = acc.entry(h.doc_id).or_insert((0.0, 0));
+                            e.0 += h.score;
+                            e.1 += 1;
+                        }
+                    }
+                }
+            }
+            return Ok(acc
+                .into_iter()
+                .filter(|&(_, (_, count))| count >= min_should)
+                .map(|(doc_id, (score, _))| ScoredHit {
+                    doc_id,
+                    score: score * bq.boost,
+                    explanation: None,
+                })
+                .collect());
+        }
+
         // Execute all sub-queries.
         //
         // Cooperative deadline (RC4 blocker 12, extended to clause fan-out):
@@ -1561,108 +2363,161 @@ impl FtsSearcher {
         let defer_must_not = |i: usize| is_pred(&bq.must_not[i]);
 
         let mut clauses_run: usize = 0;
-        // `None` in the output marks a deferred predicate clause.
-        type ClauseHits = Vec<Option<Vec<ScoredHit>>>;
-        let mut run_clauses = |slice: &[Query],
-                               defer: &dyn Fn(usize) -> bool,
-                               partial_ok: bool|
-         -> Result<Option<ClauseHits>> {
-            let mut out = Vec::with_capacity(slice.len());
-            for (i, q) in slice.iter().enumerate() {
-                if defer(i) {
-                    out.push(None);
-                    continue;
-                }
-                // Poll every 64 clauses: one clause is a postings decode,
-                // orders of magnitude coarser than the per-term probes the
-                // expansion loops poll every 1 024 of.
-                if clauses_run & 63 == 0 && self.deadline_hit() {
-                    return Ok(if partial_ok { Some(out) } else { None });
-                }
-                clauses_run += 1;
-                out.push(Some(self.execute(q, explain)?));
-            }
-            Ok(Some(out))
-        };
-        let Some(must_hits) = run_clauses(&bq.must, &defer_must, false)? else {
-            return Ok(Vec::new());
-        };
-        // `filter` narrows exactly like `must` (partial_ok = false for the
-        // same reason: dropping one would RELAX the query).
-        let Some(filter_hits) = run_clauses(&bq.filter, &defer_filter, false)? else {
-            return Ok(Vec::new());
-        };
-        let Some(should_hits) = run_clauses(&bq.should, &defer_should, true)? else {
-            return Ok(Vec::new());
-        };
-        let Some(must_not_hits) = run_clauses(&bq.must_not, &defer_must_not, false)? else {
-            return Ok(Vec::new());
-        };
-
-        // Build must_not doc_id set
-        let must_not_docs: rustc_hash::FxHashSet<u32> = must_not_hits
-            .iter()
-            .flatten()
-            .flat_map(|hits| hits.iter().map(|h| h.doc_id))
-            .collect();
-        let must_not_preds: Vec<&PredicateQuery> = bq
-            .must_not
-            .iter()
-            .zip(&must_not_hits)
-            .filter_map(|(q, h)| match (q, h) {
-                (Query::Predicate(p), None) => Some(p),
-                _ => None,
-            })
-            .collect();
-
-        // Intersect must clauses
         let mut candidate_docs: Option<rustc_hash::FxHashSet<u32>> = None;
-        let mut score_map: rustc_hash::FxHashMap<u32, f32> = rustc_hash::FxHashMap::default();
 
-        for must_result in must_hits.iter().flatten() {
-            let doc_set: rustc_hash::FxHashSet<u32> =
-                must_result.iter().map(|h| h.doc_id).collect();
+        // Intersect non-scoring `filter` clauses FIRST: Lucene builds a FILTER
+        // clause's Weight with `ScoreMode.COMPLETE_NO_SCORES`, so `Term` filters
+        // never need BM25 scoring or field-length lookups, and an empty filter
+        // intersection short-circuits before executing expensive `must`/`should`
+        // subtrees (#361).
+        let mut filter_deferred_indices: Vec<usize> = Vec::new();
+        for (i, q) in bq.filter.iter().enumerate() {
+            if defer_filter(i) {
+                filter_deferred_indices.push(i);
+                continue;
+            }
+            if clauses_run & 63 == 0 && self.deadline_hit() {
+                return Ok(Vec::new());
+            }
+            clauses_run += 1;
+            let doc_set: rustc_hash::FxHashSet<u32> = match q {
+                Query::Term(tq) => {
+                    let mut set = rustc_hash::FxHashSet::default();
+                    self.scan_term_doc_ids(tq, |d| {
+                        set.insert(d);
+                    });
+                    set
+                }
+                _ => self
+                    .execute(q, false)?
+                    .into_iter()
+                    .map(|h| h.doc_id)
+                    .collect(),
+            };
+            if doc_set.is_empty() {
+                return Ok(Vec::new());
+            }
             candidate_docs = Some(match candidate_docs {
                 None => doc_set,
-                Some(prev) => prev.intersection(&doc_set).copied().collect(),
+                Some(mut prev) => {
+                    prev.retain(|d| doc_set.contains(d));
+                    if prev.is_empty() {
+                        return Ok(Vec::new());
+                    }
+                    prev
+                }
             });
         }
 
-        // Intersect filter clauses — membership ONLY.  Lucene builds a FILTER
-        // clause's Weight with `ScoreMode.COMPLETE_NO_SCORES`
-        // (BooleanWeight.java:49-64, gated on `BooleanClause.isScoring()` at
-        // BooleanClause.java:84-87), so a filter is structurally incapable of
-        // contributing to the score; there is nothing to add and then
-        // subtract.  Deliberately no `score_map` update below (#361).
-        for filter_result in filter_hits.iter().flatten() {
-            let doc_set: rustc_hash::FxHashSet<u32> =
-                filter_result.iter().map(|h| h.doc_id).collect();
-            candidate_docs = Some(match candidate_docs {
-                None => doc_set,
-                Some(prev) => prev.intersection(&doc_set).copied().collect(),
-            });
+        // Execute `must` clauses and intersect into `candidate_docs` early so an
+        // empty intersection bails before running remaining clauses or scoring.
+        let mut must_hits: Vec<Option<Vec<ScoredHit>>> = Vec::with_capacity(bq.must.len());
+        for (i, q) in bq.must.iter().enumerate() {
+            if defer_must(i) {
+                must_hits.push(None);
+                continue;
+            }
+            if clauses_run & 63 == 0 && self.deadline_hit() {
+                return Ok(Vec::new());
+            }
+            clauses_run += 1;
+            let hits = self.execute(q, explain)?;
+            if hits.is_empty() {
+                return Ok(Vec::new());
+            }
+            match candidate_docs.as_mut() {
+                None => {
+                    candidate_docs = Some(hits.iter().map(|h| h.doc_id).collect());
+                }
+                Some(prev) => {
+                    let mut next = rustc_hash::FxHashSet::default();
+                    for h in &hits {
+                        if prev.contains(&h.doc_id) {
+                            next.insert(h.doc_id);
+                        }
+                    }
+                    if next.is_empty() {
+                        return Ok(Vec::new());
+                    }
+                    *prev = next;
+                }
+            }
+            must_hits.push(Some(hits));
         }
 
         // Deferred required predicates: test the admitted documents only.
         if let Some(c) = candidate_docs.as_mut() {
-            let deferred = bq
-                .must
-                .iter()
-                .zip(&must_hits)
-                .chain(bq.filter.iter().zip(&filter_hits));
-            for (q, hits) in deferred {
+            for (q, hits) in bq.must.iter().zip(&must_hits) {
                 if let (Query::Predicate(p), None) = (q, hits) {
                     c.retain(|d| p.predicate.matches(*d));
                 }
             }
+            for &i in &filter_deferred_indices {
+                if let Query::Predicate(p) = &bq.filter[i] {
+                    c.retain(|d| p.predicate.matches(*d));
+                }
+            }
+            if c.is_empty() {
+                return Ok(Vec::new());
+            }
         }
 
-        // `must` scores, summed per document in clause order (a deferred
-        // predicate adds its constant to every admitted document).
+        // Execute `should` and `must_not` clauses only if required clauses left
+        // candidates (or there were no required clauses).
+        let mut should_hits: Vec<Option<Vec<ScoredHit>>> = Vec::with_capacity(bq.should.len());
+        for (i, q) in bq.should.iter().enumerate() {
+            if defer_should(i) {
+                should_hits.push(None);
+                continue;
+            }
+            if clauses_run & 63 == 0 && self.deadline_hit() {
+                break;
+            }
+            clauses_run += 1;
+            should_hits.push(Some(self.execute(q, explain)?));
+        }
+
+        let mut must_not_docs: rustc_hash::FxHashSet<u32> = rustc_hash::FxHashSet::default();
+        let mut must_not_preds: Vec<&PredicateQuery> = Vec::new();
+        for (i, q) in bq.must_not.iter().enumerate() {
+            if defer_must_not(i) {
+                if let Query::Predicate(p) = q {
+                    must_not_preds.push(p);
+                }
+                continue;
+            }
+            if clauses_run & 63 == 0 && self.deadline_hit() {
+                return Ok(Vec::new());
+            }
+            clauses_run += 1;
+            match q {
+                Query::Term(tq) if !explain => {
+                    self.scan_term_doc_ids(tq, |d| {
+                        must_not_docs.insert(d);
+                    });
+                }
+                _ => {
+                    for h in self.execute(q, explain)? {
+                        must_not_docs.insert(h.doc_id);
+                    }
+                }
+            }
+        }
+
+        let mut score_map: rustc_hash::FxHashMap<u32, f32> = rustc_hash::FxHashMap::default();
+
+        // `must` scores, summed per document in clause order (only for surviving
+        // required candidates; a deferred predicate adds its constant to each).
         for (q, hits) in bq.must.iter().zip(&must_hits) {
             match (q, hits) {
                 (_, Some(must_result)) => {
                     for hit in must_result {
+                        if candidate_docs
+                            .as_ref()
+                            .is_some_and(|c| !c.contains(&hit.doc_id))
+                        {
+                            continue;
+                        }
                         *score_map.entry(hit.doc_id).or_insert(0.0) += hit.score;
                     }
                 }
@@ -1752,10 +2607,45 @@ impl FtsSearcher {
     /// score = max(sub scores) + tie_breaker × Σ(other matching sub scores),
     /// all multiplied by the query boost.
     fn execute_dis_max(&self, dq: &DisMaxQuery, explain: bool) -> Result<Vec<ScoredHit>> {
+        if dq.queries.is_empty() {
+            return Ok(Vec::new());
+        }
+        // Fast path for `tie_breaker == 0.0` (the ES default for `multi_match`
+        // `best_fields`): track `max` alone in a single `FxHashMap<u32, f32>`.
+        if dq.tie_breaker == 0.0 {
+            let mut acc: rustc_hash::FxHashMap<u32, f32> = rustc_hash::FxHashMap::default();
+            for (idx, sub) in dq.queries.iter().enumerate() {
+                let sub_hits = self.execute(sub, explain)?;
+                if idx == 0 {
+                    acc.reserve(sub_hits.len());
+                }
+                for hit in sub_hits {
+                    acc.entry(hit.doc_id)
+                        .and_modify(|m| {
+                            if hit.score > *m {
+                                *m = hit.score;
+                            }
+                        })
+                        .or_insert(hit.score);
+                }
+            }
+            return Ok(acc
+                .into_iter()
+                .map(|(doc_id, max)| ScoredHit {
+                    doc_id,
+                    score: max * dq.boost,
+                    explanation: None,
+                })
+                .collect());
+        }
         // Per-doc (max, sum) accumulator over sub-query scores.
-        let mut acc: std::collections::HashMap<u32, (f32, f32)> = std::collections::HashMap::new();
-        for sub in &dq.queries {
-            for hit in self.execute(sub, explain)? {
+        let mut acc: rustc_hash::FxHashMap<u32, (f32, f32)> = rustc_hash::FxHashMap::default();
+        for (idx, sub) in dq.queries.iter().enumerate() {
+            let sub_hits = self.execute(sub, explain)?;
+            if idx == 0 {
+                acc.reserve(sub_hits.len());
+            }
+            for hit in sub_hits {
                 let e = acc.entry(hit.doc_id).or_insert((f32::NEG_INFINITY, 0.0));
                 if hit.score > e.0 {
                     e.0 = hit.score;
@@ -1791,6 +2681,14 @@ impl FtsSearcher {
     /// them (#188), else this segment's own — the historical behaviour, kept
     /// as the fallback for direct `xerj-fts` users and for fields the union
     /// never saw.
+    #[inline]
+    fn make_scorer_with_local(&self, field: &str, local_stats: &FieldStats) -> Bm25Scorer {
+        if let Some(scorer) = self.collection.as_ref().and_then(|c| c.scorer(field)) {
+            return scorer;
+        }
+        local_stats.to_scorer()
+    }
+
     fn make_scorer(&self, field: &str) -> Bm25Scorer {
         if let Some(scorer) = self.collection.as_ref().and_then(|c| c.scorer(field)) {
             return scorer;
@@ -3940,5 +4838,121 @@ mod tests {
              generic {gen_us:.0} µs vs WAND {wand_us:.0} µs ({:.1}×), total={w_total}",
             gen_us / wand_us
         );
+    }
+
+    #[test]
+    fn fast_bounded_dense_matches_execute_for_dis_max_and_filtered_bool() {
+        let dir = TempDir::new().unwrap();
+        let registry = Arc::new(AnalyzerRegistry::default());
+        let mut writer = FtsIndexWriter::new(dir.path(), "seg0", Arc::clone(&registry));
+        writer.configure_field(
+            "category",
+            FieldIndexConfig {
+                analyzer: "keyword".to_owned(),
+                store_positions: false,
+                ..Default::default()
+            },
+        );
+        let topics = ["wal write segment", "hnsw graph", "auth bearer rbac"];
+        for doc_id in 0..300u32 {
+            let t = topics[(doc_id as usize) % topics.len()];
+            let cat = format!("cat_{}", doc_id % 10);
+            let title = if doc_id % 3 == 0 {
+                format!("Module {t} spec {doc_id}")
+            } else {
+                format!("General doc {doc_id}")
+            };
+            let body = format!("Document {doc_id} discusses {t} and extra wal details");
+            let mut fields = HashMap::new();
+            fields.insert("title".to_owned(), FieldValues::from(title));
+            fields.insert("body".to_owned(), FieldValues::from(body));
+            fields.insert("category".to_owned(), FieldValues::from(cat));
+            writer.add_document(doc_id, &fields);
+        }
+        writer.finish().unwrap();
+        let reader = Arc::new(
+            FtsIndexReader::open(dir.path(), "seg0", &["title", "body", "category"]).unwrap(),
+        );
+        let searcher = FtsSearcher::new(reader, registry);
+
+        let title_branch = Query::Bool(Box::new(
+            BoolQuery::new()
+                .should(Query::Term(TermQuery::boosted("title", "wal", 2.0)))
+                .should(Query::Term(TermQuery::boosted("title", "segment", 2.0))),
+        ));
+        let body_branch = Query::Bool(Box::new(
+            BoolQuery::new()
+                .should(Query::Term(TermQuery::new("body", "wal")))
+                .should(Query::Term(TermQuery::new("body", "segment"))),
+        ));
+
+        let cases = [
+            // Unfiltered DisMax tie_breaker = 0.0
+            Query::DisMax(Box::new(
+                DisMaxQuery::new(vec![title_branch.clone(), body_branch.clone()]).boost(1.5),
+            )),
+            // Unfiltered DisMax tie_breaker = 0.3
+            Query::DisMax(Box::new(
+                DisMaxQuery::new(vec![title_branch.clone(), body_branch.clone()])
+                    .tie_breaker(0.3)
+                    .boost(1.25),
+            )),
+            // Filtered Bool { must: [DisMax], filter: [Term] }
+            Query::Bool(Box::new(
+                BoolQuery::new()
+                    .must(Query::DisMax(Box::new(DisMaxQuery::new(vec![
+                        title_branch.clone(),
+                        body_branch.clone(),
+                    ]))))
+                    .filter(Query::Term(TermQuery::new("category", "cat_3")))
+                    .boost(1.1),
+            )),
+            // Filtered Bool with must_not
+            Query::Bool(Box::new(
+                BoolQuery::new()
+                    .must(Query::DisMax(Box::new(DisMaxQuery::new(vec![
+                        title_branch,
+                        body_branch,
+                    ]))))
+                    .filter(Query::Term(TermQuery::new("category", "cat_0")))
+                    .must_not(Query::Term(TermQuery::new("title", "spec"))),
+            )),
+            // Filtered Bool with empty filter result
+            Query::Bool(Box::new(
+                BoolQuery::new()
+                    .must(Query::Term(TermQuery::new("body", "wal")))
+                    .filter(Query::Term(TermQuery::new("category", "cat_999"))),
+            )),
+        ];
+
+        for (case_idx, q) in cases.iter().enumerate() {
+            let mut expected = searcher.execute(q, false).unwrap();
+            let expected_total = expected.len() as u64;
+            expected.sort_unstable();
+            expected.truncate(10);
+
+            let mut observed = Vec::new();
+            let (got_hits, got_total) = searcher
+                .search_bounded_observed(q, 10, false, |d| observed.push(d))
+                .unwrap();
+
+            assert_eq!(got_total, expected_total, "case {case_idx} total mismatch");
+            assert_eq!(
+                observed.len() as u64,
+                expected_total,
+                "case {case_idx} observe count mismatch"
+            );
+            assert_eq!(
+                got_hits
+                    .iter()
+                    .map(|h| (h.doc_id, h.score.to_bits()))
+                    .collect::<Vec<_>>(),
+                expected
+                    .iter()
+                    .map(|h| (h.doc_id, h.score.to_bits()))
+                    .collect::<Vec<_>>(),
+                "case {case_idx} top-k mismatch"
+            );
+        }
     }
 }

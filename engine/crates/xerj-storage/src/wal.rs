@@ -808,6 +808,45 @@ impl WalWriter {
         Ok(())
     }
 
+    /// Multi-chunk variant of [`append_frames_locked`] for parallel frame
+    /// assembly: writes each pre-framed chunk in order under the same rollback
+    /// boundary and issues a single flush/sync at the end, avoiding an extra
+    /// full-batch concatenation copy.
+    pub fn append_frame_chunks_locked(
+        &mut self,
+        chunks: &[Vec<u8>],
+        total_written: u64,
+    ) -> Result<()> {
+        if total_written == 0 {
+            return Ok(());
+        }
+        self.ensure_writable()?;
+        if self.current_offset > self.max_size_bytes {
+            self.rotate()?;
+        }
+        let frame_start = self.current_offset;
+        let res: Result<()> = (|| {
+            for chunk in chunks {
+                if !chunk.is_empty() {
+                    self.writer().write_all(chunk)?;
+                }
+            }
+            self.current_offset += total_written;
+            self.mark_dirty();
+            if self.sync_mode == SyncMode::Strict {
+                self.sync()?;
+            } else {
+                self.writer().flush()?;
+            }
+            Ok(())
+        })();
+        if let Err(e) = res {
+            self.recover_after_write_error(frame_start, &e);
+            return Err(e);
+        }
+        Ok(())
+    }
+
     /// M5.5 — batched raw-bytes write.
     ///
     /// Caller passes pre-built `{"Index":{"doc_id":"...","source":<bytes>}}`

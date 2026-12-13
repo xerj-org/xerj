@@ -1,0 +1,387 @@
+{
+  "all_passed": true,
+  "harnesses_tested": 16,
+  "harnesses_passed": true,
+  "harnesses": {
+    "1_claude_code": {
+      "mcp": true,
+      "hooks": true,
+      "leane_skill": true,
+      "pre_bash_rewrote_rg_grep": true,
+      "post_grep_compacted_pct": 99.3
+    },
+    "2_gemini_cli": {
+      "mcp": true,
+      "hooks": true
+    },
+    "3_opencode": {
+      "mcp": true
+    },
+    "4_codex_cli": {
+      "mcp": true
+    },
+    "5_cursor": {
+      "mcp": true,
+      "rule": true,
+      "hooks": true
+    },
+    "6_antigravity": {
+      "agents_md": true,
+      "zero_pty_hangs_10_markers": true
+    },
+    "7_qwen_code": {
+      "mcp": true,
+      "hooks": true
+    },
+    "8_kiro": {
+      "mcp": true,
+      "hooks": true
+    },
+    "9_factory_droid": {
+      "mcp": true
+    },
+    "10_kimi_cli": {
+      "mcp": true
+    },
+    "11_vscode_copilot": {
+      "mcp_servers_key": true,
+      "instructions": true,
+      "hooks": true
+    },
+    "12_cline": {
+      "mcp": true,
+      "rule": true
+    },
+    "13_roo_code": {
+      "mcp": true,
+      "rule": true
+    },
+    "14_goose": {
+      "hooks": true,
+      "skill": true
+    },
+    "15_continue_windsurf": {
+      "continue_yaml": true,
+      "windsurf_mcp": true
+    },
+    "16_aider_zed_openhands": {
+      "agents_md": true,
+      "conventions_md": true
+    }
+  },
+  "use_cases": {
+    "queries": [
+      {
+        "use_case": "UC1_polyglot_sql_ddl",
+        "subcmd": "search",
+        "query": "billing_accounts stripe_customer_id",
+        "json": {
+          "bytes": 6241,
+          "o200k_base": 1611,
+          "cl100k_base": 1618,
+          "qwen25_coder": 1718,
+          "minilm_wp": 1852
+        },
+        "text": {
+          "bytes": 1217,
+          "o200k_base": 342,
+          "cl100k_base": 345,
+          "qwen25_coder": 367,
+          "minilm_wp": 396
+        },
+        "meatl_passage": {
+          "bytes": 858,
+          "o200k_base": 227,
+          "cl100k_base": 232,
+          "qwen25_coder": 236,
+          "minilm_wp": 331
+        },
+        "leane_default": {
+          "bytes": 962,
+          "o200k_base": 254,
+          "cl100k_base": 257,
+          "qwen25_coder": 261,
+          "minilm_wp": 316
+        },
+        "leane_loc": {
+          "bytes": 205,
+          "o200k_base": 68,
+          "cl100k_base": 69,
+          "qwen25_coder": 73,
+          "minilm_wp": 82
+        }
+      },
+      {
+        "use_case": "UC1_polyglot_proto_gql",
+        "subcmd": "def",
+        "query": "CreateInvoiceRequest",
+        "json": {
+          "bytes": 1082,
+          "o200k_base": 318,
+          "cl100k_base": 318,
+          "qwen25_coder": 339,
+          "minilm_wp": 330
+        },
+        "text": {
+          "bytes": 208,
+          "o200k_base": 56,
+          "cl100k_base": 57,
+          "qwen25_coder": 58,
+          "minilm_wp": 61
+        },
+        "meatl_passage": {
+          "bytes": 133,
+          "o200k_base": 39,
+          "cl100k_base": 38,
+          "qwen25_coder": 39,
+          "minilm_wp": 44
+        },
+        "leane_default": {
+          "bytes": 124,
+          "o200k_base": 33,
+          "cl100k_base": 33,
+          "qwen25_coder": 34,
+          "minilm_wp": 36
+        },
+        "leane_loc": {
+          "bytes": 35,
+          "o200k_base": 10,
+          "cl100k_base": 10,
+          "qwen25_coder": 10,
+          "minilm_wp": 10
+        }
+      },
+      {
+        "use_case": "UC1_polyglot_iac_openapi",
+        "subcmd": "search",
+        "query": "reconcileInvoicesBatch invoice_archive",
+        "json": {
+          "bytes": 5050,
+          "o200k_base": 1345,
+          "cl100k_base": 1348,
+          "qwen25_coder": 1439,
+          "minilm_wp": 1571
+        },
+        "text": {
+          "bytes": 802,
+          "o200k_base": 257,
+          "cl100k_base": 258,
+          "qwen25_coder": 276,
+          "minilm_wp": 299
+        },
+        "meatl_passage": {
+          "bytes": 519,
+          "o200k_base": 175,
+          "cl100k_base": 174,
+          "qwen25_coder": 174,
+          "minilm_wp": 238
+        },
+        "leane_default": {
+          "bytes": 544,
+          "o200k_base": 170,
+          "cl100k_base": 172,
+          "qwen25_coder": 178,
+          "minilm_wp": 213
+        },
+        "leane_loc": {
+          "bytes": 159,
+          "o200k_base": 56,
+          "cl100k_base": 57,
+          "qwen25_coder": 57,
+          "minilm_wp": 70
+        }
+      },
+      {
+        "use_case": "UC2_security_hmac_sqli",
+        "subcmd": "search",
+        "query": "verify_webhook handle_admin_export",
+        "json": {
+          "bytes": 5575,
+          "o200k_base": 1530,
+          "cl100k_base": 1531,
+          "qwen25_coder": 1625,
+          "minilm_wp": 1783
+        },
+        "text": {
+          "bytes": 653,
+          "o200k_base": 210,
+          "cl100k_base": 211,
+          "qwen25_coder": 226,
+          "minilm_wp": 256
+        },
+        "meatl_passage": {
+          "bytes": 498,
+          "o200k_base": 176,
+          "cl100k_base": 175,
+          "qwen25_coder": 181,
+          "minilm_wp": 241
+        },
+        "leane_default": {
+          "bytes": 417,
+          "o200k_base": 135,
+          "cl100k_base": 136,
+          "qwen25_coder": 142,
+          "minilm_wp": 181
+        },
+        "leane_loc": {
+          "bytes": 79,
+          "o200k_base": 30,
+          "cl100k_base": 30,
+          "qwen25_coder": 30,
+          "minilm_wp": 42
+        }
+      },
+      {
+        "use_case": "UC3_absent_not_found",
+        "subcmd": "search",
+        "query": "CircuitBreakerQuorum99",
+        "json": {
+          "bytes": 1035,
+          "o200k_base": 283,
+          "cl100k_base": 281,
+          "qwen25_coder": 284,
+          "minilm_wp": 293
+        },
+        "text": {
+          "bytes": 278,
+          "o200k_base": 73,
+          "cl100k_base": 78,
+          "qwen25_coder": 82,
+          "minilm_wp": 80
+        },
+        "meatl_passage": {
+          "bytes": 57,
+          "o200k_base": 16,
+          "cl100k_base": 18,
+          "qwen25_coder": 19,
+          "minilm_wp": 21
+        },
+        "leane_default": {
+          "bytes": 146,
+          "o200k_base": 37,
+          "cl100k_base": 39,
+          "qwen25_coder": 41,
+          "minilm_wp": 39
+        },
+        "leane_loc": {
+          "bytes": 146,
+          "o200k_base": 37,
+          "cl100k_base": 39,
+          "qwen25_coder": 41,
+          "minilm_wp": 39
+        }
+      },
+      {
+        "use_case": "UC4_def_rust_reconciler",
+        "subcmd": "def",
+        "query": "InvoiceReconciler",
+        "json": {
+          "bytes": 1087,
+          "o200k_base": 329,
+          "cl100k_base": 330,
+          "qwen25_coder": 354,
+          "minilm_wp": 348
+        },
+        "text": {
+          "bytes": 153,
+          "o200k_base": 42,
+          "cl100k_base": 44,
+          "qwen25_coder": 44,
+          "minilm_wp": 51
+        },
+        "meatl_passage": {
+          "bytes": 78,
+          "o200k_base": 24,
+          "cl100k_base": 25,
+          "qwen25_coder": 25,
+          "minilm_wp": 34
+        },
+        "leane_default": {
+          "bytes": 69,
+          "o200k_base": 19,
+          "cl100k_base": 20,
+          "qwen25_coder": 20,
+          "minilm_wp": 26
+        },
+        "leane_loc": {
+          "bytes": 39,
+          "o200k_base": 12,
+          "cl100k_base": 13,
+          "qwen25_coder": 13,
+          "minilm_wp": 15
+        }
+      },
+      {
+        "use_case": "UC6_large_file_midfile",
+        "subcmd": "def",
+        "query": "compute_midfile_watermark_cap",
+        "json": {
+          "bytes": 1218,
+          "o200k_base": 369,
+          "cl100k_base": 368,
+          "qwen25_coder": 400,
+          "minilm_wp": 401
+        },
+        "text": {
+          "bytes": 212,
+          "o200k_base": 61,
+          "cl100k_base": 62,
+          "qwen25_coder": 66,
+          "minilm_wp": 74
+        },
+        "meatl_passage": {
+          "bytes": 137,
+          "o200k_base": 42,
+          "cl100k_base": 42,
+          "qwen25_coder": 46,
+          "minilm_wp": 57
+        },
+        "leane_default": {
+          "bytes": 128,
+          "o200k_base": 38,
+          "cl100k_base": 38,
+          "qwen25_coder": 42,
+          "minilm_wp": 49
+        },
+        "leane_loc": {
+          "bytes": 47,
+          "o200k_base": 14,
+          "cl100k_base": 14,
+          "qwen25_coder": 16,
+          "minilm_wp": 16
+        }
+      }
+    ],
+    "totals": {
+      "json": {
+        "bytes": 21288,
+        "o200k_base": 5785
+      },
+      "text": {
+        "bytes": 3523,
+        "o200k_base": 1041
+      },
+      "meatl_passage": {
+        "bytes": 2280,
+        "o200k_base": 699
+      },
+      "leane_default": {
+        "bytes": 2390,
+        "o200k_base": 686
+      },
+      "leane_loc": {
+        "bytes": 710,
+        "o200k_base": 227
+      }
+    },
+    "leane_default_vs_meatl_fixed_tok_saved_pct": 1.9,
+    "leane_default_vs_cli_prose_tok_saved_pct": 34.1,
+    "leane_default_vs_raw_json_tok_saved_pct": 88.1,
+    "leane_grammar_100pct_valid": true,
+    "uc5_memory_recall_ok": true,
+    "uc7_conv_prefetch_0_bytes": true,
+    "uc8_code_prefetch_leane_ok": true,
+    "uc9_stale_weak_line_ok": true,
+    "p2_remove_preserves_memory": true
+  }
+}

@@ -14,10 +14,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use serde_json::Value;
+use serde_json::{json, Value};
 use xerj_common::xccode::render::{
-    mark_weak_hits, meatl_no_line, meatl_weak_line, one_hit_per_file, render_answer, AnswerFormat,
-    AnswerHit, AnswerOpts,
+    leane_no_line, leane_weak_line, mark_weak_hits, meatl_no_line, meatl_weak_line,
+    one_hit_per_file, render_answer, AnswerFormat, AnswerHit, AnswerOpts,
 };
 
 use crate::token_budget;
@@ -41,7 +41,11 @@ pub(crate) const MAX_PASSAGE_CHARS: usize = 20_000;
 /// What a code tool returns.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Format {
-    /// `─── path:line [kind]` and a short passage per file.
+    /// LEANE wire with 1-space verbatim passages (default).
+    LeanePassage,
+    /// LEANE locator lines only (`ok <path:line> : <kind>`).
+    Leane,
+    /// Legacy `─── path:line [kind]` and a short passage per file.
     Compact,
     /// One MEATL `@ok` locator line per file.
     Meatl,
@@ -58,6 +62,8 @@ impl Format {
 
     fn layout(self) -> AnswerFormat {
         match self {
+            Self::Leane => AnswerFormat::Leane,
+            Self::LeanePassage => AnswerFormat::LeanePassage,
             Self::Meatl => AnswerFormat::Meatl,
             Self::MeatlPassage => AnswerFormat::MeatlPassage,
             Self::Compact | Self::Json => AnswerFormat::Lean,
@@ -66,7 +72,14 @@ impl Format {
 }
 
 /// The `format` values, for schemas and refusals.
-pub(crate) const FORMATS: &[&str] = &["compact", "meatl", "meatl_passage", "json"];
+pub(crate) const FORMATS: &[&str] = &[
+    "leane_passage",
+    "leane",
+    "compact",
+    "meatl",
+    "meatl_passage",
+    "json",
+];
 
 /// Read the optional `format` argument. A value that is not one of
 /// [`FORMATS`] is an error: an agent that asked for JSON and got text would
@@ -75,6 +88,8 @@ pub(crate) fn opt_format(args: &Value, default: Format) -> Result<Format, String
     match args.get("format") {
         None | Some(Value::Null) => Ok(default),
         Some(Value::String(s)) => match s.trim().to_ascii_lowercase().as_str() {
+            "leane_passage" | "leane-passage" | "leane+p" => Ok(Format::LeanePassage),
+            "leane" => Ok(Format::Leane),
             "compact" | "text" => Ok(Format::Compact),
             "meatl" => Ok(Format::Meatl),
             "meatl_passage" | "meatl-passage" | "meatl+p" => Ok(Format::MeatlPassage),
@@ -233,6 +248,8 @@ fn notes(resp: &Value, format: Format) -> String {
         let fix = stale_fix(reason);
         if format.layout().is_meatl() {
             out.push_str(&meatl_weak_line("index-stale", fix));
+        } else if format.layout().is_leane() {
+            out.push_str(&leane_weak_line("index-stale", fix));
         } else {
             let path = stale
                 .get("path")
@@ -254,6 +271,95 @@ fn notes(resp: &Value, format: Format) -> String {
     out
 }
 
+/// Rare code/config identifiers explicitly named in a query (CamelCase with
+/// >= 2 humps, snake_case, or SCREAMING_SNAKE >= 7 chars).
+fn explicit_rare_identifiers(query: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for raw in query.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')) {
+        if raw.len() < 7 {
+            continue;
+        }
+        let has_snake = raw.contains('_')
+            && raw.chars().any(|c| c.is_ascii_alphabetic())
+            && !raw.starts_with('_')
+            && !raw.ends_with('_');
+        let has_camel = raw
+            .as_bytes()
+            .windows(2)
+            .any(|w| w[0].is_ascii_lowercase() && w[1].is_ascii_uppercase())
+            && raw.chars().any(|c| c.is_ascii_lowercase());
+        if has_snake || has_camel {
+            let low = raw.to_ascii_lowercase();
+            if !out.contains(&low) {
+                out.push(low);
+            }
+        }
+    }
+    out
+}
+
+fn value_contains_any_ci(v: &Value, needles: &[String]) -> bool {
+    match v {
+        Value::String(s) => {
+            let low = s.to_ascii_lowercase();
+            needles.iter().any(|n| low.contains(n.as_str()))
+        }
+        Value::Array(arr) => arr.iter().any(|item| value_contains_any_ci(item, needles)),
+        Value::Object(map) => map.values().any(|val| value_contains_any_ci(val, needles)),
+        _ => false,
+    }
+}
+
+/// Abstain cleanly when a plain-string `xerj_search` query names explicit rare
+/// code/config identifiers and zero returned engine hits actually contain any
+/// of them — preventing semantic or BM25 OR-match noise from masquerading as a
+/// match. Clears `hits.hits` and stamps `zero_hits_reason`/`zero_hits_hint` so
+/// [`render`] prints an explicit `no match` (unless the literal disk floor
+/// found the identifier on disk).
+pub(crate) fn apply_rare_identifier_abstention(resp: &mut Value, query: &str) {
+    let ids = explicit_rare_identifiers(query);
+    if ids.is_empty() {
+        return;
+    }
+    if resp.get("zero_hits_reason").and_then(Value::as_str)
+        == Some(xerj_autoindex::zero_hits::REASON_NO_INDEX)
+    {
+        return;
+    }
+    let any_hit_matches_id = resp
+        .pointer("/hits/hits")
+        .and_then(Value::as_array)
+        .is_some_and(|hits| {
+            hits.iter().any(|h| {
+                h.get("_id").is_some_and(|v| value_contains_any_ci(v, &ids))
+                    || h.get("_source")
+                        .is_some_and(|v| value_contains_any_ci(v, &ids))
+                    || h.get("fields")
+                        .is_some_and(|v| value_contains_any_ci(v, &ids))
+            })
+        });
+    if !any_hit_matches_id {
+        if let Some(hits_obj) = resp.get_mut("hits").and_then(Value::as_object_mut) {
+            hits_obj.insert("hits".into(), json!([]));
+            hits_obj.insert("total".into(), json!({ "value": 0, "relation": "eq" }));
+        }
+        if let Some(obj) = resp.as_object_mut() {
+            obj.insert("not_found".into(), json!(true));
+            obj.insert(
+                "zero_hits_reason".into(),
+                json!(xerj_autoindex::zero_hits::REASON_NO_MATCH),
+            );
+            obj.insert(
+                "zero_hits_hint".into(),
+                json!(format!(
+                    "none of the requested identifier(s) ({}) matched any indexed document",
+                    ids.join(", ")
+                )),
+            );
+        }
+    }
+}
+
 /// The answer when the page is empty: say so, and say why when known.
 fn no_hits(resp: &Value, req: &AnswerRequest) -> String {
     let reason = resp.get("zero_hits_reason").and_then(Value::as_str);
@@ -267,6 +373,17 @@ fn no_hits(resp: &Value, req: &AnswerRequest) -> String {
         let mut out = meatl_no_line(req.query, why);
         if let Some(detail) = detail {
             out.push_str(&format!("@mode {}\n", detail.replace('\n', " ")));
+        }
+        return out;
+    }
+    if req.format.layout().is_leane() {
+        let why = match reason {
+            Some(xerj_autoindex::zero_hits::REASON_NO_INDEX) => "no-index-under-prefix",
+            _ => "zero-hits",
+        };
+        let mut out = leane_no_line(req.query, why);
+        if let Some(detail) = detail {
+            out.push_str(&format!("mode {}\n", detail.replace('\n', " ")));
         }
         return out;
     }
@@ -337,6 +454,256 @@ fn footer(shown: &[AnswerHit], tail: &[AnswerHit], cut: bool, req: &AnswerReques
     out
 }
 
+/// Compute the 1-based file line of line 0 of a symbol's `code` block.
+///
+/// `_source.line` is the line of the declaration name/signature, whereas
+/// `_source.code` starts at the first attached attribute, decorator, or doc
+/// comment above it (`declaration_head`). Subtracting the 0-based index of the
+/// declaration line keeps attribute/decorator lines at their true earlier line
+/// numbers instead of shifting the whole block down.
+fn declaration_origin(code: &str, sym_line: u64, name: Option<&str>) -> u64 {
+    let lines: Vec<&str> = code.lines().collect();
+    if lines.len() <= 1 {
+        return sym_line;
+    }
+    let is_word_match = |line: &str, nm: &str| -> bool {
+        let mut search = line;
+        while let Some(pos) = search.find(nm) {
+            let before_ok = pos == 0
+                || !search[..pos]
+                    .chars()
+                    .next_back()
+                    .is_some_and(|c| c.is_alphanumeric() || c == '_');
+            let after = &search[pos + nm.len()..];
+            let after_ok = after
+                .chars()
+                .next()
+                .is_none_or(|c| !(c.is_alphanumeric() || c == '_'));
+            if before_ok && after_ok {
+                return true;
+            }
+            let step = pos + nm.len();
+            search = &search[step..];
+        }
+        false
+    };
+    let mut bracket_depth: i32 = 0;
+    let mut in_block_comment = false;
+    let mut first_code_idx: Option<usize> = None;
+    for (idx, raw) in lines.iter().enumerate() {
+        let t = raw.trim();
+        if in_block_comment {
+            if t.contains("*/") {
+                in_block_comment = false;
+            }
+            continue;
+        }
+        if bracket_depth > 0 {
+            for b in t.bytes() {
+                if b == b'[' || b == b'(' {
+                    bracket_depth += 1;
+                } else if b == b']' || b == b')' {
+                    bracket_depth = (bracket_depth - 1).max(0);
+                }
+            }
+            continue;
+        }
+        if t.is_empty()
+            || t.starts_with("//")
+            || t.starts_with("///")
+            || t.starts_with("//!")
+            || t.starts_with('*')
+        {
+            continue;
+        }
+        if t.starts_with("/*") {
+            if !t.contains("*/") {
+                in_block_comment = true;
+            }
+            continue;
+        }
+        if t.starts_with("#[") || t.starts_with("#![") || t.starts_with('@') {
+            let mut depth = 0i32;
+            for b in t.bytes() {
+                if b == b'[' || b == b'(' {
+                    depth += 1;
+                } else if b == b']' || b == b')' {
+                    depth -= 1;
+                }
+            }
+            bracket_depth = depth.max(0);
+            continue;
+        }
+        if first_code_idx.is_none() {
+            first_code_idx = Some(idx);
+        }
+        if let Some(nm) = name.filter(|s| !s.is_empty()) {
+            if is_word_match(t, nm) {
+                return sym_line.saturating_sub(idx as u64).max(1);
+            }
+        } else {
+            return sym_line.saturating_sub(idx as u64).max(1);
+        }
+    }
+    first_code_idx
+        .map(|idx| sym_line.saturating_sub(idx as u64).max(1))
+        .unwrap_or(sym_line)
+}
+
+/// For compact `xerj_def` hits whose `_source.code` begins with leading
+/// attributes, decorators, or doc comments above `_source.line`, prefix each
+/// rendered line with its true 1-based file line number so attribute lines keep
+/// their earlier line numbers and the declaration line matches `loc`.
+fn number_attributed_def_hits(answer: &mut [AnswerHit], hits: &[Value]) {
+    for (shown, hit) in answer.iter_mut().zip(hits) {
+        let Some(src) = hit.get("_source") else {
+            continue;
+        };
+        let Some(code) = src.get("code").and_then(Value::as_str) else {
+            continue;
+        };
+        let Some(sym_line) = src.get("line").and_then(Value::as_u64).filter(|&n| n > 0) else {
+            continue;
+        };
+        let name = src
+            .get("name")
+            .or_else(|| src.get("title"))
+            .and_then(Value::as_str);
+        let origin = declaration_origin(code, sym_line, name);
+        if origin >= sym_line {
+            continue;
+        }
+        if let Some(text) = shown.text.as_mut() {
+            let numbered = text
+                .lines()
+                .enumerate()
+                .map(|(i, line)| format!("{}: {line}", origin + i as u64))
+                .collect::<Vec<_>>()
+                .join("\n");
+            *text = numbered;
+        }
+    }
+}
+
+/// True when `path` is a high-volume noise-sponge file (raw logs, JSONL
+/// scrapes, wordlists/dictionaries, lockfiles, bundles, or dissected data
+/// dumps) that should not crowd out source code or documentation unless
+/// explicitly asked for.
+pub(crate) fn path_is_noise_sponge(path: &str) -> bool {
+    let low = path.to_ascii_lowercase();
+    let file = low.rsplit('/').next().unwrap_or(&low);
+    low.ends_with(".log")
+        || low.ends_with(".jsonl")
+        || low.ends_with(".ndjson")
+        || low.ends_with(".lock")
+        || low.ends_with(".arb")
+        || low.ends_with(".min.js")
+        || low.ends_with(".min.css")
+        || file == "dissections.json"
+        || file == "package-lock.json"
+        || file == "cargo.lock"
+        || file == "yarn.lock"
+        || file.contains("english_words")
+        || file.contains("wordlist")
+        || file.contains("dictionary")
+        || (low.ends_with(".json") && (low.contains("grafana") || low.contains("dashboards/")))
+        || (file.starts_with("raw.") && low.ends_with(".json"))
+}
+
+/// Demote noise-sponge hits behind source and documentation hits unless the
+/// query explicitly asks for logs/jsonl/wordlists or names that file's stem.
+fn demote_noise_sponges(hits: &mut Vec<AnswerHit>, query: &str) {
+    if hits.len() <= 1 {
+        return;
+    }
+    let q_low = query.to_ascii_lowercase();
+    let wants_logs = q_low.contains(".log")
+        || q_low.contains(".jsonl")
+        || q_low.contains("jsonl")
+        || q_low.contains("ndjson")
+        || q_low.contains("wordlist")
+        || q_low.contains("english_words")
+        || q_low.contains("dissections")
+        || q_low.contains("cargo.lock");
+    if wants_logs {
+        return;
+    }
+    let is_sponge = |h: &AnswerHit| {
+        if h.path.is_empty() || !path_is_noise_sponge(&h.path) {
+            return false;
+        }
+        let fname = h
+            .path
+            .rsplit('/')
+            .next()
+            .unwrap_or(&h.path)
+            .to_ascii_lowercase();
+        let stem = fname.split('.').next().unwrap_or(&fname);
+        !(stem.len() >= 4 && q_low.contains(stem))
+    };
+    if !hits.iter().any(is_sponge) || hits.iter().all(is_sponge) {
+        return;
+    }
+    let (sponges, mut keep): (Vec<AnswerHit>, Vec<AnswerHit>) = hits.drain(..).partition(is_sponge);
+    keep.extend(sponges);
+    *hits = keep;
+}
+
+/// Promote hits whose filename or stem matches an explicit query token
+/// (>= 4 chars, case-insensitive) ahead of non-matching hits, keeping relative
+/// order inside each group.
+fn boost_filename_matches(hits: &mut Vec<AnswerHit>, query: &str) {
+    if hits.len() <= 1 {
+        return;
+    }
+    let tokens: Vec<String> = query
+        .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '-' || c == '.'))
+        .map(|t| t.trim_matches('.').to_ascii_lowercase())
+        .filter(|t| t.len() >= 4)
+        .collect();
+    if tokens.is_empty() {
+        return;
+    }
+    let match_tier = |h: &AnswerHit| -> u8 {
+        if h.path.is_empty() {
+            return 0;
+        }
+        let fname = h
+            .path
+            .rsplit('/')
+            .next()
+            .unwrap_or(&h.path)
+            .to_ascii_lowercase();
+        let stem = fname.rsplit_once('.').map_or(fname.as_str(), |(s, _)| s);
+        if tokens.iter().any(|t| t == &fname || t == stem) {
+            2
+        } else if tokens
+            .iter()
+            .any(|t| t.len() >= 8 && (stem.starts_with(t.as_str()) || stem.contains(t.as_str())))
+        {
+            1
+        } else {
+            0
+        }
+    };
+    if hits.iter().all(|h| match_tier(h) == 0) {
+        return;
+    }
+    let mut exact = Vec::new();
+    let mut partial = Vec::new();
+    let mut rest = Vec::new();
+    for h in hits.drain(..) {
+        match match_tier(&h) {
+            2 => exact.push(h),
+            1 => partial.push(h),
+            _ => rest.push(h),
+        }
+    }
+    exact.extend(partial);
+    exact.extend(rest);
+    *hits = exact;
+}
+
 /// Render the hits of a search or definition response as a text answer that
 /// fits `max_tokens`.
 ///
@@ -365,6 +732,9 @@ pub(crate) fn render(resp: &Value, req: &AnswerRequest) -> String {
         Surface::Search => xerj_autoindex::search::answer_hits(hits, &NO_ROOTS),
         Surface::Def => xerj_autoindex::def::answer_hits(hits),
     };
+    if req.surface == Surface::Def && matches!(req.format, Format::Compact | Format::LeanePassage) {
+        number_attributed_def_hits(&mut answer, hits);
+    }
     scope_by_folder(&mut answer, hits, req.roots);
     // A document that is not an autoindexed file has no path to cite: name
     // it by index and id, which is what a follow-up `query_dsl` needs.
@@ -407,6 +777,10 @@ fn render_files(answer: Vec<AnswerHit>, req: &AnswerRequest, head: &str) -> Opti
     if answer.is_empty() {
         return None;
     }
+    if req.surface == Surface::Search {
+        boost_filename_matches(&mut answer, req.query);
+        demote_noise_sponges(&mut answer, req.query);
+    }
     mark_weak_hits(&mut answer);
     let tail = answer.split_off(files.min(answer.len()));
     let layout = req.format.layout();
@@ -431,6 +805,18 @@ fn render_files(answer: Vec<AnswerHit>, req: &AnswerRequest, head: &str) -> Opti
                 &tail,
                 &AnswerOpts {
                     format: AnswerFormat::Meatl,
+                    snippet_chars: 0,
+                    show_score: false,
+                    more_hint: None,
+                    max_lines: None,
+                },
+            );
+            format!("{head}{body}{locators}")
+        } else if layout.is_leane() {
+            let locators = render_answer(
+                &tail,
+                &AnswerOpts {
+                    format: AnswerFormat::Leane,
                     snippet_chars: 0,
                     show_score: false,
                     more_hint: None,
@@ -831,6 +1217,195 @@ mod tests {
         assert!(
             hybrid.contains("from 'tv-*' (ranked by bm25 + semantic, embedder neural). Cite"),
             "{hybrid}"
+        );
+    }
+
+    #[test]
+    fn rare_identifier_abstention_clears_unrelated_noise_and_keeps_real_matches() {
+        let mut noisy = response(vec![symbol(
+            "src/config.rs",
+            10,
+            "function",
+            "pub fn configure_server() {}",
+        )]);
+        let q = "where is NonExistentWidgetFactory configured";
+        apply_rare_identifier_abstention(&mut noisy, q);
+        assert_eq!(noisy["not_found"], json!(true));
+        assert_eq!(noisy["hits"]["hits"], json!([]));
+        let compact = render(
+            &noisy,
+            &AnswerRequest {
+                query: q,
+                ..request(Format::Compact)
+            },
+        );
+        assert!(
+            compact.contains("no match in tv-* for:")
+                && compact.contains("nonexistentwidgetfactory"),
+            "{compact}"
+        );
+        let meatl = render(
+            &noisy,
+            &AnswerRequest {
+                query: q,
+                ..request(Format::Meatl)
+            },
+        );
+        assert!(meatl.starts_with("@no "), "{meatl}");
+        for line in meatl.lines() {
+            assert_eq!(xerj_common::xccode::render::meatl_check(line), Ok(()));
+        }
+
+        // When a hit actually mentions the rare identifier, keep it intact.
+        let mut real = response(vec![symbol(
+            "src/widgets.rs",
+            42,
+            "struct",
+            "pub struct RealWidgetFactory;",
+        )]);
+        apply_rare_identifier_abstention(&mut real, "where is RealWidgetFactory defined");
+        assert!(real.get("not_found").is_none());
+        assert_eq!(real["hits"]["hits"].as_array().unwrap().len(), 1);
+
+        // Plain prose queries are never abstained.
+        let mut prose = response(vec![symbol("src/a.rs", 1, "function", "fn f() {}")]);
+        apply_rare_identifier_abstention(&mut prose, "how does retry policy work");
+        assert!(prose.get("not_found").is_none());
+        assert_eq!(prose["hits"]["hits"].as_array().unwrap().len(), 1);
+
+        // Zero-hit engine responses with a rare identifier also stamp not_found + hint.
+        let mut empty = response(vec![]);
+        apply_rare_identifier_abstention(
+            &mut empty,
+            "where is nonExistentYjsSubtreeRecovery defined",
+        );
+        assert_eq!(empty["not_found"], json!(true));
+        assert!(empty["zero_hits_hint"]
+            .as_str()
+            .unwrap_or_default()
+            .contains("nonexistentyjssubtreerecovery"));
+    }
+
+    #[test]
+    fn attributed_def_hits_keep_true_earlier_line_numbers() {
+        let rust_hit = json!({
+            "_index": "ax-docs", "_id": "src/cache.rs:6", "_score": 10.0,
+            "_source": {
+                "ax_path": "src/cache.rs", "path": "src/cache.rs",
+                "line": 6, "start_line": 6, "kind": "struct",
+                "name": "ResponseCacheConfig",
+                "code": "#[derive(Debug, Clone)]\n#[allow(dead_code)]\npub struct ResponseCacheConfig {\n    pub cap: usize,\n}"
+            }
+        });
+        let py_hit = json!({
+            "_index": "ax-docs", "_id": "src/limiter.py:9", "_score": 10.0,
+            "_source": {
+                "ax_path": "src/limiter.py", "path": "src/limiter.py",
+                "line": 9, "start_line": 9, "kind": "function",
+                "name": "refill_bucket",
+                "code": "@trace_call\ndef refill_bucket(tokens: int, capacity: int) -> int:\n    return tokens"
+            }
+        });
+        let rust_out = render(
+            &response(vec![rust_hit]),
+            &AnswerRequest {
+                surface: Surface::Def,
+                query: "ResponseCacheConfig",
+                ..request(Format::Compact)
+            },
+        );
+        assert!(
+            rust_out.contains("4: #[derive(Debug, Clone)]"),
+            "{rust_out}"
+        );
+        assert!(rust_out.contains("5: #[allow(dead_code)]"), "{rust_out}");
+        assert!(
+            rust_out.contains("6: pub struct ResponseCacheConfig {"),
+            "{rust_out}"
+        );
+        assert!(!rust_out.contains("6: #[derive"), "{rust_out}");
+
+        let py_out = render(
+            &response(vec![py_hit]),
+            &AnswerRequest {
+                surface: Surface::Def,
+                query: "refill_bucket",
+                ..request(Format::Compact)
+            },
+        );
+        assert!(py_out.contains("8: @trace_call"), "{py_out}");
+        assert!(py_out.contains("9: def refill_bucket("), "{py_out}");
+        assert!(!py_out.contains("9: @trace_call"), "{py_out}");
+    }
+
+    #[test]
+    fn noise_sponges_demote_behind_source_files() {
+        let resp = response(vec![
+            symbol(
+                "docs/research/dissections.json",
+                2,
+                "json",
+                "\"neon-bench-repo hnsw benchmark\"",
+            ),
+            symbol("examples/english_words.txt", 1, "text", "benchmark\nhnsw"),
+            symbol(
+                "benches/all.rs",
+                3,
+                "function",
+                "pub fn bench_build_hnsw_graph() {}",
+            ),
+        ]);
+        let out = render(
+            &resp,
+            &AnswerRequest {
+                query: "neon-bench-repo benchmark build hnsw",
+                ..request(Format::Compact)
+            },
+        );
+        let pos_bench = out.find("benches/all.rs").unwrap();
+        let pos_sponge = out.find("dissections.json").unwrap();
+        assert!(pos_bench < pos_sponge, "{out}");
+    }
+
+    #[test]
+    fn leane_formats_are_grammar_checked_and_factor_directories() {
+        let locators = render(&page(), &request(Format::Leane));
+        assert!(locators.starts_with("in src/indexer/\n"), "{locators}");
+        assert!(
+            locators.contains("ok log_merge_policy.rs:20,131,214 : struct\n"),
+            "{locators}"
+        );
+        assert!(locators.contains("ok mod.rs:50 : type\n"), "{locators}");
+        assert_eq!(
+            xerj_common::xccode::render::leane_check(&locators),
+            Ok(()),
+            "{locators}"
+        );
+
+        let passages = render(&page(), &request(Format::LeanePassage));
+        assert!(passages.starts_with("in src/indexer/\n"), "{passages}");
+        assert!(
+            passages.contains("\n pub struct LogMergePolicy"),
+            "{passages}"
+        );
+        assert!(!passages.contains("\\n"), "{passages}");
+        assert_eq!(
+            xerj_common::xccode::render::leane_check(&passages),
+            Ok(()),
+            "{passages}"
+        );
+
+        // Stale index + miss lines conform to LEANE wire grammar.
+        let miss = response(vec![]);
+        let miss_out = render(&miss, &request(Format::LeanePassage));
+        assert!(
+            miss_out.starts_with("no \"LogMergePolicy\" : zero-hits\n"),
+            "{miss_out}"
+        );
+        assert_eq!(
+            xerj_common::xccode::render::leane_check(&miss_out),
+            Ok(()),
+            "{miss_out}"
         );
     }
 }

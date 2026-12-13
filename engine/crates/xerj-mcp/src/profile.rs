@@ -42,9 +42,25 @@ pub const DEFAULT_TOOLS: &[&str] = &[
     "xerj_field_report",
 ];
 
-/// Set once by `run` from `--tools` / [`TOOLS_ENV`]. Unset (tests, embedders
-/// that call the handlers directly) is the default profile.
+/// Strict 5-tool coding + memory profile selected by `--profile core`.
+/// Unlike the default lean listing (which hides tools from `tools/list` while
+/// still accepting calls to them), `--profile core` enforces this set on both
+/// `tools/list` and `tools/call`.
+pub const CORE_PROFILE_TOOLS: &[&str] = &[
+    "xerj_search",
+    "xerj_def",
+    "xerj_references",
+    "xerj_memory_recall",
+    "xerj_memory_store",
+];
+
+/// Set once by `run` from `--tools` / [`TOOLS_ENV`] / `--profile`. Unset
+/// (tests, embedders that call the handlers directly) is the default profile.
 static ALL_TOOLS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+
+/// Set by `run` when `--profile core` is passed. Enforced on both `tools/list`
+/// and `tools/call`.
+static CORE_PROFILE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Whether this process lists every tool.
 pub(crate) fn all_tools() -> bool {
@@ -53,6 +69,57 @@ pub(crate) fn all_tools() -> bool {
 
 pub(crate) fn set_all_tools(all: bool) {
     let _ = ALL_TOOLS.set(all);
+}
+
+/// Whether this process was started with `--profile core`.
+pub(crate) fn is_core_profile() -> bool {
+    CORE_PROFILE.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+pub(crate) fn set_core_profile(core: bool) {
+    CORE_PROFILE.store(core, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Parse a `--profile` value: `core` (returns `Ok(true)`) or `full` (returns
+/// `Ok(false)`).
+pub(crate) fn parse_profile(value: &str, source: &str) -> Result<bool, String> {
+    match value.trim().to_ascii_lowercase().as_str() {
+        "core" => Ok(true),
+        "full" => Ok(false),
+        other => Err(format!("unknown {source} `{other}` — use `core` or `full`")),
+    }
+}
+
+/// Enforce the `--profile core` allowlist on a `tools/call`. Returns `Some(err)`
+/// when `core` is true and `name` is outside [`CORE_PROFILE_TOOLS`].
+pub(crate) fn core_profile_rejection(core: bool, name: &str) -> Option<String> {
+    if core && !name.is_empty() && !CORE_PROFILE_TOOLS.contains(&name) {
+        Some(format!(
+            "tool '{name}' is not enabled under --profile core; start `xerj mcp` with `--profile full` (or `--tools all`) to use it"
+        ))
+    } else {
+        None
+    }
+}
+
+/// The `--profile core` `tools/list` built from the full catalogue `full`,
+/// using the lean specs from [`lean_specs`] when available and falling back to
+/// the full spec for `xerj_references`.
+pub fn core_specs(full: &Value) -> Value {
+    let lean = lean_specs(full);
+    let lean_arr = lean.as_array().map(Vec::as_slice).unwrap_or(&[]);
+    let full_arr = full.as_array().map(Vec::as_slice).unwrap_or(&[]);
+    let mut out = Vec::new();
+    for name in CORE_PROFILE_TOOLS {
+        if let Some(spec) = lean_arr
+            .iter()
+            .find(|t| t["name"] == *name)
+            .or_else(|| full_arr.iter().find(|t| t["name"] == *name))
+        {
+            out.push(spec.clone());
+        }
+    }
+    Value::Array(out)
 }
 
 /// Parse a `--tools` / [`TOOLS_ENV`] value: `all` or `default`, or the
@@ -82,7 +149,7 @@ struct Lean {
 }
 
 const PREFIX_ARG: &str = "Index prefix (default `ax`, what `xerj autoindex` writes).";
-const FORMAT_ARG: &str = "compact (default): path:line, kind, passage. meatl: one `@ok f=path:line` line per file; meatl_passage adds p=\"..\". json: the raw response.";
+const FORMAT_ARG: &str = "leane_passage (default): `ok path:line` + verbatim passage. leane: locators. compact/meatl/meatl_passage: legacy. json: raw.";
 const FULL_ARG: &str =
     "Characters of each passage (default 400). Raise it instead of reading the file.";
 const MAX_TOKENS_ARG: &str =
@@ -504,5 +571,32 @@ mod tests {
                 "{tool}: footer says `full`, schema does not list it"
             );
         }
+    }
+
+    #[test]
+    fn core_profile_parses_filters_and_enforces() {
+        assert_eq!(parse_profile("core", "--profile"), Ok(true));
+        assert_eq!(parse_profile("CORE", "--profile"), Ok(true));
+        assert_eq!(parse_profile("full", "--profile"), Ok(false));
+        let err = parse_profile("mini", "--profile").unwrap_err();
+        assert!(err.contains("--profile") && err.contains("core") && err.contains("full"));
+
+        let core = core_specs(&crate::tool_specs_with(true));
+        let listed = names(&core);
+        assert_eq!(listed, CORE_PROFILE_TOOLS, "{listed:?}");
+        let core_bytes = serde_json::to_string(&core).unwrap().len();
+        assert!(
+            core_bytes <= 15_000,
+            "core tools/list is {core_bytes} bytes"
+        );
+        assert!(core_profile_rejection(false, "xerj_status").is_none());
+        assert!(core_profile_rejection(true, "xerj_search").is_none());
+        assert!(core_profile_rejection(true, "xerj_references").is_none());
+        assert!(core_profile_rejection(true, "xerj_memory_store").is_none());
+        let rej = core_profile_rejection(true, "xerj_status").unwrap();
+        assert!(
+            rej.contains("--profile core") && rej.contains("xerj_status"),
+            "{rej}"
+        );
     }
 }

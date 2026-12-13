@@ -97,25 +97,39 @@ async fn answer(url: &str, arguments: Value) -> String {
         .to_string()
 }
 
-/// The ranked files of the default answer: compact text, one `─── path:line`
-/// header per file. The raw JSON (`format: "json"`) must lead with the same
-/// file, so both shapes are checked on every query.
+/// The ranked files of the default answer: LEANE wire, one `ok path:line`
+/// header per file (with optional `in <dir>/` prefix factoring). The raw JSON
+/// (`format: "json"`) must lead with the same file, so both shapes are checked
+/// on every query.
 async fn ranked_paths(url: &str, query: &str) -> Vec<String> {
     let text = answer(url, json!({"query": query})).await;
     assert!(
         !text.starts_with('{'),
         "a plain query answers with text: {text}"
     );
-    let paths: Vec<String> = text
-        .lines()
-        .filter_map(|l| l.strip_prefix("─── "))
-        .map(|header| {
+    assert_eq!(
+        xerj_common::xccode::render::leane_check(&text),
+        Ok(()),
+        "default answer must be valid LEANE wire: {text}"
+    );
+    let mut active_dir: Option<&str> = None;
+    let mut paths: Vec<String> = Vec::new();
+    for line in text.lines() {
+        if let Some(dir) = line.strip_prefix("in ") {
+            let dir = dir.trim().trim_end_matches('/');
+            active_dir = (!dir.is_empty() && dir != ".").then_some(dir);
+            continue;
+        }
+        if let Some(header) = line.strip_prefix("ok ") {
             let loc = header.split(' ').next().unwrap_or(header);
-            loc.rsplit_once(':')
-                .map_or(loc, |(path, _)| path)
-                .to_string()
-        })
-        .collect();
+            let rel = loc.rsplit_once(':').map_or(loc, |(path, _)| path);
+            let full = match active_dir {
+                Some(d) if !rel.contains('/') => format!("{d}/{rel}"),
+                _ => rel.to_string(),
+            };
+            paths.push(full);
+        }
+    }
     let unique: std::collections::BTreeSet<&String> = paths.iter().collect();
     assert_eq!(unique.len(), paths.len(), "a file appears once: {text}");
     assert!(text.len().div_ceil(4) <= 1000, "default budget: {text}");

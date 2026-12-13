@@ -156,11 +156,19 @@ impl NumericColumn {
         }
     }
 
+    #[inline]
     pub fn get(&self, doc_id: u32) -> Option<i64> {
-        if self.null_bitmap.contains(doc_id) {
+        if !self.null_bitmap.is_empty() && self.null_bitmap.contains(doc_id) {
             return None;
         }
         self.data.get(doc_id as usize).copied()
+    }
+
+    /// Direct access to the dense `i64` (bit-cast f64) values slice when the
+    /// column has no null entries, avoiding per-row bitmap checks.
+    #[inline]
+    pub fn values_slice(&self) -> Option<&[i64]> {
+        self.null_bitmap.is_empty().then_some(self.data.as_slice())
     }
 
     /// Return doc-ids whose (f64-interpreted) value falls in `[min, max]`
@@ -617,10 +625,16 @@ fn compute_stats(sorted: &[(i64, u32)]) -> (u64, f64, f64, f64) {
 
 fn build_sorted_index(data: &[i64], null_bitmap: &RoaringBitmap) -> Vec<(i64, u32)> {
     let mut out: Vec<(i64, u32)> = Vec::with_capacity(data.len());
-    for (i, &v) in data.iter().enumerate() {
-        let doc_id = i as u32;
-        if !null_bitmap.contains(doc_id) {
-            out.push((v, doc_id));
+    if null_bitmap.is_empty() {
+        for (i, &v) in data.iter().enumerate() {
+            out.push((v, i as u32));
+        }
+    } else {
+        for (i, &v) in data.iter().enumerate() {
+            let doc_id = i as u32;
+            if !null_bitmap.contains(doc_id) {
+                out.push((v, doc_id));
+            }
         }
     }
     // Sort by the f64 interpretation so ranges compare correctly for
@@ -726,27 +740,53 @@ impl KeywordColumn {
         })
     }
 
+    #[inline]
     pub fn ord_for(&self, doc_id: u32) -> Option<u32> {
-        if self.null_bitmap.contains(doc_id) {
+        if !self.null_bitmap.is_empty() && self.null_bitmap.contains(doc_id) {
             return None;
         }
         self.ords.get(doc_id as usize).copied()
     }
 
+    /// Direct access to the dense per-doc ordinal slice when the column has
+    /// no null entries, avoiding per-row bitmap checks.
+    #[inline]
+    pub fn ords_slice(&self) -> Option<&[u32]> {
+        self.null_bitmap.is_empty().then_some(self.ords.as_slice())
+    }
+
+    #[inline]
     pub fn term_for_ord(&self, ord: u32) -> Option<&str> {
         self.terms.get(ord as usize).map(|s| s.as_str())
     }
 
-    /// O(log |terms|) term lookup via the FST.
+    /// O(log |terms|) term lookup.
+    ///
+    /// Uses direct binary search on the sorted in-RAM `terms` dictionary for
+    /// small/medium cardinalities (avoiding per-call `FstMap::new` header
+    /// parsing and automaton traversal), falling back to the FST for very
+    /// large dictionaries where prefix sharing dominates.
+    #[inline]
     pub fn ord_for_term(&self, term: &str) -> Option<u32> {
+        if self.terms.is_empty() {
+            return None;
+        }
+        if self.terms.len() <= 4096 {
+            return self
+                .terms
+                .binary_search_by(|s| s.as_str().cmp(term))
+                .ok()
+                .map(|i| i as u32);
+        }
         let map = FstMap::new(&self.fst_bytes[..]).ok()?;
         map.get(term.as_bytes()).map(|v| v as u32)
     }
 
-    /// Per-segment `doc_freq` for a term — O(log n FST lookup + one
-    /// `Vec` read).  The ord histogram is built at decode / `from_iter`
-    /// time and stored in `per_ord_count`, so the term-query shortcut
-    /// count path pays zero extra work per segment.
+    /// Per-segment `doc_freq` for a term — O(log n lookup + one `Vec` read).
+    /// The ord histogram is built at decode / `from_iter` time and stored in
+    /// `per_ord_count`, so the term-query shortcut count path pays zero extra
+    /// work per segment.
+    #[inline]
     pub fn doc_freq(&self, term: &str) -> u32 {
         let Some(ord) = self.ord_for_term(term) else {
             return 0;
@@ -836,9 +876,19 @@ impl KeywordColumn {
         // lookups.  This is not serialised — each segment pays O(doc_count)
         // once at decode time and benefits every term query afterwards.
         let mut per_ord_count: Vec<u32> = vec![0; terms.len()];
-        for (i, &ord) in ords.iter().enumerate() {
-            if !null_bitmap.contains(i as u32) && (ord as usize) < per_ord_count.len() {
-                per_ord_count[ord as usize] += 1;
+        if null_bitmap.is_empty() {
+            for &ord in &ords {
+                if let Some(c) = per_ord_count.get_mut(ord as usize) {
+                    *c += 1;
+                }
+            }
+        } else {
+            for (i, &ord) in ords.iter().enumerate() {
+                if !null_bitmap.contains(i as u32) {
+                    if let Some(c) = per_ord_count.get_mut(ord as usize) {
+                        *c += 1;
+                    }
+                }
             }
         }
 
@@ -885,8 +935,9 @@ impl PresenceColumn {
         self.doc_count = doc_count;
     }
 
+    #[inline]
     pub fn contains(&self, row: u32) -> bool {
-        row < self.doc_count && self.present.contains(row)
+        row < self.doc_count && !self.present.is_empty() && self.present.contains(row)
     }
 
     pub fn count(&self) -> u64 {
@@ -1584,6 +1635,49 @@ mod tests {
                     .map(|o| back.term_for_ord(o).unwrap().to_string()),
             );
         }
+        assert_eq!(back.doc_freq("GET"), 2);
+        assert_eq!(back.doc_freq("PUT"), 0);
+    }
+
+    #[test]
+    fn dense_slice_helpers_and_ord_for_term_small_and_large() {
+        // Dense (no nulls) numeric & keyword columns expose raw slices.
+        let dense_num = NumericColumn::from_iter([Some(10), Some(20), Some(30)]);
+        assert_eq!(dense_num.values_slice(), Some(&[10, 20, 30][..]));
+        assert_eq!(dense_num.get(1), Some(20));
+        assert_eq!(dense_num.get(99), None);
+
+        let sparse_num = NumericColumn::from_iter([Some(10), None, Some(30)]);
+        assert_eq!(sparse_num.values_slice(), None);
+        assert_eq!(sparse_num.get(1), None);
+        assert_eq!(sparse_num.get(2), Some(30));
+
+        let dense_kw = KeywordColumn::from_iter([
+            Some("beta".to_string()),
+            Some("alpha".to_string()),
+            Some("beta".to_string()),
+        ])
+        .unwrap();
+        assert_eq!(dense_kw.ords_slice(), Some(&[1, 0, 1][..]));
+        assert_eq!(dense_kw.ord_for_term("alpha"), Some(0));
+        assert_eq!(dense_kw.ord_for_term("beta"), Some(1));
+        assert_eq!(dense_kw.ord_for_term("gamma"), None);
+
+        let sparse_kw = KeywordColumn::from_iter([Some("alpha".to_string()), None]).unwrap();
+        assert_eq!(sparse_kw.ords_slice(), None);
+        assert_eq!(sparse_kw.ord_for(0), Some(0));
+        assert_eq!(sparse_kw.ord_for(1), None);
+
+        // Large dictionary (> 4096 terms) exercises the FST fallback path and
+        // matches decoded round-trip lookups.
+        let large =
+            KeywordColumn::from_iter((0..4200u32).map(|i| Some(format!("term-{i:05}")))).unwrap();
+        let decoded = KeywordColumn::decode(&large.encode()).unwrap();
+        for probe in ["term-00000", "term-02048", "term-04199"] {
+            assert_eq!(large.ord_for_term(probe), decoded.ord_for_term(probe));
+            assert!(decoded.ord_for_term(probe).is_some());
+        }
+        assert_eq!(decoded.ord_for_term("term-99999"), None);
     }
 
     #[test]

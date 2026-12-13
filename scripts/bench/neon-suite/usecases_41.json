@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "description": "Reusable 41-use-case market coverage registry mapping real 2026 AI agent harness workflows to automated cold validation categories in scripts/bench/neon-suite/.",
+  "total_use_cases": 41,
+  "domains": [
+    {"id": "A", "name": "Reference Coding & Corpus Hub", "use_cases": ["UC-01", "UC-02", "UC-03", "UC-04", "UC-05"], "categories": ["reference_coding"]},
+    {"id": "B", "name": "From-Scratch / Greenfield Multi-Session Coding", "use_cases": ["UC-06", "UC-07", "UC-08", "UC-09", "UC-10"], "categories": ["greenfield_multisession", "progressive_autoindex", "memory_mcp"]},
+    {"id": "C", "name": "Security Review & Large-Codebase Audit", "use_cases": ["UC-11", "UC-12", "UC-13", "UC-14", "UC-15", "UC-16"], "categories": ["security_audit_taint"]},
+    {"id": "D", "name": "Day-to-Day Coding, Monorepo & Refactoring", "use_cases": ["UC-17", "UC-18", "UC-19", "UC-20", "UC-21", "UC-22"], "categories": ["coding_ast", "ts_monorepo_why_not_ru", "incremental_pr_drift", "multiturn_abstention"]},
+    {"id": "E", "name": "Modern Harness Architecture (Hooks, Worktrees, Subagents, MCP)", "use_cases": ["UC-23", "UC-24", "UC-25", "UC-26", "UC-27", "UC-28"], "categories": ["harness_modern_patterns", "multiturn_abstention", "memory_mcp"]},
+    {"id": "F", "name": "Corp Brain, Second Brain & Knowledge Vaults", "use_cases": ["UC-29", "UC-30", "UC-31", "UC-32", "UC-33"], "categories": ["corp_brain", "second_brain"]},
+    {"id": "G", "name": "Ops, CI/CD, Log Analytics & Incident Triage", "use_cases": ["UC-34", "UC-35", "UC-36", "UC-37"], "categories": ["jsonl_logs_and_rag", "rg_rerank", "harness_modern_patterns"]},
+    {"id": "H", "name": "Enterprise Mixed-Format, Multilingual RAG & Scale Hygiene", "use_cases": ["UC-38", "UC-39", "UC-40", "UC-41"], "categories": ["jsonl_logs_and_rag", "security_audit_taint", "harness_modern_patterns", "cold_latency"]}
+  ]
+}

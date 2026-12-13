@@ -1,0 +1,161 @@
+name: Performance & SIMD Benchmark (x86_64)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  simd-and-competitive-bench:
+    name: x86_64 SIMD tests & 5-engine competitive benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Print runner CPU model & SIMD flags
+        run: |
+          uname -a
+          lscpu | grep -E "Architecture|Model name|CPU\(s\)|Flags" || lscpu
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@032958afbdc797a9164d3bc0b56325c1308924a5 # 1.97.1
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          workspaces: engine
+          shared-key: perf-bench-x64-linux
+
+      - name: Run x86_64 SIMD & core crate unit tests
+        working-directory: engine
+        run: |
+          cargo test -p xerj-vector --lib
+          cargo test -p xerj-fts --lib
+          cargo test -p xerj-storage --lib
+
+      - name: Build xerj-server (release)
+        working-directory: engine
+        run: cargo build --release -p xerj-server
+
+      - name: Download official Linux x86_64 competitor binaries
+        run: |
+          set -euo pipefail
+          COMP_DIR="${RUNNER_TEMP}/competitors"
+          mkdir -p "${COMP_DIR}/qdrant" "${COMP_DIR}/weaviate" "${COMP_DIR}/typesense"
+
+          echo "Downloading Qdrant v1.20.3..."
+          curl -fsSL "https://github.com/qdrant/qdrant/releases/download/v1.20.3/qdrant-x86_64-unknown-linux-gnu.tar.gz" \
+            | tar -xz -C "${COMP_DIR}/qdrant"
+          QDRANT_BIN="$(find "${COMP_DIR}/qdrant" -type f -name 'qdrant' | head -n 1)"
+          chmod +x "${QDRANT_BIN}"
+
+          echo "Downloading Meilisearch v1.60.1..."
+          MEILI_BIN="${COMP_DIR}/meilisearch"
+          curl -fsSL -o "${MEILI_BIN}" \
+            "https://github.com/meilisearch/meilisearch/releases/download/v1.60.1/meilisearch-linux-amd64"
+          chmod +x "${MEILI_BIN}"
+
+          echo "Downloading Weaviate v1.41.3..."
+          curl -fsSL "https://github.com/weaviate/weaviate/releases/download/v1.41.3/weaviate-v1.41.3-linux-amd64.tar.gz" \
+            | tar -xz -C "${COMP_DIR}/weaviate"
+          WEAVIATE_BIN="$(find "${COMP_DIR}/weaviate" -type f -name 'weaviate' | head -n 1)"
+          chmod +x "${WEAVIATE_BIN}"
+
+          echo "Downloading Typesense v29.0..."
+          curl -fsSL "https://dl.typesense.org/releases/29.0/typesense-server-29.0-linux-amd64.tar.gz" \
+            | tar -xz -C "${COMP_DIR}/typesense"
+          TYPESENSE_BIN="$(find "${COMP_DIR}/typesense" -type f -name 'typesense-server' | head -n 1)"
+          chmod +x "${TYPESENSE_BIN}"
+
+          for bin in "${QDRANT_BIN}" "${MEILI_BIN}" "${WEAVIATE_BIN}" "${TYPESENSE_BIN}"; do
+            test -x "${bin}"
+            ls -lh "${bin}"
+          done
+
+          {
+            echo "QDRANT_BIN=${QDRANT_BIN}"
+            echo "MEILI_BIN=${MEILI_BIN}"
+            echo "WEAVIATE_BIN=${WEAVIATE_BIN}"
+            echo "TYPESENSE_BIN=${TYPESENSE_BIN}"
+          } >> "${GITHUB_ENV}"
+
+      - name: Install Python benchmark dependencies
+        run: python3 -m pip install --quiet numpy
+
+      - name: Run 5-engine live competitive benchmark (x86_64)
+        run: |
+          mkdir -p bench-results
+          python3 scripts/bench/competitive-suite/run_competitive.py \
+            --xerj engine/target/release/xerj \
+            --qdrant "${QDRANT_BIN}" \
+            --meilisearch "${MEILI_BIN}" \
+            --weaviate "${WEAVIATE_BIN}" \
+            --typesense "${TYPESENSE_BIN}" \
+            --out bench-results/competitive-x86_64.json
+
+      - name: Publish x86_64 5-engine summary to step summary
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          data = json.loads(Path("bench-results/competitive-x86_64.json").read_text(encoding="utf-8"))
+          engines = [
+              ("XERJ rc.107", "xerj_rc107"),
+              ("Qdrant v1.20.3", "qdrant_v1_20_3"),
+              ("Meilisearch v1.60.1", "meilisearch_v1_60_1"),
+              ("Weaviate v1.41.3", "weaviate_v1_41_3"),
+              ("Typesense v29.0", "typesense_v29_0"),
+          ]
+          lines = [
+              "## x86_64 5-Engine Live Competitive Benchmark",
+              "",
+              f"- **Host**: `{data.get('host')}` (`{data.get('arch')}`)",
+              f"- **CPU**: `{data.get('cpu_model')}` ({data.get('cpu_cores')} cores)",
+              f"- **SIMD flags**: `{', '.join(data.get('cpu_simd_flags', []))}`",
+              f"- **Timestamp (UTC)**: `{data.get('timestamp_utc')}`",
+              "",
+              "| Engine | Binary (MB) | Startup (ms) | Ingest (docs/s) | RSS (MB) | Disk (MB) | kNN@10 p50 (ms) | kNN@10 Recall | Filt kNN@10 p50 (ms) | FTS p50 (ms) | Hybrid p50 (ms) | Agg p50 (ms) |",
+              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+          ]
+          for label, key in engines:
+              m = data.get(key)
+              if not m:
+                  continue
+              lines.append(
+                  f"| {label} | {m.get('binary_mb')} | {m.get('startup_ms')} | "
+                  f"{m.get('ingest_docs_s')} | {m.get('rss_mb')} | {m.get('disk_mb')} | "
+                  f"{m.get('knn10_p50_ms')} | {m.get('knn10_recall')} | "
+                  f"{m.get('filtered_knn10_p50_ms')} | {m.get('fts_p50_ms')} | "
+                  f"{m.get('hybrid_p50_ms')} | {m.get('agg_p50_ms')} |"
+              )
+          lines.extend([
+              "",
+              "<details><summary>Full JSON Summary</summary>",
+              "",
+              "```json",
+              json.dumps(data, indent=2),
+              "```",
+              "</details>",
+              "",
+          ])
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as f:
+                  f.write("\n".join(lines))
+          print("\n".join(lines))
+          PY
+
+      - name: Upload x86_64 benchmark JSON artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: perf-bench-x64-results
+          path: bench-results/competitive-x86_64.json
+          retention-days: 30

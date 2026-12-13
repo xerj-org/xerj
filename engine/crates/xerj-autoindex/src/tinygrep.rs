@@ -440,7 +440,18 @@ fn stdin_is_data() -> bool {
             return false;
         }
         let fmt = st.st_mode & libc::S_IFMT;
-        fmt == libc::S_IFIFO || fmt == libc::S_IFREG
+        if fmt == libc::S_IFREG {
+            return st.st_size > 0;
+        }
+        if fmt == libc::S_IFIFO {
+            // Agent harnesses spawn subprocesses with an empty piped stdin;
+            // only treat a FIFO as piped input when bytes are actually queued.
+            let mut avail: libc::c_int = 0;
+            if unsafe { libc::ioctl(0, libc::FIONREAD, &mut avail) } == 0 {
+                return avail > 0;
+            }
+        }
+        false
     }
     #[cfg(not(unix))]
     {
@@ -891,8 +902,14 @@ pub fn search_until(
                 wb.types(tb.build().map_err(|e| e.to_string())?);
             }
             if !s.globs.is_empty() || !s.iglobs.is_empty() {
-                let cwd = std::env::current_dir().map_err(|e| e.to_string())?;
-                let mut ob = ignore::overrides::OverrideBuilder::new(cwd);
+                // Anchor overrides at the searched directory when walking one
+                // explicit root so `-g '!sub/**'` works on paths outside cwd.
+                let base = if dirs.len() == 1 {
+                    Path::new(dirs[0]).to_path_buf()
+                } else {
+                    std::env::current_dir().map_err(|e| e.to_string())?
+                };
+                let mut ob = ignore::overrides::OverrideBuilder::new(base);
                 for g in &s.globs {
                     ob.add(g).map_err(|e| e.to_string())?;
                 }
@@ -1424,12 +1441,21 @@ pub fn render(
         return Rendered { text: out, exit };
     }
 
-    let per_file = s.per_file.unwrap_or(match total_files {
-        _ if s.budget == 0 => usize::MAX,
-        0..=1 => 20,
-        2..=3 => 8,
-        4..=8 => 4,
-        _ => 3,
+    let per_file = s.per_file.unwrap_or_else(|| {
+        if s.budget == 0 {
+            usize::MAX
+        } else {
+            let base: usize = match total_files {
+                0..=1 => 20,
+                2..=3 => 8,
+                4..=8 => 4,
+                _ => 3,
+            };
+            // Scale the default per-file cap when the caller raises `--budget`
+            // above `DEFAULT_BUDGET` while still letting `cap` bound output.
+            let scale = (s.budget / DEFAULT_BUDGET.max(1)).max(1);
+            base.saturating_mul(scale)
+        }
     });
     let mut binary_files = 0usize;
     let mut text_files = 0usize;

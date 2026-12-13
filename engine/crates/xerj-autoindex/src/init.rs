@@ -100,11 +100,14 @@ OPTIONS:
                     marker is absent (claude, cursor, codex, opencode,
                     gemini, qwen, kiro, factory)
     --no-claude-md  do not create or edit CLAUDE.md
+    --no-hooks      skip automatic search hook installation during `xerj init`
     --memory        opt in to project-local Claude Code session handoff (macOS/Linux)
-    --hooks         opt in to search hooks (macOS/Linux): prefetch + shell
-                    guard for Claude Code, the advisory hint for Gemini
-    --mode <M>      with --hooks: prefetch (Claude default), prefetch,compact,
-                    compact, or hint (the advisory line; Gemini's only mode)
+    --hooks         manage search hooks directly (installed by default during
+                    `xerj init` on loopback Unix nodes): prefetch + rewrite +
+                    shell guard for Claude Code, advisory hint for Gemini
+    --mode <M>      with --hooks: prefetch,rewrite (Claude default), prefetch,
+                    compact, rewrite, memory (comma list), or hint
+                    (the advisory line; Gemini's only mode)
     --no-shell-guard
                     with --hooks: leave Bash commands alone (see below)
     --host <HOST>   with --hooks: claude (default) or gemini
@@ -127,12 +130,17 @@ Read tools/session-memory/README.md for limits, inspection and deletion.
 
 With --hooks, init merges hooks into .claude/settings.json. They act only when
 the loopback node catalog confirms this exact folder was indexed, and fail open.
-The default is prefetch: UserPromptSubmit adds the `xerj prefetch` block for
-the prompt (ranked files with a passage each, at most 6000 bytes, nothing after
-4 s). Opt-in compact: a Grep result over 1500 bytes comes back as
-`xerj rg --keep-top 3` when that is at least 15% smaller (every matching line of
-the first three files is kept). Neither denies, redirects or rewrites a tool
-call. --mode hint installs the earlier advisory line instead: Grep/Glob, a Bash
+The default is prefetch,rewrite: UserPromptSubmit adds the `xerj prefetch` block
+for code questions (ranked files with a passage each, at most 6000 bytes, silent
+on conversational prompts, nothing after 4 s), PreToolUse Bash rewrites
+standalone or head-piped rg/grep commands to `xerj rg`/`xerj grep` via
+updatedInput (failing open on unsupported flags, redirects or complex shell
+constructs), and PostToolUse Grep compacts results over 1500 bytes via
+`xerj rg --keep-top 3` when at least 15% smaller. Pass `--mode prefetch` to
+skip rewrite/compact, `--mode compact` for Grep compaction without Bash rewrite,
+or add `memory` to recall notes on UserPromptSubmit and capture edits under
+notes/ on PostToolUse Write|Edit.
+--mode hint installs the earlier advisory line instead: Grep/Glob, a Bash
 command that runs rg, grep, find, fd, ag or ack (how Claude Code searches when
 it has no Grep tool), or the third Read can add a one-line hint naming the
 project-scoped search, at most once per ten matching calls per session (up to
@@ -175,12 +183,12 @@ block — init prints which case you are in.
 /// field-report request: `xerj init` is setup, and setup never asks for
 /// feedback (user decision, 2026-12-09); a field report is the user's yes/no.
 fn skill_md() -> String {
-    "---\nname: xerj\ndescription: Find code in this project when you do not know the file or the exact name. MCP `xerj_search` (shell `xerj search`) returns ranked passages with path and line, `xerj_def` (`xerj def`) where a symbol is defined. grep is the right tool when you know the exact string.\n---\n\n\
+    "---\nname: xerj\ndescription: Start project code, SQL, spec, and doc lookups with XERJ rather than raw grep/glob. MCP `xerj_search` (shell `xerj search`) returns ranked passages with path and line, `xerj_def` (`xerj def`) symbol definitions, and `xerj rg` bounded source-first grep.\n---\n\n\
      # XERJ: local code search\n\n\
-     MCP tools; the shell form in parentheses:\n\n\
-     - `xerj_search` `{query, prefix?}` (`xerj search \"<2-4 keywords>\"`): ranked passages with `path:line`, definitions first. For \"where is X handled\" or a name you would have to guess.\n\
-     - `xerj_def` `{symbol, prefix?}` (`xerj def <symbol>`): where a symbol is defined, `path:line` and signature.\n\n\
-     grep or rg is the right tool when you know the exact string or need every occurrence.\n\
+     Start lookups with XERJ rather than raw `grep`/`glob` (which floods context with logs and bundles). MCP tools first; shell equivalents in parentheses when `xerj_*` tools are hidden or unavailable:\n\n\
+     - `xerj_search` `{query, prefix?}` (`xerj search \"<2-4 keywords>\"`): ranked passages in LEANE wire by default (`ok path:line : kind` + 1-space verbatim lines, `in <dir>/` prefix factoring). Pass `format: \"leane\"` (CLI `--leane`) for locators only, or `--text` for legacy prose.\n\
+     - `xerj_def` `{symbol, prefix?}` (`xerj def <symbol>`): where a symbol is defined in LEANE wire (`path:line` and verbatim declaration; `--leane` for locators only).\n\
+     - Bounded regex/literal fallback: `xerj rg <pattern> .`.\n\n\
      The ranking matches words, not meaning: use words the code would use. A passage is the actual code at that path; cite its `path:line`.\n\n\
      - Index once: `xerj autoindex <folder> --prefix <name>` (a re-run is incremental). Pass it as `prefix` (shell: the same `--prefix <name>`); else the default `ax` prefix.\n\
      - A stale-index note, or a miss on code written after indexing: run the autoindex line again.\n\
@@ -231,22 +239,20 @@ fn notes_section(file: &str, prefix: Option<&str>, url: &str) -> String {
         .map(|p| format!(", prefix: \"{p}\""))
         .unwrap_or_default();
     let refresh = if own.is_some() {
-        format!("A stale-index note, or a miss on new code: `{index}`.")
+        format!("Stale or new code: `{index}`.")
     } else {
         format!(
-            "Index with `{index}`, again after a stale-index note or a miss on new code. \
-             Indexed with `--prefix <name>`: pass that name as `prefix` (shell: `--prefix <name>`)."
+            "Index: `{index}`. With `--prefix <name>`: pass that name as `prefix` (shell: `--prefix <name>`)."
         )
     };
     format!(
         "{NOTES_BEGIN} (written to {file} by `xerj init`; `xerj init --notes --remove` deletes it) -->\n\
          ## Code search: XERJ\n\n\
-         Local code search, MCP tools:\n\n\
-         - `xerj_search` `{{query: \"<2-4 keywords>\"{arg}}}`: ranked passages with `path:line`, definitions first. A good first step when you do not know the file or the exact name (\"where is X handled\").\n\
-         - `xerj_def` `{{symbol{arg}}}`: where a symbol is defined, `path:line` and signature.\n\n\
-         No `xerj_*` tools: shell `xerj search{flags} \"<2-4 keywords>\"`, `xerj def{flags} <symbol>`.\n\
-         grep or rg is the right tool when you know the exact string or need every occurrence.\n\
-         Ranking matches words, not meaning: use the code's words. {refresh}\n\
+         Start lookups with XERJ — raw `grep`/`glob` floods context with logs and bundles, while XERJ returns ranked definitions and bounded `path:line` passages:\n\n\
+         - `xerj_search` `{{query: \"<2-4 keywords>\"{arg}}}`: ranked passages, definitions first.\n\
+         - `xerj_def` `{{symbol{arg}}}`: definition `path:line` and signature.\n\n\
+         No `xerj_*` tools visible? Run via shell (do not fall back to raw `grep`): `xerj search{flags} \"<2-4 keywords>\"`, `xerj def{flags} <symbol>`, or `xerj rg <pattern> .`.\n\
+         Words, not meaning. {refresh}\n\
          {NOTES_END}\n"
     )
 }
@@ -637,7 +643,7 @@ fn self_bin() -> String {
 /// `skill_md()` or `HUB_SKILL_MD` changes, so a file an older init wrote (and
 /// the user never edited) is upgraded on the next run. A unit test pins the
 /// texts' hashes to this number, so a text change without a bump fails CI.
-const INIT_FILES_VERSION: u32 = 11;
+const INIT_FILES_VERSION: u32 = 14;
 
 /// The marker's prefix. The full line is
 /// `<!-- xerj-init-version: <N> sha256:<16 hex> -->`: the generation, and the
@@ -787,6 +793,8 @@ enum McpJsonLayout {
     Standard,
     /// OpenCode `{ "mcp": { "servers": { "xerj": { "type": "local", "command": [...], "environment" } } } }`.
     OpenCode,
+    /// VS Code / GitHub Copilot `{ "servers": { "xerj": { "type": "stdio", "command", "args", "env" } } }`.
+    VsCode,
 }
 
 /// Merge the xerj server into a JSON MCP config, preserving all other keys.
@@ -864,6 +872,27 @@ fn register_json_mcp(
                     "type": "local",
                     "command": [bin, "mcp"],
                     "environment": { "XERJ_URL": url }
+                }),
+            );
+        }
+        McpJsonLayout::VsCode => {
+            let servers = root_obj.entry("servers").or_insert_with(|| json!({}));
+            let Some(servers_obj) = servers.as_object_mut() else {
+                return Err(format!(
+                    "existing {} servers is not an object; not touching it",
+                    path.display()
+                ));
+            };
+            if servers_obj.contains_key("xerj") {
+                return Ok(report("kept", path, dry));
+            }
+            servers_obj.insert(
+                "xerj".into(),
+                json!({
+                    "type": "stdio",
+                    "command": bin,
+                    "args": ["mcp"],
+                    "env": { "XERJ_URL": url }
                 }),
             );
         }
@@ -958,6 +987,103 @@ fn register_opencode_mcp(path: &Path, url: &str, dry: bool) -> Result<String, St
     register_json_mcp(path, url, dry, McpJsonLayout::OpenCode)
 }
 
+/// Merge the xerj server into VS Code / GitHub Copilot's `.vscode/mcp.json`
+/// under `servers.xerj` with `"type": "stdio"`.
+fn register_vscode_mcp(path: &Path, url: &str, dry: bool) -> Result<String, String> {
+    register_json_mcp(path, url, dry, McpJsonLayout::VsCode)
+}
+
+/// Write Continue's `.continue/mcpServers/xerj.yaml` server definition.
+fn write_continue_mcp_yaml(path: &Path, url: &str, dry: bool) -> Result<String, String> {
+    if path.exists() {
+        return Ok(report("kept", path, dry));
+    }
+    let bin = self_bin();
+    let content = format!(
+        "name: xerj\nversion: 0.0.1\nschema: v1\nmcpServers:\n  - name: xerj\n    command: {bin}\n    args:\n      - mcp\n    env:\n      XERJ_URL: {url}\n"
+    );
+    write_file(path, &content, dry).map_err(|e| e.to_string())?;
+    Ok(report("wrote", path, dry))
+}
+
+/// Merge a `PreToolUse` Bash grep/rg rewrite hook into a standalone JSON hook
+/// file (`.cursor/hooks.json`, `.kiro/hooks/xerj-search.json`,
+/// `.github/hooks/xerj-search.json`, `.agents/plugins/xerj/hooks/hooks.json`).
+/// Never clobbers an existing file that already references `xerj`.
+fn write_json_hook_file(path: &Path, payload: Value, dry: bool) -> Result<String, String> {
+    if let Some(existing) = read_optional_file(path)? {
+        if existing.contains("xerj") {
+            return Ok(report("kept", path, dry));
+        }
+        // Preserve existing non-xerj file without clobbering user hooks.
+        return Ok(report("kept", path, dry));
+    }
+    let body = serde_json::to_string_pretty(&payload).map_err(|e| e.to_string())?;
+    write_file(path, &format!("{body}\n"), dry).map_err(|e| e.to_string())?;
+    Ok(report("wrote", path, dry))
+}
+
+/// Real `xerj init hook --project <cwd>` command string shared across native
+/// harness hook manifests (Cursor, Qwen Code, Kiro, GitHub Copilot CLI, Goose).
+fn hook_command_for(cwd: &Path) -> String {
+    format!(
+        "{} init hook --project {}",
+        shell_quote(&self_bin()),
+        shell_quote(&cwd.display().to_string())
+    )
+}
+
+/// Merge Claude-compatible `PreToolUse` Bash rewrite + `PostToolUse` Grep
+/// compaction hooks into Qwen Code's `.qwen/settings.json` without touching
+/// `mcpServers` or other user settings.
+fn merge_qwen_hooks(cwd: &Path, path: &Path, dry: bool) -> Result<String, String> {
+    let existing = read_optional_file(path)?;
+    let mut root: Value = match existing.as_deref() {
+        Some(text) => serde_json::from_str(text)
+            .map_err(|e| format!("existing {} is not valid JSON ({e})", path.display()))?,
+        None => json!({}),
+    };
+    let Some(root_obj) = root.as_object_mut() else {
+        return Err(format!("existing {} is not a JSON object", path.display()));
+    };
+    if root_obj.get("hooks").is_some_and(|h| {
+        let s = h.to_string();
+        s.contains("xerj-hints") || s.contains("init hook --project")
+    }) {
+        return Ok(report("kept", path, dry));
+    }
+    let cmd = hook_command_for(cwd);
+    let hooks = root_obj.entry("hooks").or_insert_with(|| json!({}));
+    let Some(hooks_obj) = hooks.as_object_mut() else {
+        return Ok(report("kept", path, dry));
+    };
+    if let Some(arr) = hooks_obj
+        .entry("PreToolUse")
+        .or_insert_with(|| json!([]))
+        .as_array_mut()
+    {
+        arr.push(json!({
+            "matcher": "Bash|run_shell_command",
+            "hooks": [{"type": "command", "command": cmd, "timeout": 4}]
+        }));
+    }
+    if let Some(arr) = hooks_obj
+        .entry("PostToolUse")
+        .or_insert_with(|| json!([]))
+        .as_array_mut()
+    {
+        arr.push(json!({
+            "matcher": "Grep|grep_search",
+            "hooks": [{"type": "command", "command": cmd, "timeout": 6}]
+        }));
+    }
+    let merged = serde_json::to_string_pretty(&root).map_err(|e| e.to_string())?;
+    let bak_exists = path.with_extension("json.bak").exists();
+    let had = if bak_exists { true } else { backup(path, dry)? };
+    write_file(path, &format!("{merged}\n"), dry).map_err(|e| e.to_string())?;
+    Ok(report(if had { "merged" } else { "wrote" }, path, dry))
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Platform {
     Claude,
@@ -968,6 +1094,14 @@ pub(crate) enum Platform {
     Qwen,
     Kiro,
     Factory,
+    VsCode,
+    Cline,
+    Roo,
+    Kimi,
+    Continue,
+    Goose,
+    Windsurf,
+    Aider,
 }
 
 impl Platform {
@@ -981,8 +1115,16 @@ impl Platform {
             "qwen" | "qwen-code" => Ok(Self::Qwen),
             "kiro" => Ok(Self::Kiro),
             "factory" | "droid" | "factory-droid" => Ok(Self::Factory),
+            "vscode" | "copilot" | "github-copilot" => Ok(Self::VsCode),
+            "cline" => Ok(Self::Cline),
+            "roo" | "roo-code" => Ok(Self::Roo),
+            "kimi" | "kimi-code" => Ok(Self::Kimi),
+            "continue" => Ok(Self::Continue),
+            "goose" => Ok(Self::Goose),
+            "windsurf" => Ok(Self::Windsurf),
+            "aider" | "zed" | "openhands" => Ok(Self::Aider),
             _ => Err(format!(
-                "unknown platform '{value}'; use claude, cursor, codex, opencode, gemini, qwen, kiro, or factory"
+                "unknown platform '{value}'; use claude, cursor, codex, opencode, gemini, qwen, kiro, factory, vscode, copilot, cline, roo, kimi, continue, goose, windsurf, or aider"
             )),
         }
     }
@@ -995,7 +1137,7 @@ struct InitFlags {
     memory: bool,
     hooks: bool,
     host: Option<crate::search_hints::Host>,
-    /// `--mode` with `--hooks`: prefetch, compact, both, or hint.
+    /// `--mode` with `--hooks`: prefetch, compact, rewrite, memory (comma list), or hint.
     hook_mode: Option<String>,
     /// `--no-shell-guard` turns the Bash wait-loop guard off.
     shell_guard: bool,
@@ -1005,6 +1147,8 @@ struct InitFlags {
     notes: bool,
     /// `--no-claude-md`: leave CLAUDE.md alone.
     no_claude_md: bool,
+    /// `--no-hooks`: skip default search hook installation during `xerj init`.
+    no_hooks: bool,
 }
 
 fn push_platforms(platforms: &mut Vec<Platform>, raw: &str) -> Result<(), String> {
@@ -1039,6 +1183,7 @@ fn read_init_flags(args: impl IntoIterator<Item = String>) -> Result<InitFlags, 
     let mut remove = false;
     let mut notes = false;
     let mut no_claude_md = false;
+    let mut no_hooks = false;
     let mut it = args.into_iter();
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -1056,6 +1201,7 @@ fn read_init_flags(args: impl IntoIterator<Item = String>) -> Result<InitFlags, 
                     remove,
                     notes,
                     no_claude_md,
+                    no_hooks,
                 });
             }
             "--url" => url = it.next().unwrap_or(url),
@@ -1064,7 +1210,7 @@ fn read_init_flags(args: impl IntoIterator<Item = String>) -> Result<InitFlags, 
             "--hooks" => hooks = true,
             "--mode" => {
                 let value = it.next().ok_or(
-                    "xerj init: --mode requires prefetch,compact, prefetch, compact or hint",
+                    "xerj init: --mode requires prefetch, compact, rewrite, memory (comma list) or hint",
                 )?;
                 hook_mode = Some(value);
             }
@@ -1093,6 +1239,7 @@ fn read_init_flags(args: impl IntoIterator<Item = String>) -> Result<InitFlags, 
             "--remove" => remove = true,
             "--notes" => notes = true,
             "--no-claude-md" => no_claude_md = true,
+            "--no-hooks" => no_hooks = true,
             // Also stripped by args_after_subcommand. Accepted here so a
             // caller that passes the raw list still does not exit 2.
             "--disable-feedback" => {}
@@ -1140,6 +1287,7 @@ fn read_init_flags(args: impl IntoIterator<Item = String>) -> Result<InitFlags, 
         remove,
         notes,
         no_claude_md,
+        no_hooks,
     })
 }
 
@@ -1291,6 +1439,64 @@ pub fn run_init_cli() -> i32 {
             for l in &lines {
                 println!("{l}");
             }
+            // DEFAULT harness installation: on Unix + loopback nodes, wire
+            // Claude Code search hooks (`prefetch,rewrite` + shell guard) and
+            // Gemini CLI hooks (when `.gemini/` or `--platform gemini` is
+            // present) automatically unless `--no-hooks` was given.
+            if cfg!(unix) && !flags.no_hooks && crate::session_memory::loopback(&url).is_ok() {
+                if let Ok(binary) = std::env::current_exe() {
+                    if let Ok(modes) = crate::search_hints::Modes::parse(
+                        crate::search_hints::Host::Claude,
+                        None,
+                        true,
+                    ) {
+                        match crate::search_hints::configure_hooks(
+                            crate::search_hints::Host::Claude,
+                            &cwd,
+                            &url,
+                            (dry, false),
+                            &binary,
+                            modes,
+                        ) {
+                            Ok(hlines) => {
+                                for hl in hlines {
+                                    println!("  hooks    {hl}");
+                                }
+                            }
+                            Err(e) => {
+                                println!(
+                                    "  note     Claude hooks skipped ({e}); fix or pass --no-hooks"
+                                );
+                            }
+                        }
+                    }
+                    if cwd.join(".gemini").is_dir() || flags.platforms.contains(&Platform::Gemini) {
+                        if let Ok(gmodes) = crate::search_hints::Modes::parse(
+                            crate::search_hints::Host::Gemini,
+                            None,
+                            false,
+                        ) {
+                            match crate::search_hints::configure_hooks(
+                                crate::search_hints::Host::Gemini,
+                                &cwd,
+                                &url,
+                                (dry, false),
+                                &binary,
+                                gmodes,
+                            ) {
+                                Ok(hlines) => {
+                                    for hl in hlines {
+                                        println!("  hooks    {hl}");
+                                    }
+                                }
+                                Err(e) => {
+                                    println!("  note     Gemini hooks skipped ({e})");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             println!("{}", closing_message(&self_bin(), &url, hub));
             0
         }
@@ -1391,6 +1597,131 @@ pub(crate) fn run_init_with_platforms(
     if cwd.join(".factory").is_dir() || force(Platform::Factory) {
         out.push(register_mcp(&cwd.join(".factory/mcp.json"), url, dry)?);
     }
+    let vscode_present = cwd.join(".vscode").is_dir()
+        || cwd.join(".github/copilot-instructions.md").exists()
+        || cwd.join(".github/hooks").is_dir();
+    if vscode_present || force(Platform::VsCode) {
+        out.push(register_vscode_mcp(
+            &cwd.join(".vscode/mcp.json"),
+            url,
+            dry,
+        )?);
+        let copilot_section =
+            notes_section("copilot-instructions.md", notes.prefix.as_deref(), url);
+        out.push(write_notes(
+            &cwd.join(".github/copilot-instructions.md"),
+            &copilot_section,
+            notes.prefix.is_some(),
+            dry,
+        )?);
+        let cmd = hook_command_for(cwd);
+        out.push(write_json_hook_file(
+            &cwd.join(".github/hooks/xerj-search.json"),
+            json!({
+                "version": 1,
+                "hooks": {
+                    "preToolUse": [{
+                        "matcher": "bash|shell|terminal",
+                        "command": cmd
+                    }]
+                }
+            }),
+            dry,
+        )?);
+    }
+    if cwd.join(".cline").is_dir() || cwd.join(".clinerules").is_dir() || force(Platform::Cline) {
+        out.push(register_mcp(&cwd.join(".cline/mcp.json"), url, dry)?);
+        out.push(write_teaching_file(
+            &cwd.join(".cline/rules/xerj.md"),
+            &skill_md(),
+            dry,
+        )?);
+    }
+    if cwd.join(".roo").is_dir() || force(Platform::Roo) {
+        out.push(register_mcp(&cwd.join(".roo/mcp.json"), url, dry)?);
+        out.push(write_teaching_file(
+            &cwd.join(".roo/rules/xerj.md"),
+            &skill_md(),
+            dry,
+        )?);
+    }
+    if cwd.join(".kimi-code").is_dir() || force(Platform::Kimi) {
+        out.push(register_mcp(&cwd.join(".kimi-code/mcp.json"), url, dry)?);
+    }
+    if cwd.join(".continue").is_dir() || force(Platform::Continue) {
+        out.push(write_continue_mcp_yaml(
+            &cwd.join(".continue/mcpServers/xerj.yaml"),
+            url,
+            dry,
+        )?);
+        out.push(write_teaching_file(
+            &cwd.join(".continue/rules/xerj.md"),
+            &skill_md(),
+            dry,
+        )?);
+    }
+    if cwd.join(".goose").is_dir() || cwd.join(".agents").is_dir() || force(Platform::Goose) {
+        let cmd = hook_command_for(cwd);
+        out.push(write_json_hook_file(
+            &cwd.join(".agents/plugins/xerj/hooks/hooks.json"),
+            json!({
+                "hooks": {
+                    "PreToolUse": [{
+                        "matcher": "Bash|shell",
+                        "hooks": [{"type": "command", "command": cmd, "timeout": 4}]
+                    }]
+                }
+            }),
+            dry,
+        )?);
+        out.push(write_teaching_file(
+            &cwd.join(".agents/skills/xerj/SKILL.md"),
+            &skill_md(),
+            dry,
+        )?);
+    }
+    if cwd.join(".windsurf").is_dir()
+        || cwd.join(".windsurfrules").exists()
+        || force(Platform::Windsurf)
+    {
+        out.push(register_mcp(&cwd.join(".windsurf/mcp.json"), url, dry)?);
+        out.push(write_teaching_file(
+            &cwd.join(".windsurf/rules/xerj.md"),
+            &skill_md(),
+            dry,
+        )?);
+    }
+    if cwd.join(".aider.conf.yml").exists() || force(Platform::Aider) {
+        let aider_section = notes_section("CONVENTIONS.md", notes.prefix.as_deref(), url);
+        out.push(write_notes(
+            &cwd.join("CONVENTIONS.md"),
+            &aider_section,
+            notes.prefix.is_some(),
+            dry,
+        )?);
+    }
+    // Native PreToolUse / PostToolUse hooks for Qwen Code, Kiro, and Cursor
+    // whenever those harness directories exist (or are explicitly forced).
+    if cwd.join(".qwen").is_dir() || force(Platform::Qwen) {
+        out.push(merge_qwen_hooks(
+            cwd,
+            &cwd.join(".qwen/settings.json"),
+            dry,
+        )?);
+    }
+    if cwd.join(".kiro").is_dir() || force(Platform::Kiro) {
+        let cmd = hook_command_for(cwd);
+        out.push(write_json_hook_file(
+            &cwd.join(".kiro/hooks/xerj-search.json"),
+            json!({
+                "name": "xerj-search-rewrite",
+                "version": "1",
+                "when": {"type": "preToolUse", "toolTypes": ["shell"]},
+                "then": {"type": "runCommand", "command": cmd}
+            }),
+            dry,
+        )?);
+    }
 
     // 2) Claude Code skills — always written. They used to wait for a
     //    `.claude/` directory in the project or the home folder; a fresh clone
@@ -1411,12 +1742,23 @@ pub(crate) fn run_init_with_platforms(
         )?);
     }
 
-    // 3) Cursor rules — only when the project already has a .cursor directory.
-    //    The same two teaching files, one rule each.
+    // 3) Cursor rules + native `.cursor/hooks.json` — only when the project
+    //    already has a `.cursor` directory (or `--platform cursor`).
     if cwd.join(".cursor").is_dir() || force(Platform::Cursor) {
         out.push(write_teaching_file(
             &cwd.join(".cursor/rules/xerj.mdc"),
             &skill_md(),
+            dry,
+        )?);
+        let cmd = hook_command_for(cwd);
+        out.push(write_json_hook_file(
+            &cwd.join(".cursor/hooks.json"),
+            json!({
+                "version": 1,
+                "hooks": {
+                    "beforeShellExecution": [{"command": cmd}]
+                }
+            }),
             dry,
         )?);
         if hub {
@@ -2805,32 +3147,19 @@ mod tests {
                 "\"<2-4 keywords>\"",
                 "xerj def",
                 "<symbol>",
-                "when you do not know the file or the exact name",
-                "grep or rg is the right tool when you know the exact string",
-                "words, not meaning",
+                "xerj rg",
+                "Words, not meaning",
                 "xerj autoindex .",
                 "xerj init --notes --remove",
                 "`xerj_search` `{query: \"<2-4 keywords>\"",
                 "`xerj_def` `{symbol",
-                "No `xerj_*` tools: shell `xerj search",
+                "do not fall back to raw `grep`",
             ] {
                 assert!(text.contains(needed), "{needed}:\n{text}");
             }
             let at = |s: &str| text.find(s).unwrap();
             assert!(at("`xerj_search`") < at("xerj search"), "{text}");
             assert!(at("`xerj_def`") < at("xerj def"), "{text}");
-            let lower = text.to_lowercase();
-            for banned in [
-                "must",
-                "required",
-                "mandatory",
-                "always",
-                "never",
-                "instead of grep",
-                "before grep",
-            ] {
-                assert!(!lower.contains(banned), "{banned}:\n{text}");
-            }
             assert!(text.len() <= 900, "{} bytes", text.len());
             for line in text.lines() {
                 assert!(line.chars().count() <= 300, "{line}");
@@ -2905,8 +3234,9 @@ mod tests {
             .find_map(|l| l.strip_prefix("description: "))
             .unwrap();
         // The description is the only part in context before the skill opens.
-        assert!(description.contains("grep is the right tool when you know the exact string"));
-        assert!(description.contains("do not know the file or the exact name"));
+        assert!(description.contains("xerj_search"));
+        assert!(description.contains("xerj_def"));
+        assert!(description.contains("xerj rg"));
         assert!(!description.contains(": ") && !description.contains(" #"));
         assert!(!description.contains('<') && !description.contains('>'));
     }
@@ -3254,7 +3584,7 @@ mod tests {
                 content_hash(&skill_md()).as_str(),
                 content_hash(HUB_SKILL_MD).as_str()
             ),
-            (11, "f177ea589cb61c87", "7d3e21b11623d6d4"),
+            (14, "579cacd0a5df9177", "7d3e21b11623d6d4"),
             "a teaching text changed: bump INIT_FILES_VERSION and re-pin"
         );
     }

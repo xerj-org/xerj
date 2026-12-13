@@ -634,12 +634,19 @@ pub async fn store(
         );
     }
 
+    let created = body.get("result").and_then(Value::as_str) != Some("updated");
+    let http_status = if created {
+        StatusCode::CREATED
+    } else {
+        StatusCode::OK
+    };
+
     (
-        StatusCode::CREATED,
+        http_status,
         Json(json!({
             "id": id,
             "namespace": namespace,
-            "created": true,
+            "created": created,
         })),
     )
         .into_response()
@@ -3066,7 +3073,16 @@ mod tests {
                    "valid_to": T0 + 30 * DAY, "dedup": true}),
         )
         .await;
-        assert_eq!(s, StatusCode::CREATED, "retraction must write: {body}");
+        assert_eq!(
+            s,
+            StatusCode::OK,
+            "retraction updates existing id instead of deduplicating: {body}"
+        );
+        assert_eq!(body["created"], json!(false), "{body}");
+        assert!(
+            body.get("deduplicated").is_none(),
+            "retraction must write: {body}"
+        );
 
         // Before the retraction instant the fact is still true...
         let (_, body) =
@@ -3174,5 +3190,33 @@ mod tests {
         };
         let ctx = parse_graph_opts(Some(&g), Some(T0)).ok().flatten().unwrap();
         assert_eq!(ctx.as_of_ms, T0 + DAY, "explicit graph.as_of wins");
+    }
+
+    #[tokio::test]
+    async fn store_with_existing_explicit_id_returns_ok_and_created_false() {
+        let state = test_state();
+        let ns = "upsert-id";
+        let (s1, b1) = store_mem(
+            &state,
+            ns,
+            json!({"id": "k1", "text": "first version of the fact"}),
+        )
+        .await;
+        assert_eq!(s1, StatusCode::CREATED, "{b1}");
+        assert_eq!(b1["id"], json!("k1"));
+        assert_eq!(b1["created"], json!(true));
+
+        let (s2, b2) = store_mem(
+            &state,
+            ns,
+            json!({"id": "k1", "text": "updated version of the fact"}),
+        )
+        .await;
+        assert_eq!(s2, StatusCode::OK, "{b2}");
+        assert_eq!(b2["id"], json!("k1"));
+        assert_eq!(b2["created"], json!(false));
+
+        let (_, recalled) = recall_mem(&state, ns, json!({"query": "updated version"})).await;
+        assert_eq!(ids_of(&recalled), vec!["k1"]);
     }
 }

@@ -4674,6 +4674,7 @@ fn scan_file(
         Family::Json
             | Family::Html
             | Family::Yaml
+            | Family::Toml
             | Family::TxtProse
             | Family::Pdf
             | Family::Docx

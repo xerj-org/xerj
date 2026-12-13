@@ -43,12 +43,14 @@
           "format": {
             "type": "string",
             "enum": [
+              "leane_passage",
+              "leane",
               "compact",
               "meatl",
               "meatl_passage",
               "json"
             ],
-            "description": "Shape of the answer. compact (default for a plain query): `─── path:line [kind]` and a short passage per file, each file once. meatl: one `@ok f=path:line kind=..` line per file. meatl_passage: those lines with the passage in p=\"..\", so no second read is needed. json: the raw response (`xerj def --json`). MEATL grammar: tools/xerj-code/MEATL.md."
+            "description": "Shape of the answer. leane_passage (default for a plain query): `ok path:line : kind` with `in <dir>/` prefix factoring and 1-space verbatim passage lines (0% BPE newline corruption). leane: locator lines only. compact: legacy `─── path:line [kind]` passages. meatl / meatl_passage: legacy `@ok f=path:line` lines. json: the raw response (`xerj def --json`). LEANE grammar: tools/xerj-code/LEANE.md."
           },
           "max_tokens": {
             "type": "integer",
@@ -228,12 +230,14 @@
           "format": {
             "type": "string",
             "enum": [
+              "leane_passage",
+              "leane",
               "compact",
               "meatl",
               "meatl_passage",
               "json"
             ],
-            "description": "Shape of the answer. compact (default for a plain query): `─── path:line [kind]` and a short passage per file, each file once. meatl: one `@ok f=path:line kind=..` line per file. meatl_passage: those lines with the passage in p=\"..\", so no second read is needed. json: the raw response (default for `query_dsl` and for match_all). MEATL grammar: tools/xerj-code/MEATL.md."
+            "description": "Shape of the answer. leane_passage (default for a plain query): `ok path:line : kind` with `in <dir>/` prefix factoring and 1-space verbatim passage lines (0% BPE newline corruption). leane: locator lines only. compact: legacy `─── path:line [kind]` passages. meatl / meatl_passage: legacy `@ok f=path:line` lines. json: the raw response (default for `query_dsl` and for match_all). LEANE grammar: tools/xerj-code/LEANE.md."
           },
           "from": {
             "type": "integer",

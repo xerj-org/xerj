@@ -131,13 +131,13 @@
     <p class="sub">Search in milliseconds on your own CPU, local and offline, MCP-ready. XERJ Query-1 turns questions into small programs and answers with the evidence.</p>
 
     <div class="prompt" id="prompt">
-      <div class="bar"><span>Give this to your AI agent</span><button type="button" class="copy" data-copy="Set up XERJ for me, following https://xerj.org/llms.txt.&#10;1. Install XERJ with the XERJ Query-1 model and start it.&#10;2. Index the folder I point you to (ask before reading anything outside it) and run one search.&#10;3. Write three facts from that data into a facts namespace and ask XERJ Query-1 one question about them. Show me the answer, the program and the evidence.&#10;4. Set up reference coding: index one open-source repo close to this project and look up one definition in it.&#10;5. If this client takes MCP servers, register XERJ (llms.txt has the line for each client) and save one memory note through it.&#10;If you have no shell, use the HTTP or MCP steps in llms.txt instead.">Copy the prompt</button></div>
+      <div class="bar"><span>Give this to your AI agent</span><button type="button" class="copy" data-copy="Set up XERJ for me, following https://xerj.org/llms.txt.&#10;1. Install XERJ (v1.0.0-rc.107+) with the XERJ Query-1 model and start it.&#10;2. Run `xerj init` in this project to wire MCP, LEANE wire output, and grep-rewriting hooks for this harness (16 harnesses supported), then index the folder I point you to (ask before reading anything outside it) and run one `xerj search`.&#10;3. Write three facts from that data into a facts namespace and ask XERJ Query-1 one question about them. Show me the answer, the program and the evidence.&#10;4. Set up reference coding: index one open-source repo close to this project and look up one definition with `xerj def`.&#10;5. Save one memory note through MCP (`xerj_memory_store`) and verify recall.&#10;If you have no shell, use the HTTP or MCP steps in llms.txt instead.">Copy the prompt</button></div>
       <pre>Set up XERJ for me, following https://xerj.org/llms.txt.
-1. Install XERJ with the XERJ Query-1 model and start it.
-2. Index the folder I point you to (ask before reading anything outside it) and run one search.
+1. Install XERJ (v1.0.0-rc.107+) with the XERJ Query-1 model and start it.
+2. Run `xerj init` in this project to wire MCP, LEANE wire output, and grep-rewriting hooks for this harness (16 harnesses supported), then index the folder I point you to (ask before reading anything outside it) and run one `xerj search`.
 3. Write three facts from that data into a facts namespace and ask XERJ Query-1 one question about them. Show me the answer, the program and the evidence.
-4. Set up reference coding: index one open-source repo close to this project and look up one definition in it.
-5. If this client takes MCP servers, register XERJ (llms.txt has the line for each client) and save one memory note through it.
+4. Set up reference coding: index one open-source repo close to this project and look up one definition with `xerj def`.
+5. Save one memory note through MCP (`xerj_memory_store`) and verify recall.
 If you have no shell, use the HTTP or MCP steps in llms.txt instead.</pre>
     </div>
     <p class="verify">Check it worked: <code>curl -s localhost:9200/_facts | grep -o '"state":"loaded"'</code> prints <code>"state":"loaded"</code> (empty for a few seconds while the model loads).</p>

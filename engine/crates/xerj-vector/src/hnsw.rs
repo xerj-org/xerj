@@ -21,6 +21,7 @@
 //! itself. The on-disk format and the public (external-u64-id) API are
 //! unchanged.
 
+use std::cell::RefCell;
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap, HashSet};
 use std::io::{Read, Write};
@@ -139,6 +140,297 @@ fn half_bits_to_f32(bits: u16) -> f32 {
     f32::from_bits(out)
 }
 
+/// Scalar fallback for encoding a scaled vector into IEEE 754 binary16 codes
+/// while accumulating `∑ (v_i − decode(code_i) * scale)^2` in `f64`.
+#[cfg_attr(target_arch = "aarch64", allow(dead_code))]
+#[inline]
+fn encode_half_into_scalar(vector: &[f32], scale: f32, inverse: f32, out: &mut Vec<u16>) -> f64 {
+    out.reserve(vector.len());
+    let mut error = 0.0f64;
+    out.extend(vector.iter().map(|&value| {
+        let code = f32_to_half_bits(value * inverse);
+        let delta = f64::from(value) - f64::from(half_bits_to_f32(code) * scale);
+        error += delta * delta;
+        code
+    }));
+    error
+}
+
+/// ARM64 NEON hardware `fcvtn`/`fcvtn2` + `fcvtl`/`fcvtl2` half encoder
+/// (base ARMv8.0-A).
+///
+/// Produces bit-identical binary16 codes to [`f32_to_half_bits`] for all
+/// finite, subnormal, zero, and infinite inputs (IEEE 754 round-to-nearest-even),
+/// and accumulates the exact `f64` squared quantization error in the same pass.
+#[cfg(target_arch = "aarch64")]
+#[inline]
+fn encode_half_into_neon(vector: &[f32], scale: f32, inverse: f32, out: &mut Vec<u16>) -> f64 {
+    use core::arch::aarch64::{
+        float32x4_t, vaddq_f64, vcvt_f64_f32, vcvt_high_f64_f32, vdupq_n_f32, vdupq_n_f64,
+        vget_low_f32, vgetq_lane_f64, vld1q_f32, vmulq_f32, vmulq_f64, vsubq_f64,
+    };
+    out.reserve(vector.len());
+    let (chunks, rem) = vector.as_chunks::<8>();
+    let mut error = unsafe {
+        let inv_v = vdupq_n_f32(inverse);
+        let scale_v = vdupq_n_f32(scale);
+        let mut err_acc0 = vdupq_n_f64(0.0);
+        let mut err_acc1 = vdupq_n_f64(0.0);
+        let start_len = out.len();
+        let dst_base = out.as_mut_ptr().add(start_len);
+        for (i, x) in chunks.iter().enumerate() {
+            let v_lo = vld1q_f32(x.as_ptr());
+            let v_hi = vld1q_f32(x.as_ptr().add(4));
+            let s_lo = vmulq_f32(v_lo, inv_v);
+            let s_hi = vmulq_f32(v_hi, inv_v);
+            let d_lo: float32x4_t;
+            let d_hi: float32x4_t;
+            let dst = dst_base.add(i * 8);
+            // SAFETY: `dst` points to 8 writable `u16`s reserved above;
+            // `fcvtn`/`fcvtn2`/`fcvtl`/`fcvtl2` are mandatory ARMv8.0-A AdvSIMD.
+            core::arch::asm!(
+                "fcvtn {h:v}.4h, {slo:v}.4s",
+                "fcvtn2 {h:v}.8h, {shi:v}.4s",
+                "str {h:q}, [{dst}]",
+                "fcvtl {dlo:v}.4s, {h:v}.4h",
+                "fcvtl2 {dhi:v}.4s, {h:v}.8h",
+                slo = in(vreg) s_lo,
+                shi = in(vreg) s_hi,
+                dst = in(reg) dst,
+                h = out(vreg) _,
+                dlo = out(vreg) d_lo,
+                dhi = out(vreg) d_hi,
+                options(nostack),
+            );
+            let dec_lo = vmulq_f32(d_lo, scale_v);
+            let dec_hi = vmulq_f32(d_hi, scale_v);
+            let diff0 = vsubq_f64(
+                vcvt_f64_f32(vget_low_f32(v_lo)),
+                vcvt_f64_f32(vget_low_f32(dec_lo)),
+            );
+            let diff1 = vsubq_f64(vcvt_high_f64_f32(v_lo), vcvt_high_f64_f32(dec_lo));
+            let diff2 = vsubq_f64(
+                vcvt_f64_f32(vget_low_f32(v_hi)),
+                vcvt_f64_f32(vget_low_f32(dec_hi)),
+            );
+            let diff3 = vsubq_f64(vcvt_high_f64_f32(v_hi), vcvt_high_f64_f32(dec_hi));
+            err_acc0 = vaddq_f64(err_acc0, vmulq_f64(diff0, diff0));
+            err_acc1 = vaddq_f64(err_acc1, vmulq_f64(diff1, diff1));
+            err_acc0 = vaddq_f64(err_acc0, vmulq_f64(diff2, diff2));
+            err_acc1 = vaddq_f64(err_acc1, vmulq_f64(diff3, diff3));
+        }
+        out.set_len(start_len + chunks.len() * 8);
+        let sum = vaddq_f64(err_acc0, err_acc1);
+        vgetq_lane_f64::<0>(sum) + vgetq_lane_f64::<1>(sum)
+    };
+    for &value in rem {
+        let code = f32_to_half_bits(value * inverse);
+        let delta = f64::from(value) - f64::from(half_bits_to_f32(code) * scale);
+        error += delta * delta;
+        out.push(code);
+    }
+    error
+}
+
+/// x86/x86_64 F16C `_mm256_cvtps_ph` half encoder.
+///
+/// # Safety
+///
+/// The current CPU must support AVX2, FMA, and F16C.
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+#[target_feature(enable = "avx2,fma,f16c")]
+#[inline]
+unsafe fn encode_half_into_avx2(
+    vector: &[f32],
+    scale: f32,
+    inverse: f32,
+    out: &mut Vec<u16>,
+) -> f64 {
+    #[cfg(target_arch = "x86")]
+    use std::arch::x86::{
+        __m128i, _mm256_cvtph_ps, _mm256_cvtps_ph, _mm256_loadu_ps, _mm256_mul_ps, _mm256_set1_ps,
+        _mm256_storeu_ps, _mm_storeu_si128, _MM_FROUND_TO_NEAREST_INT,
+    };
+    #[cfg(target_arch = "x86_64")]
+    use std::arch::x86_64::{
+        __m128i, _mm256_cvtph_ps, _mm256_cvtps_ph, _mm256_loadu_ps, _mm256_mul_ps, _mm256_set1_ps,
+        _mm256_storeu_ps, _mm_storeu_si128, _MM_FROUND_TO_NEAREST_INT,
+    };
+    out.reserve(vector.len());
+    let (chunks, rem) = vector.as_chunks::<8>();
+    let inv_v = _mm256_set1_ps(inverse);
+    let scale_v = _mm256_set1_ps(scale);
+    let mut error = 0.0f64;
+    let start_len = out.len();
+    let dst_base = out.as_mut_ptr().add(start_len);
+    let mut decoded_buf = [0.0f32; 8];
+    for (i, x) in chunks.iter().enumerate() {
+        let v = _mm256_loadu_ps(x.as_ptr());
+        let scaled = _mm256_mul_ps(v, inv_v);
+        let half = _mm256_cvtps_ph(scaled, _MM_FROUND_TO_NEAREST_INT);
+        _mm_storeu_si128(dst_base.add(i * 8) as *mut __m128i, half);
+        let dec = _mm256_mul_ps(_mm256_cvtph_ps(half), scale_v);
+        _mm256_storeu_ps(decoded_buf.as_mut_ptr(), dec);
+        for k in 0..8 {
+            let delta = f64::from(x[k]) - f64::from(decoded_buf[k]);
+            error += delta * delta;
+        }
+    }
+    out.set_len(start_len + chunks.len() * 8);
+    for &value in rem {
+        let code = f32_to_half_bits(value * inverse);
+        let delta = f64::from(value) - f64::from(half_bits_to_f32(code) * scale);
+        error += delta * delta;
+        out.push(code);
+    }
+    error
+}
+
+/// x86/x86_64 AVX-512F 16-wide `_mm512_cvtps_ph` half encoder.
+///
+/// Produces bit-identical binary16 codes to [`f32_to_half_bits`] for all
+/// finite, subnormal, zero, and infinite inputs (IEEE 754 round-to-nearest-even),
+/// and accumulates the squared quantization error in `f64` using 8-wide ZMM lanes.
+///
+/// # Safety
+///
+/// The current CPU must support AVX-512F.
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+#[target_feature(enable = "avx512f")]
+#[inline]
+unsafe fn encode_half_into_avx512(
+    vector: &[f32],
+    scale: f32,
+    inverse: f32,
+    out: &mut Vec<u16>,
+) -> f64 {
+    #[cfg(target_arch = "x86")]
+    use std::arch::x86::{
+        __m128i, __m256i, _mm256_castpd_ps, _mm256_cvtph_ps, _mm256_cvtps_ph, _mm256_loadu_ps,
+        _mm256_mul_ps, _mm256_set1_ps, _mm256_storeu_si256, _mm512_add_pd, _mm512_castps512_ps256,
+        _mm512_castps_pd, _mm512_cvtph_ps, _mm512_cvtps_pd, _mm512_cvtps_ph,
+        _mm512_extractf64x4_pd, _mm512_loadu_ps, _mm512_mul_pd, _mm512_mul_ps,
+        _mm512_reduce_add_pd, _mm512_set1_ps, _mm512_setzero_pd, _mm512_sub_pd, _mm_storeu_si128,
+        _MM_FROUND_TO_NEAREST_INT,
+    };
+    #[cfg(target_arch = "x86_64")]
+    use std::arch::x86_64::{
+        __m128i, __m256i, _mm256_castpd_ps, _mm256_cvtph_ps, _mm256_cvtps_ph, _mm256_loadu_ps,
+        _mm256_mul_ps, _mm256_set1_ps, _mm256_storeu_si256, _mm512_add_pd, _mm512_castps512_ps256,
+        _mm512_castps_pd, _mm512_cvtph_ps, _mm512_cvtps_pd, _mm512_cvtps_ph,
+        _mm512_extractf64x4_pd, _mm512_loadu_ps, _mm512_mul_pd, _mm512_mul_ps,
+        _mm512_reduce_add_pd, _mm512_set1_ps, _mm512_setzero_pd, _mm512_sub_pd, _mm_storeu_si128,
+        _MM_FROUND_TO_NEAREST_INT,
+    };
+    out.reserve(vector.len());
+    let (chunks16, rem16) = vector.as_chunks::<16>();
+    let (chunks8, rem) = rem16.as_chunks::<8>();
+    let inv_v512 = _mm512_set1_ps(inverse);
+    let scale_v512 = _mm512_set1_ps(scale);
+    let mut err_acc0 = _mm512_setzero_pd();
+    let mut err_acc1 = _mm512_setzero_pd();
+    let start_len = out.len();
+    let dst_base = out.as_mut_ptr().add(start_len);
+    for (i, x) in chunks16.iter().enumerate() {
+        let v = _mm512_loadu_ps(x.as_ptr());
+        let scaled = _mm512_mul_ps(v, inv_v512);
+        let half = _mm512_cvtps_ph::<_MM_FROUND_TO_NEAREST_INT>(scaled);
+        _mm256_storeu_si256(dst_base.add(i * 16) as *mut __m256i, half);
+        let dec = _mm512_mul_ps(_mm512_cvtph_ps(half), scale_v512);
+
+        let v_lo = _mm512_castps512_ps256(v);
+        let v_hi = _mm256_castpd_ps(_mm512_extractf64x4_pd::<1>(_mm512_castps_pd(v)));
+        let dec_lo = _mm512_castps512_ps256(dec);
+        let dec_hi = _mm256_castpd_ps(_mm512_extractf64x4_pd::<1>(_mm512_castps_pd(dec)));
+
+        let diff_lo = _mm512_sub_pd(_mm512_cvtps_pd(v_lo), _mm512_cvtps_pd(dec_lo));
+        let diff_hi = _mm512_sub_pd(_mm512_cvtps_pd(v_hi), _mm512_cvtps_pd(dec_hi));
+        err_acc0 = _mm512_add_pd(err_acc0, _mm512_mul_pd(diff_lo, diff_lo));
+        err_acc1 = _mm512_add_pd(err_acc1, _mm512_mul_pd(diff_hi, diff_hi));
+    }
+    let mut written = chunks16.len() * 16;
+    if !chunks8.is_empty() {
+        let inv_v256 = _mm256_set1_ps(inverse);
+        let scale_v256 = _mm256_set1_ps(scale);
+        for x in chunks8 {
+            let v = _mm256_loadu_ps(x.as_ptr());
+            let half = _mm256_cvtps_ph(_mm256_mul_ps(v, inv_v256), _MM_FROUND_TO_NEAREST_INT);
+            _mm_storeu_si128(dst_base.add(written) as *mut __m128i, half);
+            let dec = _mm256_mul_ps(_mm256_cvtph_ps(half), scale_v256);
+            let diff = _mm512_sub_pd(_mm512_cvtps_pd(v), _mm512_cvtps_pd(dec));
+            err_acc0 = _mm512_add_pd(err_acc0, _mm512_mul_pd(diff, diff));
+            written += 8;
+        }
+    }
+    out.set_len(start_len + written);
+    let mut error = _mm512_reduce_add_pd(_mm512_add_pd(err_acc0, err_acc1));
+    for &value in rem {
+        let code = f32_to_half_bits(value * inverse);
+        let delta = f64::from(value) - f64::from(half_bits_to_f32(code) * scale);
+        error += delta * delta;
+        out.push(code);
+    }
+    error
+}
+
+/// Dispatch half-precision vector encoding to the fastest available SIMD path.
+#[inline]
+fn encode_half_into(vector: &[f32], scale: f32, inverse: f32, out: &mut Vec<u16>) -> f64 {
+    #[cfg(target_arch = "aarch64")]
+    {
+        encode_half_into_neon(vector, scale, inverse, out)
+    }
+    #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+    {
+        if avx512_kernels_available() {
+            // SAFETY: feature check above guarantees AVX-512F.
+            return unsafe { encode_half_into_avx512(vector, scale, inverse, out) };
+        }
+        if avx2_kernels_available() {
+            // SAFETY: feature check above guarantees AVX2, FMA, and F16C.
+            return unsafe { encode_half_into_avx2(vector, scale, inverse, out) };
+        }
+        encode_half_into_scalar(vector, scale, inverse, out)
+    }
+    #[cfg(not(any(target_arch = "aarch64", target_arch = "x86", target_arch = "x86_64")))]
+    {
+        encode_half_into_scalar(vector, scale, inverse, out)
+    }
+}
+
+/// Pre-encoded half-precision vector + metadata, built in parallel during
+/// `plan_insert` so `alloc_slot_encoded` under the write lock is a plain copy.
+struct EncodedVector {
+    codes: Vec<u16>,
+    scale: f32,
+    error: f32,
+    inv_norm: f32,
+}
+
+fn encode_vector(vector: &[f32], metric: DistanceMetric) -> EncodedVector {
+    let scale = half_scale(vector);
+    let inverse = 1.0 / scale;
+    let mut codes = Vec::with_capacity(vector.len());
+    let err_sq = encode_half_into(vector, scale, inverse, &mut codes);
+    let error = (err_sq.sqrt() * (1.0 + 1e-6)) as f32 + f32::MIN_POSITIVE;
+    let inv_norm = if metric == DistanceMetric::Cosine {
+        let n: f32 = vector.iter().map(|x| x * x).sum::<f32>().sqrt();
+        if n > 0.0 {
+            1.0 / n
+        } else {
+            0.0
+        }
+    } else {
+        1.0
+    };
+    EncodedVector {
+        codes,
+        scale,
+        error,
+        inv_norm,
+    }
+}
+
 /// Power-of-two scale that maps a vector into `[-1, 1)` before it is
 /// rounded to half precision, so components of any magnitude fit binary16
 /// and the scaling itself is exact.
@@ -193,11 +485,13 @@ macro_rules! half_dot_body {
     }};
 }
 
+#[cfg_attr(target_arch = "aarch64", allow(dead_code))]
 #[inline(always)]
 fn decode8_scalar(h: &[u16; 8]) -> [f32; 8] {
     h.map(half_bits_to_f32)
 }
 
+#[cfg_attr(target_arch = "aarch64", allow(dead_code))]
 #[inline(always)]
 fn dot_half_scalar(a: &[f32], b: &[u16]) -> f32 {
     half_dot_body!(a, b, decode8_scalar)
@@ -230,18 +524,428 @@ unsafe fn dot_half_avx2(a: &[f32], b: &[u16]) -> f32 {
     half_dot_body!(a, b, decode8)
 }
 
+/// [`dot_half_scalar`] with 16-wide AVX-512F binary16 decode + multiply.
+///
+/// Decodes and multiplies 16 elements per iteration in a single 512-bit ZMM
+/// register (`vcvtph2ps zmm, ymm` + `vmulps zmm`), then folds the low and high
+/// 256-bit halves into the same 8 accumulators in the exact same order as
+/// `half_dot_body!` (no FMA), so every bit matches [`dot_half_scalar`].
+///
+/// # Safety
+///
+/// The current CPU must support AVX-512F.
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+#[target_feature(enable = "avx512f")]
+#[inline]
+unsafe fn dot_half_avx512(a: &[f32], b: &[u16]) -> f32 {
+    #[cfg(target_arch = "x86")]
+    use std::arch::x86::{
+        __m128i, __m256i, _mm256_add_ps, _mm256_castpd_ps, _mm256_cvtph_ps, _mm256_loadu_ps,
+        _mm256_loadu_si256, _mm256_mul_ps, _mm256_setzero_ps, _mm256_storeu_ps,
+        _mm512_castps512_ps256, _mm512_castps_pd, _mm512_cvtph_ps, _mm512_extractf64x4_pd,
+        _mm512_loadu_ps, _mm512_mul_ps, _mm_loadu_si128,
+    };
+    #[cfg(target_arch = "x86_64")]
+    use std::arch::x86_64::{
+        __m128i, __m256i, _mm256_add_ps, _mm256_castpd_ps, _mm256_cvtph_ps, _mm256_loadu_ps,
+        _mm256_loadu_si256, _mm256_mul_ps, _mm256_setzero_ps, _mm256_storeu_ps,
+        _mm512_castps512_ps256, _mm512_castps_pd, _mm512_cvtph_ps, _mm512_extractf64x4_pd,
+        _mm512_loadu_ps, _mm512_mul_ps, _mm_loadu_si128,
+    };
+    let (ca16, ra16) = a.as_chunks::<16>();
+    let (cb16, rb16) = b.as_chunks::<16>();
+    let (ca8, ra) = ra16.as_chunks::<8>();
+    let (cb8, rb) = rb16.as_chunks::<8>();
+    let mut acc = _mm256_setzero_ps();
+    for (x, h) in ca16.iter().zip(cb16.iter()) {
+        let xv = _mm512_loadu_ps(x.as_ptr());
+        let hv = _mm256_loadu_si256(h.as_ptr() as *const __m256i);
+        let yv = _mm512_cvtph_ps(hv);
+        let prod = _mm512_mul_ps(xv, yv);
+        let p_lo = _mm512_castps512_ps256(prod);
+        let p_hi = _mm256_castpd_ps(_mm512_extractf64x4_pd::<1>(_mm512_castps_pd(prod)));
+        acc = _mm256_add_ps(acc, p_lo);
+        acc = _mm256_add_ps(acc, p_hi);
+    }
+    for (x, h) in ca8.iter().zip(cb8.iter()) {
+        let xv = _mm256_loadu_ps(x.as_ptr());
+        let hv = _mm_loadu_si128(h.as_ptr() as *const __m128i);
+        let yv = _mm256_cvtph_ps(hv);
+        acc = _mm256_add_ps(acc, _mm256_mul_ps(xv, yv));
+    }
+    let mut lanes = [0.0f32; 8];
+    _mm256_storeu_ps(lanes.as_mut_ptr(), acc);
+    let mut s = ((lanes[0] + lanes[4]) + (lanes[1] + lanes[5]))
+        + ((lanes[2] + lanes[6]) + (lanes[3] + lanes[7]));
+    for (&x, &h) in ra.iter().zip(rb.iter()) {
+        s += x * half_bits_to_f32(h);
+    }
+    s
+}
+
+/// [`dot_half_scalar`] with ARM64 NEON hardware `fcvtl`/`fcvtl2` (base ARMv8.0-A),
+/// 2× unrolled (16-wide) to overlap load + convert + multiply across pipelines.
+///
+/// Uses separate `vmulq_f32` + `vaddq_f32` (not FMA) and accumulates into the
+/// exact same 8 lanes in the exact same order as `half_dot_body!`, so the
+/// result is bit-identical to [`dot_half_scalar`] on every finite and special
+/// input.
+#[cfg(target_arch = "aarch64")]
+#[inline]
+fn dot_half_neon(a: &[f32], b: &[u16]) -> f32 {
+    use core::arch::aarch64::{
+        float32x4_t, vaddq_f32, vdupq_n_f32, vld1q_f32, vmulq_f32, vst1q_f32,
+    };
+    let (ca16, ra16) = a.as_chunks::<16>();
+    let (cb16, rb16) = b.as_chunks::<16>();
+    let (ca8, ra) = ra16.as_chunks::<8>();
+    let (cb8, rb) = rb16.as_chunks::<8>();
+    let mut s = unsafe {
+        let mut acc_lo = vdupq_n_f32(0.0);
+        let mut acc_hi = vdupq_n_f32(0.0);
+        for (x, h) in ca16.iter().zip(cb16.iter()) {
+            let x0_lo = vld1q_f32(x.as_ptr());
+            let x0_hi = vld1q_f32(x.as_ptr().add(4));
+            let x1_lo = vld1q_f32(x.as_ptr().add(8));
+            let x1_hi = vld1q_f32(x.as_ptr().add(12));
+            let y0_lo: float32x4_t;
+            let y0_hi: float32x4_t;
+            let y1_lo: float32x4_t;
+            let y1_hi: float32x4_t;
+            // SAFETY: `h` is 16 × u16 (32 readable bytes); `fcvtl`/`fcvtl2`
+            // are mandatory base ARMv8.0-A AdvSIMD instructions.
+            core::arch::asm!(
+                "ldp {t0:q}, {t1:q}, [{ptr}]",
+                "fcvtl {lo0:v}.4s, {t0:v}.4h",
+                "fcvtl2 {hi0:v}.4s, {t0:v}.8h",
+                "fcvtl {lo1:v}.4s, {t1:v}.4h",
+                "fcvtl2 {hi1:v}.4s, {t1:v}.8h",
+                ptr = in(reg) h.as_ptr(),
+                t0 = out(vreg) _,
+                t1 = out(vreg) _,
+                lo0 = out(vreg) y0_lo,
+                hi0 = out(vreg) y0_hi,
+                lo1 = out(vreg) y1_lo,
+                hi1 = out(vreg) y1_hi,
+                options(pure, readonly, nostack),
+            );
+            let p0_lo = vmulq_f32(x0_lo, y0_lo);
+            let p0_hi = vmulq_f32(x0_hi, y0_hi);
+            let p1_lo = vmulq_f32(x1_lo, y1_lo);
+            let p1_hi = vmulq_f32(x1_hi, y1_hi);
+            acc_lo = vaddq_f32(acc_lo, p0_lo);
+            acc_hi = vaddq_f32(acc_hi, p0_hi);
+            acc_lo = vaddq_f32(acc_lo, p1_lo);
+            acc_hi = vaddq_f32(acc_hi, p1_hi);
+        }
+        for (x, h) in ca8.iter().zip(cb8.iter()) {
+            let x_lo = vld1q_f32(x.as_ptr());
+            let x_hi = vld1q_f32(x.as_ptr().add(4));
+            let y_lo: float32x4_t;
+            let y_hi: float32x4_t;
+            core::arch::asm!(
+                "ldr {tmp:q}, [{ptr}]",
+                "fcvtl {lo:v}.4s, {tmp:v}.4h",
+                "fcvtl2 {hi:v}.4s, {tmp:v}.8h",
+                ptr = in(reg) h.as_ptr(),
+                tmp = out(vreg) _,
+                lo = out(vreg) y_lo,
+                hi = out(vreg) y_hi,
+                options(pure, readonly, nostack),
+            );
+            acc_lo = vaddq_f32(acc_lo, vmulq_f32(x_lo, y_lo));
+            acc_hi = vaddq_f32(acc_hi, vmulq_f32(x_hi, y_hi));
+        }
+        let pair = vaddq_f32(acc_lo, acc_hi);
+        let mut lanes = [0.0f32; 4];
+        vst1q_f32(lanes.as_mut_ptr(), pair);
+        (lanes[0] + lanes[1]) + (lanes[2] + lanes[3])
+    };
+    for (x, &h) in ra.iter().zip(rb.iter()) {
+        s += x * half_bits_to_f32(h);
+    }
+    s
+}
+
+/// Squared L2 distance `∑ (a_i − decode(b_i) * scale)^2`, with eight
+/// independent accumulators matching `half_dot_body!`.
+macro_rules! half_l2_body {
+    ($a:expr, $b:expr, $scale:expr, $decode8:expr) => {{
+        let (a, b, scale): (&[f32], &[u16], f32) = ($a, $b, $scale);
+        let mut acc = [0.0f32; 8];
+        let (ca, ra) = a.as_chunks::<8>();
+        let (cb, rb) = b.as_chunks::<8>();
+        for (x, h) in ca.iter().zip(cb.iter()) {
+            let y: [f32; 8] = $decode8(h);
+            let d0 = x[0] - y[0] * scale;
+            let d1 = x[1] - y[1] * scale;
+            let d2 = x[2] - y[2] * scale;
+            let d3 = x[3] - y[3] * scale;
+            let d4 = x[4] - y[4] * scale;
+            let d5 = x[5] - y[5] * scale;
+            let d6 = x[6] - y[6] * scale;
+            let d7 = x[7] - y[7] * scale;
+            acc[0] += d0 * d0;
+            acc[1] += d1 * d1;
+            acc[2] += d2 * d2;
+            acc[3] += d3 * d3;
+            acc[4] += d4 * d4;
+            acc[5] += d5 * d5;
+            acc[6] += d6 * d6;
+            acc[7] += d7 * d7;
+        }
+        let mut s =
+            ((acc[0] + acc[4]) + (acc[1] + acc[5])) + ((acc[2] + acc[6]) + (acc[3] + acc[7]));
+        for (&x, &h) in ra.iter().zip(rb.iter()) {
+            let d = x - half_bits_to_f32(h) * scale;
+            s += d * d;
+        }
+        s
+    }};
+}
+
+#[cfg_attr(target_arch = "aarch64", allow(dead_code))]
+#[inline(always)]
+fn l2_half_scalar(a: &[f32], b: &[u16], scale: f32) -> f32 {
+    half_l2_body!(a, b, scale, decode8_scalar)
+}
+
+/// [`l2_half_scalar`] with F16C decode + AVX2 vectorization.
+///
+/// # Safety
+///
+/// The current CPU must support AVX2, FMA, and F16C.
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+#[target_feature(enable = "avx2,fma,f16c")]
+#[inline]
+unsafe fn l2_half_avx2(a: &[f32], b: &[u16], scale: f32) -> f32 {
+    #[cfg(target_arch = "x86")]
+    use std::arch::x86::{__m128i, _mm256_cvtph_ps, _mm256_storeu_ps, _mm_loadu_si128};
+    #[cfg(target_arch = "x86_64")]
+    use std::arch::x86_64::{__m128i, _mm256_cvtph_ps, _mm256_storeu_ps, _mm_loadu_si128};
+    let decode8 = |h: &[u16; 8]| -> [f32; 8] {
+        let mut out = [0.0f32; 8];
+        unsafe {
+            let packed = _mm_loadu_si128(h.as_ptr() as *const __m128i);
+            _mm256_storeu_ps(out.as_mut_ptr(), _mm256_cvtph_ps(packed));
+        }
+        out
+    };
+    half_l2_body!(a, b, scale, decode8)
+}
+
+/// [`l2_half_scalar`] with 16-wide AVX-512F binary16 decode + scale + diff + square.
+///
+/// Accumulates into the exact same 8 lanes in the exact same order as
+/// `half_l2_body!` (no FMA), so every bit matches [`l2_half_scalar`].
+///
+/// # Safety
+///
+/// The current CPU must support AVX-512F.
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+#[target_feature(enable = "avx512f")]
+#[inline]
+unsafe fn l2_half_avx512(a: &[f32], b: &[u16], scale: f32) -> f32 {
+    #[cfg(target_arch = "x86")]
+    use std::arch::x86::{
+        __m128i, __m256i, _mm256_add_ps, _mm256_castpd_ps, _mm256_cvtph_ps, _mm256_loadu_ps,
+        _mm256_loadu_si256, _mm256_mul_ps, _mm256_set1_ps, _mm256_setzero_ps, _mm256_storeu_ps,
+        _mm256_sub_ps, _mm512_castps512_ps256, _mm512_castps_pd, _mm512_cvtph_ps,
+        _mm512_extractf64x4_pd, _mm512_loadu_ps, _mm512_mul_ps, _mm512_set1_ps, _mm512_sub_ps,
+        _mm_loadu_si128,
+    };
+    #[cfg(target_arch = "x86_64")]
+    use std::arch::x86_64::{
+        __m128i, __m256i, _mm256_add_ps, _mm256_castpd_ps, _mm256_cvtph_ps, _mm256_loadu_ps,
+        _mm256_loadu_si256, _mm256_mul_ps, _mm256_set1_ps, _mm256_setzero_ps, _mm256_storeu_ps,
+        _mm256_sub_ps, _mm512_castps512_ps256, _mm512_castps_pd, _mm512_cvtph_ps,
+        _mm512_extractf64x4_pd, _mm512_loadu_ps, _mm512_mul_ps, _mm512_set1_ps, _mm512_sub_ps,
+        _mm_loadu_si128,
+    };
+    let (ca16, ra16) = a.as_chunks::<16>();
+    let (cb16, rb16) = b.as_chunks::<16>();
+    let (ca8, ra) = ra16.as_chunks::<8>();
+    let (cb8, rb) = rb16.as_chunks::<8>();
+    let scale_v512 = _mm512_set1_ps(scale);
+    let mut acc = _mm256_setzero_ps();
+    for (x, h) in ca16.iter().zip(cb16.iter()) {
+        let xv = _mm512_loadu_ps(x.as_ptr());
+        let hv = _mm256_loadu_si256(h.as_ptr() as *const __m256i);
+        let yv = _mm512_cvtph_ps(hv);
+        let diff = _mm512_sub_ps(xv, _mm512_mul_ps(yv, scale_v512));
+        let sq = _mm512_mul_ps(diff, diff);
+        let sq_lo = _mm512_castps512_ps256(sq);
+        let sq_hi = _mm256_castpd_ps(_mm512_extractf64x4_pd::<1>(_mm512_castps_pd(sq)));
+        acc = _mm256_add_ps(acc, sq_lo);
+        acc = _mm256_add_ps(acc, sq_hi);
+    }
+    if !ca8.is_empty() {
+        let scale_v256 = _mm256_set1_ps(scale);
+        for (x, h) in ca8.iter().zip(cb8.iter()) {
+            let xv = _mm256_loadu_ps(x.as_ptr());
+            let hv = _mm_loadu_si128(h.as_ptr() as *const __m128i);
+            let yv = _mm256_cvtph_ps(hv);
+            let diff = _mm256_sub_ps(xv, _mm256_mul_ps(yv, scale_v256));
+            acc = _mm256_add_ps(acc, _mm256_mul_ps(diff, diff));
+        }
+    }
+    let mut lanes = [0.0f32; 8];
+    _mm256_storeu_ps(lanes.as_mut_ptr(), acc);
+    let mut s = ((lanes[0] + lanes[4]) + (lanes[1] + lanes[5]))
+        + ((lanes[2] + lanes[6]) + (lanes[3] + lanes[7]));
+    for (&x, &h) in ra.iter().zip(rb.iter()) {
+        let d = x - half_bits_to_f32(h) * scale;
+        s += d * d;
+    }
+    s
+}
+
+/// [`l2_half_scalar`] with 2× unrolled ARM64 NEON `fcvtl`/`fcvtl2` (base ARMv8.0-A).
+///
+/// Bit-identical to [`l2_half_scalar`] across every finite and special input.
+#[cfg(target_arch = "aarch64")]
+#[inline]
+fn l2_half_neon(a: &[f32], b: &[u16], scale: f32) -> f32 {
+    use core::arch::aarch64::{
+        float32x4_t, vaddq_f32, vdupq_n_f32, vld1q_f32, vmulq_f32, vst1q_f32, vsubq_f32,
+    };
+    let (ca16, ra16) = a.as_chunks::<16>();
+    let (cb16, rb16) = b.as_chunks::<16>();
+    let (ca8, ra) = ra16.as_chunks::<8>();
+    let (cb8, rb) = rb16.as_chunks::<8>();
+    let mut s = unsafe {
+        let scale_v = vdupq_n_f32(scale);
+        let mut acc_lo = vdupq_n_f32(0.0);
+        let mut acc_hi = vdupq_n_f32(0.0);
+        for (x, h) in ca16.iter().zip(cb16.iter()) {
+            let x0_lo = vld1q_f32(x.as_ptr());
+            let x0_hi = vld1q_f32(x.as_ptr().add(4));
+            let x1_lo = vld1q_f32(x.as_ptr().add(8));
+            let x1_hi = vld1q_f32(x.as_ptr().add(12));
+            let y0_lo: float32x4_t;
+            let y0_hi: float32x4_t;
+            let y1_lo: float32x4_t;
+            let y1_hi: float32x4_t;
+            core::arch::asm!(
+                "ldp {t0:q}, {t1:q}, [{ptr}]",
+                "fcvtl {lo0:v}.4s, {t0:v}.4h",
+                "fcvtl2 {hi0:v}.4s, {t0:v}.8h",
+                "fcvtl {lo1:v}.4s, {t1:v}.4h",
+                "fcvtl2 {hi1:v}.4s, {t1:v}.8h",
+                ptr = in(reg) h.as_ptr(),
+                t0 = out(vreg) _,
+                t1 = out(vreg) _,
+                lo0 = out(vreg) y0_lo,
+                hi0 = out(vreg) y0_hi,
+                lo1 = out(vreg) y1_lo,
+                hi1 = out(vreg) y1_hi,
+                options(pure, readonly, nostack),
+            );
+            let d0_lo = vsubq_f32(x0_lo, vmulq_f32(y0_lo, scale_v));
+            let d0_hi = vsubq_f32(x0_hi, vmulq_f32(y0_hi, scale_v));
+            let d1_lo = vsubq_f32(x1_lo, vmulq_f32(y1_lo, scale_v));
+            let d1_hi = vsubq_f32(x1_hi, vmulq_f32(y1_hi, scale_v));
+            let p0_lo = vmulq_f32(d0_lo, d0_lo);
+            let p0_hi = vmulq_f32(d0_hi, d0_hi);
+            let p1_lo = vmulq_f32(d1_lo, d1_lo);
+            let p1_hi = vmulq_f32(d1_hi, d1_hi);
+            acc_lo = vaddq_f32(acc_lo, p0_lo);
+            acc_hi = vaddq_f32(acc_hi, p0_hi);
+            acc_lo = vaddq_f32(acc_lo, p1_lo);
+            acc_hi = vaddq_f32(acc_hi, p1_hi);
+        }
+        for (x, h) in ca8.iter().zip(cb8.iter()) {
+            let x_lo = vld1q_f32(x.as_ptr());
+            let x_hi = vld1q_f32(x.as_ptr().add(4));
+            let y_lo: float32x4_t;
+            let y_hi: float32x4_t;
+            core::arch::asm!(
+                "ldr {tmp:q}, [{ptr}]",
+                "fcvtl {lo:v}.4s, {tmp:v}.4h",
+                "fcvtl2 {hi:v}.4s, {tmp:v}.8h",
+                ptr = in(reg) h.as_ptr(),
+                tmp = out(vreg) _,
+                lo = out(vreg) y_lo,
+                hi = out(vreg) y_hi,
+                options(pure, readonly, nostack),
+            );
+            let d_lo = vsubq_f32(x_lo, vmulq_f32(y_lo, scale_v));
+            let d_hi = vsubq_f32(x_hi, vmulq_f32(y_hi, scale_v));
+            acc_lo = vaddq_f32(acc_lo, vmulq_f32(d_lo, d_lo));
+            acc_hi = vaddq_f32(acc_hi, vmulq_f32(d_hi, d_hi));
+        }
+        let pair = vaddq_f32(acc_lo, acc_hi);
+        let mut lanes = [0.0f32; 4];
+        vst1q_f32(lanes.as_mut_ptr(), pair);
+        (lanes[0] + lanes[1]) + (lanes[2] + lanes[3])
+    };
+    for (&x, &h) in ra.iter().zip(rb.iter()) {
+        let d = x - half_bits_to_f32(h) * scale;
+        s += d * d;
+    }
+    s
+}
+
+const SIMD_SCALAR: u8 = 0;
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+const SIMD_AVX2: u8 = 1;
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+const SIMD_AVX512: u8 = 2;
+
+/// Squared L2 distance for a stored half-precision vector, `scale` applied.
+#[inline(always)]
+fn l2_half<const TIER: u8>(a: &[f32], b: &[u16], scale: f32) -> f32 {
+    #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+    {
+        if TIER == SIMD_AVX512 {
+            // SAFETY: the corresponding `*_avx512` wrapper checked AVX-512F.
+            return unsafe { l2_half_avx512(a, b, scale) };
+        }
+        if TIER == SIMD_AVX2 {
+            // SAFETY: the corresponding `*_avx2` wrapper checked AVX2 + FMA + F16C.
+            return unsafe { l2_half_avx2(a, b, scale) };
+        }
+    }
+    #[cfg(target_arch = "aarch64")]
+    {
+        l2_half_neon(a, b, scale)
+    }
+    #[cfg(not(target_arch = "aarch64"))]
+    {
+        l2_half_scalar(a, b, scale)
+    }
+}
+
 /// `query · vector` for a stored half-precision vector, `scale` applied.
 #[inline(always)]
-fn dot_half<const AVX2: bool>(a: &[f32], b: &[u16], scale: f32) -> f32 {
-    if AVX2 && cfg!(any(target_arch = "x86", target_arch = "x86_64")) {
-        #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
-        {
+fn dot_half<const TIER: u8>(a: &[f32], b: &[u16], scale: f32) -> f32 {
+    #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+    {
+        if TIER == SIMD_AVX512 {
+            // SAFETY: the corresponding `*_avx512` wrapper checked AVX-512F.
+            return unsafe { dot_half_avx512(a, b) } * scale;
+        }
+        if TIER == SIMD_AVX2 {
             // SAFETY: the corresponding `*_avx2` wrapper checked the features
             // and carries `target_feature(enable = "avx2,fma,f16c")`.
             return unsafe { dot_half_avx2(a, b) } * scale;
         }
     }
-    dot_half_scalar(a, b) * scale
+    #[cfg(target_arch = "aarch64")]
+    {
+        dot_half_neon(a, b) * scale
+    }
+    #[cfg(not(target_arch = "aarch64"))]
+    {
+        dot_half_scalar(a, b) * scale
+    }
+}
+
+/// True when the AVX-512F kernels (16-wide F32 + F16C/AVX-512F binary16) can run on this CPU.
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+#[inline]
+fn avx512_kernels_available() -> bool {
+    std::is_x86_feature_detected!("avx512f")
 }
 
 /// True when the AVX2 kernels (AVX2 + FMA + F16C) can run on this CPU.
@@ -343,29 +1047,16 @@ impl ChunkedVectors {
         1usize << self.chunk_shift
     }
 
-    fn push(&mut self, vector: &[f32]) {
-        debug_assert_eq!(vector.len(), self.dim);
+    fn push_encoded(&mut self, encoded: &EncodedVector) {
+        debug_assert_eq!(encoded.codes.len(), self.dim);
         if self.len & (self.per_chunk() - 1) == 0 {
-            // Exact capacity: the chunk is filled by `extend_from_slice`
-            // and never reallocates.
             self.chunks
                 .push(Vec::with_capacity(self.per_chunk() * self.dim));
         }
-        let scale = half_scale(vector);
-        let inverse = 1.0 / scale;
         let chunk = self.chunks.last_mut().expect("chunk allocated above");
-        let mut error = 0.0f64;
-        chunk.extend(vector.iter().map(|&value| {
-            let code = f32_to_half_bits(value * inverse);
-            let delta = f64::from(value) - f64::from(half_bits_to_f32(code) * scale);
-            error += delta * delta;
-            code
-        }));
-        self.scales.push(scale);
-        // Round the norm up a hair so f32 storage never understates it.
-        let error = error.sqrt();
-        self.errors
-            .push((error * (1.0 + 1e-6)) as f32 + f32::MIN_POSITIVE);
+        chunk.extend_from_slice(&encoded.codes);
+        self.scales.push(encoded.scale);
+        self.errors.push(encoded.error);
         self.len += 1;
     }
 
@@ -457,6 +1148,9 @@ struct SlabGraphStorage {
     /// Ids mutated while [`HnswIndex::compact`] rebuilds this graph
     /// (#2796); `None` when no compaction is running.
     journal: Option<CompactionJournal>,
+    /// Monotonic generation bumped whenever compaction replaces the slab, so
+    /// unlocked wave-commit backlink prunes detect a slab swap cleanly.
+    slab_epoch: u64,
 }
 
 /// Ids inserted or (un)tombstoned while a compaction rebuilds the graph
@@ -631,11 +1325,37 @@ impl GraphStorageRead for SlabGraphRead<'_> {
             // allocated slots, so this direct address calculation is valid.
             let base = self.slab.vectors.get(slot).as_ptr() as *const i8;
             _mm_prefetch(base, _MM_HINT_T0);
-            if self.slab.dim > 16 {
+            if self.slab.dim > 32 {
                 _mm_prefetch(base.add(64), _MM_HINT_T0);
             }
+            if self.slab.dim > 64 {
+                _mm_prefetch(base.add(128), _MM_HINT_T0);
+            }
         }
-        #[cfg(not(target_arch = "x86_64"))]
+        #[cfg(target_arch = "aarch64")]
+        unsafe {
+            let base = self.slab.vectors.get(slot).as_ptr() as *const u8;
+            core::arch::asm!(
+                "prfm pldl1keep, [{p}]",
+                p = in(reg) base,
+                options(nostack, preserves_flags),
+            );
+            if self.slab.dim > 32 {
+                core::arch::asm!(
+                    "prfm pldl1keep, [{p}, #64]",
+                    p = in(reg) base,
+                    options(nostack, preserves_flags),
+                );
+            }
+            if self.slab.dim > 64 {
+                core::arch::asm!(
+                    "prfm pldl1keep, [{p}, #128]",
+                    p = in(reg) base,
+                    options(nostack, preserves_flags),
+                );
+            }
+        }
+        #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
         {
             let _ = slot;
         }
@@ -688,6 +1408,7 @@ impl SlabGraphStorage {
             entry_layer: 0,
             upper_layer_slots: 0,
             journal: None,
+            slab_epoch: 0,
         }
     }
 
@@ -718,21 +1439,23 @@ impl SlabGraphStorage {
 
     /// Append a node to the slab. Returns its slot.
     fn alloc_slot(&mut self, id: u64, vector: Vec<f32>, node_level: usize, m: usize) -> u32 {
+        let encoded = encode_vector(&vector, self.metric);
+        self.alloc_slot_encoded(id, &encoded, node_level, m)
+    }
+
+    /// Append a node whose vector was already pre-encoded to half precision.
+    fn alloc_slot_encoded(
+        &mut self,
+        id: u64,
+        encoded: &EncodedVector,
+        node_level: usize,
+        m: usize,
+    ) -> u32 {
         let slot = self.ids.len() as u32;
-        let inv = if self.metric == DistanceMetric::Cosine {
-            let n: f32 = vector.iter().map(|x| x * x).sum::<f32>().sqrt();
-            if n > 0.0 {
-                1.0 / n
-            } else {
-                0.0
-            }
-        } else {
-            1.0
-        };
         self.ids.push(id);
         self.slot_of.insert(id, slot);
-        self.vectors.push(&vector);
-        self.inv_norms.push(inv);
+        self.vectors.push_encoded(encoded);
+        self.inv_norms.push(encoded.inv_norm);
         self.neighbors.push(
             (0..=node_level)
                 .map(|l| Vec::with_capacity(if l == 0 { 2 * m } else { m }))
@@ -755,6 +1478,7 @@ const MAX_PLAN_WAVE: usize = 256;
 struct PlannedInsert {
     id: u64,
     vector: Vec<f32>,
+    encoded: EncodedVector,
     level: usize,
     /// Node count of the graph the plan was searched on.
     nodes: usize,
@@ -788,13 +1512,15 @@ impl SlabGraphStorage {
         }
 
         // Search from min(level, ep_layer) down to 0, selecting up to M
-        // diverse nearest per layer (Algorithm 4 heuristic).
+        // diverse nearest per layer (Algorithm 4 heuristic). `beam` returns
+        // candidates already sorted ascending by distance, so skip cloning and
+        // re-sorting in `select_diverse_sorted`.
         let top = level.min(ep_layer);
         let mut links = vec![Vec::new(); top + 1];
         for layer in (0..=top).rev() {
             let m_layer = if layer == 0 { 2 * m } else { m };
             let candidates = beam(&graph, query, q_inv, curr_ep, ef, layer, &|_| true);
-            links[layer] = select_diverse(&graph, &candidates, m_layer);
+            links[layer] = select_diverse_sorted(&graph, &candidates, m_layer);
             if let Some(&(_, nearest)) = candidates.first() {
                 curr_ep = nearest;
             }
@@ -846,16 +1572,137 @@ fn distance_error_bound(
     bound * (1.0 + 1e-3) + 1e-6 * (1.0 + graph_distance.abs())
 }
 
+/// Decode half-precision `codes * scale` into `out` using AVX2 + F16C (8-wide).
+///
+/// # Safety
+///
+/// The current CPU must support AVX2, FMA, and F16C.
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+#[target_feature(enable = "avx2,fma,f16c")]
+#[inline]
+unsafe fn decode_codes_into_avx2(codes: &[u16], scale: f32, out: &mut Vec<f32>) {
+    #[cfg(target_arch = "x86")]
+    use std::arch::x86::{
+        __m128i, _mm256_cvtph_ps, _mm256_mul_ps, _mm256_set1_ps, _mm256_storeu_ps, _mm_loadu_si128,
+    };
+    #[cfg(target_arch = "x86_64")]
+    use std::arch::x86_64::{
+        __m128i, _mm256_cvtph_ps, _mm256_mul_ps, _mm256_set1_ps, _mm256_storeu_ps, _mm_loadu_si128,
+    };
+    let (chunks, rem) = codes.as_chunks::<8>();
+    out.reserve(codes.len());
+    let scale_v = _mm256_set1_ps(scale);
+    let dst_base = out.as_mut_ptr();
+    for (i, h) in chunks.iter().enumerate() {
+        let hv = _mm_loadu_si128(h.as_ptr() as *const __m128i);
+        let yv = _mm256_mul_ps(_mm256_cvtph_ps(hv), scale_v);
+        _mm256_storeu_ps(dst_base.add(i * 8), yv);
+    }
+    out.set_len(chunks.len() * 8);
+    for &code in rem {
+        out.push(half_bits_to_f32(code) * scale);
+    }
+}
+
+/// Decode half-precision `codes * scale` into `out` using AVX-512F (16-wide).
+///
+/// # Safety
+///
+/// The current CPU must support AVX-512F.
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+#[target_feature(enable = "avx512f")]
+#[inline]
+unsafe fn decode_codes_into_avx512(codes: &[u16], scale: f32, out: &mut Vec<f32>) {
+    #[cfg(target_arch = "x86")]
+    use std::arch::x86::{
+        __m128i, __m256i, _mm256_cvtph_ps, _mm256_loadu_si256, _mm256_mul_ps, _mm256_set1_ps,
+        _mm256_storeu_ps, _mm512_cvtph_ps, _mm512_mul_ps, _mm512_set1_ps, _mm512_storeu_ps,
+        _mm_loadu_si128,
+    };
+    #[cfg(target_arch = "x86_64")]
+    use std::arch::x86_64::{
+        __m128i, __m256i, _mm256_cvtph_ps, _mm256_loadu_si256, _mm256_mul_ps, _mm256_set1_ps,
+        _mm256_storeu_ps, _mm512_cvtph_ps, _mm512_mul_ps, _mm512_set1_ps, _mm512_storeu_ps,
+        _mm_loadu_si128,
+    };
+    let (chunks16, rem16) = codes.as_chunks::<16>();
+    let (chunks8, rem) = rem16.as_chunks::<8>();
+    out.reserve(codes.len());
+    let scale_v512 = _mm512_set1_ps(scale);
+    let dst_base = out.as_mut_ptr();
+    for (i, h) in chunks16.iter().enumerate() {
+        let hv = _mm256_loadu_si256(h.as_ptr() as *const __m256i);
+        let yv = _mm512_mul_ps(_mm512_cvtph_ps(hv), scale_v512);
+        _mm512_storeu_ps(dst_base.add(i * 16), yv);
+    }
+    let mut written = chunks16.len() * 16;
+    if !chunks8.is_empty() {
+        let scale_v256 = _mm256_set1_ps(scale);
+        for h in chunks8 {
+            let hv = _mm_loadu_si128(h.as_ptr() as *const __m128i);
+            let yv = _mm256_mul_ps(_mm256_cvtph_ps(hv), scale_v256);
+            _mm256_storeu_ps(dst_base.add(written), yv);
+            written += 8;
+        }
+    }
+    out.set_len(written);
+    for &code in rem {
+        out.push(half_bits_to_f32(code) * scale);
+    }
+}
+
 /// Decode `slot`'s stored vector into `out` (cleared first).
 fn decode_vector_into(graph: &impl GraphStorageRead, slot: u32, out: &mut Vec<f32>) {
     let scale = graph.vector_scale(slot);
+    let codes = graph.vector(slot);
     out.clear();
-    out.extend(
-        graph
-            .vector(slot)
-            .iter()
-            .map(|&code| half_bits_to_f32(code) * scale),
-    );
+    #[cfg(target_arch = "aarch64")]
+    {
+        use core::arch::aarch64::{float32x4_t, vdupq_n_f32, vmulq_f32, vst1q_f32};
+        let (chunks, rem) = codes.as_chunks::<8>();
+        out.reserve(codes.len());
+        let scale_v = unsafe { vdupq_n_f32(scale) };
+        unsafe {
+            let dst_base = out.as_mut_ptr();
+            for (i, h) in chunks.iter().enumerate() {
+                let y_lo: float32x4_t;
+                let y_hi: float32x4_t;
+                core::arch::asm!(
+                    "ldr {tmp:q}, [{ptr}]",
+                    "fcvtl {lo:v}.4s, {tmp:v}.4h",
+                    "fcvtl2 {hi:v}.4s, {tmp:v}.8h",
+                    ptr = in(reg) h.as_ptr(),
+                    tmp = out(vreg) _,
+                    lo = out(vreg) y_lo,
+                    hi = out(vreg) y_hi,
+                    options(pure, readonly, nostack),
+                );
+                let dst = dst_base.add(i * 8);
+                vst1q_f32(dst, vmulq_f32(y_lo, scale_v));
+                vst1q_f32(dst.add(4), vmulq_f32(y_hi, scale_v));
+            }
+            out.set_len(chunks.len() * 8);
+        }
+        for &code in rem {
+            out.push(half_bits_to_f32(code) * scale);
+        }
+        return;
+    }
+    #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+    {
+        if avx512_kernels_available() {
+            // SAFETY: feature check above guarantees AVX-512F.
+            unsafe { decode_codes_into_avx512(codes, scale, out) };
+            return;
+        }
+        if avx2_kernels_available() {
+            // SAFETY: feature check above guarantees AVX2, FMA, and F16C.
+            unsafe { decode_codes_into_avx2(codes, scale, out) };
+            return;
+        }
+    }
+    #[cfg(not(target_arch = "aarch64"))]
+    out.extend(codes.iter().map(|&code| half_bits_to_f32(code) * scale));
 }
 
 /// `slot`'s stored vector, decoded to `f32`.
@@ -866,7 +1713,7 @@ fn decode_vector(graph: &impl GraphStorageRead, slot: u32) -> Vec<f32> {
 }
 
 #[inline(always)]
-fn slot_distance<const AVX2: bool>(
+fn slot_distance<const TIER: u8>(
     graph: &impl GraphStorageRead,
     query: &[f32],
     query_inverse_norm: f32,
@@ -876,19 +1723,12 @@ fn slot_distance<const AVX2: bool>(
     let scale = graph.vector_scale(slot);
     match graph.metric() {
         DistanceMetric::Cosine => {
-            1.0 - dot_half::<AVX2>(query, codes, scale)
+            1.0 - dot_half::<TIER>(query, codes, scale)
                 * query_inverse_norm
                 * graph.inverse_norm(slot)
         }
-        DistanceMetric::DotProduct => -dot_half::<AVX2>(query, codes, scale),
-        DistanceMetric::L2 => query
-            .iter()
-            .zip(codes)
-            .map(|(&q, &code)| {
-                let d = q - half_bits_to_f32(code) * scale;
-                d * d
-            })
-            .sum(),
+        DistanceMetric::DotProduct => -dot_half::<TIER>(query, codes, scale),
+        DistanceMetric::L2 => l2_half::<TIER>(query, codes, scale),
     }
 }
 
@@ -901,12 +1741,28 @@ fn greedy_layer(
 ) -> (u32, f32) {
     #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
     {
+        if avx512_kernels_available() {
+            // SAFETY: AVX-512F is present; `greedy_layer_avx512` enables it.
+            return unsafe { greedy_layer_avx512(graph, query, query_inverse_norm, start, layer) };
+        }
         if avx2_kernels_available() {
-            // SAFETY: both features are present; `greedy_layer_avx2` enables them.
+            // SAFETY: AVX2/FMA/F16C are present; `greedy_layer_avx2` enables them.
             return unsafe { greedy_layer_avx2(graph, query, query_inverse_norm, start, layer) };
         }
     }
-    greedy_layer_impl::<false>(graph, query, query_inverse_norm, start, layer)
+    greedy_layer_impl::<SIMD_SCALAR>(graph, query, query_inverse_norm, start, layer)
+}
+
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+#[target_feature(enable = "avx512f")]
+unsafe fn greedy_layer_avx512(
+    graph: &impl GraphStorageRead,
+    query: &[f32],
+    query_inverse_norm: f32,
+    start: u32,
+    layer: usize,
+) -> (u32, f32) {
+    greedy_layer_impl::<SIMD_AVX512>(graph, query, query_inverse_norm, start, layer)
 }
 
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
@@ -918,11 +1774,11 @@ unsafe fn greedy_layer_avx2(
     start: u32,
     layer: usize,
 ) -> (u32, f32) {
-    greedy_layer_impl::<true>(graph, query, query_inverse_norm, start, layer)
+    greedy_layer_impl::<SIMD_AVX2>(graph, query, query_inverse_norm, start, layer)
 }
 
 #[inline(always)]
-fn greedy_layer_impl<const AVX2: bool>(
+fn greedy_layer_impl<const TIER: u8>(
     graph: &impl GraphStorageRead,
     query: &[f32],
     query_inverse_norm: f32,
@@ -930,14 +1786,14 @@ fn greedy_layer_impl<const AVX2: bool>(
     layer: usize,
 ) -> (u32, f32) {
     let mut best = start;
-    let mut best_distance = slot_distance::<AVX2>(graph, query, query_inverse_norm, start);
+    let mut best_distance = slot_distance::<TIER>(graph, query, query_inverse_norm, start);
     loop {
         let mut improved = false;
         if layer >= graph.layer_count(best) {
             break;
         }
         for &neighbor in graph.neighbors(best, layer) {
-            let distance = slot_distance::<AVX2>(graph, query, query_inverse_norm, neighbor);
+            let distance = slot_distance::<TIER>(graph, query, query_inverse_norm, neighbor);
             if distance < best_distance {
                 best_distance = distance;
                 best = neighbor;
@@ -966,12 +1822,36 @@ where
 {
     #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
     {
+        if avx512_kernels_available() {
+            // SAFETY: AVX-512F is present; `beam_avx512` enables it.
+            return unsafe {
+                beam_avx512(graph, query, query_inverse_norm, entry, ef, layer, admit)
+            };
+        }
         if avx2_kernels_available() {
-            // SAFETY: both features are present; `beam_avx2` enables them.
+            // SAFETY: AVX2/FMA/F16C are present; `beam_avx2` enables them.
             return unsafe { beam_avx2(graph, query, query_inverse_norm, entry, ef, layer, admit) };
         }
     }
-    beam_impl::<G, A, false>(graph, query, query_inverse_norm, entry, ef, layer, admit)
+    beam_impl::<G, A, SIMD_SCALAR>(graph, query, query_inverse_norm, entry, ef, layer, admit)
+}
+
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+#[target_feature(enable = "avx512f")]
+unsafe fn beam_avx512<G, A>(
+    graph: &G,
+    query: &[f32],
+    query_inverse_norm: f32,
+    entry: u32,
+    ef: usize,
+    layer: usize,
+    admit: &A,
+) -> Vec<(f32, u32)>
+where
+    G: GraphStorageRead,
+    A: Fn(u32) -> bool + ?Sized,
+{
+    beam_impl::<G, A, SIMD_AVX512>(graph, query, query_inverse_norm, entry, ef, layer, admit)
 }
 
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
@@ -989,11 +1869,68 @@ where
     G: GraphStorageRead,
     A: Fn(u32) -> bool + ?Sized,
 {
-    beam_impl::<G, A, true>(graph, query, query_inverse_norm, entry, ef, layer, admit)
+    beam_impl::<G, A, SIMD_AVX2>(graph, query, query_inverse_norm, entry, ef, layer, admit)
 }
 
+/// Thread-local reusable buffers for HNSW beam search, diversity pruning, and
+/// back-link distance scoring so steady-state queries and inserts perform zero
+/// scratch heap allocations.
+#[derive(Default)]
+struct BeamScratch {
+    visited_bits: Vec<u64>,
+    dirty_words: Vec<u32>,
+    candidates: BinaryHeap<Reverse<(ordered_float::OrderedFloat, u32)>>,
+    results: BinaryHeap<(ordered_float::OrderedFloat, u32)>,
+    decode_buf: Vec<f32>,
+    dist_buf: Vec<(f32, u32)>,
+}
+
+thread_local! {
+    static BEAM_SCRATCH: RefCell<BeamScratch> = RefCell::new(BeamScratch::default());
+}
+
+/// Borrow the thread-local [`BeamScratch`], falling back to a fresh stack-owned
+/// instance if a caller ever re-enters HNSW traversal recursively.
 #[inline(always)]
-fn beam_impl<G, A, const AVX2: bool>(
+fn with_beam_scratch<R>(f: impl FnOnce(&mut BeamScratch) -> R) -> R {
+    BEAM_SCRATCH.with(|cell| match cell.try_borrow_mut() {
+        Ok(mut scratch) => f(&mut scratch),
+        Err(_) => {
+            let mut local = BeamScratch::default();
+            f(&mut local)
+        }
+    })
+}
+
+/// RAII cleaner guaranteeing `visited_bits` is always reset to zero on exit
+/// (including unwinding from a user filter predicate).
+struct VisitedReset<'a> {
+    bits: &'a mut [u64],
+    dirty: &'a mut Vec<u32>,
+    track_dirty: bool,
+}
+
+impl Drop for VisitedReset<'_> {
+    #[inline]
+    fn drop(&mut self) {
+        if self.track_dirty {
+            for &word in self.dirty.iter() {
+                self.bits[word as usize] = 0;
+            }
+            self.dirty.clear();
+        } else {
+            self.bits.fill(0);
+        }
+    }
+}
+
+/// Up to 512 × 64 = 32,768 nodes (4 KiB): clearing the whole bitset with a
+/// single `memset` is faster than tracking dirty words and keeps the bitset
+/// hot in L1 cache with zero extra branches in `test_and_set`.
+const VISITED_FULL_CLEAR_WORDS: usize = 512;
+
+#[inline(always)]
+fn beam_impl<G, A, const TIER: u8>(
     graph: &G,
     query: &[f32],
     query_inverse_norm: f32,
@@ -1010,165 +1947,260 @@ where
     if entry as usize >= node_count {
         return vec![];
     }
-    let mut visited = vec![0u64; node_count.div_ceil(64)];
-    #[inline]
-    fn test_and_set(bits: &mut [u64], slot: u32) -> bool {
-        let (word, bit) = ((slot / 64) as usize, slot % 64);
-        let seen = bits[word] & (1 << bit) != 0;
-        bits[word] |= 1 << bit;
-        seen
-    }
+    with_beam_scratch(|scratch| {
+        let words = node_count.div_ceil(64);
+        if scratch.visited_bits.len() < words {
+            scratch.visited_bits.resize(words, 0);
+        }
+        scratch.candidates.clear();
+        scratch.results.clear();
+        if scratch.candidates.capacity() < ef * 4 {
+            scratch
+                .candidates
+                .reserve(ef * 4 - scratch.candidates.len());
+        }
+        if scratch.results.capacity() < ef + 1 {
+            scratch.results.reserve(ef + 1 - scratch.results.len());
+        }
 
-    let entry_distance = slot_distance::<AVX2>(graph, query, query_inverse_norm, entry);
-    let mut candidates: BinaryHeap<Reverse<(ordered_float::OrderedFloat, u32)>> =
-        BinaryHeap::with_capacity(ef * 4);
-    let mut results: BinaryHeap<(ordered_float::OrderedFloat, u32)> =
-        BinaryHeap::with_capacity(ef + 1);
-
-    candidates.push(Reverse((
-        ordered_float::OrderedFloat(entry_distance),
-        entry,
-    )));
-    if admit(entry) {
-        results.push((ordered_float::OrderedFloat(entry_distance), entry));
-    }
-    test_and_set(&mut visited, entry);
-
-    while let Some(Reverse((candidate_distance, candidate))) = candidates.pop() {
-        if let Some(&(farthest, _)) = results.peek() {
-            if candidate_distance > farthest && results.len() >= ef {
-                break;
+        let track_dirty = words > VISITED_FULL_CLEAR_WORDS;
+        let mut guard = VisitedReset {
+            bits: &mut scratch.visited_bits[..words],
+            dirty: &mut scratch.dirty_words,
+            track_dirty,
+        };
+        #[inline(always)]
+        fn test_and_set(guard: &mut VisitedReset<'_>, slot: u32) -> bool {
+            let word = (slot >> 6) as usize;
+            let mask = 1u64 << (slot & 63);
+            let prev = guard.bits[word];
+            if prev & mask != 0 {
+                return true;
             }
-        }
-        if layer >= graph.layer_count(candidate) {
-            continue;
-        }
-        let neighbors = graph.neighbors(candidate, layer);
-        for &neighbor in neighbors.iter().take(2) {
-            graph.prefetch_vector(neighbor);
-        }
-        for (index, &neighbor) in neighbors.iter().enumerate() {
-            if index + 2 < neighbors.len() {
-                graph.prefetch_vector(neighbors[index + 2]);
+            if guard.track_dirty && prev == 0 {
+                guard.dirty.push(word as u32);
             }
-            if test_and_set(&mut visited, neighbor) {
+            guard.bits[word] = prev | mask;
+            false
+        }
+
+        let entry_distance = slot_distance::<TIER>(graph, query, query_inverse_norm, entry);
+        let candidates = &mut scratch.candidates;
+        let results = &mut scratch.results;
+
+        candidates.push(Reverse((
+            ordered_float::OrderedFloat(entry_distance),
+            entry,
+        )));
+        if admit(entry) {
+            results.push((ordered_float::OrderedFloat(entry_distance), entry));
+        }
+        test_and_set(&mut guard, entry);
+
+        while let Some(Reverse((candidate_distance, candidate))) = candidates.pop() {
+            if let Some(&(farthest, _)) = results.peek() {
+                if candidate_distance > farthest && results.len() >= ef {
+                    break;
+                }
+            }
+            if layer >= graph.layer_count(candidate) {
                 continue;
             }
-            let distance = slot_distance::<AVX2>(graph, query, query_inverse_norm, neighbor);
-            let farthest = results
-                .peek()
-                .map(|&(distance, _)| distance.0)
-                .unwrap_or(f32::MAX);
-            if distance < farthest || results.len() < ef {
-                candidates.push(Reverse((ordered_float::OrderedFloat(distance), neighbor)));
-                if admit(neighbor) {
-                    results.push((ordered_float::OrderedFloat(distance), neighbor));
-                    if results.len() > ef {
-                        results.pop();
+            let neighbors = graph.neighbors(candidate, layer);
+            for &neighbor in neighbors.iter().take(2) {
+                graph.prefetch_vector(neighbor);
+            }
+            for (index, &neighbor) in neighbors.iter().enumerate() {
+                if index + 2 < neighbors.len() {
+                    graph.prefetch_vector(neighbors[index + 2]);
+                }
+                if test_and_set(&mut guard, neighbor) {
+                    continue;
+                }
+                let distance = slot_distance::<TIER>(graph, query, query_inverse_norm, neighbor);
+                let farthest = results
+                    .peek()
+                    .map(|&(distance, _)| distance.0)
+                    .unwrap_or(f32::MAX);
+                if distance < farthest || results.len() < ef {
+                    candidates.push(Reverse((ordered_float::OrderedFloat(distance), neighbor)));
+                    if admit(neighbor) {
+                        results.push((ordered_float::OrderedFloat(distance), neighbor));
+                        if results.len() > ef {
+                            results.pop();
+                        }
                     }
                 }
             }
         }
-    }
 
-    let mut ordered: Vec<(f32, u32)> = results
-        .into_iter()
-        .map(|(distance, slot)| (distance.0, slot))
-        .collect();
-    ordered.sort_unstable_by(|left, right| left.0.partial_cmp(&right.0).unwrap());
-    ordered
+        drop(guard);
+        let mut ordered: Vec<(f32, u32)> = results
+            .drain()
+            .map(|(distance, slot)| (distance.0, slot))
+            .collect();
+        ordered.sort_unstable_by(|left, right| left.0.partial_cmp(&right.0).unwrap());
+        ordered
+    })
 }
 
-fn select_diverse(
+/// Algorithm 4 diverse-neighbor selection on candidates that are ALREADY
+/// sorted ascending by distance (e.g. direct output of [`beam`]).
+fn select_diverse_sorted(
     graph: &impl GraphStorageRead,
-    candidates: &[(f32, u32)],
+    sorted_candidates: &[(f32, u32)],
     max_neighbors: usize,
 ) -> Vec<(f32, u32)> {
     #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
     {
+        if avx512_kernels_available() {
+            // SAFETY: AVX-512F is present; `select_diverse_sorted_avx512` enables it.
+            return unsafe {
+                select_diverse_sorted_avx512(graph, sorted_candidates, max_neighbors)
+            };
+        }
         if avx2_kernels_available() {
-            // SAFETY: both features are present; `select_diverse_avx2` enables them.
-            return unsafe { select_diverse_avx2(graph, candidates, max_neighbors) };
+            // SAFETY: AVX2/FMA/F16C are present; `select_diverse_sorted_avx2` enables them.
+            return unsafe { select_diverse_sorted_avx2(graph, sorted_candidates, max_neighbors) };
         }
     }
-    select_diverse_impl::<false>(graph, candidates, max_neighbors)
+    select_diverse_sorted_impl::<SIMD_SCALAR>(graph, sorted_candidates, max_neighbors)
+}
+
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+#[target_feature(enable = "avx512f")]
+unsafe fn select_diverse_sorted_avx512(
+    graph: &impl GraphStorageRead,
+    sorted_candidates: &[(f32, u32)],
+    max_neighbors: usize,
+) -> Vec<(f32, u32)> {
+    select_diverse_sorted_impl::<SIMD_AVX512>(graph, sorted_candidates, max_neighbors)
 }
 
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
 #[target_feature(enable = "avx2,fma,f16c")]
-unsafe fn select_diverse_avx2(
+unsafe fn select_diverse_sorted_avx2(
     graph: &impl GraphStorageRead,
-    candidates: &[(f32, u32)],
+    sorted_candidates: &[(f32, u32)],
     max_neighbors: usize,
 ) -> Vec<(f32, u32)> {
-    select_diverse_impl::<true>(graph, candidates, max_neighbors)
+    select_diverse_sorted_impl::<SIMD_AVX2>(graph, sorted_candidates, max_neighbors)
 }
 
 #[inline(always)]
-fn select_diverse_impl<const AVX2: bool>(
+fn select_diverse_sorted_impl<const TIER: u8>(
     graph: &impl GraphStorageRead,
-    candidates: &[(f32, u32)],
+    sorted_candidates: &[(f32, u32)],
     max_neighbors: usize,
 ) -> Vec<(f32, u32)> {
-    let mut sorted = candidates.to_vec();
-    sorted.sort_unstable_by(|left, right| left.0.partial_cmp(&right.0).unwrap());
-    let mut kept = Vec::with_capacity(max_neighbors);
-    let mut vector = Vec::with_capacity(graph.dimension());
-    for &(candidate_distance, candidate) in &sorted {
-        if kept.len() >= max_neighbors {
-            break;
+    with_beam_scratch(|scratch| {
+        let mut kept: Vec<(f32, u32)> = Vec::with_capacity(max_neighbors);
+        let vector = &mut scratch.decode_buf;
+        for &(candidate_distance, candidate) in sorted_candidates {
+            if kept.len() >= max_neighbors {
+                break;
+            }
+            if kept.is_empty() {
+                kept.push((candidate_distance, candidate));
+                continue;
+            }
+            decode_vector_into(graph, candidate, vector);
+            let inverse_norm = graph.inverse_norm(candidate);
+            let diverse = kept.iter().all(|&(_, retained)| {
+                slot_distance::<TIER>(graph, vector, inverse_norm, retained) >= candidate_distance
+            });
+            if diverse {
+                kept.push((candidate_distance, candidate));
+            }
         }
-        decode_vector_into(graph, candidate, &mut vector);
-        let inverse_norm = graph.inverse_norm(candidate);
-        let diverse = kept.iter().all(|&(_, retained)| {
-            slot_distance::<AVX2>(graph, &vector, inverse_norm, retained) >= candidate_distance
-        });
-        if diverse {
-            kept.push((candidate_distance, candidate));
-        }
-    }
-    kept
+        kept
+    })
 }
 
-fn backlink_distances(graph: &impl GraphStorageRead, base: u32, layer: usize) -> Vec<(f32, u32)> {
+/// Compute distances from `base` to `candidates`, sort ascending in place, and
+/// return up to `max_neighbors` diverse neighbor slots using zero-alloc
+/// thread-local scratch.
+fn prune_backlinks(
+    graph: &impl GraphStorageRead,
+    base: u32,
+    candidates: &[u32],
+    max_neighbors: usize,
+) -> Vec<u32> {
     #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
     {
+        if avx512_kernels_available() {
+            return unsafe { prune_backlinks_avx512(graph, base, candidates, max_neighbors) };
+        }
         if avx2_kernels_available() {
-            // SAFETY: both features are present; `backlink_distances_avx2` enables them.
-            return unsafe { backlink_distances_avx2(graph, base, layer) };
+            return unsafe { prune_backlinks_avx2(graph, base, candidates, max_neighbors) };
         }
     }
-    backlink_distances_impl::<false>(graph, base, layer)
+    prune_backlinks_impl::<SIMD_SCALAR>(graph, base, candidates, max_neighbors)
+}
+
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+#[target_feature(enable = "avx512f")]
+unsafe fn prune_backlinks_avx512(
+    graph: &impl GraphStorageRead,
+    base: u32,
+    candidates: &[u32],
+    max_neighbors: usize,
+) -> Vec<u32> {
+    prune_backlinks_impl::<SIMD_AVX512>(graph, base, candidates, max_neighbors)
 }
 
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
 #[target_feature(enable = "avx2,fma,f16c")]
-unsafe fn backlink_distances_avx2(
+unsafe fn prune_backlinks_avx2(
     graph: &impl GraphStorageRead,
     base: u32,
-    layer: usize,
-) -> Vec<(f32, u32)> {
-    backlink_distances_impl::<true>(graph, base, layer)
+    candidates: &[u32],
+    max_neighbors: usize,
+) -> Vec<u32> {
+    prune_backlinks_impl::<SIMD_AVX2>(graph, base, candidates, max_neighbors)
 }
 
 #[inline(always)]
-fn backlink_distances_impl<const AVX2: bool>(
+fn prune_backlinks_impl<const TIER: u8>(
     graph: &impl GraphStorageRead,
     base: u32,
-    layer: usize,
-) -> Vec<(f32, u32)> {
-    let vector = decode_vector(graph, base);
-    let inverse_norm = graph.inverse_norm(base);
-    graph
-        .neighbors(base, layer)
-        .iter()
-        .map(|&neighbor| {
+    candidates: &[u32],
+    max_neighbors: usize,
+) -> Vec<u32> {
+    with_beam_scratch(|scratch| {
+        let vector = &mut scratch.decode_buf;
+        let dists = &mut scratch.dist_buf;
+        decode_vector_into(graph, base, vector);
+        let base_inv = graph.inverse_norm(base);
+        dists.clear();
+        dists.extend(candidates.iter().map(|&neighbor| {
             (
-                slot_distance::<AVX2>(graph, &vector, inverse_norm, neighbor),
+                slot_distance::<TIER>(graph, vector, base_inv, neighbor),
                 neighbor,
             )
-        })
-        .collect()
+        }));
+        dists.sort_unstable_by(|left, right| left.0.partial_cmp(&right.0).unwrap());
+
+        let mut kept: Vec<u32> = Vec::with_capacity(max_neighbors);
+        for &(candidate_distance, candidate) in dists.iter() {
+            if kept.len() >= max_neighbors {
+                break;
+            }
+            if kept.is_empty() {
+                kept.push(candidate);
+                continue;
+            }
+            decode_vector_into(graph, candidate, vector);
+            let inverse_norm = graph.inverse_norm(candidate);
+            let diverse = kept.iter().all(|&retained| {
+                slot_distance::<TIER>(graph, vector, inverse_norm, retained) >= candidate_distance
+            });
+            if diverse {
+                kept.push(candidate);
+            }
+        }
+        kept
+    })
 }
 
 /// True when `slot` is the current slot for its external ID. A reused
@@ -1535,10 +2567,11 @@ impl HnswIndex {
                     for replay in CompactionReplay::collect(&g, &journal) {
                         fresh.apply_replay(replay, false)?;
                     }
-                    let slab = std::mem::replace(
+                    let mut slab = std::mem::replace(
                         &mut *fresh.inner.write().unwrap(),
                         SlabGraphStorage::new(self.params.dim, self.params.metric),
                     );
+                    slab.slab_epoch = g.slab_epoch.wrapping_add(1);
                     let nodes_after = slab.ids.len();
                     let old = std::mem::replace(&mut *g, slab);
                     drop(g);
@@ -1654,6 +2687,7 @@ impl HnswIndex {
     /// touches nothing. This is where nearly all insert CPU goes, so plans
     /// for different vectors can be computed concurrently.
     fn plan_insert(&self, id: u64, vector: Vec<f32>, level: usize) -> PlannedInsert {
+        let encoded = encode_vector(&vector, self.params.metric);
         #[cfg(test)]
         {
             use std::sync::atomic::Ordering;
@@ -1671,6 +2705,7 @@ impl HnswIndex {
         PlannedInsert {
             id,
             vector,
+            encoded,
             level,
             nodes: g.ids.len(),
             entry: g.entry_slot.map(|slot| (slot, g.entry_layer)),
@@ -1691,6 +2726,7 @@ impl HnswIndex {
         let PlannedInsert {
             id,
             vector,
+            encoded,
             level,
             nodes,
             entry,
@@ -1721,7 +2757,7 @@ impl HnswIndex {
         // any other neighbor (the pre-slab code dropped the fresh back-link
         // on the floor here, disconnecting the graph: layer-0 BFS from the
         // entry reached 34 of 50k nodes and recall@10 was 0.000).
-        let slot = g.alloc_slot(id, vector, level, m);
+        let slot = g.alloc_slot_encoded(id, &encoded, level, m);
 
         // Handle first insertion.
         let Some(links) = links else {
@@ -1741,9 +2777,13 @@ impl HnswIndex {
             for &(_, sel) in selected {
                 g.neighbors[sel as usize][layer].push(slot);
                 if g.neighbors[sel as usize][layer].len() > m_layer {
-                    let dists = backlink_distances(&g.read_view(), sel, layer);
-                    let pruned = select_diverse(&g.read_view(), &dists, m_layer);
-                    g.neighbors[sel as usize][layer] = pruned.iter().map(|&(_, s)| s).collect();
+                    let pruned = prune_backlinks(
+                        &g.read_view(),
+                        sel,
+                        &g.neighbors[sel as usize][layer],
+                        m_layer,
+                    );
+                    g.neighbors[sel as usize][layer] = pruned;
                 }
             }
         }
@@ -1759,6 +2799,200 @@ impl HnswIndex {
         }
 
         trace!("HNSW: inserted id={id} level={level}");
+    }
+
+    /// Commit a planned wave with 3-phase lock-free parallel backlink pruning:
+    ///
+    /// - **Phase A (single write lock):** allocate every wave slot from its
+    ///   pre-encoded vector, wire forward links and non-full back-links
+    ///   directly, and collect deduplicated overflowed `(sel, layer)` back-link
+    ///   candidates without exceeding `m_layer` in the live graph.
+    /// - **Phase B (parallel Rayon, no lock held across join):** each worker
+    ///   chunk acquires a short shared read lock and computes Algorithm 4
+    ///   diversity pruning for its disjoint `(sel, layer)` entries.
+    /// - **Phase C (single write lock):** install the pruned neighbor lists;
+    ///   if a concurrent writer modified a specific `(sel, layer)` between
+    ///   Phase A and Phase C, merge the new backlinks and re-prune that node
+    ///   serially.
+    fn commit_wave(&self, plans: Vec<PlannedInsert>) {
+        use rayon::prelude::*;
+
+        if plans.len() <= 1 {
+            for plan in plans {
+                self.commit_planned(plan);
+            }
+            return;
+        }
+
+        let m = self.params.m;
+        let ef = self.params.ef_construction;
+        let mut pending_prunes: HashMap<(u32, usize), (Vec<u32>, Vec<u32>)> =
+            HashMap::with_capacity(plans.len() * 8);
+        let epoch: u64;
+
+        // Phase A: allocate slots, wire forward links + non-full backlinks,
+        // and stage overflowed backlink sets under one write lock.
+        {
+            let mut g = self.inner.write().unwrap();
+            epoch = g.slab_epoch;
+            for plan in plans {
+                let PlannedInsert {
+                    id,
+                    vector,
+                    encoded,
+                    level,
+                    nodes,
+                    entry,
+                    links,
+                } = plan;
+
+                if let Some(journal) = g.journal.as_mut() {
+                    journal.inserted.push(id);
+                }
+                let current_entry = g.entry_slot.map(|slot| (slot, g.entry_layer));
+                let grown = g.ids.len().saturating_sub(nodes);
+                let entry_rose = current_entry != entry
+                    && entry.is_none_or(|(_, planned_layer)| level > planned_layer);
+                let links =
+                    if links.is_none() || entry_rose || grown > nodes / PLAN_STALENESS_DIVISOR {
+                        g.plan_links(&vector, level, m, ef)
+                    } else {
+                        links
+                    };
+
+                let reuses_entry_identity = g
+                    .entry_slot
+                    .is_some_and(|entry| g.ids[entry as usize] == id);
+                let slot = g.alloc_slot_encoded(id, &encoded, level, m);
+
+                let Some(links) = links else {
+                    g.entry_slot = Some(slot);
+                    g.entry_layer = level;
+                    debug!("HNSW: first node id={id} level={level}");
+                    continue;
+                };
+
+                for (layer, selected) in links.iter().enumerate().rev() {
+                    let m_layer = if layer == 0 { 2 * m } else { m };
+                    g.neighbors[slot as usize][layer] = selected.iter().map(|&(_, s)| s).collect();
+
+                    for &(_, sel) in selected {
+                        if let Some((_, added)) = pending_prunes.get_mut(&(sel, layer)) {
+                            added.push(slot);
+                        } else if g.neighbors[sel as usize][layer].len() < m_layer {
+                            g.neighbors[sel as usize][layer].push(slot);
+                        } else {
+                            let orig = g.neighbors[sel as usize][layer].clone();
+                            pending_prunes.insert((sel, layer), (orig, vec![slot]));
+                        }
+                    }
+                }
+
+                if reuses_entry_identity {
+                    let (entry, layer) =
+                        highest_live_entry(&g.read_view()).unwrap_or((slot, level));
+                    g.entry_slot = Some(entry);
+                    g.entry_layer = layer;
+                } else if level > g.entry_layer {
+                    g.entry_slot = Some(slot);
+                    g.entry_layer = level;
+                }
+            }
+        }
+
+        if pending_prunes.is_empty() {
+            return;
+        }
+
+        // Phase B: compute Algorithm 4 diversity prunes in parallel without
+        // holding any lock across a Rayon join.
+        let prune_jobs: Vec<((u32, usize), Vec<u32>, Vec<u32>)> = pending_prunes
+            .into_iter()
+            .map(|(key, (orig, added))| (key, orig, added))
+            .collect();
+
+        let prune_one = |view: &SlabGraphRead<'_>,
+                         sel: u32,
+                         layer: usize,
+                         orig: &[u32],
+                         added: &[u32],
+                         combined: &mut Vec<u32>|
+         -> Vec<u32> {
+            let m_layer = if layer == 0 { 2 * m } else { m };
+            combined.clear();
+            combined.extend_from_slice(orig);
+            combined.extend_from_slice(added);
+            prune_backlinks(view, sel, combined, m_layer)
+        };
+
+        let pruned_results: Vec<((u32, usize), Vec<u32>, Vec<u32>, Vec<u32>)> = if prune_jobs.len()
+            <= 8
+        {
+            let g = self.inner.read().unwrap();
+            if g.slab_epoch != epoch {
+                return;
+            }
+            let view = g.read_view();
+            let mut combined = Vec::with_capacity(2 * m + 8);
+            prune_jobs
+                .into_iter()
+                .map(|((sel, layer), orig, added)| {
+                    let pruned = prune_one(&view, sel, layer, &orig, &added, &mut combined);
+                    ((sel, layer), orig, added, pruned)
+                })
+                .collect()
+        } else {
+            const CHUNK: usize = 16;
+            prune_jobs
+                .into_par_iter()
+                .chunks(CHUNK)
+                .flat_map_iter(|chunk| {
+                    let g = self.inner.read().unwrap();
+                    if g.slab_epoch != epoch {
+                        return Vec::new();
+                    }
+                    let view = g.read_view();
+                    let mut combined = Vec::with_capacity(2 * m + 8);
+                    chunk
+                        .into_iter()
+                        .map(|((sel, layer), orig, added)| {
+                            let pruned = prune_one(&view, sel, layer, &orig, &added, &mut combined);
+                            ((sel, layer), orig, added, pruned)
+                        })
+                        .collect::<Vec<_>>()
+                })
+                .collect()
+        };
+
+        // Phase C: install pruned neighbor lists under one short write lock.
+        let mut g = self.inner.write().unwrap();
+        if g.slab_epoch != epoch {
+            return;
+        }
+        for ((sel, layer), orig, added, pruned) in pruned_results {
+            let m_layer = if layer == 0 { 2 * m } else { m };
+            if g.neighbors[sel as usize][layer] == orig {
+                g.neighbors[sel as usize][layer] = pruned;
+            } else {
+                // Another concurrent writer modified this node's neighbor list
+                // between Phase A and Phase C; merge our backlinks and re-prune.
+                let list = &mut g.neighbors[sel as usize][layer];
+                for &slot in &added {
+                    if !list.contains(&slot) {
+                        list.push(slot);
+                    }
+                }
+                if list.len() > m_layer {
+                    let repruned = prune_backlinks(
+                        &g.read_view(),
+                        sel,
+                        &g.neighbors[sel as usize][layer],
+                        m_layer,
+                    );
+                    g.neighbors[sel as usize][layer] = repruned;
+                }
+            }
+        }
     }
 
     /// K-nearest neighbor search.
@@ -1926,9 +3160,7 @@ impl HnswIndex {
                     .map(|(id, vector, level)| self.plan_insert(id, vector, level))
                     .collect()
             };
-            for plan in plans {
-                self.commit_planned(plan);
-            }
+            self.commit_wave(plans);
         }
         match error {
             Some(error) => Err(error),
@@ -2195,7 +3427,7 @@ impl HnswIndex {
         let ep = graph.entry_slot()?;
         let q_inv = query_inverse(&graph, query);
         let mut curr = ep;
-        let mut curr_dist = slot_distance::<false>(&graph, query, q_inv, curr);
+        let mut curr_dist = slot_distance::<SIMD_SCALAR>(&graph, query, q_inv, curr);
         for layer in (1..=graph.entry_layer()).rev() {
             let (s, d) = greedy_layer(&graph, query, q_inv, curr, layer);
             curr = s;
@@ -3407,6 +4639,125 @@ mod tests {
         }
     }
 
+    /// x86/x86_64 AVX-512F dot, L2, half-encode, and half-decode kernels must
+    /// match the scalar compilations bit-for-bit across aligned, unaligned,
+    /// 16-wide, 8-wide, and remainder lengths.
+    #[test]
+    fn avx512_kernels_match_scalar_bits() {
+        #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+        {
+            if !avx512_kernels_available() {
+                return;
+            }
+            let mut state = 0x512F_CAFE_u64;
+            let mut next = || {
+                state = state.wrapping_mul(6364136223846793005).wrapping_add(1);
+                let unit = ((state >> 33) as u32 as f32) / 2147483648.0;
+                unit * 4.0 - 2.0
+            };
+            let mut data = Vec::with_capacity(2048);
+            for _ in 0..2048 {
+                data.push(next());
+            }
+            data[3] = 0.0;
+            data[4] = -0.0;
+            data[10] = 1.0e20;
+            data[11] = -1.0e-20;
+            for &len in &[
+                0usize, 1, 7, 8, 9, 15, 16, 17, 24, 31, 32, 33, 63, 64, 128, 384, 768,
+            ] {
+                for &off in &[0usize, 1] {
+                    if off + len * 2 > data.len() {
+                        continue;
+                    }
+                    let a = &data[off..off + len];
+                    let b_slice = &data[off + len..off + len * 2];
+                    let (b, scale) = half_encode(b_slice);
+
+                    let dot_s = dot_half_scalar(a, &b);
+                    let dot_512 = unsafe { dot_half_avx512(a, &b) };
+                    assert_eq!(
+                        dot_s.to_bits(),
+                        dot_512.to_bits(),
+                        "dot len {len} off {off}: scalar {dot_s} avx512 {dot_512}"
+                    );
+
+                    let l2_s = l2_half_scalar(a, &b, scale);
+                    let l2_512 = unsafe { l2_half_avx512(a, &b, scale) };
+                    assert_eq!(
+                        l2_s.to_bits(),
+                        l2_512.to_bits(),
+                        "l2 len {len} off {off}: scalar {l2_s} avx512 {l2_512}"
+                    );
+
+                    let mut scalar_codes = Vec::new();
+                    let mut avx512_codes = Vec::new();
+                    let inv = 1.0 / scale;
+                    let s_err = encode_half_into_scalar(b_slice, scale, inv, &mut scalar_codes);
+                    let a_err =
+                        unsafe { encode_half_into_avx512(b_slice, scale, inv, &mut avx512_codes) };
+                    assert_eq!(
+                        scalar_codes, avx512_codes,
+                        "encode len {len} off {off} mismatch"
+                    );
+                    if s_err.is_finite() {
+                        assert!(
+                            (s_err - a_err).abs() <= s_err.abs() * 1e-12 + 1e-30,
+                            "encode err len {len} off {off}: scalar={s_err} avx512={a_err}"
+                        );
+                    }
+
+                    let mut dec_512 = Vec::new();
+                    unsafe { decode_codes_into_avx512(&b, scale, &mut dec_512) };
+                    let dec_s: Vec<f32> = b.iter().map(|&c| half_bits_to_f32(c) * scale).collect();
+                    assert_eq!(dec_512, dec_s, "decode len {len} off {off} mismatch");
+                }
+            }
+        }
+    }
+
+    /// The ARM64 NEON compilation of the beam-search dot product must return
+    /// the exact same bits as the scalar compilation across chunked, unaligned,
+    /// and remainder lengths.
+    #[test]
+    fn neon_dot_matches_scalar_bits() {
+        #[cfg(target_arch = "aarch64")]
+        {
+            let mut state = 0xC0FFEE_u64;
+            let mut next = || {
+                state = state.wrapping_mul(6364136223846793005).wrapping_add(1);
+                let unit = ((state >> 33) as u32 as f32) / 2147483648.0;
+                unit * 4.0 - 2.0
+            };
+            let mut data = Vec::with_capacity(2048);
+            for _ in 0..2048 {
+                data.push(next());
+            }
+            data[3] = 0.0;
+            data[4] = -0.0;
+            data[10] = 1.0e20;
+            data[11] = -1.0e-20;
+            for &len in &[
+                0usize, 1, 7, 8, 9, 15, 16, 17, 31, 32, 63, 64, 128, 384, 768,
+            ] {
+                for &off in &[0usize, 1] {
+                    if off + len * 2 > data.len() {
+                        continue;
+                    }
+                    let a = &data[off..off + len];
+                    let (b, _) = half_encode(&data[off + len..off + len * 2]);
+                    let scalar = dot_half_scalar(a, &b);
+                    let neon = dot_half_neon(a, &b);
+                    assert_eq!(
+                        scalar.to_bits(),
+                        neon.to_bits(),
+                        "len {len} off {off}: scalar {scalar} neon {neon}"
+                    );
+                }
+            }
+        }
+    }
+
     /// Production search (AVX2 kernel on this host, scalar otherwise) must
     /// agree bit-for-bit with the scalar eight-accumulator formula.
     #[test]
@@ -3441,6 +4792,287 @@ mod tests {
                 "id {id}: search {dist} scalar {expect}"
             );
         }
+    }
+
+    /// ARM64 NEON `fcvtn`/`fcvtn2` half encoder must produce bit-identical
+    /// binary16 codes to scalar `f32_to_half_bits` across all 65,536 binary16
+    /// values, halfway ties-to-even, subnormals, overflows, and random vectors.
+    #[test]
+    fn neon_half_encode_matches_scalar_bits() {
+        #[cfg(target_arch = "aarch64")]
+        {
+            // All finite binary16 values decoded to f32 must round-trip bit-exact with 0 error.
+            let mut all_finite = Vec::new();
+            for bits in 0..=u16::MAX {
+                let v = half_bits_to_f32(bits);
+                if v.is_finite() {
+                    all_finite.push(v);
+                }
+            }
+            let mut scalar_codes = Vec::new();
+            let mut neon_codes = Vec::new();
+            let scalar_err = encode_half_into_scalar(&all_finite, 1.0, 1.0, &mut scalar_codes);
+            let neon_err = encode_half_into_neon(&all_finite, 1.0, 1.0, &mut neon_codes);
+            assert_eq!(
+                scalar_codes, neon_codes,
+                "binary16 finite round-trip mismatch"
+            );
+            assert_eq!(scalar_err, 0.0);
+            assert_eq!(neon_err, 0.0);
+
+            // Infinities must also encode bit-identically.
+            let infs = [
+                f32::INFINITY,
+                f32::NEG_INFINITY,
+                1.0,
+                -1.0,
+                0.0,
+                -0.0,
+                f32::INFINITY,
+                f32::NEG_INFINITY,
+            ];
+            scalar_codes.clear();
+            neon_codes.clear();
+            let _ = encode_half_into_scalar(&infs, 1.0, 1.0, &mut scalar_codes);
+            let _ = encode_half_into_neon(&infs, 1.0, 1.0, &mut neon_codes);
+            assert_eq!(scalar_codes, neon_codes, "binary16 infinity mismatch");
+
+            // Halfway ties-to-even, subnormals, underflow, overflow, and random floats
+            // across chunked, unaligned, and remainder lengths.
+            let mut state = 0x5EED_CAFE_u64;
+            let mut next = || {
+                state = state.wrapping_mul(6364136223846793005).wrapping_add(1);
+                let unit = ((state >> 33) as u32 as f32) / 2147483648.0;
+                unit * 4.0 - 2.0
+            };
+            let mut data: Vec<f32> = vec![
+                0.0,
+                -0.0,
+                1.0,
+                -2.0,
+                1.0 + 2f32.powi(-11),
+                1.0 + 3.0 * 2f32.powi(-11),
+                2f32.powi(-24),
+                2f32.powi(-25),
+                3.0 * 2f32.powi(-25),
+                65504.0,
+                65520.0,
+                -65520.0,
+                1.0e-9,
+                -1.0e-9,
+                f32::INFINITY,
+                f32::NEG_INFINITY,
+            ];
+            while data.len() < 1024 {
+                data.push(next());
+            }
+            for &len in &[0usize, 1, 7, 8, 9, 15, 16, 17, 31, 32, 63, 64, 128, 384] {
+                for &off in &[0usize, 1] {
+                    let slice = &data[off..off + len];
+                    let scale = half_scale(slice);
+                    let inv = 1.0 / scale;
+                    scalar_codes.clear();
+                    neon_codes.clear();
+                    let s_err = encode_half_into_scalar(slice, scale, inv, &mut scalar_codes);
+                    let n_err = encode_half_into_neon(slice, scale, inv, &mut neon_codes);
+                    assert_eq!(
+                        scalar_codes, neon_codes,
+                        "len {len} off {off}: half codes differ"
+                    );
+                    if s_err.is_finite() {
+                        assert!(
+                            (s_err - n_err).abs() <= s_err.abs() * 1e-12 + 1e-30,
+                            "len {len} off {off}: error mismatch scalar={s_err} neon={n_err}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    /// x86/x86_64 F16C `_mm256_cvtps_ph` half encoder must match scalar bits.
+    #[test]
+    fn avx2_half_encode_matches_scalar_bits() {
+        #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+        {
+            if !avx2_kernels_available() {
+                return;
+            }
+            let mut all_valid = Vec::new();
+            for bits in 0..=u16::MAX {
+                let v = half_bits_to_f32(bits);
+                if !v.is_nan() {
+                    all_valid.push(v);
+                }
+            }
+            let mut scalar_codes = Vec::new();
+            let mut avx_codes = Vec::new();
+            let _ = encode_half_into_scalar(&all_valid, 1.0, 1.0, &mut scalar_codes);
+            let _ = unsafe { encode_half_into_avx2(&all_valid, 1.0, 1.0, &mut avx_codes) };
+            assert_eq!(scalar_codes, avx_codes, "binary16 round-trip mismatch");
+        }
+    }
+
+    /// ARM64 NEON 2× unrolled L2 distance must return bit-identical results
+    /// to `l2_half_scalar`.
+    #[test]
+    fn neon_l2_matches_scalar_bits() {
+        #[cfg(target_arch = "aarch64")]
+        {
+            let mut state = 0xDEADBEEF_u64;
+            let mut next = || {
+                state = state.wrapping_mul(6364136223846793005).wrapping_add(1);
+                let unit = ((state >> 33) as u32 as f32) / 2147483648.0;
+                unit * 4.0 - 2.0
+            };
+            let mut data = Vec::with_capacity(2048);
+            for _ in 0..2048 {
+                data.push(next());
+            }
+            data[3] = 0.0;
+            data[4] = -0.0;
+            for &len in &[
+                0usize, 1, 7, 8, 9, 15, 16, 17, 31, 32, 63, 64, 128, 384, 768,
+            ] {
+                for &off in &[0usize, 1] {
+                    if off + len * 2 > data.len() {
+                        continue;
+                    }
+                    let a = &data[off..off + len];
+                    let (b, scale) = half_encode(&data[off + len..off + len * 2]);
+                    let scalar = l2_half_scalar(a, &b, scale);
+                    let neon = l2_half_neon(a, &b, scale);
+                    assert_eq!(
+                        scalar.to_bits(),
+                        neon.to_bits(),
+                        "len {len} off {off}: scalar {scalar} neon {neon}"
+                    );
+                }
+            }
+        }
+    }
+
+    /// x86/x86_64 AVX2/F16C L2 distance must match `l2_half_scalar` bits.
+    #[test]
+    fn avx2_l2_matches_scalar_bits() {
+        #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+        {
+            if !avx2_kernels_available() {
+                return;
+            }
+            let mut state = 0xDEADBEEF_u64;
+            let mut next = || {
+                state = state.wrapping_mul(6364136223846793005).wrapping_add(1);
+                let unit = ((state >> 33) as u32 as f32) / 2147483648.0;
+                unit * 4.0 - 2.0
+            };
+            let mut data = Vec::with_capacity(2048);
+            for _ in 0..2048 {
+                data.push(next());
+            }
+            for &len in &[0usize, 1, 7, 8, 9, 15, 16, 17, 31, 32, 63, 64, 128, 384] {
+                for &off in &[0usize, 1] {
+                    if off + len * 2 > data.len() {
+                        continue;
+                    }
+                    let a = &data[off..off + len];
+                    let (b, scale) = half_encode(&data[off + len..off + len * 2]);
+                    let scalar = l2_half_scalar(a, &b, scale);
+                    let avx = unsafe { l2_half_avx2(a, &b, scale) };
+                    assert_eq!(
+                        scalar.to_bits(),
+                        avx.to_bits(),
+                        "len {len} off {off}: scalar {scalar} avx2 {avx}"
+                    );
+                }
+            }
+        }
+    }
+
+    /// x86/x86_64 AVX2/F16C half decode must match scalar bits across aligned,
+    /// unaligned, 8-wide, and remainder lengths.
+    #[test]
+    fn avx2_decode_matches_scalar_bits() {
+        #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+        {
+            if !avx2_kernels_available() {
+                return;
+            }
+            let mut state = 0x2222_CAFE_u64;
+            let mut next = || {
+                state = state.wrapping_mul(6364136223846793005).wrapping_add(1);
+                let unit = ((state >> 33) as u32 as f32) / 2147483648.0;
+                unit * 4.0 - 2.0
+            };
+            let data: Vec<f32> = (0..1024).map(|_| next()).collect();
+            for &len in &[0usize, 1, 7, 8, 9, 15, 16, 17, 64, 128, 384] {
+                for &off in &[0usize, 1] {
+                    let (b, scale) = half_encode(&data[off..off + len]);
+                    let mut dec_avx2 = Vec::new();
+                    unsafe { decode_codes_into_avx2(&b, scale, &mut dec_avx2) };
+                    let dec_s: Vec<f32> = b.iter().map(|&c| half_bits_to_f32(c) * scale).collect();
+                    assert_eq!(dec_avx2, dec_s, "decode len {len} off {off} mismatch");
+                }
+            }
+        }
+    }
+
+    /// Concurrent `insert_batch` calls on a shared rayon pool must never
+    /// deadlock and must preserve every degree cap and recall invariant.
+    #[test]
+    fn concurrent_insert_batches_preserve_invariants() {
+        let dim = 16;
+        let batches = 4usize;
+        let per_batch = 500usize;
+        let n = batches * per_batch;
+        let idx = std::sync::Arc::new(make_index(dim));
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(4)
+            .build()
+            .unwrap();
+        std::thread::scope(|scope| {
+            for b in 0..batches {
+                let idx = std::sync::Arc::clone(&idx);
+                let pool_ref = &pool;
+                scope.spawn(move || {
+                    let items: Vec<(u64, Vec<f32>)> = ((b * per_batch)..((b + 1) * per_batch))
+                        .map(|i| (i as u64, spread_vec(i as u64, dim)))
+                        .collect();
+                    pool_ref.install(|| idx.insert_batch(items)).unwrap();
+                });
+            }
+        });
+        assert_eq!(idx.len(), n);
+        {
+            let g = idx.inner.read().unwrap();
+            let m = idx.params.m;
+            for (slot, layers) in g.neighbors.iter().enumerate() {
+                for (layer, list) in layers.iter().enumerate() {
+                    let cap = if layer == 0 { 2 * m } else { m };
+                    assert!(list.len() <= cap, "slot {slot} layer {layer} over cap");
+                    for &neighbor in list {
+                        assert!((neighbor as usize) < n);
+                        assert_ne!(neighbor as usize, slot, "self link");
+                        assert!(g.neighbors[neighbor as usize].len() > layer);
+                    }
+                }
+            }
+        }
+        let cosine = |a: &[f32], b: &[f32]| compute_distance(DistanceMetric::Cosine, a, b);
+        let mut hits = 0usize;
+        let queries = 30usize;
+        for q in 0..queries {
+            let query = spread_vec((n + q) as u64, dim);
+            let mut exact: Vec<(f32, u64)> = (0..n)
+                .map(|i| (cosine(&query, &spread_vec(i as u64, dim)), i as u64))
+                .collect();
+            exact.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
+            let truth: HashSet<u64> = exact.iter().take(10).map(|&(_, id)| id).collect();
+            let found = idx.search(&query, 10, 100).unwrap();
+            hits += found.iter().filter(|(id, _)| truth.contains(id)).count();
+        }
+        let recall = hits as f64 / (queries * 10) as f64;
+        assert!(recall >= 0.95, "recall@10 {recall:.3} < 0.95");
     }
 
     fn spread_vec(seed: u64, dim: usize) -> Vec<f32> {

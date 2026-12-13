@@ -66,7 +66,9 @@ use crate::aggs::{
     typed_term_key,
 };
 use crate::memtable::MemBoolPred;
+use rustc_hash::{FxHashMap, FxHashSet};
 use serde_json::{json, Map, Value};
+use std::borrow::Cow;
 use std::collections::HashMap;
 use xerj_storage::doc_values::{Column, KeywordColumn, NumericColumn, PresenceColumn};
 
@@ -170,7 +172,12 @@ fn mem_preds_from_agg_filter(filter: &Value) -> Option<Vec<MemBoolPred>> {
 /// Minimum index size (live docs) before the columnar path activates.
 /// Below this the brute JSON path answers in single-digit milliseconds and
 /// remains the reference implementation for conformance corpora.
-const FAST_AGG_MIN_DOCS: u64 = 10_000;
+/// Threshold below which the brute agg interpreter runs; at or above this
+/// count the columnar `.dv` fast path serves supported agg plans.
+/// 1 000 keeps tiny test/memtable indices on the brute path (including
+/// `agg_memory_budget.rs`'s 900-doc guard) while unlocking sub-millisecond
+/// columnar aggs on small-to-medium corpora (e.g. 1k–10k docs).
+const FAST_AGG_MIN_DOCS: u64 = 1_000;
 
 fn fast_aggs_disabled() -> bool {
     static DISABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
@@ -183,8 +190,8 @@ fn fast_aggs_disabled() -> bool {
 
 /// One on-disk segment's columns + identity.
 #[derive(Clone)]
-struct SegEntry {
-    id: String,
+struct SegEntry<'a> {
+    id: Cow<'a, str>,
     cols: super::Resident<super::DocValueMap>,
     docs: u32,
     /// [#1267] This segment's ghost-position bitmap, carried only when it
@@ -235,8 +242,9 @@ fn dv_col<'a>(cols: &'a super::DocValueMap, field: &str) -> Option<&'a Column> {
         .or_else(|| field.strip_suffix(".keyword").and_then(|p| cols.get(p)))
 }
 
-impl SegEntry {
+impl SegEntry<'_> {
     /// This segment's doc-value column for `field` — see [`dv_col`].
+    #[inline]
     fn col(&self, field: &str) -> Option<&Column> {
         dv_col(&self.cols, field)
     }
@@ -303,10 +311,8 @@ impl SegEntry {
 /// present one here. Those two are closed instead by the schema-keyed root
 /// check in [`field_needs_brute_fallback`] (#128), which is why the predicate
 /// path routes its column misses through that function rather than this one.
-fn dotted_suffix_diverges_from_brute(cols: &super::DocValueMap, field: &str) -> bool {
-    if dv_col(cols, field).is_some() {
-        return false;
-    }
+#[inline]
+fn has_ancestor_col(cols: &super::DocValueMap, field: &str) -> bool {
     let mut rest = field;
     while let Some((ancestor, _)) = rest.rsplit_once('.') {
         if cols.get(ancestor).is_some() {
@@ -315,6 +321,14 @@ fn dotted_suffix_diverges_from_brute(cols: &super::DocValueMap, field: &str) -> 
         rest = ancestor;
     }
     false
+}
+
+#[cfg(test)]
+fn dotted_suffix_diverges_from_brute(cols: &super::DocValueMap, field: &str) -> bool {
+    if dv_col(cols, field).is_some() {
+        return false;
+    }
+    has_ancestor_col(cols, field)
 }
 
 /// True when `field` is a name fast_aggs cannot resolve to a column —
@@ -355,23 +369,23 @@ fn dotted_suffix_diverges_from_brute(cols: &super::DocValueMap, field: &str) -> 
 /// and IS a valid empty/null result worth returning on the fast path.
 fn field_needs_brute_fallback(
     field: &str,
-    segs: &[SegEntry],
+    segs: &[SegEntry<'_>],
     mapped_fields: &MappedFields,
 ) -> bool {
-    if segs
-        .iter()
-        .any(|s| dotted_suffix_diverges_from_brute(&s.cols, field))
-    {
-        return true;
+    // Single pass over `segs`: when `s.col(field)` is present,
+    // `dotted_suffix_diverges_from_brute` is false; when absent, check for any
+    // dotted ancestor column and record partial coverage (#143).
+    let mut all_present = !segs.is_empty();
+    for s in segs {
+        if s.col(field).is_some() {
+            continue;
+        }
+        all_present = false;
+        if has_ancestor_col(&s.cols, field) {
+            return true;
+        }
     }
-    // Column coverage must be judged PER SEGMENT (#143): array-suppression
-    // in `build_doc_value_columns` drops a column for exactly the segments
-    // whose docs hold arrays under the field, so one scalar-only segment
-    // carrying the column proves nothing about the others — the executors
-    // `continue` past a column-less segment, silently dropping its docs.
-    // Only full coverage keeps the fast path; the earlier "ANY segment has
-    // it" check was the undercount.
-    if !segs.is_empty() && segs.iter().all(|s| s.col(field).is_some()) {
+    if all_present {
         return false;
     }
     // The column is missing from at least one segment. Bail iff brute would
@@ -478,7 +492,7 @@ impl MemDocs {
 
 pub(super) struct FastCtx<'a> {
     idx: &'a Index,
-    segs: Vec<SegEntry>,
+    segs: Vec<SegEntry<'a>>,
     /// Memtable docs (see `MemDocs`), built LAZILY on first executor
     /// access: the columnar terms/cardinality memtable arms don't touch
     /// per-doc sources at all, so the per-request materialisation
@@ -520,7 +534,7 @@ pub(super) struct FastCtx<'a> {
     /// The original ES-JSON query for the top-level filter, used for the
     /// memtable per-doc match (the trusted sibling of `compile_pred`, exactly
     /// as `exec_filter` pairs them).  `None` == match_all.
-    top_filter_query: Option<Value>,
+    top_filter_query: Option<&'a Value>,
     /// The top-level filter compiled to memtable columnar predicates (a pure
     /// Term/Range conjunction), when it is one.  Drives the O(matching)
     /// filtered-memtable fold (`filtered_mem`); `None` when the filter isn't a
@@ -868,13 +882,13 @@ fn column_is_referenced(col: &str, names: &std::collections::HashSet<String>) ->
 /// columns hold. Uncached; queries go through `Index::cached_live_row_view`
 /// (#3467), which keeps the copy per (segment, ghost generation, columns).
 #[cfg(test)]
-fn live_row_view(
-    id: &str,
+fn live_row_view<'a>(
+    id: &'a str,
     cols: &super::Resident<super::DocValueMap>,
     doc_count: u64,
     ghosts: &[u64],
     fields: &Option<std::collections::HashSet<String>>,
-) -> Option<(SegEntry, u64)> {
+) -> Option<(SegEntry<'a>, u64)> {
     let (view, row_map, bytes) = live_row_columns(cols, doc_count, ghosts, fields)?;
     Some((
         live_view_entry(
@@ -921,13 +935,13 @@ fn live_row_columns(
     Some((view, row_map, bytes))
 }
 
-fn live_view_entry(
-    id: &str,
+fn live_view_entry<'a>(
+    id: &'a str,
     cols: super::Resident<super::DocValueMap>,
     row_map: std::sync::Arc<Vec<u32>>,
-) -> SegEntry {
+) -> SegEntry<'a> {
     SegEntry {
-        id: id.to_string(),
+        id: Cow::Borrowed(id),
         cols,
         docs: row_map.len() as u32,
         ghosts: None,
@@ -964,14 +978,14 @@ impl Index {
     /// Returns the bytes this call built (0 on a hit): those are what the
     /// query allocated. A build the hydration budget cannot keep is used
     /// once and dropped, as before #3467.
-    fn cached_live_row_view(
+    fn cached_live_row_view<'a>(
         &self,
-        id: &str,
+        id: &'a str,
         cols: &super::Resident<super::DocValueMap>,
         doc_count: u64,
         ghosts: &std::sync::Arc<Vec<u64>>,
         fields: &Option<std::collections::HashSet<String>>,
-    ) -> Option<(SegEntry, u64)> {
+    ) -> Option<(SegEntry<'a>, u64)> {
         let key = {
             let names = live_view_column_names(cols, fields);
             let mut key = String::with_capacity(id.len() + 1 + names.len() * 16);
@@ -1069,7 +1083,7 @@ impl Index {
             None => None,
             Some(q) => Some(compile_top_pred(q)?),
         };
-        let top_filter_query: Option<Value> = filter.cloned();
+        let top_filter_query: Option<&Value> = filter;
         // Columnar-predicate form of the filter for the O(matching) memtable
         // fold.  `None` for match_all or a non-conjunction filter (`terms`, …)
         // — those keep the full-memtable walk.
@@ -1165,62 +1179,83 @@ impl Index {
             None
         };
 
-        // Warm the per-segment column cache in parallel first: a cold
-        // many-segment index would otherwise decode every `.dv` sidecar
-        // serially inside this request (~0.2 s × segments).  The decode work
-        // is CPU-bound and `dv_columns_for` is DashMap-backed, so a rayon
-        // fan-out is safe; the whole search body already runs inside
-        // `block_in_place`.
-        {
-            use rayon::prelude::*;
-            snap.segments.par_iter().for_each(|m| {
-                if m.doc_count > 0 {
-                    let _ = self.dv_columns_for(segments_dir, &m.id);
-                }
-            });
-        }
-
         // Column sources.  A non-empty segment without a decodable `.dv`
         // sidecar makes the columnar view lossy → bail.
-        let mut segs: Vec<SegEntry> = Vec::with_capacity(snap.segments.len());
-        let view_fields = if live_view_ghosts.is_empty() {
-            None
-        } else {
+        //
+        // Fast single-pass warm path: probe `dv_cache` once per segment and
+        // push directly into `segs` without allocating a side vec or waking
+        // the rayon thread pool (~200-400 us of sync overhead on warm queries).
+        // Only when a cold cache miss is encountered do we check whether >= 2
+        // remaining segments are cold and fan those out to rayon.
+        let mut segs: Vec<SegEntry<'_>> = Vec::with_capacity(snap.segments.len());
+        let has_live_views = !live_view_ghosts.is_empty();
+        let has_dirty_ghosts = !dirty_ghosts.is_empty();
+        let view_fields = if has_live_views {
             Some(referenced_strings(aggs_def, filter))
+        } else {
+            None
         };
         let mut view_bytes: u64 = 0;
-        for meta in &snap.segments {
+        let mut warmed_cold = false;
+        for (seg_idx, meta) in snap.segments.iter().enumerate() {
             if meta.doc_count == 0 {
                 continue;
             }
-            let cols = self.dv_columns_for(segments_dir, &meta.id)?;
-            if let (Some(ghosts), Some(fields)) =
-                (live_view_ghosts.get(&meta.id), view_fields.as_ref())
-            {
-                let (entry, bytes) =
-                    self.cached_live_row_view(&meta.id, &cols, meta.doc_count, ghosts, fields)?;
-                view_bytes = view_bytes.saturating_add(bytes);
-                // The per-query budget the brute corpus is priced against,
-                // applied to what this path really holds: the copied columns
-                // this query built. A view served from `dv_live_view_cache`
-                // (#3467) counts 0 here; the hydration budget holds it.
-                if let Some(g) = crate::governor::global() {
-                    // Uncounted probe: over budget this falls back to the
-                    // brute path, it does not return the 429.
-                    if g.query_memory_enabled() && !g.query_alloc_fits(view_bytes) {
-                        return None;
+            let cols = if let Some(entry) = self.dv_cache.get(&meta.id) {
+                std::sync::Arc::clone(entry.value())
+            } else {
+                if !warmed_cold {
+                    warmed_cold = true;
+                    let rem = &snap.segments[seg_idx..];
+                    let cold_count = rem
+                        .iter()
+                        .filter(|m| m.doc_count > 0 && !self.dv_cache.contains_key(&m.id))
+                        .take(2)
+                        .count();
+                    if cold_count >= 2 {
+                        use rayon::prelude::*;
+                        rem.par_iter().for_each(|m| {
+                            if m.doc_count > 0 && !self.dv_cache.contains_key(&m.id) {
+                                let _ = self.dv_columns_for(segments_dir, &m.id);
+                            }
+                        });
                     }
                 }
-                if entry.docs > 0 {
-                    segs.push(entry);
+                self.dv_columns_for(segments_dir, &meta.id)?
+            };
+            if has_live_views {
+                if let (Some(ghosts), Some(fields)) =
+                    (live_view_ghosts.get(&meta.id), view_fields.as_ref())
+                {
+                    let (entry, bytes) =
+                        self.cached_live_row_view(&meta.id, &cols, meta.doc_count, ghosts, fields)?;
+                    view_bytes = view_bytes.saturating_add(bytes);
+                    // The per-query budget the brute corpus is priced against,
+                    // applied to what this path really holds: the copied columns
+                    // this query built. A view served from `dv_live_view_cache`
+                    // (#3467) counts 0 here; the hydration budget holds it.
+                    if let Some(g) = crate::governor::global() {
+                        // Uncounted probe: over budget this falls back to the
+                        // brute path, it does not return the 429.
+                        if g.query_memory_enabled() && !g.query_alloc_fits(view_bytes) {
+                            return None;
+                        }
+                    }
+                    if entry.docs > 0 {
+                        segs.push(entry);
+                    }
+                    continue;
                 }
-                continue;
             }
             segs.push(SegEntry {
-                id: meta.id.clone(),
+                id: Cow::Borrowed(&meta.id),
                 cols,
                 docs: meta.doc_count as u32,
-                ghosts: dirty_ghosts.get(&meta.id).cloned(),
+                ghosts: if has_dirty_ghosts {
+                    dirty_ghosts.get(&meta.id).cloned()
+                } else {
+                    None
+                },
                 row_map: None,
             });
         }
@@ -1276,20 +1311,22 @@ impl Index {
                             .count() as u64,
                     };
                 }
-                if let Some(q) = &ctx.top_filter_query {
-                    // O(matching) columnar fold when the filter columnarises;
-                    // else the full-memtable walk.  Both re-check
-                    // `doc_matches_filter` so the count is exact either way.
-                    if let Some(fdocs) = ctx.filtered_mem() {
-                        for (_id, src) in fdocs {
-                            if doc_matches_filter(src, q) {
-                                total += 1;
+                if let Some(q) = ctx.top_filter_query {
+                    if self.memtable.doc_count() > 0 {
+                        // O(matching) columnar fold when the filter columnarises;
+                        // else the full-memtable walk.  Both re-check
+                        // `doc_matches_filter` so the count is exact either way.
+                        if let Some(fdocs) = ctx.filtered_mem() {
+                            for (_id, src) in fdocs {
+                                if doc_matches_filter(src, q) {
+                                    total += 1;
+                                }
                             }
-                        }
-                    } else {
-                        for doc in ctx.mem().iter() {
-                            if doc_matches_filter(doc, q) {
-                                total += 1;
+                        } else {
+                            for doc in ctx.mem().iter() {
+                                if doc_matches_filter(doc, q) {
+                                    total += 1;
+                                }
                             }
                         }
                     }
@@ -1357,21 +1394,34 @@ impl<'a> FastCtx<'a> {
     /// (`plan_subs`), `top_hits` sort fields, `matrix_stats` `fields` and
     /// composite `sources` all reach columns only through here.
     fn seg_field_kind(&self, field: &str) -> std::result::Result<Option<ColKind>, ()> {
-        if field_needs_brute_fallback(field, &self.segs, self.mapped_fields) {
-            return Err(());
-        }
+        let mut all_present = !self.segs.is_empty();
         let mut kind: Option<ColKind> = None;
         for s in &self.segs {
             let k = match s.col(field) {
                 Some(Column::Numeric(_)) => ColKind::Numeric,
                 Some(Column::Keyword(_)) => ColKind::Keyword,
                 Some(Column::Presence(_)) => ColKind::Presence,
-                None => continue,
+                None => {
+                    all_present = false;
+                    if has_ancestor_col(&s.cols, field) {
+                        return Err(());
+                    }
+                    continue;
+                }
             };
             match kind {
                 None => kind = Some(k),
                 Some(prev) if prev == k => {}
                 Some(_) => return Err(()),
+            }
+        }
+        if !all_present {
+            if !self.mapped_fields.unmapped_means_absent {
+                return Err(());
+            }
+            let root = field.split_once('.').map_or(field, |(r, _)| r);
+            if self.mapped_fields.contains(field) || self.mapped_fields.contains(root) {
+                return Err(());
             }
         }
         Ok(kind)
@@ -1485,6 +1535,9 @@ impl<'a> FastCtx<'a> {
     }
 
     fn mem_field_numeric_safe(&self, field: &str) -> bool {
+        if self.idx.memtable.doc_count() == 0 {
+            return true;
+        }
         // Under a columnarisable top filter, only the MATCHING docs are folded
         // (segments + the columnar memtable candidate set, `doc_matches_filter`-
         // rechecked), so the metric fold never touches a non-matching doc — the
@@ -1799,9 +1852,35 @@ impl<'a> FastCtx<'a> {
         // the doubly-nested `machine.os.keyword` terms all went
         // empty/null through the fast path while a byte-identical
         // brute-force query returned real data.
-        if let Some(field) = params.get("field").and_then(Value::as_str) {
-            if self.field_is_structurally_unsupported(field) {
-                return None;
+        // Executors that call `seg_field_kind(field)` already run the exact
+        // same structural fallback check in a single segment scan; only run
+        // the separate pre-check for executors that do not call `seg_field_kind`.
+        if !matches!(
+            agg_type,
+            "avg"
+                | "sum"
+                | "min"
+                | "max"
+                | "stats"
+                | "value_count"
+                | "extended_stats"
+                | "percentiles"
+                | "percentile_ranks"
+                | "median_absolute_deviation"
+                | "auto_date_histogram"
+                | "terms"
+                | "rare_terms"
+                | "cardinality"
+                | "range"
+                | "date_range"
+                | "variable_width_histogram"
+                | "date_histogram"
+                | "histogram"
+        ) {
+            if let Some(field) = params.get("field").and_then(Value::as_str) {
+                if self.field_is_structurally_unsupported(field) {
+                    return None;
+                }
             }
         }
         // Under a top-level query filter only the executors that thread the
@@ -2031,20 +2110,22 @@ impl<'a> FastCtx<'a> {
                 self.fused_seg_pass(si, &mut slot, 1, &plan, &mut accs, &mut tops, &mut ms)?;
             }
             let mut acc = std::mem::take(&mut accs[0][0]);
-            if let Some(q) = &self.top_filter_query {
-                // O(matching) columnar fold when the filter columnarises; else
-                // the full-memtable walk.  Both gate on `doc_matches_filter`, so
-                // the folded set is byte-identical.
-                if let Some(fdocs) = self.filtered_mem() {
-                    for (_id, src) in fdocs {
-                        if doc_matches_filter(src, q) {
-                            Self::fold_mem_metric(src, &spec, &mut acc);
+            if let Some(q) = self.top_filter_query {
+                if self.idx.memtable.doc_count() > 0 {
+                    // O(matching) columnar fold when the filter columnarises; else
+                    // the full-memtable walk.  Both gate on `doc_matches_filter`, so
+                    // the folded set is byte-identical.
+                    if let Some(fdocs) = self.filtered_mem() {
+                        for (_id, src) in fdocs {
+                            if doc_matches_filter(src, q) {
+                                Self::fold_mem_metric(src, &spec, &mut acc);
+                            }
                         }
-                    }
-                } else {
-                    for d in self.mem().iter() {
-                        if doc_matches_filter(d, q) {
-                            Self::fold_mem_metric(d, &spec, &mut acc);
+                    } else {
+                        for d in self.mem().iter() {
+                            if doc_matches_filter(d, q) {
+                                Self::fold_mem_metric(d, &spec, &mut acc);
+                            }
                         }
                     }
                 }
@@ -2087,14 +2168,16 @@ impl<'a> FastCtx<'a> {
                 None => {}
             }
         }
-        let spec = MetricSpec {
-            name: String::new(),
-            kind,
-            field: field.to_string(),
-            meta: None,
-        };
-        for d in self.mem().iter() {
-            Self::fold_mem_metric(d, &spec, &mut acc);
+        if self.idx.memtable.doc_count() > 0 {
+            let spec = MetricSpec {
+                name: String::new(),
+                kind,
+                field: field.to_string(),
+                meta: None,
+            };
+            for d in self.mem().iter() {
+                Self::fold_mem_metric(d, &spec, &mut acc);
+            }
         }
         Some(Self::emit_metric(kind, &acc))
     }
@@ -2179,16 +2262,18 @@ impl<'a> FastCtx<'a> {
         let mut pre_sorted = self.segs.len() <= 1;
         // Memtable docs are gated by the same `doc_matches_filter` the brute
         // path uses, so the gathered multiset is identical either way.
-        let mem_filter = self.top_filter_query.clone();
-        for doc in self.mem().iter() {
-            if let Some(q) = &mem_filter {
-                if !doc_matches_filter(doc, q) {
-                    continue;
+        if self.idx.memtable.doc_count() > 0 {
+            let mem_filter = self.top_filter_query;
+            for doc in self.mem().iter() {
+                if let Some(q) = mem_filter {
+                    if !doc_matches_filter(doc, q) {
+                        continue;
+                    }
                 }
-            }
-            if let Some(v) = extract_numeric(doc, field) {
-                vals.push(v);
-                pre_sorted = false;
+                if let Some(v) = extract_numeric(doc, field) {
+                    vals.push(v);
+                    pre_sorted = false;
+                }
             }
         }
         if !pre_sorted {
@@ -2220,17 +2305,25 @@ impl<'a> FastCtx<'a> {
         let mut sum_sq: f64 = 0.0;
         let mut min = f64::INFINITY;
         let mut max = f64::NEG_INFINITY;
-        let mut fold = |v: f64| {
-            count += 1;
-            sum += v;
-            sum_sq += v * v;
-            if v < min {
-                min = v;
+        #[inline]
+        fn fold_val(
+            v: f64,
+            count: &mut u64,
+            sum: &mut f64,
+            sum_sq: &mut f64,
+            min: &mut f64,
+            max: &mut f64,
+        ) {
+            *count += 1;
+            *sum += v;
+            *sum_sq += v * v;
+            if v < *min {
+                *min = v;
             }
-            if v > max {
-                max = v;
+            if v > *max {
+                *max = v;
             }
-        };
+        }
         for s in &self.segs {
             // Filter-aware fold: with a top-level query filter present, only
             // matching rows contribute.  Previously this loop was
@@ -2247,8 +2340,21 @@ impl<'a> FastCtx<'a> {
                     let no_nulls = n.null_bitmap.is_empty();
                     match &seg_pred {
                         None if no_nulls => {
-                            for &bits in &n.data {
-                                fold(f64::from_bits(bits as u64));
+                            if n.live_count > 0 {
+                                count += n.live_count;
+                                sum += n.live_sum;
+                                if n.live_min < min {
+                                    min = n.live_min;
+                                }
+                                if n.live_max > max {
+                                    max = n.live_max;
+                                }
+                                let mut seg_sq = 0.0_f64;
+                                for &bits in &n.data {
+                                    let v = f64::from_bits(bits as u64);
+                                    seg_sq += v * v;
+                                }
+                                sum_sq += seg_sq;
                             }
                         }
                         _ => {
@@ -2261,7 +2367,14 @@ impl<'a> FastCtx<'a> {
                                         continue;
                                     }
                                 }
-                                fold(f64::from_bits(n.data[row as usize] as u64));
+                                fold_val(
+                                    f64::from_bits(n.data[row as usize] as u64),
+                                    &mut count,
+                                    &mut sum,
+                                    &mut sum_sq,
+                                    &mut min,
+                                    &mut max,
+                                );
                             }
                         }
                     }
@@ -2270,15 +2383,17 @@ impl<'a> FastCtx<'a> {
                 None => {}
             }
         }
-        let mem_filter = self.top_filter_query.clone();
-        for doc in self.mem().iter() {
-            if let Some(q) = &mem_filter {
-                if !doc_matches_filter(doc, q) {
-                    continue;
+        if self.idx.memtable.doc_count() > 0 {
+            let mem_filter = self.top_filter_query;
+            for doc in self.mem().iter() {
+                if let Some(q) = mem_filter {
+                    if !doc_matches_filter(doc, q) {
+                        continue;
+                    }
                 }
-            }
-            if let Some(v) = extract_numeric(doc, field) {
-                fold(v);
+                if let Some(v) = extract_numeric(doc, field) {
+                    fold_val(v, &mut count, &mut sum, &mut sum_sq, &mut min, &mut max);
+                }
             }
         }
 
@@ -2496,9 +2611,11 @@ impl<'a> FastCtx<'a> {
                 None => missing += seg.docs as u64,
             }
         }
-        for doc in self.mem().iter() {
-            if get_nested_field(doc, field).is_null() {
-                missing += 1;
+        if self.idx.memtable.doc_count() > 0 {
+            for doc in self.mem().iter() {
+                if get_nested_field(doc, field).is_null() {
+                    missing += 1;
+                }
             }
         }
         Some(json!({ "doc_count": missing }))
@@ -2823,7 +2940,11 @@ impl<'a> FastCtx<'a> {
             },
             None => None,
         };
-        let rank_off = self.seg_rank_offset(si);
+        let rank_off = if plan.top_hits.is_some() {
+            self.seg_rank_offset(si)
+        } else {
+            0
+        };
         debug_assert!(accs.len() == plan.metrics.len());
         let _ = n_slots;
 
@@ -2977,7 +3098,7 @@ impl<'a> FastCtx<'a> {
             _ => None,
         });
 
-        let mut distinct: std::collections::HashSet<String> = std::collections::HashSet::new();
+        let mut distinct: FxHashSet<Cow<'_, str>> = FxHashSet::default();
         const BOOL_TERMS: [&str; 2] = ["false", "true"];
         // Under a top-level query filter the distinct set must cover ONLY the
         // matching docs — the whole-segment `per_ord_count` shortcut (which
@@ -2999,14 +3120,20 @@ impl<'a> FastCtx<'a> {
                 // ── Unfiltered: whole-segment term-dictionary scan (fast) ──
                 match seg.col(field) {
                     Some(Column::Keyword(k)) => {
+                        if distinct.is_empty() && !k.terms.is_empty() {
+                            distinct.reserve(k.terms.len());
+                        }
                         for (ord, &cnt) in k.per_ord_count.iter().enumerate() {
                             if cnt > 0 {
-                                distinct.insert(k.terms[ord].clone());
+                                let term = k.terms[ord].as_str();
+                                if !distinct.contains(term) {
+                                    distinct.insert(Cow::Borrowed(term));
+                                }
                             }
                         }
                         if let Some(ph) = &missing_placeholder {
-                            if !k.null_bitmap.is_empty() {
-                                distinct.insert(ph.clone());
+                            if !k.null_bitmap.is_empty() && !distinct.contains(ph.as_str()) {
+                                distinct.insert(Cow::Borrowed(ph.as_str()));
                             }
                         }
                     }
@@ -3019,14 +3146,14 @@ impl<'a> FastCtx<'a> {
                             return None;
                         }
                         if zeros > 0 {
-                            distinct.insert(BOOL_TERMS[0].to_string());
+                            distinct.insert(Cow::Borrowed(BOOL_TERMS[0]));
                         }
                         if ones > 0 {
-                            distinct.insert(BOOL_TERMS[1].to_string());
+                            distinct.insert(Cow::Borrowed(BOOL_TERMS[1]));
                         }
                         if let Some(ph) = &missing_placeholder {
-                            if !n.null_bitmap.is_empty() {
-                                distinct.insert(ph.clone());
+                            if !n.null_bitmap.is_empty() && !distinct.contains(ph.as_str()) {
+                                distinct.insert(Cow::Borrowed(ph.as_str()));
                             }
                         }
                     }
@@ -3035,8 +3162,8 @@ impl<'a> FastCtx<'a> {
                         // Field absent from the whole segment: every doc counts
                         // as missing (brute: empty vals → placeholder).
                         if let Some(ph) = &missing_placeholder {
-                            if seg.docs > 0 {
-                                distinct.insert(ph.clone());
+                            if seg.docs > 0 && !distinct.contains(ph.as_str()) {
+                                distinct.insert(Cow::Borrowed(ph.as_str()));
                             }
                         }
                     }
@@ -3079,12 +3206,17 @@ impl<'a> FastCtx<'a> {
                     }
                     for (ord, &s) in seen.iter().enumerate() {
                         if s {
-                            distinct.insert(k.terms[ord].clone());
+                            let term = k.terms[ord].as_str();
+                            if !distinct.contains(term) {
+                                distinct.insert(Cow::Borrowed(term));
+                            }
                         }
                     }
                     if saw_missing {
                         if let Some(ph) = &missing_placeholder {
-                            distinct.insert(ph.clone());
+                            if !distinct.contains(ph.as_str()) {
+                                distinct.insert(Cow::Borrowed(ph.as_str()));
+                            }
                         }
                     }
                 }
@@ -3125,14 +3257,16 @@ impl<'a> FastCtx<'a> {
                         )?;
                     }
                     if seen_bool[0] {
-                        distinct.insert(BOOL_TERMS[0].to_string());
+                        distinct.insert(Cow::Borrowed(BOOL_TERMS[0]));
                     }
                     if seen_bool[1] {
-                        distinct.insert(BOOL_TERMS[1].to_string());
+                        distinct.insert(Cow::Borrowed(BOOL_TERMS[1]));
                     }
                     if saw_missing {
                         if let Some(ph) = &missing_placeholder {
-                            distinct.insert(ph.clone());
+                            if !distinct.contains(ph.as_str()) {
+                                distinct.insert(Cow::Borrowed(ph.as_str()));
+                            }
                         }
                     }
                 }
@@ -3157,97 +3291,115 @@ impl<'a> FastCtx<'a> {
                                 &mut mss,
                             )?;
                         }
-                        if any {
-                            distinct.insert(ph.clone());
+                        if any && !distinct.contains(ph.as_str()) {
+                            distinct.insert(Cow::Borrowed(ph.as_str()));
                         }
                     }
                 }
             }
         }
         // ── Memtable docs ─────────────────────────────────────────────────
-        if filtered {
-            // Distinct over MATCHING memtable docs only. O(matching) columnar
-            // candidates when the filter columnarises (re-checked against the
-            // JSON matcher for byte-identical results); else the full walk
-            // gated by `doc_matches_filter`.
-            let cols = match (self.filtered_mem(), self.top_filter_query.as_ref()) {
-                (Some(fdocs), Some(q)) => Some((fdocs, q)),
-                _ => None,
-            };
-            if let Some((fdocs, q)) = cols {
-                for (_id, doc) in fdocs {
-                    if !doc_matches_filter(doc, q) {
-                        continue;
-                    }
-                    let vals = extract_field_values(doc, field);
-                    if vals.is_empty() {
-                        if let Some(ph) = &missing_placeholder {
-                            distinct.insert(ph.clone());
+        // Guard on `doc_count() > 0`: `terms_counts_columnar` fans out via
+        // rayon over all memtable shards even when empty.
+        if self.idx.memtable.doc_count() > 0 {
+            if filtered {
+                // Distinct over MATCHING memtable docs only. O(matching) columnar
+                // candidates when the filter columnarises (re-checked against the
+                // JSON matcher for byte-identical results); else the full walk
+                // gated by `doc_matches_filter`.
+                let cols = match (self.filtered_mem(), self.top_filter_query) {
+                    (Some(fdocs), Some(q)) => Some((fdocs, q)),
+                    _ => None,
+                };
+                if let Some((fdocs, q)) = cols {
+                    for (_id, doc) in fdocs {
+                        if !doc_matches_filter(doc, q) {
+                            continue;
                         }
-                    } else {
-                        for v in vals {
-                            distinct.insert(v);
+                        let vals = extract_field_values(doc, field);
+                        if vals.is_empty() {
+                            if let Some(ph) = &missing_placeholder {
+                                if !distinct.contains(ph.as_str()) {
+                                    distinct.insert(Cow::Borrowed(ph.as_str()));
+                                }
+                            }
+                        } else {
+                            for v in vals {
+                                if !distinct.contains(v.as_str()) {
+                                    distinct.insert(Cow::Owned(v));
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    for doc in self.mem().iter() {
+                        if let Some(q) = self.top_filter_query {
+                            if !doc_matches_filter(doc, q) {
+                                continue;
+                            }
+                        }
+                        let vals = extract_field_values(doc, field);
+                        if vals.is_empty() {
+                            if let Some(ph) = &missing_placeholder {
+                                if !distinct.contains(ph.as_str()) {
+                                    distinct.insert(Cow::Borrowed(ph.as_str()));
+                                }
+                            }
+                        } else {
+                            for v in vals {
+                                if !distinct.contains(v.as_str()) {
+                                    distinct.insert(Cow::Owned(v));
+                                }
+                            }
                         }
                     }
                 }
             } else {
-                for doc in self.mem().iter() {
-                    if let Some(q) = &self.top_filter_query {
-                        if !doc_matches_filter(doc, q) {
-                            continue;
-                        }
-                    }
-                    let vals = extract_field_values(doc, field);
-                    if vals.is_empty() {
-                        if let Some(ph) = &missing_placeholder {
-                            distinct.insert(ph.clone());
-                        }
+                // Unfiltered memtable.  Columnar fast arm first (same equivalence
+                // gates as exec_terms — see `terms_counts_columnar`); the per-doc
+                // extraction walk below was the cardinality read-under-write tail
+                // at a drain-lagged memtable.
+                let mem_columnar: Option<(std::collections::HashMap<String, u64>, u64)> =
+                    if self.mem_live_gate.is_none() && !field.contains('.') {
+                        // [#1260] the memtable columnar summary is delete-blind;
+                        // under the admission gate the exact per-doc walk below
+                        // (over the live-only `mem()` view) serves instead.
+                        self.idx.memtable.terms_counts_columnar(field)
                     } else {
-                        for v in vals {
-                            distinct.insert(v);
-                        }
-                    }
-                }
-            }
-        } else {
-            // Unfiltered memtable.  Columnar fast arm first (same equivalence
-            // gates as exec_terms — see `terms_counts_columnar`); the per-doc
-            // extraction walk below was the cardinality read-under-write tail
-            // at a drain-lagged memtable.
-            let mem_columnar: Option<(std::collections::HashMap<String, u64>, u64)> =
-                if self.mem_live_gate.is_none() && !field.contains('.') {
-                    // [#1260] the memtable columnar summary is delete-blind;
-                    // under the admission gate the exact per-doc walk below
-                    // (over the live-only `mem()` view) serves instead.
-                    self.idx.memtable.terms_counts_columnar(field)
-                } else {
-                    None
-                };
-            match mem_columnar {
-                Some((counts, missing)) => {
-                    for (term, cnt) in counts {
-                        if cnt > 0 {
-                            distinct.insert(term);
-                        }
-                    }
-                    if missing > 0 {
-                        if let Some(ph) = &missing_placeholder {
-                            distinct.insert(ph.clone());
-                        }
-                    }
-                }
-                None => {
-                    // Exact brute extractor so string rendering is identical.
-                    for d in self.mem().iter() {
-                        let vals = crate::aggs::extract_field_values(d, field);
-                        if vals.is_empty() {
-                            if let Some(ph) = &missing_placeholder {
-                                distinct.insert(ph.clone());
+                        None
+                    };
+                match mem_columnar {
+                    Some((counts, missing)) => {
+                        for (term, cnt) in counts {
+                            if cnt > 0 && !distinct.contains(term.as_str()) {
+                                distinct.insert(Cow::Owned(term));
                             }
-                            continue;
                         }
-                        for v in vals {
-                            distinct.insert(v);
+                        if missing > 0 {
+                            if let Some(ph) = &missing_placeholder {
+                                if !distinct.contains(ph.as_str()) {
+                                    distinct.insert(Cow::Borrowed(ph.as_str()));
+                                }
+                            }
+                        }
+                    }
+                    None => {
+                        // Exact brute extractor so string rendering is identical.
+                        for d in self.mem().iter() {
+                            let vals = crate::aggs::extract_field_values(d, field);
+                            if vals.is_empty() {
+                                if let Some(ph) = &missing_placeholder {
+                                    if !distinct.contains(ph.as_str()) {
+                                        distinct.insert(Cow::Borrowed(ph.as_str()));
+                                    }
+                                }
+                                continue;
+                            }
+                            for v in vals {
+                                if !distinct.contains(v.as_str()) {
+                                    distinct.insert(Cow::Owned(v));
+                                }
+                            }
                         }
                     }
                 }
@@ -3256,7 +3408,10 @@ impl<'a> FastCtx<'a> {
 
         // Identical output shape to `run_cardinality` including the
         // internal `__xy_*` fields the cross-index merge consumes.
-        let values: Vec<Value> = distinct.iter().map(|s| Value::String(s.clone())).collect();
+        let values: Vec<Value> = distinct
+            .iter()
+            .map(|s| Value::String(s.as_ref().to_owned()))
+            .collect();
         Some(json!({
             "value": distinct.len(),
             "__xy_agg__": "cardinality",
@@ -3301,7 +3456,7 @@ impl<'a> FastCtx<'a> {
         // Orders: only _count/_key entries supported (sub-agg ordering needs
         // the per-bucket sub results *before* truncation — brute-only).
         let orders = parse_orders(params);
-        if orders.iter().any(|(k, _)| k != "_count" && k != "_key") {
+        if orders.iter().any(|&(k, _)| k != "_count" && k != "_key") {
             return None;
         }
         let size_opt: Option<usize> = params
@@ -3332,20 +3487,6 @@ impl<'a> FastCtx<'a> {
         let has_row_work =
             !plan.metrics.is_empty() || plan.top_hits.is_some() || self.top_filter.is_some();
 
-        // Global per-term state.
-        struct TermState {
-            count: u64,
-            accs: Vec<MetricAcc>,
-            top: Vec<(f64, u64, DocRef)>,
-        }
-        let mut terms_map: HashMap<String, TermState> = HashMap::new();
-        let new_state = |plan: &SubPlan| TermState {
-            count: 0,
-            accs: vec![MetricAcc::default(); plan.metrics.len()],
-            top: Vec::new(),
-        };
-        let mut missing_sort_seen = false;
-
         // Per-segment term column view: keyword ords, or a boolean numeric
         // column exposed as the two-term dictionary ["false", "true"].
         enum TCol<'x> {
@@ -3353,6 +3494,37 @@ impl<'a> FastCtx<'a> {
             Bool(&'x NumericColumn),
         }
         const BOOL_TERMS: [&str; 2] = ["false", "true"];
+
+        // ── Fast path: plain unfiltered terms agg (no sub-metrics, no top_hits) ─
+        // Split into its own stack frame (`#[inline(never)]`) so debug builds
+        // do not stack both branches' locals on the same call frame.
+        if !has_row_work {
+            return self.exec_terms_plain(
+                field,
+                is_bool,
+                params,
+                sub,
+                &orders,
+                cap,
+                min_doc_count,
+                bucket_cap,
+                &plan,
+            );
+        }
+
+        // Global per-term state (row-work path: sub-metrics, top_hits, or top filter).
+        struct TermState {
+            count: u64,
+            accs: Vec<MetricAcc>,
+            top: Vec<(f64, u64, DocRef)>,
+        }
+        let mut terms_map: FxHashMap<Cow<'_, str>, TermState> = FxHashMap::default();
+        let new_state = |plan: &SubPlan| TermState {
+            count: 0,
+            accs: vec![MetricAcc::default(); plan.metrics.len()],
+            top: Vec::new(),
+        };
+        let mut missing_sort_seen = false;
 
         for si in 0..self.segs.len() {
             let seg = &self.segs[si];
@@ -3374,33 +3546,6 @@ impl<'a> FastCtx<'a> {
                 }
                 _ => return None,
             };
-            if !has_row_work {
-                match &tcol {
-                    TCol::Kw(k) => {
-                        for (ord, &cnt) in k.per_ord_count.iter().enumerate() {
-                            if cnt > 0 {
-                                terms_map
-                                    .entry(k.terms[ord].clone())
-                                    .or_insert_with(|| new_state(&plan))
-                                    .count += cnt as u64;
-                            }
-                        }
-                    }
-                    TCol::Bool(n) => {
-                        for (ord, term) in BOOL_TERMS.iter().enumerate() {
-                            let v = ord as f64;
-                            let cnt = n.range_count(v, v, true, true);
-                            if cnt > 0 {
-                                terms_map
-                                    .entry((*term).to_string())
-                                    .or_insert_with(|| new_state(&plan))
-                                    .count += cnt;
-                            }
-                        }
-                    }
-                }
-                continue;
-            }
             // Row pass: per-ord local accumulators, then merged by term.
             let n_ords = match &tcol {
                 TCol::Kw(k) => k.terms.len(),
@@ -3417,7 +3562,11 @@ impl<'a> FastCtx<'a> {
                 .iter()
                 .map(|_| vec![MetricAcc::default(); n_ords])
                 .collect();
-            let mut tops: Vec<Vec<(f64, u64, DocRef)>> = vec![Vec::new(); n_ords];
+            let mut tops: Vec<Vec<(f64, u64, DocRef)>> = if plan.top_hits.is_some() {
+                vec![Vec::new(); n_ords]
+            } else {
+                Vec::new()
+            };
             let mut counts: Vec<u64> = vec![0; n_ords];
             {
                 // Dense term column (no nulls) → skip the per-row roaring
@@ -3462,9 +3611,14 @@ impl<'a> FastCtx<'a> {
                 if counts[ord] == 0 {
                     continue;
                 }
-                let st = terms_map
-                    .entry(term_of_ord(ord).to_string())
-                    .or_insert_with(|| new_state(&plan));
+                let term = term_of_ord(ord);
+                let st = if let Some(existing) = terms_map.get_mut(term) {
+                    existing
+                } else {
+                    terms_map
+                        .entry(Cow::Borrowed(term))
+                        .or_insert_with(|| new_state(&plan))
+                };
                 st.count += counts[ord];
                 for (mi, acc) in st.accs.iter_mut().enumerate() {
                     merge_acc(acc, &accs[mi][ord]);
@@ -3477,90 +3631,67 @@ impl<'a> FastCtx<'a> {
             }
         }
 
-        // Memtable docs.  Columnar fast arm first: when the shape is
-        // provably brute-equivalent (no per-row sub-agg work, plain
-        // un-dotted field, no array values ever seen for it, no
-        // `_doc_count` weights — see `terms_counts_columnar`), count from
-        // the keyword column directly.  The per-doc JSON extraction walk
-        // below cost 100-300 ms/query against a drain-lagged 300 k-doc
-        // memtable under a sustained bulk writer — the terms-agg
-        // read-under-write p95/p99 tail.
-        let mem_columnar: Option<(std::collections::HashMap<String, u64>, u64)> =
-            if self.mem_live_gate.is_none() && !has_row_work && !field.contains('.') {
-                // [#1260] delete-blind summary — under the admission gate the
-                // exact walks below (live-only views) serve instead.
-                self.idx.memtable.terms_counts_columnar(field)
-            } else {
-                None
+        // Memtable docs (only when non-empty).
+        if self.idx.memtable.doc_count() > 0 {
+            let columnar = match (self.filtered_mem(), self.top_filter_query) {
+                (Some(fdocs), Some(q)) if plan.top_hits.is_none() => Some((fdocs, q)),
+                _ => None,
             };
-        match mem_columnar {
-            Some((counts, _missing)) => {
-                for (term, cnt) in counts {
-                    if cnt > 0 {
-                        terms_map
-                            .entry(term)
-                            .or_insert_with(|| new_state(&plan))
-                            .count += cnt;
+            if let Some((fdocs, q)) = columnar {
+                for (_id, doc) in fdocs {
+                    if !doc_matches_filter(doc, q) {
+                        continue;
+                    }
+                    let weight = doc_count_weight(doc);
+                    let vals = extract_field_values(doc, field);
+                    for term in vals {
+                        let st = if let Some(existing) = terms_map.get_mut(term.as_str()) {
+                            existing
+                        } else {
+                            terms_map
+                                .entry(Cow::Owned(term))
+                                .or_insert_with(|| new_state(&plan))
+                        };
+                        st.count += weight;
+                        for (mi, spec) in plan.metrics.iter().enumerate() {
+                            Self::fold_mem_metric(doc, spec, &mut st.accs[mi]);
+                        }
                     }
                 }
-            }
-            None => {
-                // O(matching) columnar fold: when the top filter columnarises
-                // AND no meta-observing sub-agg is present (`filtered_mem` is
-                // Some ⇒ `needs_owned_mem` false ⇒ `plan.top_hits` is None, so
-                // the positional `DocRef::Mem` path is unreachable here), fold
-                // only the columnar-matched candidates — re-checked against the
-                // JSON matcher for byte-identical results.  Otherwise the full
-                // `mem()` walk (brute extractor semantics; multi-value, weights,
-                // top_hits) exactly as before.
-                let columnar = match (self.filtered_mem(), self.top_filter_query.as_ref()) {
-                    (Some(fdocs), Some(q)) if plan.top_hits.is_none() => Some((fdocs, q)),
-                    _ => None,
-                };
-                if let Some((fdocs, q)) = columnar {
-                    for (_id, doc) in fdocs {
+            } else {
+                for (di, doc) in self.mem().iter().enumerate() {
+                    // Top-level query filter: skip non-matching memtable docs
+                    // (segment rows are already gated inside `fused_seg_pass`).
+                    if let Some(q) = self.top_filter_query {
                         if !doc_matches_filter(doc, q) {
                             continue;
                         }
-                        let weight = doc_count_weight(doc);
-                        let vals = extract_field_values(doc, field);
-                        for term in vals {
-                            let st = terms_map.entry(term).or_insert_with(|| new_state(&plan));
-                            st.count += weight;
-                            for (mi, spec) in plan.metrics.iter().enumerate() {
-                                Self::fold_mem_metric(doc, spec, &mut st.accs[mi]);
-                            }
-                        }
                     }
-                } else {
-                    for (di, doc) in self.mem().iter().enumerate() {
-                        // Top-level query filter: skip non-matching memtable docs
-                        // (segment rows are already gated inside `fused_seg_pass`).
-                        if let Some(q) = &self.top_filter_query {
-                            if !doc_matches_filter(doc, q) {
-                                continue;
-                            }
+                    let weight = doc_count_weight(doc);
+                    let vals = extract_field_values(doc, field);
+                    for term in vals {
+                        let st = if let Some(existing) = terms_map.get_mut(term.as_str()) {
+                            existing
+                        } else {
+                            terms_map
+                                .entry(Cow::Owned(term))
+                                .or_insert_with(|| new_state(&plan))
+                        };
+                        st.count += weight;
+                        for (mi, spec) in plan.metrics.iter().enumerate() {
+                            Self::fold_mem_metric(doc, spec, &mut st.accs[mi]);
                         }
-                        let weight = doc_count_weight(doc);
-                        let vals = extract_field_values(doc, field);
-                        for term in vals {
-                            let st = terms_map.entry(term).or_insert_with(|| new_state(&plan));
-                            st.count += weight;
-                            for (mi, spec) in plan.metrics.iter().enumerate() {
-                                Self::fold_mem_metric(doc, spec, &mut st.accs[mi]);
-                            }
-                            if let Some(spec) = &plan.top_hits {
-                                match extract_numeric(doc, &spec.sort_field) {
-                                    Some(v) => push_top(
-                                        &mut st.top,
-                                        spec.k,
-                                        spec.desc,
-                                        v,
-                                        di as u64,
-                                        DocRef::Mem(di),
-                                    ),
-                                    None => missing_sort_seen = true,
-                                }
+                        if let Some(spec) = &plan.top_hits {
+                            match extract_numeric(doc, &spec.sort_field) {
+                                Some(v) => push_top(
+                                    &mut st.top,
+                                    spec.k,
+                                    spec.desc,
+                                    v,
+                                    di as u64,
+                                    DocRef::Mem(di),
+                                ),
+                                None => missing_sort_seen = true,
                             }
                         }
                     }
@@ -3582,13 +3713,9 @@ impl<'a> FastCtx<'a> {
         // `apply_terms_size_pipeline` reproduces the exact ES single-shard
         // staging (shard cut → silent min drop → size cut) and returns the
         // REAL sum_other_doc_count — byte-identical to the brute run_terms.
-        let mut candidates: Vec<(String, TermState)> = terms_map.into_iter().collect();
-        candidates.sort_by(|a, b| {
-            cmp_by_orders(
-                &(a.0.clone(), a.1.count),
-                &(b.0.clone(), b.1.count),
-                &orders,
-            )
+        let mut candidates: Vec<(Cow<'_, str>, TermState)> = terms_map.into_iter().collect();
+        candidates.sort_unstable_by(|a, b| {
+            cmp_by_orders(a.0.as_ref(), a.1.count, b.0.as_ref(), b.1.count, &orders)
         });
         let shard_size_param: Option<usize> = params
             .get("shard_size")
@@ -3611,12 +3738,15 @@ impl<'a> FastCtx<'a> {
         for (key, st) in candidates {
             // #864: a keyword column's keys are strings (`is_bool` marks the
             // boolean-column case, which still renders true/false → 1/0).
-            let (typed_key, key_as_string) = typed_term_key(&key, !is_bool);
+            let (typed_key, key_as_string) = typed_term_key(key.as_ref(), !is_bool);
             let mut bucket = Map::new();
             bucket.insert("key".to_string(), typed_key);
-            bucket.insert("__xy_terms_key__".to_string(), json!(key));
+            bucket.insert(
+                "__xy_terms_key__".to_string(),
+                Value::String(key.into_owned()),
+            );
             if let Some(kas) = key_as_string {
-                bucket.insert("key_as_string".to_string(), json!(kas));
+                bucket.insert("key_as_string".to_string(), Value::String(kas));
             }
             bucket.insert("doc_count".to_string(), json!(st.count));
             let th = match &plan.top_hits {
@@ -3624,6 +3754,182 @@ impl<'a> FastCtx<'a> {
                 None => None,
             };
             self.finish_bucket(&mut bucket, &plan, &st.accs, th);
+            buckets.push(Value::Object(bucket));
+        }
+        let buckets = apply_bucket_pipeline_ops(buckets, sub);
+
+        Some(json!({
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": sum_other_doc_count,
+            "buckets": buckets
+        }))
+    }
+
+    /// Lightweight fast path for plain unfiltered `terms` aggs (no sub-metrics,
+    /// no `top_hits`, no top filter).  Uses `FxHashMap<Cow<'_, str>, u64>`
+    /// (8-byte values vs 56-byte `TermState`) borrowing `&str` directly from
+    /// segment term dictionaries — zero String allocations during multi-segment
+    /// merging and sorting; only the final top-`size` buckets allocate strings.
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    fn exec_terms_plain(
+        &self,
+        field: &str,
+        is_bool: bool,
+        params: &Value,
+        sub: Option<&Value>,
+        orders: &[(&str, bool)],
+        cap: Option<usize>,
+        min_doc_count: u64,
+        bucket_cap: usize,
+        plan: &SubPlan,
+    ) -> Option<Value> {
+        const BOOL_TERMS: [&str; 2] = ["false", "true"];
+        let mut candidates: Vec<(Cow<'_, str>, u64)> =
+            if self.segs.len() == 1 && self.idx.memtable.doc_count() == 0 {
+                // Single-segment drained corpus: every term in the dictionary is
+                // already unique, so skip the HashMap merge entirely.
+                match self.segs[0].col(field) {
+                    Some(Column::Keyword(k)) => k
+                        .per_ord_count
+                        .iter()
+                        .enumerate()
+                        .filter(|&(_, &cnt)| cnt > 0)
+                        .map(|(ord, &cnt)| (Cow::Borrowed(k.terms[ord].as_str()), cnt as u64))
+                        .collect(),
+                    Some(Column::Numeric(n)) if is_bool => {
+                        let zeros = n.range_count(0.0, 0.0, true, true);
+                        let ones = n.range_count(1.0, 1.0, true, true);
+                        if zeros + ones != n.live_count {
+                            return None;
+                        }
+                        let mut out = Vec::with_capacity(2);
+                        if zeros > 0 {
+                            out.push((Cow::Borrowed(BOOL_TERMS[0]), zeros));
+                        }
+                        if ones > 0 {
+                            out.push((Cow::Borrowed(BOOL_TERMS[1]), ones));
+                        }
+                        out
+                    }
+                    None => Vec::new(),
+                    _ => return None,
+                }
+            } else {
+                let mut counts_map: FxHashMap<Cow<'_, str>, u64> = FxHashMap::default();
+                for seg in &self.segs {
+                    let Some(col) = seg.col(field) else {
+                        continue;
+                    };
+                    match col {
+                        Column::Keyword(k) => {
+                            if counts_map.is_empty() && !k.terms.is_empty() {
+                                counts_map.reserve(k.terms.len());
+                            }
+                            for (ord, &cnt) in k.per_ord_count.iter().enumerate() {
+                                if cnt > 0 {
+                                    let term = k.terms[ord].as_str();
+                                    if let Some(c) = counts_map.get_mut(term) {
+                                        *c += cnt as u64;
+                                    } else {
+                                        counts_map.insert(Cow::Borrowed(term), cnt as u64);
+                                    }
+                                }
+                            }
+                        }
+                        Column::Numeric(n) if is_bool => {
+                            let zeros = n.range_count(0.0, 0.0, true, true);
+                            let ones = n.range_count(1.0, 1.0, true, true);
+                            if zeros + ones != n.live_count {
+                                return None;
+                            }
+                            for (ord, &cnt) in [zeros, ones].iter().enumerate() {
+                                if cnt > 0 {
+                                    let term = BOOL_TERMS[ord];
+                                    if let Some(c) = counts_map.get_mut(term) {
+                                        *c += cnt;
+                                    } else {
+                                        counts_map.insert(Cow::Borrowed(term), cnt);
+                                    }
+                                }
+                            }
+                        }
+                        _ => return None,
+                    }
+                }
+                // Only touch the memtable when it actually holds buffered docs;
+                // `terms_counts_columnar` fans out via rayon across all shards even
+                // when empty.
+                if self.idx.memtable.doc_count() > 0 {
+                    let mem_columnar: Option<(std::collections::HashMap<String, u64>, u64)> =
+                        if self.mem_live_gate.is_none() && !field.contains('.') {
+                            self.idx.memtable.terms_counts_columnar(field)
+                        } else {
+                            None
+                        };
+                    match mem_columnar {
+                        Some((counts, _missing)) => {
+                            for (term, cnt) in counts {
+                                if cnt > 0 {
+                                    if let Some(c) = counts_map.get_mut(term.as_str()) {
+                                        *c += cnt;
+                                    } else {
+                                        counts_map.insert(Cow::Owned(term), cnt);
+                                    }
+                                }
+                            }
+                        }
+                        None => {
+                            for doc in self.mem().iter() {
+                                let weight = doc_count_weight(doc);
+                                let vals = extract_field_values(doc, field);
+                                for term in vals {
+                                    if let Some(c) = counts_map.get_mut(term.as_str()) {
+                                        *c += weight;
+                                    } else {
+                                        counts_map.insert(Cow::Owned(term), weight);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                counts_map.into_iter().collect()
+            };
+        candidates
+            .sort_unstable_by(|a, b| cmp_by_orders(a.0.as_ref(), a.1, b.0.as_ref(), b.1, orders));
+        let shard_size_param: Option<usize> = params
+            .get("shard_size")
+            .and_then(Value::as_u64)
+            .map(|v| v as usize);
+        let (candidates, sum_other_doc_count) = crate::aggs::apply_terms_size_pipeline(
+            candidates,
+            |r| r.1,
+            cap,
+            shard_size_param,
+            min_doc_count,
+        );
+        if candidates.len() > bucket_cap {
+            return None;
+        }
+
+        let mut buckets: Vec<Value> = Vec::with_capacity(candidates.len());
+        for (key, count) in candidates {
+            let key_str = key.as_ref();
+            let (typed_key, key_as_string) = typed_term_key(key_str, !is_bool);
+            let mut bucket = Map::new();
+            bucket.insert("key".to_string(), typed_key);
+            bucket.insert(
+                "__xy_terms_key__".to_string(),
+                Value::String(key.into_owned()),
+            );
+            if let Some(kas) = key_as_string {
+                bucket.insert("key_as_string".to_string(), Value::String(kas));
+            }
+            bucket.insert("doc_count".to_string(), json!(count));
+            if !plan.pipelines.is_empty() {
+                self.finish_bucket(&mut bucket, plan, &[], None);
+            }
             buckets.push(Value::Object(bucket));
         }
         let buckets = apply_bucket_pipeline_ops(buckets, sub);
@@ -3681,17 +3987,31 @@ impl<'a> FastCtx<'a> {
             _ => return None,
         }
 
+        // [#1260] delete-blind summary — under the admission gate this
+        // executor has no exact memtable arm, so it bails whole (same as its
+        // array-valued-field bailout below).
+        if self.mem_live_gate.is_some() {
+            return None;
+        }
         // Whole-corpus per-term counts (identical to `exec_terms`' `!has_row_work`
         // shortcut): segments' `per_ord_count` + the memtable columnar folder.
-        let mut counts: HashMap<String, u64> = HashMap::new();
+        let mut counts: FxHashMap<Cow<'_, str>, u64> = FxHashMap::default();
         for seg in &self.segs {
             match seg.col(field) {
                 Some(Column::Keyword(k)) => {
+                    if counts.is_empty() && !k.terms.is_empty() {
+                        counts.reserve(k.terms.len());
+                    }
                     for (ord, &cnt) in k.per_ord_count.iter().enumerate() {
                         // Skip empty-string values — `run_rare_terms` drops them
                         // (`extract_field_values` → `if v.is_empty() continue`).
-                        if cnt > 0 && !k.terms[ord].is_empty() {
-                            *counts.entry(k.terms[ord].clone()).or_default() += cnt as u64;
+                        let term = k.terms[ord].as_str();
+                        if cnt > 0 && !term.is_empty() {
+                            if let Some(c) = counts.get_mut(term) {
+                                *c += cnt as u64;
+                            } else {
+                                counts.insert(Cow::Borrowed(term), cnt as u64);
+                            }
                         }
                     }
                 }
@@ -3699,45 +4019,43 @@ impl<'a> FastCtx<'a> {
                 _ => return None, // non-keyword column for a keyword field → bail
             }
         }
-        // [#1260] delete-blind summary — under the admission gate this
-        // executor has no exact memtable arm, so it bails whole (same as its
-        // array-valued-field bailout immediately below).
-        let mem_summary = if self.mem_live_gate.is_some() {
-            None
-        } else {
-            self.idx.memtable.terms_counts_columnar(field)
-        };
-        match mem_summary {
-            Some((mem_counts, _missing)) => {
-                for (term, cnt) in mem_counts {
-                    if cnt > 0 && !term.is_empty() {
-                        *counts.entry(term).or_default() += cnt;
+        if self.idx.memtable.doc_count() > 0 {
+            match self.idx.memtable.terms_counts_columnar(field) {
+                Some((mem_counts, _missing)) => {
+                    for (term, cnt) in mem_counts {
+                        if cnt > 0 && !term.is_empty() {
+                            if let Some(c) = counts.get_mut(term.as_str()) {
+                                *c += cnt;
+                            } else {
+                                counts.insert(Cow::Owned(term), cnt);
+                            }
+                        }
                     }
                 }
+                // Array-valued field / `_doc_count` weights the columnar folder
+                // can't reproduce → exact brute.
+                None => return None,
             }
-            // Array-valued field / `_doc_count` weights the columnar folder
-            // can't reproduce → exact brute.
-            None => return None,
         }
 
         // Rare filter + brute ordering (`count asc, key asc`, no truncation —
         // rare_terms has no `size`), mirroring `run_rare_terms`.
-        let mut entries: Vec<(String, u64)> = counts
+        let mut entries: Vec<(Cow<'_, str>, u64)> = counts
             .into_iter()
             .filter(|(_, c)| *c <= max_doc_count)
             .collect();
-        entries.sort_by(|a, b| a.1.cmp(&b.1).then_with(|| a.0.cmp(&b.0)));
+        entries.sort_unstable_by(|a, b| a.1.cmp(&b.1).then_with(|| a.0.as_ref().cmp(b.0.as_ref())));
 
         let buckets: Vec<Value> = entries
             .into_iter()
             .map(|(key, count)| {
                 // #864: exec_rare_terms is keyword-only (guarded above), so the
                 // keys are always strings.
-                let (typed_key, key_as_string) = typed_term_key(&key, true);
+                let (typed_key, key_as_string) = typed_term_key(key.as_ref(), true);
                 let mut b = Map::new();
                 b.insert("key".to_string(), typed_key);
                 if let Some(kas) = key_as_string {
-                    b.insert("key_as_string".to_string(), json!(kas));
+                    b.insert("key_as_string".to_string(), Value::String(kas));
                 }
                 b.insert("doc_count".to_string(), json!(count));
                 Value::Object(b)
@@ -3995,15 +4313,27 @@ impl<'a> FastCtx<'a> {
         let nanos_digits = if nanos_digits >= 9 { 9 } else { 3 };
         let render = |ms: i64| -> String { render_iso_date(ms, nanos_digits, None) };
 
-        // Parallel pre-warm of the per-segment date-ordinal cache (chrono
-        // parsing of every distinct term is the dominant first-call cost).
+        // Parallel pre-warm of the per-segment date-ordinal cache only when
+        // >= 2 cacheable keyword segments are cold misses.
         {
-            use rayon::prelude::*;
-            self.segs.par_iter().for_each(|seg| {
-                if matches!(seg.col(field), Some(Column::Keyword(_))) {
-                    let _ = self.date_sorted_prefix(seg, field);
+            let mut cold: Vec<usize> = Vec::new();
+            for (si, seg) in self.segs.iter().enumerate() {
+                if seg.row_map.is_none()
+                    && matches!(seg.col(field), Some(Column::Keyword(_)))
+                    && !self
+                        .idx
+                        .fast_date_sorted_cache
+                        .contains_key(&(seg.id.to_string(), field.to_string()))
+                {
+                    cold.push(si);
                 }
-            });
+            }
+            if cold.len() >= 2 {
+                use rayon::prelude::*;
+                cold.par_iter().for_each(|&si| {
+                    let _ = self.date_sorted_prefix(&self.segs[si], field);
+                });
+            }
         }
         // Per-segment sorted (ms, prefix-count) arrays (cached on the Index):
         // each range is answered with two binary searches instead of a walk
@@ -4122,8 +4452,8 @@ impl<'a> FastCtx<'a> {
 
     /// Cached ord → epoch-ms mapping for a keyword date column.
     /// `i64::MIN` marks unparseable terms.
-    fn date_ord_index(&self, seg: &SegEntry, field: &str) -> Option<std::sync::Arc<Vec<i64>>> {
-        let key = (seg.id.clone(), field.to_string());
+    fn date_ord_index(&self, seg: &SegEntry<'_>, field: &str) -> Option<std::sync::Arc<Vec<i64>>> {
+        let key = (seg.id.to_string(), field.to_string());
         let cacheable = seg.row_map.is_none();
         if cacheable {
             if let Some(v) = self.idx.fast_date_cache.get(&key) {
@@ -4153,10 +4483,10 @@ impl<'a> FastCtx<'a> {
     /// brute/date_range walk exactly.
     fn date_sorted_prefix(
         &self,
-        seg: &SegEntry,
+        seg: &SegEntry<'_>,
         field: &str,
     ) -> Option<std::sync::Arc<(Vec<i64>, Vec<u64>)>> {
-        let key = (seg.id.clone(), field.to_string());
+        let key = (seg.id.to_string(), field.to_string());
         let cacheable = seg.row_map.is_none();
         if cacheable {
             if let Some(v) = self.idx.fast_date_sorted_cache.get(&key) {
@@ -4905,26 +5235,38 @@ impl<'a> FastCtx<'a> {
             }
         };
 
-        // Parallel pre-warm of the per-segment date-ordinal cache (chrono
-        // parsing of every distinct term is the dominant first-call cost).
+        // Parallel pre-warm of the per-segment date-ordinal cache only when
+        // >= 2 cacheable keyword segments are cold misses.
         {
-            use rayon::prelude::*;
-            self.segs.par_iter().for_each(|seg| {
-                if matches!(seg.col(field), Some(Column::Keyword(_))) {
-                    let _ = self.date_ord_index(seg, field);
+            let mut cold: Vec<usize> = Vec::new();
+            for (si, seg) in self.segs.iter().enumerate() {
+                if seg.row_map.is_none()
+                    && matches!(seg.col(field), Some(Column::Keyword(_)))
+                    && !self
+                        .idx
+                        .fast_date_cache
+                        .contains_key(&(seg.id.to_string(), field.to_string()))
+                {
+                    cold.push(si);
                 }
-            });
+            }
+            if cold.len() >= 2 {
+                use rayon::prelude::*;
+                cold.par_iter().for_each(|&si| {
+                    let _ = self.date_ord_index(&self.segs[si], field);
+                });
+            }
         }
         let plan = self.plan_subs(sub, false)?;
         let has_row_work = !plan.metrics.is_empty();
 
         // Global bucket table.
-        let mut bucket_ids: HashMap<i64, usize> = HashMap::new();
+        let mut bucket_ids: FxHashMap<i64, usize> = FxHashMap::default();
         let mut bucket_keys: Vec<i64> = Vec::new();
         let mut counts: Vec<u64> = Vec::new();
         let mut accs: Vec<Vec<MetricAcc>> = plan.metrics.iter().map(|_| Vec::new()).collect();
         let ensure_bucket = |key: i64,
-                             bucket_ids: &mut HashMap<i64, usize>,
+                             bucket_ids: &mut FxHashMap<i64, usize>,
                              bucket_keys: &mut Vec<i64>,
                              counts: &mut Vec<u64>,
                              accs: &mut Vec<Vec<MetricAcc>>|
@@ -5125,42 +5467,85 @@ impl<'a> FastCtx<'a> {
             }
         }
         // Numeric (epoch-millis) date column: bucket the doc-values integers
-        // directly — no chrono parse, no per-ord run memo (values are ~unique
-        // per doc). Segments are keyword XOR numeric for a field, so exactly
-        // one of these two loops does work. Counts are bumped here; sub-metrics
-        // fold via `fused_seg_pass`, mirroring the keyword arm above.
+        // directly — no chrono parse.  Segments are keyword XOR numeric for a
+        // field, so exactly one of these two loops does work.  Counts are
+        // bumped here; sub-metrics fold via `fused_seg_pass`, mirroring the
+        // keyword arm above.
         for si in 0..unfiltered_segs {
             let seg = &self.segs[si];
             let Some(Column::Numeric(n)) = seg.col(field) else {
                 continue;
             };
-            let mut row_slot: Vec<i32> = Vec::with_capacity(seg.docs as usize);
-            for row in 0..seg.docs {
-                match n.get(row) {
-                    // `NumericColumn::data` stores f64 BITS (see its doc comment
-                    // + `exec_vwh`), not the raw integer — decode to the epoch-ms
-                    // value before bucketing.
-                    Some(bits) => {
-                        let ms = f64::from_bits(bits as u64) as i64;
-                        let key = bucket_of(ms);
-                        let slot = ensure_bucket(
-                            key,
-                            &mut bucket_ids,
-                            &mut bucket_keys,
-                            &mut counts,
-                            &mut accs,
-                        ) as i32;
-                        counts[slot as usize] += 1;
-                        row_slot.push(slot);
+            let mut row_slot: Vec<i32> = if has_row_work {
+                Vec::with_capacity(seg.docs as usize)
+            } else {
+                Vec::new()
+            };
+            let mut run: Option<(i64, i64, usize)> = None;
+            if n.null_bitmap.is_empty() {
+                for &bits in n.data.iter().take(seg.docs as usize) {
+                    let ms = f64::from_bits(bits as u64) as i64;
+                    let slot = match run {
+                        Some((start, end, slot)) if ms >= start && ms < end => slot,
+                        _ => {
+                            let key = bucket_of(ms);
+                            let slot = ensure_bucket(
+                                key,
+                                &mut bucket_ids,
+                                &mut bucket_keys,
+                                &mut counts,
+                                &mut accs,
+                            );
+                            run = Some((key, next_bucket(key), slot));
+                            slot
+                        }
+                    };
+                    counts[slot] += 1;
+                    if has_row_work {
+                        row_slot.push(slot as i32);
                     }
-                    None => row_slot.push(-1),
+                }
+            } else {
+                for row in 0..seg.docs {
+                    match n.get(row) {
+                        // `NumericColumn::data` stores f64 BITS (see its doc comment
+                        // + `exec_vwh`), not the raw integer — decode to the epoch-ms
+                        // value before bucketing.
+                        Some(bits) => {
+                            let ms = f64::from_bits(bits as u64) as i64;
+                            let slot = match run {
+                                Some((start, end, slot)) if ms >= start && ms < end => slot,
+                                _ => {
+                                    let key = bucket_of(ms);
+                                    let slot = ensure_bucket(
+                                        key,
+                                        &mut bucket_ids,
+                                        &mut bucket_keys,
+                                        &mut counts,
+                                        &mut accs,
+                                    );
+                                    run = Some((key, next_bucket(key), slot));
+                                    slot
+                                }
+                            };
+                            counts[slot] += 1;
+                            if has_row_work {
+                                row_slot.push(slot as i32);
+                            }
+                        }
+                        None => {
+                            if has_row_work {
+                                row_slot.push(-1);
+                            }
+                        }
+                    }
                 }
             }
             if !has_row_work {
                 continue;
             }
             let n_slots = bucket_keys.len();
-            let mut tops: Vec<Vec<(f64, u64, DocRef)>> = vec![Vec::new(); n_slots.max(1)];
+            let mut tops: Vec<Vec<(f64, u64, DocRef)>> = Vec::new();
             {
                 let mut slot_of_row = |row: u32| -> Option<usize> {
                     let s = *row_slot.get(row as usize)?;
@@ -5186,36 +5571,38 @@ impl<'a> FastCtx<'a> {
         // bucket dedup. Under a filter only the matching docs fold: the
         // O(matching) columnar candidates when the filter columnarises, else
         // the full walk, both re-checked against the JSON matcher.
-        let mem_docs: Box<dyn Iterator<Item = &Value> + '_> =
-            match (self.filtered_mem(), self.top_filter_query.as_ref()) {
-                (Some(fdocs), Some(_)) => Box::new(fdocs.iter().map(|(_, d)| d.as_ref())),
-                _ => self.mem().iter(),
-            };
-        for doc in mem_docs {
-            if let Some(q) = &self.top_filter_query {
-                if !doc_matches_filter(doc, q) {
-                    continue;
+        if self.idx.memtable.doc_count() > 0 {
+            let mem_docs: Box<dyn Iterator<Item = &Value> + '_> =
+                match (self.filtered_mem(), self.top_filter_query) {
+                    (Some(fdocs), Some(_)) => Box::new(fdocs.iter().map(|(_, d)| d.as_ref())),
+                    _ => self.mem().iter(),
+                };
+            for doc in mem_docs {
+                if let Some(q) = self.top_filter_query {
+                    if !doc_matches_filter(doc, q) {
+                        continue;
+                    }
                 }
-            }
-            let raws = extract_date_ms_values(doc, field);
-            let weight = doc_count_weight(doc);
-            let mut seen: Vec<i64> = Vec::with_capacity(raws.len());
-            for ms in raws {
-                let key = bucket_of(ms);
-                if seen.contains(&key) {
-                    continue;
-                }
-                seen.push(key);
-                let slot = ensure_bucket(
-                    key,
-                    &mut bucket_ids,
-                    &mut bucket_keys,
-                    &mut counts,
-                    &mut accs,
-                );
-                counts[slot] += weight;
-                for (mi, spec) in plan.metrics.iter().enumerate() {
-                    Self::fold_mem_metric(doc, spec, &mut accs[mi][slot]);
+                let raws = extract_date_ms_values(doc, field);
+                let weight = doc_count_weight(doc);
+                let mut seen: Vec<i64> = Vec::with_capacity(raws.len());
+                for ms in raws {
+                    let key = bucket_of(ms);
+                    if seen.contains(&key) {
+                        continue;
+                    }
+                    seen.push(key);
+                    let slot = ensure_bucket(
+                        key,
+                        &mut bucket_ids,
+                        &mut bucket_keys,
+                        &mut counts,
+                        &mut accs,
+                    );
+                    counts[slot] += weight;
+                    for (mi, spec) in plan.metrics.iter().enumerate() {
+                        Self::fold_mem_metric(doc, spec, &mut accs[mi][slot]);
+                    }
                 }
             }
         }
@@ -5384,12 +5771,12 @@ impl<'a> FastCtx<'a> {
         let plan = self.plan_subs(sub, false)?;
         let has_row_work = !plan.metrics.is_empty();
 
-        let mut bucket_ids: HashMap<i64, usize> = HashMap::new();
+        let mut bucket_ids: FxHashMap<i64, usize> = FxHashMap::default();
         let mut bucket_keys: Vec<i64> = Vec::new();
         let mut counts: Vec<u64> = Vec::new();
         let mut accs: Vec<Vec<MetricAcc>> = plan.metrics.iter().map(|_| Vec::new()).collect();
         let ensure_bucket = |key: i64,
-                             bucket_ids: &mut HashMap<i64, usize>,
+                             bucket_ids: &mut FxHashMap<i64, usize>,
                              bucket_keys: &mut Vec<i64>,
                              counts: &mut Vec<u64>,
                              accs: &mut Vec<Vec<MetricAcc>>|
@@ -5411,34 +5798,77 @@ impl<'a> FastCtx<'a> {
             let Some(Column::Numeric(n)) = seg.col(field) else {
                 continue;
             };
-            let mut row_slot: Vec<i32> = Vec::with_capacity(seg.docs as usize);
-            for row in 0..seg.docs {
-                match n.get(row) {
-                    // `NumericColumn::data` stores f64 BITS (see its doc
-                    // comment) — decode to the real value before bucketing.
-                    // Unlike date_histogram (epoch-ms integers) histogram keeps
-                    // the fractional value, so DO NOT truncate to i64 here.
-                    Some(bits) => {
-                        let v = f64::from_bits(bits as u64);
-                        let key = key_of(v);
-                        let slot = ensure_bucket(
-                            key,
-                            &mut bucket_ids,
-                            &mut bucket_keys,
-                            &mut counts,
-                            &mut accs,
-                        ) as i32;
-                        counts[slot as usize] += 1;
-                        row_slot.push(slot);
+            let mut row_slot: Vec<i32> = if has_row_work {
+                Vec::with_capacity(seg.docs as usize)
+            } else {
+                Vec::new()
+            };
+            let mut last: Option<(i64, usize)> = None;
+            if n.null_bitmap.is_empty() {
+                for &bits in n.data.iter().take(seg.docs as usize) {
+                    let v = f64::from_bits(bits as u64);
+                    let key = key_of(v);
+                    let slot = match last {
+                        Some((lk, ls)) if lk == key => ls,
+                        _ => {
+                            let s = ensure_bucket(
+                                key,
+                                &mut bucket_ids,
+                                &mut bucket_keys,
+                                &mut counts,
+                                &mut accs,
+                            );
+                            last = Some((key, s));
+                            s
+                        }
+                    };
+                    counts[slot] += 1;
+                    if has_row_work {
+                        row_slot.push(slot as i32);
                     }
-                    None => row_slot.push(-1),
+                }
+            } else {
+                for row in 0..seg.docs {
+                    match n.get(row) {
+                        // `NumericColumn::data` stores f64 BITS (see its doc
+                        // comment) — decode to the real value before bucketing.
+                        // Unlike date_histogram (epoch-ms integers) histogram keeps
+                        // the fractional value, so DO NOT truncate to i64 here.
+                        Some(bits) => {
+                            let v = f64::from_bits(bits as u64);
+                            let key = key_of(v);
+                            let slot = match last {
+                                Some((lk, ls)) if lk == key => ls,
+                                _ => {
+                                    let s = ensure_bucket(
+                                        key,
+                                        &mut bucket_ids,
+                                        &mut bucket_keys,
+                                        &mut counts,
+                                        &mut accs,
+                                    );
+                                    last = Some((key, s));
+                                    s
+                                }
+                            };
+                            counts[slot] += 1;
+                            if has_row_work {
+                                row_slot.push(slot as i32);
+                            }
+                        }
+                        None => {
+                            if has_row_work {
+                                row_slot.push(-1);
+                            }
+                        }
+                    }
                 }
             }
             if !has_row_work {
                 continue;
             }
             let n_slots = bucket_keys.len();
-            let mut tops: Vec<Vec<(f64, u64, DocRef)>> = vec![Vec::new(); n_slots.max(1)];
+            let mut tops: Vec<Vec<(f64, u64, DocRef)>> = Vec::new();
             {
                 let mut slot_of_row = |row: u32| -> Option<usize> {
                     let s = *row_slot.get(row as usize)?;
@@ -5462,29 +5892,31 @@ impl<'a> FastCtx<'a> {
 
         // Memtable docs — brute multi-value numeric extraction with per-doc
         // bucket dedup, matching `run_histogram`. No `missing` fold (bailed).
-        for doc in self.mem().iter() {
-            let nums = extract_numeric_values(doc, field);
-            if nums.is_empty() {
-                continue;
-            }
-            let weight = doc_count_weight(doc);
-            let mut seen: Vec<i64> = Vec::with_capacity(nums.len());
-            for v in nums {
-                let key = key_of(v);
-                if seen.contains(&key) {
+        if self.idx.memtable.doc_count() > 0 {
+            for doc in self.mem().iter() {
+                let nums = extract_numeric_values(doc, field);
+                if nums.is_empty() {
                     continue;
                 }
-                seen.push(key);
-                let slot = ensure_bucket(
-                    key,
-                    &mut bucket_ids,
-                    &mut bucket_keys,
-                    &mut counts,
-                    &mut accs,
-                );
-                counts[slot] += weight;
-                for (mi, spec) in plan.metrics.iter().enumerate() {
-                    Self::fold_mem_metric(doc, spec, &mut accs[mi][slot]);
+                let weight = doc_count_weight(doc);
+                let mut seen: Vec<i64> = Vec::with_capacity(nums.len());
+                for v in nums {
+                    let key = key_of(v);
+                    if seen.contains(&key) {
+                        continue;
+                    }
+                    seen.push(key);
+                    let slot = ensure_bucket(
+                        key,
+                        &mut bucket_ids,
+                        &mut bucket_keys,
+                        &mut counts,
+                        &mut accs,
+                    );
+                    counts[slot] += weight;
+                    for (mi, spec) in plan.metrics.iter().enumerate() {
+                        Self::fold_mem_metric(doc, spec, &mut accs[mi][slot]);
+                    }
                 }
             }
         }
@@ -5658,17 +6090,17 @@ fn sort_top(buf: &mut [(f64, u64, DocRef)], desc: bool) {
 
 /// Parse a terms `order` param into (path, asc) entries — mirror of the
 /// closure in `run_terms`.
-fn parse_orders(params: &Value) -> Vec<(String, bool)> {
+fn parse_orders(params: &Value) -> Vec<(&str, bool)> {
     let order = match params.get("order") {
         Some(v) => v,
         None => return Vec::new(),
     };
-    let mut out: Vec<(String, bool)> = Vec::new();
+    let mut out: Vec<(&str, bool)> = Vec::new();
     match order {
         Value::Object(o) => {
             for (k, v) in o {
                 let asc = v.as_str().map(|s| s == "asc").unwrap_or(false);
-                out.push((k.clone(), asc));
+                out.push((k.as_str(), asc));
             }
         }
         Value::Array(arr) => {
@@ -5676,7 +6108,7 @@ fn parse_orders(params: &Value) -> Vec<(String, bool)> {
                 if let Some(o) = item.as_object() {
                     for (k, v) in o {
                         let asc = v.as_str().map(|s| s == "asc").unwrap_or(false);
-                        out.push((k.clone(), asc));
+                        out.push((k.as_str(), asc));
                     }
                 }
             }
@@ -5687,27 +6119,30 @@ fn parse_orders(params: &Value) -> Vec<(String, bool)> {
 }
 
 /// `cmp_terms_by_orders` for (key, count) with no sub-agg entries.
+#[inline]
 fn cmp_by_orders(
-    a: &(String, u64),
-    b: &(String, u64),
-    orders: &[(String, bool)],
+    a_key: &str,
+    a_count: u64,
+    b_key: &str,
+    b_count: u64,
+    orders: &[(&str, bool)],
 ) -> std::cmp::Ordering {
     use std::cmp::Ordering;
     if orders.is_empty() {
-        return b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0));
+        return b_count.cmp(&a_count).then_with(|| a_key.cmp(b_key));
     }
-    for (path, asc) in orders {
-        let ord = match path.as_str() {
-            "_count" => a.1.cmp(&b.1),
-            "_key" => a.0.cmp(&b.0),
+    for &(path, asc) in orders {
+        let ord = match path {
+            "_count" => a_count.cmp(&b_count),
+            "_key" => a_key.cmp(b_key),
             _ => Ordering::Equal,
         };
-        let ord = if *asc { ord } else { ord.reverse() };
+        let ord = if asc { ord } else { ord.reverse() };
         if ord != Ordering::Equal {
             return ord;
         }
     }
-    a.0.cmp(&b.0)
+    a_key.cmp(b_key)
 }
 
 /// Composite key comparison for terms-only sources (mirror of the brute
@@ -6052,7 +6487,7 @@ fn compile_pred(filter: &Value) -> Option<Pred> {
 /// `None` bails the whole request to the exact brute path.
 fn miss_is_genuinely_empty<'a>(
     field: &str,
-    segs: &[SegEntry],
+    segs: &[SegEntry<'_>],
     mapped_fields: &MappedFields,
 ) -> Option<SegPred<'a>> {
     if field_needs_brute_fallback(field, segs, mapped_fields) {
@@ -6098,7 +6533,7 @@ enum SegPred<'a> {
 fn resolve_pred<'a>(
     cols: &'a super::DocValueMap,
     pred: &Pred,
-    segs: &[SegEntry],
+    segs: &[SegEntry<'_>],
     mapped_fields: &MappedFields,
 ) -> Option<SegPred<'a>> {
     Some(match pred {
@@ -6704,7 +7139,7 @@ mod range_kw_tests {
         let mut m = std::collections::BTreeMap::new();
         m.insert("extension".to_string(), Column::Keyword(k));
         let seg = SegEntry {
-            id: "seg1".to_string(),
+            id: Cow::Borrowed("seg1"),
             cols: crate::segment_cache_budget::CacheResident::uncached(m),
             docs: 2,
             ghosts: None,
@@ -6881,9 +7316,9 @@ mod range_kw_tests {
         );
     }
 
-    fn seg_with_cols(cols: std::collections::BTreeMap<String, Column>) -> SegEntry {
+    fn seg_with_cols(cols: std::collections::BTreeMap<String, Column>) -> SegEntry<'static> {
         SegEntry {
-            id: "seg1".to_string(),
+            id: Cow::Borrowed("seg1"),
             cols: crate::segment_cache_budget::CacheResident::uncached(cols),
             docs: 1,
             ghosts: None,
