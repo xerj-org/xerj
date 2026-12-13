@@ -2042,6 +2042,42 @@ impl Es {
         Ok((status, resp.json().unwrap_or(Value::Null)))
     }
 
+    /// The index's own `_settings` document, or `None` when the index does not
+    /// exist yet. Existence is a separate `HEAD`: the engine's wire-compat
+    /// layer answers `GET /<index>/_settings` for a missing index with 200 and
+    /// a synthetic body (no `analysis` key), which is indistinguishable from a
+    /// fresh `standard` index, so the GET alone cannot tell "new" from
+    /// "created with the default analyzer" — and treating "new" as "standard"
+    /// would report drift on every first run. Every non-404 failure is
+    /// propagated; one attempt, the caller asks once per dataset.
+    pub fn index_settings(&self, index: &str) -> Result<Option<Value>> {
+        let head_path = format!("/{index}");
+        let (head_status, _) = self.request_json("HEAD", &head_path, None)?;
+        if head_status == 404 {
+            return Ok(None);
+        }
+        if !(200..300).contains(&head_status) {
+            anyhow::bail!(
+                "{}{} returned HTTP {} on HEAD",
+                self.base,
+                head_path,
+                head_status
+            );
+        }
+        let path = format!("/{index}/_settings");
+        let (status, body) = self.request_json("GET", &path, None)?;
+        if !(200..300).contains(&status) {
+            anyhow::bail!(
+                "{}{} returned HTTP {}: {}",
+                self.base,
+                path,
+                status,
+                body
+            );
+        }
+        Ok(Some(body))
+    }
+
     /// One attempt of a retried request, classified.
     fn attempt_from<T>(
         what: &str,
