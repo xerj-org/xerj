@@ -715,11 +715,22 @@ pub fn reconcile_groups(
         .iter()
         .map(|group| group.content_id.clone())
         .collect();
+    let surviving_paths: HashSet<String> = desired
+        .iter()
+        .flat_map(|group| group.paths.iter().map(|path| path.path_id.clone()))
+        .collect();
     let mut old_by_path = HashMap::new();
     for group in previous {
+        let mut assigned_successor = false;
         for path in group.all_paths() {
+            let owner = if surviving_paths.contains(path.path_id.as_str()) && !assigned_successor {
+                assigned_successor = true;
+                Some(group)
+            } else {
+                None
+            };
             anyhow::ensure!(
-                old_by_path.insert(path.path_id.as_str(), group).is_none(),
+                old_by_path.insert(path.path_id.as_str(), owner).is_none(),
                 "native path identity belongs to multiple committed groups"
             );
         }
@@ -734,7 +745,7 @@ pub fn reconcile_groups(
         let content_owner = old_by_content.get(candidate.content_id.as_str()).copied();
         let mut path_owners: BTreeSet<&str> = std::iter::once(&canonical)
             .chain(aliases.iter())
-            .filter_map(|path| old_by_path.get(path.path_id.as_str()).copied())
+            .filter_map(|path| old_by_path.get(path.path_id.as_str()).copied().flatten())
             .filter(|owner| !surviving_content.contains(owner.content_id.as_str()))
             .map(|owner| owner.group_id.as_str())
             .collect();
@@ -1824,6 +1835,67 @@ mod tests {
             result
                 .iter()
                 .find(|group| group.content_id == "old-content")
+                .unwrap()
+                .group_id,
+            "logical"
+        );
+    }
+
+    #[test]
+    fn diverging_identical_files_reconcile_without_claiming_group_twice() {
+        // #3831: two identical files share one group (`canonical` + `aliases`).
+        // When both paths are modified to distinct new contents and the old
+        // shared content no longer survives at any path, only the lowest-ranked
+        // surviving path inherits the historical group ID (regardless of how
+        // the new content IDs sort), and the other diverging path receives a
+        // fresh deterministic group ID.
+        let mut old = group("logical", "shared-v1", path("61", false));
+        old.aliases = vec![path("62", false), path("63", false)];
+
+        for (content_61, content_62) in [("zzz-new-a", "aaa-new-b"), ("aaa-new-a", "zzz-new-b")] {
+            let result = reconcile_groups(
+                std::slice::from_ref(&old),
+                vec![
+                    desired(content_61, vec![path("61", false)]),
+                    desired(content_62, vec![path("62", false)]),
+                ],
+            )
+            .unwrap();
+            assert_eq!(result.len(), 2);
+            let group_61 = result
+                .iter()
+                .find(|g| g.canonical == path("61", false))
+                .unwrap();
+            let group_62 = result
+                .iter()
+                .find(|g| g.canonical == path("62", false))
+                .unwrap();
+            assert_eq!(group_61.group_id, "logical");
+            assert!(group_62.group_id.starts_with("axg1-"));
+            assert_ne!(group_61.group_id, group_62.group_id);
+
+            let operations = plan_operations(std::slice::from_ref(&old), &result);
+            assert_eq!(operations.len(), 2);
+            assert!(operations
+                .iter()
+                .all(|op| op.kind == SyncOperationKind::Upsert));
+        }
+
+        // If the former canonical path (61) was deleted while two former
+        // aliases (62 and 63) diverged, the lowest-ranked surviving alias (62)
+        // inherits the group and 63 gets a fresh group ID.
+        let result_without_canonical = reconcile_groups(
+            std::slice::from_ref(&old),
+            vec![
+                desired("zzz-62", vec![path("62", false)]),
+                desired("aaa-63", vec![path("63", false)]),
+            ],
+        )
+        .unwrap();
+        assert_eq!(
+            result_without_canonical
+                .iter()
+                .find(|g| g.canonical == path("62", false))
                 .unwrap()
                 .group_id,
             "logical"
