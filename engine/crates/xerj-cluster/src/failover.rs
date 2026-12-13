@@ -1,4 +1,5 @@
-//! Primary failover: leader-side peer liveness and shard promotion.
+//! Primary failover: leader-side peer liveness, shard promotion, and
+//! replacement replica placement.
 //!
 //! Off unless [`crate::ClusterNode::set_primary_failover_timeout`] is given a
 //! timeout (server config `cluster.primary_failover_timeout_ms`, default 0).
@@ -16,9 +17,11 @@
 //! adopts its replica copy on a background task and refuses the shard's
 //! primary operations until that copy is done.
 //!
-//! What this does not do yet: the old primary is not re-added as a replica
-//! when it returns, a promoted shard runs with one copy fewer, and Raft
-//! membership itself does not change.
+//! After primary promotions (or when new members join), the failover task also
+//! asks [`crate::MetadataApplier::replica_replacements`] for any shard whose
+//! placed replicas fell below its configured `number_of_replicas`, and proposes
+//! `AssignReplica` commands to place replacement copies onto live healthy
+//! members that do not already hold the shard.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -106,7 +109,8 @@ fn check_interval(timeout: Duration) -> Duration {
 }
 
 /// Leader-only loop that promotes an in-sync replica when a primary's node
-/// stops answering. Ends when `shutdown` is set or dropped.
+/// stops answering, and places replacement replicas for under-replicated shards
+/// onto live healthy members. Ends when `shutdown` is set or dropped.
 pub(crate) async fn run_primary_failover(
     handle: ClusterHandle,
     applier: Arc<dyn MetadataApplier>,
@@ -115,7 +119,6 @@ pub(crate) async fn run_primary_failover(
     mut shutdown: watch::Receiver<bool>,
 ) {
     let me = handle.node_id().to_string();
-    let members = handle.members();
     let interval = check_interval(timeout);
     // (term, instant this node was first seen leading that term)
     let mut leading: Option<(u64, Instant)> = None;
@@ -133,6 +136,9 @@ pub(crate) async fn run_primary_failover(
                     now
                 }
             };
+            // Re-read membership each cycle so dynamic AddNode/RemoveNode
+            // changes are respected immediately.
+            let members = handle.members();
             let down = silent_peers(&members, &me, &contact, since, Instant::now(), timeout);
             if !down.is_empty() {
                 for command in applier.primary_promotions(&down).await {
@@ -147,6 +153,29 @@ pub(crate) async fn run_primary_failover(
                         }
                         Err(err) => {
                             warn!(node = %me, command = ?command, error = %err, "primary promotion was not committed; will retry");
+                            break;
+                        }
+                    }
+                }
+            }
+            if handle.is_leader() {
+                let live: Vec<String> = members
+                    .iter()
+                    .filter(|id| !down.contains(id))
+                    .cloned()
+                    .collect();
+                for command in applier.replica_replacements(&live, &down).await {
+                    if !handle.is_leader() {
+                        break;
+                    }
+                    info!(node = %me, live = ?live, down = ?down, command = ?command, "proposing replacement replica");
+                    match handle.propose(command.clone()).await {
+                        Ok(ApplyEffect::Applied) => {}
+                        Ok(other) => {
+                            warn!(node = %me, command = ?command, effect = ?other, "replacement replica committed but did not apply cleanly here");
+                        }
+                        Err(err) => {
+                            warn!(node = %me, command = ?command, error = %err, "replacement replica was not committed; will retry");
                             break;
                         }
                     }

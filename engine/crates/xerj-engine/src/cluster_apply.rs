@@ -46,6 +46,10 @@ impl MetadataApplier for EngineMetadataApplier {
     async fn primary_promotions(&self, down: &[String]) -> Vec<ClusterCommand> {
         self.engine.primary_promotions(down)
     }
+
+    async fn replica_replacements(&self, live: &[String], down: &[String]) -> Vec<ClusterCommand> {
+        self.engine.replica_replacements(live, down)
+    }
 }
 
 pub(crate) fn propose_error(err: ProposeError) -> EngineError {
@@ -258,6 +262,403 @@ impl Engine {
             }
         }
         commands
+    }
+
+    /// `AssignReplica` commands that place replacement replicas for any
+    /// under-replicated shard (`placed_replicas.len() < desired_replicas`)
+    /// onto live healthy cluster members that do not already hold the shard.
+    ///
+    /// Called by the leader's failover loop after primary promotions (or
+    /// membership changes) so promoted shards catch up and restore their
+    /// configured replication factor.
+    pub fn replica_replacements(&self, live: &[String], down: &[String]) -> Vec<ClusterCommand> {
+        let mut live_sorted: Vec<String> = live
+            .iter()
+            .filter(|id| !id.is_empty() && !down.contains(id))
+            .cloned()
+            .collect();
+        live_sorted.sort();
+        live_sorted.dedup();
+        if live_sorted.is_empty() {
+            return Vec::new();
+        }
+        let mut commands = Vec::new();
+        let router = self.shard_router.read();
+        for index in router.index_names() {
+            if index.starts_with('.') {
+                continue;
+            }
+            let desired = self.desired_replicas(&index) as usize;
+            if desired == 0 {
+                continue;
+            }
+            let Some(shards) = router.shard_copies(&index) else {
+                continue;
+            };
+            // Track load across proposed placements in this pass so multiple
+            // replacement replicas spread evenly across surviving members.
+            let mut copy_counts: std::collections::HashMap<String, usize> = live_sorted
+                .iter()
+                .map(|id| {
+                    let count = router.shards_owned_by(&index, id).len()
+                        + router.replica_shards_for(&index, id).len();
+                    (id.clone(), count)
+                })
+                .collect();
+
+            for copies in shards {
+                let Some(primary) = copies.primary.as_deref() else {
+                    continue;
+                };
+                if down.iter().any(|d| d == primary) {
+                    continue;
+                }
+                let mut current = copies.placed_replicas.clone();
+                while current.len() < desired {
+                    let candidate = live_sorted
+                        .iter()
+                        .filter(|id| id.as_str() != primary && !current.iter().any(|r| r == *id))
+                        .min_by_key(|id| {
+                            (copy_counts.get(*id).copied().unwrap_or(0), (*id).clone())
+                        })
+                        .cloned();
+                    let Some(node_id) = candidate else {
+                        break;
+                    };
+                    *copy_counts.entry(node_id.clone()).or_insert(0) += 1;
+                    current.push(node_id.clone());
+                    commands.push(ClusterCommand::AssignReplica {
+                        index: index.clone(),
+                        shard: copies.shard,
+                        node_id,
+                    });
+                }
+            }
+        }
+        commands
+    }
+
+    /// Apply a committed `AssignReplica`: place `node_id` as an out-of-sync
+    /// (initializing) replica of `(index, shard)` and, when `node_id` is this
+    /// node, open its local hidden replica store so backfill can populate it.
+    pub async fn apply_replica_assignment(
+        &self,
+        index: &str,
+        shard: u32,
+        node_id: &str,
+    ) -> std::result::Result<(), String> {
+        if self.shard_primary(index, shard).as_deref() == Some(node_id) {
+            return Ok(());
+        }
+        self.add_out_of_sync_replica(index, shard, node_id);
+        if node_id == self.routing_node_id() {
+            ensure_one_replica_store(self, index, shard).await?;
+        }
+        tracing::info!(index = %index, shard, replica = %node_id, "placed replacement/staged replica");
+        Ok(())
+    }
+
+    /// Apply a committed `RemoveReplica`: drop `node_id` from `(index, shard)`'s
+    /// replica tables and delete its local replica store when `node_id` is this node.
+    pub async fn apply_remove_replica(
+        &self,
+        index: &str,
+        shard: u32,
+        node_id: &str,
+    ) -> std::result::Result<(), String> {
+        self.remove_placed_replica(index, shard, node_id);
+        if node_id == self.routing_node_id() {
+            if let Some(store) = xerj_cluster::replica_index_name(index, shard) {
+                match self.delete_index_local(&store).await {
+                    Ok(()) => {}
+                    Err(err) if is_not_found(&err) => {}
+                    Err(err) => return Err(format!("removing replica store [{store}]: {err}")),
+                }
+            }
+        }
+        tracing::info!(index = %index, shard, replica = %node_id, "removed replica placement");
+        Ok(())
+    }
+
+    /// Apply a committed `RelocateShard`: switch primary or replica ownership
+    /// from `from_node` to `to_node`, adopting the synced replica copy on
+    /// `to_node` and retiring `from_node`'s source copy safely.
+    pub async fn apply_relocate_shard(
+        self: &Arc<Self>,
+        index: &str,
+        shard: u32,
+        from_node: &str,
+        to_node: &str,
+    ) -> std::result::Result<(), String> {
+        if from_node == to_node {
+            return Ok(());
+        }
+        let me = self.routing_node_id();
+        let primary = self.shard_primary(index, shard);
+        if primary.as_deref() == Some(from_node) {
+            self.apply_shard_assignment(index, shard, to_node).await?;
+            if from_node == me {
+                let key = (index.to_string(), shard);
+                if let dashmap::mapref::entry::Entry::Vacant(slot) =
+                    self.adopting.entry(key.clone())
+                {
+                    slot.insert(None);
+                    let engine = Arc::clone(self);
+                    tokio::spawn(async move {
+                        engine.run_retirement(key).await;
+                    });
+                }
+            }
+            return Ok(());
+        }
+        let placed = self.placed_replica_nodes(index, shard);
+        if placed.iter().any(|id| id == from_node) {
+            if primary.as_deref() != Some(to_node) && !placed.iter().any(|id| id == to_node) {
+                self.apply_replica_assignment(index, shard, to_node).await?;
+            }
+            self.apply_remove_replica(index, shard, from_node).await?;
+            return Ok(());
+        }
+        Err(format!(
+            "[{index}] shard {shard} is not held by [{from_node}]"
+        ))
+    }
+
+    /// Apply a committed `AddNode`: make `node_id` immediately eligible for
+    /// unowned primaries or under-replicated shards across all planned indices.
+    pub async fn apply_add_node(
+        self: &Arc<Self>,
+        node_id: &str,
+    ) -> std::result::Result<(), String> {
+        self.shard_router.write().note_member_added(node_id);
+        for index in self.planned_index_names() {
+            if index.starts_with('.') {
+                continue;
+            }
+            let desired = self.desired_replicas(&index) as usize;
+            let Some(shards) = self.cluster_shard_copies(&index) else {
+                continue;
+            };
+            for copies in shards {
+                if copies.primary.is_none() {
+                    self.assign_one_shard(&index, copies.shard, node_id);
+                } else if desired > 0
+                    && copies.placed_replicas.len() < desired
+                    && copies.primary.as_deref() != Some(node_id)
+                    && !copies.placed_replicas.iter().any(|r| r == node_id)
+                {
+                    self.apply_replica_assignment(&index, copies.shard, node_id)
+                        .await?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Apply a committed `RemoveNode`: re-place orphaned primaries and replicas
+    /// held by `node_id` onto surviving members deterministically.
+    pub async fn apply_remove_node(
+        self: &Arc<Self>,
+        node_id: &str,
+    ) -> std::result::Result<(), String> {
+        let me = self.routing_node_id();
+        let mut surviving: Vec<String> = {
+            let mut router = self.shard_router.write();
+            router.note_member_removed(node_id);
+            router.replicated_members()
+        };
+        if surviving.is_empty() {
+            surviving = self
+                .cluster_handle()
+                .map(|h| h.members())
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|id| id != node_id)
+                .collect();
+        }
+        surviving.sort();
+        surviving.dedup();
+
+        for index in self.planned_index_names() {
+            if index.starts_with('.') {
+                continue;
+            }
+            let desired = self.desired_replicas(&index) as usize;
+
+            // 1. Re-place orphaned primaries held by `node_id`.
+            for shard in self.shards_owned_by(&index, node_id) {
+                let target = {
+                    let router = self.shard_router.read();
+                    let in_sync = router.get_replicas(&index, shard);
+                    let placed = router.placed_replicas(&index, shard);
+                    let pick = |list: &[String]| {
+                        let mut cands: Vec<String> = list
+                            .iter()
+                            .filter(|id| surviving.contains(id))
+                            .cloned()
+                            .collect();
+                        cands.sort();
+                        cands.into_iter().next()
+                    };
+                    pick(&in_sync).or_else(|| pick(&placed)).or_else(|| {
+                        surviving
+                            .iter()
+                            .min_by_key(|id| {
+                                (
+                                    router.shards_owned_by(&index, id).len()
+                                        + router.replica_shards_for(&index, id).len(),
+                                    (*id).clone(),
+                                )
+                            })
+                            .cloned()
+                    })
+                };
+                if let Some(new_primary) = target {
+                    self.promote_for_node_removal(&index, shard, &new_primary)
+                        .await;
+                    if node_id == me {
+                        let key = (index.clone(), shard);
+                        if let dashmap::mapref::entry::Entry::Vacant(slot) =
+                            self.adopting.entry(key.clone())
+                        {
+                            slot.insert(None);
+                            let engine = Arc::clone(self);
+                            tokio::spawn(async move {
+                                engine.run_retirement(key).await;
+                            });
+                        }
+                    }
+                } else {
+                    self.unassign_shard_primary(&index, shard);
+                }
+            }
+
+            // 2. Remove orphaned replica placements on `node_id`.
+            let replica_shards: Vec<u32> =
+                self.shard_router.read().replica_shards_for(&index, node_id);
+            for shard in replica_shards {
+                self.apply_remove_replica(&index, shard, node_id).await?;
+            }
+
+            // 3. Restore desired replication factor onto surviving members.
+            if desired > 0 && !surviving.is_empty() {
+                if let Some(shards) = self.cluster_shard_copies(&index) {
+                    for copies in shards {
+                        let Some(primary) = copies.primary.as_deref() else {
+                            continue;
+                        };
+                        let mut placed = copies.placed_replicas.clone();
+                        while placed.len() < desired {
+                            let next_replica = {
+                                let router = self.shard_router.read();
+                                surviving
+                                    .iter()
+                                    .filter(|id| {
+                                        id.as_str() != primary && !placed.iter().any(|r| r == *id)
+                                    })
+                                    .min_by_key(|id| {
+                                        (
+                                            router.shards_owned_by(&index, id).len()
+                                                + router.replica_shards_for(&index, id).len(),
+                                            (*id).clone(),
+                                        )
+                                    })
+                                    .cloned()
+                            };
+                            let Some(target) = next_replica else {
+                                break;
+                            };
+                            placed.push(target.clone());
+                            self.apply_replica_assignment(&index, copies.shard, &target)
+                                .await?;
+                        }
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Move primary to `node_id` during permanent node removal, adopting any
+    /// local replica copy on `me` under the adoption fence.
+    async fn promote_for_node_removal(self: &Arc<Self>, index: &str, shard: u32, node_id: &str) {
+        let me = self.routing_node_id();
+        let previous = self.shard_primary(index, shard);
+        let key = (index.to_string(), shard);
+        let mut spawn_adoption = false;
+        if node_id == me && previous.as_deref() != Some(me.as_str()) {
+            let has_store = xerj_cluster::replica_index_name(index, shard)
+                .is_some_and(|store| self.get_index(&store).is_ok());
+            if has_store {
+                if let dashmap::mapref::entry::Entry::Vacant(slot) =
+                    self.adopting.entry(key.clone())
+                {
+                    slot.insert(None);
+                    spawn_adoption = true;
+                }
+            }
+        }
+        self.assign_one_shard(index, shard, node_id);
+        if spawn_adoption {
+            let engine = Arc::clone(self);
+            tokio::spawn(async move {
+                engine.run_adoption(key).await;
+            });
+        }
+    }
+
+    /// Background retirement of a relocated primary shard's documents from
+    /// this node's user index so fan-out search never counts them twice.
+    async fn run_retirement(self: Arc<Self>, key: (String, u32)) {
+        let (index, shard) = (&key.0, key.1);
+        let sync = self.replica_sync_lock(index, shard);
+        let _guard = sync.lock().await;
+        match self.retire_primary_shard(index, shard).await {
+            Ok(()) => {
+                self.adopting.remove(&key);
+            }
+            Err(reason) => {
+                tracing::error!(
+                    index = %index,
+                    shard,
+                    error = %reason,
+                    "relocated primary shard copy was not fully retired"
+                );
+                self.adopting.remove(&key);
+            }
+        }
+    }
+
+    /// Delete every document in `index` on this node that hashes to `shard`.
+    async fn retire_primary_shard(
+        &self,
+        index: &str,
+        shard: u32,
+    ) -> std::result::Result<(), String> {
+        let Ok(idx) = self.get_index(index) else {
+            return Ok(());
+        };
+        let mut retired = 0usize;
+        for id in idx.live_document_ids() {
+            let doc_shard = {
+                let router = self.shard_router.read();
+                router.route(index, &id).shard()
+            };
+            if doc_shard != shard {
+                continue;
+            }
+            idx.delete_document(&id)
+                .await
+                .map_err(|err| format!("retiring [{index}] shard {shard} doc [{id}]: {err}"))?;
+            retired += 1;
+        }
+        tracing::info!(
+            index = %index,
+            shard,
+            retired,
+            "retired relocated primary shard documents from source node"
+        );
+        Ok(())
     }
 
     /// Apply a committed `AssignShard`.
@@ -635,8 +1036,46 @@ async fn apply_committed(engine: &Arc<Engine>, command: &ClusterCommand) -> Appl
             engine.set_shard_in_sync(index, *shard, nodes);
             ApplyEffect::Applied
         }
-        // Membership and generic config are stored by ClusterMetadata.
-        // They do not change this node's indices.
+        ClusterCommand::AssignReplica {
+            index,
+            shard,
+            node_id,
+        } => match engine
+            .apply_replica_assignment(index, *shard, node_id)
+            .await
+        {
+            Ok(()) => ApplyEffect::Applied,
+            Err(reason) => ApplyEffect::Failed(reason),
+        },
+        ClusterCommand::RemoveReplica {
+            index,
+            shard,
+            node_id,
+        } => match engine.apply_remove_replica(index, *shard, node_id).await {
+            Ok(()) => ApplyEffect::Applied,
+            Err(reason) => ApplyEffect::Failed(reason),
+        },
+        ClusterCommand::RelocateShard {
+            index,
+            shard,
+            from_node,
+            to_node,
+        } => match engine
+            .apply_relocate_shard(index, *shard, from_node, to_node)
+            .await
+        {
+            Ok(()) => ApplyEffect::Applied,
+            Err(reason) => ApplyEffect::Failed(reason),
+        },
+        ClusterCommand::AddNode { node_id, .. } => match engine.apply_add_node(node_id).await {
+            Ok(()) => ApplyEffect::Applied,
+            Err(reason) => ApplyEffect::Failed(reason),
+        },
+        ClusterCommand::RemoveNode { node_id } => match engine.apply_remove_node(node_id).await {
+            Ok(()) => ApplyEffect::Applied,
+            Err(reason) => ApplyEffect::Failed(reason),
+        },
+        // Generic config and no-ops are stored by ClusterMetadata.
         _ => ApplyEffect::Applied,
     }
 }
@@ -736,6 +1175,32 @@ async fn ensure_local_replica_stores(
     Ok(())
 }
 
+/// Open a single hidden replica index on this node for `(name, shard)`.
+async fn ensure_one_replica_store(
+    engine: &Engine,
+    name: &str,
+    shard: u32,
+) -> std::result::Result<(), String> {
+    let Ok(idx) = engine.get_index(name) else {
+        // User index not open yet (e.g. during early replay); CreateIndex will open stores.
+        return Ok(());
+    };
+    let Some(store) = xerj_cluster::replica_index_name(name, shard) else {
+        return Err(format!(
+            "replica index name for [{name}] shard {shard} is not a valid index name"
+        ));
+    };
+    if engine.get_index(&store).is_ok() {
+        return Ok(());
+    }
+    let schema = idx.schema().await;
+    let settings = idx.get_settings().await;
+    engine
+        .create_index_exact(&store, schema, settings)
+        .map_err(|err| format!("replica store [{store}]: {err}"))?;
+    Ok(())
+}
+
 /// Drop this node's replica stores for `name` while the plan is still installed.
 async fn delete_local_replica_stores(
     engine: &Engine,
@@ -807,5 +1272,112 @@ async fn apply_settings(engine: &Engine, index: &str, settings_json: &str) -> Ap
         Ok(()) => ApplyEffect::Applied,
         Err(e) if is_not_found(&e) => ApplyEffect::NotFound,
         Err(e) => ApplyEffect::Failed(e.to_string()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use xerj_cluster::ShardAssignment;
+
+    fn test_engine() -> (Arc<Engine>, tempfile::TempDir) {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let mut config = xerj_common::config::Config::default();
+        config.server.data_dir = dir.path().to_string_lossy().into_owned();
+        let engine = Engine::new(config).expect("engine");
+        (Arc::new(engine), dir)
+    }
+
+    #[tokio::test]
+    async fn replica_replacements_places_copy_after_primary_promotion() {
+        let (engine, _dir) = test_engine();
+        engine
+            .create_index("orders", Schema::empty())
+            .expect("create");
+        engine.index_settings.insert(
+            "orders".to_string(),
+            serde_json::json!({ "index": { "number_of_replicas": 1 } }),
+        );
+        engine.install_shard_plan(
+            "orders",
+            &[ShardAssignment {
+                shard: 0,
+                node_id: "n1".to_string(),
+                replicas: vec!["n2".to_string()],
+            }],
+        );
+        // Simulate promotion of n2 after n1 dies: n2 is primary, placed replicas is empty.
+        engine.assign_one_shard("orders", 0, "n2");
+        assert!(engine.placed_replica_nodes("orders", 0).is_empty());
+
+        let cmds =
+            engine.replica_replacements(&["n2".to_string(), "n3".to_string()], &["n1".to_string()]);
+        assert_eq!(
+            cmds,
+            vec![ClusterCommand::AssignReplica {
+                index: "orders".to_string(),
+                shard: 0,
+                node_id: "n3".to_string(),
+            }]
+        );
+    }
+
+    #[tokio::test]
+    async fn apply_replica_assignment_opens_local_store_and_starts_out_of_sync() {
+        let (engine, _dir) = test_engine();
+        let me = engine.routing_node_id();
+        engine
+            .create_index("orders", Schema::empty())
+            .expect("create");
+        engine.install_shard_plan(
+            "orders",
+            &[ShardAssignment {
+                shard: 0,
+                node_id: "n1".to_string(),
+                replicas: vec![],
+            }],
+        );
+        engine
+            .apply_replica_assignment("orders", 0, &me)
+            .await
+            .expect("assign replica");
+        assert_eq!(engine.placed_replica_nodes("orders", 0), vec![me.clone()]);
+        assert!(engine.replica_nodes("orders", 0).is_empty());
+        assert_eq!(engine.quorum_replica_count("orders", 0), 0);
+        let store = xerj_cluster::replica_index_name("orders", 0).unwrap();
+        assert!(engine.get_index(&store).is_ok(), "replica store opened");
+
+        engine
+            .apply_remove_replica("orders", 0, &me)
+            .await
+            .expect("remove replica");
+        assert!(engine.placed_replica_nodes("orders", 0).is_empty());
+        assert!(engine.get_index(&store).is_err(), "replica store dropped");
+    }
+
+    #[tokio::test]
+    async fn apply_add_node_places_under_replicated_shards_on_new_member() {
+        let (engine, _dir) = test_engine();
+        engine
+            .create_index("orders", Schema::empty())
+            .expect("create");
+        engine.index_settings.insert(
+            "orders".to_string(),
+            serde_json::json!({ "index": { "number_of_replicas": 2 } }),
+        );
+        engine.install_shard_plan(
+            "orders",
+            &[ShardAssignment {
+                shard: 0,
+                node_id: "n1".to_string(),
+                replicas: vec!["n2".to_string()],
+            }],
+        );
+        engine.apply_add_node("n3").await.expect("add node");
+        let placed = engine.placed_replica_nodes("orders", 0);
+        assert!(placed.contains(&"n2".to_string()));
+        assert!(placed.contains(&"n3".to_string()));
+        // n2 stays in sync while n3 starts out-of-sync (initializing).
+        assert_eq!(engine.replica_nodes("orders", 0), vec!["n2".to_string()]);
     }
 }

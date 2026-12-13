@@ -311,10 +311,10 @@ async fn writes_resume_on_a_promoted_replica_after_the_primary_node_stops() {
         "the adopted replica store is dropped"
     );
     assert!(
-        members[promoted_at]
+        !members[promoted_at]
             .engine
             .placed_replica_nodes("orders", shard)
-            .is_empty(),
+            .contains(&promoted),
         "the promoted node is not its own replica"
     );
 

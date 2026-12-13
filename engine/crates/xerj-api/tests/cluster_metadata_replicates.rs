@@ -1361,8 +1361,17 @@ async fn a_document_is_stored_on_its_shard_owner_and_search_sees_it_from_any_mem
     .await;
     assert_eq!(
         status,
-        StatusCode::BAD_REQUEST,
-        "aggregations are not merged: {body}"
+        StatusCode::OK,
+        "aggregations are merged across shards: {body}"
+    );
+    let agg_buckets = body
+        .pointer("/aggregations/titles/buckets")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
+    assert!(
+        !agg_buckets.is_empty(),
+        "merged terms aggregation should return buckets: {body}"
     );
 
     let (id, owner) = &owner_of[0];

@@ -335,6 +335,7 @@ async fn ensure_edges_index(state: &AppState, brain: &str, index: &str) -> Resul
     let resp = es_compat::create_index(
         State(state.clone()),
         Path(index.to_string()),
+        axum::extract::Query(es_compat::CreateIndexParams::default()),
         OptionalJson(Some(edge_index_mapping())),
     )
     .await

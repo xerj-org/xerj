@@ -4791,6 +4791,48 @@ impl Engine {
         self.shard_router.write().set_in_sync(index, shard, nodes);
     }
 
+    /// Configured `index.number_of_replicas` for `index`, or `0` when absent.
+    pub fn desired_replicas(&self, index: &str) -> u32 {
+        self.index_settings
+            .get(index)
+            .map(|v| xerj_cluster::number_of_replicas_from_settings(&v))
+            .unwrap_or(0)
+    }
+
+    /// Add `node_id` as a placed replica of `(index, shard)` that starts out
+    /// of sync (initializing) until backfilled.
+    pub fn add_out_of_sync_replica(&self, index: &str, shard: u32, node_id: &str) {
+        self.shard_router
+            .write()
+            .add_out_of_sync_replica(index, shard, node_id);
+    }
+
+    /// Remove `node_id` from `(index, shard)`'s placed replicas, in-sync set,
+    /// and initializing set.
+    pub fn remove_placed_replica(&self, index: &str, shard: u32, node_id: &str) {
+        self.shard_router
+            .write()
+            .remove_replica(index, shard, node_id);
+    }
+
+    /// Number of placed replicas that count toward write quorum (excluding
+    /// newly placed initializing replicas that have not yet completed initial
+    /// backfill).
+    pub fn quorum_replica_count(&self, index: &str, shard: u32) -> usize {
+        self.shard_router.read().quorum_replica_count(index, shard)
+    }
+
+    /// Clear the primary owner of `(index, shard)` without changing the
+    /// index's hash width.
+    pub fn unassign_shard_primary(&self, index: &str, shard: u32) {
+        self.shard_router.write().unassign_primary(index, shard);
+    }
+
+    /// Every planned index name currently in the routing table, sorted.
+    pub fn planned_index_names(&self) -> Vec<String> {
+        self.shard_router.read().index_names()
+    }
+
     /// Lock that serializes replica copies of one shard on this process.
     pub fn replica_sync_lock(&self, index: &str, shard: u32) -> Arc<tokio::sync::Mutex<()>> {
         self.replica_sync

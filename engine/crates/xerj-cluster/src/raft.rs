@@ -115,9 +115,39 @@ pub enum ClusterCommand {
     ///
     /// A leader only counts replicas for entries of its own term (§5.4.2).
     /// Without one, entries left over from an earlier term stay uncommitted
-    /// until a client proposes something. Appliers ignore it. It is the last
-    /// variant so the serde encoding of every older variant is unchanged.
+    /// until a client proposes something. Appliers ignore it.
     Noop,
+    /// Place a replica copy of `shard` on `node_id`.
+    ///
+    /// The new replica starts out of sync (initializing) so the primary can
+    /// continue serving writes while `node_id` opens its replica store and
+    /// backfills from the primary. Once backfill completes, `SetShardInSync`
+    /// brings `node_id` into the in-sync set and full quorum.
+    AssignReplica {
+        index: String,
+        shard: u32,
+        node_id: String,
+    },
+    /// Remove a replica placement of `shard` from `node_id` and drop its
+    /// local replica store.
+    RemoveReplica {
+        index: String,
+        shard: u32,
+        node_id: String,
+    },
+    /// Relocate a shard (primary or replica) from `from_node` to `to_node`.
+    ///
+    /// For a primary relocation, `to_node` is staged as a replica and synced
+    /// first; applying this command switches primary ownership from
+    /// `from_node` to `to_node`, adopts `to_node`'s replica copy into its
+    /// primary store, and retires `from_node`'s copy. For a replica
+    /// relocation, `from_node` is retired after `to_node` is synced.
+    RelocateShard {
+        index: String,
+        shard: u32,
+        from_node: String,
+        to_node: String,
+    },
 }
 
 impl ClusterCommand {
@@ -724,6 +754,50 @@ impl RaftNode {
         &self.peers
     }
 
+    /// Add `node_id` to the Raft peer set when an `AddNode` entry applies.
+    ///
+    /// Self and already-known peers are ignored. On the leader, initializes
+    /// `next_index` and `match_index` so replication starts on the next
+    /// heartbeat.
+    pub fn add_peer(&mut self, node_id: String) {
+        if node_id.is_empty() || node_id == self.id || self.peers.iter().any(|p| p == &node_id) {
+            return;
+        }
+        self.peers.push(node_id.clone());
+        self.peers.sort();
+        self.peers.dedup();
+        if self.state == RaftState::Leader {
+            let next = self.last_log_index() + 1;
+            self.next_index.insert(node_id.clone(), next);
+            self.match_index.insert(node_id, 0);
+        }
+    }
+
+    /// Remove `node_id` from the Raft peer set when a `RemoveNode` entry applies.
+    ///
+    /// If this node itself was removed and is currently the leader, it steps
+    /// down. Otherwise, on the leader, recomputes the commit index against
+    /// the smaller quorum.
+    pub fn remove_peer(&mut self, node_id: &str) {
+        if node_id == self.id {
+            if self.state == RaftState::Leader {
+                info!(node = %self.id, "Removed from cluster membership; stepping down from leader");
+                self.become_follower(None);
+            }
+            return;
+        }
+        let before = self.peers.len();
+        self.peers.retain(|p| p != node_id);
+        if self.peers.len() == before {
+            return;
+        }
+        self.next_index.remove(node_id);
+        self.match_index.remove(node_id);
+        if self.state == RaftState::Leader {
+            self.advance_commit_index();
+        }
+    }
+
     /// Current role.
     pub fn state(&self) -> &RaftState {
         &self.state
@@ -888,6 +962,35 @@ impl RaftNode {
             if let Err(e) = flog.set_commit_index(self.commit_index) {
                 warn!(node = %self.id, error = %e, "failed to persist raft commit index");
             }
+        }
+    }
+
+    /// Recompute `commit_index` from `match_index` against the current majority
+    /// (§5.4). Returns `true` when `commit_index` advanced.
+    fn advance_commit_index(&mut self) -> bool {
+        let last_idx = self.last_log_index();
+        let prev_commit = self.commit_index;
+        for n in (self.commit_index + 1..=last_idx).rev() {
+            if self.log_term_at(n) != self.current_term {
+                continue;
+            }
+            let replication_count = 1 // self
+                + self.match_index.values().filter(|&&m| m >= n).count();
+            if replication_count >= self.majority() {
+                info!(
+                    node = %self.id,
+                    commit_index = n,
+                    "Advancing commit index"
+                );
+                self.commit_index = n;
+                break;
+            }
+        }
+        if self.commit_index > prev_commit {
+            self.persist_commit_index();
+            true
+        } else {
+            false
         }
     }
 
@@ -1435,31 +1538,7 @@ impl RaftNode {
             // Check if we can advance commit_index.
             // Find the highest N such that a majority of match_index[i] ≥ N
             // and log[N].term == currentTerm (§5.4)
-            let last_idx = self.last_log_index();
-            let prev_commit = self.commit_index;
-            for n in (self.commit_index + 1..=last_idx).rev() {
-                if self.log_term_at(n) != self.current_term {
-                    continue;
-                }
-                // Count how many nodes (including self) have replicated up to n
-                let replication_count = 1 // self
-                    + self.match_index.values().filter(|&&m| m >= n).count();
-                if replication_count >= self.majority() {
-                    info!(
-                        node = %self.id,
-                        commit_index = n,
-                        "Advancing commit index"
-                    );
-                    self.commit_index = n;
-                    break;
-                }
-            }
-            // Tell followers the new commit index now. Waiting for the next
-            // heartbeat tick leaves a committed metadata write invisible on
-            // the other members for a full tick after the caller was allowed
-            // to proceed.
-            if self.commit_index > prev_commit {
-                self.persist_commit_index();
+            if self.advance_commit_index() {
                 return self.send_heartbeats();
             }
         } else {

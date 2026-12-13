@@ -80,7 +80,9 @@ pub use replication::{
 pub use router::jump_hash;
 pub use router::{ShardCopies, ShardRouter};
 pub use runner::{ClusterRunner, ClusterRunnerBuilder};
-pub use search::{merge_search_responses, SearchHit, SearchMessage};
+pub use search::{
+    merge_aggregations, merge_search_responses, strip_internal_agg_fields, SearchHit, SearchMessage,
+};
 pub use shard::{
     number_of_replicas_from_settings, primary_shard_plan, replica_index_name, replica_quorum_acks,
     shard_plan, shard_plan_from_schema_json, MemoryShardDir, MemoryShardRpc, NullShardRpc,

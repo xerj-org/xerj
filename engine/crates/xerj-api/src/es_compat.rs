@@ -1631,11 +1631,29 @@ fn resolved_create_aliases(body: &Value) -> Option<serde_json::Map<String, Value
     Some(resolved)
 }
 
+/// Query parameters for `PUT /{index}` (create index).
+#[derive(Debug, Default, Deserialize)]
+pub struct CreateIndexParams {
+    /// `wait_for_active_shards=all|default|N` — copies per shard (primary +
+    /// replicas) that must be active before `shards_acknowledged` is true.
+    pub wait_for_active_shards: Option<String>,
+    /// `timeout=30s` — how long `wait_for_active_shards` waits in cluster mode.
+    pub timeout: Option<String>,
+}
+
 pub async fn create_index(
     State(state): State<AppState>,
     Path(index): Path<String>,
+    Query(params): Query<CreateIndexParams>,
     body: OptionalJson<Value>,
 ) -> impl IntoResponse {
+    let active_shard_wait = match crate::cluster_shard::parse_create_active_shard_wait(
+        params.wait_for_active_shards.as_deref(),
+        params.timeout.as_deref(),
+    ) {
+        Ok(wait) => wait,
+        Err(refusal) => return refusal,
+    };
     let body: Value = body.0.unwrap_or(Value::Null);
 
     // Resolve date math in index name: <log-{now/d}> → log-2026.04.11
@@ -1811,7 +1829,14 @@ pub async fn create_index(
                 if let Some(Some(policy_name)) = ilm_lifecycle_directive_from_settings(&body) {
                     let _ = crate::ism_api::attach_policy(&state, &index, &policy_name).await;
                 }
+                let shards_acknowledged = match active_shard_wait.as_ref() {
+                    Some(wait) => {
+                        crate::cluster_shard::await_index_active_shards(&state, &index, wait).await
+                    }
+                    None => true,
+                };
                 let mut resp = EsIndexResponse::ok(&index);
+                resp.shards_acknowledged = shards_acknowledged;
                 resp.warnings = embedder_warnings(&state, &body);
                 (StatusCode::OK, Json(resp)).into_response()
             }
@@ -1824,6 +1849,10 @@ pub async fn create_index(
         .create_index_with_settings(&index, schema, create_settings)
     {
         Ok(()) => {
+            let configured_replicas = display_settings
+                .as_ref()
+                .map(xerj_cluster::number_of_replicas_from_settings)
+                .unwrap_or(0);
             // Store the raw settings / mappings / aliases blob as written.
             // These are used by `GET /{index}/_settings`, `GET /{index}/_mapping`,
             // `GET /{index}`, and cluster health replica checks.
@@ -1866,6 +1895,15 @@ pub async fn create_index(
             }
 
             let mut resp = EsIndexResponse::ok(&index);
+            if let Some(wait) = active_shard_wait.as_ref() {
+                let wanted = match wait.count {
+                    crate::cluster_shard::ActiveShardCount::All => {
+                        1usize.saturating_add(configured_replicas as usize)
+                    }
+                    crate::cluster_shard::ActiveShardCount::Count(n) => n as usize,
+                };
+                resp.shards_acknowledged = 1 >= wanted;
+            }
             resp.warnings = embedder_warnings(&state, &body);
             (StatusCode::OK, Json(resp)).into_response()
         }
@@ -17946,7 +17984,7 @@ async fn search_routed(
     {
         return response;
     }
-    search_impl(state, index, params, principal, body).await
+    search_impl(state, index, params, principal, body, false).await
 }
 
 /// The searches a request with `post_filter` becomes (#2400). Elasticsearch
@@ -18179,8 +18217,23 @@ pub(crate) async fn search_shard_local(
         params,
         principal,
         EsSearchJson(Some(body)),
+        true,
     ))
     .await
+}
+
+/// Finalize merged cross-shard aggregations for external clients: re-bucket
+/// `auto_date_histogram`, finalize `composite`, strip internal `__xy_*`
+/// tracking fields, and apply or strip `typed_keys`.
+pub(crate) fn finalize_fanout_aggs(mut aggs: Value, aggs_req: &Value, typed_keys: bool) -> Value {
+    rebucket_auto_date_histograms(&mut aggs, aggs_req);
+    finalize_composite_aggs(&mut aggs, aggs_req);
+    strip_internal_tracking(&mut aggs);
+    if typed_keys {
+        apply_typed_keys(aggs)
+    } else {
+        strip_type_tags(aggs)
+    }
 }
 
 /// Heap-allocate the publish future before it is polled.
@@ -18456,6 +18509,7 @@ async fn search_impl(
     params: EsSearchQueryParams,
     principal: crate::auth::Principal,
     body: EsSearchJson,
+    preserve_agg_internals: bool,
 ) -> Response {
     let started = Instant::now();
     // Read once, before the first `.await`: what the in-process hub caller asked
@@ -24885,11 +24939,15 @@ async fn search_impl(
 
     // Apply typed_keys: prefix each aggregation name with its type.
     if let Some(mut aggs) = merged_aggs {
-        strip_internal_tracking(&mut aggs);
-        if typed_keys {
-            response_body["aggregations"] = apply_typed_keys(aggs);
+        if preserve_agg_internals {
+            response_body["aggregations"] = aggs;
         } else {
-            response_body["aggregations"] = strip_type_tags(aggs);
+            strip_internal_tracking(&mut aggs);
+            if typed_keys {
+                response_body["aggregations"] = apply_typed_keys(aggs);
+            } else {
+                response_body["aggregations"] = strip_type_tags(aggs);
+            }
         }
     }
     if let Some(suggest) = suggest_result {
@@ -45729,7 +45787,25 @@ fn flatten_settings(prefix: &str, value: &Value, out: &mut serde_json::Map<Strin
 pub async fn cluster_reroute(
     State(state): State<AppState>,
     axum::extract::Query(params): axum::extract::Query<std::collections::HashMap<String, String>>,
+    body: OptionalJson<Value>,
 ) -> impl IntoResponse {
+    if state.engine.has_cluster() {
+        return crate::cluster_shard::cluster_reroute_clustered(&state, &params, body.0).await;
+    }
+    if let Some(cmds) = body
+        .0
+        .as_ref()
+        .and_then(|v| v.get("commands"))
+        .and_then(Value::as_array)
+    {
+        if !cmds.is_empty() {
+            return es_bad_request(
+                "illegal_argument_exception",
+                "cluster reroute commands require cluster mode; single-node shards cannot be moved",
+                None,
+            );
+        }
+    }
     // Single-node cluster: every shard is permanently assigned to the local
     // node, so a reroute is always a no-op. Report this honestly while still
     // returning a routing summary derived entirely from live state — real

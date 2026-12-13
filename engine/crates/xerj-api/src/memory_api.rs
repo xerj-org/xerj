@@ -296,6 +296,7 @@ async fn ensure_backing_index(
     let resp = es_compat::create_index(
         State(state.clone()),
         Path(index.to_string()),
+        axum::extract::Query(es_compat::CreateIndexParams::default()),
         OptionalJson(Some(mapping)),
     )
     .await

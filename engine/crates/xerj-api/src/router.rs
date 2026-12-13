@@ -272,8 +272,10 @@ where
     let path = move || axum::extract::Path(segment.to_string());
     get(list)
         .put(
-            move |state: State<AppState>, body: crate::extract::OptionalJson<serde_json::Value>| {
-                es_compat::create_index(state, path(), body)
+            move |state: State<AppState>,
+                  params: axum::extract::Query<es_compat::CreateIndexParams>,
+                  body: crate::extract::OptionalJson<serde_json::Value>| {
+                es_compat::create_index(state, path(), params, body)
             },
         )
         .delete(

@@ -310,16 +310,14 @@ pub struct TcpTransport {
     /// Address on which this node listens.
     listen_addr: SocketAddr,
     /// Map of peer node_id → socket address.
-    peers: Arc<HashMap<String, SocketAddr>>,
+    peers: Arc<std::sync::RwLock<HashMap<String, SocketAddr>>>,
     /// Cluster-wide shared secret used to authenticate every frame.
     secret: ClusterSecret,
     /// Receives `(sender_node_id, msg)` from the background listener.
     incoming: Arc<Mutex<mpsc::Receiver<(String, RaftMessage)>>>,
-    /// One outbound queue per peer, drained by [`peer_sender_task`]. Built
-    /// once in [`TcpTransport::new`] — the peer set is fixed for the
-    /// transport's lifetime (membership changes arrive via the Raft log and
-    /// will rebuild the transport, #1170).
-    outbound: HashMap<String, mpsc::Sender<RaftMessage>>,
+    /// One outbound queue per peer, drained by [`peer_sender_task`]. Updated
+    /// dynamically when `AddNode` / `RemoveNode` membership entries apply.
+    outbound: std::sync::RwLock<HashMap<String, mpsc::Sender<RaftMessage>>>,
     // The sender half is kept alive so the channel is not closed when the
     // background listener task terminates.
     #[allow(dead_code)]
@@ -335,7 +333,7 @@ pub struct TcpTransport {
 /// request frame, and reads one response frame.
 struct TcpShardRpc {
     node_id: String,
-    peers: Arc<HashMap<String, SocketAddr>>,
+    peers: Arc<std::sync::RwLock<HashMap<String, SocketAddr>>>,
     secret: ClusterSecret,
     handler: std::sync::Mutex<Option<Arc<dyn ShardHandler>>>,
 }
@@ -394,7 +392,7 @@ impl TcpTransport {
             outbound.insert(peer_id.clone(), peer_tx);
         }
 
-        let peers = Arc::new(peers);
+        let peers = Arc::new(std::sync::RwLock::new(peers));
         let shard_rpc = Arc::new(TcpShardRpc {
             node_id: node_id.clone(),
             peers: Arc::clone(&peers),
@@ -407,7 +405,7 @@ impl TcpTransport {
             peers,
             secret,
             incoming: Arc::new(Mutex::new(rx)),
-            outbound,
+            outbound: std::sync::RwLock::new(outbound),
             sender: tx.clone(),
             shard_rpc,
         };
@@ -466,9 +464,12 @@ impl TcpTransport {
     pub async fn send_to(&self, peer_id: &str, msg: &RaftMessage) -> Result<()> {
         let addr = self
             .peers
+            .read()
+            .unwrap_or_else(|e| e.into_inner())
             .get(peer_id)
+            .copied()
             .ok_or_else(|| anyhow::anyhow!("unknown peer: {peer_id}"))?;
-        send_frame(&self.node_id, peer_id, *addr, &self.secret, msg).await
+        send_frame(&self.node_id, peer_id, addr, &self.secret, msg).await
     }
 }
 
@@ -573,7 +574,13 @@ impl ShardRpc for TcpShardRpc {
                 }),
             };
         }
-        let Some(addr) = self.peers.get(to).copied() else {
+        let Some(addr) = self
+            .peers
+            .read()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(to)
+            .copied()
+        else {
             return Err(ShardError::Unavailable {
                 to: to.to_string(),
                 reason: "unknown peer".to_string(),
@@ -635,7 +642,10 @@ impl ClusterTransport for TcpTransport {
     async fn send(&self, to: &str, msg: RaftMessage) -> Result<()> {
         let tx = self
             .outbound
+            .read()
+            .unwrap_or_else(|e| e.into_inner())
             .get(to)
+            .cloned()
             .ok_or_else(|| anyhow::anyhow!("unknown peer: {to}"))?;
         match tx.try_send(msg) {
             Ok(()) => Ok(()),
@@ -661,6 +671,51 @@ impl ClusterTransport for TcpTransport {
 
     fn shard_rpc(&self) -> Arc<dyn ShardRpc> {
         Arc::clone(&self.shard_rpc) as Arc<dyn ShardRpc>
+    }
+
+    fn add_peer(&self, node_id: &str, address: &str) {
+        if node_id == self.node_id {
+            return;
+        }
+        let Ok(addr) = address.parse::<SocketAddr>() else {
+            warn!(
+                node = %self.node_id,
+                peer = %node_id,
+                address,
+                "AddNode address is not a valid SocketAddr; transport peer not registered"
+            );
+            return;
+        };
+        if addr == self.listen_addr {
+            return;
+        }
+        self.peers
+            .write()
+            .unwrap_or_else(|e| e.into_inner())
+            .insert(node_id.to_string(), addr);
+        let (peer_tx, peer_rx) = mpsc::channel::<RaftMessage>(OUTBOUND_QUEUE_CAPACITY);
+        tokio::spawn(peer_sender_task(
+            self.node_id.clone(),
+            node_id.to_string(),
+            addr,
+            self.secret.clone(),
+            peer_rx,
+        ));
+        self.outbound
+            .write()
+            .unwrap_or_else(|e| e.into_inner())
+            .insert(node_id.to_string(), peer_tx);
+    }
+
+    fn remove_peer(&self, node_id: &str) {
+        self.peers
+            .write()
+            .unwrap_or_else(|e| e.into_inner())
+            .remove(node_id);
+        self.outbound
+            .write()
+            .unwrap_or_else(|e| e.into_inner())
+            .remove(node_id);
     }
 }
 

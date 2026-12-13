@@ -44,6 +44,12 @@ pub trait ClusterTransport: Send + Sync {
     fn shard_rpc(&self) -> Arc<dyn crate::shard::ShardRpc> {
         Arc::new(NullShardRpc)
     }
+
+    /// Dynamically register a peer added via `ClusterCommand::AddNode`.
+    fn add_peer(&self, _node_id: &str, _address: &str) {}
+
+    /// Dynamically unregister a peer removed via `ClusterCommand::RemoveNode`.
+    fn remove_peer(&self, _node_id: &str) {}
 }
 
 // ── Cluster node ──────────────────────────────────────────────────────────────
@@ -80,6 +86,8 @@ pub struct ClusterNode {
     pub raft: RaftNode,
     pub metadata: ClusterMetadata,
     transport: Box<dyn ClusterTransport>,
+    /// Live cluster membership list shared with [`ClusterHandle`].
+    members: Arc<RwLock<Vec<String>>>,
     /// Cloneable proposer the engine/HTTP layer holds.
     handle: ClusterHandle,
     proposal_rx: mpsc::UnboundedReceiver<ProposalRequest>,
@@ -122,9 +130,10 @@ impl ClusterNode {
         members.push(id.clone());
         members.sort();
         members.dedup();
+        let members = Arc::new(RwLock::new(members));
         let handle = ClusterHandle::new(
             id.clone(),
-            members,
+            Arc::clone(&members),
             tx,
             Arc::clone(&view),
             RunLoopSignals {
@@ -138,6 +147,7 @@ impl ClusterNode {
             raft: RaftNode::new(id, peers),
             metadata: ClusterMetadata::new(),
             transport,
+            members,
             handle,
             proposal_rx: rx,
             waiters: HashMap::new(),
@@ -400,6 +410,28 @@ impl ClusterNode {
             "Applying committed entry"
         );
         self.metadata.apply(entry.index, &entry.command);
+        // Apply membership transitions to Raft, transport, and the shared
+        // member roster before invoking the engine applier so the engine sees
+        // the updated membership when re-placing shards.
+        match entry.command.as_metadata() {
+            ClusterCommand::AddNode { node_id, address } => {
+                self.raft.add_peer(node_id.clone());
+                self.transport.add_peer(node_id, address);
+                let mut members = self.members.write().unwrap_or_else(|e| e.into_inner());
+                if !members.iter().any(|m| m == node_id) {
+                    members.push(node_id.clone());
+                    members.sort();
+                    members.dedup();
+                }
+            }
+            ClusterCommand::RemoveNode { node_id } => {
+                self.raft.remove_peer(node_id);
+                self.transport.remove_peer(node_id);
+                let mut members = self.members.write().unwrap_or_else(|e| e.into_inner());
+                members.retain(|m| m != node_id);
+            }
+            _ => {}
+        }
         // The leader's term-start no-op has no engine effect and no waiter.
         if matches!(entry.command, ClusterCommand::Noop) {
             self.publish_view(entry.index);

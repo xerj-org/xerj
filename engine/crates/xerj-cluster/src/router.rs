@@ -110,6 +110,16 @@ pub struct ShardRouter {
     /// Replicas a read or a later copy may use. Absent means every placed
     /// replica is in sync. Present, including empty, replaces that list.
     in_sync: HashMap<(String, u32), Vec<String>>,
+    /// Newly placed replicas (after failover replacement, membership change,
+    /// or relocation staging) that have not yet completed their first sync.
+    /// They are excluded from the write quorum base until `set_in_sync`
+    /// promotes them into the in-sync set, so recovery does not stall writes.
+    initializing: HashMap<(String, u32), HashSet<String>>,
+    /// Deterministic active member roster reconstructed strictly from applied
+    /// Raft entries (shard plans + `AddNode` - `RemoveNode`), so a late-joining
+    /// node replaying historical `RemoveNode` entries makes the exact same
+    /// placement choices as existing members.
+    replicated_members: HashSet<String>,
 }
 
 impl ShardRouter {
@@ -122,6 +132,8 @@ impl ShardRouter {
             routing_table: HashMap::new(),
             replica_table: HashMap::new(),
             in_sync: HashMap::new(),
+            initializing: HashMap::new(),
+            replicated_members: HashSet::new(),
         }
     }
 
@@ -147,7 +159,15 @@ impl ShardRouter {
         self.routing_table.retain(|(idx, _), _| idx != index);
         self.replica_table.retain(|(idx, _), _| idx != index);
         self.in_sync.retain(|(idx, _), _| idx != index);
+        self.initializing.retain(|(idx, _), _| idx != index);
         self.index_shards.remove(index);
+    }
+
+    /// Every planned index name currently in the routing table, sorted.
+    pub fn index_names(&self) -> Vec<String> {
+        let mut names: Vec<String> = self.index_shards.keys().cloned().collect();
+        names.sort();
+        names
     }
 
     /// Route a document to its shard and owning node.
@@ -207,9 +227,15 @@ impl ShardRouter {
         self.routing_table.clear();
         self.replica_table.clear();
         self.in_sync.clear();
+        self.initializing.clear();
         self.index_shards.clear();
         for ((index, shard), node_id) in &metadata.shard_assignments {
             self.assign(index, *shard, node_id);
+        }
+        for ((index, shard), replicas) in &metadata.replica_assignments {
+            for replica in replicas {
+                self.add_replica(index, *shard, replica);
+            }
         }
         for (index, width) in self.index_shards.iter_mut() {
             if let Some(meta) = metadata.indices.get(index) {
@@ -225,13 +251,42 @@ impl ShardRouter {
             .insert((index.to_string(), shard), node_id.to_string());
         let width = self.index_shards.entry(index.to_string()).or_insert(0);
         *width = (*width).max(shard.saturating_add(1));
+        if !node_id.is_empty() {
+            self.replicated_members.insert(node_id.to_string());
+        }
     }
 
-    /// Move a shard's primary to `node_id` after a failover.
+    /// Record a member added via a committed Raft log entry.
+    pub fn note_member_added(&mut self, node_id: &str) {
+        if !node_id.is_empty() {
+            self.replicated_members.insert(node_id.to_string());
+        }
+    }
+
+    /// Record a member removed via a committed Raft log entry.
+    pub fn note_member_removed(&mut self, node_id: &str) {
+        self.replicated_members.remove(node_id);
+    }
+
+    /// Sorted deterministic member set derived solely from applied Raft entries.
+    pub fn replicated_members(&self) -> Vec<String> {
+        let mut out: Vec<String> = self.replicated_members.iter().cloned().collect();
+        out.sort();
+        out
+    }
+
+    /// Clear the primary owner of `(index, shard)` without changing the index's
+    /// shard width (used when the sole remaining member holding a shard is removed).
+    pub fn unassign_primary(&mut self, index: &str, shard: u32) {
+        self.routing_table.remove(&(index.to_string(), shard));
+    }
+
+    /// Move a shard's primary to `node_id` after a failover or relocation.
     ///
     /// Like [`Self::assign`], and `node_id` also leaves the shard's replica
-    /// list and in-sync set: a node is never a replica of the shard it is
-    /// primary of, so a write is not copied back onto the new primary.
+    /// list, in-sync set, and initializing set: a node is never a replica of
+    /// the shard it is primary of, so a write is not copied back onto the new
+    /// primary.
     pub fn promote(&mut self, index: &str, shard: u32, node_id: &str) {
         self.assign(index, shard, node_id);
         let key = (index.to_string(), shard);
@@ -241,6 +296,77 @@ impl ShardRouter {
         if let Some(in_sync) = self.in_sync.get_mut(&key) {
             in_sync.retain(|id| id != node_id);
         }
+        if let Some(init) = self.initializing.get_mut(&key) {
+            init.remove(node_id);
+        }
+    }
+
+    /// Add `node_id` as a placed replica that starts out of sync (initializing)
+    /// until backfill copies documents from the primary and `set_in_sync`
+    /// publishes it.
+    ///
+    /// Previously in-sync replicas remain in sync; `node_id` is excluded from
+    /// both `in_sync` and `quorum_replica_count` until its first sync.
+    pub fn add_out_of_sync_replica(&mut self, index: &str, shard: u32, node_id: &str) {
+        let key = (index.to_string(), shard);
+        if self.routing_table.get(&key).map(String::as_str) == Some(node_id) {
+            return;
+        }
+        if self
+            .replica_table
+            .get(&key)
+            .is_some_and(|replicas| replicas.iter().any(|id| id == node_id))
+        {
+            return;
+        }
+        let current_in_sync = self.get_replicas(index, shard);
+        self.add_replica(index, shard, node_id);
+        self.in_sync.insert(key.clone(), current_in_sync);
+        self.initializing
+            .entry(key)
+            .or_default()
+            .insert(node_id.to_string());
+    }
+
+    /// Remove `node_id` from `(index, shard)`'s placed replicas, in-sync set,
+    /// and initializing set.
+    pub fn remove_replica(&mut self, index: &str, shard: u32, node_id: &str) {
+        let key = (index.to_string(), shard);
+        if let Some(replicas) = self.replica_table.get_mut(&key) {
+            replicas.retain(|id| id != node_id);
+        }
+        if let Some(in_sync) = self.in_sync.get_mut(&key) {
+            in_sync.retain(|id| id != node_id);
+        }
+        if let Some(init) = self.initializing.get_mut(&key) {
+            init.remove(node_id);
+        }
+    }
+
+    /// Every `(index, shard)` for which `node_id` is a placed replica, sorted.
+    pub fn replicas_on(&self, node_id: &str) -> Vec<(String, u32)> {
+        let mut out: Vec<(String, u32)> = self
+            .replica_table
+            .iter()
+            .filter(|(_, replicas)| replicas.iter().any(|id| id == node_id))
+            .map(|((index, shard), _)| (index.clone(), *shard))
+            .collect();
+        out.sort();
+        out
+    }
+
+    /// Number of placed replicas that count toward write quorum.
+    ///
+    /// Excludes newly placed replicas that are still completing their initial
+    /// backfill (`initializing`) so failover replacement and relocation staging
+    /// do not block primary writes while catching up.
+    pub fn quorum_replica_count(&self, index: &str, shard: u32) -> usize {
+        let key = (index.to_string(), shard);
+        let init = self.initializing.get(&key);
+        self.placed_replicas(index, shard)
+            .into_iter()
+            .filter(|id| !init.is_some_and(|set| set.contains(id)))
+            .count()
     }
 
     /// Every `(index, shard)` whose primary is `node_id`, sorted.
@@ -266,6 +392,9 @@ impl ShardRouter {
             .or_default();
         if !replicas.iter().any(|id| id == node_id) {
             replicas.push(node_id.to_string());
+        }
+        if !node_id.is_empty() {
+            self.replicated_members.insert(node_id.to_string());
         }
     }
 
@@ -391,7 +520,16 @@ impl ShardRouter {
             .collect();
         kept.sort();
         kept.dedup();
-        self.in_sync.insert((index.to_string(), shard), kept);
+        let key = (index.to_string(), shard);
+        if let Some(init) = self.initializing.get_mut(&key) {
+            for id in &kept {
+                init.remove(id);
+            }
+            if init.is_empty() {
+                self.initializing.remove(&key);
+            }
+        }
+        self.in_sync.insert(key, kept);
     }
 }
 
@@ -774,5 +912,30 @@ mod tests {
         assert!(router.replica_shards_for("orders", "n2").is_empty());
         assert!(router.primaries_on("n1").is_empty());
         assert_eq!(router.primaries_on("n2"), vec![("orders".to_string(), 0)]);
+    }
+
+    #[test]
+    fn initializing_replica_starts_out_of_sync_and_joins_quorum_on_set_in_sync() {
+        let mut router = ShardRouter::new(1);
+        router.assign("orders", 0, "n2");
+        assert_eq!(router.quorum_replica_count("orders", 0), 0);
+
+        router.add_out_of_sync_replica("orders", 0, "n3");
+        assert_eq!(router.placed_replicas("orders", 0), vec!["n3".to_string()]);
+        assert!(router.get_replicas("orders", 0).is_empty());
+        // Still initializing -> does not raise write quorum yet.
+        assert_eq!(router.quorum_replica_count("orders", 0), 0);
+
+        router.set_in_sync("orders", 0, &["n3".to_string()]);
+        assert_eq!(router.get_replicas("orders", 0), vec!["n3".to_string()]);
+        assert_eq!(router.quorum_replica_count("orders", 0), 1);
+
+        // Once synced, later losing sync keeps quorum count at 1.
+        router.set_in_sync("orders", 0, &[]);
+        assert_eq!(router.quorum_replica_count("orders", 0), 1);
+
+        router.remove_replica("orders", 0, "n3");
+        assert!(router.placed_replicas("orders", 0).is_empty());
+        assert_eq!(router.quorum_replica_count("orders", 0), 0);
     }
 }

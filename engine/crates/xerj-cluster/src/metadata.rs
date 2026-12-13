@@ -56,6 +56,9 @@ pub struct IndexMetadata {
     pub schema_json: String,
     /// Number of primary shards.
     pub num_shards: u32,
+    /// Desired number of replica copies per primary shard.
+    #[serde(default)]
+    pub num_replicas: u32,
     /// Unix timestamp (seconds since epoch) of index creation.
     pub created_at: u64,
 }
@@ -83,6 +86,10 @@ pub struct ClusterMetadata {
     /// Shard → node assignment table.
     /// Key: `(index_name, shard_number)`, value: `node_id` of the primary.
     pub shard_assignments: HashMap<(String, u32), String>,
+
+    /// Shard → replica node assignments (excluding the primary).
+    /// Key: `(index_name, shard_number)`, value: list of replica `node_id`s.
+    pub replica_assignments: HashMap<(String, u32), Vec<String>>,
 
     /// Arbitrary configuration key-value store replicated via Raft.
     pub config: HashMap<String, String>,
@@ -151,6 +158,17 @@ impl ClusterMetadata {
                 info!(index = %index, "Applying UpdateIndexSettings");
                 self.config
                     .insert(format!("index_settings:{index}"), settings_json.clone());
+                if let Ok(val) = serde_json::from_str::<serde_json::Value>(settings_json) {
+                    if val.pointer("/index/number_of_replicas").is_some()
+                        || val.get("number_of_replicas").is_some()
+                        || val.get("index.number_of_replicas").is_some()
+                    {
+                        let replicas = crate::shard::number_of_replicas_from_settings(&val);
+                        if let Some(meta) = self.indices.get_mut(index) {
+                            meta.num_replicas = replicas;
+                        }
+                    }
+                }
             }
             ClusterCommand::SetShardInSync {
                 index,
@@ -163,6 +181,28 @@ impl ClusterMetadata {
                 info!(index = %index, shard, replicas = ?nodes, "Applying SetShardInSync");
                 self.config
                     .insert(format!("shard_in_sync:{index}:{shard}"), nodes.join(","));
+            }
+            ClusterCommand::AssignReplica {
+                index,
+                shard,
+                node_id,
+            } => {
+                self.apply_assign_replica(index, *shard, node_id);
+            }
+            ClusterCommand::RemoveReplica {
+                index,
+                shard,
+                node_id,
+            } => {
+                self.apply_remove_replica(index, *shard, node_id);
+            }
+            ClusterCommand::RelocateShard {
+                index,
+                shard,
+                from_node,
+                to_node,
+            } => {
+                self.apply_relocate_shard(index, *shard, from_node, to_node);
             }
             ClusterCommand::ClientMetadata { .. } => {
                 warn!("nested ClientMetadata wrapper; not applied");
@@ -186,6 +226,21 @@ impl ClusterMetadata {
             .map(|d| d.as_secs())
             .unwrap_or(0);
 
+        let num_replicas = serde_json::from_str::<serde_json::Value>(schema_json)
+            .ok()
+            .map(|v| {
+                let from_idx = v
+                    .get("index_settings")
+                    .map(crate::shard::number_of_replicas_from_settings)
+                    .unwrap_or(0);
+                let from_settings = v
+                    .get("settings")
+                    .map(crate::shard::number_of_replicas_from_settings)
+                    .unwrap_or(0);
+                from_idx.max(from_settings)
+            })
+            .unwrap_or(0);
+
         info!(index = %name, "Applying CreateIndex");
         self.indices.insert(
             name.to_string(),
@@ -193,6 +248,7 @@ impl ClusterMetadata {
                 name: name.to_string(),
                 schema_json: schema_json.to_string(),
                 num_shards: 1, // widened by the shard plan below, when one is present
+                num_replicas,
                 created_at: now,
             },
         );
@@ -201,6 +257,9 @@ impl ClusterMetadata {
         // (older entries, tests) leaves the table empty.
         for assignment in crate::shard::shard_plan_from_schema_json(schema_json) {
             self.apply_assign_shard(name, assignment.shard, &assignment.node_id);
+            for replica in assignment.replicas {
+                self.apply_assign_replica(name, assignment.shard, &replica);
+            }
         }
     }
 
@@ -211,6 +270,7 @@ impl ClusterMetadata {
         }
         // Clean up shard assignments for this index
         self.shard_assignments.retain(|(idx, _), _| idx != name);
+        self.replica_assignments.retain(|(idx, _), _| idx != name);
         let in_sync_prefix = format!("shard_in_sync:{name}:");
         self.config
             .retain(|key, _| !key.starts_with(&in_sync_prefix));
@@ -228,14 +288,87 @@ impl ClusterMetadata {
 
     fn apply_assign_shard(&mut self, index: &str, shard: u32, node_id: &str) {
         info!(index = %index, shard, node = %node_id, "Applying AssignShard");
+        let key = (index.to_string(), shard);
         self.shard_assignments
-            .insert((index.to_string(), shard), node_id.to_string());
+            .insert(key.clone(), node_id.to_string());
+        if let Some(replicas) = self.replica_assignments.get_mut(&key) {
+            replicas.retain(|r| r != node_id);
+        }
 
         // Update num_shards on the index if needed
         if let Some(meta) = self.indices.get_mut(index) {
             if shard + 1 > meta.num_shards {
                 meta.num_shards = shard + 1;
             }
+        }
+    }
+
+    fn apply_assign_replica(&mut self, index: &str, shard: u32, node_id: &str) {
+        let key = (index.to_string(), shard);
+        if self.shard_assignments.get(&key).map(String::as_str) == Some(node_id) {
+            return;
+        }
+        info!(index = %index, shard, node = %node_id, "Applying AssignReplica");
+        let replicas = self.replica_assignments.entry(key).or_default();
+        if !replicas.iter().any(|r| r == node_id) {
+            replicas.push(node_id.to_string());
+        }
+    }
+
+    fn apply_remove_replica(&mut self, index: &str, shard: u32, node_id: &str) {
+        info!(index = %index, shard, node = %node_id, "Applying RemoveReplica");
+        let key = (index.to_string(), shard);
+        if let Some(replicas) = self.replica_assignments.get_mut(&key) {
+            replicas.retain(|r| r != node_id);
+        }
+    }
+
+    fn apply_relocate_shard(&mut self, index: &str, shard: u32, from_node: &str, to_node: &str) {
+        if from_node == to_node {
+            return;
+        }
+        let key = (index.to_string(), shard);
+        if self.shard_assignments.get(&key).map(String::as_str) == Some(from_node) {
+            info!(
+                index = %index,
+                shard,
+                from = %from_node,
+                to = %to_node,
+                "Applying RelocateShard (primary)"
+            );
+            self.shard_assignments
+                .insert(key.clone(), to_node.to_string());
+            if let Some(replicas) = self.replica_assignments.get_mut(&key) {
+                replicas.retain(|r| r != to_node);
+            }
+        } else if self
+            .replica_assignments
+            .get(&key)
+            .is_some_and(|replicas| replicas.iter().any(|r| r == from_node))
+        {
+            info!(
+                index = %index,
+                shard,
+                from = %from_node,
+                to = %to_node,
+                "Applying RelocateShard (replica)"
+            );
+            if let Some(replicas) = self.replica_assignments.get_mut(&key) {
+                replicas.retain(|r| r != from_node);
+                if self.shard_assignments.get(&key).map(String::as_str) != Some(to_node)
+                    && !replicas.iter().any(|r| r == to_node)
+                {
+                    replicas.push(to_node.to_string());
+                }
+            }
+        } else {
+            warn!(
+                index = %index,
+                shard,
+                from = %from_node,
+                to = %to_node,
+                "RelocateShard: source node does not hold shard, ignoring"
+            );
         }
     }
 
@@ -249,15 +382,159 @@ impl ClusterMetadata {
                 state: NodeState::Active,
             },
         );
+        // Make the newly active node immediately eligible for any unowned
+        // primaries or under-replicated shards.
+        let mut index_names: Vec<String> = self.indices.keys().cloned().collect();
+        index_names.sort();
+        for index in index_names {
+            let (num_shards, desired_replicas) = match self.indices.get(&index) {
+                Some(m) => (m.num_shards, m.num_replicas as usize),
+                None => continue,
+            };
+            // Only rebalance indices that already have a shard plan in metadata.
+            let has_plan = (0..num_shards).any(|s| {
+                self.shard_assignments.contains_key(&(index.clone(), s))
+                    || self.replica_assignments.contains_key(&(index.clone(), s))
+            });
+            if !has_plan {
+                continue;
+            }
+            for shard in 0..num_shards {
+                let key = (index.clone(), shard);
+                if !self.shard_assignments.contains_key(&key) {
+                    self.apply_assign_shard(&index, shard, node_id);
+                } else if desired_replicas > 0 {
+                    let is_primary =
+                        self.shard_assignments.get(&key).map(String::as_str) == Some(node_id);
+                    let replicas = self
+                        .replica_assignments
+                        .get(&key)
+                        .map(Vec::as_slice)
+                        .unwrap_or(&[]);
+                    if !is_primary
+                        && replicas.len() < desired_replicas
+                        && !replicas.iter().any(|r| r == node_id)
+                    {
+                        self.apply_assign_replica(&index, shard, node_id);
+                    }
+                }
+            }
+        }
     }
 
     fn apply_remove_node(&mut self, node_id: &str) {
         if let Some(info) = self.nodes.get_mut(node_id) {
-            info!( node = %node_id, "Applying RemoveNode — marking Down");
+            info!(node = %node_id, "Applying RemoveNode — marking Down");
             info.state = NodeState::Down;
         } else {
             warn!(node = %node_id, "RemoveNode: node not found");
         }
+
+        let mut surviving: Vec<String> = self
+            .nodes
+            .values()
+            .filter(|n| n.state == NodeState::Active && n.id != node_id)
+            .map(|n| n.id.clone())
+            .collect();
+        surviving.sort();
+
+        // 1. Re-place orphaned primaries held by `node_id`.
+        let mut orphaned_primaries: Vec<(String, u32)> = self
+            .shard_assignments
+            .iter()
+            .filter(|(_, owner)| owner.as_str() == node_id)
+            .map(|((idx, s), _)| (idx.clone(), *s))
+            .collect();
+        orphaned_primaries.sort();
+        for (index, shard) in orphaned_primaries {
+            let key = (index.clone(), shard);
+            let promoted = self
+                .replica_assignments
+                .get(&key)
+                .and_then(|reps| {
+                    let mut cands: Vec<String> = reps
+                        .iter()
+                        .filter(|r| surviving.contains(r))
+                        .cloned()
+                        .collect();
+                    cands.sort();
+                    cands.into_iter().next()
+                })
+                .or_else(|| self.least_loaded_node(&index, &surviving, &[]));
+            if let Some(target) = promoted {
+                self.apply_assign_shard(&index, shard, &target);
+            } else {
+                self.shard_assignments.remove(&key);
+            }
+        }
+
+        // 2. Remove `node_id` from all replica lists.
+        for replicas in self.replica_assignments.values_mut() {
+            replicas.retain(|r| r != node_id);
+        }
+
+        // 3. Re-place replacement replicas for any under-replicated shards.
+        if !surviving.is_empty() {
+            let mut index_names: Vec<String> = self.indices.keys().cloned().collect();
+            index_names.sort();
+            for index in index_names {
+                let (num_shards, desired_replicas) = match self.indices.get(&index) {
+                    Some(m) => (m.num_shards, m.num_replicas as usize),
+                    None => continue,
+                };
+                if desired_replicas == 0 {
+                    continue;
+                }
+                for shard in 0..num_shards {
+                    let key = (index.clone(), shard);
+                    let Some(primary) = self.shard_assignments.get(&key).cloned() else {
+                        continue;
+                    };
+                    loop {
+                        let current_replicas = self
+                            .replica_assignments
+                            .get(&key)
+                            .cloned()
+                            .unwrap_or_default();
+                        if current_replicas.len() >= desired_replicas {
+                            break;
+                        }
+                        let mut exclude = current_replicas;
+                        exclude.push(primary.clone());
+                        let Some(target) = self.least_loaded_node(&index, &surviving, &exclude)
+                        else {
+                            break;
+                        };
+                        self.apply_assign_replica(&index, shard, &target);
+                    }
+                }
+            }
+        }
+    }
+
+    fn least_loaded_node(
+        &self,
+        index: &str,
+        candidates: &[String],
+        exclude: &[String],
+    ) -> Option<String> {
+        candidates
+            .iter()
+            .filter(|id| !exclude.iter().any(|e| e == *id))
+            .min_by_key(|id| {
+                let primaries = self
+                    .shard_assignments
+                    .iter()
+                    .filter(|((idx, _), owner)| idx == index && *owner == *id)
+                    .count();
+                let replicas = self
+                    .replica_assignments
+                    .iter()
+                    .filter(|((idx, _), reps)| idx == index && reps.iter().any(|r| r == *id))
+                    .count();
+                (primaries + replicas, (*id).clone())
+            })
+            .cloned()
     }
 
     fn apply_update_config(&mut self, key: &str, value: &str) {
@@ -280,6 +557,14 @@ impl ClusterMetadata {
         self.shard_assignments
             .get(&(index.to_string(), shard))
             .map(String::as_str)
+    }
+
+    /// Replica nodes assigned to a given shard of an index.
+    pub fn shard_replicas(&self, index: &str, shard: u32) -> Vec<&str> {
+        self.replica_assignments
+            .get(&(index.to_string(), shard))
+            .map(|reps| reps.iter().map(String::as_str).collect())
+            .unwrap_or_default()
     }
 }
 
@@ -430,5 +715,149 @@ mod tests {
             "CreateIndex should be applied"
         );
         assert!(meta.nodes.contains_key("n2"), "AddNode should be applied");
+    }
+
+    #[test]
+    fn test_remove_node_replaces_orphaned_primaries_and_replicas() {
+        let mut meta = ClusterMetadata::new();
+        for (idx, id) in [(1, "n1"), (2, "n2"), (3, "n3")] {
+            meta.apply(
+                idx,
+                &ClusterCommand::AddNode {
+                    node_id: id.into(),
+                    address: format!("10.0.0.{idx}:9300"),
+                },
+            );
+        }
+        let schema = serde_json::json!({
+            "v": 1,
+            "kind": "index_create",
+            "index_settings": { "index": { "number_of_replicas": 1 } },
+            "shard_plan": [
+                { "shard": 0, "node_id": "n1", "replicas": ["n2"] },
+                { "shard": 1, "node_id": "n2", "replicas": ["n3"] },
+                { "shard": 2, "node_id": "n3", "replicas": ["n1"] }
+            ]
+        })
+        .to_string();
+        meta.apply(
+            4,
+            &ClusterCommand::CreateIndex {
+                name: "orders".into(),
+                schema_json: schema,
+            },
+        );
+        assert_eq!(meta.shard_node("orders", 0), Some("n1"));
+        assert_eq!(meta.shard_replicas("orders", 0), vec!["n2"]);
+
+        meta.apply(
+            5,
+            &ClusterCommand::RemoveNode {
+                node_id: "n1".into(),
+            },
+        );
+        // Shard 0's primary moved to its replica n2, and replacement replica placed on n3.
+        assert_eq!(meta.shard_node("orders", 0), Some("n2"));
+        assert_eq!(meta.shard_replicas("orders", 0), vec!["n3"]);
+        // Shard 2 lost replica n1; replacement replica placed on n2.
+        assert_eq!(meta.shard_node("orders", 2), Some("n3"));
+        assert_eq!(meta.shard_replicas("orders", 2), vec!["n2"]);
+        // No shard references removed node n1 anymore.
+        for s in 0..3 {
+            assert_ne!(meta.shard_node("orders", s), Some("n1"));
+            assert!(!meta.shard_replicas("orders", s).contains(&"n1"));
+        }
+    }
+
+    #[test]
+    fn test_add_node_receives_under_replicated_shards() {
+        let mut meta = ClusterMetadata::new();
+        meta.apply(
+            1,
+            &ClusterCommand::AddNode {
+                node_id: "n1".into(),
+                address: "10.0.0.1:9300".into(),
+            },
+        );
+        meta.apply(
+            2,
+            &ClusterCommand::AddNode {
+                node_id: "n2".into(),
+                address: "10.0.0.2:9300".into(),
+            },
+        );
+        let schema = serde_json::json!({
+            "v": 1,
+            "kind": "index_create",
+            "index_settings": { "index": { "number_of_replicas": 2 } },
+            "shard_plan": [
+                { "shard": 0, "node_id": "n1", "replicas": ["n2"] },
+                { "shard": 1, "node_id": "n2", "replicas": ["n1"] }
+            ]
+        })
+        .to_string();
+        meta.apply(
+            3,
+            &ClusterCommand::CreateIndex {
+                name: "orders".into(),
+                schema_json: schema,
+            },
+        );
+        assert_eq!(meta.shard_replicas("orders", 0), vec!["n2"]);
+
+        meta.apply(
+            4,
+            &ClusterCommand::AddNode {
+                node_id: "n3".into(),
+                address: "10.0.0.3:9300".into(),
+            },
+        );
+        assert!(meta.shard_replicas("orders", 0).contains(&"n3"));
+        assert!(meta.shard_replicas("orders", 1).contains(&"n3"));
+    }
+
+    #[test]
+    fn test_relocate_shard_primary_and_replica() {
+        let mut meta = ClusterMetadata::new();
+        let schema = serde_json::json!({
+            "v": 1,
+            "kind": "index_create",
+            "shard_plan": [
+                { "shard": 0, "node_id": "n1", "replicas": ["n2"] }
+            ]
+        })
+        .to_string();
+        meta.apply(
+            1,
+            &ClusterCommand::CreateIndex {
+                name: "orders".into(),
+                schema_json: schema,
+            },
+        );
+        // Relocate primary from n1 to n3
+        meta.apply(
+            2,
+            &ClusterCommand::RelocateShard {
+                index: "orders".into(),
+                shard: 0,
+                from_node: "n1".into(),
+                to_node: "n3".into(),
+            },
+        );
+        assert_eq!(meta.shard_node("orders", 0), Some("n3"));
+        assert_eq!(meta.shard_replicas("orders", 0), vec!["n2"]);
+
+        // Relocate replica from n2 to n1
+        meta.apply(
+            3,
+            &ClusterCommand::RelocateShard {
+                index: "orders".into(),
+                shard: 0,
+                from_node: "n2".into(),
+                to_node: "n1".into(),
+            },
+        );
+        assert_eq!(meta.shard_node("orders", 0), Some("n3"));
+        assert_eq!(meta.shard_replicas("orders", 0), vec!["n1"]);
     }
 }

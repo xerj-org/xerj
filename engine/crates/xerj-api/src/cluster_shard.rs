@@ -155,6 +155,76 @@ pub(crate) struct ActiveShardWait {
     pub timeout_label: String,
 }
 
+/// Parse `wait_for_active_shards` and `timeout` on `PUT /{index}`.
+///
+/// Accepts everything [`parse_active_shard_wait`] accepts plus ES's `"default"`
+/// alias (meaning 1 active copy — the primary).
+pub(crate) fn parse_create_active_shard_wait(
+    wait: Option<&str>,
+    timeout: Option<&str>,
+) -> Result<Option<ActiveShardWait>, Response> {
+    if let Some(raw) = wait.map(str::trim) {
+        if raw.eq_ignore_ascii_case("default") {
+            return parse_active_shard_wait(Some("1"), timeout);
+        }
+    }
+    parse_active_shard_wait(wait, timeout)
+}
+
+/// Wait up to `wait.timeout` for every shard of newly created `index` to have
+/// at least `wait.count` active copies (primary + in-sync replicas with open
+/// stores). Returns `true` when satisfied, `false` on timeout (mapped to
+/// `shards_acknowledged: false` per ES `PUT /{index}` semantics).
+pub(crate) async fn await_index_active_shards(
+    state: &AppState,
+    index: &str,
+    wait: &ActiveShardWait,
+) -> bool {
+    if matches!(wait.count, ActiveShardCount::Count(0)) {
+        return true;
+    }
+    let deadline = Instant::now() + wait.timeout;
+    let indices = vec![index.to_string()];
+    loop {
+        let met = match crate::cluster_health::probe_members(state, &indices).await {
+            Some(liveness) => {
+                match crate::cluster_health::planned_index_health(state, index, &liveness) {
+                    Some(health) => {
+                        let wanted_per_shard = match wait.count {
+                            ActiveShardCount::All => {
+                                1usize.saturating_add(health.number_of_replicas as usize)
+                            }
+                            ActiveShardCount::Count(n) => n as usize,
+                        };
+                        !health.shards.is_empty()
+                            && health.shards.iter().all(|s| {
+                                let active = usize::from(s.primary_active)
+                                    .saturating_add(s.active_replicas as usize);
+                                active >= wanted_per_shard
+                            })
+                    }
+                    None => matches!(
+                        wait.count,
+                        ActiveShardCount::All | ActiveShardCount::Count(0..=1)
+                    ),
+                }
+            }
+            None => matches!(
+                wait.count,
+                ActiveShardCount::All | ActiveShardCount::Count(0..=1)
+            ),
+        };
+        if met {
+            return true;
+        }
+        let now = Instant::now();
+        if now >= deadline {
+            return false;
+        }
+        tokio::time::sleep(ACTIVE_SHARD_POLL.min(deadline - now)).await;
+    }
+}
+
 /// Parse `wait_for_active_shards` and `timeout`.
 ///
 /// `Ok(None)` when the caller did not name `wait_for_active_shards` (the
@@ -797,9 +867,6 @@ pub(crate) async fn fanout_search(
             return Some(refusal);
         }
     }
-    if parsed.aggs.is_some() || parsed.aggregations.is_some() {
-        return Some(cluster_search_unsupported("aggregations"));
-    }
     if parsed.suggest.is_some() {
         return Some(cluster_search_unsupported("suggest"));
     }
@@ -822,7 +889,15 @@ pub(crate) async fn fanout_search(
     if window > MAX_FANOUT_WINDOW {
         return Some(cluster_search_unsupported("a from+size window above 10000"));
     }
+    let aggs_req = parsed.aggs.clone().or_else(|| parsed.aggregations.clone());
+    let typed_keys = matches!(params.typed_keys.as_deref(), Some("true") | Some("1"));
     let mut shard_body = parsed;
+    if let Some(aggs) = shard_body.aggs.as_mut() {
+        expand_terms_shard_size(aggs);
+    }
+    if let Some(aggs) = shard_body.aggregations.as_mut() {
+        expand_terms_shard_size(aggs);
+    }
     shard_body.from = 0;
     shard_body.size = window;
     let mut shard_params = params.clone();
@@ -898,8 +973,47 @@ pub(crate) async fn fanout_search(
         params.rest_total_hits_as_int.as_deref(),
         Some("true") | Some("1")
     );
-    let merged = merge_hits(&parts, from, size, as_int, took_ms);
+    let mut merged = merge_hits(&parts, from, size, as_int, took_ms, aggs_req.as_ref());
+    if let Some(aggs_spec) = aggs_req.as_ref() {
+        if let Some(raw_aggs) = merged.get("aggregations").cloned() {
+            merged["aggregations"] =
+                crate::es_compat::finalize_fanout_aggs(raw_aggs, aggs_spec, typed_keys);
+        }
+    }
     Some(Json(merged).into_response())
+}
+
+fn expand_terms_shard_size(aggs: &mut Value) {
+    let Some(map) = aggs.as_object_mut() else {
+        return;
+    };
+    for spec in map.values_mut() {
+        let Some(obj) = spec.as_object_mut() else {
+            continue;
+        };
+        if let Some(terms) = obj.get_mut("terms").and_then(Value::as_object_mut) {
+            let requested = terms.get("size").and_then(Value::as_u64).unwrap_or(10);
+            let shard_size = terms
+                .get("shard_size")
+                .and_then(Value::as_u64)
+                .unwrap_or_else(|| requested.saturating_mul(3) / 2 + 10)
+                .max(requested);
+            terms.insert("size".to_string(), json!(shard_size));
+            if terms
+                .get("min_doc_count")
+                .and_then(Value::as_u64)
+                .is_some_and(|m| m > 1)
+            {
+                terms.insert("min_doc_count".to_string(), json!(1));
+            }
+        }
+        if let Some(sub) = obj.get_mut("aggs") {
+            expand_terms_shard_size(sub);
+        }
+        if let Some(sub) = obj.get_mut("aggregations") {
+            expand_terms_shard_size(sub);
+        }
+    }
 }
 
 fn shard_failure(target: &str, err: &str) -> Response {
@@ -931,12 +1045,14 @@ fn merge_hits(
     size: usize,
     total_as_int: bool,
     took_ms: u64,
+    agg_specs: Option<&Value>,
 ) -> Value {
     let mut hits: Vec<Value> = Vec::new();
     let mut total: u64 = 0;
     let mut relation = "eq";
     let mut max_score: Option<f64> = None;
     let mut timed_out = false;
+    let mut shard_aggs: Vec<Value> = Vec::new();
     for part in parts {
         if part.get("timed_out").and_then(Value::as_bool) == Some(true) {
             timed_out = true;
@@ -960,6 +1076,9 @@ fn merge_hits(
         }
         if let Some(arr) = part.pointer("/hits/hits").and_then(Value::as_array) {
             hits.extend(arr.iter().cloned());
+        }
+        if let Some(aggs) = part.get("aggregations") {
+            shard_aggs.push(aggs.clone());
         }
     }
     hits.sort_by(|left, right| {
@@ -985,7 +1104,7 @@ fn merge_hits(
     } else {
         json!({ "value": total, "relation": relation })
     };
-    json!({
+    let mut out = json!({
         "took": took_ms,
         "timed_out": timed_out,
         "_shards": {
@@ -999,7 +1118,11 @@ fn merge_hits(
             "max_score": max_score,
             "hits": hits
         }
-    })
+    });
+    if !shard_aggs.is_empty() {
+        out["aggregations"] = xerj_cluster::search::merge_aggregations(&shard_aggs, agg_specs);
+    }
+    out
 }
 
 /// Handler installed on the cluster handle. Runs the operation locally.
@@ -1826,7 +1949,13 @@ async fn copy_to_replicas(
         return Ok(());
     }
     let targets = state.engine.replica_nodes(index, shard);
-    let needed = xerj_cluster::replica_quorum_acks(placed.len());
+    let quorum_placed = state.engine.quorum_replica_count(index, shard);
+    if quorum_placed == 0 && targets.is_empty() {
+        // Every placed replica is still completing initial backfill; let the
+        // primary serve writes until the first backfill brings a copy in sync.
+        return Ok(());
+    }
+    let needed = xerj_cluster::replica_quorum_acks(quorum_placed);
     if targets.len() < needed {
         // Still copy to the replicas that are in sync, so a copy that is
         // not asked does not stay listed. Every replica that is not
@@ -2033,6 +2162,9 @@ async fn backfill_replica(
             format!("[{index}] shard {shard} is owned by [{owner}], not [{me}]"),
         );
     }
+    if state.engine.shard_adopting(index, shard) {
+        return adopting_refusal(index, shard);
+    }
     let placed = state.engine.placed_replica_nodes(index, shard);
     if !placed.iter().any(|id| id == replica_id) {
         return backfill_body(
@@ -2232,7 +2364,8 @@ async fn replica_search_for_primary(
         }
         parts.push(found?);
     }
-    Some(merge_hits(&parts, 0, window, false, 0))
+    let aggs_req = body.aggs.as_ref().or(body.aggregations.as_ref());
+    Some(merge_hits(&parts, 0, window, false, 0, aggs_req))
 }
 
 async fn search_replica(
@@ -4299,4 +4432,428 @@ pub(crate) async fn delete_by_query_on_primaries(
         aggregate_by_query_results(parts_out, "deleted"),
         "primary applied the delete but a replica copy missed quorum. The primary has the delete; retry the delete so an in-sync replica can take the copy",
     )
+}
+
+// ── Cluster reroute (`POST /_cluster/reroute` with `move`) ───────────────────
+
+#[derive(Debug, Clone)]
+struct RerouteMove {
+    index: String,
+    shard: u32,
+    from_node: String,
+    to_node: String,
+    is_primary: bool,
+    source_primary: String,
+}
+
+fn reroute_bad_request(reason: impl Into<String>) -> Response {
+    let reason = reason.into();
+    (
+        StatusCode::BAD_REQUEST,
+        Json(json!({
+            "error": {
+                "root_cause": [{ "type": "illegal_argument_exception", "reason": reason }],
+                "type": "illegal_argument_exception",
+                "reason": reason
+            },
+            "status": 400
+        })),
+    )
+        .into_response()
+}
+
+fn reroute_unavailable(reason: impl Into<String>) -> Response {
+    let reason = reason.into();
+    (
+        StatusCode::SERVICE_UNAVAILABLE,
+        Json(json!({
+            "error": {
+                "root_cause": [{ "type": "shard_not_ready", "reason": reason }],
+                "type": "shard_not_ready",
+                "reason": reason
+            },
+            "status": 503
+        })),
+    )
+        .into_response()
+}
+
+/// Handle `POST /_cluster/reroute` in cluster mode, supporting `move` commands
+/// with safe 4-stage relocation:
+/// 1. Stage `to_node` as an out-of-sync replica (`AssignReplica`).
+/// 2. Catch up `to_node` from the shard's primary (`BackfillReplica`).
+///    If catch-up fails, roll back by proposing `RemoveReplica`.
+/// 3. Commit `RelocateShard { index, shard, from_node, to_node }`.
+/// 4. Wait briefly for `to_node` adoption and local source retirement.
+pub(crate) async fn cluster_reroute_clustered(
+    state: &AppState,
+    params: &HashMap<String, String>,
+    body: Option<Value>,
+) -> Response {
+    let Some(handle) = state.engine.cluster_handle() else {
+        return reroute_unavailable("no cluster handle attached");
+    };
+    let dry_run = params.get("dry_run").map(|v| v == "true").unwrap_or(false);
+    let explain = params.get("explain").map(|v| v == "true").unwrap_or(false);
+    let members = handle.members();
+
+    let raw_commands = match body.as_ref().and_then(|v| v.get("commands")) {
+        None | Some(Value::Null) => Vec::new(),
+        Some(Value::Array(arr)) => arr.clone(),
+        Some(_) => return reroute_bad_request("[commands] must be a JSON array"),
+    };
+
+    // Validate all commands up front before executing any mutation.
+    let mut moves: Vec<RerouteMove> = Vec::with_capacity(raw_commands.len());
+    for entry in &raw_commands {
+        let Some(obj) = entry.as_object() else {
+            return reroute_bad_request("each reroute command must be a JSON object");
+        };
+        if obj.len() != 1 {
+            return reroute_bad_request("each reroute command must specify exactly one action");
+        }
+        let Some(mv) = obj.get("move").and_then(Value::as_object) else {
+            let name = obj.keys().next().map(String::as_str).unwrap_or("unknown");
+            return reroute_bad_request(format!(
+                "unsupported reroute command [{name}]; supported commands: [move]"
+            ));
+        };
+        let Some(index) = mv
+            .get("index")
+            .and_then(Value::as_str)
+            .filter(|s| !s.is_empty())
+        else {
+            return reroute_bad_request("move command requires non-empty [index]");
+        };
+        let Some(shard_u64) = mv.get("shard").and_then(Value::as_u64) else {
+            return reroute_bad_request("move command requires non-negative integer [shard]");
+        };
+        let Ok(shard) = u32::try_from(shard_u64) else {
+            return reroute_bad_request("move command [shard] out of range");
+        };
+        let Some(from_node) = mv
+            .get("from_node")
+            .and_then(Value::as_str)
+            .filter(|s| !s.is_empty())
+        else {
+            return reroute_bad_request("move command requires non-empty [from_node]");
+        };
+        let Some(to_node) = mv
+            .get("to_node")
+            .and_then(Value::as_str)
+            .filter(|s| !s.is_empty())
+        else {
+            return reroute_bad_request("move command requires non-empty [to_node]");
+        };
+        if from_node == to_node {
+            return reroute_bad_request(format!(
+                "cannot move [{index}][{shard}]: from_node and to_node are both [{from_node}]"
+            ));
+        }
+        if !members.iter().any(|m| m == to_node) {
+            return reroute_bad_request(format!(
+                "cannot move [{index}][{shard}]: target node [{to_node}] is not a member of the cluster"
+            ));
+        }
+        let Some(copies_list) = state.engine.cluster_shard_copies(index) else {
+            return reroute_bad_request(format!(
+                "index [{index}] does not exist or has no cluster shard plan"
+            ));
+        };
+        let Some(copies) = copies_list.into_iter().find(|c| c.shard == shard) else {
+            return reroute_bad_request(format!(
+                "index [{index}] has no shard [{shard}] in its shard plan"
+            ));
+        };
+        let is_primary = copies.primary.as_deref() == Some(from_node);
+        let is_replica = copies.placed_replicas.iter().any(|r| r == from_node);
+        if !is_primary && !is_replica {
+            return reroute_bad_request(format!(
+                "cannot move [{index}][{shard}]: source node [{from_node}] does not hold this shard"
+            ));
+        }
+        if copies.primary.as_deref() == Some(to_node)
+            || copies.placed_replicas.iter().any(|r| r == to_node)
+        {
+            return reroute_bad_request(format!(
+                "cannot move [{index}][{shard}]: target node [{to_node}] already holds a copy of this shard"
+            ));
+        }
+        let Some(source_primary) = copies.primary else {
+            return reroute_bad_request(format!(
+                "cannot move [{index}][{shard}]: shard has no assigned primary to sync from"
+            ));
+        };
+        moves.push(RerouteMove {
+            index: index.to_string(),
+            shard,
+            from_node: from_node.to_string(),
+            to_node: to_node.to_string(),
+            is_primary,
+            source_primary,
+        });
+    }
+
+    let mut explanations: Vec<Value> = Vec::with_capacity(moves.len());
+    for mv in &moves {
+        if dry_run {
+            explanations.push(json!({
+                "command": "move",
+                "parameters": {
+                    "index": mv.index,
+                    "shard": mv.shard,
+                    "from_node": mv.from_node,
+                    "to_node": mv.to_node
+                },
+                "decisions": [{
+                    "decider": "same_shard",
+                    "decision": "YES",
+                    "explanation": format!(
+                        "dry_run: shard [{}][{}] can relocate from [{}] to [{}]",
+                        mv.index, mv.shard, mv.from_node, mv.to_node
+                    )
+                }]
+            }));
+            continue;
+        }
+        if let Err(err_resp) = execute_shard_relocation(state, &handle, mv).await {
+            return err_resp;
+        }
+        explanations.push(json!({
+            "command": "move",
+            "parameters": {
+                "index": mv.index,
+                "shard": mv.shard,
+                "from_node": mv.from_node,
+                "to_node": mv.to_node
+            },
+            "decisions": [{
+                "decider": "relocate",
+                "decision": "YES",
+                "explanation": format!(
+                    "relocated {} shard [{}][{}] from [{}] to [{}]",
+                    if mv.is_primary { "primary" } else { "replica" },
+                    mv.index, mv.shard, mv.from_node, mv.to_node
+                )
+            }]
+        }));
+    }
+
+    // Build live cluster state & routing summary for the response.
+    let indices = state.engine.list_indices().await;
+    let user_indices: Vec<&xerj_engine::engine::IndexInfo> = indices
+        .iter()
+        .filter(|i| !crate::cluster_health::is_replica_store(&i.name))
+        .collect();
+    let mut active_shards: u64 = 0;
+    let mut routing_table = serde_json::Map::new();
+    for info in &user_indices {
+        if let Some(copies) = state.engine.cluster_shard_copies(&info.name) {
+            let mut shards_map = serde_json::Map::new();
+            for c in copies {
+                let mut entries = Vec::new();
+                if let Some(p) = &c.primary {
+                    active_shards += 1;
+                    entries.push(json!({
+                        "state": "STARTED",
+                        "primary": true,
+                        "node": p,
+                        "shard": c.shard,
+                        "index": info.name
+                    }));
+                }
+                for r in &c.placed_replicas {
+                    let synced = c.in_sync_replicas.iter().any(|s| s == r);
+                    if synced {
+                        active_shards += 1;
+                    }
+                    entries.push(json!({
+                        "state": if synced { "STARTED" } else { "INITIALIZING" },
+                        "primary": false,
+                        "node": r,
+                        "shard": c.shard,
+                        "index": info.name
+                    }));
+                }
+                shards_map.insert(c.shard.to_string(), Value::Array(entries));
+            }
+            routing_table.insert(info.name.clone(), json!({ "shards": shards_map }));
+        }
+    }
+    let mut nodes_map = serde_json::Map::new();
+    for m in &members {
+        nodes_map.insert(m.clone(), json!({ "name": m }));
+    }
+    let mut resp = json!({
+        "acknowledged": true,
+        "dry_run": dry_run,
+        "state": {
+            "cluster_name": "xerj",
+            "cluster_uuid": "xerj-cluster-1",
+            "nodes": nodes_map,
+            "routing_table": { "indices": routing_table },
+            "routing_summary": {
+                "node_id": state.engine.routing_node_id(),
+                "index_count": user_indices.len(),
+                "active_shards": active_shards,
+                "relocating_shards": 0,
+                "initializing_shards": 0,
+                "unassigned_shards": 0
+            }
+        }
+    });
+    if explain {
+        resp["explanations"] = Value::Array(explanations);
+    }
+    (StatusCode::OK, Json(resp)).into_response()
+}
+
+/// Execute the 4-stage safe relocation for one `move` command.
+async fn execute_shard_relocation(
+    state: &AppState,
+    handle: &xerj_cluster::ClusterHandle,
+    mv: &RerouteMove,
+) -> Result<(), Response> {
+    // Stage 1: place `to_node` as an initializing replica so it opens its
+    // replica store without blocking primary writes.
+    match handle
+        .propose(ClusterCommand::AssignReplica {
+            index: mv.index.clone(),
+            shard: mv.shard,
+            node_id: mv.to_node.clone(),
+        })
+        .await
+    {
+        Ok(ApplyEffect::Applied) => {}
+        Ok(other) => {
+            return Err(reroute_unavailable(format!(
+                "staging replica on [{}] for [{}][{}] returned {other:?}",
+                mv.to_node, mv.index, mv.shard
+            )));
+        }
+        Err(err) => {
+            return Err(reroute_unavailable(format!(
+                "staging replica on [{}] for [{}][{}] failed: {err}",
+                mv.to_node, mv.index, mv.shard
+            )));
+        }
+    }
+
+    // Stage 2: catch up `to_node` from `source_primary` via BackfillReplica.
+    // Retry briefly while `source_primary` and `to_node` finish applying
+    // `AssignReplica` and opening the replica store.
+    let catchup_deadline = Instant::now() + Duration::from_secs(10);
+    let mut last_err = String::new();
+    let mut synced = false;
+    while Instant::now() < catchup_deadline {
+        let op = ShardOp::BackfillReplica {
+            index: mv.index.clone(),
+            shard: mv.shard,
+            replica_id: mv.to_node.clone(),
+        };
+        match state.engine.forward_shard(&mv.source_primary, op).await {
+            Ok(result) if (200..300).contains(&result.status) => {
+                synced = true;
+                break;
+            }
+            Ok(result) => {
+                last_err = format!("HTTP {}: {}", result.status, result.body);
+            }
+            Err(err) => {
+                last_err = err.to_string();
+            }
+        }
+        tokio::time::sleep(Duration::from_millis(25)).await;
+    }
+
+    if !synced {
+        // Failure atomicity: roll back the staged replica if catch-up failed.
+        let _ = handle
+            .propose(ClusterCommand::RemoveReplica {
+                index: mv.index.clone(),
+                shard: mv.shard,
+                node_id: mv.to_node.clone(),
+            })
+            .await;
+        return Err(reroute_unavailable(format!(
+            "relocation of [{}][{}] to [{}] failed during catch-up and was rolled back: {last_err}",
+            mv.index, mv.shard, mv.to_node
+        )));
+    }
+
+    // Wait until this node has applied the `SetShardInSync` that backfill published.
+    let sync_wait = Instant::now() + Duration::from_secs(5);
+    while !state
+        .engine
+        .replica_nodes(&mv.index, mv.shard)
+        .iter()
+        .any(|id| id == &mv.to_node)
+    {
+        if Instant::now() >= sync_wait {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(15)).await;
+    }
+
+    // Stage 3: switch ownership (and retire source copy) atomically via Raft.
+    match handle
+        .propose(ClusterCommand::RelocateShard {
+            index: mv.index.clone(),
+            shard: mv.shard,
+            from_node: mv.from_node.clone(),
+            to_node: mv.to_node.clone(),
+        })
+        .await
+    {
+        Ok(ApplyEffect::Applied) => {}
+        Ok(other) => {
+            return Err(reroute_unavailable(format!(
+                "RelocateShard for [{}][{}] returned {other:?}",
+                mv.index, mv.shard
+            )));
+        }
+        Err(err) => {
+            return Err(reroute_unavailable(format!(
+                "RelocateShard for [{}][{}] failed: {err}",
+                mv.index, mv.shard
+            )));
+        }
+    }
+
+    // Stage 4: for primary relocation, wait briefly for target adoption and
+    // source retirement so subsequent searches immediately see the clean handoff.
+    if mv.is_primary {
+        let settle_deadline = Instant::now() + Duration::from_secs(5);
+        let me = state.engine.routing_node_id();
+        let store = xerj_cluster::replica_index_name(&mv.index, mv.shard);
+        while Instant::now() < settle_deadline {
+            let local_settled = !state.engine.shard_adopting(&mv.index, mv.shard);
+            let target_settled = if mv.to_node == me {
+                !state.engine.shard_adopting(&mv.index, mv.shard)
+            } else if let Some(store_name) = &store {
+                match handle
+                    .shard_call(
+                        &mv.to_node,
+                        ShardOp::Ping {
+                            stores: vec![store_name.clone()],
+                        },
+                    )
+                    .await
+                {
+                    Ok(r) if (200..300).contains(&r.status) => {
+                        !r.body.contains(store_name.as_str())
+                    }
+                    _ => false,
+                }
+            } else {
+                true
+            };
+            if local_settled && target_settled {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(15)).await;
+        }
+    }
+
+    Ok(())
 }

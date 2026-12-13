@@ -97,9 +97,9 @@ pub struct ClusterHandle {
 
 struct ClusterHandleInner {
     node_id: String,
-    /// This node plus its peers, sorted, deduped. The index-create proposal
-    /// builds the shard plan from this list.
-    members: Vec<String>,
+    /// This node plus its peers, sorted, deduped. Updated when `AddNode` or
+    /// `RemoveNode` entries are applied.
+    members: Arc<RwLock<Vec<String>>>,
     tx: mpsc::UnboundedSender<ProposalRequest>,
     next: AtomicU64,
     timeout_ms: AtomicU64,
@@ -118,7 +118,7 @@ struct ClusterHandleInner {
 impl ClusterHandle {
     pub(crate) fn new(
         node_id: String,
-        members: Vec<String>,
+        members: Arc<RwLock<Vec<String>>>,
         tx: mpsc::UnboundedSender<ProposalRequest>,
         view: Arc<RwLock<ClusterView>>,
         signals: RunLoopSignals,
@@ -149,10 +149,14 @@ impl ClusterHandle {
         &self.inner.node_id
     }
 
-    /// Members the shard plan is built from: this node and the peers it was
-    /// started with, sorted.
+    /// Current cluster members, sorted and deduplicated. Reflects dynamic
+    /// `AddNode` and `RemoveNode` membership transitions.
     pub fn members(&self) -> Vec<String> {
-        self.inner.members.clone()
+        self.inner
+            .members
+            .read()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
     }
 
     /// Install the handler that runs forwarded shard operations on this node.
@@ -352,6 +356,19 @@ pub trait MetadataApplier: Send + Sync {
     /// primary failover is enabled. The default promotes nothing. A shard
     /// with no live in-sync replica is left where it is.
     async fn primary_promotions(&self, _down: &[String]) -> Vec<ClusterCommand> {
+        Vec::new()
+    }
+
+    /// Commands that place replacement replicas for under-replicated shards
+    /// onto live members in `live` that do not already hold the shard.
+    ///
+    /// Called by the leader's failover task after primary promotions so
+    /// promoted shards restore their configured replication factor.
+    async fn replica_replacements(
+        &self,
+        _live: &[String],
+        _down: &[String],
+    ) -> Vec<ClusterCommand> {
         Vec::new()
     }
 }
