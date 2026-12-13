@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on Python queries this for how Tuhin-SnapD/One-Click-Multi-Cloud-Provisioner implements it: A comprehensive DevOps automation tool that provisions complete infrastructure on AWS and GCP using Terraform, Ansible, and Python. Deploy p",
+ "domain": "an agent working on Python queries this for how Tuhin-SnapD/One-Click-Multi-Cloud-Provisioner implements it: A practical Terraform and Ansible starter for deploying the same small web service to AWS or Google Cloud. The CLI provisions a network and ",
  "repos": [
   {
    "repo": "One-Click-Multi-Cloud-Provisioner",
    "url": "https://github.com/Tuhin-SnapD/One-Click-Multi-Cloud-Provisioner",
-   "sha": "345070c173034e3e678ae2808c73d04869fc180e",
-   "licence": "MIT (LICENSE file at pin 345070c17303, GitHub licence API 2026-10-29)",
+   "sha": "b9b3ee26a065bc680b2dea0571abee76a7ce7bbb",
+   "licence": "MIT (LICENSE file at pin b9b3ee26a065, GitHub licence API 2026-12-13)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T18:29Z",
     "consent_receipt": "84631b85ec11",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:29Z (receipt 84631b85ec11); pinned to the default-branch head. LICENSE file at pin 345070c17303 detected as MIT by the GitHub licence API on 2026-10-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:29Z (receipt 84631b85ec11); pinned to the default-branch head. LICENSE file at pin b9b3ee26a065 detected as MIT by the GitHub licence API on 2026-12-13; used under that licence with attribution."
    }
   }
  ]
