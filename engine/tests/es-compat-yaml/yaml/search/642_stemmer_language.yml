@@ -1,0 +1,54 @@
+---
+# ES's `stemmer` token filter takes a `language`. Before this change XERJ
+# resolved the filter *name* to the English Snowball algorithm and refused
+# every other language at index-create time ("unsupported type [stemmer]"), so
+# a Russian analyzer could not be declared over the wire at all.
+#
+# The assertions follow the Snowball algorithm's own output for Russian:
+# `рыба` and `рыбы` both stem to `рыб`. Snowball Russian does NOT conflate the
+# whole noun paradigm (`минтай` -> `минта`, but `минтая` -> `минт`), so this
+# case asserts the conflation it does perform — it is not a lemmatizer.
+"a declared Russian stemmer conflates noun forms at index and query time":
+  - do:
+      indices.create:
+        index: test_stemmer_ru
+        body:
+          settings:
+            number_of_shards: 1
+            analysis:
+              filter:
+                ru_stem:
+                  type: stemmer
+                  language: russian
+              analyzer:
+                default:
+                  type: custom
+                  tokenizer: standard
+                  filter: [lowercase, ru_stem]
+          mappings:
+            properties:
+              body:
+                type: text
+
+  - do:
+      indices.analyze:
+        index: test_stemmer_ru
+        body:
+          text: Рыбы
+
+  - match: { tokens.0.token: рыб }
+
+  - do:
+      bulk:
+        refresh: true
+        body:
+          - '{"index": {"_index": "test_stemmer_ru", "_id": "1"}}'
+          - '{"body": "рыбы"}'
+
+  - do:
+      search:
+        rest_total_hits_as_int: true
+        index: test_stemmer_ru
+        body: { "query": { "match": { "body": "рыба" } } }
+
+  - match: { hits.total: 1 }
