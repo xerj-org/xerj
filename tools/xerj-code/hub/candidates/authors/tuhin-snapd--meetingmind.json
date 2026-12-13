@@ -8,15 +8,15 @@
   {
    "repo": "MeetingMind",
    "url": "https://github.com/Tuhin-SnapD/MeetingMind",
-   "sha": "f583affaf1d0af8be528fa0d70bd26dc29e84fec",
-   "licence": "MIT (LICENSE file at pin f583affaf1d0, GitHub licence API 2026-12-13)",
+   "sha": "a2682263596c87fd2651526cb8127cdd68b9641f",
+   "licence": "MIT (LICENSE file at pin a2682263596c, GitHub licence API 2026-12-13)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T18:29Z",
     "consent_receipt": "5b2296090c4f",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:29Z (receipt 5b2296090c4f); pinned to the default-branch head. LICENSE file at pin f583affaf1d0 detected as MIT by the GitHub licence API on 2026-12-13; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:29Z (receipt 5b2296090c4f); pinned to the default-branch head. LICENSE file at pin a2682263596c detected as MIT by the GitHub licence API on 2026-12-13; used under that licence with attribution."
    }
   }
  ]

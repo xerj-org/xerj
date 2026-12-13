@@ -1,9 +1,9 @@
 {
- "corpus": "dekaruntime--deka",
+ "corpus": "addiscorp--deka",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on deka, rust, ui queries this for how dekaruntime/deka implements it: Rust UI Library (selected work: crates/deka_ui, crates/deka_ui_hot_reload, scripts)",
+ "domain": "an agent working on deka, rust, ui queries this for how addiscorp/deka implements it: Rust UI Library (selected work: crates/deka_ui, crates/deka_ui_hot_reload, scripts)",
  "repos": [
   {
    "repo": "deka",

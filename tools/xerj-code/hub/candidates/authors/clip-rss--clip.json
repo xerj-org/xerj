@@ -2,8 +2,8 @@
  "corpus": "clip-rss--clip",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on cross-platform, golang, react queries this for how clip-rss/clip implements it: A simple, cross-platform RSS reader \u2014 for macOS / Windows, built for fast browsing and distraction-free reading. \u7b80\u5355\u597d\u7528\u7684\u8de8\u5e73\u53f0 RSS \u9605\u8bfb\u5668 \u2014\u2014 \u652f\u6301 macO (selected work: frontend)",
+ "shelf": "DB",
+ "domain": "an agent working on cross-platform, golang, rss-reader queries this for how clip-rss/clip implements it: A simple, cross-platform RSS reader \u2014 for macOS / Windows, built for fast browsing and distraction-free reading. Built with mygo!!!!! \u7b80\u5355\u597d\u7528\u7684\u8de8 (selected work: frontend)",
  "repos": [
   {
    "repo": "clip",
