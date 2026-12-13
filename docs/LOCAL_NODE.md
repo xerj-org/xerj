@@ -91,6 +91,13 @@ still starting is acted on too, also within the budget (#3418).
   [the CLI reference](https://xerj.org/docs/cli#service).
 - **Windows**: the spawn code compiles for `x86_64-pc-windows-msvc`, but no
   test runs it on Windows.
+- **WSL2 VM memory ceiling**: under heavy ingest inside WSL2, the `vmmem` VM
+  can OOM-kill the node (or crash the VM with no panic line) when the VM or
+  Windows commit limit is exhausted (#1122). Set explicit `memory` and `swap`
+  caps in `%UserProfile%\.wslconfig` (then `wsl --shutdown`) and set
+  `XERJ_MAX_PROCESS_MEMORY_MB` / `[limits] max_process_memory_mb` below the
+  VM limit so XERJ's breaker drains before the VM dies. See
+  [docs/recipes/production-deployment.md](./recipes/production-deployment.md#running-inside-wsl2-wslconfig-memory-limit).
 - **A node stopped with SIGSTOP or Ctrl-Z** in its own terminal still
   accepts TCP connections, so clients do not start a second one. Their calls
   time out instead (30 s per MCP call). If it was stopped before it opened

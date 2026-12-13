@@ -3930,14 +3930,17 @@ fn main() -> Result<()> {
     // Cores from the resource policy, so `XERJ_NUM_CPUS` and a container CPU
     // quota reach the async runtime the same way they reach every pool (#240).
     let cores = xerj_common::resource::cores();
-    // ~8× cores, clamped to a sane band; env override wins.
-    let worker_threads = std::env::var("TOKIO_WORKER_THREADS")
+    let memory_budget_mb = detect_runtime_memory_budget_mb();
+    // ~8× cores, clamped to a sane band and bounded under tight memory caps
+    // (#1122); explicit TOKIO_WORKER_THREADS always wins for worker count.
+    let env_workers = std::env::var("TOKIO_WORKER_THREADS")
         .ok()
         .and_then(|v| v.parse::<usize>().ok())
-        .filter(|&n| n > 0)
-        .unwrap_or_else(|| (cores * 8).clamp(64, 512));
-    let rt = build_runtime(worker_threads)?;
-    let blocking_pool_warm_target = additional_blocking_threads(worker_threads);
+        .filter(|&n| n > 0);
+    let worker_threads = runtime_worker_threads(cores, env_workers, memory_budget_mb);
+    let blocking_pool_warm_target =
+        additional_blocking_threads_for_memory(worker_threads, memory_budget_mb);
+    let rt = build_runtime_with_blocking(worker_threads, blocking_pool_warm_target)?;
     run_to_exit(rt, async_main(blocking_pool_warm_target))
 }
 
@@ -4051,6 +4054,188 @@ fn additional_blocking_threads(worker_threads: usize) -> usize {
     blocking_thread_cap(worker_threads).saturating_sub(worker_threads.max(1))
 }
 
+/// MiB of memory budget per Tokio runtime thread slot when bounding pools
+/// under tight memory caps (#1122).
+///
+/// Each Tokio thread reserves [`RT_THREAD_STACK_SIZE`] (4 MiB) of stack
+/// virtual address space plus kernel task state, alternate signal stack, and
+/// allocator thread caches. Allocating at most one worker slot and one
+/// blocking slot per 64 MiB keeps combined Tokio stack virtual memory within
+/// ~12.5% of the memory cap (e.g. at 2048 MiB: ≤32 workers + ≤32 blocking =
+/// 256 MiB instead of up to 512 workers + 512 blocking = 4 GiB), while leaving
+/// roomy hosts (≥16 GiB RAM / 8 GiB+ cap) on the existing policy.
+const RUNTIME_MEMORY_MB_PER_THREAD_SLOT: u64 = 64;
+
+/// Best-effort read of `--config` / `-c` from server CLI arguments before the
+/// runtime is constructed. Returns `None` if omitted or malformed.
+fn peek_config_path_from_args(args: &[String]) -> Option<PathBuf> {
+    let mut iter = args.iter();
+    while let Some(arg) = iter.next() {
+        if matches!(arg.as_str(), "--config" | "-c") {
+            let val = iter.next()?;
+            if !looks_like_flag(val) {
+                return Some(PathBuf::from(val));
+            }
+            return None;
+        }
+    }
+    None
+}
+
+/// Best-effort extraction of `[limits].max_process_memory_mb` from raw TOML.
+fn peek_max_process_memory_mb_from_toml(raw: &str) -> Option<u64> {
+    let parsed: toml::Value = toml::from_str(raw).ok()?;
+    let val = parsed.get("limits")?.get("max_process_memory_mb")?;
+    let n = val.as_integer()?;
+    u64::try_from(n).ok()
+}
+
+/// Best-effort read of `limits.max_process_memory_mb` from `--config` / `-c`
+/// or `XERJ_CONFIG` ahead of Tokio runtime construction. Errors are ignored
+/// here so `load_config_with_data_dir_origin` inside `async_main` reports them
+/// through its normal path.
+fn peek_config_max_process_memory_mb() -> Option<u64> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args
+        .first()
+        .is_some_and(|a| is_top_level_command(a) || xerj_hub::cli::is_bare_question(Some(a)))
+    {
+        return None;
+    }
+    let config_path = peek_config_path_from_args(&args)
+        .or_else(|| std::env::var("XERJ_CONFIG").ok().map(PathBuf::from))?;
+    let raw = std::fs::read_to_string(&config_path).ok()?;
+    peek_max_process_memory_mb_from_toml(&raw)
+}
+
+/// Resolve the effective memory budget (in MiB) used to bound Tokio worker and
+/// blocking thread pools at boot (#1122).
+///
+/// Mirrors `xerj_engine::governor`'s cap precedence:
+/// - `XERJ_MAX_PROCESS_MEMORY_MB` wins over `limits.max_process_memory_mb`.
+/// - An explicit positive MiB cap is min'd with `machine_limit_bytes` (which
+///   already accounts for Linux cgroup limits).
+/// - `0` / `off` / `unlimited` keeps `machine_limit_bytes` (still cgroup-aware).
+/// - AUTO (`None` / `AUTO_PROCESS_MEMORY_MB` / `"auto"`) applies the governor's
+///   machine tier (`< 16 GiB => half of RAM`, then `8 / 16 / 32 GiB`), lowered
+///   to `available_bytes` when available RAM is tighter.
+fn resolve_runtime_memory_budget_mb(
+    machine_limit_bytes: Option<u64>,
+    available_bytes: Option<u64>,
+    config_max_process_memory_mb: Option<u64>,
+    env_max_process_memory_mb: Option<&str>,
+) -> Option<u64> {
+    const MIB: u64 = 1024 * 1024;
+    const GIB: u64 = 1024 * MIB;
+    let machine_mb = machine_limit_bytes.map(|b| (b / MIB).max(1));
+    let avail_mb = available_bytes.map(|b| (b / MIB).max(1));
+
+    let auto_cap_mb = || -> Option<u64> {
+        let tier = machine_limit_bytes.map(|bytes| {
+            if bytes < 16 * GIB {
+                (bytes / 2 / MIB).max(1)
+            } else if bytes < 64 * GIB {
+                8 * 1024
+            } else if bytes < 128 * GIB {
+                16 * 1024
+            } else {
+                32 * 1024
+            }
+        });
+        let base = match (machine_mb, tier) {
+            (Some(m), Some(t)) => Some(m.min(t)),
+            (Some(m), None) => Some(m),
+            (None, t) => t,
+        };
+        match (base, avail_mb) {
+            (Some(b), Some(a)) => Some(b.min(a)),
+            (Some(b), None) => Some(b),
+            (None, Some(a)) => Some(a),
+            (None, None) => None,
+        }
+    };
+
+    let from_config = || -> Option<u64> {
+        match config_max_process_memory_mb {
+            None | Some(xerj_common::config::AUTO_PROCESS_MEMORY_MB) => auto_cap_mb(),
+            Some(0) => machine_mb,
+            Some(n) => Some(machine_mb.map_or(n, |m| m.min(n))),
+        }
+    };
+
+    match env_max_process_memory_mb.map(str::trim) {
+        Some("auto") => auto_cap_mb(),
+        Some("off") | Some("unlimited") => machine_mb,
+        Some(raw) => match raw.parse::<u64>() {
+            Ok(n) if n > 0 => Some(machine_mb.map_or(n, |m| m.min(n))),
+            _ => from_config(),
+        },
+        None => from_config(),
+    }
+}
+
+fn detect_runtime_memory_budget_mb() -> Option<u64> {
+    let machine_limit = Some(xerj_engine::governor::effective_memory_limit_bytes());
+    let available = xerj_common::resource::available_memory_bytes();
+    let cfg_mb = peek_config_max_process_memory_mb();
+    let env_raw = std::env::var("XERJ_MAX_PROCESS_MEMORY_MB").ok();
+    resolve_runtime_memory_budget_mb(machine_limit, available, cfg_mb, env_raw.as_deref())
+}
+
+/// Tokio worker-thread count for `cores`, optional `TOKIO_WORKER_THREADS`, and
+/// optional `memory_budget_mb` (#1122).
+///
+/// Explicit `TOKIO_WORKER_THREADS` always wins. Otherwise roomy hosts keep
+/// `(cores * 8).clamp(64, 512)`, while tight memory caps (e.g. `<= 2048 MiB`)
+/// scale the cap down cleanly (`2048 MiB -> <=32`, `1024 MiB -> <=16`,
+/// `512 MiB -> <=8`, floor `2`).
+fn runtime_worker_threads(
+    cores: usize,
+    env_override: Option<usize>,
+    memory_budget_mb: Option<u64>,
+) -> usize {
+    if let Some(n) = env_override.filter(|&n| n > 0) {
+        return n;
+    }
+    let base = cores.max(1).saturating_mul(8).clamp(64, 512);
+    match memory_budget_mb {
+        Some(mb) => {
+            let mem_cap = usize::try_from(mb / RUNTIME_MEMORY_MB_PER_THREAD_SLOT)
+                .unwrap_or(usize::MAX)
+                .clamp(2, 512);
+            base.min(mem_cap)
+        }
+        None => base,
+    }
+}
+
+/// The `max_blocking_threads` value for [`build_runtime_with_blocking`],
+/// bounded cleanly under tight memory caps (#1122).
+///
+/// Roomy hosts match [`additional_blocking_threads`]. Under tight memory caps
+/// (`limits.max_process_memory_mb <= 2048`, a small cgroup, or low available
+/// RAM), `max_blocking_threads` is capped at `(mb / 64).clamp(4, 512)` (at most
+/// 32 at 2048 MiB, 16 at 1024 MiB, 8 at 512 MiB, 4 at ≤256 MiB) instead of
+/// allowing up to 512 OS threads that can exhaust virtual memory or trigger
+/// `sigaltstack` ENOMEM (`SIGABRT` under `panic = "abort"`). Always `>= 1`
+/// because `max_blocking_threads(0)` panics and `block_in_place` needs a
+/// non-worker thread.
+fn additional_blocking_threads_for_memory(
+    worker_threads: usize,
+    memory_budget_mb: Option<u64>,
+) -> usize {
+    let base = additional_blocking_threads(worker_threads);
+    match memory_budget_mb {
+        Some(mb) => {
+            let mem_cap = usize::try_from(mb / RUNTIME_MEMORY_MB_PER_THREAD_SLOT)
+                .unwrap_or(usize::MAX)
+                .clamp(4, 512);
+            base.min(mem_cap).max(1)
+        }
+        None => base,
+    }
+}
+
 /// Build the production multi-threaded Tokio runtime with the deliberate worker
 /// count and [`RT_THREAD_STACK_SIZE`]. Factored out of `main` so the exact
 /// builder configuration the server boots with is exercised by a test.
@@ -4060,11 +4245,17 @@ fn additional_blocking_threads(worker_threads: usize) -> usize {
 /// subcommands do not pay for synchronously spawning hundreds of OS threads
 /// before `async_main` runs.
 fn build_runtime(worker_threads: usize) -> Result<tokio::runtime::Runtime> {
-    let blocking = additional_blocking_threads(worker_threads);
+    build_runtime_with_blocking(worker_threads, additional_blocking_threads(worker_threads))
+}
+
+fn build_runtime_with_blocking(
+    worker_threads: usize,
+    max_blocking_threads: usize,
+) -> Result<tokio::runtime::Runtime> {
     tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .worker_threads(worker_threads)
-        .max_blocking_threads(blocking)
+        .max_blocking_threads(max_blocking_threads.max(1))
         .thread_keep_alive(BLOCKING_THREAD_KEEP_ALIVE)
         .thread_stack_size(RT_THREAD_STACK_SIZE)
         .thread_name("xerj-rt")
@@ -5012,7 +5203,12 @@ mod allocator_purge_tests {
 
 #[cfg(test)]
 mod runtime_tests {
-    use super::{additional_blocking_threads, blocking_thread_cap, build_runtime, run_to_exit};
+    use super::{
+        additional_blocking_threads, additional_blocking_threads_for_memory, blocking_thread_cap,
+        build_runtime, build_runtime_with_blocking, peek_config_path_from_args,
+        peek_max_process_memory_mb_from_toml, resolve_runtime_memory_budget_mb, run_to_exit,
+        runtime_worker_threads,
+    };
 
     /// SIGTERM → "Goodbye" → exit must not wait on a blocking job that is
     /// still running (in production: a background merge compressing a large
@@ -5097,6 +5293,157 @@ mod runtime_tests {
         // thread that is not already a worker.
         assert_eq!(blocking_thread_cap(10_000), 10_001);
         assert_eq!(additional_blocking_threads(10_000), 1);
+    }
+
+    #[test]
+    fn tight_memory_caps_bound_workers_and_max_blocking_threads() {
+        // #1122: under tight memory caps (e.g. limits.max_process_memory_mb <= 2048
+        // or a small cgroup / WSL2 VM), a many-core host must not spin up 256-512
+        // worker threads and up to 512 blocking threads at 4 MiB stack each.
+        assert_eq!(runtime_worker_threads(32, None, Some(2048)), 32);
+        assert_eq!(additional_blocking_threads_for_memory(32, Some(2048)), 32);
+
+        assert_eq!(runtime_worker_threads(32, None, Some(1024)), 16);
+        assert_eq!(additional_blocking_threads_for_memory(16, Some(1024)), 16);
+
+        assert_eq!(runtime_worker_threads(32, None, Some(512)), 8);
+        assert_eq!(additional_blocking_threads_for_memory(8, Some(512)), 8);
+
+        assert_eq!(runtime_worker_threads(32, None, Some(256)), 4);
+        assert_eq!(additional_blocking_threads_for_memory(4, Some(256)), 4);
+
+        // Floor guarantees: never 0 workers, never 0 blocking threads (Tokio
+        // panics on max_blocking_threads(0) and block_in_place needs >=1).
+        assert_eq!(runtime_worker_threads(32, None, Some(64)), 2);
+        assert_eq!(additional_blocking_threads_for_memory(2, Some(64)), 4);
+        assert_eq!(additional_blocking_threads_for_memory(2, Some(1)), 4);
+
+        // Even if TOKIO_WORKER_THREADS explicitly asks for 64 workers on a tight
+        // 512 MiB cap, max_blocking_threads stays bounded cleanly.
+        assert_eq!(runtime_worker_threads(32, Some(64), Some(512)), 64);
+        assert_eq!(additional_blocking_threads_for_memory(64, Some(512)), 8);
+
+        // Roomy hosts (e.g. 20-core 64 GiB server with 16 GiB auto cap, or
+        // 32-core 128 GiB server with 32 GiB auto cap) keep the existing policy.
+        assert_eq!(runtime_worker_threads(20, None, Some(16 * 1024)), 160);
+        assert_eq!(
+            additional_blocking_threads_for_memory(160, Some(16 * 1024)),
+            additional_blocking_threads(160)
+        );
+        assert_eq!(runtime_worker_threads(32, None, Some(32 * 1024)), 256);
+        assert_eq!(
+            additional_blocking_threads_for_memory(256, Some(32 * 1024)),
+            additional_blocking_threads(256)
+        );
+        assert_eq!(runtime_worker_threads(8, None, None), 64);
+        assert_eq!(
+            additional_blocking_threads_for_memory(64, None),
+            additional_blocking_threads(64)
+        );
+
+        // Smoke-check that the bounded configuration builds and executes work.
+        let w = runtime_worker_threads(32, None, Some(512));
+        let b = additional_blocking_threads_for_memory(w, Some(512));
+        let rt = build_runtime_with_blocking(w, b).expect("tight-cap runtime builds");
+        assert_eq!(rt.block_on(async { 21 * 2 }), 42);
+    }
+
+    #[test]
+    fn runtime_memory_budget_resolution_honours_config_env_cgroup_and_available() {
+        const GIB: u64 = 1024 * 1024 * 1024;
+        let auto = Some(xerj_common::config::AUTO_PROCESS_MEMORY_MB);
+
+        // 4 GiB VM / cgroup under AUTO -> half of RAM = 2048 MiB.
+        assert_eq!(
+            resolve_runtime_memory_budget_mb(Some(4 * GIB), Some(3 * GIB), auto, None),
+            Some(2048)
+        );
+        // 2 GiB cgroup under AUTO -> half of RAM = 1024 MiB.
+        assert_eq!(
+            resolve_runtime_memory_budget_mb(Some(2 * GIB), Some(2 * GIB), auto, None),
+            Some(1024)
+        );
+        // 64 GiB host, plenty free -> 16 GiB AUTO tier.
+        assert_eq!(
+            resolve_runtime_memory_budget_mb(Some(64 * GIB), Some(48 * GIB), auto, None),
+            Some(16 * 1024)
+        );
+        // 16 GiB host, only 1 GiB free -> lowered to available RAM (1024 MiB).
+        assert_eq!(
+            resolve_runtime_memory_budget_mb(Some(16 * GIB), Some(GIB), auto, None),
+            Some(1024)
+        );
+        // Explicit config cap <= 2048 on a large host is honoured.
+        assert_eq!(
+            resolve_runtime_memory_budget_mb(Some(64 * GIB), Some(48 * GIB), Some(1536), None),
+            Some(1536)
+        );
+        // Explicit env cap wins over config and is still min'd with cgroup/machine.
+        assert_eq!(
+            resolve_runtime_memory_budget_mb(
+                Some(64 * GIB),
+                Some(48 * GIB),
+                Some(8192),
+                Some("1024")
+            ),
+            Some(1024)
+        );
+        assert_eq!(
+            resolve_runtime_memory_budget_mb(
+                Some(2 * GIB),
+                Some(2 * GIB),
+                Some(8192),
+                Some("4096")
+            ),
+            Some(2048)
+        );
+        // Explicit uncapped (`0` or `"off"`) still respects cgroup/machine limit.
+        assert_eq!(
+            resolve_runtime_memory_budget_mb(Some(2 * GIB), Some(GIB), Some(0), None),
+            Some(2048)
+        );
+        assert_eq!(
+            resolve_runtime_memory_budget_mb(Some(2 * GIB), Some(GIB), Some(512), Some("off")),
+            Some(2048)
+        );
+        // Unknown platform probes with no explicit cap -> None (unchanged policy).
+        assert_eq!(
+            resolve_runtime_memory_budget_mb(None, None, None, None),
+            None
+        );
+    }
+
+    #[test]
+    fn peek_config_helpers_extract_max_process_memory_mb_safely() {
+        let args = vec![
+            "--insecure".to_string(),
+            "--config".to_string(),
+            "/etc/xerj.toml".to_string(),
+        ];
+        assert_eq!(
+            peek_config_path_from_args(&args),
+            Some(std::path::PathBuf::from("/etc/xerj.toml"))
+        );
+        let short_args = vec!["-c".to_string(), "xerj.toml".to_string()];
+        assert_eq!(
+            peek_config_path_from_args(&short_args),
+            Some(std::path::PathBuf::from("xerj.toml"))
+        );
+        let missing_val = vec!["--config".to_string(), "--insecure".to_string()];
+        assert_eq!(peek_config_path_from_args(&missing_val), None);
+
+        assert_eq!(
+            peek_max_process_memory_mb_from_toml("[limits]\nmax_process_memory_mb = 1024\n"),
+            Some(1024)
+        );
+        assert_eq!(
+            peek_max_process_memory_mb_from_toml("[limits]\nmax_query_memory_mb = 512\n"),
+            None
+        );
+        assert_eq!(
+            peek_max_process_memory_mb_from_toml("not valid [[ toml"),
+            None
+        );
     }
 
     /// #1122: a burst of `spawn_blocking` used to call `std::thread::Builder`

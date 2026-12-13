@@ -108,27 +108,102 @@ pub fn sizing() -> PoolSizing {
     *SIZING.get_or_init(|| resolve(&EngineConfig::default(), None).sizing)
 }
 
+#[derive(Debug, PartialEq, Eq)]
+enum GlobalPoolOutcome {
+    Installed(usize),
+    DegradedToOne(String),
+    AlreadyInitialized(usize),
+    Unavailable(String),
+}
+
+fn is_global_pool_already_initialized(err_msg: &str) -> bool {
+    err_msg
+        .to_ascii_lowercase()
+        .contains("already been initialized")
+}
+
+/// Pure fallback logic for [`install_search_pool`] (#1122).
+///
+/// `rayon::current_num_threads()` lazily initializes Rayon's global pool with
+/// `std::thread::Builder::spawn` (and panics/aborts under `panic = "abort"`) if
+/// no global pool exists yet. Only call `current_threads` when `build_global`
+/// failed because a global pool was *already* initialized; on an OS spawn
+/// failure (`EAGAIN` / `ENOMEM`), retry with 1 safe thread instead.
+fn install_global_pool_with<F, G>(
+    threads: usize,
+    mut build_global: F,
+    current_threads: G,
+) -> GlobalPoolOutcome
+where
+    F: FnMut(usize) -> Result<(), String>,
+    G: FnOnce() -> usize,
+{
+    let width = threads.max(1);
+    match build_global(width) {
+        Ok(()) => GlobalPoolOutcome::Installed(width),
+        Err(err) if is_global_pool_already_initialized(&err) => {
+            GlobalPoolOutcome::AlreadyInitialized(current_threads())
+        }
+        Err(err) if width > 1 => match build_global(1) {
+            Ok(()) => GlobalPoolOutcome::DegradedToOne(err),
+            Err(retry) if is_global_pool_already_initialized(&retry) => {
+                GlobalPoolOutcome::AlreadyInitialized(current_threads())
+            }
+            Err(retry) => {
+                GlobalPoolOutcome::Unavailable(format!("{err}; one-thread retry: {retry}"))
+            }
+        },
+        Err(err) => GlobalPoolOutcome::Unavailable(err),
+    }
+}
+
 /// Search fan-out runs on rayon's *global* pool, so honouring
 /// `engine.search_workers` means building that pool explicitly — rayon
 /// otherwise defaults it to every core on first use.
 ///
 /// `build_global` can only succeed once per process. If some par_iter already
 /// ran, the request cannot be honoured; that is reported with the width the
-/// process actually has, instead of leaving the operator to guess.
+/// process actually has, instead of leaving the operator to guess. If building
+/// the wide pool fails to spawn threads (`EAGAIN` / `ENOMEM`), retry at one
+/// thread through [`safe_rayon_spawn`] rather than falling into rayon's
+/// default unguarded global-pool initializer (#1122).
 fn install_search_pool(threads: usize) {
     static DONE: std::sync::Once = std::sync::Once::new();
     DONE.call_once(|| {
-        if let Err(err) = rayon::ThreadPoolBuilder::new()
-            .num_threads(threads)
-            .thread_name(|i| format!("xerj-search-{i}"))
-            .spawn_handler(safe_rayon_spawn)
-            .build_global()
-        {
-            let actual = rayon::current_num_threads();
-            if actual != threads {
+        let width = threads.max(1);
+        let outcome = install_global_pool_with(
+            width,
+            |n| {
+                rayon::ThreadPoolBuilder::new()
+                    .num_threads(n)
+                    .thread_name(|i| format!("xerj-search-{i}"))
+                    .spawn_handler(safe_rayon_spawn)
+                    .build_global()
+                    .map_err(|e| e.to_string())
+            },
+            rayon::current_num_threads,
+        );
+        match outcome {
+            GlobalPoolOutcome::Installed(_) => {}
+            GlobalPoolOutcome::DegradedToOne(err) => {
                 tracing::warn!(
-                    "engine.search_workers={threads} could not be applied ({err}); search \
-                     fan-out runs on the already-initialised global pool of {actual} threads"
+                    "engine.search_workers={width} could not start all threads ({err}); \
+                     search fan-out degraded to 1 thread (#1122)"
+                );
+            }
+            GlobalPoolOutcome::AlreadyInitialized(actual) => {
+                if actual != width {
+                    tracing::warn!(
+                        "engine.search_workers={width} could not be applied (global pool already \
+                         initialized); search fan-out runs on the already-initialised global pool \
+                         of {actual} threads"
+                    );
+                }
+            }
+            GlobalPoolOutcome::Unavailable(err) => {
+                tracing::error!(
+                    "engine.search_workers={width} global pool could not be initialized ({err}) \
+                     (#1122)"
                 );
             }
         }
@@ -471,5 +546,55 @@ mod tests {
             (0..64u32).into_par_iter().sum::<u32>()
         });
         assert_eq!(sum, (0..64u32).sum::<u32>());
+    }
+
+    /// #1122: if Rayon's global pool fails to spawn a wide pool (`EAGAIN`),
+    /// `install_search_pool` must retry at 1 thread and must NEVER call
+    /// `rayon::current_num_threads()` on a spawn failure (which would trigger
+    /// Rayon's default unguarded `std::thread::Builder` initializer and abort).
+    #[test]
+    fn global_pool_install_degrades_to_one_thread_without_probing_default_pool() {
+        let mut attempts = Vec::new();
+        let outcome = install_global_pool_with(
+            16,
+            |n| {
+                attempts.push(n);
+                if n > 1 {
+                    Err("Resource temporarily unavailable (os error 11)".to_owned())
+                } else {
+                    Ok(())
+                }
+            },
+            || panic!("must not call rayon::current_num_threads() after a spawn failure"),
+        );
+        assert_eq!(attempts, vec![16, 1]);
+        assert!(matches!(outcome, GlobalPoolOutcome::DegradedToOne(_)));
+
+        let mut fail_all_attempts = Vec::new();
+        let unavail = install_global_pool_with(
+            8,
+            |n| {
+                fail_all_attempts.push(n);
+                Err("Cannot allocate memory (os error 12)".to_owned())
+            },
+            || panic!("must not call rayon::current_num_threads() when even 1 thread fails"),
+        );
+        assert_eq!(fail_all_attempts, vec![8, 1]);
+        assert!(matches!(unavail, GlobalPoolOutcome::Unavailable(_)));
+
+        let mut already_attempts = Vec::new();
+        let already = install_global_pool_with(
+            8,
+            |n| {
+                already_attempts.push(n);
+                Err("The global thread pool has already been initialized.".to_owned())
+            },
+            || 4,
+        );
+        assert_eq!(already_attempts, vec![8]);
+        assert_eq!(already, GlobalPoolOutcome::AlreadyInitialized(4));
+
+        let ok = install_global_pool_with(4, |_| Ok(()), || unreachable!());
+        assert_eq!(ok, GlobalPoolOutcome::Installed(4));
     }
 }

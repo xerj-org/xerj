@@ -260,6 +260,14 @@ xerj_merge_duration_seconds_sum{index="logs"} 1847.2</pre>
 xerj_memory_usage_bytes 14200000000  # 14 GB and climbing</pre>
   <p><strong>Fix:</strong> lower <code class="inline">flush_size_mb</code> so memtables don't grow unbounded, and set an explicit <code class="inline">[limits] max_process_memory_mb</code> if the automatic cap does not suit the host. Quantization is not a memory fix today: <code class="inline">scalar8</code> (opted into per field with <code class="inline">index_options</code>) shrinks the kNN scoring working set, not resident memory (<a href="https://github.com/xerj-org/xerj/issues/392">#392</a>), and the node-wide <code class="inline">[vector] default_quantization</code> key is not wired.</p>
 
+  <h2>Symptom: WSL2 VM crashes or node vanishes with no panic line under heavy ingest</h2>
+  <p><strong>Likely cause:</strong> WSL2's Linux utility VM (<code class="inline">vmmem</code>) hit its default memory ceiling (50% of Windows host RAM) or the Windows host ran out of commit space, so Hyper-V or the guest OOM killer terminated the process with <code class="inline">SIGKILL</code> before XERJ's in-process memory breaker could drain (<a href="https://github.com/xerj-org/xerj/issues/1122">#1122</a>).</p>
+  <p><strong>Check:</strong> run <code class="inline">free -h</code> inside WSL2 and compare against XERJ's startup <code class="inline">memory: detected …</code> log line.</p>
+  <p><strong>Fix:</strong> set explicit <code class="inline">memory</code> and <code class="inline">swap</code> limits in <code class="inline">%UserProfile%\.wslconfig</code> on Windows, run <code class="inline">wsl --shutdown</code>, and pin <code class="inline">[limits] max_process_memory_mb</code> (or <code class="inline">XERJ_MAX_PROCESS_MEMORY_MB</code>) comfortably below the WSL2 VM ceiling (for example <code class="inline">4096</code> inside an <code class="inline">8GB</code> VM) so writes receive HTTP 429 and flush/drain before the VM runs out of memory:</p>
+<pre class="code">[wsl2]
+memory=8GB
+swap=4GB</pre>
+
   <h2>Symptom: WAL warnings on restart after a crash</h2>
   <p><strong>Likely cause:</strong> the server was killed mid-write (power loss, OOM kill, a full disk), leaving a torn or corrupt WAL file.</p>
   <p><strong>Check:</strong> the first boot log. XERJ repairs the WAL on its own and never refuses to start over it: a torn tail is truncated (<code class="inline">WAL open: healed torn tail (crash/ENOSPC leftover) by truncation</code>), a file with mid-file corruption is frozen and appends move to a fresh generation (<code class="inline">WAL open: mid-file corruption detected</code>), and unreadable frames are skipped during replay (<code class="inline">skipping corrupt WAL entry during replay</code>).</p>

@@ -422,6 +422,45 @@ processes already hold most of the RAM, the startup log adds a
 `memory: only … is available right now` warning. In that case set
 `max_process_memory_mb` to fit what is left.
 
+#### Running inside WSL2 (`.wslconfig` memory limit)
+
+When running XERJ inside Windows Subsystem for Linux 2 (WSL2), the Linux
+utility VM (`vmmem`) has its own memory ceiling — by default 50% of Windows
+host RAM — and shares commit space with Windows. Under sustained bulk ingest
+or heavy merges, anonymous heap plus Linux page cache for memory-mapped
+segments can push `vmmem` to that ceiling. When the WSL2 VM itself hits its
+memory or Windows host commit limit, Windows or the guest kernel can terminate
+the process (or crash the VM) with `SIGKILL` and no panic or `FATAL` line,
+before XERJ's in-process breaker can drain (#1122).
+
+To keep WSL2 runs stable:
+
+1. **Set an explicit VM ceiling and swap in `%UserProfile%\.wslconfig` on
+   Windows**, leaving comfortable headroom for Windows and desktop apps, then
+   restart WSL with `wsl --shutdown`:
+
+   ```ini
+   [wsl2]
+   memory=8GB
+   swap=4GB
+   ```
+
+2. **Pin XERJ's process cap below the WSL2 VM ceiling** so XERJ's circuit
+   breaker rejects excess writes with HTTP `429` and flushes/drains *before*
+   the VM runs out of memory. For an 8 GB WSL2 VM, start with 4 GiB:
+
+   ```toml
+   [limits]
+   max_process_memory_mb = 4096
+   ```
+
+   Or pass `XERJ_MAX_PROCESS_MEMORY_MB=4096` in the environment. On tight caps
+   (`<= 2048` MiB) or small VMs, XERJ also automatically scales down its Tokio
+   worker and blocking thread pools to stay within the memory budget.
+
+3. **Verify inside WSL2** with `free -h` and check the startup log's
+   `memory: detected …` line to confirm XERJ sees the intended ceiling.
+
 ### Bound retained segment hydration
 
 Every index shares one process-wide admission authority for the seven
