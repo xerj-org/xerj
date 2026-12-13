@@ -8,15 +8,15 @@
   {
    "repo": "Aerial-Analytics-Platform",
    "url": "https://github.com/Lambdasz/Aerial-Analytics-Platform",
-   "sha": "26f99b350339db515f077f728bb93eadd5728c82",
-   "licence": "GPL-3.0 (LICENSE file at pin 26f99b350339, GitHub licence API 2026-12-12)",
+   "sha": "89dba9b769d2634b0eee9b6e159112efc8155251",
+   "licence": "GPL-3.0 (LICENSE file at pin 89dba9b769d2, GitHub licence API 2026-12-13)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-06T14:03Z",
     "consent_receipt": "21f118bb26fe",
-    "note": "Inclusion consented by the commit author by email at 2026-11-06T14:03Z (receipt 21f118bb26fe); selected commit 26f99b350339: \"feat(module-11): analytics dashboard, report and exports (#72)\". LICENSE file at pin 26f99b350339 detected as GPL-3.0 by the GitHub licence API on 2026-12-12; used under that licence with attribution. Pinned to head 26f99b350339 (contains the selected commit): the LICENSE at the selected commit was MIT. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @Lambdasz, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-11-06T14:03Z (receipt 21f118bb26fe); selected commit 89dba9b769d2: \"feat(module-11): analytics dashboard, report and exports (#72)\". LICENSE file at pin 89dba9b769d2 detected as GPL-3.0 by the GitHub licence API on 2026-12-13; used under that licence with attribution. Pinned to head 89dba9b769d2 (contains the selected commit): the LICENSE at the selected commit was MIT. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @Lambdasz, who has not added it."
    },
    "paths": [
     "src-tauri/src",
