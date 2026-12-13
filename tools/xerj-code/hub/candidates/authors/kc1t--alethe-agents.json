@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agents, claude-code, codex queries this for how Kc1t/alethe-agents implements it: A local-first desktop workspace for running, organizing, and resuming multiple coding agents and shells with real PTYs, split panes, persist (selected work: src-tauri)",
+ "domain": "an agent working on claude-code, codex, ai-agents queries this for how Kc1t/alethe-agents implements it: Local-first desktop workspace for running Claude Code, Codex, Copilot and shells side by side, with real PTYs, split panes, persistent layou (selected work: src-tauri)",
  "repos": [
   {
    "repo": "alethe-agents",

@@ -2,8 +2,8 @@
  "corpus": "rohit-pandey10--brandloom",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how Rohit-Pandey10/BrandLoom implements it: Rohit-Pandey10/BrandLoom (JavaScript) (selected work: client)",
+ "shelf": "WEB",
+ "domain": "an agent working on brand-builder, design-tokens, gemini queries this for how Rohit-Pandey10/BrandLoom implements it: Adaptive Socratic brand interviewer & design token synthesizer powered by Groq & Gemini (selected work: client)",
  "repos": [
   {
    "repo": "BrandLoom",
