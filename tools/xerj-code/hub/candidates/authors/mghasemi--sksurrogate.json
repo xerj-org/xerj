@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on optimization, surrogate-based-optimization, automl queries this for how mghasemi/sksurrogate implements it: Self-hosted scientific MLOps for surrogate-based optimization of expensive functions. Evidence-tracked projects, sensitivity analysis, drift (selected work: benchmarks, the project root)",
+ "domain": "an agent working on optimization, automl, automatic-machine-learning queries this for how mghasemi/sksurrogate implements it: scikit-learn-native surrogate tuner \u2014 a maintained drop-in replacement for BayesSearchCV, since scikit-optimize is archived. pip install sks (selected work: benchmarks, the project root)",
  "repos": [
   {
    "repo": "sksurrogate",
