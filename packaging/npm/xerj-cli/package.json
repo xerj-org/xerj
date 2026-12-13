@@ -1,0 +1,42 @@
+{
+  "name": "@xerj/cli",
+  "version": "1.0.0-rc.107",
+  "description": "One-line npm binary shim for XERJ — the unified local-first search engine and MCP server for AI agents.",
+  "license": "Apache-2.0",
+  "homepage": "https://xerj.org",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xerj-org/xerj.git",
+    "directory": "packaging/npm/xerj-cli"
+  },
+  "bugs": {
+    "url": "https://github.com/xerj-org/xerj/issues"
+  },
+  "keywords": [
+    "xerj",
+    "mcp",
+    "model-context-protocol",
+    "search",
+    "code-search",
+    "ai-agents",
+    "vector-search",
+    "bm25",
+    "rag"
+  ],
+  "bin": {
+    "xerj": "bin/xerj.js"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "scripts/",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js",
+    "test": "node --test test/*.cjs"
+  }
+}

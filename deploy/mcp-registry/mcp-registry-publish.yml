@@ -1,0 +1,169 @@
+name: Publish MCP Registry Bundle
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag whose binaries to bundle (e.g. v1.0.0-rc.107)"
+        required: true
+        type: string
+      dry_run:
+        description: "Build and validate the .mcpb bundle and server.json without uploading or publishing"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: mcp-registry-publish-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  publish-mcp-registry:
+    name: Build MCPB & Publish to MCP Registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (startsWith(github.event.release.tag_name, 'v') && !github.event.release.draft)
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+            DRY_RUN="${{ inputs.dry_run }}"
+          else
+            TAG="${{ github.event.release.tag_name }}"
+            DRY_RUN="false"
+          fi
+          case "${TAG}" in
+            v[0-9]*.[0-9]*.[0-9]*) ;;
+            *)
+              echo "error: tag '${TAG}' is not a vX.Y.Z release tag" >&2
+              exit 1
+              ;;
+          esac
+          VERSION="${TAG#v}"
+          UPLOAD_TAG="mcpb-v${VERSION}"
+          {
+            echo "tag=${TAG}"
+            echo "version=${VERSION}"
+            echo "upload_tag=${UPLOAD_TAG}"
+            echo "dry_run=${DRY_RUN}"
+          } >> "${GITHUB_OUTPUT}"
+          echo "Resolved tag=${TAG} version=${VERSION} upload_tag=${UPLOAD_TAG} dry_run=${DRY_RUN}"
+
+      - name: Download release binaries and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.meta.outputs.tag }}"
+          VERSION="${{ steps.meta.outputs.version }}"
+          mkdir -p dist/mcpb-in
+          gh release download "${TAG}" -R "${GITHUB_REPOSITORY}" -D dist/mcpb-in --clobber \
+            -p "xerj-${VERSION}-aarch64-apple-darwin.tar.gz" \
+            -p "xerj-${VERSION}-aarch64-apple-darwin.tar.gz.sha256" \
+            -p "xerj-${VERSION}-x86_64-apple-darwin.tar.gz" \
+            -p "xerj-${VERSION}-x86_64-apple-darwin.tar.gz.sha256" \
+            -p "xerj-${VERSION}-aarch64-unknown-linux-musl.tar.gz" \
+            -p "xerj-${VERSION}-aarch64-unknown-linux-musl.tar.gz.sha256" \
+            -p "xerj-${VERSION}-x86_64-unknown-linux-musl.tar.gz" \
+            -p "xerj-${VERSION}-x86_64-unknown-linux-musl.tar.gz.sha256" \
+            -p "xerj-${VERSION}-x86_64-pc-windows-msvc.zip" \
+            -p "xerj-${VERSION}-x86_64-pc-windows-msvc.zip.sha256" \
+            -p "SHA256SUMS"
+
+      - name: Build .mcpb bundle and verify SHA-256
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.meta.outputs.tag }}"
+          VERSION="${{ steps.meta.outputs.version }}"
+          UPLOAD_TAG="${{ steps.meta.outputs.upload_tag }}"
+          BUNDLE="dist/xerj-mcp-${VERSION}.mcpb"
+          python3 scripts/mcp/build_mcpb.py \
+            --tag "${TAG}" \
+            --assets dist/mcpb-in \
+            --out dist \
+            --upload-tag "${UPLOAD_TAG}"
+          (
+            cd dist
+            sha256sum "xerj-mcp-${VERSION}.mcpb" > "xerj-mcp-${VERSION}.mcpb.sha256"
+            sha256sum -c "xerj-mcp-${VERSION}.mcpb.sha256"
+          )
+          cat "${BUNDLE}.sha256"
+
+      - name: Sync and validate MCP registry manifests
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.meta.outputs.tag }}"
+          VERSION="${{ steps.meta.outputs.version }}"
+          UPLOAD_TAG="${{ steps.meta.outputs.upload_tag }}"
+          BUNDLE="dist/xerj-mcp-${VERSION}.mcpb"
+          python3 scripts/mcp/sync_registry_manifests.py \
+            --tag "${TAG}" \
+            --sha256sums dist/mcpb-in/SHA256SUMS \
+            --mcpb-file "${BUNDLE}" \
+            --upload-tag "${UPLOAD_TAG}" \
+            --repo "${GITHUB_REPOSITORY}"
+          python3 scripts/mcp/sync_registry_manifests.py \
+            --check \
+            --tag "${TAG}" \
+            --mcpb-file "${BUNDLE}"
+
+      - name: Install mcp-publisher and validate server.json
+        run: |
+          set -euo pipefail
+          ARCH="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_${ARCH}.tar.gz" \
+            | tar -xz -C "${RUNNER_TEMP}" mcp-publisher
+          chmod +x "${RUNNER_TEMP}/mcp-publisher"
+          echo "${RUNNER_TEMP}" >> "${GITHUB_PATH}"
+          "${RUNNER_TEMP}/mcp-publisher" validate
+
+      - name: Upload MCPB bundle to GitHub Release
+        if: steps.meta.outputs.dry_run != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.meta.outputs.version }}"
+          UPLOAD_TAG="${{ steps.meta.outputs.upload_tag }}"
+          BUNDLE="dist/xerj-mcp-${VERSION}.mcpb"
+          if gh release view "${UPLOAD_TAG}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "${UPLOAD_TAG}" "${BUNDLE}" "${BUNDLE}.sha256" \
+              -R "${GITHUB_REPOSITORY}" --clobber
+          else
+            gh release create "${UPLOAD_TAG}" "${BUNDLE}" "${BUNDLE}.sha256" \
+              -R "${GITHUB_REPOSITORY}" \
+              --title "MCPB bundle v${VERSION}" \
+              --notes "Deterministic cross-platform MCP Bundle (.mcpb) for XERJ v${VERSION}."
+          fi
+
+      - name: Publish to official MCP Registry (GitHub OIDC)
+        if: steps.meta.outputs.dry_run != 'true'
+        run: |
+          set -euo pipefail
+          mcp-publisher login github-oidc
+          mcp-publisher publish
+
+      - name: Verify live MCP Registry listing
+        if: steps.meta.outputs.dry_run != 'true'
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.xerj-org/xerj" | head -c 1000
+          echo

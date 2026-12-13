@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xerj-cli"
+version = "1.0.0rc107"
+description = "One-line Python binary shim for XERJ — the unified local-first search engine and MCP server for AI agents."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.9"
+authors = [
+  { name = "xerj-org", email = "git@xerj.org" },
+]
+keywords = [
+  "xerj",
+  "mcp",
+  "model-context-protocol",
+  "search",
+  "code-search",
+  "ai-agents",
+  "rag",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Homepage = "https://xerj.org"
+Repository = "https://github.com/xerj-org/xerj"
+Documentation = "https://xerj.org/llms.txt"
+Issues = "https://github.com/xerj-org/xerj/issues"
+
+[project.scripts]
+xerj = "xerj_cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
