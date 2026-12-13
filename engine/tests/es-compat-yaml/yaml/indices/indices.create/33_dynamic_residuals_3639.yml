@@ -1,0 +1,375 @@
+---
+# #3639: dynamic mapping residuals after #3552.
+# Every scenario is verified against both the memtable and after `indices.flush`.
+"object dynamic false under true root keeps new children unmapped":
+  - do:
+      indices.create:
+        index: dyn_obj_false
+        body:
+          mappings:
+            properties:
+              title:
+                type: text
+              locked:
+                type: object
+                dynamic: false
+                properties:
+                  a:
+                    type: long
+                  sub:
+                    properties:
+                      x:
+                        type: long
+                  reopened:
+                    type: object
+                    dynamic: true
+
+  - do:
+      bulk:
+        index: dyn_obj_false
+        refresh: true
+        body:
+          - '{"index":{"_id":"1"}}'
+          - '{"title":"t1","other":"v1","locked":{"a":1,"b":10,"sub":{"x":1,"y":11},"reopened":{"ok":1}}}'
+          - '{"index":{"_id":"2"}}'
+          - '{"title":"t2","other":"v2","locked":{"a":2,"b":20,"sub":{"x":2,"y":22},"reopened":{"ok":2}}}'
+          - '{"index":{"_id":"3"}}'
+          - '{"title":"t3","other":"v3","locked":{"a":3,"b":30,"sub":{"x":3,"y":33},"reopened":{"ok":3}}}'
+  - match: { errors: false }
+
+  - do:
+      indices.get_mapping:
+        index: dyn_obj_false
+  - is_true: dyn_obj_false.mappings.properties.other
+  - is_true: dyn_obj_false.mappings.properties.locked.properties.a
+  - is_true: dyn_obj_false.mappings.properties.locked.properties.sub.properties.x
+  - is_true: dyn_obj_false.mappings.properties.locked.properties.reopened.properties.ok
+  - is_false: dyn_obj_false.mappings.properties.locked.properties.b
+  - is_false: dyn_obj_false.mappings.properties.locked.properties.sub.properties.y
+
+  # ── memtable ──
+  - do:
+      search:
+        index: dyn_obj_false
+        body: { "query": { "term": { "locked.b": 20 } } }
+  - match: { hits.total.value: 0 }
+
+  - do:
+      search:
+        index: dyn_obj_false
+        body: { "query": { "term": { "locked.sub.y": 22 } } }
+  - match: { hits.total.value: 0 }
+
+  - do:
+      search:
+        index: dyn_obj_false
+        body: { "query": { "range": { "locked.reopened.ok": { "gte": 2 } } } }
+  - match: { hits.total.value: 2 }
+
+  - do:
+      search:
+        index: dyn_obj_false
+        body:
+          query: { "term": { "locked.a": 2 } }
+          _source: false
+          fields: ["locked.a", "locked.b", "locked.sub.y", "locked.reopened.ok"]
+          docvalue_fields: ["locked.b"]
+  - match: { hits.hits.0.fields.locked\.a: [2] }
+  - match: { hits.hits.0.fields.locked\.reopened\.ok: [2] }
+  - is_false: hits.hits.0.fields.locked\.b
+  - is_false: hits.hits.0.fields.locked\.sub\.y
+
+  - do:
+      catch: /No mapping found for \[locked\.b\] in order to sort on/
+      search:
+        index: dyn_obj_false
+        body: { "sort": [ { "locked.b": "desc" } ] }
+
+  # ── after flush ──
+  - do:
+      indices.flush:
+        index: dyn_obj_false
+
+  - do:
+      search:
+        index: dyn_obj_false
+        body: { "query": { "term": { "locked.b": 20 } } }
+  - match: { hits.total.value: 0 }
+
+  - do:
+      search:
+        index: dyn_obj_false
+        body: { "query": { "term": { "locked.sub.y": 22 } } }
+  - match: { hits.total.value: 0 }
+
+  - do:
+      search:
+        index: dyn_obj_false
+        body: { "query": { "range": { "locked.reopened.ok": { "gte": 2 } } } }
+  - match: { hits.total.value: 2 }
+
+  - do:
+      search:
+        index: dyn_obj_false
+        body:
+          query: { "term": { "locked.a": 2 } }
+          _source: false
+          fields: ["locked.a", "locked.b", "locked.sub.y"]
+  - match: { hits.hits.0.fields.locked\.a: [2] }
+  - is_false: hits.hits.0.fields.locked\.b
+  - is_false: hits.hits.0.fields.locked\.sub\.y
+
+  - do:
+      get:
+        index: dyn_obj_false
+        id: "2"
+  - match: { _source.locked.b: 20 }
+
+---
+"strict root with dynamic true child exposes new fields in get_mapping":
+  - do:
+      indices.create:
+        index: dyn_strict_open
+        body:
+          mappings:
+            dynamic: strict
+            properties:
+              title:
+                type: text
+              open:
+                type: object
+                dynamic: true
+
+  - do:
+      index:
+        index: dyn_strict_open
+        id: "1"
+        refresh: true
+        body: { "title": "a", "open": { "anything": 7, "sub": { "k": "val" } } }
+  - match: { result: created }
+
+  - do:
+      indices.get_mapping:
+        index: dyn_strict_open
+  - match: { dyn_strict_open.mappings.properties.open.properties.anything.type: long }
+  - match: { dyn_strict_open.mappings.properties.open.properties.sub.properties.k.type: text }
+
+  - do:
+      search:
+        index: dyn_strict_open
+        body: { "query": { "term": { "open.anything": 7 } } }
+  - match: { hits.total.value: 1 }
+
+  - do:
+      indices.flush:
+        index: dyn_strict_open
+
+  - do:
+      search:
+        index: dyn_strict_open
+        body: { "query": { "term": { "open.anything": 7 } } }
+  - match: { hits.total.value: 1 }
+
+---
+"dynamic runtime registers new fields under mappings.runtime and reads from source":
+  - do:
+      indices.create:
+        index: dyn_rt
+        body:
+          mappings:
+            dynamic: runtime
+            properties:
+              title:
+                type: text
+
+  - do:
+      bulk:
+        index: dyn_rt
+        refresh: true
+        body:
+          - '{"index":{"_id":"1"}}'
+          - '{"title":"hello world","r":1,"s":"Hello World","obj":{"k":"Foo Bar","n":10}}'
+          - '{"index":{"_id":"2"}}'
+          - '{"title":"second doc","r":2,"s":"hello","obj":{"k":"Baz","n":20}}'
+  - match: { errors: false }
+
+  - do:
+      indices.get_mapping:
+        index: dyn_rt
+  - is_true: dyn_rt.mappings.properties.title
+  - is_false: dyn_rt.mappings.properties.r
+  - is_false: dyn_rt.mappings.properties.s
+  - is_false: dyn_rt.mappings.properties.obj
+  - match: { dyn_rt.mappings.runtime.r.type: long }
+  - match: { dyn_rt.mappings.runtime.s.type: keyword }
+  - match: { dyn_rt.mappings.runtime.obj\.k.type: keyword }
+  - match: { dyn_rt.mappings.runtime.obj\.n.type: long }
+
+  # ── memtable ──
+  - do:
+      search:
+        index: dyn_rt
+        body: { "query": { "term": { "s": "Hello World" } } }
+  - match: { hits.total.value: 1 }
+  - match: { hits.hits.0._id: "1" }
+
+  - do:
+      search:
+        index: dyn_rt
+        body: { "query": { "match": { "s": "hello" } } }
+  - match: { hits.total.value: 1 }
+  - match: { hits.hits.0._id: "2" }
+
+  - do:
+      search:
+        index: dyn_rt
+        body:
+          size: 0
+          aggs:
+            avg_n: { avg: { field: obj.n } }
+            by_s: { terms: { field: s } }
+  - match: { aggregations.avg_n.value: 15.0 }
+  - length: { aggregations.by_s.buckets: 2 }
+
+  # ── after flush ──
+  - do:
+      indices.flush:
+        index: dyn_rt
+
+  - do:
+      search:
+        index: dyn_rt
+        body: { "query": { "term": { "s": "Hello World" } } }
+  - match: { hits.total.value: 1 }
+  - match: { hits.hits.0._id: "1" }
+
+  - do:
+      search:
+        index: dyn_rt
+        body: { "query": { "match": { "s": "hello" } } }
+  - match: { hits.total.value: 1 }
+  - match: { hits.hits.0._id: "2" }
+
+  - do:
+      search:
+        index: dyn_rt
+        body:
+          size: 0
+          aggs:
+            avg_n: { avg: { field: obj.n } }
+            by_s: { terms: { field: s } }
+  - match: { aggregations.avg_n.value: 15.0 }
+  - length: { aggregations.by_s.buckets: 2 }
+
+---
+"dynamic false root masks filter, filters, adjacency_matrix, fields, and docvalue_fields":
+  - do:
+      indices.create:
+        index: dynf_mask_3639
+        body:
+          mappings:
+            dynamic: false
+            properties:
+              title:
+                type: text
+              o2:
+                properties:
+                  a:
+                    type: long
+
+  - do:
+      bulk:
+        index: dynf_mask_3639
+        refresh: true
+        body:
+          - '{"index":{"_id":"1"}}'
+          - '{"title":"t1","r":1,"o2":{"a":1,"b":10}}'
+          - '{"index":{"_id":"2"}}'
+          - '{"title":"t2","r":2,"o2":{"a":2,"b":20}}'
+  - match: { errors: false }
+
+  # ── memtable ──
+  - do:
+      search:
+        index: dynf_mask_3639
+        body:
+          size: 0
+          aggs:
+            f_r: { filter: { term: { r: 2 } } }
+            f_must_not_r: { filter: { bool: { must_not: [ { term: { r: 2 } } ] } } }
+            fs:
+              filters:
+                other_bucket: true
+                filters:
+                  unmapped: { term: { r: 2 } }
+                  mapped: { term: { o2.a: 1 } }
+            adj:
+              adjacency_matrix:
+                filters:
+                  unmapped: { range: { o2.b: { gte: 10 } } }
+                  mapped: { term: { o2.a: 2 } }
+  - match: { aggregations.f_r.doc_count: 0 }
+  - match: { aggregations.f_must_not_r.doc_count: 2 }
+  - match: { aggregations.fs.buckets.unmapped.doc_count: 0 }
+  - match: { aggregations.fs.buckets.mapped.doc_count: 1 }
+  - match: { aggregations.fs.buckets._other_.doc_count: 1 }
+  - length: { aggregations.adj.buckets: 1 }
+  - match: { aggregations.adj.buckets.0.key: mapped }
+
+  - do:
+      search:
+        index: dynf_mask_3639
+        body:
+          query: { "term": { "o2.a": 2 } }
+          _source: false
+          fields: ["title", "r", "o2.a", "o2.b"]
+          docvalue_fields: ["r", "o2.b"]
+  - match: { hits.hits.0.fields.title: ["t2"] }
+  - match: { hits.hits.0.fields.o2\.a: [2] }
+  - is_false: hits.hits.0.fields.r
+  - is_false: hits.hits.0.fields.o2\.b
+
+  # ── after flush ──
+  - do:
+      indices.flush:
+        index: dynf_mask_3639
+
+  - do:
+      search:
+        index: dynf_mask_3639
+        body:
+          size: 0
+          aggs:
+            f_r: { filter: { term: { r: 2 } } }
+            f_must_not_r: { filter: { bool: { must_not: [ { term: { r: 2 } } ] } } }
+            fs:
+              filters:
+                other_bucket: true
+                filters:
+                  unmapped: { term: { r: 2 } }
+                  mapped: { term: { o2.a: 1 } }
+            adj:
+              adjacency_matrix:
+                filters:
+                  unmapped: { range: { o2.b: { gte: 10 } } }
+                  mapped: { term: { o2.a: 2 } }
+  - match: { aggregations.f_r.doc_count: 0 }
+  - match: { aggregations.f_must_not_r.doc_count: 2 }
+  - match: { aggregations.fs.buckets.unmapped.doc_count: 0 }
+  - match: { aggregations.fs.buckets.mapped.doc_count: 1 }
+  - match: { aggregations.fs.buckets._other_.doc_count: 1 }
+  - length: { aggregations.adj.buckets: 1 }
+  - match: { aggregations.adj.buckets.0.key: mapped }
+
+  - do:
+      search:
+        index: dynf_mask_3639
+        body:
+          query: { "term": { "o2.a": 2 } }
+          _source: false
+          fields: ["*"]
+          docvalue_fields: ["r", "o2.b"]
+  - match: { hits.hits.0.fields.title: ["t2"] }
+  - match: { hits.hits.0.fields.o2\.a: [2] }
+  - is_false: hits.hits.0.fields.r
+  - is_false: hits.hits.0.fields.o2\.b

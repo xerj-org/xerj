@@ -6,7 +6,7 @@
 //! | `true` (default)  | is mapped from its first value, searchable            |
 //! | `false`           | stays in `_source` only: unmapped, not searchable     |
 //! | `strict`          | rejects the document, 400 `strict_dynamic_mapping_exception` |
-//! | `runtime`         | becomes a runtime field (queryable); XERJ maps it as `true` |
+//! | `runtime`         | becomes a runtime field in `mappings.runtime` (not indexed, readable from `_source`) |
 //!
 //! The setting is inherited: an object without its own `dynamic` uses its
 //! parent's, and the root's default is `true`. A `null` value or an empty
@@ -54,13 +54,15 @@ impl DynamicSetting {
         }
     }
 
-    /// The engine mode for a root carrying this setting. `runtime` keeps
-    /// mapping new fields: they are queryable in ES too, and XERJ has no
-    /// runtime-field shadow mapping to put them in instead.
+    /// The engine mode for a root carrying this setting. Both `false` and
+    /// `runtime` keep undeclared fields out of `schema.fields` (`properties`)
+    /// and must not treat unmapped fields as absent from `_source`
+    /// (`DynamicMapping::Runtime`); per-path masking and runtime-field
+    /// discovery read [`MappingDynamicPolicy`] directly (#3639).
     pub fn engine_mode(self) -> DynamicMapping {
         match self {
-            Self::True | Self::Runtime => DynamicMapping::Dynamic,
-            Self::False => DynamicMapping::Runtime,
+            Self::True => DynamicMapping::Dynamic,
+            Self::False | Self::Runtime => DynamicMapping::Runtime,
             Self::Strict => DynamicMapping::Strict,
         }
     }
@@ -69,7 +71,10 @@ impl DynamicSetting {
 /// The mapping body inside either blob shape (`{"properties": ..}` from
 /// `PUT /_mapping`, `{"mappings": {..}}` from index create).
 fn mapping_root(mapping: &Value) -> &Value {
-    if mapping.get("properties").is_some() || mapping.get("dynamic").is_some() {
+    if mapping.get("properties").is_some()
+        || mapping.get("dynamic").is_some()
+        || mapping.get("runtime").is_some()
+    {
         return mapping;
     }
     mapping.get("mappings").unwrap_or(mapping)
@@ -152,6 +157,263 @@ fn coverage(
         }
         out.exact.insert(path);
     }
+}
+
+/// How an ES mapping's inherited `dynamic` tree governs one dotted field path
+/// (#3639).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FieldPolicy {
+    /// Explicitly declared leaf (or multi-field / flattened sub-key / disabled
+    /// object child under a non-open container).
+    Declared,
+    /// Explicitly declared open container (`object` / `nested`), carrying its
+    /// own effective inherited `dynamic` setting.
+    DeclaredObject(DynamicSetting),
+    /// Explicitly declared in `mappings.runtime`.
+    DeclaredRuntime,
+    /// Undeclared path, governed by the nearest enclosing open object's (or
+    /// root's) inherited `dynamic` setting.
+    Dynamic(DynamicSetting),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum PolicyNode {
+    Leaf,
+    OpenObject {
+        effective: DynamicSetting,
+        subtree_has_true: bool,
+        subtree_has_runtime: bool,
+    },
+}
+
+/// Complete inherited `dynamic` policy extracted from an ES mapping blob
+/// (#3639). Drives:
+/// - per-path dynamic `properties` evolution (including `dynamic: true`
+///   objects under a `strict` / `false` / `runtime` root, and `dynamic: false`
+///   objects under a `true` root),
+/// - per-path `dynamic: runtime` field discovery,
+/// - per-path `dynamic: false` masking on queries, aggs, `fields`,
+///   `docvalue_fields`, and `sort`,
+/// - non-indexing of `dynamic: false` and `dynamic: runtime` fields.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MappingDynamicPolicy {
+    root: DynamicSetting,
+    has_true: bool,
+    has_false: bool,
+    has_runtime: bool,
+    explicit_runtime: HashMap<String, Option<String>>,
+    nodes: HashMap<String, PolicyNode>,
+    dotted_prefixes: HashSet<String>,
+}
+
+impl Default for MappingDynamicPolicy {
+    fn default() -> Self {
+        Self {
+            root: DynamicSetting::True,
+            has_true: true,
+            has_false: false,
+            has_runtime: false,
+            explicit_runtime: HashMap::new(),
+            nodes: HashMap::new(),
+            dotted_prefixes: HashSet::new(),
+        }
+    }
+}
+
+impl MappingDynamicPolicy {
+    /// Extract the full inherited `dynamic` policy from a mapping blob (either
+    /// `{"mappings": {...}}` or bare `{"properties": ...}`).
+    pub fn of(mapping: &Value) -> Self {
+        let root_val = mapping_root(mapping);
+        let root = root_dynamic(mapping).unwrap_or(DynamicSetting::True);
+        let mut explicit_runtime = HashMap::new();
+        if let Some(rt) = root_val.get("runtime").and_then(Value::as_object) {
+            for (name, spec) in rt {
+                let ty = spec.get("type").and_then(Value::as_str).map(str::to_string);
+                explicit_runtime.insert(name.clone(), ty);
+            }
+        }
+        let mut nodes = HashMap::new();
+        let mut dotted_prefixes = HashSet::new();
+        let mut has_true = root == DynamicSetting::True;
+        let mut has_false = root == DynamicSetting::False;
+        let mut has_runtime = root == DynamicSetting::Runtime;
+        if let Some(props) = root_val.get("properties").and_then(Value::as_object) {
+            let (ct, cf, cr) =
+                build_policy_nodes(props, "", root, &mut nodes, &mut dotted_prefixes);
+            has_true |= ct;
+            has_false |= cf;
+            has_runtime |= cr;
+        }
+        Self {
+            root,
+            has_true,
+            has_false,
+            has_runtime,
+            explicit_runtime,
+            nodes,
+            dotted_prefixes,
+        }
+    }
+
+    pub fn root(&self) -> DynamicSetting {
+        self.root
+    }
+
+    /// True if the root or any declared open container allows `dynamic: true`.
+    pub fn has_true(&self) -> bool {
+        self.has_true
+    }
+
+    /// True if the root or any declared open container uses `dynamic: false`.
+    pub fn has_false(&self) -> bool {
+        self.has_false
+    }
+
+    /// True if the root or any declared open container uses `dynamic: runtime`.
+    pub fn has_runtime(&self) -> bool {
+        self.has_runtime
+    }
+
+    /// Explicitly declared `mappings.runtime` fields (name -> optional ES type).
+    pub fn explicit_runtime_fields(&self) -> &HashMap<String, Option<String>> {
+        &self.explicit_runtime
+    }
+
+    /// Lookup an explicitly declared runtime field's ES type (returns `None`
+    /// if the field is not declared in `mappings.runtime`).
+    pub fn explicit_runtime_type(&self, field: &str) -> Option<Option<&str>> {
+        self.explicit_runtime.get(field).map(|t| t.as_deref())
+    }
+
+    /// Classify a dotted field path against the declared mapping tree.
+    pub fn classify(&self, field: &str) -> FieldPolicy {
+        if self.explicit_runtime.contains_key(field) {
+            return FieldPolicy::DeclaredRuntime;
+        }
+        let mut cur_dynamic = self.root;
+        let mut path = String::new();
+        let mut segs = field.split('.').peekable();
+        while let Some(seg) = segs.next() {
+            if !path.is_empty() {
+                path.push('.');
+            }
+            path.push_str(seg);
+            match self.nodes.get(&path) {
+                Some(PolicyNode::Leaf) => return FieldPolicy::Declared,
+                Some(PolicyNode::OpenObject { effective, .. }) => {
+                    cur_dynamic = *effective;
+                    if segs.peek().is_none() {
+                        return FieldPolicy::DeclaredObject(cur_dynamic);
+                    }
+                }
+                None if self.dotted_prefixes.contains(&path) => {}
+                None => return FieldPolicy::Dynamic(cur_dynamic),
+            }
+        }
+        FieldPolicy::Dynamic(cur_dynamic)
+    }
+
+    /// Effective `dynamic` setting governing a NEW undeclared field at `field`.
+    pub fn effective_setting_for_new(&self, field: &str) -> DynamicSetting {
+        match self.classify(field) {
+            FieldPolicy::Dynamic(d) | FieldPolicy::DeclaredObject(d) => d,
+            FieldPolicy::Declared => DynamicSetting::False,
+            FieldPolicy::DeclaredRuntime => DynamicSetting::Runtime,
+        }
+    }
+
+    /// True when `path` or any declared open object under it has `dynamic: true`.
+    pub fn subtree_has_true(&self, path: &str) -> bool {
+        if path.is_empty() {
+            return self.has_true;
+        }
+        match self.nodes.get(path) {
+            Some(PolicyNode::OpenObject {
+                subtree_has_true, ..
+            }) => *subtree_has_true,
+            Some(PolicyNode::Leaf) => false,
+            None => self.effective_setting_for_new(path) == DynamicSetting::True,
+        }
+    }
+
+    /// True when `path` or any declared open object under it has `dynamic: runtime`.
+    pub fn subtree_has_runtime(&self, path: &str) -> bool {
+        if path.is_empty() {
+            return self.has_runtime;
+        }
+        match self.nodes.get(path) {
+            Some(PolicyNode::OpenObject {
+                subtree_has_runtime,
+                ..
+            }) => *subtree_has_runtime,
+            Some(PolicyNode::Leaf) => false,
+            None => self.effective_setting_for_new(path) == DynamicSetting::Runtime,
+        }
+    }
+
+    /// True when `field` is an undeclared path under `dynamic: false` /
+    /// `dynamic: runtime` or an explicit runtime field — i.e. should NOT be
+    /// indexed into FTS or doc-value columns.
+    pub fn is_non_indexed_path(&self, field: &str) -> bool {
+        matches!(
+            self.classify(field),
+            FieldPolicy::Dynamic(DynamicSetting::False | DynamicSetting::Runtime)
+                | FieldPolicy::DeclaredRuntime
+        )
+    }
+}
+
+fn build_policy_nodes(
+    props: &Map<String, Value>,
+    base: &str,
+    inherited: DynamicSetting,
+    nodes: &mut HashMap<String, PolicyNode>,
+    dotted_prefixes: &mut HashSet<String>,
+) -> (bool, bool, bool) {
+    let mut any_true = false;
+    let mut any_false = false;
+    let mut any_runtime = false;
+    for (name, spec) in props {
+        let path = join(base, name);
+        let mut cut = name.as_str();
+        while let Some((head, _)) = cut.rsplit_once('.') {
+            dotted_prefixes.insert(join(base, head));
+            cut = head;
+        }
+        let Some(spec) = spec.as_object() else {
+            continue;
+        };
+        if !is_open_container(spec) {
+            nodes.insert(path, PolicyNode::Leaf);
+            continue;
+        }
+        let effective = spec
+            .get("dynamic")
+            .and_then(DynamicSetting::parse)
+            .unwrap_or(inherited);
+        let (ct, cf, cr) = match spec.get("properties").and_then(Value::as_object) {
+            Some(children) => {
+                build_policy_nodes(children, &path, effective, nodes, dotted_prefixes)
+            }
+            None => (false, false, false),
+        };
+        let subtree_has_true = effective == DynamicSetting::True || ct;
+        let subtree_has_false = effective == DynamicSetting::False || cf;
+        let subtree_has_runtime = effective == DynamicSetting::Runtime || cr;
+        any_true |= subtree_has_true;
+        any_false |= subtree_has_false;
+        any_runtime |= subtree_has_runtime;
+        nodes.insert(
+            path,
+            PolicyNode::OpenObject {
+                effective,
+                subtree_has_true,
+                subtree_has_runtime,
+            },
+        );
+    }
+    (any_true, any_false, any_runtime)
 }
 
 /// A field a `strict` object refused.
@@ -449,8 +711,119 @@ mod tests {
         );
         assert_eq!(
             mode(json!({"dynamic": "runtime"})),
-            Some(DynamicMapping::Dynamic)
+            Some(DynamicMapping::Runtime)
         );
         assert_eq!(mode(json!({"properties": {}})), None);
+    }
+
+    #[test]
+    fn policy_classifies_nested_overrides_across_all_modes() {
+        // Root true, object false, grandchild inherits false, sibling reopens true,
+        // another object uses runtime.
+        let p = MappingDynamicPolicy::of(&json!({
+            "mappings": {
+                "runtime": {"explicit_rt": {"type": "long"}},
+                "properties": {
+                    "title": {"type": "text"},
+                    "locked": {
+                        "type": "object",
+                        "dynamic": false,
+                        "properties": {
+                            "a": {"type": "long"},
+                            "sub": {"properties": {"x": {"type": "long"}}},
+                            "reopened": {"type": "object", "dynamic": true}
+                        }
+                    },
+                    "rt_obj": {
+                        "type": "object",
+                        "dynamic": "runtime",
+                        "properties": {
+                            "fixed": {"type": "keyword"}
+                        }
+                    }
+                }
+            }
+        }));
+        assert_eq!(p.root(), DynamicSetting::True);
+        assert!(p.has_true());
+        assert!(p.has_false());
+        assert!(p.has_runtime());
+        assert_eq!(p.classify("title"), FieldPolicy::Declared);
+        assert_eq!(p.classify("title.keyword"), FieldPolicy::Declared);
+        assert_eq!(p.classify("explicit_rt"), FieldPolicy::DeclaredRuntime);
+        assert_eq!(
+            p.classify("other"),
+            FieldPolicy::Dynamic(DynamicSetting::True)
+        );
+        assert_eq!(
+            p.classify("locked"),
+            FieldPolicy::DeclaredObject(DynamicSetting::False)
+        );
+        assert_eq!(p.classify("locked.a"), FieldPolicy::Declared);
+        assert_eq!(
+            p.classify("locked.b"),
+            FieldPolicy::Dynamic(DynamicSetting::False)
+        );
+        assert_eq!(
+            p.classify("locked.nest.k"),
+            FieldPolicy::Dynamic(DynamicSetting::False)
+        );
+        assert_eq!(p.classify("locked.sub.x"), FieldPolicy::Declared);
+        assert_eq!(
+            p.classify("locked.sub.y"),
+            FieldPolicy::Dynamic(DynamicSetting::False)
+        );
+        assert_eq!(
+            p.classify("locked.reopened.ok"),
+            FieldPolicy::Dynamic(DynamicSetting::True)
+        );
+        assert!(p.subtree_has_true("locked"));
+        assert!(!p.subtree_has_true("locked.sub"));
+        assert!(p.subtree_has_true("locked.reopened"));
+        assert_eq!(p.classify("rt_obj.fixed"), FieldPolicy::Declared);
+        assert_eq!(
+            p.classify("rt_obj.dyn_leaf"),
+            FieldPolicy::Dynamic(DynamicSetting::Runtime)
+        );
+        assert!(p.subtree_has_runtime("rt_obj"));
+    }
+
+    #[test]
+    fn policy_under_strict_root_tracks_reopened_dynamic_true_object() {
+        let p = MappingDynamicPolicy::of(&json!({
+            "dynamic": "strict",
+            "properties": {
+                "inner": {"properties": {"a": {"type": "long"}}},
+                "open": {"type": "object", "dynamic": true},
+                "off": {"type": "object", "dynamic": false}
+            }
+        }));
+        assert_eq!(p.root(), DynamicSetting::Strict);
+        assert!(p.has_true());
+        assert!(p.has_false());
+        assert!(!p.has_runtime());
+        assert_eq!(
+            p.classify("z"),
+            FieldPolicy::Dynamic(DynamicSetting::Strict)
+        );
+        assert_eq!(
+            p.classify("inner.b"),
+            FieldPolicy::Dynamic(DynamicSetting::Strict)
+        );
+        assert_eq!(
+            p.classify("open.anything"),
+            FieldPolicy::Dynamic(DynamicSetting::True)
+        );
+        assert_eq!(
+            p.classify("open.sub.deep"),
+            FieldPolicy::Dynamic(DynamicSetting::True)
+        );
+        assert_eq!(
+            p.classify("off.hidden"),
+            FieldPolicy::Dynamic(DynamicSetting::False)
+        );
+        assert!(!p.subtree_has_true("inner"));
+        assert!(p.subtree_has_true("open"));
+        assert!(!p.subtree_has_true("off"));
     }
 }

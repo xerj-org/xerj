@@ -3470,15 +3470,46 @@ async fn get_index_inner(
             }
         }
 
-        // Mappings: prefer the raw blob written at create; fall back to the
-        // schema-derived properties (which tracks subsequent put_mapping).
+        // Mappings: prefer the raw blob written at create; merge live evolved
+        // properties and dynamically discovered runtime fields (#3639) so
+        // `GET /{index}` agrees with `GET /{index}/_mapping`.
         let stored_mappings = state.engine.index_mappings.get(name).map(|v| v.clone());
         let mappings = match (stored_mappings, &idx) {
-            (Some(m), _) if !m.is_null() => m,
+            (Some(m), Some(i)) if !m.is_null() => {
+                let schema = i.schema().await;
+                let mut live_properties = schema_to_es_properties(&schema);
+                let stored_properties = m
+                    .get("properties")
+                    .and_then(|p| p.as_object())
+                    .cloned()
+                    .unwrap_or_default();
+                let companions = semantic_companion_field_names(&stored_properties);
+                live_properties.retain(|k, _| !companions.contains(k));
+                let merged = merge_mapping_properties(&stored_properties, &live_properties);
+                let mut out_m = m;
+                if let Some(obj) = out_m.as_object_mut() {
+                    if !merged.is_empty() || obj.contains_key("properties") {
+                        obj.insert("properties".to_string(), Value::Object(merged.clone()));
+                    }
+                }
+                merge_dynamic_runtime_into_mapping(
+                    &mut out_m,
+                    &i.dynamic_runtime_fields(),
+                    &merged,
+                );
+                out_m
+            }
+            (Some(m), None) if !m.is_null() => m,
             (_, Some(i)) => {
                 let schema = i.schema().await;
                 let properties = schema_to_es_properties(&schema);
-                json!({ "properties": properties })
+                let mut out_m = json!({ "properties": properties.clone() });
+                merge_dynamic_runtime_into_mapping(
+                    &mut out_m,
+                    &i.dynamic_runtime_fields(),
+                    &properties,
+                );
+                out_m
             }
             // Failed index with no persisted mapping blob: report an empty
             // mapping rather than inventing one. Nothing is known about its
@@ -3867,6 +3898,29 @@ pub async fn put_mapping(
             if let Some(dyn_val) = body.get("dynamic") {
                 obj.insert("dynamic".into(), dyn_val.clone());
             }
+            if let Some(rt_obj) = body.get("runtime").and_then(Value::as_object) {
+                if let Err(reason) = validate_runtime_fields(rt_obj) {
+                    let e = xerj_common::XerjError::invalid_mapping(reason);
+                    return ApiError::new(e).into_response();
+                }
+                let mut merged_rt = obj
+                    .get("runtime")
+                    .and_then(Value::as_object)
+                    .cloned()
+                    .unwrap_or_default();
+                for (k, v) in rt_obj {
+                    if v.is_null() {
+                        merged_rt.remove(k);
+                    } else {
+                        merged_rt.insert(k.clone(), v.clone());
+                    }
+                }
+                if merged_rt.is_empty() {
+                    obj.remove("runtime");
+                } else {
+                    obj.insert("runtime".into(), Value::Object(merged_rt));
+                }
+            }
             if let Some(dd) = body.get("date_detection") {
                 obj.insert("date_detection".into(), dd.clone());
             }
@@ -4181,8 +4235,42 @@ fn merge_dotted_property(
     dotted_key: &str,
     leaf_value: &Value,
 ) {
+    fn is_object_container_spec(v: &Value) -> bool {
+        let Some(o) = v.as_object() else {
+            return false;
+        };
+        match o.get("type").and_then(Value::as_str) {
+            None | Some("object") | Some("nested") => true,
+            Some(_) => false,
+        }
+    }
     let segments: Vec<&str> = dotted_key.split('.').collect();
     if segments.len() == 1 {
+        if let (Some(existing), Some(new_obj)) =
+            (properties.get_mut(dotted_key), leaf_value.as_object())
+        {
+            if is_object_container_spec(existing) && is_object_container_spec(leaf_value) {
+                if let Some(existing_obj) = existing.as_object_mut() {
+                    for (k, v) in new_obj {
+                        if k == "properties" {
+                            if let Some(new_sub) = v.as_object() {
+                                let sub_entry = existing_obj
+                                    .entry("properties".to_string())
+                                    .or_insert_with(|| Value::Object(serde_json::Map::new()));
+                                if let Some(sub_map) = sub_entry.as_object_mut() {
+                                    for (sk, sv) in new_sub {
+                                        merge_dotted_property(sub_map, sk, sv);
+                                    }
+                                }
+                            }
+                        } else {
+                            existing_obj.insert(k.clone(), v.clone());
+                        }
+                    }
+                    return;
+                }
+            }
+        }
         properties.insert(dotted_key.to_string(), leaf_value.clone());
         return;
     }
@@ -4232,6 +4320,54 @@ fn merge_dotted_property(
 /// so a field explicitly declared without its own nested declaration
 /// (e.g. a bare `{"type": "object"}`) still picks up children discovered
 /// dynamically since, rather than only ever getting top-level treatment.
+fn property_path_exists(props: &serde_json::Map<String, Value>, path: &str) -> bool {
+    let mut cur = props;
+    let mut segs = path.split('.').peekable();
+    while let Some(seg) = segs.next() {
+        let Some(spec) = cur.get(seg).and_then(Value::as_object) else {
+            return false;
+        };
+        if segs.peek().is_none() {
+            return true;
+        }
+        match spec.get("properties").and_then(Value::as_object) {
+            Some(sub) => cur = sub,
+            None => return false,
+        }
+    }
+    false
+}
+
+/// Merge dynamically discovered `dynamic: runtime` fields into a mapping
+/// response's `runtime` object (#3639). Explicit `mappings.runtime` wins over
+/// dynamically discovered entries, and fields explicitly declared in
+/// `properties` are excluded.
+fn merge_dynamic_runtime_into_mapping(
+    mapping: &mut Value,
+    dyn_runtime: &serde_json::Map<String, Value>,
+    merged_properties: &serde_json::Map<String, Value>,
+) {
+    if dyn_runtime.is_empty() {
+        return;
+    }
+    let Some(obj) = mapping.as_object_mut() else {
+        return;
+    };
+    let mut rt_merged = obj
+        .get("runtime")
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default();
+    for (k, v) in dyn_runtime {
+        if !rt_merged.contains_key(k) && !property_path_exists(merged_properties, k) {
+            rt_merged.insert(k.clone(), v.clone());
+        }
+    }
+    if !rt_merged.is_empty() {
+        obj.insert("runtime".to_string(), Value::Object(rt_merged));
+    }
+}
+
 fn merge_mapping_properties(
     stored_properties: &serde_json::Map<String, Value>,
     live_properties: &serde_json::Map<String, Value>,
@@ -4396,8 +4532,9 @@ pub async fn get_mapping(
                 let merged = merge_mapping_properties(&stored_properties, &live_properties);
                 let mut m = stored.clone();
                 if let Some(obj) = m.as_object_mut() {
-                    obj.insert("properties".to_string(), Value::Object(merged));
+                    obj.insert("properties".to_string(), Value::Object(merged.clone()));
                 }
+                merge_dynamic_runtime_into_mapping(&mut m, &i.dynamic_runtime_fields(), &merged);
                 m
             }
             // No live index (failed index, #206) -- nothing to merge with,
@@ -21879,18 +22016,19 @@ async fn search_impl(
     let emit_seq_no = body.seq_no_primary_term.unwrap_or(false);
     let emit_version = body.version.unwrap_or(false);
 
-    // #3640: when `fields` is requested, also snapshot each participating
-    // index's live schema once so dynamically-templated `nested` fields and
-    // dynamic-template keyword mappings (without synthetic `.keyword` children)
-    // are honoured accurately by `fields` expansion.
+    // #3640 / #3639: when `fields` or `docvalue_fields` is requested, snapshot
+    // each participating index's live schema and handle once so dynamically-
+    // templated fields and `dynamic: false` field masking are honoured accurately.
     let mut schemas_by_index: HashMap<String, Schema> = HashMap::new();
-    if !requested_fields.is_empty() {
+    let mut indices_by_name: HashMap<String, std::sync::Arc<xerj_engine::Index>> = HashMap::new();
+    if !requested_fields.is_empty() || !docvalue_fields.is_empty() {
         for (idx_name, _) in &merged_hits {
             if schemas_by_index.contains_key(idx_name) {
                 continue;
             }
             if let Ok(idx) = state.engine.get_index(idx_name) {
                 schemas_by_index.insert(idx_name.clone(), idx.schema().await);
+                indices_by_name.insert(idx_name.clone(), idx);
             }
         }
     }
@@ -21900,6 +22038,21 @@ async fn search_impl(
         .map(|(idx_name, h)| {
             let hit_normalizers = normalizers_by_index.get(&idx_name).map(std::sync::Arc::as_ref);
             let hit_schema = schemas_by_index.get(&idx_name);
+            let hit_index = indices_by_name.get(&idx_name);
+            let is_dynamic_false_hidden = |field: &str| -> bool {
+                let is_request_runtime = body
+                    .runtime_mappings
+                    .as_ref()
+                    .and_then(Value::as_object)
+                    .is_some_and(|rm| rm.contains_key(field));
+                if is_request_runtime {
+                    return false;
+                }
+                match (hit_index, hit_schema) {
+                    (Some(idx), Some(schema)) => idx.is_field_hidden_by_dynamic_false(schema, field),
+                    _ => false,
+                }
+            };
             // Extract `_ignored` from _source (populated by apply_ignore_malformed
             // at index time). Promote it to a top-level hit meta-field and
             // remove it from the returned _source so _source stays clean.
@@ -22896,6 +23049,16 @@ async fn search_impl(
                             }
                             continue;
                         }
+                        // #3639: fields kept unmapped by root or object-level
+                        // `dynamic: false` are omitted from `fields` output
+                        // (both explicit requests and wildcard expansions).
+                        {
+                            let alias_tgt_check = alias_map.get(name.as_str()).map(String::as_str);
+                            let effective_name = alias_tgt_check.unwrap_or(name.as_str());
+                            if is_dynamic_false_hidden(effective_name) {
+                                continue;
+                            }
+                        }
                         // First try the literal field name. If the source
                         // doesn't carry that key and the field is a declared
                         // alias (in some participating index), fall back to
@@ -23599,6 +23762,7 @@ async fn search_impl(
                         &docvalue_fields,
                         hit_normalizers,
                         &alias_map,
+                        Some(&is_dynamic_false_hidden),
                     ) {
                         fmap.extend(dv);
                     }
@@ -54379,6 +54543,42 @@ pub async fn get_mapping_field(
         }
     }
 
+    // Also include explicit and dynamically discovered runtime fields (#3639).
+    let dyn_rt = idx.dynamic_runtime_fields();
+    let stored_rt = stored_mapping.get("runtime").and_then(Value::as_object);
+    for (rt_name, rt_spec) in dyn_rt
+        .iter()
+        .chain(stored_rt.into_iter().flat_map(|m| m.iter()))
+    {
+        if mapping_result.contains_key(rt_name) {
+            continue;
+        }
+        let matches = field_names.iter().any(|pat| {
+            if *pat == "*" {
+                true
+            } else {
+                field_name_matches(rt_name, pat)
+            }
+        });
+        if matches {
+            let es_type = rt_spec
+                .get("type")
+                .and_then(Value::as_str)
+                .unwrap_or("keyword");
+            mapping_result.insert(
+                rt_name.clone(),
+                json!({
+                    "full_name": rt_name,
+                    "mapping": {
+                        rt_name: {
+                            "type": es_type
+                        }
+                    }
+                }),
+            );
+        }
+    }
+
     let resp = json!({
         index: {
             "mappings": mapping_result
@@ -54863,6 +55063,7 @@ pub(crate) fn build_docvalue_fields(
     docvalue_fields: &[Value],
     normalizers: Option<&xerj_common::normalizer::KeywordNormalizers>,
     alias_map: &HashMap<String, String>,
+    is_hidden: Option<&dyn Fn(&str) -> bool>,
 ) -> Option<HashMap<String, Value>> {
     if docvalue_fields.is_empty() {
         return None;
@@ -54883,6 +55084,11 @@ pub(crate) fn build_docvalue_fields(
         }
         let alias_tgt = alias_map.get(field_name).map(String::as_str);
         let lookup_name = alias_tgt.unwrap_or(field_name);
+        // #3639: fields kept unmapped by root or object-level `dynamic: false`
+        // have no doc values and are omitted from `docvalue_fields`.
+        if is_hidden.is_some_and(|h| h(lookup_name)) {
+            continue;
+        }
         let raw = get_source_value_by_path(source, field_name)
             .or_else(|| alias_tgt.and_then(|t| get_source_value_by_path(source, t)));
         // `.keyword` is ES's conventional multi-field sub-type on

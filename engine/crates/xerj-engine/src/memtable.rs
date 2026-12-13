@@ -576,12 +576,47 @@ pub fn extract_field_values_excluding(
     source: &Value,
     excluded: &std::collections::HashSet<String>,
 ) -> HashMap<String, xerj_fts::index::FieldValues> {
+    extract_field_values_with_policy(source, excluded, None, None)
+}
+
+/// [`extract_field_values_excluding`] honoring `dynamic: false` /
+/// `dynamic: runtime` (#3639): undeclared fields governed by `false` or
+/// `runtime` (and explicit `mappings.runtime` fields) are not indexed in FTS.
+pub fn extract_field_values_with_policy(
+    source: &Value,
+    excluded: &std::collections::HashSet<String>,
+    mapped_top_level: Option<&std::collections::HashSet<String>>,
+    policy: Option<&xerj_common::mapping_dynamic::MappingDynamicPolicy>,
+) -> HashMap<String, xerj_fts::index::FieldValues> {
+    use xerj_common::mapping_dynamic::{DynamicSetting, FieldPolicy};
     use xerj_fts::index::FieldValues;
+    let check_policy = policy
+        .filter(|p| p.has_false() || p.has_runtime() || !p.explicit_runtime_fields().is_empty());
     let mut out = HashMap::new();
     if let Some(obj) = source.as_object() {
         for (key, val) in obj {
             if excluded.contains(key) {
                 continue;
+            }
+            if let Some(p) = check_policy {
+                if p.is_non_indexed_path(key)
+                    && mapped_top_level.is_none_or(|m| !m.contains(key.as_str()))
+                {
+                    continue;
+                }
+                if val.is_object()
+                    && matches!(
+                        p.classify(key),
+                        FieldPolicy::DeclaredObject(
+                            DynamicSetting::False | DynamicSetting::Runtime
+                        )
+                    )
+                {
+                    // Mapped leaf children under this object are still indexed
+                    // via `add_object_path_values`; skip the root JSON blob so
+                    // unmapped / runtime siblings are not tokenized into FTS.
+                    continue;
+                }
             }
             // #328 — object field with an excluded descendant: flatten a pruned
             // copy so a nested `dense_vector` cannot leak into the parent
@@ -1272,6 +1307,14 @@ pub struct ShardedFtsMemtable {
     /// The index's keyword normalizers (#3513), shared with every generation
     /// of every shard so the doc-values columns hold normalized values.
     keyword_normalizers: KeywordNormalizerHandle,
+    /// The index's inherited ES `dynamic` policy (#3639), mirrored here so
+    /// memtable inserts and flushes skip FTS/DV indexing for `dynamic: false`
+    /// and `dynamic: runtime` fields.
+    dynamic_policy:
+        Arc<parking_lot::RwLock<Arc<xerj_common::mapping_dynamic::MappingDynamicPolicy>>>,
+    /// Top-level field names currently present in the index's `Schema`,
+    /// mirrored alongside `keyword_normalizers` for flush-time DV filtering.
+    mapped_top_level: Arc<parking_lot::RwLock<Arc<std::collections::HashSet<String>>>>,
 }
 
 /// The keyword normalizers a memtable applies to its doc-values columns
@@ -1394,7 +1437,28 @@ impl ShardedFtsMemtable {
             shard_mask: n - 1,
             aggregate_bytes,
             keyword_normalizers,
+            dynamic_policy: Arc::default(),
+            mapped_top_level: Arc::default(),
         }
+    }
+
+    pub fn set_dynamic_policy(
+        &self,
+        policy: Arc<xerj_common::mapping_dynamic::MappingDynamicPolicy>,
+    ) {
+        *self.dynamic_policy.write() = policy;
+    }
+
+    pub fn dynamic_policy(&self) -> Arc<xerj_common::mapping_dynamic::MappingDynamicPolicy> {
+        Arc::clone(&self.dynamic_policy.read())
+    }
+
+    pub fn set_mapped_top_level(&self, names: Arc<std::collections::HashSet<String>>) {
+        *self.mapped_top_level.write() = names;
+    }
+
+    pub fn mapped_top_level(&self) -> Arc<std::collections::HashSet<String>> {
+        Arc::clone(&self.mapped_top_level.read())
     }
 
     /// Install the keyword normalizers of the index's current mapping
@@ -2574,17 +2638,40 @@ impl ShardedFtsMemtable {
         self.insert_shared(doc_id, Arc::new(source.clone()), schema, seq_no);
     }
 
+    pub fn insert_with_policy(
+        &self,
+        doc_id: String,
+        source: &Value,
+        schema: &Schema,
+        policy: Option<&xerj_common::mapping_dynamic::MappingDynamicPolicy>,
+        seq_no: u64,
+    ) {
+        self.insert_shared_with_policy(doc_id, Arc::new(source.clone()), schema, policy, seq_no);
+    }
+
     /// [`Self::insert`] for a source the caller already holds in an `Arc`.
     /// The memtable keeps that `Arc` rather than a deep copy, so a document
     /// the storage memtable also holds is in memory once (#2427).
     pub fn insert_shared(&self, doc_id: String, source: Arc<Value>, schema: &Schema, seq_no: u64) {
+        let policy = self.dynamic_policy();
+        self.insert_shared_with_policy(doc_id, source, schema, Some(policy.as_ref()), seq_no);
+    }
+
+    pub fn insert_shared_with_policy(
+        &self,
+        doc_id: String,
+        source: Arc<Value>,
+        schema: &Schema,
+        policy: Option<&xerj_common::mapping_dynamic::MappingDynamicPolicy>,
+        seq_no: u64,
+    ) {
         let s = self.shard_for_dynamic(&doc_id);
         // New writes always land in the ACTIVE generation — frozen ones are
         // immutable snapshots held for an in-flight flush (#1015).
         self.shards[s]
             .write()
             .active
-            .insert_shared(doc_id, source, schema, seq_no);
+            .insert_shared_with_policy(doc_id, source, schema, policy, seq_no);
     }
 
     /// Drop-in for `insert_pretokenized_with_seq` — picks a shard by
@@ -3742,10 +3829,23 @@ impl FtsMemtable {
         schema: &Schema,
         seq_no: u64,
     ) {
+        self.insert_shared_with_policy(doc_id, source, schema, None, seq_no);
+    }
+
+    pub fn insert_shared_with_policy(
+        &mut self,
+        doc_id: String,
+        source: Arc<Value>,
+        schema: &Schema,
+        policy: Option<&xerj_common::mapping_dynamic::MappingDynamicPolicy>,
+        seq_no: u64,
+    ) {
         // #3308: `analyze_doc` resolves each field's own analyzer from the
         // registry (declared per-field analyzer, else the index default,
         // else `standard`).
-        let analyzed = analyze_doc(&source, schema, &self.registry);
+        let excluded = fts_excluded_fields(schema);
+        let analyzed =
+            analyze_doc_excluding_with_policy(&source, schema, &self.registry, &excluded, policy);
 
         // See `insert_pretokenized` for sizing rationale.
         let raw_size = source.to_string().len() + doc_id.len();
@@ -5438,12 +5538,30 @@ impl Default for FtsMemtable {
 ///
 /// Hoisted out of `FtsMemtable::insert` so [`analyze_doc`] can run the
 /// identical walk outside the shard write lock.
+fn schema_contains_path(schema: &Schema, path: &str) -> bool {
+    let mut cur = &schema.fields;
+    let mut segs = path.split('.').peekable();
+    while let Some(seg) = segs.next() {
+        let Some(fc) = cur.iter().find(|f| f.name == seg) else {
+            return false;
+        };
+        if segs.peek().is_none() {
+            return true;
+        }
+        cur = &fc.fields;
+    }
+    false
+}
+
 fn collect_text_fields(
     v: &Value,
     prefix: &str,
     out: &mut HashMap<String, String>,
     excluded: &std::collections::HashSet<String>,
+    schema: Option<&Schema>,
+    policy: Option<&xerj_common::mapping_dynamic::MappingDynamicPolicy>,
 ) {
+    use xerj_common::mapping_dynamic::{DynamicSetting, FieldPolicy};
     if let Value::Object(obj) = v {
         for (k, val) in obj {
             let path = if prefix.is_empty() {
@@ -5458,6 +5576,13 @@ fn collect_text_fields(
             // that can arrive as `passages.vec`.
             if excluded.contains(&path) {
                 continue;
+            }
+            if let Some(p) = policy {
+                if p.is_non_indexed_path(&path)
+                    && schema.is_none_or(|s| !schema_contains_path(s, &path))
+                {
+                    continue;
+                }
             }
             match val {
                 Value::Object(_) => {
@@ -5476,22 +5601,40 @@ fn collect_text_fields(
                     // in that. Both mapping shapes are covered there: the
                     // dotted top-level name `"passages.vec"` and a `vec`
                     // sub-mapping under a `passages` object.
-                    if prefix.is_empty() {
+                    let skip_root_blob = policy.is_some_and(|p| {
+                        matches!(
+                            p.classify(&path),
+                            FieldPolicy::DeclaredObject(
+                                DynamicSetting::False | DynamicSetting::Runtime
+                            )
+                        )
+                    });
+                    if prefix.is_empty() && !skip_root_blob {
                         let t = extract_text_value_excluding(val, &path, excluded);
                         if !t.is_empty() && !out.contains_key(&path) {
                             out.insert(path.clone(), t);
                         }
                     }
-                    collect_text_fields(val, &path, out, excluded);
+                    collect_text_fields(val, &path, out, excluded, schema, policy);
                 }
                 Value::Array(arr) => {
-                    let joined: String = arr
-                        .iter()
-                        .map(extract_text_value)
-                        .collect::<Vec<_>>()
-                        .join(" ");
-                    if !joined.is_empty() && !out.contains_key(&path) {
-                        out.insert(path.clone(), joined);
+                    let skip_arr_blob = policy.is_some_and(|p| {
+                        matches!(
+                            p.classify(&path),
+                            FieldPolicy::DeclaredObject(
+                                DynamicSetting::False | DynamicSetting::Runtime
+                            )
+                        )
+                    });
+                    if !skip_arr_blob {
+                        let joined: String = arr
+                            .iter()
+                            .map(extract_text_value)
+                            .collect::<Vec<_>>()
+                            .join(" ");
+                        if !joined.is_empty() && !out.contains_key(&path) {
+                            out.insert(path.clone(), joined);
+                        }
                     }
                     // #3464: an array of objects is the same object field
                     // given N times, so `meta.note` holds every element's
@@ -5501,7 +5644,7 @@ fn collect_text_fields(
                     // side-car and the stored scan both see every element).
                     for element in arr.iter().filter(|e| e.is_object()) {
                         let mut inner: HashMap<String, String> = HashMap::new();
-                        collect_text_fields(element, &path, &mut inner, excluded);
+                        collect_text_fields(element, &path, &mut inner, excluded, schema, policy);
                         for (key, text) in inner {
                             match out.get_mut(&key) {
                                 Some(existing) if key != path => {
@@ -5580,6 +5723,16 @@ pub fn analyze_doc_excluding(
     registry: &AnalyzerRegistry,
     excluded: &std::collections::HashSet<String>,
 ) -> Vec<(String, Vec<Token>)> {
+    analyze_doc_excluding_with_policy(source, schema, registry, excluded, None)
+}
+
+pub fn analyze_doc_excluding_with_policy(
+    source: &Value,
+    schema: &Schema,
+    registry: &AnalyzerRegistry,
+    excluded: &std::collections::HashSet<String>,
+    policy: Option<&xerj_common::mapping_dynamic::MappingDynamicPolicy>,
+) -> Vec<(String, Vec<Token>)> {
     let mut text_fields: HashMap<String, String> = HashMap::new();
 
     // Index fields that are defined as Text in the schema.
@@ -5604,8 +5757,17 @@ pub fn analyze_doc_excluding(
 
     // Also index any string-valued field not in the schema (dynamic
     // mapping) — see `collect_text_fields`.
+    let active_policy = policy
+        .filter(|p| p.has_false() || p.has_runtime() || !p.explicit_runtime_fields().is_empty());
     if source.is_object() {
-        collect_text_fields(source, "", &mut text_fields, excluded);
+        collect_text_fields(
+            source,
+            "",
+            &mut text_fields,
+            excluded,
+            Some(schema),
+            active_policy,
+        );
     }
 
     // #3308: each field is tokenized with ITS analyzer, not one index-wide

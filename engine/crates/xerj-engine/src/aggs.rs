@@ -7429,6 +7429,14 @@ pub(crate) fn doc_matches_filter(doc: &Value, filter: &Value) -> bool {
     for (query_type, query_body) in obj {
         match query_type.as_str() {
             "match_all" => return true,
+            "match_none" => return false,
+            "constant_score" => {
+                if let Some(inner) = query_body.get("filter") {
+                    if !doc_matches_filter(doc, inner) {
+                        return false;
+                    }
+                }
+            }
             "term" => {
                 if let Some(field_map) = query_body.as_object() {
                     for (field, expected) in field_map {

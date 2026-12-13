@@ -2154,6 +2154,7 @@ impl Engine {
             xerj_common::mapping_dynamic::root_dynamic(mapping)
                 .map(xerj_common::mapping_dynamic::DynamicSetting::engine_mode),
             xerj_common::mapping_dynamic::MappingCoverage::of(mapping),
+            xerj_common::mapping_dynamic::MappingDynamicPolicy::of(mapping),
         );
     }
 

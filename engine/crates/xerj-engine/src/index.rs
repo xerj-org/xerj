@@ -13251,6 +13251,19 @@ pub struct Index {
     /// before a clause on a field the engine schema does not map is lowered
     /// to "matches nothing". Propagated with `es_dynamic`.
     es_coverage: std::sync::RwLock<Arc<xerj_common::mapping_dynamic::MappingCoverage>>,
+    /// Full inherited ES `dynamic` policy tree (#3639) — drives per-path
+    /// evolution (`dynamic: true` under `strict`/`false`/`runtime`),
+    /// `dynamic: runtime` discovery, `dynamic: false` masking, and FTS/DV
+    /// non-indexing. Propagated with `es_dynamic`.
+    es_dynamic_policy: std::sync::RwLock<Arc<xerj_common::mapping_dynamic::MappingDynamicPolicy>>,
+    /// True once an ES mapping has been propagated via `set_es_dynamic` or
+    /// loaded from `es_mapping.json` on `open`. When false (pure-Rust
+    /// `Index::create` without an ES mapping), `schema.dynamic` governs.
+    es_policy_set: AtomicBool,
+    /// Dynamically discovered `dynamic: runtime` fields (#3639): flat dotted
+    /// field name -> `{"type": "..."}`. Persisted atomically to
+    /// `dynamic_runtime.json` beside `schema.json`.
+    dynamic_runtime_fields: std::sync::RwLock<Arc<serde_json::Map<String, Value>>>,
     /// Fast bail for ingest date validation: true once the schema holds any
     /// `date`-typed field (set at construction and when dynamic inference
     /// adds one; never unset — a stale `true` only costs a schema read).
@@ -14361,21 +14374,34 @@ impl Index {
         // #392: kept back from the struct literal so the SQ8 handle setup at
         // the end of create can read the mapping without re-locking.
         let managed_schema_for_sq8 = managed.schema.clone();
+        let initial_mapped_top_level: Arc<HashSet<String>> = Arc::new(
+            managed
+                .schema
+                .fields
+                .iter()
+                .map(|f| f.name.clone())
+                .collect(),
+        );
+        let memtable = Arc::new(
+            crate::memtable::ShardedFtsMemtable::with_registry_and_shards(
+                Arc::clone(&registry),
+                config.engine.ingest_shards,
+            ),
+        );
+        memtable.set_mapped_top_level(initial_mapped_top_level);
         let index = Arc::new(Self {
             name,
             schema: Arc::new(RwLock::new(managed)),
             date_detection: AtomicBool::new(true),
             es_dynamic: std::sync::atomic::AtomicU8::new(0),
             es_coverage: std::sync::RwLock::new(Arc::default()),
+            es_dynamic_policy: std::sync::RwLock::new(Arc::default()),
+            es_policy_set: AtomicBool::new(false),
+            dynamic_runtime_fields: std::sync::RwLock::new(Arc::default()),
             has_date_fields: AtomicBool::new(has_dates),
             date_format_exclusions: std::sync::RwLock::new(Arc::new(Default::default())),
             store,
-            memtable: Arc::new(
-                crate::memtable::ShardedFtsMemtable::with_registry_and_shards(
-                    Arc::clone(&registry),
-                    config.engine.ingest_shards,
-                ),
-            ),
+            memtable,
             write_publication: crate::write_publication::WritePublicationCoordinator::new(),
             collection_publication: crate::collection_publication::CollectionPublication::new(),
             #[cfg(test)]
@@ -14738,6 +14764,53 @@ impl Index {
         );
         let initial_schema_version = schema.schema.version;
         let has_keyword_normalizers = !initial_normalizers.is_empty();
+        // #3639: load persisted ES dynamic policy and dynamic runtime fields
+        // before WAL replay so replayed docs honour `dynamic: false`/`runtime`.
+        let (
+            initial_es_dynamic_code,
+            initial_es_policy_set,
+            initial_es_coverage,
+            initial_es_policy,
+        ) = match std::fs::read(index_dir.join("es_mapping.json"))
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
+        {
+            Some(ref mapping) => {
+                let code = xerj_common::mapping_dynamic::root_dynamic(mapping)
+                    .map(xerj_common::mapping_dynamic::DynamicSetting::engine_mode)
+                    .map(|m| match m {
+                        xerj_common::schema::DynamicMapping::Dynamic => 1u8,
+                        xerj_common::schema::DynamicMapping::Strict => 2u8,
+                        xerj_common::schema::DynamicMapping::Runtime => 3u8,
+                    })
+                    .unwrap_or(0u8);
+                (
+                    code,
+                    true,
+                    Arc::new(xerj_common::mapping_dynamic::MappingCoverage::of(mapping)),
+                    Arc::new(xerj_common::mapping_dynamic::MappingDynamicPolicy::of(
+                        mapping,
+                    )),
+                )
+            }
+            None => (0u8, false, Arc::default(), Arc::default()),
+        };
+        let initial_dynamic_runtime: Arc<serde_json::Map<String, Value>> =
+            std::fs::read(index_dir.join(DYNAMIC_RUNTIME_FILE))
+                .ok()
+                .and_then(|bytes| {
+                    serde_json::from_slice::<serde_json::Map<String, Value>>(&bytes).ok()
+                })
+                .map(Arc::new)
+                .unwrap_or_default();
+        let initial_mapped_top_level: Arc<HashSet<String>> = Arc::new(
+            schema
+                .schema
+                .fields
+                .iter()
+                .map(|f| f.name.clone())
+                .collect(),
+        );
         let memtable = {
             let mem = crate::memtable::ShardedFtsMemtable::with_registry_and_shards(
                 Arc::clone(&registry),
@@ -14745,6 +14818,8 @@ impl Index {
             );
             // #3513: replayed documents get normalized doc-values cells too.
             mem.set_keyword_normalizers_arc(Arc::clone(&initial_normalizers));
+            mem.set_dynamic_policy(Arc::clone(&initial_es_policy));
+            mem.set_mapped_top_level(initial_mapped_top_level);
             let wal_dir = store.wal_dir();
             // Must use the sharded-aware discovery: with the 16-shard WAL
             // layout the entries live in wal/s{N}/, and a reader on the
@@ -14916,8 +14991,11 @@ impl Index {
             name,
             schema: Arc::new(RwLock::new(schema)),
             date_detection: AtomicBool::new(true),
-            es_dynamic: std::sync::atomic::AtomicU8::new(0),
-            es_coverage: std::sync::RwLock::new(Arc::default()),
+            es_dynamic: std::sync::atomic::AtomicU8::new(initial_es_dynamic_code),
+            es_coverage: std::sync::RwLock::new(initial_es_coverage),
+            es_dynamic_policy: std::sync::RwLock::new(initial_es_policy),
+            es_policy_set: AtomicBool::new(initial_es_policy_set),
+            dynamic_runtime_fields: std::sync::RwLock::new(initial_dynamic_runtime),
             has_date_fields: AtomicBool::new(has_dates),
             date_format_exclusions: std::sync::RwLock::new(Arc::new(Default::default())),
             max_concurrent_queries: Arc::new(Semaphore::new(64)),
@@ -16353,6 +16431,7 @@ impl Index {
         let schema_ref = &publication_schema.schema;
         let registry_ref = Arc::clone(&self.registry);
         let excluded_fts_fields = crate::memtable::fts_excluded_fields(schema_ref);
+        let dynamic_policy = self.es_dynamic_policy();
 
         // On non-test builds without `copy_to`, overlap FTS tokenization
         // (`analyze_doc_excluding`) with WAL frame encoding + append via
@@ -16369,11 +16448,12 @@ impl Index {
                             sources_for_prepare
                                 .par_iter()
                                 .map(|source| {
-                                    crate::memtable::analyze_doc_excluding(
+                                    crate::memtable::analyze_doc_excluding_with_policy(
                                         source.as_ref(),
                                         schema_ref,
                                         &registry_ref,
                                         &excluded_fts_fields,
+                                        Some(dynamic_policy.as_ref()),
                                     )
                                 })
                                 .collect();
@@ -16405,11 +16485,12 @@ impl Index {
                     sources_for_prepare
                         .par_iter()
                         .map(|source| {
-                            crate::memtable::analyze_doc_excluding(
+                            crate::memtable::analyze_doc_excluding_with_policy(
                                 source.as_ref(),
                                 schema_ref,
                                 &registry_ref,
                                 &excluded_fts_fields,
+                                Some(dynamic_policy.as_ref()),
                             )
                         })
                         .collect()
@@ -16440,11 +16521,12 @@ impl Index {
                     sources_for_prepare
                         .par_iter()
                         .map(|source| {
-                            crate::memtable::analyze_doc_excluding(
+                            crate::memtable::analyze_doc_excluding_with_policy(
                                 source.as_ref(),
                                 schema_ref,
                                 &registry_ref,
                                 &excluded_fts_fields,
+                                Some(dynamic_policy.as_ref()),
                             )
                         })
                         .collect()
@@ -18359,10 +18441,13 @@ impl Index {
         // Derived once from the schema, then moved into each merge task: a
         // force-merge must not resurrect a doc-values column that flush
         // correctly skipped.
-        let dv_skip = {
+        let (dv_skip, merge_schema_top_level) = {
             let guard = self.schema.read().await;
-            doc_values_skip_set(&guard.schema)
+            let top: Arc<HashSet<String>> =
+                Arc::new(guard.schema.fields.iter().map(|f| f.name.clone()).collect());
+            (doc_values_skip_set(&guard.schema), top)
         };
+        let merge_dynamic_policy = self.es_dynamic_policy();
 
         // Launch up to MERGE_PARALLELISM tasks at a time, consuming the
         // queue as tasks complete.  Results are applied back to the
@@ -18442,6 +18527,8 @@ impl Index {
             // with the same rule the flush path uses.
             let text_analyzer_for_task = self.segment_text_analyzer();
             let excluded_fts_fields_for_task = excluded_fts_fields.clone();
+            let merge_policy_for_task = Arc::clone(&merge_dynamic_policy);
+            let merge_top_level_for_task = Arc::clone(&merge_schema_top_level);
             let object_paths_for_task = fts_object_path_keys(&field_configs);
             let mapped_field_names_for_task = mapped_field_names.clone();
             let reanalysed_docs_for_task = Arc::clone(&self.merge_fts_reanalysed_docs);
@@ -19179,10 +19266,12 @@ impl Index {
                                 fts_input_bytes = fts_input_bytes
                                     .saturating_add(crate::ingest_memory::estimated_json_heap(source));
                             }
-                            let mut fields = extract_fts_fields_excluding(
+                            let mut fields = extract_fts_fields_with_policy(
                                 source,
                                 &excluded_fts_fields_for_task,
                                 &object_paths_for_task,
+                                Some(merge_policy_for_task.as_ref()),
+                                Some(merge_top_level_for_task.as_ref()),
                             );
                             crate::memtable::normalize_fts_field_values(
                                 &mut fields,
@@ -19302,11 +19391,13 @@ impl Index {
                     // copies of the batch at once, past the last yield point.
                     let dv_timer = std::time::Instant::now();
                     let dv_columns = match merge_doc_value_sources(&merged_json_buf) {
-                        Ok(sources) => Some(build_doc_value_columns(
+                        Ok(sources) => Some(build_doc_value_columns_with_policy(
                             sources.map(|src| {
                                 src.map(|v| normalizers_for_merge.normalized_top_level(&v).unwrap_or(v))
                             }),
                             &dv_skip_for_merge,
+                            Some(merge_policy_for_task.as_ref()),
+                            Some(merge_top_level_for_task.as_ref()),
                         )),
                         Err(e) => {
                             tracing::warn!(
@@ -30332,7 +30423,14 @@ impl Index {
     ) -> std::result::Result<(), xerj_common::XerjError> {
         let schema = self.schema.read().await;
         let normalizers = self.cached_keyword_normalizers(&schema.schema);
-        check_buildable_query(query, &schema.schema, &normalizers).map(|_| ())
+        let runtime_types = self.runtime_field_types_snapshot();
+        check_buildable_query_with_runtime(
+            query,
+            &schema.schema,
+            &normalizers,
+            (!runtime_types.is_empty()).then_some(&runtime_types),
+        )
+        .map(|_| ())
     }
 
     /// Inner search implementation (without timeout wrapper).
@@ -30454,6 +30552,7 @@ impl Index {
         // declared `"index": false` with no doc values has neither postings nor
         // a column to scan, and ES fails the query rather than answering it
         // from `_source` (#204 — accepted means honoured).
+        let runtime_types = self.runtime_field_types_snapshot();
         let (
             dmq_schema,
             resolved_query,
@@ -30466,8 +30565,13 @@ impl Index {
             // One definition of "buildable" (alias/keyword rewrites + the
             // unsearchable-field and #1284 numeric checks), shared with
             // `_validate/query`; see `check_buildable_query`.
-            let resolved = check_buildable_query(&request.query, &schema.schema, &normalizers)
-                .map_err(EngineError::Common)?;
+            let resolved = check_buildable_query_with_runtime(
+                &request.query,
+                &schema.schema,
+                &normalizers,
+                (!runtime_types.is_empty()).then_some(&runtime_types),
+            )
+            .map_err(EngineError::Common)?;
             // #437: a sort field this engine cannot resolve (any of 11 ES
             // meta-field names besides the ones handled below, or an
             // unmapped/misspelled field) fell through to `_source` lookup
@@ -30500,7 +30604,9 @@ impl Index {
                 // missing. Skip the guard so those requests keep working (real
                 // ES answers 200, and XERJ's own memory-list issues exactly
                 // this against a legacy namespace). #437 / #504 review.
-                if sf.unmapped_type.is_none() && declared_field(&schema.schema, &sf.field).is_none()
+                if sf.unmapped_type.is_none()
+                    && declared_field(&schema.schema, &sf.field).is_none()
+                    && !self.is_runtime_field(&sf.field)
                 {
                     return Err(EngineError::Common(xerj_common::XerjError::invalid_query(
                         format!("No mapping found for [{}] in order to sort on", sf.field),
@@ -31740,7 +31846,8 @@ impl Index {
             ));
         }
 
-        let unindexed_dv_text_match = has_unindexed_doc_values_text_match(query, &dmq_schema);
+        let unindexed_dv_text_match = has_unindexed_doc_values_text_match(query, &dmq_schema)
+            || (!runtime_types.is_empty() && query_matches_runtime_field(query, &runtime_types));
 
         // #3349: set when the memtable arm below scored its hits with exact
         // BM25 through `mem_score_plan`; read by `exact_bm25_page`.
@@ -38243,46 +38350,104 @@ impl Index {
         self.date_detection.load(Ordering::Relaxed)
     }
 
-    /// Under a `dynamic: false` mode (`DynamicMapping::Runtime`), a query
-    /// whose clauses on unmapped fields are lowered to `match_none`; `None`
-    /// when the mode is another one or nothing changed.
+    /// True when any scope in this index uses `dynamic: false` (root or any
+    /// nested object in the ES mapping, or pure-Rust `DynamicMapping::Runtime`
+    /// without an ES mapping). Fast O(1) gate for read-side masking (#3639).
+    fn has_any_dynamic_false(&self, schema: &ManagedSchema) -> bool {
+        if self.es_policy_set.load(Ordering::Acquire) {
+            self.es_dynamic_policy().has_false()
+        } else {
+            self.dynamic_mode(schema) == xerj_common::schema::DynamicMapping::Runtime
+        }
+    }
+
+    /// True when `field` is hidden by a root or object-level `dynamic: false`
+    /// in this index (#3514, #3639). Exposed for the API layer (`fields` /
+    /// `docvalue_fields` filtering).
+    pub fn is_field_hidden_by_dynamic_false(&self, schema: &Schema, field: &str) -> bool {
+        let es_policy_set = self.es_policy_set.load(Ordering::Acquire);
+        if es_policy_set {
+            let policy = self.es_dynamic_policy();
+            if !policy.has_false() {
+                return false;
+            }
+            hidden_by_dynamic_false(
+                schema,
+                Some(policy.as_ref()),
+                &self.es_coverage_snapshot(),
+                field,
+            )
+        } else {
+            if self.es_dynamic.load(Ordering::Relaxed) != 3 {
+                return false;
+            }
+            hidden_by_dynamic_false(schema, None, &self.es_coverage_snapshot(), field)
+        }
+    }
+
+    /// Under a `dynamic: false` scope (root or object-level), a query whose
+    /// clauses on unmapped fields are lowered to `match_none`; `None` when no
+    /// scope is `dynamic: false` or nothing changed.
     async fn mask_dynamic_false_query(&self, query: &QueryNode) -> Option<QueryNode> {
         let guard = self.schema.read().await;
-        if self.dynamic_mode(&guard) != xerj_common::schema::DynamicMapping::Runtime {
+        if !self.has_any_dynamic_false(&guard) {
             return None;
         }
+        let policy = self
+            .es_policy_set
+            .load(Ordering::Acquire)
+            .then(|| self.es_dynamic_policy());
         let coverage = self.es_coverage_snapshot();
-        let hidden = |f: &str| hidden_by_dynamic_false(&guard.schema, &coverage, f);
+        let hidden =
+            |f: &str| hidden_by_dynamic_false(&guard.schema, policy.as_deref(), &coverage, f);
         let lowered = lower_unmapped_clauses(query, &hidden);
         (lowered != *query).then_some(lowered)
     }
 
     /// [`Index::mask_dynamic_false_query`] for a whole request: the query,
-    /// plus every agg `field` naming an unmapped field, which is pointed at
-    /// a name no document carries so both agg paths see an absent field.
+    /// every agg `field` / `filter` / `filters` / `adjacency_matrix` /
+    /// `top_hits` naming an unmapped `dynamic: false` field, and any
+    /// `unmapped_type` sort targeting one (so it sorts as missing rather than
+    /// reading `_source`).
     async fn mask_dynamic_false_unmapped<'a>(
         &self,
         request: &'a SearchRequest,
     ) -> std::borrow::Cow<'a, SearchRequest> {
         use std::borrow::Cow;
         let guard = self.schema.read().await;
-        if self.dynamic_mode(&guard) != xerj_common::schema::DynamicMapping::Runtime {
+        if !self.has_any_dynamic_false(&guard) {
             return Cow::Borrowed(request);
         }
+        let policy = self
+            .es_policy_set
+            .load(Ordering::Acquire)
+            .then(|| self.es_dynamic_policy());
         let coverage = self.es_coverage_snapshot();
-        let hidden = |f: &str| hidden_by_dynamic_false(&guard.schema, &coverage, f);
+        let hidden =
+            |f: &str| hidden_by_dynamic_false(&guard.schema, policy.as_deref(), &coverage, f);
         let lowered = lower_unmapped_clauses(&request.query, &hidden);
         let mut aggs = request.aggs.clone();
         let aggs_changed = aggs
             .as_mut()
             .is_some_and(|a| mask_unmapped_agg_fields(a, &hidden));
-        if lowered == request.query && !aggs_changed {
+        let sort_changed = request
+            .sort
+            .iter()
+            .any(|sf| sf.unmapped_type.is_some() && hidden(&sf.field));
+        if lowered == request.query && !aggs_changed && !sort_changed {
             return Cow::Borrowed(request);
         }
         let mut owned = request.clone();
         owned.query = lowered;
         if aggs_changed {
             owned.aggs = aggs;
+        }
+        if sort_changed {
+            for sf in &mut owned.sort {
+                if sf.unmapped_type.is_some() && hidden(&sf.field) {
+                    sf.field = format!("{UNMAPPED_AGG_FIELD_PREFIX}{}", sf.field);
+                }
+            }
         }
         Cow::Owned(owned)
     }
@@ -38294,17 +38459,101 @@ impl Index {
             .unwrap_or_default()
     }
 
-    /// Set the dynamic mode the ES mapping's root `dynamic` asks for (#3514),
-    /// or `None` to fall back to the schema's own mode. Called by the engine
-    /// on create/open/put-mapping, next to [`Index::set_date_detection`].
+    /// Snapshot of the index's inherited ES `dynamic` policy (#3639).
+    pub fn es_dynamic_policy(&self) -> Arc<xerj_common::mapping_dynamic::MappingDynamicPolicy> {
+        self.es_dynamic_policy
+            .read()
+            .map(|p| Arc::clone(&p))
+            .unwrap_or_default()
+    }
+
+    /// Snapshot of dynamically discovered `dynamic: runtime` fields (#3639).
+    pub fn dynamic_runtime_fields(&self) -> Arc<serde_json::Map<String, Value>> {
+        self.dynamic_runtime_fields
+            .read()
+            .map(|m| Arc::clone(&m))
+            .unwrap_or_default()
+    }
+
+    /// Combined map of runtime field name -> ES type string from explicit
+    /// `mappings.runtime` and dynamically discovered `dynamic: runtime` fields.
+    /// Returns an empty map with zero allocations when the index has neither.
+    fn runtime_field_types_snapshot(&self) -> HashMap<String, String> {
+        let policy = self.es_dynamic_policy();
+        let dyn_rt = self.dynamic_runtime_fields();
+        if policy.explicit_runtime_fields().is_empty() && dyn_rt.is_empty() {
+            return HashMap::new();
+        }
+        let mut out = HashMap::with_capacity(policy.explicit_runtime_fields().len() + dyn_rt.len());
+        for (name, spec) in dyn_rt.iter() {
+            if let Some(ty) = spec.get("type").and_then(Value::as_str) {
+                out.insert(name.clone(), ty.to_string());
+            }
+        }
+        // Explicit `mappings.runtime` wins over dynamically inferred runtime.
+        for (name, ty) in policy.explicit_runtime_fields() {
+            out.insert(name.clone(), ty.clone().unwrap_or_default());
+        }
+        out
+    }
+
+    /// True when `field` is a runtime field (explicitly declared in
+    /// `mappings.runtime` or dynamically discovered under `dynamic: runtime`).
+    fn is_runtime_field(&self, field: &str) -> bool {
+        self.es_dynamic_policy()
+            .explicit_runtime_fields()
+            .contains_key(field)
+            || self.dynamic_runtime_fields().contains_key(field)
+    }
+
+    /// Set the dynamic mode and policy the ES mapping asks for (#3514, #3639),
+    /// or `None` for the root mode to fall back to the schema's own mode.
+    /// Called by the engine on create/open/put-mapping, next to
+    /// [`Index::set_date_detection`].
     pub fn set_es_dynamic(
         &self,
         mode: Option<xerj_common::schema::DynamicMapping>,
         coverage: xerj_common::mapping_dynamic::MappingCoverage,
+        policy: xerj_common::mapping_dynamic::MappingDynamicPolicy,
     ) {
+        use xerj_common::mapping_dynamic::FieldPolicy;
         use xerj_common::schema::DynamicMapping;
+        let policy_arc = Arc::new(policy);
         if let Ok(mut slot) = self.es_coverage.write() {
             *slot = Arc::new(coverage);
+        }
+        if let Ok(mut slot) = self.es_dynamic_policy.write() {
+            *slot = Arc::clone(&policy_arc);
+        }
+        self.memtable.set_dynamic_policy(Arc::clone(&policy_arc));
+        self.es_policy_set.store(true, Ordering::Release);
+        // Prune any dynamically discovered runtime field that was promoted
+        // into explicit `properties` or explicit `runtime` via PUT /_mapping.
+        let mut pruned_runtime: Option<Arc<serde_json::Map<String, Value>>> = None;
+        if let Ok(mut rt_slot) = self.dynamic_runtime_fields.write() {
+            if !rt_slot.is_empty() {
+                let any_pruned = rt_slot.keys().any(|k| {
+                    matches!(
+                        policy_arc.classify(k),
+                        FieldPolicy::Declared | FieldPolicy::DeclaredRuntime
+                    )
+                });
+                if any_pruned {
+                    let mut next = (**rt_slot).clone();
+                    next.retain(|k, _| {
+                        !matches!(
+                            policy_arc.classify(k),
+                            FieldPolicy::Declared | FieldPolicy::DeclaredRuntime
+                        )
+                    });
+                    let next_arc = Arc::new(next);
+                    *rt_slot = Arc::clone(&next_arc);
+                    pruned_runtime = Some(next_arc);
+                }
+            }
+        }
+        if let Some(next_rt) = pruned_runtime {
+            let _ = self.persist_dynamic_runtime_fields(&next_rt);
         }
         let code = match mode {
             None => 0,
@@ -38313,6 +38562,21 @@ impl Index {
             Some(DynamicMapping::Runtime) => 3,
         };
         self.es_dynamic.store(code, Ordering::Relaxed);
+        // Mapping changed: clear the single-doc shape-fingerprint cache so a
+        // subsequent doc matching the old shape still re-runs evolution (#3639).
+        self.schema_hash_cache.store(0, Ordering::Release);
+    }
+
+    fn persist_dynamic_runtime_fields(
+        &self,
+        fields: &serde_json::Map<String, Value>,
+    ) -> std::io::Result<()> {
+        let path = self.data_dir.join(DYNAMIC_RUNTIME_FILE);
+        let bytes = serde_json::to_vec_pretty(&Value::Object(fields.clone()))
+            .map_err(std::io::Error::other)?;
+        write_file_atomic(&path, &bytes)?;
+        publish_index_meta_objects(&self.store, &self.data_dir, self.name.as_str());
+        Ok(())
     }
 
     /// The dynamic mode in force: the ES mapping's root `dynamic` when one
@@ -38416,44 +38680,83 @@ impl Index {
         // kinds, so the write-lock section below can re-derive against the
         // live schema rather than trusting a possibly-stale read-lock
         // snapshot.
-        let (new_top_level, needs_merge): (Vec<(String, Value)>, Vec<(String, Value)>) = {
+        let es_policy_set = self.es_policy_set.load(Ordering::Acquire);
+        let policy_arc = es_policy_set.then(|| self.es_dynamic_policy());
+        let policy_ref = policy_arc.as_deref();
+        let date_detection = self.date_detection_enabled();
+        let (new_top_level, needs_merge, new_runtime): (
+            Vec<(String, Value)>,
+            Vec<(String, Value)>,
+            serde_json::Map<String, Value>,
+        ) = {
             let schema = self.schema.read().await;
-            if !matches!(
-                self.dynamic_mode(&schema),
-                xerj_common::schema::DynamicMapping::Dynamic
-            ) {
+            let can_evolve_props = match policy_ref {
+                Some(p) => p.has_true(),
+                None => matches!(
+                    self.dynamic_mode(&schema),
+                    xerj_common::schema::DynamicMapping::Dynamic
+                ),
+            };
+            let can_evolve_runtime = policy_ref.is_some_and(|p| p.has_runtime());
+            if !can_evolve_props && !can_evolve_runtime {
                 return Ok(());
             }
+            let existing_runtime = can_evolve_runtime.then(|| self.dynamic_runtime_fields());
             let mut new_top_level = Vec::new();
             let mut needs_merge = Vec::new();
+            let mut new_runtime = serde_json::Map::new();
             for source in sources {
                 let Some(obj) = source.as_object() else {
                     continue;
                 };
-                for (key, val) in obj {
-                    if key.starts_with(PASSAGE_METADATA_PREFIX)
-                        || is_undeclared_multi_vector_companion(&schema.schema, key, val)
-                    {
-                        continue;
-                    }
-                    match schema.schema.field(key) {
-                        None => new_top_level.push((key.clone(), val.clone())),
-                        Some(existing) => {
-                            if field_config_needs_merge(existing, val) {
-                                needs_merge.push((key.clone(), val.clone()));
+                if can_evolve_props {
+                    for (key, val) in obj {
+                        if key.starts_with(PASSAGE_METADATA_PREFIX)
+                            || is_undeclared_multi_vector_companion(&schema.schema, key, val)
+                        {
+                            continue;
+                        }
+                        match schema.schema.field(key) {
+                            None => {
+                                if policy_ref.is_none_or(|p| {
+                                    p.effective_setting_for_new(key)
+                                        == xerj_common::mapping_dynamic::DynamicSetting::True
+                                }) {
+                                    new_top_level.push((key.clone(), val.clone()));
+                                }
+                            }
+                            Some(existing) => {
+                                if field_config_needs_merge_with_policy(
+                                    existing, key, val, policy_ref,
+                                ) {
+                                    needs_merge.push((key.clone(), val.clone()));
+                                }
                             }
                         }
                     }
                 }
+                if let (Some(p), Some(existing_rt)) = (policy_ref, existing_runtime.as_ref()) {
+                    collect_new_dynamic_runtime_fields(
+                        source,
+                        &schema.schema,
+                        p,
+                        existing_rt,
+                        date_detection,
+                        &mut new_runtime,
+                    );
+                }
             }
-            (new_top_level, needs_merge)
+            (new_top_level, needs_merge, new_runtime)
         };
+
+        if !new_runtime.is_empty() {
+            self.merge_and_persist_dynamic_runtime_fields(new_runtime);
+        }
 
         if new_top_level.is_empty() && needs_merge.is_empty() {
             return Ok(());
         }
 
-        let date_detection = self.date_detection_enabled();
         // #3640: load any `dynamic_templates` once before the write lock (it
         // reads `es_mapping.json` and, only when a template names a normalizer,
         // `analysis_in_force`), then apply them uniformly to new top-level
@@ -38494,10 +38797,14 @@ impl Index {
             }
         }
         let mut schema = self.schema.write().await;
-        if !matches!(
-            self.dynamic_mode(&schema),
-            xerj_common::schema::DynamicMapping::Dynamic
-        ) {
+        let can_evolve_props = match policy_ref {
+            Some(p) => p.has_true(),
+            None => matches!(
+                self.dynamic_mode(&schema),
+                xerj_common::schema::DynamicMapping::Dynamic
+            ),
+        };
+        if !can_evolve_props {
             return Ok(());
         }
         // Re-derive against the live schema under the write lock rather than
@@ -38514,7 +38821,7 @@ impl Index {
                 // Raced in since the read-lock scan -- merge into it
                 // instead of skipping outright, so a key another doc in
                 // this same batch also introduces isn't lost.
-                if merge_dynamic_children_into(
+                if merge_dynamic_children_into_with_policy(
                     existing,
                     &key,
                     &val,
@@ -38523,6 +38830,7 @@ impl Index {
                     &mut field_count,
                     self.max_fields_per_index,
                     templates.as_ref(),
+                    policy_ref,
                 ) {
                     if field_config_contains_date(existing) {
                         self.has_date_fields.store(true, Ordering::Relaxed);
@@ -38530,6 +38838,12 @@ impl Index {
                     schema_changed = true;
                     merged_into_existing = true;
                 }
+                continue;
+            }
+            if policy_ref.is_some_and(|p| {
+                p.effective_setting_for_new(&key)
+                    != xerj_common::mapping_dynamic::DynamicSetting::True
+            }) {
                 continue;
             }
             let fc = dynamic_field_config_at_depth(
@@ -38564,7 +38878,7 @@ impl Index {
         }
         for (key, val) in needs_merge {
             if let Some(existing) = schema.schema.field_mut(&key) {
-                if merge_dynamic_children_into(
+                if merge_dynamic_children_into_with_policy(
                     existing,
                     &key,
                     &val,
@@ -38573,6 +38887,7 @@ impl Index {
                     &mut field_count,
                     self.max_fields_per_index,
                     templates.as_ref(),
+                    policy_ref,
                 ) {
                     if field_config_contains_date(existing) {
                         self.has_date_fields.store(true, Ordering::Relaxed);
@@ -38612,26 +38927,58 @@ impl Index {
         // covers both a brand-new top-level field and a new nested child
         // under an already-known one -- see `evolve_schema_from_docs` for
         // the full rationale (same fix, single-document form).
-        let needs_write = {
+        let es_policy_set = self.es_policy_set.load(Ordering::Acquire);
+        let policy_arc = es_policy_set.then(|| self.es_dynamic_policy());
+        let policy_ref = policy_arc.as_deref();
+        let date_detection = self.date_detection_enabled();
+        let (needs_write, new_runtime) = {
             let schema = self.schema.read().await;
-            if !matches!(
-                self.dynamic_mode(&schema),
-                xerj_common::schema::DynamicMapping::Dynamic
-            ) {
+            let can_evolve_props = match policy_ref {
+                Some(p) => p.has_true(),
+                None => matches!(
+                    self.dynamic_mode(&schema),
+                    xerj_common::schema::DynamicMapping::Dynamic
+                ),
+            };
+            let can_evolve_runtime = policy_ref.is_some_and(|p| p.has_runtime());
+            if !can_evolve_props && !can_evolve_runtime {
                 return;
             }
-            obj.iter().any(|(key, val)| {
-                if key.starts_with(PASSAGE_METADATA_PREFIX)
-                    || is_undeclared_multi_vector_companion(&schema.schema, key, val)
-                {
-                    return false;
-                }
-                match schema.schema.field(key) {
-                    None => true,
-                    Some(existing) => field_config_needs_merge(existing, val),
-                }
-            })
+            let needs_props = can_evolve_props
+                && obj.iter().any(|(key, val)| {
+                    if key.starts_with(PASSAGE_METADATA_PREFIX)
+                        || is_undeclared_multi_vector_companion(&schema.schema, key, val)
+                    {
+                        return false;
+                    }
+                    match schema.schema.field(key) {
+                        None => policy_ref.is_none_or(|p| {
+                            p.effective_setting_for_new(key)
+                                == xerj_common::mapping_dynamic::DynamicSetting::True
+                        }),
+                        Some(existing) => {
+                            field_config_needs_merge_with_policy(existing, key, val, policy_ref)
+                        }
+                    }
+                });
+            let mut new_runtime = serde_json::Map::new();
+            if let Some(p) = policy_ref.filter(|_| can_evolve_runtime) {
+                let existing_rt = self.dynamic_runtime_fields();
+                collect_new_dynamic_runtime_fields(
+                    source,
+                    &schema.schema,
+                    p,
+                    &existing_rt,
+                    date_detection,
+                    &mut new_runtime,
+                );
+            }
+            (needs_props, new_runtime)
         };
+
+        if !new_runtime.is_empty() {
+            self.merge_and_persist_dynamic_runtime_fields(new_runtime);
+        }
 
         if !needs_write {
             // Nothing new — skip the write lock entirely (hot path).
@@ -38646,8 +38993,16 @@ impl Index {
         {
             let schema = self.schema.read().await;
             let current = schema.schema.field_count() as u32;
-            let new_top_level_upper_bound =
-                obj.keys().filter(|k| !schema.schema.has_field(k)).count() as u32;
+            let new_top_level_upper_bound = obj
+                .keys()
+                .filter(|k| {
+                    !schema.schema.has_field(k)
+                        && policy_ref.is_none_or(|p| {
+                            p.effective_setting_for_new(k)
+                                == xerj_common::mapping_dynamic::DynamicSetting::True
+                        })
+                })
+                .count() as u32;
             let projected = current.saturating_add(new_top_level_upper_bound);
             if projected > self.max_fields_per_index {
                 tracing::warn!(
@@ -38662,14 +39017,17 @@ impl Index {
 
         // Slow path: at least one new field or new nested child found.
         // Upgrade to write lock and persist the updated schema.
-        let date_detection = self.date_detection_enabled();
         // #3640: see `evolve_schema_from_docs`.
         let templates = self.load_dynamic_template_context().await;
         let mut schema = self.schema.write().await;
-        if !matches!(
-            self.dynamic_mode(&schema),
-            xerj_common::schema::DynamicMapping::Dynamic
-        ) {
+        let can_evolve_props = match policy_ref {
+            Some(p) => p.has_true(),
+            None => matches!(
+                self.dynamic_mode(&schema),
+                xerj_common::schema::DynamicMapping::Dynamic
+            ),
+        };
+        if !can_evolve_props {
             return;
         }
         let mut schema_changed = false;
@@ -38682,7 +39040,7 @@ impl Index {
                 continue;
             }
             if let Some(existing) = schema.schema.field_mut(key) {
-                if merge_dynamic_children_into(
+                if merge_dynamic_children_into_with_policy(
                     existing,
                     key,
                     val,
@@ -38691,6 +39049,7 @@ impl Index {
                     &mut field_count,
                     self.max_fields_per_index,
                     templates.as_ref(),
+                    policy_ref,
                 ) {
                     if field_config_contains_date(existing) {
                         self.has_date_fields.store(true, Ordering::Relaxed);
@@ -38698,6 +39057,12 @@ impl Index {
                     schema_changed = true;
                     merged_into_existing = true;
                 }
+                continue;
+            }
+            if policy_ref.is_some_and(|p| {
+                p.effective_setting_for_new(key)
+                    != xerj_common::mapping_dynamic::DynamicSetting::True
+            }) {
                 continue;
             }
             let fc =
@@ -38726,6 +39091,37 @@ impl Index {
         }
         if schema_changed {
             self.persist_evolved_schema(&schema).await;
+        }
+    }
+
+    /// Merge newly discovered `dynamic: runtime` fields into the in-memory
+    /// map (first-seen wins) and persist `dynamic_runtime.json` atomically (#3639).
+    fn merge_and_persist_dynamic_runtime_fields(&self, additions: serde_json::Map<String, Value>) {
+        let updated: Option<Arc<serde_json::Map<String, Value>>> = {
+            let Ok(mut slot) = self.dynamic_runtime_fields.write() else {
+                return;
+            };
+            let any_new = additions.keys().any(|k| !slot.contains_key(k));
+            if !any_new {
+                None
+            } else {
+                let mut next = (**slot).clone();
+                for (k, v) in additions {
+                    next.entry(k).or_insert(v);
+                }
+                let next_arc = Arc::new(next);
+                *slot = Arc::clone(&next_arc);
+                Some(next_arc)
+            }
+        };
+        if let Some(next_rt) = updated {
+            if let Err(e) = self.persist_dynamic_runtime_fields(&next_rt) {
+                tracing::error!(
+                    index = self.name.as_str(),
+                    error = %e,
+                    "failed to persist dynamic_runtime.json"
+                );
+            }
         }
     }
 
@@ -38838,6 +39234,14 @@ impl Index {
             }
         }
         self.memtable.set_keyword_normalizers_arc(next_normalizers);
+        self.memtable.set_mapped_top_level(Arc::new(
+            schema
+                .schema
+                .fields
+                .iter()
+                .map(|f| f.name.clone())
+                .collect(),
+        ));
         for field in &newly_normalized {
             self.memtable.mark_doc_values_unusable(field);
         }
@@ -39062,12 +39466,24 @@ fn merge_doc_value_sources(
 /// and 35.6% of the whole index. It is much smaller where `_source` dominates
 /// (6.97% across the `xc-*` code corpora), so the saving is corpus-dependent and
 /// must always be quoted as a range.
+#[cfg(test)]
 fn build_doc_value_columns<V: std::borrow::Borrow<Value>>(
     sources: impl Iterator<Item = Option<V>>,
     skip: &std::collections::HashSet<String>,
 ) -> std::collections::BTreeMap<String, xerj_storage::doc_values::Column> {
+    build_doc_value_columns_with_policy(sources, skip, None, None)
+}
+
+fn build_doc_value_columns_with_policy<V: std::borrow::Borrow<Value>>(
+    sources: impl Iterator<Item = Option<V>>,
+    skip: &std::collections::HashSet<String>,
+    policy: Option<&xerj_common::mapping_dynamic::MappingDynamicPolicy>,
+    mapped_top_level: Option<&std::collections::HashSet<String>>,
+) -> std::collections::BTreeMap<String, xerj_storage::doc_values::Column> {
     use std::collections::BTreeMap;
     use xerj_storage::doc_values::{Column, KeywordColumn, NumericColumn, PresenceColumn};
+    let check_policy = policy
+        .filter(|p| p.has_false() || p.has_runtime() || !p.explicit_runtime_fields().is_empty());
 
     // Collect per-field per-doc raw values.  We materialise into vectors
     // so we can decide column-type once we've seen all values.  This is
@@ -39119,6 +39535,17 @@ fn build_doc_value_columns<V: std::borrow::Borrow<Value>>(
             // bookkeeping, not user data.
             if field.starts_with('_') {
                 continue;
+            }
+            // #3639: undeclared fields under `dynamic: false`/`runtime` (and
+            // explicit runtime fields) are not indexed into `.dv` columns or
+            // presence bitmaps — runtime fields are read from `_source`, and
+            // `dynamic: false` fields are unmapped.
+            if let Some(p) = check_policy {
+                if p.is_non_indexed_path(field)
+                    && mapped_top_level.is_none_or(|m| !m.contains(field.as_str()))
+                {
+                    continue;
+                }
             }
             // Honour the declared mapping. A skipped field records presence
             // only — one bit, not the value — so `exists` does not need the
@@ -39608,12 +40035,19 @@ fn fts_merge_readers(
 /// resurrect postings the flush path skipped. That pruning used to live inline
 /// here; it now lives once, in `extract_field_values_excluding`, so both the
 /// flush and the merge path get it.
-fn extract_fts_fields_excluding(
+fn extract_fts_fields_with_policy(
     source: &Value,
     excluded: &std::collections::HashSet<String>,
     object_paths: &[String],
+    policy: Option<&xerj_common::mapping_dynamic::MappingDynamicPolicy>,
+    mapped_top_level: Option<&std::collections::HashSet<String>>,
 ) -> HashMap<String, xerj_fts::index::FieldValues> {
-    let mut fields = crate::memtable::extract_field_values_excluding(source, excluded);
+    let mut fields = crate::memtable::extract_field_values_with_policy(
+        source,
+        excluded,
+        mapped_top_level,
+        policy,
+    );
     crate::memtable::add_object_path_values(source, object_paths, &mut fields);
     fields
 }
@@ -47617,8 +48051,14 @@ async fn do_flush_shards_with_opts(
                 } else {
                     std::sync::Arc::new(serde_json::Value::Null)
                 };
-                let mut fields =
-                    crate::memtable::extract_field_values_excluding(&val, &excluded_fts_fields);
+                let flush_policy = memtable.dynamic_policy();
+                let flush_mapped_top_level = memtable.mapped_top_level();
+                let mut fields = crate::memtable::extract_field_values_with_policy(
+                    &val,
+                    &excluded_fts_fields,
+                    Some(flush_mapped_top_level.as_ref()),
+                    Some(flush_policy.as_ref()),
+                );
                 crate::memtable::add_object_path_values(&val, &object_paths, &mut fields);
                 crate::memtable::normalize_fts_field_values(&mut fields, &flush_normalizers);
                 (doc_id.clone(), fields, val)
@@ -47773,8 +48213,10 @@ async fn do_flush_shards_with_opts(
         // large-shard parallel FTS indexing step enters `background_pool`, so
         // concurrent shard flushes do not occupy rayon worker threads during
         // serial `.dv` / FTS file I/O and cache warming.
+        let flush_policy_for_dv = memtable.dynamic_policy();
+        let flush_mapped_top_for_dv = memtable.mapped_top_level();
         let t_dv = std::time::Instant::now();
-        let built_dv_columns = build_doc_value_columns(
+        let built_dv_columns = build_doc_value_columns_with_policy(
             drained_fts_for_build.iter().map(|(_id, _fields, src)| {
                 Some(match flush_normalizers.normalized_top_level(src) {
                     Some(normalized) => std::borrow::Cow::Owned(normalized),
@@ -47782,6 +48224,8 @@ async fn do_flush_shards_with_opts(
                 })
             }),
             &dv_skip_for_flush,
+            Some(flush_policy_for_dv.as_ref()),
+            Some(flush_mapped_top_for_dv.as_ref()),
         );
         if !built_dv_columns.is_empty() {
             write_doc_values_sidecar(&segments_dir_for_dv, meta.id.as_str(), &built_dv_columns)
@@ -54796,12 +55240,16 @@ mod per_index_map_tests {
 /// a few KB), written atomically beside the WAL, and read at `Index::open`
 /// BEFORE the store exists — which is why both the publish and the fetch
 /// sides go through names, not store internals.
-const INDEX_META_FILES: [&str; 5] = [
+/// Persisted file holding dynamically discovered `dynamic: runtime` fields (#3639).
+const DYNAMIC_RUNTIME_FILE: &str = "dynamic_runtime.json";
+
+const INDEX_META_FILES: [&str; 6] = [
     "settings.json",
     "schema.json",
     ANALYSIS_BINDING_MARKER,
     EMBEDDING_IDENTITY_FILE,
     "es_mapping.json",
+    DYNAMIC_RUNTIME_FILE,
 ];
 
 /// #965 — publish every present per-index meta file to the object-store
@@ -58580,13 +59028,64 @@ fn has_analyzed_text_term_leaf(q: &QueryNode, schema: &Schema) -> bool {
 /// `_search` would return. `_validate/query` calls this through
 /// [`Index::validate_query`]; before that it answered from the parse alone and
 /// reported `valid: true` for a body `_search` refused.
-fn check_buildable_query(
+/// Does `q` mention any runtime field in a clause that the memtable FTS path
+/// would otherwise answer from postings (which runtime fields do not have)?
+fn query_matches_runtime_field(q: &QueryNode, runtime_types: &HashMap<String, String>) -> bool {
+    match q {
+        QueryNode::Match { field, .. }
+        | QueryNode::MatchPhrase { field, .. }
+        | QueryNode::MatchPhrasePrefix { field, .. }
+        | QueryNode::Prefix { field, .. }
+        | QueryNode::Wildcard { field, .. }
+        | QueryNode::Regexp { field, .. }
+        | QueryNode::Fuzzy { field, .. } => runtime_types.contains_key(field),
+        QueryNode::MultiMatch { fields, .. } => fields
+            .iter()
+            .any(|f| runtime_types.contains_key(parse_field_boost(f).0)),
+        QueryNode::QueryString { default_field, .. } => default_field
+            .as_deref()
+            .is_some_and(|f| runtime_types.contains_key(f)),
+        QueryNode::Bool {
+            must,
+            should,
+            must_not,
+            filter,
+            ..
+        } => must
+            .iter()
+            .chain(should)
+            .chain(must_not)
+            .chain(filter)
+            .any(|c| query_matches_runtime_field(c, runtime_types)),
+        QueryNode::DisMax { queries, .. } => queries
+            .iter()
+            .any(|c| query_matches_runtime_field(c, runtime_types)),
+        QueryNode::Constant { query, .. }
+        | QueryNode::Boosted { query, .. }
+        | QueryNode::Named { query, .. }
+        | QueryNode::Nested { query, .. }
+        | QueryNode::FunctionScore { query, .. } => {
+            query_matches_runtime_field(query, runtime_types)
+        }
+        QueryNode::Pinned { organic, .. } => query_matches_runtime_field(organic, runtime_types),
+        QueryNode::Boosting {
+            positive, negative, ..
+        } => {
+            query_matches_runtime_field(positive, runtime_types)
+                || query_matches_runtime_field(negative, runtime_types)
+        }
+        _ => false,
+    }
+}
+
+fn check_buildable_query_with_runtime(
     query: &QueryNode,
     schema: &Schema,
     normalizers: &xerj_common::normalizer::KeywordNormalizers,
+    runtime_types: Option<&HashMap<String, String>>,
 ) -> std::result::Result<QueryNode, xerj_common::XerjError> {
     let aliased = rewrite_query_aliases(query, schema);
-    let resolved = resolve_keyword_query(&aliased, schema, normalizers);
+    let resolved = resolve_keyword_query_with_runtime(&aliased, schema, normalizers, runtime_types);
     if let Some(field) = unsearchable_query_field(&resolved, schema) {
         return Err(xerj_common::XerjError::invalid_query(format!(
             "failed to create query: Cannot search on field [{field}] \
@@ -59081,11 +59580,9 @@ fn numeric_field_matches(schema: &Schema, field: &str) -> bool {
 const UNMAPPED_AGG_FIELD_PREFIX: &str = "\u{1}unmapped\u{1}";
 
 /// Rewrite, in an `aggs` tree, every `"field": "<name>"` that `hidden`
-/// flags (#3514). Agg types whose parameters are a QUERY (`filter`,
-/// `filters`, `adjacency_matrix`) are not walked: their field names are
-/// object keys, not `field` values, and a `term` on a field literally named
-/// `field` must not be touched. Scripts are left alone. Returns whether
-/// anything changed.
+/// flags (#3514) AND every query inside `filter`, `filters`, and
+/// `adjacency_matrix` aggregations plus `fields`/`docvalue_fields` inside
+/// `top_hits` (#3639). Scripts are left alone. Returns whether anything changed.
 fn mask_unmapped_agg_fields(aggs: &mut Value, hidden: &dyn Fn(&str) -> bool) -> bool {
     fn params(v: &mut Value, hidden: &dyn Fn(&str) -> bool) -> bool {
         let mut changed = false;
@@ -59113,6 +59610,34 @@ fn mask_unmapped_agg_fields(aggs: &mut Value, hidden: &dyn Fn(&str) -> bool) -> 
         }
         changed
     }
+    fn mask_top_hits_fields(v: &mut Value, hidden: &dyn Fn(&str) -> bool) -> bool {
+        let Some(o) = v.as_object_mut() else {
+            return false;
+        };
+        let mut changed = false;
+        for key in ["fields", "docvalue_fields"] {
+            if let Some(Value::Array(arr)) = o.get_mut(key) {
+                for entry in arr.iter_mut() {
+                    match entry {
+                        Value::String(name) if hidden(name) => {
+                            *name = format!("{UNMAPPED_AGG_FIELD_PREFIX}{name}");
+                            changed = true;
+                        }
+                        Value::Object(obj) => {
+                            if let Some(Value::String(name)) = obj.get_mut("field") {
+                                if hidden(name) {
+                                    *name = format!("{UNMAPPED_AGG_FIELD_PREFIX}{name}");
+                                    changed = true;
+                                }
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+            }
+        }
+        changed
+    }
     let Some(named) = aggs.as_object_mut() else {
         return false;
     };
@@ -59124,12 +59649,195 @@ fn mask_unmapped_agg_fields(aggs: &mut Value, hidden: &dyn Fn(&str) -> bool) -> 
         for (kind, value) in body.iter_mut() {
             changed |= match kind.as_str() {
                 "aggs" | "aggregations" => mask_unmapped_agg_fields(value, hidden),
-                "meta" | "filter" | "filters" | "adjacency_matrix" => false,
+                "meta" => false,
+                "filter" => mask_unmapped_query_json(value, hidden),
+                "filters" => {
+                    let mut c = false;
+                    if let Some(filters) = value.get_mut("filters") {
+                        match filters {
+                            Value::Object(map) => {
+                                for q in map.values_mut() {
+                                    c |= mask_unmapped_query_json(q, hidden);
+                                }
+                            }
+                            Value::Array(arr) => {
+                                for q in arr.iter_mut() {
+                                    c |= mask_unmapped_query_json(q, hidden);
+                                }
+                            }
+                            _ => {}
+                        }
+                    }
+                    c
+                }
+                "adjacency_matrix" => {
+                    let mut c = false;
+                    if let Some(Value::Object(map)) = value.get_mut("filters") {
+                        for q in map.values_mut() {
+                            c |= mask_unmapped_query_json(q, hidden);
+                        }
+                    }
+                    c
+                }
+                "top_hits" => mask_top_hits_fields(value, hidden),
                 _ => params(value, hidden),
             };
         }
     }
     changed
+}
+
+/// Mask any clause in a raw JSON query DSL tree (as used inside `filter`,
+/// `filters`, and `adjacency_matrix` aggregations) whose target field is
+/// hidden by `dynamic: false` (#3639), lowering unsatisfiable leaves to
+/// `{"match_none": {}}`.
+fn mask_unmapped_query_json(q: &mut Value, hidden: &dyn Fn(&str) -> bool) -> bool {
+    let Some(obj) = q.as_object_mut() else {
+        return false;
+    };
+    // Single-field map clauses (`{"term": {"r": 3}}`, `{"range": {"o2.b": ...}}`, etc.).
+    const SINGLE_FIELD_MAP_CLAUSES: [&str; 12] = [
+        "term",
+        "terms",
+        "match",
+        "match_phrase",
+        "match_phrase_prefix",
+        "range",
+        "prefix",
+        "wildcard",
+        "regexp",
+        "fuzzy",
+        "span_term",
+        "intervals",
+    ];
+    for clause in SINGLE_FIELD_MAP_CLAUSES {
+        if let Some(Value::Object(fm)) = obj.get(clause) {
+            let names_hidden = fm.keys().any(|k| k != "boost" && k != "_name" && hidden(k));
+            if names_hidden {
+                *q = serde_json::json!({ "match_none": {} });
+                return true;
+            }
+            return false;
+        }
+    }
+    if let Some(Value::Object(ex)) = obj.get("exists") {
+        if ex.get("field").and_then(Value::as_str).is_some_and(hidden) {
+            *q = serde_json::json!({ "match_none": {} });
+            return true;
+        }
+        return false;
+    }
+    if let Some(Value::Object(mm)) = obj.get_mut("multi_match") {
+        if let Some(Value::Array(fields)) = mm.get_mut("fields") {
+            let orig_len = fields.len();
+            fields.retain(|entry| {
+                let Some(spec) = entry.as_str() else {
+                    return true;
+                };
+                let (name, _) = parse_field_boost(spec);
+                name.contains('*') || !hidden(name)
+            });
+            if fields.len() != orig_len {
+                if orig_len > 0 && fields.is_empty() {
+                    *q = serde_json::json!({ "match_none": {} });
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+    for qs_key in ["query_string", "simple_query_string"] {
+        if let Some(Value::Object(qs)) = obj.get_mut(qs_key) {
+            if qs
+                .get("default_field")
+                .and_then(Value::as_str)
+                .is_some_and(hidden)
+            {
+                *q = serde_json::json!({ "match_none": {} });
+                return true;
+            }
+            let mut changed = false;
+            if let Some(Value::Array(fields)) = qs.get_mut("fields") {
+                let orig_len = fields.len();
+                fields.retain(|entry| {
+                    let Some(spec) = entry.as_str() else {
+                        return true;
+                    };
+                    let (name, _) = parse_field_boost(spec);
+                    name.contains('*') || !hidden(name)
+                });
+                if fields.len() != orig_len {
+                    changed = true;
+                    if orig_len > 0 && fields.is_empty() {
+                        *q = serde_json::json!({ "match_none": {} });
+                        return true;
+                    }
+                }
+            }
+            if let Ok(parsed) = xerj_query::parser::parse_query(q) {
+                let lowered = lower_unmapped_clauses(&parsed, hidden);
+                if matches!(lowered, QueryNode::MatchNone) {
+                    *q = serde_json::json!({ "match_none": {} });
+                    return true;
+                }
+            }
+            return changed;
+        }
+    }
+    if let Some(Value::Object(b)) = obj.get_mut("bool") {
+        let mut changed = false;
+        for key in ["must", "filter", "should", "must_not"] {
+            if let Some(clauses) = b.get_mut(key) {
+                match clauses {
+                    Value::Array(arr) => {
+                        for c in arr.iter_mut() {
+                            changed |= mask_unmapped_query_json(c, hidden);
+                        }
+                    }
+                    single => {
+                        changed |= mask_unmapped_query_json(single, hidden);
+                    }
+                }
+            }
+        }
+        return changed;
+    }
+    if let Some(Value::Object(cs)) = obj.get_mut("constant_score") {
+        if let Some(inner) = cs.get_mut("filter") {
+            return mask_unmapped_query_json(inner, hidden);
+        }
+        return false;
+    }
+    if let Some(Value::Object(dm)) = obj.get_mut("dis_max") {
+        let mut changed = false;
+        if let Some(Value::Array(queries)) = dm.get_mut("queries") {
+            for c in queries.iter_mut() {
+                changed |= mask_unmapped_query_json(c, hidden);
+            }
+        }
+        return changed;
+    }
+    if let Some(Value::Object(bs)) = obj.get_mut("boosting") {
+        let mut changed = false;
+        if let Some(pos) = bs.get_mut("positive") {
+            changed |= mask_unmapped_query_json(pos, hidden);
+        }
+        if let Some(neg) = bs.get_mut("negative") {
+            changed |= mask_unmapped_query_json(neg, hidden);
+        }
+        return changed;
+    }
+    if let Some(Value::Object(ns)) = obj.get_mut("nested") {
+        if ns.get("path").and_then(Value::as_str).is_some_and(hidden) {
+            *q = serde_json::json!({ "match_none": {} });
+            return true;
+        }
+        if let Some(inner) = ns.get_mut("query") {
+            return mask_unmapped_query_json(inner, hidden);
+        }
+        return false;
+    }
+    false
 }
 
 /// The #328 pass over lexically typeless fields; see [`lower_clauses_naming`].
@@ -59142,11 +59850,12 @@ fn lower_lexically_typeless_clauses(
     lower_unsatisfiable_clauses(q, typeless, &EMPTY_SCHEMA)
 }
 
-/// #3514: under a root `dynamic: false` a field the mapping does not declare
-/// stays in `_source` but is not indexed, and ES answers every clause on it,
-/// `exists` included, with no hits. The stored-doc scan reads `_source`
-/// whatever the mapping says, so those clauses are lowered to `match_none`
-/// before any path decision, with the same folds as the typeless pass below.
+/// #3514: under a root or object-level `dynamic: false` a field the mapping
+/// does not declare stays in `_source` but is not indexed, and ES answers
+/// every clause on it, `exists` included, with no hits. The stored-doc scan
+/// reads `_source` whatever the mapping says, so those clauses are lowered to
+/// `match_none` before any path decision, with the same folds as the typeless
+/// pass below.
 fn lower_unmapped_clauses(q: &QueryNode, hidden: &dyn Fn(&str) -> bool) -> QueryNode {
     // No unmapped-leaf term lowering here: `hidden` already covers the
     // `dynamic: false` cases, and a dotted sub-field of a declared leaf is
@@ -59154,21 +59863,29 @@ fn lower_unmapped_clauses(q: &QueryNode, hidden: &dyn Fn(&str) -> bool) -> Query
     lower_clauses_naming(q, hidden, hidden, &|_| false, true)
 }
 
-/// Whether `field` is one a root `dynamic: false` keeps out of the index: a
-/// name the engine schema does not map (no declared field, and no declared
-/// LEAF ancestor whose multi-field or sub-key it could be) and the ES mapping
-/// does not cover either (`MappingCoverage`: runtime fields, objects that
-/// re-open dynamic mapping, leaves the schema does not model). Metadata
-/// names and patterns are never hidden.
+/// Whether `field` is one a root or object-level `dynamic: false` keeps out of
+/// the index (#3514, #3639). Metadata names and wildcard patterns are never
+/// hidden.
 fn hidden_by_dynamic_false(
     schema: &Schema,
+    policy: Option<&xerj_common::mapping_dynamic::MappingDynamicPolicy>,
     coverage: &xerj_common::mapping_dynamic::MappingCoverage,
     field: &str,
 ) -> bool {
+    use xerj_common::mapping_dynamic::{DynamicSetting, FieldPolicy};
     if field.is_empty() || field.starts_with('_') || field.contains('*') || field.contains('?') {
         return false;
     }
-    if declared_field(schema, field).is_some() || coverage.covers(field) {
+    if declared_field(schema, field).is_some() {
+        return false;
+    }
+    if let Some(p) = policy {
+        return matches!(
+            p.classify(field),
+            FieldPolicy::Dynamic(DynamicSetting::False)
+        );
+    }
+    if coverage.covers(field) {
         return false;
     }
     let mut rest = field;
@@ -61171,7 +61888,16 @@ fn resolve_keyword_query(
     schema: &Schema,
     normalizers: &xerj_common::normalizer::KeywordNormalizers,
 ) -> QueryNode {
-    let mut resolved = rewrite_keyword_full_text_to_term(q, schema);
+    resolve_keyword_query_with_runtime(q, schema, normalizers, None)
+}
+
+fn resolve_keyword_query_with_runtime(
+    q: &QueryNode,
+    schema: &Schema,
+    normalizers: &xerj_common::normalizer::KeywordNormalizers,
+    runtime_types: Option<&HashMap<String, String>>,
+) -> QueryNode {
+    let mut resolved = rewrite_keyword_full_text_to_term_with_runtime(q, schema, runtime_types);
     if !normalizers.is_empty() {
         normalize_keyword_query_values(&mut resolved, schema, normalizers);
     }
@@ -61446,12 +62172,33 @@ fn normalize_keyword_query_values(
 /// keyword fields plus a `multi_match` over the remaining text fields. Same
 /// traversal coverage as `rewrite_query_aliases`, and applied after it so field
 /// names are canonical.
+#[cfg(test)]
 fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNode {
+    rewrite_keyword_full_text_to_term_with_runtime(q, schema, None)
+}
+
+fn rewrite_keyword_full_text_to_term_with_runtime(
+    q: &QueryNode,
+    schema: &Schema,
+    runtime_types: Option<&HashMap<String, String>>,
+) -> QueryNode {
+    let is_kw = |field: &str| {
+        is_keyword_field(schema, field)
+            || runtime_types.is_some_and(|rt| rt.get(field).map(String::as_str) == Some("keyword"))
+    };
+    let is_bool = |field: &str| {
+        field_is_boolean(schema, field)
+            || runtime_types.is_some_and(|rt| rt.get(field).map(String::as_str) == Some("boolean"))
+    };
+    let should_lc_prefix = |field: &str| {
+        should_lowercase_simple_prefix(schema, field)
+            && !runtime_types.is_some_and(|rt| rt.get(field).map(String::as_str) == Some("keyword"))
+    };
     // #3413: resolve `*` / `title*` field patterns against the mapping first,
     // so the keyword split below and every path after it see concrete names.
     // The expanded clause names no pattern, so this recursion runs once.
     if let Some(expanded) = expand_field_pattern_clause(q, schema) {
-        return rewrite_keyword_full_text_to_term(&expanded, schema);
+        return rewrite_keyword_full_text_to_term_with_runtime(&expanded, schema, runtime_types);
     }
     match q {
         QueryNode::Match {
@@ -61465,7 +62212,7 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
             query,
             boost,
             ..
-        } if is_keyword_field(schema, field) => QueryNode::Term {
+        } if is_kw(field) => QueryNode::Term {
             field: field.clone(),
             value: Value::String(query.clone()),
             boost: *boost,
@@ -61494,7 +62241,7 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
             query,
             boost,
             ..
-        } if field_is_boolean(schema, field) => match exact_boolean(query) {
+        } if is_bool(field) => match exact_boolean(query) {
             Some(value) => QueryNode::Term {
                 field: field.clone(),
                 value: Value::Bool(value),
@@ -61512,7 +62259,7 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
             boost,
             constant_score: false,
             case_insensitive: false,
-        } if should_lowercase_simple_prefix(schema, field) => QueryNode::Prefix {
+        } if should_lc_prefix(field) => QueryNode::Prefix {
             field: field.clone(),
             value: value.to_lowercase(),
             boost: *boost,
@@ -61525,10 +62272,7 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
             boost,
             match_type,
             ..
-        } if fields
-            .iter()
-            .any(|f| is_keyword_field(schema, parse_field_boost(f).0)) =>
-        {
+        } if fields.iter().any(|f| is_kw(parse_field_boost(f).0)) => {
             // A multi_match field spec may carry a `^boost` suffix ("tags^2");
             // strip it before consulting the mapping (otherwise a boosted
             // keyword field escapes the rewrite and keeps flipping at flush),
@@ -61536,7 +62280,7 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
             let (kw, text): (Vec<String>, Vec<String>) = fields
                 .iter()
                 .cloned()
-                .partition(|f| is_keyword_field(schema, parse_field_boost(f).0));
+                .partition(|f| is_kw(parse_field_boost(f).0));
             let mut should: Vec<QueryNode> = kw
                 .into_iter()
                 .map(|f| {
@@ -61600,19 +62344,19 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
         } => QueryNode::Bool {
             must: must
                 .iter()
-                .map(|c| rewrite_keyword_full_text_to_term(c, schema))
+                .map(|c| rewrite_keyword_full_text_to_term_with_runtime(c, schema, runtime_types))
                 .collect(),
             should: should
                 .iter()
-                .map(|c| rewrite_keyword_full_text_to_term(c, schema))
+                .map(|c| rewrite_keyword_full_text_to_term_with_runtime(c, schema, runtime_types))
                 .collect(),
             must_not: must_not
                 .iter()
-                .map(|c| rewrite_keyword_full_text_to_term(c, schema))
+                .map(|c| rewrite_keyword_full_text_to_term_with_runtime(c, schema, runtime_types))
                 .collect(),
             filter: filter
                 .iter()
-                .map(|c| rewrite_keyword_full_text_to_term(c, schema))
+                .map(|c| rewrite_keyword_full_text_to_term_with_runtime(c, schema, runtime_types))
                 .collect(),
             minimum_should_match: minimum_should_match.clone(),
         },
@@ -61623,11 +62367,19 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
         // to rewrite and fall through unchanged.
         QueryNode::Constant { score, query } => QueryNode::Constant {
             score: *score,
-            query: Box::new(rewrite_keyword_full_text_to_term(query, schema)),
+            query: Box::new(rewrite_keyword_full_text_to_term_with_runtime(
+                query,
+                schema,
+                runtime_types,
+            )),
         },
         QueryNode::Boosted { boost, query } => QueryNode::Boosted {
             boost: *boost,
-            query: Box::new(rewrite_keyword_full_text_to_term(query, schema)),
+            query: Box::new(rewrite_keyword_full_text_to_term_with_runtime(
+                query,
+                schema,
+                runtime_types,
+            )),
         },
         QueryNode::FunctionScore {
             query,
@@ -61636,7 +62388,11 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
             boost_mode,
             max_boost,
         } => QueryNode::FunctionScore {
-            query: Box::new(rewrite_keyword_full_text_to_term(query, schema)),
+            query: Box::new(rewrite_keyword_full_text_to_term_with_runtime(
+                query,
+                schema,
+                runtime_types,
+            )),
             // Each function may carry its own `filter` sub-query targeting a
             // keyword field; recurse into it too (#574) — otherwise a keyword
             // `match`/`multi_match` inside a `function_score` function filter
@@ -61645,10 +62401,9 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
                 .iter()
                 .map(|f| {
                     let mut nf = f.clone();
-                    nf.filter = f
-                        .filter
-                        .as_ref()
-                        .map(|q| rewrite_keyword_full_text_to_term(q, schema));
+                    nf.filter = f.filter.as_ref().map(|q| {
+                        rewrite_keyword_full_text_to_term_with_runtime(q, schema, runtime_types)
+                    });
                     nf
                 })
                 .collect(),
@@ -61661,8 +62416,16 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
             negative,
             negative_boost,
         } => QueryNode::Boosting {
-            positive: Box::new(rewrite_keyword_full_text_to_term(positive, schema)),
-            negative: Box::new(rewrite_keyword_full_text_to_term(negative, schema)),
+            positive: Box::new(rewrite_keyword_full_text_to_term_with_runtime(
+                positive,
+                schema,
+                runtime_types,
+            )),
+            negative: Box::new(rewrite_keyword_full_text_to_term_with_runtime(
+                negative,
+                schema,
+                runtime_types,
+            )),
             negative_boost: *negative_boost,
         },
         QueryNode::DisMax {
@@ -61671,7 +62434,7 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
         } => QueryNode::DisMax {
             queries: queries
                 .iter()
-                .map(|c| rewrite_keyword_full_text_to_term(c, schema))
+                .map(|c| rewrite_keyword_full_text_to_term_with_runtime(c, schema, runtime_types))
                 .collect(),
             tie_breaker: *tie_breaker,
         },
@@ -61681,14 +62444,22 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
             score_mode,
         } => QueryNode::Nested {
             path: path.clone(),
-            query: Box::new(rewrite_keyword_full_text_to_term(query, schema)),
+            query: Box::new(rewrite_keyword_full_text_to_term_with_runtime(
+                query,
+                schema,
+                runtime_types,
+            )),
             score_mode: score_mode.clone(),
         },
         QueryNode::Hybrid { queries, fusion } => QueryNode::Hybrid {
             queries: queries
                 .iter()
                 .map(|wq| WeightedQuery {
-                    query: rewrite_keyword_full_text_to_term(&wq.query, schema),
+                    query: rewrite_keyword_full_text_to_term_with_runtime(
+                        &wq.query,
+                        schema,
+                        runtime_types,
+                    ),
                     weight: wq.weight,
                 })
                 .collect(),
@@ -61696,11 +62467,19 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
         },
         QueryNode::Pinned { ids, organic } => QueryNode::Pinned {
             ids: ids.clone(),
-            organic: Box::new(rewrite_keyword_full_text_to_term(organic, schema)),
+            organic: Box::new(rewrite_keyword_full_text_to_term_with_runtime(
+                organic,
+                schema,
+                runtime_types,
+            )),
         },
         QueryNode::Named { name, query } => QueryNode::Named {
             name: name.clone(),
-            query: Box::new(rewrite_keyword_full_text_to_term(query, schema)),
+            query: Box::new(rewrite_keyword_full_text_to_term_with_runtime(
+                query,
+                schema,
+                runtime_types,
+            )),
         },
         // `Knn`/`SemanticSearch` carry an optional `filter` sub-query that gates
         // which docs the vector search runs against; a keyword `match`/
@@ -61720,9 +62499,13 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
             vector: vector.clone(),
             k: *k,
             num_candidates: *num_candidates,
-            filter: filter
-                .as_ref()
-                .map(|f| Box::new(rewrite_keyword_full_text_to_term(f, schema))),
+            filter: filter.as_ref().map(|f| {
+                Box::new(rewrite_keyword_full_text_to_term_with_runtime(
+                    f,
+                    schema,
+                    runtime_types,
+                ))
+            }),
             boost: *boost,
             similarity: *similarity,
         },
@@ -61736,9 +62519,13 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
             field: field.clone(),
             text: text.clone(),
             k: *k,
-            filter: filter
-                .as_ref()
-                .map(|f| Box::new(rewrite_keyword_full_text_to_term(f, schema))),
+            filter: filter.as_ref().map(|f| {
+                Box::new(rewrite_keyword_full_text_to_term_with_runtime(
+                    f,
+                    schema,
+                    runtime_types,
+                ))
+            }),
             boost: *boost,
         },
         // Leaf nodes (Term/Terms/Range/Exists/...) and positional (span) nodes
@@ -63692,29 +64479,80 @@ fn hash_all_field_names(val: &Value, h: &mut u64) {
     }
 }
 
+/// True when a `FieldConfig` is an opaque / disabled container that must
+/// never be descended into for dynamic children (`enabled: false`, or a
+/// non-object ES type like `flattened` / `flat_object` / `geo_shape` that
+/// collapses onto `FieldType::Object`).
+fn field_is_opaque_or_disabled(field: &FieldConfig) -> bool {
+    if !matches!(field.field_type, FieldType::Object | FieldType::Nested) {
+        return true;
+    }
+    let Some(map) = field.options.es_mapping.as_ref().and_then(Value::as_object) else {
+        return false;
+    };
+    if map.get("enabled").and_then(Value::as_bool) == Some(false) {
+        return true;
+    }
+    if let Some(es_type) = map.get("type").and_then(Value::as_str) {
+        if !es_type_supports_dynamic_children(es_type) {
+            return true;
+        }
+    }
+    false
+}
+
 /// Cheap, read-only check: would merging `val`'s keys into `existing`
 /// actually add anything new? Mirrors `merge_dynamic_children_into`'s walk
 /// without mutating, so `evolve_schema_from_doc`/`evolve_schema_from_docs`
 /// can decide whether a write lock is worth taking at all -- the common
 /// case, once a field's shape has stabilized, is "no" for every field in
 /// most documents.
+#[cfg(test)]
 fn field_config_needs_merge(existing: &FieldConfig, val: &Value) -> bool {
-    if !matches!(existing.field_type, FieldType::Object | FieldType::Nested)
-        || !field_allows_dynamic_children(existing, &existing.name, None)
-    {
+    field_config_needs_merge_with_policy(existing, &existing.name, val, None)
+}
+
+fn field_config_needs_merge_with_policy(
+    existing: &FieldConfig,
+    parent_path: &str,
+    val: &Value,
+    policy: Option<&xerj_common::mapping_dynamic::MappingDynamicPolicy>,
+) -> bool {
+    if field_is_opaque_or_disabled(existing) {
         return false;
+    }
+    match policy {
+        Some(p) => {
+            if !p.subtree_has_true(parent_path) {
+                return false;
+            }
+        }
+        None => {
+            if !field_allows_dynamic_children(existing, parent_path, None) {
+                return false;
+            }
+        }
     }
     let mut needs = false;
     for_each_object_in_value(val, |obj| {
         if needs {
             return;
         }
-        if obj.iter().any(
-            |(key, sub_val)| match existing.fields.iter().find(|f| f.name == *key) {
-                Some(child) => field_config_needs_merge(child, sub_val),
-                None => true,
-            },
-        ) {
+        if obj.iter().any(|(key, sub_val)| {
+            let child_path = format!("{parent_path}.{key}");
+            match existing.fields.iter().find(|f| f.name == *key) {
+                Some(child) => {
+                    field_config_needs_merge_with_policy(child, &child_path, sub_val, policy)
+                }
+                None => match policy {
+                    Some(p) => {
+                        p.effective_setting_for_new(&child_path)
+                            == xerj_common::mapping_dynamic::DynamicSetting::True
+                    }
+                    None => true,
+                },
+            }
+        }) {
             needs = true;
         }
     });
@@ -63751,10 +64589,45 @@ fn merge_dynamic_children_into(
     limit: u32,
     templates: Option<&DynamicTemplateContext>,
 ) -> bool {
-    if !matches!(field.field_type, FieldType::Object | FieldType::Nested)
-        || !field_allows_dynamic_children(field, parent_path, templates)
-    {
+    merge_dynamic_children_into_with_policy(
+        field,
+        parent_path,
+        val,
+        date_detection,
+        depth,
+        field_count,
+        limit,
+        templates,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn merge_dynamic_children_into_with_policy(
+    field: &mut FieldConfig,
+    parent_path: &str,
+    val: &Value,
+    date_detection: bool,
+    depth: usize,
+    field_count: &mut u32,
+    limit: u32,
+    templates: Option<&DynamicTemplateContext>,
+    policy: Option<&xerj_common::mapping_dynamic::MappingDynamicPolicy>,
+) -> bool {
+    if field_is_opaque_or_disabled(field) {
         return false;
+    }
+    match policy {
+        Some(p) => {
+            if !p.subtree_has_true(parent_path) {
+                return false;
+            }
+        }
+        None => {
+            if !field_allows_dynamic_children(field, parent_path, templates) {
+                return false;
+            }
+        }
     }
     if depth >= DYNAMIC_MAPPING_DEPTH_LIMIT {
         return false;
@@ -63787,7 +64660,7 @@ fn merge_dynamic_children_into(
             let child_path = format!("{parent_path}.{key}");
             match field.fields.iter_mut().find(|f| f.name == *key) {
                 Some(existing) => {
-                    if merge_dynamic_children_into(
+                    if merge_dynamic_children_into_with_policy(
                         existing,
                         &child_path,
                         sub_val,
@@ -63796,11 +64669,22 @@ fn merge_dynamic_children_into(
                         field_count,
                         limit,
                         templates,
+                        policy,
                     ) {
                         changed = true;
                     }
                 }
                 None => {
+                    let allowed = match policy {
+                        Some(p) => {
+                            p.effective_setting_for_new(&child_path)
+                                == xerj_common::mapping_dynamic::DynamicSetting::True
+                        }
+                        None => true,
+                    };
+                    if !allowed {
+                        continue;
+                    }
                     let new_fc = dynamic_field_config_at_depth(
                         key,
                         &child_path,
@@ -63829,6 +64713,129 @@ fn merge_dynamic_children_into(
         }
     });
     changed
+}
+
+/// Infer the ES runtime field type for a JSON scalar value under
+/// `dynamic: runtime` (#3639). Strings become `date` (when `date_detection`
+/// matches) or `keyword` (never `text` — ES rejects `text` runtime fields).
+fn infer_runtime_field_type(val: &Value, date_detection: bool) -> Option<&'static str> {
+    match val {
+        Value::Bool(_) => Some("boolean"),
+        Value::Number(n) => Some(if n.is_f64() { "double" } else { "long" }),
+        Value::String(s) => Some(if date_detection && looks_like_date_string(s) {
+            "date"
+        } else {
+            "keyword"
+        }),
+        Value::Array(arr) => arr.iter().find_map(|item| match item {
+            Value::Null | Value::Object(_) => None,
+            other => infer_runtime_field_type(other, date_detection),
+        }),
+        Value::Null | Value::Object(_) => None,
+    }
+}
+
+/// Walk `source` and record any newly discovered leaf paths governed by
+/// `dynamic: runtime` into `out` as flat dotted keys (`"obj.r": {"type": "long"}`),
+/// skipping fields already mapped in `schema`, already in `existing_runtime`,
+/// or already in `out` (#3639).
+fn collect_new_dynamic_runtime_fields(
+    source: &Value,
+    schema: &Schema,
+    policy: &xerj_common::mapping_dynamic::MappingDynamicPolicy,
+    existing_runtime: &serde_json::Map<String, Value>,
+    date_detection: bool,
+    out: &mut serde_json::Map<String, Value>,
+) {
+    use xerj_common::mapping_dynamic::{DynamicSetting, FieldPolicy};
+    fn walk(
+        val: &Value,
+        prefix: &str,
+        schema: &Schema,
+        policy: &xerj_common::mapping_dynamic::MappingDynamicPolicy,
+        existing_runtime: &serde_json::Map<String, Value>,
+        date_detection: bool,
+        out: &mut serde_json::Map<String, Value>,
+    ) {
+        match val {
+            Value::Object(map) => {
+                if !prefix.is_empty() && !policy.subtree_has_runtime(prefix) {
+                    return;
+                }
+                for (k, v) in map {
+                    if prefix.is_empty()
+                        && (k.starts_with('_') || k.starts_with(PASSAGE_METADATA_PREFIX))
+                    {
+                        continue;
+                    }
+                    let path = if prefix.is_empty() {
+                        k.clone()
+                    } else {
+                        format!("{prefix}.{k}")
+                    };
+                    walk(
+                        v,
+                        &path,
+                        schema,
+                        policy,
+                        existing_runtime,
+                        date_detection,
+                        out,
+                    );
+                }
+            }
+            Value::Array(arr) => {
+                let mut saw_obj = false;
+                for item in arr {
+                    if item.is_object() {
+                        saw_obj = true;
+                        walk(
+                            item,
+                            prefix,
+                            schema,
+                            policy,
+                            existing_runtime,
+                            date_detection,
+                            out,
+                        );
+                    }
+                }
+                if !saw_obj && !prefix.is_empty() {
+                    if !existing_runtime.contains_key(prefix)
+                        && !out.contains_key(prefix)
+                        && declared_field(schema, prefix).is_none()
+                        && policy.classify(prefix) == FieldPolicy::Dynamic(DynamicSetting::Runtime)
+                    {
+                        if let Some(ty) = infer_runtime_field_type(val, date_detection) {
+                            out.insert(prefix.to_string(), serde_json::json!({ "type": ty }));
+                        }
+                    }
+                }
+            }
+            Value::Null => {}
+            scalar => {
+                if !prefix.is_empty()
+                    && !existing_runtime.contains_key(prefix)
+                    && !out.contains_key(prefix)
+                    && declared_field(schema, prefix).is_none()
+                    && policy.classify(prefix) == FieldPolicy::Dynamic(DynamicSetting::Runtime)
+                {
+                    if let Some(ty) = infer_runtime_field_type(scalar, date_detection) {
+                        out.insert(prefix.to_string(), serde_json::json!({ "type": ty }));
+                    }
+                }
+            }
+        }
+    }
+    walk(
+        source,
+        "",
+        schema,
+        policy,
+        existing_runtime,
+        date_detection,
+        out,
+    );
 }
 
 // ── DocValues fast-path helpers ───────────────────────────────────────────────
@@ -77560,6 +78567,205 @@ mod date_detection_tests {
             !field_config_needs_merge(&field, &serde_json::json!("not an object")),
             "a non-object value has no keys to discover"
         );
+    }
+
+    #[test]
+    fn merge_dynamic_children_respects_per_object_dynamic_policy_3639() {
+        use xerj_common::mapping_dynamic::MappingDynamicPolicy;
+
+        // Object `locked` has `dynamic: false`, child `sub` inherits `false`,
+        // child `reopened` overrides `dynamic: true`.
+        let policy = MappingDynamicPolicy::of(&serde_json::json!({
+            "properties": {
+                "locked": {
+                    "type": "object",
+                    "dynamic": false,
+                    "properties": {
+                        "a": { "type": "long" },
+                        "sub": { "properties": { "x": { "type": "long" } } },
+                        "reopened": { "type": "object", "dynamic": true }
+                    }
+                }
+            }
+        }));
+        let mut locked = FieldConfig::new("locked", FieldType::Object);
+        locked.fields.push(FieldConfig::new("a", FieldType::Long));
+        let mut sub = FieldConfig::new("sub", FieldType::Object);
+        sub.fields.push(FieldConfig::new("x", FieldType::Long));
+        locked.fields.push(sub);
+        locked
+            .fields
+            .push(FieldConfig::new("reopened", FieldType::Object));
+
+        let doc_val = serde_json::json!({
+            "a": 1,
+            "b": 2,
+            "sub": { "x": 1, "y": 2 },
+            "reopened": { "ok": 3 }
+        });
+        assert!(field_config_needs_merge_with_policy(
+            &locked,
+            "locked",
+            &doc_val,
+            Some(&policy)
+        ));
+        let mut count = 5u32;
+        let changed = merge_dynamic_children_into_with_policy(
+            &mut locked,
+            "locked",
+            &doc_val,
+            true,
+            1,
+            &mut count,
+            1000,
+            None,
+            Some(&policy),
+        );
+        assert!(changed);
+        assert!(locked.fields.iter().all(|f| f.name != "b"));
+        let sub_fc = locked.fields.iter().find(|f| f.name == "sub").unwrap();
+        assert!(sub_fc.fields.iter().all(|f| f.name != "y"));
+        let reopened_fc = locked.fields.iter().find(|f| f.name == "reopened").unwrap();
+        assert!(reopened_fc.fields.iter().any(|f| f.name == "ok"));
+
+        // Second pass with only unmapped `b`/`sub.y` needs no merge.
+        assert!(!field_config_needs_merge_with_policy(
+            &locked,
+            "locked",
+            &serde_json::json!({ "b": 99, "sub": { "y": 88 }, "reopened": { "ok": 4 } }),
+            Some(&policy)
+        ));
+    }
+
+    #[test]
+    fn collect_dynamic_runtime_fields_infers_types_and_skips_declared_3639() {
+        use xerj_common::mapping_dynamic::MappingDynamicPolicy;
+
+        let policy = MappingDynamicPolicy::of(&serde_json::json!({
+            "dynamic": "runtime",
+            "properties": {
+                "title": { "type": "text" },
+                "o2": { "properties": { "a": { "type": "long" } } }
+            }
+        }));
+        let mut schema = Schema::empty();
+        schema
+            .add_field(FieldConfig::new("title", FieldType::Text))
+            .unwrap();
+        let mut o2 = FieldConfig::new("o2", FieldType::Object);
+        o2.fields.push(FieldConfig::new("a", FieldType::Long));
+        schema.add_field(o2).unwrap();
+
+        let existing = serde_json::Map::new();
+        let mut out = serde_json::Map::new();
+        collect_new_dynamic_runtime_fields(
+            &serde_json::json!({
+                "title": "declared",
+                "r": 1,
+                "d": 2.5,
+                "flag": true,
+                "s": "Hello World",
+                "ts": "2026-01-01",
+                "empty": null,
+                "obj": { "k": "Foo", "n": 10 },
+                "o2": { "a": 1, "b": 2 },
+                "arr": [{ "item": "x" }]
+            }),
+            &schema,
+            &policy,
+            &existing,
+            true,
+            &mut out,
+        );
+        assert!(!out.contains_key("title"));
+        assert!(!out.contains_key("o2.a"));
+        assert!(!out.contains_key("empty"));
+        assert_eq!(out["r"], serde_json::json!({"type": "long"}));
+        assert_eq!(out["d"], serde_json::json!({"type": "double"}));
+        assert_eq!(out["flag"], serde_json::json!({"type": "boolean"}));
+        assert_eq!(out["s"], serde_json::json!({"type": "keyword"}));
+        assert_eq!(out["ts"], serde_json::json!({"type": "date"}));
+        assert_eq!(out["obj.k"], serde_json::json!({"type": "keyword"}));
+        assert_eq!(out["obj.n"], serde_json::json!({"type": "long"}));
+        assert_eq!(out["o2.b"], serde_json::json!({"type": "long"}));
+        assert_eq!(out["arr.item"], serde_json::json!({"type": "keyword"}));
+    }
+
+    #[test]
+    fn mask_unmapped_agg_fields_masks_filter_filters_adjacency_matrix_and_top_hits_3639() {
+        let mut aggs = serde_json::json!({
+            "f_hidden": { "filter": { "term": { "r": 2 } } },
+            "f_mix": { "filter": { "bool": { "must_not": [{ "term": { "r": 2 } }] } } },
+            "fs_obj": {
+                "filters": {
+                    "filters": {
+                        "h": { "range": { "o2.b": { "gte": 1 } } },
+                        "m": { "term": { "o2.a": 1 } }
+                    }
+                }
+            },
+            "fs_arr": {
+                "filters": {
+                    "filters": [
+                        { "exists": { "field": "r" } },
+                        { "term": { "o2.a": 1 } }
+                    ]
+                }
+            },
+            "adj": {
+                "adjacency_matrix": {
+                    "filters": {
+                        "h": { "term": { "r": 2 } },
+                        "m": { "term": { "o2.a": 1 } }
+                    }
+                }
+            },
+            "top": {
+                "top_hits": {
+                    "fields": ["r", "o2.a"],
+                    "docvalue_fields": [{ "field": "o2.b" }]
+                }
+            }
+        });
+        let hidden = |f: &str| f == "r" || f == "o2.b";
+        assert!(mask_unmapped_agg_fields(&mut aggs, &hidden));
+        assert_eq!(
+            aggs["f_hidden"]["filter"],
+            serde_json::json!({"match_none": {}})
+        );
+        assert_eq!(
+            aggs["f_mix"]["filter"],
+            serde_json::json!({"bool": {"must_not": [{"match_none": {}}]}})
+        );
+        assert_eq!(
+            aggs["fs_obj"]["filters"]["filters"]["h"],
+            serde_json::json!({"match_none": {}})
+        );
+        assert_eq!(
+            aggs["fs_obj"]["filters"]["filters"]["m"],
+            serde_json::json!({"term": {"o2.a": 1}})
+        );
+        assert_eq!(
+            aggs["fs_arr"]["filters"]["filters"][0],
+            serde_json::json!({"match_none": {}})
+        );
+        assert_eq!(
+            aggs["adj"]["adjacency_matrix"]["filters"]["h"],
+            serde_json::json!({"match_none": {}})
+        );
+        assert_eq!(
+            aggs["adj"]["adjacency_matrix"]["filters"]["m"],
+            serde_json::json!({"term": {"o2.a": 1}})
+        );
+        assert!(aggs["top"]["top_hits"]["fields"][0]
+            .as_str()
+            .unwrap()
+            .starts_with(UNMAPPED_AGG_FIELD_PREFIX));
+        assert_eq!(aggs["top"]["top_hits"]["fields"][1], "o2.a");
+        assert!(aggs["top"]["top_hits"]["docvalue_fields"][0]["field"]
+            .as_str()
+            .unwrap()
+            .starts_with(UNMAPPED_AGG_FIELD_PREFIX));
     }
 
     /// A document whose top-level key set is unchanged must still hash

@@ -4759,7 +4759,7 @@ impl<'a> FastCtx<'a> {
 
     fn check_pred_kinds(&self, pred: &Pred) -> Option<()> {
         match pred {
-            Pred::MatchAll => Some(()),
+            Pred::MatchAll | Pred::MatchNone => Some(()),
             Pred::TermKw { field, .. } | Pred::TermsKw { field, .. } => {
                 match self.seg_field_kind(field) {
                     Ok(Some(ColKind::Keyword)) | Ok(None) => Some(()),
@@ -6190,6 +6190,7 @@ fn sub_tree_needs_background(sub: &Value) -> bool {
 
 enum Pred {
     MatchAll,
+    MatchNone,
     TermKw {
         field: String,
         value: String,
@@ -6329,6 +6330,7 @@ fn compile_pred(filter: &Value) -> Option<Pred> {
     let (qtype, body) = obj.iter().next()?;
     match qtype.as_str() {
         "match_all" => Some(Pred::MatchAll),
+        "match_none" => Some(Pred::MatchNone),
         "term" => {
             let fm = body.as_object()?;
             if fm.len() != 1 {
@@ -6538,6 +6540,7 @@ fn resolve_pred<'a>(
 ) -> Option<SegPred<'a>> {
     Some(match pred {
         Pred::MatchAll => SegPred::Always,
+        Pred::MatchNone => SegPred::Never,
         Pred::TermKw { field, value } => match dv_col(cols, field) {
             Some(Column::Keyword(k)) => match k.ord_for_term(value) {
                 Some(ord) => SegPred::KwEq(k, ord, k.null_bitmap.is_empty()),
