@@ -59,6 +59,9 @@ wrong slug can silently reroute (observed: `claude-fable-5` → opus-5).
 
 Every cell is one Harbor job; re-running a cell **resumes** it, so quota
 pauses, token expiry and crashes cost only the trial in flight.
+Export `JOBS_ROOT` to place jobs in a custom directory and read them from
+that same directory with `collect_results.py`. The default is `jobs/` beside
+the scripts.
 
 ## Reading results honestly
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Pinned schema slices and a real collector CLI; no Harbor/Docker/model dependency."""
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -62,6 +63,30 @@ class CollectorTests(unittest.TestCase):
         self.assertIsNone(value["cost"])
         self.assertIsNone(value["sec"])
 
+    def test_cli_selects_the_same_jobs_root_as_the_runner(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            script = root / "collect_results.py"
+            shutil.copyfile(HERE / script.name, script)
+            for folder, benchmark in (("jobs", "stale"), ("custom jobs", "fresh")):
+                trial = root / folder / f"{benchmark}.model.native" / "task__trial"
+                trial.mkdir(parents=True)
+                (trial / "result.json").write_text('{"reward": 1}')
+
+            for jobs_root, expected in (("", "stale"), ("custom jobs", "fresh")):
+                with self.subTest(jobs_root=jobs_root):
+                    result = subprocess.run(
+                        [sys.executable, str(script)],
+                        cwd=root,
+                        env={**os.environ, "JOBS_ROOT": jobs_root},
+                        check=True, capture_output=True, encoding="utf-8",
+                    )
+                    reported = [
+                        row.split()[0] for row in result.stdout.splitlines()
+                        if row.split()[1:3] == ["model", "native"]
+                    ]
+                    self.assertEqual(reported, [expected])
+
     def test_cli_cell_totals_include_failed_attempts_but_matrix_stays_matched(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -76,6 +101,7 @@ class CollectorTests(unittest.TestCase):
                         "elapsed_seconds": 3600,
                     }))
             result = subprocess.run([sys.executable, str(root / "collect_results.py")],
+                                    env={**os.environ, "JOBS_ROOT": ""},
                                     check=True, capture_output=True, text=True)
             rows = [line for line in result.stdout.splitlines() if line.split()[:2] == ["fixture", "model"]]
             self.assertEqual(len(rows), 3)

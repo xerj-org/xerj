@@ -14,12 +14,13 @@ from harbor 0.21; unknown fields are tolerated, missing trials reported).
 """
 import json
 import math
+import os
 import sys
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
-JOBS = Path(__file__).parent / "jobs"
+JOBS = Path(os.environ.get("JOBS_ROOT") or Path(__file__).parent / "jobs")
 
 
 def wilson(k, n, z=1.96):
