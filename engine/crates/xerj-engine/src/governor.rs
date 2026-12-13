@@ -683,6 +683,10 @@ pub struct ResourceGovernor {
     /// Resident bytes reserved with [`Self::reserve_resident`]: memory the
     /// node holds before any write (runtime, opened indices, a loaded model).
     resident_reserved_bytes: AtomicU64,
+    /// Named resident memory holders recorded via [`Self::reserve_resident`]
+    /// (for both AUTO and explicit caps) so 429 breaker messages can report
+    /// what holds the memory (#3277).
+    resident_holders: Mutex<Vec<(String, u64)>>,
     /// Refusals returned as a 429 `circuit_breaking_exception`, by kind.
     /// One per refusing call, not per HTTP request: a bulk that touches N
     /// indices while a latch is engaged can count up to N. Read by
@@ -795,6 +799,17 @@ impl ResourceGovernor {
                 line: None,
             };
         }
+        if bytes > 0 {
+            let mut holders = self
+                .resident_holders
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
+            if let Some((_, existing)) = holders.iter_mut().find(|(k, _)| k == label) {
+                *existing = existing.saturating_add(bytes);
+            } else {
+                holders.push((label.to_string(), bytes));
+            }
+        }
         if self.auto_tier && bytes > 0 {
             self.resident_reserved_bytes
                 .fetch_add(bytes, Ordering::Relaxed);
@@ -890,6 +905,40 @@ impl ResourceGovernor {
         Ok(())
     }
 
+    /// Human-readable summary of tracked memory holders for 429 diagnostics (#3277).
+    fn memory_holder_breakdown(&self) -> Option<String> {
+        const MIB: u64 = 1024 * 1024;
+        let mut parts: Vec<String> = Vec::new();
+        {
+            let holders = self
+                .resident_holders
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
+            for (label, bytes) in holders.iter() {
+                if *bytes >= MIB {
+                    parts.push(format!("resident({label})={}MB", bytes / MIB));
+                }
+            }
+        }
+        let memtables = self.memtable_used_bytes.load(Ordering::Relaxed);
+        if memtables >= MIB {
+            parts.push(format!("memtables={}MB", memtables / MIB));
+        }
+        let caches = self.segment_hydration_budget.used();
+        if caches >= MIB {
+            parts.push(format!("caches={}MB", caches / MIB));
+        }
+        let analyze = self.analyze_reserved.load(Ordering::Relaxed);
+        if analyze >= MIB {
+            parts.push(format!("analyze={}MB", analyze / MIB));
+        }
+        if parts.is_empty() {
+            None
+        } else {
+            Some(parts.join(", "))
+        }
+    }
+
     fn memory_breaker_error(&self, rss: u64, watermark: u64) -> XerjError {
         let starved = self.commit_starved.load(Ordering::Relaxed);
         // Inside the release band (#1250) RSS is already under the
@@ -909,13 +958,12 @@ impl ResourceGovernor {
             available: self.available_commit_bytes.load(Ordering::Relaxed),
             reserve: self.commit_reserve_bytes,
         });
-        XerjError::circuit_breaking(memory_breaker_reason(
-            rss,
-            relation,
-            watermark,
-            self.memory_limit_bytes,
-            commit,
-        ))
+        let mut msg =
+            memory_breaker_reason(rss, relation, watermark, self.memory_limit_bytes, commit);
+        if let Some(holders) = self.memory_holder_breakdown() {
+            msg.push_str(&format!("; memory held: {holders}"));
+        }
+        XerjError::circuit_breaking(msg)
     }
 
     /// Reserve `bytes` of upcoming analysis allocations (#1122).
@@ -1181,7 +1229,7 @@ impl ResourceGovernor {
         let observed = self.observed_process_memory();
         let reserved = self.analyze_reserved.load(Ordering::Relaxed);
         let watermark = self.memory_watermark_bytes.load(Ordering::Relaxed);
-        XerjError::circuit_breaking(format!(
+        let mut msg = format!(
             "[parent] real memory circuit breaker tripped: rss={}MB plus {}MB already reserved \
              for analysis plus {}MB for this batch would reach watermark={}MB ({}% of \
              limit={}MB); writes rejected to prevent an out-of-memory kill (raise \
@@ -1193,7 +1241,11 @@ impl ResourceGovernor {
             watermark / MIB,
             pct_of(watermark, self.memory_limit_bytes),
             self.memory_limit_bytes / MIB,
-        ))
+        );
+        if let Some(holders) = self.memory_holder_breakdown() {
+            msg.push_str(&format!("; memory held: {holders}"));
+        }
+        XerjError::circuit_breaking(msg)
     }
 
     /// Resolved process-memory ceiling in bytes. `0` is not used: an
@@ -3096,6 +3148,7 @@ fn build(config: &Config) -> ResourceGovernor {
         commit_capped,
         auto_tier: resolved_process_cap.auto_tier,
         resident_reserved_bytes: AtomicU64::new(0),
+        resident_holders: Mutex::new(Vec::new()),
     }
 }
 
@@ -4779,6 +4832,39 @@ mod tests {
             line.contains(&format!("{}MB write breaker", before / (1024 * 1024))),
             "{line}"
         );
+    }
+
+    /// #3277: when the parent memory breaker rejects a write with HTTP 429,
+    /// the reason names what holds the memory (resident reservations such as
+    /// a loaded model, memtables, and hydration caches).
+    #[test]
+    fn breaker_429_names_memory_holders_3277() {
+        const MIB: u64 = 1024 * 1024;
+        let mut cfg = Config::default();
+        cfg.limits.max_process_memory_mb = 2048;
+        let g = build(&cfg);
+        let _ = g.reserve_resident("facts-model", 1024 * MIB);
+        let _cache_guard = g
+            .segment_hydration_budget()
+            .try_charge(
+                crate::segment_cache_budget::SegmentCacheCategory::StoredSlices,
+                64 * MIB,
+            )
+            .expect("charge 64 MiB cache");
+        let wm = g.memory_watermark_bytes();
+        g.refresh(128 * MIB, wm + 32 * MIB, 0);
+        let err = g
+            .check_ingest_admission()
+            .expect_err("over watermark must reject with 429");
+        let msg = err.to_string();
+        assert!(
+            msg.contains("[parent] real memory circuit breaker tripped"),
+            "{msg}"
+        );
+        assert!(msg.contains("memory held:"), "{msg}");
+        assert!(msg.contains("resident(facts-model)=1024MB"), "{msg}");
+        assert!(msg.contains("memtables=128MB"), "{msg}");
+        assert!(msg.contains("caches=64MB"), "{msg}");
     }
 
     /// #2427: a refused read transient that would carry RSS past the hard
