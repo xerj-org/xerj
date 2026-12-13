@@ -100,12 +100,69 @@ pub fn looks_like_vector_source(args: &[String]) -> bool {
         .any(|a| VECTOR_SCHEMES.iter().any(|s| a.starts_with(s)))
 }
 
-/// Remove `user:password@` from a URL for display.
+/// Remove `user:password@` in the authority and sensitive query parameter
+/// values (`password`, `token`, `api_key`, `secret`, etc.) from a URL for
+/// display and resume-journal persistence.
 pub fn redact_url(u: &str) -> String {
-    match (u.find("://"), u.rfind('@')) {
-        (Some(s), Some(at)) if at > s => format!("{}***@{}", &u[..s + 3], &u[at + 1..]),
-        _ => u.to_string(),
+    let (base, frag) = match u.split_once('#') {
+        Some((b, f)) => (b, Some(f)),
+        None => (u, None),
+    };
+    let (path_part, query_part) = match base.split_once('?') {
+        Some((p, q)) => (p, Some(q)),
+        None => (base, None),
+    };
+    let redacted_path = match path_part.find("://") {
+        Some(s) => {
+            let after_scheme = &path_part[s + 3..];
+            let auth_end = after_scheme.find('/').unwrap_or(after_scheme.len());
+            let authority = &after_scheme[..auth_end];
+            let rest = &after_scheme[auth_end..];
+            match authority.rfind('@') {
+                Some(at) => format!(
+                    "{}***@{}{}",
+                    &path_part[..s + 3],
+                    &authority[at + 1..],
+                    rest
+                ),
+                None => path_part.to_string(),
+            }
+        }
+        None => path_part.to_string(),
+    };
+    let mut out = redacted_path;
+    if let Some(q) = query_part {
+        let mut first = true;
+        out.push('?');
+        for pair in q.split('&') {
+            if !first {
+                out.push('&');
+            }
+            first = false;
+            if let Some((k, v)) = pair.split_once('=') {
+                let kl = k.to_ascii_lowercase();
+                let is_secret_key = matches!(
+                    kl.as_str(),
+                    "password" | "passwd" | "pass" | "api_key" | "apikey" | "token" | "secret"
+                ) || (kl == "options"
+                    && v.to_ascii_lowercase().contains("password="));
+                out.push_str(k);
+                out.push('=');
+                if is_secret_key {
+                    out.push_str("***");
+                } else {
+                    out.push_str(v);
+                }
+            } else {
+                out.push_str(pair);
+            }
+        }
     }
+    if let Some(f) = frag {
+        out.push('#');
+        out.push_str(f);
+    }
+    out
 }
 
 /// Default XERJ index name for a collection: `vec-<name>`, lowercased, with

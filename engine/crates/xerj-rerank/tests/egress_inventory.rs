@@ -153,6 +153,14 @@ const KNOWN: &[(&str, Role)] = &[
         "xerj-autoindex/src/staleness.rs",
         Role::Client("`xerj search`"),
     ),
+    // Local CLI thin HTTP helpers (`xerj rg`/`xerj grep`/`xerj search` and
+    // `xerj prefetch`) only talk to the operator's configured local XERJ node.
+    ("xerj-autoindex/src/tiny.rs", Role::Client("`xerj search`")),
+    (
+        "xerj-autoindex/src/tinygrep.rs",
+        Role::Client("`xerj search`"),
+    ),
+    ("xerj-mcp/src/prefetch.rs", Role::Client("`xerj mcp`")),
     (
         "xerj-autoindex/src/feedback.rs",
         Role::Client("`xerj feedback --open-pr`"),
