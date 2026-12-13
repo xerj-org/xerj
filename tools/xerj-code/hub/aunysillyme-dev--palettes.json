@@ -1,0 +1,22 @@
+{
+  "corpus": "aunysillyme-dev--palettes",
+  "cloned_at": "2026-12-10T18:34:06Z",
+  "own": true,
+  "repos": [
+    {
+      "repo": "palettes",
+      "url": "https://github.com/aunysillyme-dev/palettes",
+      "licence": "MIT",
+      "sha": "49479f7ed738d3c38aa17105624d6b17a004c4e1",
+      "files": 51,
+      "bytes": 137691,
+      "review": {
+        "spdx": "CC-BY-4.0 AND MIT",
+        "use": "adapt-with-attribution",
+        "by": "@aunysillyme",
+        "at": "2026-12-10",
+        "note": "Manifest built with xerj v1.0.0-rc.105 `corpus add --own`; the detector read MIT, which misses the CC-BY-4.0 data licence, so spdx records both. First-party data, every human commit by @aunysillyme. LICENSE.md opened at pin 49479f7ed738: palettes, descriptions and structured data are CC-BY-4.0 (LICENSES/CC-BY-4.0.txt, verbatim), scripts/tests/workflows are MIT (LICENSES/MIT.txt, 'Copyright (c) 2026 Auny LLC and contributors'). The one third-party palette (Flexoki by Steph Ango) is MIT and its source block in palettes.json carries the attribution. Both licences permit adaptation with attribution; the detector's NOASSERTION is only because there are two."
+      }
+    }
+  ]
+}
