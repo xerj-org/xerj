@@ -2,7 +2,8 @@
 
 <div align="center">
 
-[![XERJ Query-1.5](https://img.shields.io/badge/XERJ%20Query--1.5-default%20in%20rc.106-ffc400?style=flat-square)](./docs/XERJ_QUERY_1_5.md)
+[![v1.0.0-rc.107](https://img.shields.io/badge/v1.0.0--rc.107-LEANE%20%2B%2016%20harnesses-ffc400?style=flat-square)](https://github.com/xerj-org/xerj/releases/tag/v1.0.0-rc.107)
+[![XERJ Query-1.5](https://img.shields.io/badge/XERJ%20Query--1.5-default%20since%20rc.106-ffc400?style=flat-square)](./docs/XERJ_QUERY_1_5.md)
 [![CI](https://img.shields.io/github/actions/workflow/status/xerj-org/xerj/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/xerj-org/xerj/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/xerj-org/xerj?style=flat-square&label=release)](https://github.com/xerj-org/xerj/releases)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square)](./LICENSE)
@@ -44,7 +45,7 @@
   <a href="./docs/XERJ_QUERY_1_5.md">XERJ Query-1.5</a> ·
   <a href="https://xerj.org/xerj-query-1">XERJ Query-1</a> ·
   <a href="https://xerj.org/blog/xerj-query-ai-model">Blog post</a> ·
-  <a href="https://github.com/xerj-org/xerj/releases/tag/v1.0.0-rc.106">Release rc.106</a> ·
+  <a href="https://github.com/xerj-org/xerj/releases/tag/v1.0.0-rc.107">Release rc.107</a> ·
   <a href="https://xerj.org/llms.txt">llms.txt</a> ·
   <a href="https://xerj.org/docs/">Docs</a> ·
   <a href="https://xerj.org/donate">Donate</a>
