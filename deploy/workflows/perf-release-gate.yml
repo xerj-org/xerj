@@ -1,0 +1,140 @@
+name: Perf Release Gate
+
+# Standalone blocking performance gate (#2433) running
+# `scripts/perf/autoindex_release_gate.sh` against budgets in
+# `scripts/perf/budgets.toml`. Staged under `deploy/workflows/` for activation
+# into `.github/workflows/perf-release-gate.yml` (kept separate from
+# `release.yml` so PR, nightly, and release tiers stay modular and conflict-free).
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'engine/crates/xerj-engine/**'
+      - 'engine/crates/xerj-storage/**'
+      - 'engine/crates/xerj-fts/**'
+      - 'engine/crates/xerj-autoindex/**'
+      - 'engine/crates/xerj-server/**'
+      - 'engine/crates/xerj-common/**'
+      - 'scripts/perf/**'
+      - '.github/workflows/perf-release-gate.yml'
+  schedule:
+    # 04:23 UTC nightly — off the top of the hour to avoid GitHub cron congestion.
+    - cron: '23 4 * * *'
+  release:
+    types: [created, published]
+  workflow_dispatch:
+    inputs:
+      tier:
+        description: 'Budget tier to run (smoke, 1gb, or 5gb)'
+        required: true
+        default: '1gb'
+        type: choice
+        options:
+          - smoke
+          - 1gb
+          - 5gb
+
+permissions:
+  contents: read
+
+concurrency:
+  group: perf-release-gate-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  CARGO_TERM_COLOR: always
+  XERJ_AUTO_NEURAL: "0"
+  XERJ_DISABLE_FEEDBACK: "true"
+
+jobs:
+  perf-gate-pr-nightly:
+    name: Autoindex perf gate (smoke / 1gb)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'schedule' && github.repository == 'xerj-org/xerj') ||
+      (github.event_name == 'workflow_dispatch' && inputs.tier != '5gb')
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@032958afbdc797a9164d3bc0b56325c1308924a5 # 1.97.1
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          workspaces: engine
+
+      - name: Build release xerj binary
+        run: cd engine && cargo build --release --locked -p xerj-server
+
+      - name: Select tier
+        id: tier
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "name=${{ inputs.tier }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "name=1gb" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=smoke" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run autoindex release performance gate (${{ steps.tier.outputs.name }})
+        env:
+          MIN_FREE_GB: "4"
+        run: |
+          scripts/perf/autoindex_release_gate.sh \
+            --bin engine/target/release/xerj \
+            --tier "${{ steps.tier.outputs.name }}" \
+            --work "${RUNNER_TEMP}/xerj-perf-gate" \
+            --out "${RUNNER_TEMP}/xerj-perf-gate/out"
+
+      - name: Upload perf gate artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: perf-gate-${{ steps.tier.outputs.name }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/xerj-perf-gate/out
+          if-no-files-found: ignore
+
+  perf-gate-release-5gb:
+    name: Autoindex perf gate (5gb release)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    if: >-
+      (github.event_name == 'release' && github.repository == 'xerj-org/xerj') ||
+      (github.event_name == 'workflow_dispatch' && inputs.tier == '5gb')
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@032958afbdc797a9164d3bc0b56325c1308924a5 # 1.97.1
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          workspaces: engine
+
+      - name: Build release xerj binary
+        run: cd engine && cargo build --release --locked -p xerj-server
+
+      - name: Run autoindex release performance gate (5gb)
+        env:
+          MIN_FREE_GB: "4"
+        run: |
+          scripts/perf/autoindex_release_gate.sh \
+            --bin engine/target/release/xerj \
+            --tier 5gb \
+            --work "${RUNNER_TEMP}/xerj-perf-gate-5gb" \
+            --out "${RUNNER_TEMP}/xerj-perf-gate-5gb/out"
+
+      - name: Upload perf gate artifacts (5gb)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: perf-gate-5gb-${{ github.run_id }}
+          path: ${{ runner.temp }}/xerj-perf-gate-5gb/out
+          if-no-files-found: ignore

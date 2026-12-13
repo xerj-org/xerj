@@ -42,6 +42,13 @@ use crate::{EngineError, Result};
 /// reads) without the drain worker competing with ingest for every tick.
 const MEMORY_DRAIN_MIN_INTERVAL: std::time::Duration = std::time::Duration::from_secs(2);
 
+/// Minimum spacing between proactive soft-pressure memtable flushes (#2427).
+const PROACTIVE_FLUSH_MIN_INTERVAL: std::time::Duration = std::time::Duration::from_secs(1);
+
+const DRAIN_KIND_NONE: u8 = 0;
+const DRAIN_KIND_PROACTIVE: u8 = 1;
+const DRAIN_KIND_BREAKER: u8 = 2;
+
 /// RSS, in percent of the memory watermark, from which the sampler returns
 /// freed allocator pages to the OS on its own (#2427). See
 /// [`pressure_purge_due`].
@@ -232,6 +239,20 @@ fn sample_drain_due(
 static MEMORY_DRAIN_TX: std::sync::OnceLock<std::sync::mpsc::SyncSender<()>> =
     std::sync::OnceLock::new();
 
+/// Highest-priority drain kind pending for the drain worker (#2427).
+/// `DRAIN_KIND_BREAKER` (2) always upgrades a pending `DRAIN_KIND_PROACTIVE`
+/// (1) so a hard breaker drain is never delayed or dropped behind a proactive
+/// soft-pressure flush.
+static PENDING_DRAIN_KIND: std::sync::atomic::AtomicU8 =
+    std::sync::atomic::AtomicU8::new(DRAIN_KIND_NONE);
+
+fn enqueue_drain_request(kind: u8) {
+    PENDING_DRAIN_KIND.fetch_max(kind, std::sync::atomic::Ordering::AcqRel);
+    if let Some(tx) = MEMORY_DRAIN_TX.get() {
+        let _ = tx.try_send(());
+    }
+}
+
 /// Ask the drain worker to flush, at most once per [`MEMORY_DRAIN_MIN_INTERVAL`].
 ///
 /// The sampler requests a drain on its own clock (`pressure_drain_due`). A
@@ -248,9 +269,7 @@ pub(crate) fn request_memory_pressure_drain() {
     if !drain_request_due() {
         return;
     }
-    if let Some(tx) = MEMORY_DRAIN_TX.get() {
-        let _ = tx.try_send(());
-    }
+    enqueue_drain_request(DRAIN_KIND_BREAKER);
 }
 
 fn drain_request_due() -> bool {
@@ -5482,6 +5501,96 @@ impl Engine {
         loaded.len()
     }
 
+    /// Proactive soft-pressure memtable flush (#2427): sheds dirty memtable
+    /// heap BEFORE RSS hits the hard watermark or total memtables cross the
+    /// hard 429 budget.
+    ///
+    /// Across 400+ small indices, no single index crosses its per-index
+    /// `flush_size_mb` (512 MiB default), so dirty memtables accumulate until
+    /// the hard breaker fires. This flushes the largest dirty memtables first
+    /// (and oldest dirty first within each 64 KiB size bucket), one index at a
+    /// time with small-index coalescing, without releasing warm caches or
+    /// rejecting writes. Stops early once both global memtable bytes and live
+    /// RSS drop below the soft-pressure hysteresis target.
+    pub async fn proactive_memtable_flush(&self) -> usize {
+        let dirty = self.dirty_indices_largest_and_oldest_first();
+        if dirty.is_empty() {
+            return 0;
+        }
+        let governor = crate::governor::global();
+        let mut flushed = 0usize;
+        for (name, idx) in &dirty {
+            if idx.memtable_bytes() == 0 {
+                continue;
+            }
+            if idx.flush_one_shard_at_a_time().await.is_ok() {
+                flushed += 1;
+            } else {
+                tracing::warn!(
+                    index = name.as_str(),
+                    "proactive soft-pressure flush failed"
+                );
+            }
+            if let Some(g) = &governor {
+                let total_mem = self.total_memtable_bytes();
+                g.refresh_memtable(total_mem);
+                // If a hard breaker engaged mid-sweep, keep going through the
+                // rest of the dirty memtables (or let the upgraded breaker
+                // drain finish). Otherwise stop early once we have cleared a
+                // 25% hysteresis margin below both soft thresholds.
+                if !g.memory_breaker_engaged() && !g.memtable_breaker_engaged() {
+                    let soft_mem = g.soft_memtable_flush_bytes();
+                    let mem_clear = soft_mem == 0 || total_mem < (soft_mem * 3) / 4;
+                    let soft_rss = g.soft_pressure_rss_bytes();
+                    let rss_clear = soft_rss == 0 || g.observed_rss_bytes() < soft_rss;
+                    if mem_clear && rss_clear {
+                        break;
+                    }
+                }
+            }
+        }
+        if flushed > 0 {
+            let should_purge = governor.as_ref().is_none_or(|g| {
+                let soft_rss = g.soft_pressure_rss_bytes();
+                soft_rss == 0 || g.observed_rss_bytes() >= soft_rss
+            });
+            if should_purge {
+                purge_allocator_pages();
+            }
+        }
+        flushed
+    }
+
+    /// Dirty open indices ordered for proactive flushing (#2427): largest
+    /// 64 KiB size bucket first, then oldest dirty timestamp (`dirty_since_ms`)
+    /// first, then largest exact byte count.
+    fn dirty_indices_largest_and_oldest_first(&self) -> Vec<(String, Arc<Index>)> {
+        const BUCKET_BYTES: usize = 64 * 1024;
+        let mut dirty: Vec<(String, Arc<Index>, usize, u64)> = self
+            .indices
+            .iter()
+            .filter(|e| !self.closed_indices.contains_key(e.key().as_str()))
+            .filter_map(|e| {
+                let bytes = e.value().memtable_bytes();
+                (bytes > 0).then(|| {
+                    let dirty_since = e.value().memtable_dirty_since_ms();
+                    (e.key().clone(), Arc::clone(e.value()), bytes, dirty_since)
+                })
+            })
+            .collect();
+        dirty.sort_by_key(|(_, _, bytes, dirty_since)| {
+            (
+                std::cmp::Reverse(*bytes / BUCKET_BYTES),
+                *dirty_since,
+                std::cmp::Reverse(*bytes),
+            )
+        });
+        dirty
+            .into_iter()
+            .map(|(name, idx, _, _)| (name, idx))
+            .collect()
+    }
+
     /// Open indices, largest live memtable first (#2321).
     ///
     /// The summed budget stays engaged until enough bytes are retired. DashMap
@@ -5607,6 +5716,20 @@ impl Engine {
                 let Some(engine) = weak_c.upgrade() else {
                     return; // engine dropped
                 };
+                let kind =
+                    PENDING_DRAIN_KIND.swap(DRAIN_KIND_NONE, std::sync::atomic::Ordering::AcqRel);
+                let breaker_engaged =
+                    crate::governor::global().is_some_and(|g| g.ingest_pressure_needs_drain());
+                if kind == DRAIN_KIND_PROACTIVE && !breaker_engaged {
+                    let flushed = handle.block_on(engine.proactive_memtable_flush());
+                    if flushed > 0 {
+                        tracing::debug!(
+                            indexes = flushed,
+                            "soft memory pressure — proactively flushed dirty memtables"
+                        );
+                    }
+                    continue;
+                }
                 let release_caches = release_gate.should_release(std::time::Instant::now());
                 let drained = handle.block_on(engine.pressure_drain(release_caches));
                 if release_caches {
@@ -5660,6 +5783,7 @@ impl Engine {
             let mut rss_drains =
                 crate::governor::MemoryDrainSchedule::new(MEMORY_DRAIN_MIN_INTERVAL);
             let mut last_memtable_drain_at: Option<std::time::Instant> = None;
+            let mut last_proactive_flush_at: Option<std::time::Instant> = None;
             let mut last_pressure_purge_at: Option<std::time::Instant> = None;
             let pressure_purge = PressurePurgeWorker::spawn(Arc::new(purge_allocator_pages));
             let mut disk_hint_shown = false;
@@ -5706,8 +5830,9 @@ impl Engine {
                 }
                 disk_hint_shown = flood.blocked;
 
+                let now = std::time::Instant::now();
                 if sample_drain_due(
-                    std::time::Instant::now(),
+                    now,
                     // Same figure the breaker just compared: working set, or
                     // on Windows the max of working set and commit charge.
                     // Backing off on the working set alone would stretch
@@ -5718,9 +5843,14 @@ impl Engine {
                     &mut rss_drains,
                     &mut last_memtable_drain_at,
                 ) {
-                    if let Some(tx) = MEMORY_DRAIN_TX.get() {
-                        let _ = tx.try_send(());
-                    }
+                    enqueue_drain_request(DRAIN_KIND_BREAKER);
+                } else if pressure_drain_due(
+                    governor.proactive_memtable_flush_needed(),
+                    &mut last_proactive_flush_at,
+                    now,
+                    PROACTIVE_FLUSH_MIN_INTERVAL,
+                ) {
+                    enqueue_drain_request(DRAIN_KIND_PROACTIVE);
                 }
 
                 // Runtime disk flood-stage override, matching ES's
@@ -8814,6 +8944,44 @@ mod serial_pressure_flush_tests {
             "byte-heavy refresh must build per-shard segments"
         );
         assert_eq!(count_all(&engine, "byte-threshold-refresh").await, 16);
+    }
+
+    /// #2427: proactive soft-pressure flush orders dirty memtables largest
+    /// bucket first, then oldest dirty first, and drains them without evicting
+    /// warm caches or losing any document.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn proactive_memtable_flush_drains_largest_and_oldest_first_without_clearing_caches() {
+        let dir = TempDir::new().unwrap();
+        let mut config = Config::default();
+        config.server.data_dir = dir.path().to_str().unwrap().to_string();
+        config.merge.min_merge_count = 100_000;
+        let engine = Engine::new(config).expect("engine::new");
+
+        // Index A: small and oldest.
+        seed(&engine, "small-old", 5).await;
+        tokio::time::sleep(std::time::Duration::from_millis(15)).await;
+        // Index B: small and newer.
+        seed(&engine, "small-new", 5).await;
+        // Index C: large dirty memtable (>64 KiB bucket).
+        seed(&engine, "large-dirty", 300).await;
+
+        let ordered: Vec<String> = engine
+            .dirty_indices_largest_and_oldest_first()
+            .into_iter()
+            .map(|(name, _)| name)
+            .collect();
+        assert_eq!(
+            ordered,
+            vec!["large-dirty", "small-old", "small-new"],
+            "largest bucket must flush first, with oldest dirty breaking ties"
+        );
+
+        let flushed = engine.proactive_memtable_flush().await;
+        assert!(flushed >= 1, "at least one dirty index must be flushed");
+        assert_eq!(engine.get_index("large-dirty").unwrap().memtable_bytes(), 0);
+        assert_eq!(count_all(&engine, "large-dirty").await, 300);
+        assert_eq!(count_all(&engine, "small-old").await, 5);
+        assert_eq!(count_all(&engine, "small-new").await, 5);
     }
 }
 

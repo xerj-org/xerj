@@ -152,6 +152,31 @@ pub const MEMORY_RSS_NOISE_BYTES: u64 = 4 * 1024 * 1024;
 /// `XERJ_MEMORY_BREAKER_RELEASE_PCT` overrides it (50..=99).
 pub const DEFAULT_MEMORY_RELEASE_PERCENT: u8 = 85;
 
+/// Soft-pressure RSS threshold, as a percentage of the effective memory cap
+/// (#2427).
+///
+/// Crossing this line does NOT reject writes (no HTTP 429). Instead, it
+/// proactively flushes the largest/oldest dirty memtables across all indices
+/// and bounds concurrent FST/flush/merge builds so RSS sheds heap BEFORE it
+/// reaches the 95% hard watermark or the 100% cap.
+pub const DEFAULT_SOFT_PRESSURE_RSS_PERCENT: u64 = 72;
+
+/// Global memtable proactive-flush threshold, as a percentage of the process
+/// memory cap (#2427).
+///
+/// With 400+ small indices, no individual index reaches its per-index
+/// `storage.flush_size_mb` (512 MiB default), while the hard `auto_memtable_budget`
+/// floor can sit at 50% of small caps (e.g. 1.5 GiB on a 3 GiB cap). Proactively
+/// flushing dirty memtables once global memtable bytes cross 25% of the memory
+/// cap (or 75% of an explicit smaller memtable budget) keeps heap bounded without
+/// tripping the 429 circuit breaker.
+pub const SOFT_MEMTABLE_CAP_PERCENT: u64 = 25;
+
+/// Global memtable proactive-flush threshold, as a percentage of the configured
+/// `memtable_budget_bytes` (#2427), taking the tighter of this and
+/// [`SOFT_MEMTABLE_CAP_PERCENT`] of the memory cap.
+pub const SOFT_MEMTABLE_BUDGET_PERCENT: u64 = 75;
+
 /// Share of the process memory limit held back for searches, in percent
 /// (#2427 read-budget isolation).
 ///
@@ -570,6 +595,14 @@ pub struct ResourceGovernor {
     /// In-flight memtable flush builds and their estimated working set
     /// (#2427). See [`ResourceGovernor::reserve_flush_build`].
     flush_ledger: Arc<FlushLedger>,
+    /// Bounded concurrency semaphore for FST / flush builds while
+    /// [`Self::soft_memory_pressure`] is active (#2427): 1 permit for caps
+    /// <= 1 GiB, 2 permits otherwise, preventing 400+ small indices from
+    /// stacking temporary FST/zstd/column buffers between soft pressure and
+    /// the hard watermark.
+    soft_build_pool: Arc<Semaphore>,
+    /// Configured permit count for [`Self::soft_build_pool`].
+    max_soft_pressure_builds: usize,
 
     // ── item 1: per-query memory guard (`max_query_memory_mb`) ──────────
     /// Maximum bytes a single query may be estimated to allocate. `0` = off.
@@ -812,6 +845,12 @@ impl ResourceGovernor {
     /// Ingest admission. Returns a 429 `circuit_breaking_exception` when the
     /// process is at/over the memtable budget or the RSS watermark. This is
     /// the parent breaker that turns the OOM into a survivable 429.
+    ///
+    /// Below soft pressure (`sampled < soft_pressure_rss_bytes`) this does
+    /// only relaxed atomic loads. Once sampled RSS reaches soft pressure (or
+    /// before the first sampler tick), it verifies live process RSS so a fast
+    /// write burst across hundreds of small indices cannot cross the hard
+    /// memory cap between 100 ms sampler ticks (#2427).
     pub fn check_ingest_admission(&self) -> Result<(), XerjError> {
         if self.memtable_tripped.load(Ordering::Relaxed) {
             self.note_rejection(BreakerRejection::Memtable);
@@ -829,33 +868,54 @@ impl ResourceGovernor {
             self.note_rejection(BreakerRejection::Memory);
             let rss = self.rss_bytes.load(Ordering::Relaxed);
             let watermark = self.memory_watermark_bytes.load(Ordering::Relaxed);
-            let starved = self.commit_starved.load(Ordering::Relaxed);
-            // Inside the release band (#1250) RSS is already under the
-            // watermark while the drain finishes; say so rather than print a
-            // false `>=`. A commit-starvation trip with RSS still under the
-            // watermark is neither of those: the process has not crossed the
-            // RSS line, Windows has run out of commit.
-            let relation = if starved && rss < watermark {
-                "under"
-            } else if rss >= watermark {
-                ">="
-            } else {
-                "draining below"
-            };
-            let commit = (self.commit_capped || starved).then(|| CommitBreakerDetail {
-                limit: self.commit_limit_bytes,
-                available: self.available_commit_bytes.load(Ordering::Relaxed),
-                reserve: self.commit_reserve_bytes,
-            });
-            return Err(XerjError::circuit_breaking(memory_breaker_reason(
-                rss,
-                relation,
-                watermark,
-                self.memory_limit_bytes,
-                commit,
-            )));
+            return Err(self.memory_breaker_error(rss, watermark));
+        }
+        // #2427: close the 100 ms sampler blind spot near the cap. When sampled
+        // RSS is already in the soft-pressure zone (or no sample has landed
+        // yet), check live process memory and immediately latch the breaker if
+        // live RSS has reached the watermark.
+        let watermark = self.memory_watermark_bytes.load(Ordering::Relaxed);
+        if watermark != 0 {
+            let sampled = self.rss_bytes.load(Ordering::Relaxed);
+            let soft = self.soft_pressure_rss_bytes();
+            if sampled == 0 || (soft > 0 && sampled >= soft) {
+                let live = current_process_memory_bytes();
+                if live >= watermark {
+                    self.refresh_memory_disk(live, self.disk_used_pct.load(Ordering::Relaxed), 0);
+                    self.note_rejection(BreakerRejection::Memory);
+                    return Err(self.memory_breaker_error(live, watermark));
+                }
+            }
         }
         Ok(())
+    }
+
+    fn memory_breaker_error(&self, rss: u64, watermark: u64) -> XerjError {
+        let starved = self.commit_starved.load(Ordering::Relaxed);
+        // Inside the release band (#1250) RSS is already under the
+        // watermark while the drain finishes; say so rather than print a
+        // false `>=`. A commit-starvation trip with RSS still under the
+        // watermark is neither of those: the process has not crossed the
+        // RSS line, Windows has run out of commit.
+        let relation = if starved && rss < watermark {
+            "under"
+        } else if rss >= watermark {
+            ">="
+        } else {
+            "draining below"
+        };
+        let commit = (self.commit_capped || starved).then(|| CommitBreakerDetail {
+            limit: self.commit_limit_bytes,
+            available: self.available_commit_bytes.load(Ordering::Relaxed),
+            reserve: self.commit_reserve_bytes,
+        });
+        XerjError::circuit_breaking(memory_breaker_reason(
+            rss,
+            relation,
+            watermark,
+            self.memory_limit_bytes,
+            commit,
+        ))
     }
 
     /// Reserve `bytes` of upcoming analysis allocations (#1122).
@@ -936,10 +996,26 @@ impl ResourceGovernor {
             .unwrap_or_else(|e| e.into_inner());
         let watermark = self.memory_watermark_bytes.load(Ordering::Relaxed);
         let observed = self.observed_process_memory();
-        if state.in_flight > 0 && watermark > 0 && bytes > 0 {
-            let already = self.analyze_reserved.load(Ordering::Acquire);
-            if !self.analyze_fits(watermark, observed, already, bytes) {
+        if state.in_flight > 0 && watermark > 0 {
+            // #2427: under soft memory pressure, bound concurrent FST/flush
+            // builds so temporary segment/FST/zstd working buffers cannot
+            // multiply across hundreds of small indices.
+            if self.soft_memory_pressure()
+                && state.in_flight >= self.max_soft_pressure_builds as u64
+            {
                 return None;
+            }
+            if bytes > 0 {
+                // Cross-account in-flight merge working sets alongside analyze
+                // and other flush builds so flushes and merges cannot both
+                // claim the same headroom under the watermark (#2427).
+                let already = self
+                    .analyze_reserved
+                    .load(Ordering::Acquire)
+                    .saturating_add(self.merge_reserved_bytes());
+                if !self.analyze_fits(watermark, observed, already, bytes) {
+                    return None;
+                }
             }
         }
         state.in_flight += 1;
@@ -1329,22 +1405,31 @@ impl ResourceGovernor {
         let watermark = self.merge_pool_ceiling_bytes();
         let observed = self.observed_process_memory();
         let engaged = self.memory_breaker_engaged();
+        let soft_pressure = self.soft_memory_pressure();
+        let flush_reserved = self.flush_build_reserved().0;
         let mut ledger = self.merge_ledger.lock().unwrap_or_else(|e| e.into_inner());
+        // #2427: under soft memory pressure, allow at most one background
+        // merge at a time so concurrent merge/FST builds cannot stack.
+        if !forced && soft_pressure && ledger.in_flight >= 1 {
+            return None;
+        }
         // #2427 ingest overshoot: a lone background batch does not start
         // inside the read reserve, and does not start when its own
-        // reservation would carry RSS into it (the 1 GB gate's ingest node
-        // peaked at 3.5 GB against a 3,072 MB cap this way). It waits,
-        // bounded, for the drain; meanwhile the next batches are planned
-        // to fit the headroom. See `merge_budget::lone_merge_waits_for_headroom`
-        // and `merge_budget::pressure_cap_for_headroom`.
+        // reservation (plus any in-flight flush builds) would carry RSS into
+        // it (the 1 GB gate's ingest node peaked at 3.5 GB against a 3,072 MB
+        // cap this way). It waits, bounded, for the drain; meanwhile the next
+        // batches are planned to fit the headroom. See
+        // `merge_budget::lone_merge_waits_for_headroom` and
+        // `merge_budget::pressure_cap_for_headroom`.
         let lone_background = !forced && ledger.in_flight == 0 && watermark > 0 && observed > 0;
         let mut headroom_wait_expired = false;
-        if lone_background && observed.saturating_add(bytes) >= watermark {
+        let effective_observed = observed.saturating_add(flush_reserved);
+        if lone_background && effective_observed.saturating_add(bytes) >= watermark {
             let since = *ledger
                 .headroom_wait_since
                 .get_or_insert_with(std::time::Instant::now);
             if crate::merge_budget::lone_merge_waits_for_headroom(
-                observed,
+                effective_observed,
                 watermark,
                 bytes,
                 ledger.in_flight,
@@ -1352,29 +1437,30 @@ impl ResourceGovernor {
                 since.elapsed(),
                 self.merge_headroom_max_wait,
             ) {
-                if observed < watermark {
+                if effective_observed < watermark {
                     ledger.pressure_cap = crate::merge_budget::pressure_cap_for_headroom(
                         ledger.pressure_cap,
                         input_bytes,
                         bytes,
-                        watermark - observed,
+                        watermark - effective_observed,
                     );
                 }
                 return None;
             }
             // Waited the full bound: start it anyway so merging progresses.
             headroom_wait_expired = true;
-        } else if observed < watermark {
+        } else if effective_observed < watermark {
             // Headroom came back: the next wait starts its own clock. Only
             // when the batch fits, not merely when RSS is under the
             // ceiling; otherwise a batch that never fits restarts the clock
             // on every pass and never runs.
             ledger.headroom_wait_since = None;
         }
+        let total_reserved = ledger.reserved.saturating_add(flush_reserved);
         if !crate::merge_budget::decide_merge_admission(
             watermark,
             observed,
-            ledger.reserved,
+            total_reserved,
             ledger.in_flight,
             engaged,
             bytes,
@@ -1582,6 +1668,91 @@ impl ResourceGovernor {
     /// Whether the summed-memtable budget breaker is currently engaged.
     pub fn memtable_breaker_engaged(&self) -> bool {
         self.memtable_tripped.load(Ordering::Relaxed)
+    }
+
+    /// Soft-pressure RSS threshold in bytes (#2427): 72% of the effective
+    /// memory limit (or live raised watermark), clamped strictly below the
+    /// breaker's release threshold. `0` when the RSS watermark is disabled.
+    pub fn soft_pressure_rss_bytes(&self) -> u64 {
+        let watermark = self.memory_watermark_bytes.load(Ordering::Relaxed);
+        if watermark == 0 {
+            return 0;
+        }
+        let base = self.memory_limit_bytes.max(watermark);
+        let pct_bytes =
+            ((u128::from(base) * u128::from(DEFAULT_SOFT_PRESSURE_RSS_PERCENT)) / 100) as u64;
+        let release = memory_release_bytes(watermark, self.memory_release_percent);
+        let upper = if release > 0 {
+            release.min(watermark.saturating_sub(1))
+        } else {
+            watermark.saturating_sub(1)
+        };
+        pct_bytes.min(upper).max(1)
+    }
+
+    /// Soft-pressure global memtable flush threshold in bytes (#2427): the
+    /// tighter of 25% of the process memory cap (when the RSS watermark is
+    /// active) and 75% of `memtable_budget_bytes` (when configured). `0` when
+    /// both are disabled.
+    pub fn soft_memtable_flush_bytes(&self) -> u64 {
+        let watermark = self.memory_watermark_bytes.load(Ordering::Relaxed);
+        let cap_share = if watermark > 0 && self.memory_limit_bytes > 0 {
+            ((u128::from(self.memory_limit_bytes) * u128::from(SOFT_MEMTABLE_CAP_PERCENT)) / 100)
+                as u64
+        } else {
+            u64::MAX
+        };
+        let budget_share = if self.memtable_budget_bytes > 0 {
+            ((u128::from(self.memtable_budget_bytes) * u128::from(SOFT_MEMTABLE_BUDGET_PERCENT))
+                / 100) as u64
+        } else {
+            u64::MAX
+        };
+        let target = cap_share.min(budget_share);
+        if target == u64::MAX {
+            0
+        } else {
+            target.max(1)
+        }
+    }
+
+    /// Whether the node is in soft memory pressure (#2427): either hard
+    /// breaker is engaged, sampled RSS reached [`Self::soft_pressure_rss_bytes`],
+    /// or global memtable bytes reached [`Self::soft_memtable_flush_bytes`].
+    ///
+    /// Soft pressure does NOT return HTTP 429; it triggers proactive flushing
+    /// of dirty memtables and bounds concurrent FST/flush/merge builds so RSS
+    /// stays below the hard watermark.
+    pub fn soft_memory_pressure(&self) -> bool {
+        if self.memory_breaker_engaged() || self.memtable_breaker_engaged() {
+            return true;
+        }
+        let soft_rss = self.soft_pressure_rss_bytes();
+        if soft_rss > 0 && self.rss_bytes.load(Ordering::Relaxed) >= soft_rss {
+            return true;
+        }
+        let soft_mem = self.soft_memtable_flush_bytes();
+        soft_mem > 0 && self.memtable_used_bytes.load(Ordering::Relaxed) >= soft_mem
+    }
+
+    /// Whether the sampler should trigger a proactive soft-pressure memtable
+    /// flush BEFORE either hard breaker engages (#2427).
+    pub fn proactive_memtable_flush_needed(&self) -> bool {
+        if self.memory_breaker_engaged() || self.memtable_breaker_engaged() {
+            return false;
+        }
+        self.memtable_used_bytes.load(Ordering::Relaxed) > 0 && self.soft_memory_pressure()
+    }
+
+    /// Bounded concurrency semaphore for FST / flush builds while
+    /// [`Self::soft_memory_pressure`] is active (#2427).
+    pub(crate) fn soft_build_pool(&self) -> Arc<Semaphore> {
+        Arc::clone(&self.soft_build_pool)
+    }
+
+    /// Configured concurrent FST/flush build cap under soft memory pressure.
+    pub fn max_soft_pressure_builds(&self) -> usize {
+        self.max_soft_pressure_builds
     }
 
     /// Whether the sampler must request a memory-pressure drain (#948, #2238).
@@ -2165,6 +2336,9 @@ impl ResourceGovernor {
             memory_limit_bytes: self.memory_limit_bytes,
             memory_watermark_bytes: self.memory_watermark_bytes.load(Ordering::Relaxed),
             memory_tripped: self.memory_tripped.load(Ordering::Relaxed),
+            soft_pressure_rss_bytes: self.soft_pressure_rss_bytes(),
+            soft_memtable_flush_bytes: self.soft_memtable_flush_bytes(),
+            soft_memory_pressure: self.soft_memory_pressure(),
             disk_used_pct: self.disk_used_pct.load(Ordering::Relaxed),
             disk_flood_pct: self.disk_flood_pct.load(Ordering::Relaxed),
             disk_blocked: self.disk_blocked.load(Ordering::Relaxed),
@@ -2251,6 +2425,9 @@ pub struct GovernorSnapshot {
     pub memory_limit_bytes: u64,
     pub memory_watermark_bytes: u64,
     pub memory_tripped: bool,
+    pub soft_pressure_rss_bytes: u64,
+    pub soft_memtable_flush_bytes: u64,
+    pub soft_memory_pressure: bool,
     pub disk_used_pct: u64,
     pub disk_flood_pct: u8,
     pub disk_blocked: bool,
@@ -2770,6 +2947,15 @@ fn build(config: &Config) -> ResourceGovernor {
     // 50 k-action bulks would allocate ~N × 15 MiB of parse-phase heap.
     let max_concurrent_bulks = 8usize;
 
+    // #2427: bounded concurrency for FST / flush builds under soft memory
+    // pressure (1 permit on tight caps <= 1 GiB, 2 permits above that).
+    let max_soft_pressure_builds =
+        if memory_limit_bytes > 0 && memory_limit_bytes <= 1024 * 1024 * 1024 {
+            1usize
+        } else {
+            2usize
+        };
+
     // One friendly, non-alarming line stating what RAM was detected, the cap
     // chosen and WHY, and how to override it. This is the first-run experience:
     // a laptop user should see a sane 8 GiB cap explained, not a silent 20 GiB.
@@ -2880,6 +3066,8 @@ fn build(config: &Config) -> ResourceGovernor {
         memory_band_anchor: AtomicU64::new(0),
         merge_ledger: Arc::new(Mutex::new(MergeLedger::default())),
         flush_ledger: Arc::new(FlushLedger::default()),
+        soft_build_pool: Arc::new(Semaphore::new(max_soft_pressure_builds)),
+        max_soft_pressure_builds,
         max_query_memory_bytes,
         search_pool: Arc::new(Semaphore::new(max_concurrent_searches)),
         max_concurrent_searches,
@@ -6733,5 +6921,163 @@ mod tests {
         assert_eq!(refused.http_status(), 429, "{refused}");
         drop(second);
         assert_eq!(g.analyze_reserved_for_test(), 0);
+    }
+
+    /// #2427: soft memory pressure fires at 72% of the cap (strictly below the
+    /// release threshold and hard watermark) OR 25% of the cap in global
+    /// memtables, requesting proactive flush without engaging the 429 breaker.
+    #[test]
+    fn soft_pressure_thresholds_trigger_proactive_flush_before_hard_breaker_2427() {
+        const MIB: u64 = 1024 * 1024;
+        let mut cfg = Config::default();
+        cfg.limits.max_process_memory_mb = 3072;
+        cfg.limits.max_total_memtable_mb = 0; // auto => 1536 MiB on a 3 GiB cap
+        cfg.limits.memory_watermark_percent = 95;
+        let g = build(&cfg);
+
+        let limit = g.process_memory_limit_bytes();
+        let watermark = g.memory_watermark_bytes();
+        let soft_rss = g.soft_pressure_rss_bytes();
+        let soft_mem = g.soft_memtable_flush_bytes();
+
+        assert!(
+            soft_rss > 0 && soft_rss < memory_release_bytes(watermark, g.memory_release_percent()),
+            "soft RSS {soft_rss} must sit below release band and watermark {watermark}"
+        );
+        assert_eq!(
+            soft_mem,
+            (u128::from(limit) * u128::from(SOFT_MEMTABLE_CAP_PERCENT) / 100) as u64,
+            "soft memtable flush threshold must be 25% of the 3 GiB cap"
+        );
+        assert!(
+            soft_mem < g.snapshot().memtable_budget_bytes,
+            "soft memtable threshold must fire before the hard memtable breaker"
+        );
+
+        // Below both soft thresholds: quiet.
+        g.refresh(soft_mem / 2, soft_rss / 2, 0);
+        assert!(!g.soft_memory_pressure());
+        assert!(!g.proactive_memtable_flush_needed());
+        assert!(!g.memory_breaker_engaged());
+        assert!(!g.memtable_breaker_engaged());
+        assert!(g.check_ingest_admission().is_ok());
+
+        // Global memtable crosses 25% of cap: proactive flush fires, NO 429.
+        g.refresh(soft_mem, soft_rss / 2, 0);
+        assert!(g.soft_memory_pressure());
+        assert!(g.proactive_memtable_flush_needed());
+        assert!(!g.memtable_breaker_engaged());
+        assert!(g.check_ingest_admission().is_ok());
+
+        // RSS crosses 72% of cap with dirty memtables: proactive flush fires, NO 429.
+        g.refresh(10 * MIB, soft_rss, 0);
+        assert!(g.soft_memory_pressure());
+        assert!(g.proactive_memtable_flush_needed());
+        assert!(!g.memory_breaker_engaged());
+        assert!(g.check_ingest_admission().is_ok());
+
+        // With 0 dirty memtables, soft pressure still throttles builds, but
+        // proactive memtable flush has nothing to flush.
+        g.refresh(0, soft_rss, 0);
+        assert!(g.soft_memory_pressure());
+        assert!(!g.proactive_memtable_flush_needed());
+    }
+
+    /// #2427: flush builds and segment merges cross-account each other's
+    /// working sets and throttle concurrency under soft memory pressure so
+    /// 400+ small indices cannot stack FST/merge working buffers.
+    #[test]
+    fn flush_and_merge_cross_account_and_bound_concurrency_under_soft_pressure_2427() {
+        let g = ResourceGovernor::with_analyze_headroom_for_test(1024 * MB);
+        let live = g.observed_process_memory();
+        let watermark = g.memory_watermark_bytes();
+        // Hold a 700 MB merge reservation: a second concurrent flush build
+        // of 400 MB must see the merge reservation and wait.
+        let mut cfg = Config::default();
+        cfg.limits.max_process_memory_mb = 1024;
+        cfg.limits.max_total_memtable_mb = 0;
+        cfg.limits.memory_watermark_percent = 95;
+        let tight = build(&cfg);
+        assert_eq!(tight.max_soft_pressure_builds(), 1);
+        let tight_wm = tight.memory_watermark_bytes();
+        let tight_soft = tight.soft_pressure_rss_bytes();
+        // Put tight governor into soft memory pressure (below hard watermark).
+        tight.refresh(16 * MB, tight_soft, 0);
+        assert!(tight.soft_memory_pressure());
+        assert!(!tight.memory_breaker_engaged());
+
+        // Under soft pressure with cap <= 1 GiB, only 1 flush build may run at once.
+        let first_flush = tight
+            .try_reserve_flush_build(8 * MB)
+            .expect("first flush build always admitted");
+        assert!(
+            tight.try_reserve_flush_build(8 * MB).is_none(),
+            "second concurrent flush build must wait under soft pressure on <=1 GiB cap"
+        );
+        drop(first_flush);
+
+        // Cross-accounting: an in-flight flush build counts against merge admission.
+        let g_limit = live.saturating_add(1024 * MB);
+        assert!(watermark > live);
+        let mut cross_cfg = Config::default();
+        cross_cfg.limits.max_process_memory_mb = ((g_limit / MB) + 2048).max(4096);
+        cross_cfg.limits.max_total_memtable_mb = 0;
+        cross_cfg.limits.memory_watermark_percent = 95;
+        let cross = build(&cross_cfg);
+        let ceiling = cross.merge_pool_ceiling_bytes();
+        let base_rss = ceiling.saturating_sub(500 * MB).max(live);
+        cross.refresh(0, base_rss, 0);
+        let flush_hold = cross
+            .try_reserve_flush_build(400 * MB)
+            .expect("flush build fits");
+        // Merge wants 256 MB (32 * 8 MB on-disk): base_rss + 400 MB flush + 256 MB >= ceiling -> deferred!
+        assert!(
+            cross
+                .try_reserve_merge_with_footprint(32 * MB, 8 * MB, false)
+                .is_none(),
+            "merge must see in-flight flush working set and defer before crossing merge ceiling"
+        );
+        drop(flush_hold);
+        let merge_hold = cross
+            .try_reserve_merge_with_footprint(32 * MB, 8 * MB, false)
+            .expect("merge admitted once flush build finishes");
+        drop(merge_hold);
+        let _ = (g, tight_wm);
+    }
+
+    /// #2427: `check_ingest_admission` verifies live process RSS once sampled
+    /// RSS is in soft pressure (or before the first sample), refusing strictly
+    /// before RSS can exceed the hard cap and preserving release hysteresis.
+    #[test]
+    fn check_ingest_admission_catches_live_rss_at_watermark_and_preserves_hysteresis_2427() {
+        if xerj_common::resource::current_rss_bytes().is_none() {
+            return;
+        }
+        let live = current_process_memory_bytes();
+        if live == 0 {
+            return;
+        }
+        let mut cfg = Config::default();
+        cfg.limits.max_total_memtable_mb = 0;
+        cfg.limits.memory_watermark_percent = 95;
+        let g = build(&cfg);
+        // Set watermark right at live RSS while sampled `rss_bytes` is still
+        // sitting at soft pressure (just below watermark) and latch is false.
+        g.memory_watermark_bytes.store(live, Ordering::Relaxed);
+        let soft = g.soft_pressure_rss_bytes();
+        g.rss_bytes.store(soft, Ordering::Relaxed);
+        g.memory_tripped.store(false, Ordering::Relaxed);
+
+        let err = g
+            .check_ingest_admission()
+            .expect_err("live RSS >= watermark must reject even before next sampler tick");
+        assert_eq!(err.http_status(), 429, "{err}");
+        assert!(
+            g.memory_breaker_engaged(),
+            "live rejection must immediately latch the parent breaker"
+        );
+        // Must never release while RSS >= watermark.
+        g.refresh(0, live, 0);
+        assert!(g.memory_breaker_engaged());
     }
 }

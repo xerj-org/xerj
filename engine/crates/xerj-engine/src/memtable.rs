@@ -6,7 +6,7 @@
 //! store for O(N) term/range/agg queries without JSON parsing per document.
 
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::sync::OnceLock;
 
@@ -1298,12 +1298,76 @@ const DEFAULT_ENGINE_MEMTABLE_SHARDS: usize = 16;
 /// so the downstream segment writer observes docs in canonical order
 /// even though different shards saw pushes at different wall-clock
 /// instants.
+/// Shared per-index memtable byte aggregate + first-dirty timestamp (#2427).
+///
+/// Maintained incrementally by every shard so the governor sampler and the
+/// proactive soft-pressure flusher read total bytes and dirty age with zero
+/// shard locks.
+#[derive(Debug, Default)]
+struct MemtableByteCounter {
+    bytes: AtomicUsize,
+    dirty_since_ms: AtomicU64,
+}
+
+impl MemtableByteCounter {
+    fn new() -> Self {
+        Self::default()
+    }
+
+    fn monotonic_ms() -> u64 {
+        static ORIGIN: OnceLock<std::time::Instant> = OnceLock::new();
+        let ms = ORIGIN
+            .get_or_init(std::time::Instant::now)
+            .elapsed()
+            .as_millis();
+        // Keep 0 reserved for "clean / empty".
+        u64::try_from(ms).unwrap_or(u64::MAX).max(1)
+    }
+
+    #[inline]
+    fn add(&self, delta: usize) {
+        if delta == 0 {
+            return;
+        }
+        let prev = self.bytes.fetch_add(delta, Ordering::Relaxed);
+        if prev == 0 {
+            let _ = self.dirty_since_ms.compare_exchange(
+                0,
+                Self::monotonic_ms(),
+                Ordering::Relaxed,
+                Ordering::Relaxed,
+            );
+        }
+    }
+
+    #[inline]
+    fn sub(&self, delta: usize) {
+        if delta == 0 {
+            return;
+        }
+        let prev = self.bytes.fetch_sub(delta, Ordering::Relaxed);
+        if prev <= delta {
+            self.dirty_since_ms.store(0, Ordering::Relaxed);
+        }
+    }
+
+    #[inline]
+    fn bytes(&self) -> usize {
+        self.bytes.load(Ordering::Relaxed)
+    }
+
+    #[inline]
+    fn dirty_since_ms(&self) -> u64 {
+        self.dirty_since_ms.load(Ordering::Relaxed)
+    }
+}
+
 pub struct ShardedFtsMemtable {
     shards: Vec<parking_lot::RwLock<ShardGenerations>>,
     shard_mask: usize,
     /// Shared aggregate of all shards' `total_bytes` for this index — every
     /// shard mirrors its deltas here so the sampler reads one atomic.
-    aggregate_bytes: Arc<AtomicUsize>,
+    aggregate_bytes: Arc<MemtableByteCounter>,
     /// The index's keyword normalizers (#3513), shared with every generation
     /// of every shard so the doc-values columns hold normalized values.
     keyword_normalizers: KeywordNormalizerHandle,
@@ -1353,7 +1417,7 @@ pub(crate) struct ShardGenerations {
     /// (every generation of a shard shares the same registry and byte
     /// aggregate — see [`FtsMemtable::with_registry_and_aggregate`]).
     registry: Arc<AnalyzerRegistry>,
-    aggregate: Arc<AtomicUsize>,
+    aggregate: Arc<MemtableByteCounter>,
     keyword_normalizers: KeywordNormalizerHandle,
 }
 
@@ -1415,7 +1479,7 @@ impl ShardedFtsMemtable {
 
     pub fn with_registry_and_shards(registry: Arc<AnalyzerRegistry>, num_shards: usize) -> Self {
         let n = num_shards.max(1).next_power_of_two();
-        let aggregate_bytes = Arc::new(AtomicUsize::new(0));
+        let aggregate_bytes = Arc::new(MemtableByteCounter::new());
         let keyword_normalizers: KeywordNormalizerHandle = Arc::default();
         let shards = (0..n)
             .map(|_| {
@@ -1585,7 +1649,15 @@ impl ShardedFtsMemtable {
     /// relaxed load of the shared aggregate the shards maintain
     /// incrementally at every `total_bytes` update — no shard locks taken.
     pub fn size_bytes(&self) -> usize {
-        self.aggregate_bytes.load(Ordering::Relaxed)
+        self.aggregate_bytes.bytes()
+    }
+
+    /// Monotonic millisecond timestamp when this memtable transitioned from
+    /// empty to dirty, or `0` when empty (#2427). Used by proactive
+    /// soft-pressure flushing to prefer the oldest dirty memtables when sizes
+    /// are comparable.
+    pub fn dirty_since_ms(&self) -> u64 {
+        self.aggregate_bytes.dirty_since_ms()
     }
 
     /// Drop a doc from whichever shard owns it.  A doc can sit in a frozen
@@ -3488,9 +3560,7 @@ impl FrozenClaim {
             });
         }
         if removed_bytes > 0 {
-            self.memtable
-                .aggregate_bytes
-                .fetch_sub(removed_bytes, Ordering::Relaxed);
+            self.memtable.aggregate_bytes.sub(removed_bytes);
         }
         // Mirror the pre-#1015 drain accounting: the freeing bytes stay
         // attributed to the flush pipeline until the flush task finishes.
@@ -3587,8 +3657,7 @@ impl FtsMemtable {
             .collect();
         self.index = FxHashMap::default();
         self.doc_values = DocValues::default();
-        self.aggregate_bytes
-            .fetch_sub(self.total_bytes, Ordering::Relaxed);
+        self.aggregate_bytes.sub(self.total_bytes);
         self.total_bytes = 0;
         self.field_lengths = FxHashMap::default();
         self.avg_field_lengths = FxHashMap::default();
@@ -3615,8 +3684,7 @@ impl FtsMemtable {
             .collect();
         self.index = FxHashMap::default();
         self.doc_values = DocValues::default();
-        self.aggregate_bytes
-            .fetch_sub(self.total_bytes, Ordering::Relaxed);
+        self.aggregate_bytes.sub(self.total_bytes);
         self.total_bytes = 0;
         self.field_lengths = FxHashMap::default();
         self.avg_field_lengths = FxHashMap::default();
@@ -3727,7 +3795,7 @@ pub struct FtsMemtable {
     total_bytes: usize,
     /// Shared aggregate across all shards of one index — mirrors every
     /// `total_bytes` delta so the sampler reads one atomic.
-    aggregate_bytes: Arc<AtomicUsize>,
+    aggregate_bytes: Arc<MemtableByteCounter>,
     /// Analyzer registry.
     registry: Arc<AnalyzerRegistry>,
     /// Precomputed field lengths for BM25 scoring: field → {doc_id → token_count}
@@ -3764,7 +3832,7 @@ impl FtsMemtable {
     pub fn new() -> Self {
         Self::with_registry_and_aggregate(
             Arc::new(AnalyzerRegistry::default()),
-            Arc::new(AtomicUsize::new(0)),
+            Arc::new(MemtableByteCounter::new()),
             Arc::default(),
         )
     }
@@ -3775,7 +3843,11 @@ impl FtsMemtable {
     /// configured in the index settings so that indexing and query expansion
     /// use the same pipeline.
     pub fn with_registry(registry: Arc<AnalyzerRegistry>) -> Self {
-        Self::with_registry_and_aggregate(registry, Arc::new(AtomicUsize::new(0)), Arc::default())
+        Self::with_registry_and_aggregate(
+            registry,
+            Arc::new(MemtableByteCounter::new()),
+            Arc::default(),
+        )
     }
 
     /// Create a memtable mirroring its `total_bytes` deltas into
@@ -3785,7 +3857,7 @@ impl FtsMemtable {
     /// (via `new` / `with_registry`) gets its own fresh counter.
     fn with_registry_and_aggregate(
         registry: Arc<AnalyzerRegistry>,
-        aggregate_bytes: Arc<AtomicUsize>,
+        aggregate_bytes: Arc<MemtableByteCounter>,
         keyword_normalizers: KeywordNormalizerHandle,
     ) -> Self {
         Self {
@@ -3917,7 +3989,7 @@ impl FtsMemtable {
         }
 
         self.total_bytes += size;
-        self.aggregate_bytes.fetch_add(size, Ordering::Relaxed);
+        self.aggregate_bytes.add(size);
 
         // Populate the columnar DocValues store BEFORE pushing to docs so that
         // the doc_index equals the current length (i.e. the slot we're about to fill).
@@ -3986,7 +4058,7 @@ impl FtsMemtable {
         // mailbox ingest overshot the memory cap while "under budget".
         let estimated = raw_bytes_charge(&doc_id, &source_bytes);
         self.total_bytes += estimated;
-        self.aggregate_bytes.fetch_add(estimated, Ordering::Relaxed);
+        self.aggregate_bytes.add(estimated);
 
         let doc_index = self.docs.len();
         self.doc_id_index
@@ -4012,7 +4084,7 @@ impl FtsMemtable {
     pub fn insert_raw_bytes_fresh(&mut self, seq_no: u64, doc_id: String, source_bytes: Arc<[u8]>) {
         let estimated = raw_bytes_charge(&doc_id, &source_bytes);
         self.total_bytes += estimated;
-        self.aggregate_bytes.fetch_add(estimated, Ordering::Relaxed);
+        self.aggregate_bytes.add(estimated);
 
         let doc_index = self.docs.len();
         self.doc_id_index
@@ -4073,7 +4145,7 @@ impl FtsMemtable {
         // for log data and keeps back-pressure within 2× of truth.
         let estimated = 800usize;
         self.total_bytes += estimated;
-        self.aggregate_bytes.fetch_add(estimated, Ordering::Relaxed);
+        self.aggregate_bytes.add(estimated);
 
         let doc_index = self.docs.len();
         self.doc_id_index
@@ -4147,7 +4219,7 @@ impl FtsMemtable {
         let raw_size = source.to_string().len() + doc_id.len();
         let size = raw_size * 3 + 64;
         self.total_bytes += size;
-        self.aggregate_bytes.fetch_add(size, Ordering::Relaxed);
+        self.aggregate_bytes.add(size);
 
         let doc_index = self.docs.len();
         // Pass a reference through the Arc — DocValues reads without cloning source.
@@ -4231,7 +4303,7 @@ impl FtsMemtable {
             let entry = self.docs.remove(pos);
             let removed = self.total_bytes.min(entry.size_bytes);
             self.total_bytes -= removed;
-            self.aggregate_bytes.fetch_sub(removed, Ordering::Relaxed);
+            self.aggregate_bytes.sub(removed);
             self.doc_values.remove_at(pos);
             // Shift all indices above pos down by 1.
             for idx in self.doc_id_index.values_mut() {
@@ -4644,8 +4716,7 @@ impl FtsMemtable {
             .collect();
         self.index = FxHashMap::default();
         self.doc_values = DocValues::default();
-        self.aggregate_bytes
-            .fetch_sub(self.total_bytes, Ordering::Relaxed);
+        self.aggregate_bytes.sub(self.total_bytes);
         self.total_bytes = 0;
         self.field_lengths = FxHashMap::default();
         self.avg_field_lengths = FxHashMap::default();
@@ -4695,8 +4766,7 @@ impl FtsMemtable {
         // never shrinks between flushes.
         self.index = FxHashMap::default();
         self.doc_values = DocValues::default();
-        self.aggregate_bytes
-            .fetch_sub(self.total_bytes, Ordering::Relaxed);
+        self.aggregate_bytes.sub(self.total_bytes);
         self.total_bytes = 0;
         self.field_lengths = FxHashMap::default();
         self.avg_field_lengths = FxHashMap::default();

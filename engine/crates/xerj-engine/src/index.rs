@@ -17598,11 +17598,11 @@ impl Index {
                 .fold((0usize, 0usize), |(d, b), (_, sd, sb)| {
                     (d.saturating_add(sd), b.saturating_add(sb))
                 });
-            let breaker_engaged =
-                crate::governor::global().is_some_and(|g| g.memory_breaker_engaged());
+            let under_pressure =
+                crate::governor::global().is_some_and(|g| g.soft_memory_pressure());
             if total_refresh_docs <= SMALL_REFRESH_MAX_DOCS
                 && total_refresh_bytes <= SMALL_REFRESH_MAX_BYTES
-                && !breaker_engaged
+                && !under_pressure
             {
                 let outer_permit = wait_for_flush_permit(
                     &index_name,
@@ -37102,8 +37102,11 @@ impl Index {
         // The await below uses the same detach on timeout (#1635): the
         // coordinator is not aborted (#1015).
         let coordinator = tokio::spawn(async move {
-            let shard_batches =
-                plan_flush_shard_batches(&memtable, fanout == FlushFanout::Parallel);
+            // #2427/#2929: coalesce tiny memtables (<=256 docs, <=2 MiB) into
+            // one segment even on `FlushFanout::Serial`, so a pressure drain
+            // across 400+ small indices produces one segment per index instead
+            // of up to 16 tiny segments per index (still peak concurrency = 1).
+            let shard_batches = plan_flush_shard_batches(&memtable, true);
             let mut shard_futures = Vec::with_capacity(shard_batches.len());
             let mut result: Result<()> = Ok(());
             for shard_batch in shard_batches {
@@ -37279,6 +37282,12 @@ impl Index {
 
     pub fn memtable_bytes(&self) -> usize {
         self.memtable.size_bytes()
+    }
+
+    /// Monotonic millisecond timestamp when this index's memtable became dirty,
+    /// or `0` when clean (#2427).
+    pub fn memtable_dirty_since_ms(&self) -> u64 {
+        self.memtable.dirty_since_ms()
     }
 
     /// Estimated heap held by this index's in-memory HNSW graph and the
@@ -47844,28 +47853,51 @@ async fn do_flush_shards_with_opts(
         }
     };
     // #2427 — while the parent RSS breaker is engaged, finalizes run one at
-    // a time (see `flush_pressure_gate`). Same deadline and same
-    // before-the-freeze failure as the finalize gate above.
-    let pressure_permit = if !bypass_finalize_gate
-        && crate::governor::global().is_some_and(|g| g.memory_breaker_engaged())
-    {
-        match wait_for_flush_permit(
-            &index_name,
-            "the memory-pressure flush gate",
-            admit_timeout,
-            crate::flush_pressure_gate().acquire(),
-        )
-        .await
-        {
-            Ok(permit) => permit,
-            Err(error) => {
-                drop(fin_permit);
-                on_drained();
-                return Err(error);
+    // a time (`flush_pressure_gate`). While soft memory pressure is active
+    // (before the hard watermark), bound concurrent FST/flush builds via the
+    // governor's `soft_build_pool` so 400+ small indices cannot stack temporary
+    // FST/zstd/column working buffers. Same deadline and before-the-freeze
+    // failure as the finalize gate above.
+    let (pressure_permit, soft_build_permit) = if !bypass_finalize_gate {
+        match crate::governor::global() {
+            Some(g) if g.memory_breaker_engaged() => {
+                match wait_for_flush_permit(
+                    &index_name,
+                    "the memory-pressure flush gate",
+                    admit_timeout,
+                    crate::flush_pressure_gate().acquire(),
+                )
+                .await
+                {
+                    Ok(permit) => (permit, None),
+                    Err(error) => {
+                        drop(fin_permit);
+                        on_drained();
+                        return Err(error);
+                    }
+                }
             }
+            Some(g) if g.soft_memory_pressure() => {
+                match wait_for_flush_permit(
+                    &index_name,
+                    "the soft-pressure build gate",
+                    admit_timeout,
+                    g.soft_build_pool().acquire_owned(),
+                )
+                .await
+                {
+                    Ok(permit) => (None, permit),
+                    Err(error) => {
+                        drop(fin_permit);
+                        on_drained();
+                        return Err(error);
+                    }
+                }
+            }
+            _ => (None, None),
         }
     } else {
-        None
+        (None, None)
     };
     // #2427 — reserve this build's working set before the freeze. The build
     // (JSON re-parse, postings, doc-value columns, stored encode) allocates a
@@ -47904,6 +47936,7 @@ async fn do_flush_shards_with_opts(
                     Some(reservation)
                 }
                 None => {
+                    drop(soft_build_permit);
                     drop(pressure_permit);
                     drop(fin_permit);
                     on_drained();
@@ -48370,6 +48403,7 @@ async fn do_flush_shards_with_opts(
         let joined = tokio::task::spawn_blocking(move || {
             let fin_permit = fin_permit;
             let _pressure_permit = pressure_permit;
+            let _soft_build_permit = soft_build_permit;
             let flush_reservation = flush_reservation;
             let flush_build_trace = flush_build_trace;
             // The build, publish and maintenance run in this inner closure so
