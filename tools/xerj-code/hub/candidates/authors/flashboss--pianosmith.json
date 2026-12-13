@@ -8,15 +8,15 @@
   {
    "repo": "pianosmith",
    "url": "https://github.com/flashboss/pianosmith",
-   "sha": "64b8c6b74541930f597176e3231b10eaf128b586",
-   "licence": "MIT (LICENSE file at pin 64b8c6b74541, GitHub licence API 2026-12-12)",
+   "sha": "3285fe49a053938333fb6144c1ec8b9928673e49",
+   "licence": "MIT (LICENSE file at pin 3285fe49a053, GitHub licence API 2026-12-13)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-11T07:36Z",
     "consent_receipt": "38cc7878cabd",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-11T07:36Z (receipt 38cc7878cabd); pinned to the default-branch head. LICENSE file at pin 64b8c6b74541 detected as MIT by the GitHub licence API on 2026-12-12; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-11T07:36Z (receipt 38cc7878cabd); pinned to the default-branch head. LICENSE file at pin 3285fe49a053 detected as MIT by the GitHub licence API on 2026-12-13; used under that licence with attribution."
    }
   }
  ]

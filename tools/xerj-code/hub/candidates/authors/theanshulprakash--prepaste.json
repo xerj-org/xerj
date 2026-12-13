@@ -2,8 +2,8 @@
  "corpus": "theanshulprakash--prepaste",
  "cloned_at": null,
  "status": "draft",
- "shelf": "SEC",
- "domain": "an agent working on ai-security, clipboard-manager, microsoft-presidio queries this for how TheAnshulPrakash/PrePaste implements it: PrePaste is your little clipboard guardian, catching sensitive information before it slips into the wrong place, right on your device (selected work: src, versions)",
+ "shelf": "AI",
+ "domain": "an agent working on chatgpt-privacy, clipboard-monitor, clipboard-security queries this for how TheAnshulPrakash/PrePaste implements it: PrePaste is your little clipboard guardian, catching sensitive information before it slips into the wrong place, right on your device (selected work: src, versions)",
  "repos": [
   {
    "repo": "PrePaste",

@@ -1,9 +1,9 @@
 {
- "corpus": "jsstudent--gridvibe",
+ "corpus": "sasogh--gridvibe",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-cli, coding, cross-platform queries this for how JSstudent/gridvibe implements it: GridVibe is a browser-first workspace for launching and managing multiple SSH terminals, local shell panes, agent panes, and SSH/SFTP or loc (selected work: tests, web, sessions)",
+ "domain": "an agent working on agent-cli, coding, cross-platform queries this for how SasoGH/gridvibe implements it: GridVibe is a browser-first workspace for launching and managing multiple SSH terminals, local shell panes, agent panes, and SSH/SFTP or loc (selected work: tests, web, sessions)",
  "repos": [
   {
    "repo": "gridvibe",
