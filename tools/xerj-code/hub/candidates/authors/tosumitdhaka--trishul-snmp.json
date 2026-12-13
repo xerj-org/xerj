@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on alarms, pysnmp, simulator queries this for how tosumitdhaka/trishul-snmp implements it: Fast, async-first, zero-dependency Python SNMPv1/2c/v3 runtime, fleet poller & simulator -- 5-9x faster than pysnmp",
+ "domain": "an agent working on snmp, snmp-traps, asyncio queries this for how tosumitdhaka/trishul-snmp implements it: Async Python SNMPv1/v2c/v3 client and CLI for fleet polling, traps, and informs, with a read-only SNMPv2c simulator for local tests",
  "repos": [
   {
    "repo": "trishul-snmp",

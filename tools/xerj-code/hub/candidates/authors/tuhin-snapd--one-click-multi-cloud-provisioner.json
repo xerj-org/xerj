@@ -8,15 +8,15 @@
   {
    "repo": "One-Click-Multi-Cloud-Provisioner",
    "url": "https://github.com/Tuhin-SnapD/One-Click-Multi-Cloud-Provisioner",
-   "sha": "b9b3ee26a065bc680b2dea0571abee76a7ce7bbb",
-   "licence": "MIT (LICENSE file at pin b9b3ee26a065, GitHub licence API 2026-12-13)",
+   "sha": "5fe532a22053763c37e67bb80eddbdcbb2845480",
+   "licence": "MIT (LICENSE file at pin 5fe532a22053, GitHub licence API 2026-12-13)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T18:29Z",
     "consent_receipt": "84631b85ec11",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:29Z (receipt 84631b85ec11); pinned to the default-branch head. LICENSE file at pin b9b3ee26a065 detected as MIT by the GitHub licence API on 2026-12-13; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:29Z (receipt 84631b85ec11); pinned to the default-branch head. LICENSE file at pin 5fe532a22053 detected as MIT by the GitHub licence API on 2026-12-13; used under that licence with attribution."
    }
   }
  ]

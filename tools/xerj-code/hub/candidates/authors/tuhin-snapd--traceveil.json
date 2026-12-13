@@ -2,21 +2,21 @@
  "corpus": "tuhin-snapd--traceveil",
  "cloned_at": null,
  "status": "draft",
- "shelf": "LAW",
- "domain": "an agent working on Python queries this for how Tuhin-SnapD/Traceveil implements it: Traceveil is a local, evidence-first toolkit for auditing personal-data deletion across distributed systems. It links a request to current a",
+ "shelf": "API",
+ "domain": "an agent working on Python queries this for how Tuhin-SnapD/Traceveil implements it: Traceveil is a local, evidence-first toolkit and interactive audit console for auditing personal-data deletion across distributed systems. I",
  "repos": [
   {
    "repo": "Traceveil",
    "url": "https://github.com/Tuhin-SnapD/Traceveil",
-   "sha": "fa0f9870ba6d7bceeb58e03cdd7810d7ee9060c5",
-   "licence": "MIT (LICENSE file at pin fa0f9870ba6d, GitHub licence API 2026-12-13)",
+   "sha": "3d567dfef4f0df8241ab3c2276da19d8bd461ce0",
+   "licence": "MIT (LICENSE file at pin 3d567dfef4f0, GitHub licence API 2026-12-13)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T18:29Z",
     "consent_receipt": "8710d446b5dd",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:29Z (receipt 8710d446b5dd); pinned to the default-branch head. LICENSE file at pin fa0f9870ba6d detected as MIT by the GitHub licence API on 2026-12-13; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:29Z (receipt 8710d446b5dd); pinned to the default-branch head. LICENSE file at pin 3d567dfef4f0 detected as MIT by the GitHub licence API on 2026-12-13; used under that licence with attribution."
    }
   }
  ]
