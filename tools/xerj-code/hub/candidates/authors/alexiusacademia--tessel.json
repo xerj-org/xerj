@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on android, compiler, cross-platform queries this for how alexiusacademia/tessel implements it: A small, compiled language for building native apps, with the UI written in the language itself. One source builds for macOS, Windows and An (selected work: crates/tessel-runtime, tests, crates/tessel-compiler)",
+ "domain": "an agent working on android, compiler, cross-platform queries this for how alexiusacademia/tessel implements it: A small, compiled language for building native apps, with the UI written in the language itself. One source builds for macOS, Windows, Linux (selected work: crates/tessel-runtime, tests, crates/tessel-compiler)",
  "repos": [
   {
    "repo": "tessel",
