@@ -196,6 +196,17 @@ test('install memory: PostToolUse on Write|Edit|MultiEdit and UserPromptSubmit, 
   assert.equal(cli(project(null), ['install', '--mode', 'memory']).status, 1, 'memory needs the binary');
 });
 
+test('install memory without index prefetch forwards both recall limits', () => {
+  const dir = project(null);
+  const r = cli(dir, ['install', '--mode', 'memory', '--xerj-bin', '/opt/xerj',
+    '--prefetch-bytes', '1024', '--prefetch-ms', '9000']);
+  assert.equal(r.status, 0, r.stderr);
+  const h = settings(dir).hooks.UserPromptSubmit[0].hooks[0];
+  assert.match(h.command, /--prefetch-bytes 1024\b/);
+  assert.match(h.command, /--prefetch-ms 9000\b/);
+  assert.equal(h.timeout, 12);
+});
+
 test('unknown subcommand prints usage', () => {
   const r = spawnSync(process.execPath, [BIN, 'autoindex', '.'], { encoding: 'utf8' });
   assert.equal(r.status, 2);

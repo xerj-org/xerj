@@ -146,8 +146,8 @@ function command(o, mcp) {
   if (mcp) parts.push('--mcp', mcp);
   if (o.mode === 'redirect') parts.push('--max-redirects', String(o.maxRedirects));
   if (usesBinary(o)) parts.push('--xerj-cmd', sq(o.xerjCmd));
-  if (modeHas(o, 'prefetch') && o.prefetchBytes !== null) parts.push('--prefetch-bytes', String(o.prefetchBytes));
-  if (modeHas(o, 'prefetch') && o.prefetchMs !== null) parts.push('--prefetch-ms', String(o.prefetchMs));
+  if (usesPrefetch(o) && o.prefetchBytes !== null) parts.push('--prefetch-bytes', String(o.prefetchBytes));
+  if (usesPrefetch(o) && o.prefetchMs !== null) parts.push('--prefetch-ms', String(o.prefetchMs));
   if (!o.shellGuard) parts.push('--shell-guard', 'off');
   if (modeHas(o, 'memory') && o.memoryDir !== null) parts.push('--memory-dir', sq(o.memoryDir));
   if (modeHas(o, 'memory') && o.memoryNs !== null) parts.push('--memory-ns', o.memoryNs);
@@ -156,10 +156,11 @@ function command(o, mcp) {
 
 const modeHas = (o, m) => String(o.mode).split(',').includes(m);
 const usesBinary = (o) => BINARY.some((m) => modeHas(o, m));
+const usesPrefetch = (o) => modeHas(o, 'prefetch') || modeHas(o, 'memory');
 // Seconds the host waits for the hook: above the hook's own watchdog.
 const hookTimeout = (o) => {
   if (!usesBinary(o)) return 3;
-  const ms = modeHas(o, 'prefetch') || modeHas(o, 'memory') ? (o.prefetchMs ?? 4000) : 0;
+  const ms = usesPrefetch(o) ? (o.prefetchMs ?? 4000) : 0;
   return Math.max(6, Math.ceil((ms + 2500) / 1000));
 };
 
@@ -174,7 +175,7 @@ function groupsFor(o, mcp, withToolHook) {
     if (modeHas(o, 'rewrite')) g.push(['PreToolUse', { matcher: 'Bash', hooks: [hook] }]);
     if (modeHas(o, 'rewrite') || modeHas(o, 'compact')) g.push(['PostToolUse', { matcher: 'Grep', hooks: [hook] }]);
     if (modeHas(o, 'memory')) g.push(['PostToolUse', { matcher: 'Write|Edit|MultiEdit', hooks: [hook] }]);
-    if (modeHas(o, 'prefetch') || modeHas(o, 'memory')) g.push(['UserPromptSubmit', { hooks: [hook] }]);
+    if (usesPrefetch(o)) g.push(['UserPromptSubmit', { hooks: [hook] }]);
     // The shell guard rides on PreToolUse Bash; `rewrite` already has that group.
     // A delegated `xerj init --hooks` installs the engine's own guard instead.
     if (o.shellGuard && !modeHas(o, 'rewrite')) g.push(['PreToolUse', { matcher: 'Bash', hooks: [hook] }]);

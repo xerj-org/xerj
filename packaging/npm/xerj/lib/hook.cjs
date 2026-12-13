@@ -1044,7 +1044,7 @@ async function main() {
   try {
     const pre = parseArgs(process.argv.slice(2));
     if (BINARY_MODES.some((m) => pre.modes.has(m))) wd = PREFETCH_WATCHDOG_MS;
-    if (pre.modes.has('prefetch')) wd = Math.max(wd, pre.prefetchMs + CATALOG_MS + 1200);
+    if (pre.modes.has('prefetch') || pre.modes.has('memory')) wd = Math.max(wd, pre.prefetchMs + CATALOG_MS + 1200);
   } catch { /* parse again below */ }
   const watchdog = setTimeout(() => { metrics.outcome = 'watchdog'; logMetrics(metrics); process.exit(0); }, wd);
   try {

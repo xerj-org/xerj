@@ -103,8 +103,9 @@ Two prefixes on the same root count as ambiguous, and the hook stays silent unle
 - It fails open. Any error, a node that does not answer within 150 ms connect /
   300 ms catalog / 700 ms search, a non-loopback URL, malformed input or an
   unindexed root prints nothing and exits 0. A 1.5 s watchdog bounds the whole
-  process (4.5 s for `rewrite`/`compact`, and `--prefetch-ms` + 1.5 s for
-  `prefetch`, which run the xerj binary).
+  process. Modes that run the xerj binary get at least 4.5 s. Both `prefetch`
+  and `memory` extend this to `--prefetch-ms` + 1.5 s when longer. Each uses
+  its own `--prefetch-bytes` budget, even when combined.
 - It never emits `allow`, so it cannot widen permissions. Only `rewrite` and the
   shell guard emit `updatedInput`, and the host's permission rules still apply to
   the result. Only `redirect`, `--grep deny` and the shell guard (for a wait loop
