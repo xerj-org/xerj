@@ -29,7 +29,8 @@ use xerj_common::config::CorsConfig;
 
 use crate::{
     ask_api, audit_mw, auth::auth_middleware, authz, es_compat, graph_api, hub_api, ism_api,
-    logs_api, memory_api, native, share, state::AppState, systemone_api, wal_tap_api,
+    logs_api, memory_api, native, openai_compat, schema_extract, share, state::AppState,
+    systemone_api, wal_tap_api,
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -129,6 +130,14 @@ pub fn build_native_router(state: AppState) -> Router {
         // set — and then nothing leaves the node to answer it.
         .route("/v1/systemone", post(systemone_api::systemone))
         .route("/v1/models", get(systemone_api::models))
+        // OpenAI-compatible schema-validated chat completions (#1790) and
+        // evidence-grounded structured extraction (#1797), mounted on :9200 as
+        // well as :8080 so ES-compat-only deployments reach them cleanly.
+        .route(
+            "/v1/chat/completions",
+            post(openai_compat::chat_completions_handler),
+        )
+        .route("/v1/extract", post(schema_extract::extract_handler))
         // Prompt in, validated query DSL out (#1056): the endpoint an agent
         // calls instead of hand-writing ES DSL. Same authz posture as
         // /_decide (cluster verb, POST, fail-closed for scoped keys).
@@ -307,6 +316,14 @@ pub fn build_es_compat_router_with_hub(
         // set — and then nothing leaves the node to answer it.
         .route("/v1/systemone", post(systemone_api::systemone))
         .route("/v1/models", get(systemone_api::models))
+        // OpenAI-compatible schema-validated chat completions (#1790) and
+        // evidence-grounded structured extraction (#1797), mounted on :9200 as
+        // well as :8080 so ES-compat-only deployments reach them cleanly.
+        .route(
+            "/v1/chat/completions",
+            post(openai_compat::chat_completions_handler),
+        )
+        .route("/v1/extract", post(schema_extract::extract_handler))
         // Autoindex defaults to the ES-compatible listener, so the native
         // embedding identity contract must be available here as well as on
         // the dedicated native listener.

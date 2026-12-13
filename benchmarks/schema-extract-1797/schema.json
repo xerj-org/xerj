@@ -1,0 +1,39 @@
+{
+  "type": "object",
+  "title": "HostingVendorPartnerProfile",
+  "description": "Structured vendor/hosting-provider partner & commercial metadata extracted from messy vendor pages (#1797).",
+  "properties": {
+    "apply_link": {
+      "type": ["string", "null"],
+      "description": "Affiliate or partner program application URL"
+    },
+    "contact_email": {
+      "type": ["string", "null"],
+      "format": "email",
+      "description": "Partner or sales contact email address"
+    },
+    "payment_terms": {
+      "type": ["string", "null"],
+      "description": "Commission payout or invoice payment terms"
+    },
+    "starting_price_usd": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "description": "Starting monthly hosting price in USD"
+    },
+    "sla_uptime_pct": {
+      "type": ["number", "null"],
+      "minimum": 90,
+      "maximum": 100,
+      "description": "Guaranteed uptime SLA percentage"
+    }
+  },
+  "required": [
+    "apply_link",
+    "contact_email",
+    "payment_terms",
+    "starting_price_usd",
+    "sla_uptime_pct"
+  ],
+  "additionalProperties": false
+}

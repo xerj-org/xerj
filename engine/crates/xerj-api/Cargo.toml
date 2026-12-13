@@ -73,6 +73,8 @@ argon2       = "0.5"
 rand         = { workspace = true }
 # Share ids are stored as a SHA-256 digest, never in the clear.
 sha2         = "0.10"
+# JSON Schema `pattern` validation and evidence-grounded entity extraction (#1790, #1797).
+regex        = "1"
 
 [dev-dependencies]
 tempfile     = { workspace = true }
