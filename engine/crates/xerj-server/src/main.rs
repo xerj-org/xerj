@@ -220,6 +220,7 @@ fn is_top_level_command(arg: &str) -> bool {
             | "find"
             | "refs"
             | "batch-search"
+            | "bench"
             | "eval"
             | "sessions"
             | "def"
@@ -559,6 +560,8 @@ fn help_text(feedback: bool) -> String {
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20a question, in Markdown or XML (see xerj pack --help)\n\
          \x20\x20\x20\x20xerj eval       --qrels F --queries F  nDCG@k, recall@k, MRR per query + paired\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20significance test vs a saved run (see xerj eval --help)\n\
+         \x20\x20\x20\x20xerj bench      agent <repo>     side-by-side AgentQuery-Bench: XERJ vs rg/grep\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20tokens, calls, latency and accuracy (see xerj bench --help)\n\
          \x20\x20\x20\x20xerj def        \"<symbol>\"       go-to-definition: where is this symbol defined, and\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20what is its signature (see xerj def --help)\n\
          \x20\x20\x20\x20xerj prefetch   \"<prompt>\"       the xerj_search answer for a prompt, sized for an\n\
@@ -3921,6 +3924,11 @@ fn main() -> Result<()> {
         let args = xerj_common::argv::args_after_subcommand();
         std::process::exit(xerj_autoindex::eval::run_cli(&args));
     }
+    // `xerj bench agent` (#1787): synchronous A/B benchmark (XERJ vs rg/grep).
+    if matches!(xerj_common::argv::subcommand().as_deref(), Some("bench")) {
+        let args = xerj_common::argv::args_after_subcommand();
+        std::process::exit(xerj_autoindex::bench_agent::run_cli(&args));
+    }
     // `xerj search` / `xerj def`: one blocking lookup against a running node.
     // Dispatched before the production runtime, which starts 8×cores workers
     // plus the warmed blocking pool (544 threads on a 32-core box, ~10 ms)
@@ -4471,11 +4479,14 @@ mod help_text_tests {
     fn eval_is_a_listed_top_level_command() {
         assert!(super::is_top_level_command("eval"));
         assert!(super::is_top_level_command("pack"));
+        assert!(super::is_top_level_command("bench"));
         let help = help_text(false);
         assert!(help.contains("xerj eval"), "{help}");
         assert!(help.contains("see xerj eval --help"), "{help}");
         assert!(help.contains("xerj pack"), "{help}");
         assert!(help.contains("see xerj pack --help"), "{help}");
+        assert!(help.contains("xerj bench"), "{help}");
+        assert!(help.contains("see xerj bench --help"), "{help}");
     }
 
     /// #2368: top-level help used to call `autoindex map` "the discovered data

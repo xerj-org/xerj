@@ -1,0 +1,865 @@
+{
+  "schema_version": "release-scorecard-v1",
+  "version": "v1.0.0-rc.107",
+  "git_commit": "985aa58db",
+  "generated_at_utc": "2026-12-13T18:48:32Z",
+  "honesty_policy": "Every measured value traces to a repository-visible artifact; any missing artifact or field is explicitly reported as unmeasured; losses are preserved verbatim.",
+  "agentquery_bench_local": {
+    "status": "measured",
+    "source": "benchmarks/agentquery-bench/harness/xerj-rc108-run/results.json",
+    "tasks_total": {
+      "status": "measured",
+      "value": 18,
+      "unit": "tasks",
+      "source": "benchmarks/agentquery-bench/harness/xerj-rc108-run/results.json",
+      "note": ""
+    },
+    "grep_tool": {
+      "status": "measured",
+      "value": "grep",
+      "unit": "",
+      "source": "benchmarks/agentquery-bench/harness/xerj-rc108-run/results.json",
+      "note": ""
+    },
+    "xerj_accuracy_pct": {
+      "status": "measured",
+      "value": 94.44,
+      "unit": "%",
+      "source": "benchmarks/agentquery-bench/harness/xerj-rc108-run/results.json",
+      "note": ""
+    },
+    "grep_accuracy_pct": {
+      "status": "measured",
+      "value": 100.0,
+      "unit": "%",
+      "source": "benchmarks/agentquery-bench/harness/xerj-rc108-run/results.json",
+      "note": ""
+    },
+    "xerj_tasks_accurate": {
+      "status": "measured",
+      "value": 17,
+      "unit": "tasks",
+      "source": "benchmarks/agentquery-bench/harness/xerj-rc108-run/results.json",
+      "note": ""
+    },
+    "grep_tasks_accurate": {
+      "status": "measured",
+      "value": 18,
+      "unit": "tasks",
+      "source": "benchmarks/agentquery-bench/harness/xerj-rc108-run/results.json",
+      "note": ""
+    },
+    "xerj_total_tokens": {
+      "status": "measured",
+      "value": 2403,
+      "unit": "est_tokens",
+      "source": "benchmarks/agentquery-bench/harness/xerj-rc108-run/results.json",
+      "note": ""
+    },
+    "grep_total_tokens": {
+      "status": "measured",
+      "value": 21132,
+      "unit": "est_tokens",
+      "source": "benchmarks/agentquery-bench/harness/xerj-rc108-run/results.json",
+      "note": ""
+    },
+    "token_savings_pct": {
+      "status": "measured",
+      "value": 88.63,
+      "unit": "%",
+      "source": "benchmarks/agentquery-bench/harness/xerj-rc108-run/results.json",
+      "note": ""
+    },
+    "xerj_wall_ms_p50": {
+      "status": "measured",
+      "value": 147.05,
+      "unit": "ms",
+      "source": "benchmarks/agentquery-bench/harness/xerj-rc108-run/results.json",
+      "note": ""
+    },
+    "xerj_wall_ms_p95": {
+      "status": "measured",
+      "value": 396.72,
+      "unit": "ms",
+      "source": "benchmarks/agentquery-bench/harness/xerj-rc108-run/results.json",
+      "note": ""
+    },
+    "grep_wall_ms_p50": {
+      "status": "measured",
+      "value": 9.81,
+      "unit": "ms",
+      "source": "benchmarks/agentquery-bench/harness/xerj-rc108-run/results.json",
+      "note": ""
+    },
+    "grep_wall_ms_p95": {
+      "status": "measured",
+      "value": 22.25,
+      "unit": "ms",
+      "source": "benchmarks/agentquery-bench/harness/xerj-rc108-run/results.json",
+      "note": ""
+    },
+    "xerj_total_calls": {
+      "status": "measured",
+      "value": 18,
+      "unit": "calls",
+      "source": "benchmarks/agentquery-bench/harness/xerj-rc108-run/results.json",
+      "note": ""
+    },
+    "grep_total_calls": {
+      "status": "measured",
+      "value": 22,
+      "unit": "calls",
+      "source": "benchmarks/agentquery-bench/harness/xerj-rc108-run/results.json",
+      "note": ""
+    },
+    "token_head_to_head": {
+      "status": "measured",
+      "value": {
+        "xerj_wins": 13,
+        "grep_wins": 4,
+        "ties": 1
+      },
+      "unit": "",
+      "source": "benchmarks/agentquery-bench/harness/xerj-rc108-run/results.json",
+      "note": ""
+    },
+    "accuracy_head_to_head": {
+      "status": "measured",
+      "value": {
+        "xerj_wins": 0,
+        "grep_wins": 1,
+        "ties": 17
+      },
+      "unit": "",
+      "source": "benchmarks/agentquery-bench/harness/xerj-rc108-run/results.json",
+      "note": ""
+    },
+    "latency_head_to_head": {
+      "status": "measured",
+      "value": {
+        "xerj_wins": 0,
+        "grep_wins": 18,
+        "ties": 0
+      },
+      "unit": "",
+      "source": "benchmarks/agentquery-bench/harness/xerj-rc108-run/results.json",
+      "note": ""
+    },
+    "xerj_losses": [
+      {
+        "id": "def-resolved-prefix",
+        "kind": "definition",
+        "accuracy_winner": "tie",
+        "token_winner": "grep",
+        "latency_winner": "grep",
+        "xerj_accurate": true,
+        "grep_accurate": true,
+        "xerj_tokens": 79,
+        "grep_tokens": 73
+      },
+      {
+        "id": "search-qrels-empty-error",
+        "kind": "search",
+        "accuracy_winner": "tie",
+        "token_winner": "grep",
+        "latency_winner": "grep",
+        "xerj_accurate": true,
+        "grep_accurate": true,
+        "xerj_tokens": 233,
+        "grep_tokens": 19
+      },
+      {
+        "id": "search-already-indexed-msg",
+        "kind": "search",
+        "accuracy_winner": "tie",
+        "token_winner": "grep",
+        "latency_winner": "grep",
+        "xerj_accurate": true,
+        "grep_accurate": true,
+        "xerj_tokens": 326,
+        "grep_tokens": 42
+      },
+      {
+        "id": "neg-absent-config-key",
+        "kind": "negative",
+        "accuracy_winner": "grep",
+        "token_winner": "grep",
+        "latency_winner": "grep",
+        "xerj_accurate": false,
+        "grep_accurate": true,
+        "xerj_tokens": 75,
+        "grep_tokens": 0
+      }
+    ]
+  },
+  "agentquery_bench_citrus": {
+    "status": "measured",
+    "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+    "arms": {
+      "baseline": {
+        "runs": {
+          "status": "measured",
+          "value": 54,
+          "unit": "runs",
+          "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+          "note": ""
+        },
+        "content_correct": {
+          "status": "measured",
+          "value": 54,
+          "unit": "runs",
+          "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+          "note": ""
+        },
+        "accuracy_pct": {
+          "status": "measured",
+          "value": 100.0,
+          "unit": "%",
+          "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+          "note": ""
+        },
+        "complete_usage_runs": {
+          "status": "measured",
+          "value": 53,
+          "unit": "runs",
+          "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+          "note": ""
+        },
+        "median_total_tokens": {
+          "status": "measured",
+          "value": 10334,
+          "unit": "tokens",
+          "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+          "note": ""
+        },
+        "total_turns": {
+          "status": "measured",
+          "value": 186,
+          "unit": "turns",
+          "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+          "note": ""
+        },
+        "median_wall_s": {
+          "status": "measured",
+          "value": 7.41,
+          "unit": "s",
+          "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+          "note": ""
+        }
+      },
+      "free_choice": {
+        "runs": {
+          "status": "measured",
+          "value": 54,
+          "unit": "runs",
+          "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+          "note": ""
+        },
+        "content_correct": {
+          "status": "measured",
+          "value": 54,
+          "unit": "runs",
+          "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+          "note": ""
+        },
+        "accuracy_pct": {
+          "status": "measured",
+          "value": 100.0,
+          "unit": "%",
+          "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+          "note": ""
+        },
+        "complete_usage_runs": {
+          "status": "measured",
+          "value": 51,
+          "unit": "runs",
+          "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+          "note": ""
+        },
+        "median_total_tokens": {
+          "status": "measured",
+          "value": 9642,
+          "unit": "tokens",
+          "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+          "note": ""
+        },
+        "total_turns": {
+          "status": "measured",
+          "value": 184,
+          "unit": "turns",
+          "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+          "note": ""
+        },
+        "median_wall_s": {
+          "status": "measured",
+          "value": 8.69,
+          "unit": "s",
+          "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+          "note": ""
+        }
+      },
+      "guided": {
+        "runs": {
+          "status": "measured",
+          "value": 54,
+          "unit": "runs",
+          "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+          "note": ""
+        },
+        "content_correct": {
+          "status": "measured",
+          "value": 53,
+          "unit": "runs",
+          "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+          "note": ""
+        },
+        "accuracy_pct": {
+          "status": "measured",
+          "value": 98.15,
+          "unit": "%",
+          "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+          "note": ""
+        },
+        "complete_usage_runs": {
+          "status": "measured",
+          "value": 53,
+          "unit": "runs",
+          "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+          "note": ""
+        },
+        "median_total_tokens": {
+          "status": "measured",
+          "value": 6398,
+          "unit": "tokens",
+          "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+          "note": ""
+        },
+        "total_turns": {
+          "status": "measured",
+          "value": 158,
+          "unit": "turns",
+          "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+          "note": ""
+        },
+        "median_wall_s": {
+          "status": "measured",
+          "value": 7.04,
+          "unit": "s",
+          "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+          "note": ""
+        }
+      }
+    },
+    "guided_vs_baseline_token_change_pct": {
+      "status": "measured",
+      "value": -27.82,
+      "unit": "%",
+      "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+      "note": "51 matched correct pairs"
+    },
+    "free_vs_baseline_token_change_pct": {
+      "status": "measured",
+      "value": -15.93,
+      "unit": "%",
+      "source": "benchmarks/agentquery-bench/citrus-code-2026-11-24/runs.jsonl",
+      "note": "50 matched correct pairs"
+    }
+  },
+  "full_file_llm_baseline": {
+    "status": "measured",
+    "source": "benchmarks/query-1-2026-11/results/2026-11-06/latency.json",
+    "full_store_llm_input_tokens_p50": {
+      "status": "measured",
+      "value": 172870.0,
+      "unit": "tokens",
+      "source": "benchmarks/query-1-2026-11/results/2026-11-06/latency.json",
+      "note": ""
+    },
+    "full_store_llm_api_ms_p50": {
+      "status": "measured",
+      "value": 2273.5,
+      "unit": "ms",
+      "source": "benchmarks/query-1-2026-11/results/2026-11-06/latency.json",
+      "note": ""
+    },
+    "full_store_llm_wall_ms_p50": {
+      "status": "measured",
+      "value": 3310.7,
+      "unit": "ms",
+      "source": "benchmarks/query-1-2026-11/results/2026-11-06/latency.json",
+      "note": ""
+    },
+    "rag_bm25_k10_input_tokens_p50": {
+      "status": "measured",
+      "value": 4424.0,
+      "unit": "tokens",
+      "source": "benchmarks/query-1-2026-11/results/2026-11-06/latency.json",
+      "note": ""
+    },
+    "rag_bm25_k10_api_ms_p50": {
+      "status": "measured",
+      "value": 1648.0,
+      "unit": "ms",
+      "source": "benchmarks/query-1-2026-11/results/2026-11-06/latency.json",
+      "note": ""
+    },
+    "rag_bm25_k10_wall_ms_p50": {
+      "status": "measured",
+      "value": 2736.7,
+      "unit": "ms",
+      "source": "benchmarks/query-1-2026-11/results/2026-11-06/latency.json",
+      "note": ""
+    },
+    "xerj_bm25_p50_ms": {
+      "status": "measured",
+      "value": 0.81,
+      "unit": "ms",
+      "source": "benchmarks/query-1-2026-11/results/2026-11-06/latency.json",
+      "note": ""
+    },
+    "xerj_bm25_p95_ms": {
+      "status": "measured",
+      "value": 0.993,
+      "unit": "ms",
+      "source": "benchmarks/query-1-2026-11/results/2026-11-06/latency.json",
+      "note": ""
+    },
+    "input_token_reduction_vs_full_store_x": {
+      "status": "measured",
+      "value": 39.08,
+      "unit": "x",
+      "source": "benchmarks/query-1-2026-11/results/2026-11-06/latency.json",
+      "note": ""
+    }
+  },
+  "beir_rerank": [
+    {
+      "dataset": "scifact",
+      "status": "measured",
+      "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/scifact-full-run.json",
+      "queries": {
+        "status": "measured",
+        "value": 300,
+        "unit": "queries",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/scifact-full-run.json",
+        "note": ""
+      },
+      "bm25_ndcg10": {
+        "status": "measured",
+        "value": 0.6572,
+        "unit": "nDCG@10",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/scifact-full-run.json",
+        "note": ""
+      },
+      "rerank_ndcg10": {
+        "status": "measured",
+        "value": 0.741,
+        "unit": "nDCG@10",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/scifact-full-run.json",
+        "note": ""
+      },
+      "wins": {
+        "status": "measured",
+        "value": 82,
+        "unit": "",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/scifact-full-run.json",
+        "note": ""
+      },
+      "ties": {
+        "status": "measured",
+        "value": 188,
+        "unit": "",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/scifact-full-run.json",
+        "note": ""
+      },
+      "losses": {
+        "status": "measured",
+        "value": 30,
+        "unit": "",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/scifact-full-run.json",
+        "note": ""
+      },
+      "cost_usd": {
+        "status": "measured",
+        "value": 0.4027,
+        "unit": "USD",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/scifact-full-run.json",
+        "note": ""
+      },
+      "wall_s_p50": {
+        "status": "measured",
+        "value": 1.49,
+        "unit": "s",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/scifact-full-run.json",
+        "note": ""
+      },
+      "wall_s_p95": {
+        "status": "measured",
+        "value": 1.6,
+        "unit": "s",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/scifact-full-run.json",
+        "note": ""
+      },
+      "raw_ece": {
+        "status": "measured",
+        "value": 0.1023,
+        "unit": "ECE",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/scifact-full-run.json",
+        "note": ""
+      }
+    },
+    {
+      "dataset": "nfcorpus",
+      "status": "measured",
+      "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/nfcorpus-full-run.json",
+      "queries": {
+        "status": "measured",
+        "value": 323,
+        "unit": "queries",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/nfcorpus-full-run.json",
+        "note": ""
+      },
+      "bm25_ndcg10": {
+        "status": "measured",
+        "value": 0.3016,
+        "unit": "nDCG@10",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/nfcorpus-full-run.json",
+        "note": ""
+      },
+      "rerank_ndcg10": {
+        "status": "measured",
+        "value": 0.3312,
+        "unit": "nDCG@10",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/nfcorpus-full-run.json",
+        "note": ""
+      },
+      "wins": {
+        "status": "measured",
+        "value": 118,
+        "unit": "",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/nfcorpus-full-run.json",
+        "note": ""
+      },
+      "ties": {
+        "status": "measured",
+        "value": 131,
+        "unit": "",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/nfcorpus-full-run.json",
+        "note": ""
+      },
+      "losses": {
+        "status": "measured",
+        "value": 74,
+        "unit": "",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/nfcorpus-full-run.json",
+        "note": ""
+      },
+      "cost_usd": {
+        "status": "measured",
+        "value": 0.32,
+        "unit": "USD",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/nfcorpus-full-run.json",
+        "note": ""
+      },
+      "wall_s_p50": {
+        "status": "measured",
+        "value": 1.48,
+        "unit": "s",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/nfcorpus-full-run.json",
+        "note": ""
+      },
+      "wall_s_p95": {
+        "status": "measured",
+        "value": 1.58,
+        "unit": "s",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/nfcorpus-full-run.json",
+        "note": ""
+      },
+      "raw_ece": {
+        "status": "measured",
+        "value": 0.1332,
+        "unit": "ECE",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full/nfcorpus-full-run.json",
+        "note": ""
+      }
+    },
+    {
+      "dataset": "fiqa",
+      "status": "measured",
+      "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full-fiqa/fiqa-full-run.json",
+      "queries": {
+        "status": "measured",
+        "value": 648,
+        "unit": "queries",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full-fiqa/fiqa-full-run.json",
+        "note": ""
+      },
+      "bm25_ndcg10": {
+        "status": "measured",
+        "value": 0.2382,
+        "unit": "nDCG@10",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full-fiqa/fiqa-full-run.json",
+        "note": ""
+      },
+      "rerank_ndcg10": {
+        "status": "measured",
+        "value": 0.3638,
+        "unit": "nDCG@10",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full-fiqa/fiqa-full-run.json",
+        "note": ""
+      },
+      "wins": {
+        "status": "measured",
+        "value": 249,
+        "unit": "",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full-fiqa/fiqa-full-run.json",
+        "note": ""
+      },
+      "ties": {
+        "status": "measured",
+        "value": 342,
+        "unit": "",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full-fiqa/fiqa-full-run.json",
+        "note": ""
+      },
+      "losses": {
+        "status": "measured",
+        "value": 57,
+        "unit": "",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full-fiqa/fiqa-full-run.json",
+        "note": ""
+      },
+      "cost_usd": {
+        "status": "measured",
+        "value": 0.6375,
+        "unit": "USD",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full-fiqa/fiqa-full-run.json",
+        "note": ""
+      },
+      "wall_s_p50": {
+        "status": "measured",
+        "value": 1.23,
+        "unit": "s",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full-fiqa/fiqa-full-run.json",
+        "note": ""
+      },
+      "wall_s_p95": {
+        "status": "measured",
+        "value": 1.39,
+        "unit": "s",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full-fiqa/fiqa-full-run.json",
+        "note": ""
+      },
+      "raw_ece": {
+        "status": "measured",
+        "value": 0.3109,
+        "unit": "ECE",
+        "source": "benchmarks/beir-hybrid/results/2026-09-20-rerank-full-fiqa/fiqa-full-run.json",
+        "note": ""
+      }
+    }
+  ],
+  "decisions_calibration": {
+    "status": "measured",
+    "source": "benchmarks/decisions-calibration/results/2026-09-30-pairlevel-fiqa/gate.json",
+    "pairs_total": {
+      "status": "measured",
+      "value": 19440,
+      "unit": "pairs",
+      "source": "benchmarks/decisions-calibration/results/2026-09-30-pairlevel-fiqa/gate.json",
+      "note": ""
+    },
+    "raw_held_out_ece": {
+      "status": "measured",
+      "value": 0.2872,
+      "unit": "ECE",
+      "source": "benchmarks/decisions-calibration/results/2026-09-30-pairlevel-fiqa/gate.json",
+      "note": ""
+    },
+    "isotonic_held_out_ece": {
+      "status": "measured",
+      "value": 0.0088,
+      "unit": "ECE",
+      "source": "benchmarks/decisions-calibration/results/2026-09-30-pairlevel-fiqa/gate.json",
+      "note": ""
+    },
+    "gate_threshold": {
+      "status": "measured",
+      "value": 0.1,
+      "unit": "ECE",
+      "source": "benchmarks/decisions-calibration/results/2026-09-30-pairlevel-fiqa/gate.json",
+      "note": ""
+    },
+    "meets_gate": {
+      "status": "measured",
+      "value": true,
+      "unit": "",
+      "source": "benchmarks/decisions-calibration/results/2026-09-30-pairlevel-fiqa/gate.json",
+      "note": ""
+    }
+  },
+  "harness_matrix": {
+    "status": "measured",
+    "source": "scripts/bench/harness-eval/results/release-16harness-10uc-matrix.json",
+    "harnesses_tested": {
+      "status": "measured",
+      "value": 16,
+      "unit": "harnesses",
+      "source": "scripts/bench/harness-eval/results/release-16harness-10uc-matrix.json",
+      "note": ""
+    },
+    "all_passed": {
+      "status": "measured",
+      "value": true,
+      "unit": "",
+      "source": "scripts/bench/harness-eval/results/release-16harness-10uc-matrix.json",
+      "note": ""
+    },
+    "raw_json_tokens": {
+      "status": "measured",
+      "value": 5785,
+      "unit": "o200k_base",
+      "source": "scripts/bench/harness-eval/results/release-16harness-10uc-matrix.json",
+      "note": ""
+    },
+    "cli_prose_tokens": {
+      "status": "measured",
+      "value": 1041,
+      "unit": "o200k_base",
+      "source": "scripts/bench/harness-eval/results/release-16harness-10uc-matrix.json",
+      "note": ""
+    },
+    "leane_default_tokens": {
+      "status": "measured",
+      "value": 686,
+      "unit": "o200k_base",
+      "source": "scripts/bench/harness-eval/results/release-16harness-10uc-matrix.json",
+      "note": ""
+    },
+    "leane_vs_json_saved_pct": {
+      "status": "measured",
+      "value": 88.1,
+      "unit": "%",
+      "source": "scripts/bench/harness-eval/results/release-16harness-10uc-matrix.json",
+      "note": ""
+    },
+    "leane_vs_prose_saved_pct": {
+      "status": "measured",
+      "value": 34.1,
+      "unit": "%",
+      "source": "scripts/bench/harness-eval/results/release-16harness-10uc-matrix.json",
+      "note": ""
+    }
+  },
+  "engine_vs_elasticsearch": {
+    "status": "measured",
+    "source": "demo/playbooks/SCORECARD.md",
+    "wins": {
+      "status": "measured",
+      "value": 55,
+      "unit": "",
+      "source": "demo/playbooks/SCORECARD.md",
+      "note": ""
+    },
+    "ties": {
+      "status": "measured",
+      "value": 26,
+      "unit": "",
+      "source": "demo/playbooks/SCORECARD.md",
+      "note": ""
+    },
+    "losses": {
+      "status": "measured",
+      "value": 4,
+      "unit": "",
+      "source": "demo/playbooks/SCORECARD.md",
+      "note": ""
+    },
+    "na": {
+      "status": "measured",
+      "value": 3,
+      "unit": "",
+      "source": "demo/playbooks/SCORECARD.md",
+      "note": ""
+    },
+    "ingest_docs_per_sec_xerj": {
+      "status": "measured",
+      "value": "191,286",
+      "unit": "docs/s",
+      "source": "demo/playbooks/SCORECARD.md",
+      "note": ""
+    },
+    "ingest_docs_per_sec_es": {
+      "status": "measured",
+      "value": "111,073",
+      "unit": "docs/s",
+      "source": "demo/playbooks/SCORECARD.md",
+      "note": ""
+    },
+    "knn_p50_ms_xerj": {
+      "status": "measured",
+      "value": "1.76",
+      "unit": "ms",
+      "source": "demo/playbooks/SCORECARD.md",
+      "note": ""
+    },
+    "knn_p50_ms_es": {
+      "status": "measured",
+      "value": "2.08",
+      "unit": "ms",
+      "source": "demo/playbooks/SCORECARD.md",
+      "note": ""
+    },
+    "knn_recall_at_10_xerj": {
+      "status": "measured",
+      "value": "100.0%",
+      "unit": "",
+      "source": "demo/playbooks/SCORECARD.md",
+      "note": ""
+    },
+    "index_size_xerj": {
+      "status": "measured",
+      "value": "176.2 MB",
+      "unit": "",
+      "source": "demo/playbooks/SCORECARD.md",
+      "note": ""
+    },
+    "index_size_es": {
+      "status": "measured",
+      "value": "283.0 MB",
+      "unit": "",
+      "source": "demo/playbooks/SCORECARD.md",
+      "note": ""
+    },
+    "loss_rows": [
+      {
+        "dimension": "mixed match_all (p99 ms, under write) [iso-load open-loop 40,000/s: XERJ ach 39,626/s, ES ach 39,688/s]",
+        "xerj": "13.57",
+        "es": "3.45",
+        "ratio": "0.25\u00d7",
+        "verdict": "LOSE"
+      },
+      {
+        "dimension": "mixed bool (p99 ms, under write) [iso-load open-loop 40,000/s: XERJ ach 39,626/s, ES ach 39,688/s]",
+        "xerj": "13.45",
+        "es": "6.76",
+        "ratio": "0.50\u00d7",
+        "verdict": "LOSE"
+      },
+      {
+        "dimension": "mixed range (p99 ms, under write) [iso-load open-loop 40,000/s: XERJ ach 39,626/s, ES ach 39,688/s]",
+        "xerj": "10.27",
+        "es": "3.68",
+        "ratio": "0.36\u00d7",
+        "verdict": "LOSE"
+      },
+      {
+        "dimension": "mixed terms (p99 ms, under write) [iso-load open-loop 40,000/s: XERJ ach 39,626/s, ES ach 39,688/s]",
+        "xerj": "10.74",
+        "es": "3.57",
+        "ratio": "0.33\u00d7",
+        "verdict": "LOSE"
+      }
+    ]
+  }
+}

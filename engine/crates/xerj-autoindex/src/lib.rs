@@ -11,6 +11,7 @@
 )]
 
 pub mod archive;
+pub mod bench_agent;
 pub mod budget;
 pub mod catalog;
 pub mod cli;

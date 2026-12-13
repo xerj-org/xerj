@@ -49,9 +49,11 @@
 #   scripts/verify-release.sh v1.0.0-rc.13     # a specific tag
 #   scripts/verify-release.sh --keep           # keep the download dir
 #   scripts/verify-release.sh --no-smoke       # checksums + versions only
+#   scripts/verify-release.sh --verify-cosign  # also verify Sigstore Cosign bundles (#1794)
 #
 # Requires: gh (authenticated), curl, tar, sha256sum|shasum, unzip for the
-# Windows archives, and dpkg-deb (or ar) for the .deb assets.
+# Windows archives, dpkg-deb (or ar) for the .deb assets, and cosign when
+# --verify-cosign is passed.
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
 
@@ -59,16 +61,18 @@ REPO="${XERJ_REPO:-xerj-org/xerj}"
 TAG=""
 KEEP=0
 DO_SMOKE=1
+VERIFY_COSIGN=0
 WORKDIR=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --keep)     KEEP=1 ;;
-    --no-smoke) DO_SMOKE=0 ;;
-    --repo)     REPO="$2"; shift ;;
-    -h|--help)  awk 'NR>1 && /^#/ {sub(/^# ?/, ""); print; next} NR>1 {exit}' "$0"; exit 0 ;;
-    -*)         echo "unknown flag: $1" >&2; exit 2 ;;
-    *)          TAG="$1" ;;
+    --keep)          KEEP=1 ;;
+    --no-smoke)      DO_SMOKE=0 ;;
+    --verify-cosign) VERIFY_COSIGN=1 ;;
+    --repo)          REPO="$2"; shift ;;
+    -h|--help)       awk 'NR>1 && /^#/ {sub(/^# ?/, ""); print; next} NR>1 {exit}' "$0"; exit 0 ;;
+    -*)              echo "unknown flag: $1" >&2; exit 2 ;;
+    *)               TAG="$1" ;;
   esac
   shift
 done
@@ -190,6 +194,9 @@ PY
 }
 
 command -v gh >/dev/null 2>&1 || { echo "gh is required" >&2; exit 2; }
+if [ "$VERIFY_COSIGN" = 1 ]; then
+  command -v cosign >/dev/null 2>&1 || { echo "cosign is required for --verify-cosign" >&2; exit 2; }
+fi
 
 # ── resolve the tag ──────────────────────────────────────────────────────────
 if [ -z "$TAG" ]; then
@@ -249,6 +256,37 @@ for a in $ARCHIVES; do
     fail "$a — published $want, downloaded $got"
   fi
 done
+
+if [ "$VERIFY_COSIGN" = 1 ]; then
+  step "3b. Sigstore Cosign signatures (#1794)"
+  COSIGN_ISSUER="https://token.actions.githubusercontent.com"
+  # Escape regex metacharacters in REPO (e.g. dots in org/repo names).
+  REPO_REGEX=$(printf '%s' "$REPO" | sed 's/[.[\*^$()+?{|]/\\&/g')
+  COSIGN_ID_REGEX="^https://github\\.com/${REPO_REGEX}/\\.github/workflows/release\\.yml@refs/tags/"
+  COSIGN_TARGETS="$ARCHIVES"
+  if [ -f "SHA256SUMS" ]; then
+    COSIGN_TARGETS="SHA256SUMS
+$ARCHIVES"
+  else
+    fail "SHA256SUMS — missing from release assets"
+  fi
+  for f in $COSIGN_TARGETS; do
+    bundle="${f}.sigstore.json"
+    if [ ! -f "$bundle" ]; then
+      fail "$f — no ${bundle} Sigstore bundle published"
+      continue
+    fi
+    if cosign verify-blob \
+      --bundle "$bundle" \
+      --certificate-oidc-issuer "$COSIGN_ISSUER" \
+      --certificate-identity-regexp "$COSIGN_ID_REGEX" \
+      "$f" >/dev/null 2>&1; then
+      pass "$f  cosign verified (${bundle})"
+    else
+      fail "$f — cosign signature verification failed for ${bundle}"
+    fi
+  done
+fi
 
 step "4. archive contents"
 for a in $ARCHIVES; do
@@ -468,10 +506,14 @@ step "verdict"
 # step 6 that silently never executed, is not something anyone asked for, so it
 # fails closed rather than being rounded up into a PASS this run did not earn.
 if [ "$FAILURES" -eq 0 ] && [ "$SKIPPED_TARGETS" -eq 0 ] && [ "$SKIPPED_SMOKE" -eq 0 ]; then
+  cosign_note=""
+  if [ "$VERIFY_COSIGN" = 1 ]; then
+    cosign_note=" + Sigstore Cosign signatures"
+  fi
   if [ "$SMOKED" = 1 ]; then
-    scope="checksums and versions verified on $TOTAL_TARGETS/$TOTAL_TARGETS targets, plus a live search"
+    scope="checksums${cosign_note} and versions verified on $TOTAL_TARGETS/$TOTAL_TARGETS targets, plus a live search"
   else
-    scope="checksums and versions verified on $TOTAL_TARGETS/$TOTAL_TARGETS targets — NO binary was executed (--no-smoke), so nothing here says it runs"
+    scope="checksums${cosign_note} and versions verified on $TOTAL_TARGETS/$TOTAL_TARGETS targets — NO binary was executed (--no-smoke), so nothing here says it runs"
   fi
   printf '  %sPASS%s  %s: %s\n' "$GRN" "$RST" "$TAG" "$scope"
   exit 0

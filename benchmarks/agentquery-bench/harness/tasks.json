@@ -1,0 +1,171 @@
+{
+  "schema_version": "agentquery-bench-tasks-v1",
+  "target_repo_rel": "engine/crates/xerj-autoindex/src",
+  "description": "Curated 18-task AgentQuery-Bench suite grounded in engine/crates/xerj-autoindex/src (definitions, cross-file references, multi-term code/error search, and negative controls).",
+  "tasks": [
+    {
+      "id": "def-bulk-admission",
+      "kind": "definition",
+      "query": "BulkAdmission",
+      "grep_pattern": "BulkAdmission",
+      "expected_files": ["esclient.rs"],
+      "expected_locations": ["esclient.rs:471"],
+      "description": "Locate struct BulkAdmission controlling bulk request backpressure."
+    },
+    {
+      "id": "def-vectors-mode",
+      "kind": "definition",
+      "query": "VectorsMode",
+      "grep_pattern": "VectorsMode",
+      "expected_files": ["cli.rs"],
+      "expected_locations": ["cli.rs:41"],
+      "description": "Locate enum VectorsMode for inline/deferred semantic vector backfill."
+    },
+    {
+      "id": "def-query-metrics",
+      "kind": "definition",
+      "query": "QueryMetrics",
+      "grep_pattern": "QueryMetrics",
+      "expected_files": ["eval.rs"],
+      "expected_locations": ["eval.rs:75"],
+      "description": "Locate struct QueryMetrics storing per-query nDCG/recall/MRR."
+    },
+    {
+      "id": "def-resolved-prefix",
+      "kind": "definition",
+      "query": "ResolvedPrefix",
+      "grep_pattern": "ResolvedPrefix",
+      "expected_files": ["search.rs"],
+      "expected_locations": ["search.rs:1263"],
+      "description": "Locate struct ResolvedPrefix normalizing index prefixes."
+    },
+    {
+      "id": "def-staleness-hint",
+      "kind": "definition",
+      "query": "StalenessHint",
+      "grep_pattern": "StalenessHint",
+      "expected_files": ["staleness.rs"],
+      "expected_locations": ["staleness.rs:75"],
+      "description": "Locate struct StalenessHint reporting stale indexed folders."
+    },
+    {
+      "id": "def-ignore-options",
+      "kind": "definition",
+      "query": "IgnoreOptions",
+      "grep_pattern": "IgnoreOptions",
+      "expected_files": ["ignore_rules.rs"],
+      "expected_locations": ["ignore_rules.rs:205"],
+      "description": "Locate struct IgnoreOptions configuring .gitignore/.xerjignore walking."
+    },
+    {
+      "id": "ref-staleness-hint",
+      "kind": "reference",
+      "query": "StalenessHint",
+      "grep_pattern": "StalenessHint",
+      "expected_files": ["def.rs", "freshness.rs", "search.rs", "staleness.rs"],
+      "expected_locations": ["staleness.rs:75"],
+      "description": "Find cross-file references to StalenessHint."
+    },
+    {
+      "id": "ref-ignore-options",
+      "kind": "reference",
+      "query": "IgnoreOptions",
+      "grep_pattern": "IgnoreOptions",
+      "expected_files": [
+        "budget.rs",
+        "cli.rs",
+        "ignore_rules.rs",
+        "lib.rs",
+        "source.rs",
+        "staleness.rs",
+        "walk.rs"
+      ],
+      "expected_locations": ["ignore_rules.rs:205"],
+      "description": "Find cross-file references to IgnoreOptions across walker and CLI."
+    },
+    {
+      "id": "ref-vectors-mode",
+      "kind": "reference",
+      "query": "VectorsMode",
+      "grep_pattern": "VectorsMode",
+      "expected_files": ["cli.rs", "lib.rs"],
+      "expected_locations": ["cli.rs:41"],
+      "description": "Find cross-file references to VectorsMode."
+    },
+    {
+      "id": "ref-resolve-prefix",
+      "kind": "reference",
+      "query": "resolve_prefix",
+      "grep_pattern": "resolve_prefix",
+      "expected_files": ["def.rs", "eval.rs", "pack.rs", "search.rs", "status_cli.rs"],
+      "expected_locations": ["search.rs:1283"],
+      "description": "Find cross-file callers of resolve_prefix."
+    },
+    {
+      "id": "search-qrels-empty-error",
+      "kind": "search",
+      "query": "qrels file holds no judgments",
+      "expected_files": ["eval.rs"],
+      "expected_locations": ["eval.rs:128"],
+      "description": "Locate the exact error string for an empty qrels file."
+    },
+    {
+      "id": "search-already-indexed-msg",
+      "kind": "search",
+      "query": "already indexed; nothing new to send",
+      "expected_files": ["lib.rs"],
+      "expected_locations": ["lib.rs:143"],
+      "description": "Locate the no-op resume summary suffix message."
+    },
+    {
+      "id": "search-flood-stage-check",
+      "kind": "search",
+      "query": "flood-stage disk watermark fail fast",
+      "expected_files": ["flood.rs"],
+      "expected_locations": ["flood.rs:1"],
+      "description": "Multi-term conceptual search for flood-stage preflight protection."
+    },
+    {
+      "id": "search-transient-refresh-finalize-gate",
+      "kind": "search",
+      "query": "transient refresh finalize gate retry",
+      "expected_files": ["esclient.rs"],
+      "expected_locations": ["esclient.rs:91"],
+      "description": "Multi-term search for transient refresh HTTP retry policy."
+    },
+    {
+      "id": "search-declaration-preview-chars",
+      "kind": "search",
+      "query": "declaration preview signature characters",
+      "expected_files": ["def.rs"],
+      "expected_locations": ["def.rs:74"],
+      "description": "Multi-term search for declaration preview truncation logic."
+    },
+    {
+      "id": "search-deterministic-pack-merge",
+      "kind": "search",
+      "query": "resolve identity merge duplicates deterministic pack",
+      "expected_files": ["harvest/mod.rs"],
+      "expected_locations": ["harvest/mod.rs:60"],
+      "description": "Multi-term search for corpus harvest deterministic pack pipeline."
+    },
+    {
+      "id": "neg-absent-symbol",
+      "kind": "negative",
+      "query": "XerjNonExistentBenchSymbolAlpha9173",
+      "grep_pattern": "XerjNonExistentBenchSymbolAlpha9173",
+      "expected_files": [],
+      "expected_locations": [],
+      "description": "Negative control: nonexistent symbol must yield zero hits."
+    },
+    {
+      "id": "neg-absent-config-key",
+      "kind": "negative",
+      "query": "phantom_config_key_quantum_4821",
+      "grep_pattern": "phantom_config_key_quantum_4821",
+      "expected_files": [],
+      "expected_locations": [],
+      "description": "Negative control: nonexistent config key must yield zero hits."
+    }
+  ]
+}
