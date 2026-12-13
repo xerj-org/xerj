@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on computer-vision, ct-scan, data-augmentation queries this for how SeriesWorks/MedAugmentX implements it: Clinically-aware data augmentation for medical imaging AI \u2014 MRI, CT, X-ray & tomosynthesis. Masks, landmarks and 3D spacing stay in sync; in (selected work: tests, medaugmentx, examples)",
+ "domain": "an agent working on computer-vision, ct-scan, data-augmentation queries this for how SeriesWorks/MedAugmentX implements it: Clinically aware data augmentation for medical imaging AI. Build anatomically consistent and spatially reliable training datasets across MRI (selected work: tests, medaugmentx, examples)",
  "repos": [
   {
    "repo": "MedAugmentX",

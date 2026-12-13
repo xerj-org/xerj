@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on compiler, mib, snmp queries this for how tosumitdhaka/trishul-smi implements it: Fast pure-Python SNMP MIB compiler, linter & SARIF analyzer -- up to 7x faster than PySMI, with permissive vendor mode & JSON bundles",
+ "domain": "an agent working on mib, snmp, mib-compiler queries this for how tosumitdhaka/trishul-smi implements it: Python CLI and async library for compiling SNMP MIBs to JSON. Resolve OIDs, validate SMIv1/SMIv2 syntax, and export SARIF lint reports for C",
  "repos": [
   {
    "repo": "trishul-smi",
