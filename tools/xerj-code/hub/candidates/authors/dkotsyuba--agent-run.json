@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agents, claude, codex queries this for how DKotsyuba/agent-run implements it: Local supervisor for coding agents: durable async runs of Codex, Claude Code children with verified outcomes, quota tracking and workflows - (selected work: crates/agent-run, crates/agent-run-core, crates/agent-run-config)",
+ "domain": "an agent working on agents, claude, codex queries this for how DKotsyuba/agent-run implements it: Run Codex, Claude Code and OpenCode agents in the background. Track progress, resume work and verify results from a CLI or MCP (selected work: crates/agent-run, crates/agent-run-core, crates/agent-run-config)",
  "repos": [
   {
    "repo": "agent-run",
