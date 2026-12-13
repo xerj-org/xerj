@@ -2,8 +2,8 @@
  "corpus": "parthmule28--conformdag",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how parthmule28/conformdag implements it: parthmule28/conformdag (Python) (selected work: src/conformdag, tests)",
+ "shelf": "LAW",
+ "domain": "an agent working on airflow, data-engineering, policy-as-code queries this for how parthmule28/conformdag implements it: Checks Apache Airflow code against your team's own standards, without running it (selected work: src/conformdag, tests)",
  "repos": [
   {
    "repo": "conformdag",
