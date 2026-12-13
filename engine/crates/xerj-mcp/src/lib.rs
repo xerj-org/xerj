@@ -150,6 +150,7 @@ mod answer;
 mod batch;
 mod batch_cli;
 mod budget;
+mod callgraph;
 mod def;
 mod floor;
 mod http;
@@ -167,6 +168,7 @@ mod trace;
 mod vectors;
 
 pub use batch_cli::run_batch_cli;
+pub use callgraph::CallgraphCliKind;
 pub use http::{HttpOptions, READ_ONLY_TOOLS as HTTP_READ_ONLY_TOOLS};
 pub use prefetch::run_prefetch_cli;
 pub use profile::{core_specs, lean_specs, CORE_PROFILE_TOOLS, DEFAULT_TOOLS, TOOLS_ENV};
@@ -1486,13 +1488,86 @@ pub fn served_tool_specs() -> Value {
     }
 }
 
+/// CLI entry point for `xerj callers`, `xerj callees`, and `xerj impact` (#1791).
+/// Reuses `xerj-mcp`'s shared local-node HTTP client and auth discovery; never starts a node.
+pub async fn run_callgraph_cli(kind: CallgraphCliKind, args: &[String]) -> i32 {
+    if args.iter().any(|s| s == "--help" || s == "-h") {
+        print!("{}", callgraph::cli_help(kind));
+        return 0;
+    }
+    let opts = match callgraph::parse_cli_options(kind, args) {
+        Ok(o) => o,
+        Err(e) => {
+            eprintln!("error: {e}");
+            return 2;
+        }
+    };
+    let label = match kind {
+        CallgraphCliKind::Callers => "xerj callers",
+        CallgraphCliKind::Callees => "xerj callees",
+        CallgraphCliKind::Impact => "xerj impact",
+    };
+    let base_url = opts
+        .url
+        .or_else(|| std::env::var("XERJ_URL").ok())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(xerj_common::localnode::default_url)
+        .trim_end_matches('/')
+        .to_string();
+    xerj_common::localnode::ensure_for_cli(label, &base_url);
+    let (auth, found) = resolve_auth(opts.auth, std::env::var("XERJ_AUTH").ok(), &base_url);
+    if let Some(found) = found {
+        eprintln!(
+            "{label}: using local admin key at {} ({})",
+            found.path.display(),
+            found.provenance()
+        );
+        if let Some(warning) = found.foreign_warning("--auth or XERJ_AUTH") {
+            eprintln!("{label}: warning: {warning}");
+        }
+    }
+    let client = match node_http_builder(&base_url)
+        .timeout(REQUEST_TIMEOUT)
+        .build()
+    {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("error: {e}");
+            return 1;
+        }
+    };
+    let ctx = Ctx {
+        client,
+        base_url,
+        auth,
+    };
+    let result = match kind {
+        CallgraphCliKind::Callers => callgraph::run_callers(&ctx, &opts.args).await,
+        CallgraphCliKind::Callees => callgraph::run_callees(&ctx, &opts.args).await,
+        CallgraphCliKind::Impact => callgraph::run_impact(&ctx, &opts.args).await,
+    };
+    let text = result["content"][0]["text"].as_str().unwrap_or_default();
+    if result["isError"] == true {
+        eprintln!("error: {text}");
+        1
+    } else {
+        println!("{text}");
+        0
+    }
+}
+
 /// [`tool_specs`] with the hub tools forced in or out. Tests use this so they
 /// do not have to mutate `XERJ_HUB_PUBKEY`, which is process-global.
 pub fn tool_specs_with(include_hub: bool) -> Value {
-    let mut specs = json!([
+    let mut list = vec![
         def::spec(),
         references::spec(),
+        callgraph::callers_spec(),
+        callgraph::callees_spec(),
+        callgraph::impact_spec(),
         batch::spec(),
+    ];
+    let rest = json!([
         {
             "name": "xerj_search",
             "description":
@@ -2322,12 +2397,13 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
             }
         }
     ]);
-    if include_hub {
-        if let Value::Array(tools) = &mut specs {
-            tools.extend(hub::specs());
-        }
+    if let Value::Array(more) = rest {
+        list.extend(more);
     }
-    specs
+    if include_hub {
+        list.extend(hub::specs());
+    }
+    Value::Array(list)
 }
 
 /// [`served_tool_specs`] followed by one descriptor per registered recipe, each
@@ -3106,8 +3182,11 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
             // before the token budget, then attaches the hint after it.
             return def::run(ctx, &args).await;
         }
-        // #1791: exact-identifier occurrences minus definitions.
+        // #1791: exact-identifier references and AST call-graph queries.
         "xerj_references" => return references::run(ctx, &args).await,
+        "xerj_callers" => return callgraph::run_callers(ctx, &args).await,
+        "xerj_callees" => return callgraph::run_callees(ctx, &args).await,
+        "xerj_impact" => return callgraph::run_impact(ctx, &args).await,
         // Keep the batch state machine off the shared dispatcher future's
         // stack: single-item tools must not inherit its larger frame.
         "xerj_batch_search" => return Box::pin(batch::run(ctx, &args)).await,
@@ -5449,7 +5528,15 @@ fn search_match_query(name: &str, args: &Value) -> Option<String> {
 /// `index_stale` hint: passages (`xerj_search`, #2345) and definitions
 /// (`xerj_def`, #2426).
 fn staleness_checked(name: &str) -> bool {
-    matches!(name, "xerj_search" | "xerj_def" | "xerj_references")
+    matches!(
+        name,
+        "xerj_search"
+            | "xerj_def"
+            | "xerj_references"
+            | "xerj_callers"
+            | "xerj_callees"
+            | "xerj_impact"
+    )
 }
 
 /// Catalog + mtime check for `xerj_search` and `xerj_def`, after the lookup
@@ -7500,7 +7587,10 @@ mod tests {
                 assert!(d.contains("ordered item outcomes"), "{d}");
                 assert!(d.contains("Refuses"), "{d}");
                 assert_eq!(prop["minimum"], token_budget::MIN_MAX_TOKENS);
-            } else if name == "xerj_references" {
+            } else if matches!(
+                name,
+                "xerj_references" | "xerj_callers" | "xerj_callees" | "xerj_impact"
+            ) {
                 // #1791: trims its own page from the end, not locator-only.
                 let d = prop["description"].as_str().expect("described");
                 assert!(d.contains(token_budget::TOKENIZER_NAME), "{d}");
@@ -8844,12 +8934,15 @@ mod tests {
             .iter()
             .map(|t| t["name"].as_str().unwrap())
             .collect();
-        assert_eq!(names.len(), 25);
+        assert_eq!(names.len(), 28);
         for n in [
             "xerj_sources",
             "xerj_def",
-            // #1791: exact-identifier references.
+            // #1791: exact-identifier references + AST call-graph queries.
             "xerj_references",
+            "xerj_callers",
+            "xerj_callees",
+            "xerj_impact",
             "xerj_search",
             "xerj_semantic_search",
             "xerj_vector_search",
@@ -9107,23 +9200,23 @@ mod tests {
                 .collect()
         };
         let without = names(false);
-        assert_eq!(without.len(), 22, "{without:?}");
+        assert_eq!(without.len(), 25, "{without:?}");
         assert!(
             without.iter().all(|n| !n.starts_with("xerj_hub_")),
             "{without:?}"
         );
         let with = names(true);
-        assert_eq!(with.len(), 25, "{with:?}");
+        assert_eq!(with.len(), 28, "{with:?}");
         for n in ["xerj_hub_find", "xerj_hub_def", "xerj_hub_ask"] {
             assert!(with.iter().any(|name| name == n), "missing {n}");
         }
 
         let help = tools_paragraph(false);
-        assert!(help.contains("proxies 22 tools"), "{help}");
+        assert!(help.contains("proxies 25 tools"), "{help}");
         assert!(!help.contains("xerj_hub_"), "{help}");
         assert!(help.contains("~/xerj-data"), "{help}");
         let help = tools_paragraph(true);
-        assert!(help.contains("proxies 25 tools"), "{help}");
+        assert!(help.contains("proxies 28 tools"), "{help}");
         assert!(help.contains("xerj_hub_ask"), "{help}");
         assert!(help.contains("serves 3 Corpus Hub tools"), "{help}");
     }

@@ -8,65 +8,83 @@
   "catalogs": {
     "with_hub_key": {
       "total": {
-        "tools": 25,
-        "bytes": 68595,
-        "o200k_base": 15863,
-        "cl100k_base": 15857
+        "tools": 28,
+        "bytes": 76742,
+        "o200k_base": 17964,
+        "cl100k_base": 17949
       },
       "per_tool": [
         {
           "name": "xerj_def",
-          "bytes": 3610,
-          "o200k_base": 813,
-          "cl100k_base": 818
+          "bytes": 4256,
+          "o200k_base": 1008,
+          "cl100k_base": 1012
         },
         {
           "name": "xerj_references",
-          "bytes": 2397,
-          "o200k_base": 565,
-          "cl100k_base": 564
+          "bytes": 2366,
+          "o200k_base": 557,
+          "cl100k_base": 556
+        },
+        {
+          "name": "xerj_callers",
+          "bytes": 1838,
+          "o200k_base": 433,
+          "cl100k_base": 432
+        },
+        {
+          "name": "xerj_callees",
+          "bytes": 1843,
+          "o200k_base": 435,
+          "cl100k_base": 438
+        },
+        {
+          "name": "xerj_impact",
+          "bytes": 1954,
+          "o200k_base": 469,
+          "cl100k_base": 466
         },
         {
           "name": "xerj_batch_search",
-          "bytes": 3835,
-          "o200k_base": 850,
-          "cl100k_base": 854
+          "bytes": 3859,
+          "o200k_base": 855,
+          "cl100k_base": 859
         },
         {
           "name": "xerj_search",
-          "bytes": 10642,
-          "o200k_base": 2519,
-          "cl100k_base": 2529
+          "bytes": 12232,
+          "o200k_base": 2947,
+          "cl100k_base": 2954
         },
         {
           "name": "xerj_semantic_search",
-          "bytes": 2668,
-          "o200k_base": 600,
-          "cl100k_base": 602
+          "bytes": 2241,
+          "o200k_base": 516,
+          "cl100k_base": 518
         },
         {
           "name": "xerj_vector_search",
-          "bytes": 2725,
-          "o200k_base": 622,
-          "cl100k_base": 621
+          "bytes": 2191,
+          "o200k_base": 509,
+          "cl100k_base": 507
         },
         {
           "name": "xerj_hybrid_search",
-          "bytes": 7490,
-          "o200k_base": 1776,
-          "cl100k_base": 1775
+          "bytes": 7041,
+          "o200k_base": 1686,
+          "cl100k_base": 1684
         },
         {
           "name": "xerj_memory_store",
-          "bytes": 964,
-          "o200k_base": 211,
-          "cl100k_base": 211
+          "bytes": 1088,
+          "o200k_base": 238,
+          "cl100k_base": 239
         },
         {
           "name": "xerj_memory_recall",
-          "bytes": 3705,
-          "o200k_base": 859,
-          "cl100k_base": 854
+          "bytes": 3362,
+          "o200k_base": 786,
+          "cl100k_base": 780
         },
         {
           "name": "xerj_brain_ego",
@@ -100,9 +118,9 @@
         },
         {
           "name": "xerj_index_budget",
-          "bytes": 1859,
-          "o200k_base": 410,
-          "cl100k_base": 414
+          "bytes": 1926,
+          "o200k_base": 429,
+          "cl100k_base": 434
         },
         {
           "name": "xerj_autoindex_remove",
@@ -124,9 +142,9 @@
         },
         {
           "name": "xerj_code_search",
-          "bytes": 3412,
-          "o200k_base": 783,
-          "cl100k_base": 778
+          "bytes": 3291,
+          "o200k_base": 785,
+          "cl100k_base": 779
         },
         {
           "name": "xerj_plan",
@@ -136,15 +154,15 @@
         },
         {
           "name": "xerj_field_report",
-          "bytes": 2551,
-          "o200k_base": 607,
-          "cl100k_base": 612
+          "bytes": 3727,
+          "o200k_base": 887,
+          "cl100k_base": 891
         },
         {
           "name": "xerj_corpus_feedback",
-          "bytes": 2753,
-          "o200k_base": 668,
-          "cl100k_base": 667
+          "bytes": 3540,
+          "o200k_base": 844,
+          "cl100k_base": 845
         },
         {
           "name": "xerj_hub_find",
@@ -168,65 +186,83 @@
     },
     "no_hub_key": {
       "total": {
-        "tools": 22,
-        "bytes": 64158,
-        "o200k_base": 14837,
-        "cl100k_base": 14837
+        "tools": 25,
+        "bytes": 72305,
+        "o200k_base": 16938,
+        "cl100k_base": 16929
       },
       "per_tool": [
         {
           "name": "xerj_def",
-          "bytes": 3610,
-          "o200k_base": 813,
-          "cl100k_base": 818
+          "bytes": 4256,
+          "o200k_base": 1008,
+          "cl100k_base": 1012
         },
         {
           "name": "xerj_references",
-          "bytes": 2397,
-          "o200k_base": 565,
-          "cl100k_base": 564
+          "bytes": 2366,
+          "o200k_base": 557,
+          "cl100k_base": 556
+        },
+        {
+          "name": "xerj_callers",
+          "bytes": 1838,
+          "o200k_base": 433,
+          "cl100k_base": 432
+        },
+        {
+          "name": "xerj_callees",
+          "bytes": 1843,
+          "o200k_base": 435,
+          "cl100k_base": 438
+        },
+        {
+          "name": "xerj_impact",
+          "bytes": 1954,
+          "o200k_base": 469,
+          "cl100k_base": 466
         },
         {
           "name": "xerj_batch_search",
-          "bytes": 3835,
-          "o200k_base": 850,
-          "cl100k_base": 854
+          "bytes": 3859,
+          "o200k_base": 855,
+          "cl100k_base": 859
         },
         {
           "name": "xerj_search",
-          "bytes": 10642,
-          "o200k_base": 2519,
-          "cl100k_base": 2529
+          "bytes": 12232,
+          "o200k_base": 2947,
+          "cl100k_base": 2954
         },
         {
           "name": "xerj_semantic_search",
-          "bytes": 2668,
-          "o200k_base": 600,
-          "cl100k_base": 602
+          "bytes": 2241,
+          "o200k_base": 516,
+          "cl100k_base": 518
         },
         {
           "name": "xerj_vector_search",
-          "bytes": 2725,
-          "o200k_base": 622,
-          "cl100k_base": 621
+          "bytes": 2191,
+          "o200k_base": 509,
+          "cl100k_base": 507
         },
         {
           "name": "xerj_hybrid_search",
-          "bytes": 7490,
-          "o200k_base": 1776,
-          "cl100k_base": 1775
+          "bytes": 7041,
+          "o200k_base": 1686,
+          "cl100k_base": 1684
         },
         {
           "name": "xerj_memory_store",
-          "bytes": 964,
-          "o200k_base": 211,
-          "cl100k_base": 211
+          "bytes": 1088,
+          "o200k_base": 238,
+          "cl100k_base": 239
         },
         {
           "name": "xerj_memory_recall",
-          "bytes": 3705,
-          "o200k_base": 859,
-          "cl100k_base": 854
+          "bytes": 3362,
+          "o200k_base": 786,
+          "cl100k_base": 780
         },
         {
           "name": "xerj_brain_ego",
@@ -260,9 +296,9 @@
         },
         {
           "name": "xerj_index_budget",
-          "bytes": 1859,
-          "o200k_base": 410,
-          "cl100k_base": 414
+          "bytes": 1926,
+          "o200k_base": 429,
+          "cl100k_base": 434
         },
         {
           "name": "xerj_autoindex_remove",
@@ -284,9 +320,9 @@
         },
         {
           "name": "xerj_code_search",
-          "bytes": 3412,
-          "o200k_base": 783,
-          "cl100k_base": 778
+          "bytes": 3291,
+          "o200k_base": 785,
+          "cl100k_base": 779
         },
         {
           "name": "xerj_plan",
@@ -296,15 +332,15 @@
         },
         {
           "name": "xerj_field_report",
-          "bytes": 2551,
-          "o200k_base": 607,
-          "cl100k_base": 612
+          "bytes": 3727,
+          "o200k_base": 887,
+          "cl100k_base": 891
         },
         {
           "name": "xerj_corpus_feedback",
-          "bytes": 2753,
-          "o200k_base": 668,
-          "cl100k_base": 667
+          "bytes": 3540,
+          "o200k_base": 844,
+          "cl100k_base": 845
         }
       ]
     }

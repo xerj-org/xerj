@@ -190,12 +190,13 @@ tunnel). Verify: `tools/list` over HTTP returns 6 read-only tools by default and
 15 with `--tools all`.
 Setup: `landing/docs/agents/endpoints.html#remote-mcp`.
 
-Twenty-five tools: `xerj_search`, `xerj_semantic_search`, `xerj_vector_search`,
+Twenty-eight tools: `xerj_search`, `xerj_semantic_search`, `xerj_vector_search`,
 `xerj_hybrid_search`, `xerj_memory_store`, `xerj_memory_recall`,
 `xerj_brain_overview`, `xerj_brain_ego`, `xerj_brain_link`, `xerj_brain_unlink`,
 `xerj_plan`, `xerj_map`, `xerj_status`, `xerj_code_search`, `xerj_index_budget`,
 `xerj_autoindex_remove`, `xerj_field_report`, `xerj_corpus_feedback`,
-`xerj_hub_find`, `xerj_hub_def`, `xerj_hub_ask`, `xerj_def`, `xerj_references`, `xerj_batch_search`, `xerj_sources`.
+`xerj_hub_find`, `xerj_hub_def`, `xerj_hub_ask`, `xerj_def`, `xerj_references`,
+`xerj_callers`, `xerj_callees`, `xerj_impact`, `xerj_batch_search`, `xerj_sources`.
 The default `tools/list` shows ten of them: `xerj_search`, `xerj_def`,
 `xerj_status`, `xerj_map`, `xerj_memory_store`, `xerj_memory_recall`,
 `xerj_hub_ask`, `xerj_hub_def`, `xerj_hub_find` and `xerj_field_report`.
@@ -243,6 +244,8 @@ found and returns every indexed line that names it, definitions listed apart.
 It is lexical, not a call graph: comments and strings count, and a call
 through an alias does not. Contract: `landing/docs/agents/endpoints.html#references`.
 
+`xerj_callers`, `xerj_callees`, and `xerj_impact` (on main, after rc.107; listed with `--tools all`, also CLI `xerj callers` / `xerj callees` / `xerj impact`) query tree-sitter AST direct call edges indexed on function/method symbol docs (`callees`, `call_sites`; comments and string literals excluded; dynamic dispatch, function pointers, and trait objects are not statically resolved). On older indices lacking `callees`, `xerj_callers` and `xerj_impact` fall back explicitly with `mode: "lexical_fallback"`.
+
 The remaining seven are not proxies either. `xerj_index_budget` counts a folder
 and estimates its index against the node's flood-stage budget before
 `xerj autoindex` hashes anything; it does not index. `xerj_autoindex_remove`
@@ -251,13 +254,13 @@ true. `xerj_field_report` files an agent field report (a GitHub PR first, the
 `/api/field-report` endpoint when GitHub is unavailable). `xerj_corpus_feedback`
 rates a hub corpus. `xerj_hub_find`, `xerj_hub_def` and `xerj_hub_ask` answer
 from Corpus Hub packs already on the machine, the `xerj ask` flow. A binary with
-no hub key omits the three hub tools and serves twenty-two.
+no hub key omits the three hub tools and serves twenty-five.
 
 One more tool, `xerj_facts_ask` (release binaries only, not in the public
 build), is a thin, read-only proxy of `POST /_facts/{ns}/_ask` — question in,
 the engine's verified answer out, same contract as the HTTP call. `xerj mcp` lists it only when the node it proxies
 was started with `--facts-model-dir` (a default node keeps the published
-twenty-five; `XERJ_MCP_FACTS=on|off` decides instead of probing). Verify: the
+twenty-eight; `XERJ_MCP_FACTS=on|off` decides instead of probing). Verify: the
 tool list carries `xerj_facts_ask` after the node is started with the flag.
 
 Two honesty notes that bind how you describe results: `xerj_semantic_search`

@@ -3892,6 +3892,16 @@ fn main() -> Result<()> {
         let rt = build_runtime(2)?;
         std::process::exit(rt.block_on(xerj_mcp::run_batch_cli(&args)));
     }
+    if let Some(kind) = match xerj_common::argv::subcommand().as_deref() {
+        Some("callers") => Some(xerj_mcp::CallgraphCliKind::Callers),
+        Some("callees") => Some(xerj_mcp::CallgraphCliKind::Callees),
+        Some("impact") => Some(xerj_mcp::CallgraphCliKind::Impact),
+        _ => None,
+    } {
+        let args = xerj_common::argv::args_after_subcommand();
+        let rt = build_runtime(2)?;
+        std::process::exit(rt.block_on(xerj_mcp::run_callgraph_cli(kind, &args)));
+    }
     if matches!(xerj_common::argv::subcommand().as_deref(), Some("init")) {
         let args = xerj_common::argv::args_after_subcommand();
         if args.first().is_some_and(|a| a == "hook") {
@@ -4948,14 +4958,14 @@ mod decide_flag_tests {
     #[test]
     fn help_counts_the_mcp_tools_actually_served() {
         // The count is `tool_specs()`, the same list `tools/list` returns:
-        // twenty-two without a hub key, twenty-five with the three hub tools
-        // (`xerj_references`, #1791, is the twenty-second).
+        // twenty-five without a hub key, twenty-eight with the three hub tools
+        // (`xerj_callers`/`xerj_callees`/`xerj_impact`, #1791).
         let served = super::mcp_tool_count();
         if xerj_common::hub::hub_key_configured() {
-            assert_eq!(served, 25, "tool_specs() with a hub key: {served}");
+            assert_eq!(served, 28, "tool_specs() with a hub key: {served}");
         } else {
             assert_eq!(
-                served, 22,
+                served, 25,
                 "a no-key process must not count the hub tools it does not serve"
             );
         }

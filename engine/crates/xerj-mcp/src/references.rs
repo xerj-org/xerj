@@ -113,7 +113,7 @@ fn symbol_end_byte(b: u8) -> bool {
 
 /// A symbol is an identifier, optionally dotted or `::`-joined. No blanks:
 /// a phrase is a search, not a reference lookup.
-fn validate_symbol(symbol: &str) -> Result<&str, String> {
+pub(crate) fn validate_symbol(symbol: &str) -> Result<&str, String> {
     let s = symbol.trim();
     if s.is_empty() {
         return Err("`symbol` is required, for example {\"symbol\":\"activeDialog\"}".into());
@@ -133,7 +133,7 @@ fn validate_symbol(symbol: &str) -> Result<&str, String> {
 }
 
 /// The declared name a definition of `symbol` carries: its last segment.
-fn declared_name(symbol: &str) -> &str {
+pub(crate) fn declared_name(symbol: &str) -> &str {
     symbol.rsplit(['.', ':', '>']).next().unwrap_or(symbol)
 }
 
@@ -193,7 +193,7 @@ fn decls(src: &Value) -> Vec<Decl<'_>> {
         .unwrap_or_default()
 }
 
-fn hit_path(hit: &Value) -> String {
+pub(crate) fn hit_path(hit: &Value) -> String {
     let src = &hit["_source"];
     ["ax_path", "path", "title"]
         .iter()
@@ -391,7 +391,12 @@ pub(crate) fn text_indices(mapping: Option<&Value>) -> Option<Vec<(String, Vec<&
 /// The one term `field`'s analyzer makes of `symbol`, or nothing when it
 /// makes several (then an infix wildcard per term would match half the
 /// dictionary) or the analysis fails.
-async fn analyzed_term(ctx: &Ctx, index: &str, field: &str, symbol: &str) -> Vec<String> {
+pub(crate) async fn analyzed_term(
+    ctx: &Ctx,
+    index: &str,
+    field: &str,
+    symbol: &str,
+) -> Vec<String> {
     let result = engine_request(
         ctx,
         Method::Post,

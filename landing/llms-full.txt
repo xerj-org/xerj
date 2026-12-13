@@ -1443,11 +1443,11 @@ already indexed, and does not walk or index):
   OpenAI .................. https://xerj.org/docs/agents/schemas/openai-tools.json
   Anthropic ............... https://xerj.org/docs/agents/schemas/anthropic-tools.json
 The OpenAI and Anthropic files carry the six HTTP operations above; the MCP file
-carries twenty-five on main (those six plus xerj_status, xerj_sources, xerj_def, xerj_references, xerj_batch_search, xerj_brain_ego / _link / _unlink / _overview,
+carries twenty-eight on main (those six plus xerj_status, xerj_sources, xerj_def, xerj_references, xerj_callers, xerj_callees, xerj_impact, xerj_batch_search, xerj_brain_ego / _link / _unlink / _overview,
 xerj_map, xerj_code_search, xerj_plan, xerj_index_budget, xerj_autoindex_remove, xerj_field_report,
 xerj_corpus_feedback and the hub tools xerj_hub_find / _def / _ask) and is generated from a real
 tools/list of `xerj mcp --tools all`. A binary with no hub key omits the
-three hub tools and serves twenty-two of the twenty-five.
+three hub tools and serves twenty-five of the twenty-eight.
 The default tools/list shows ten of them: xerj_search, xerj_def, xerj_status, xerj_map,
 xerj_memory_store, xerj_memory_recall, xerj_hub_ask, xerj_hub_def, xerj_hub_find and
 xerj_field_report. `xerj mcp --tools all` (or XERJ_MCP_TOOLS=all) lists every one. A
@@ -1478,7 +1478,7 @@ returns every indexed line that names it, definitions listed apart. It is lexica
 not a call graph: comments and strings count, a call through an alias does not.
 Contract: https://xerj.org/docs/agents/endpoints#references
 The three schema files are therefore NOT interchangeable, and they are not even the same shape: the MCP file
-is an object, so count `.tools` in it (`jq '.tools | length'` → 25 on main) and the bare
+is an object, so count `.tools` in it (`jq '.tools | length'` → 28 on main) and the bare
 array in the other two (`jq 'length'` → 6). `jq 'length'` on the MCP file returns
 1, the object's key count — not a tool count.
 If you can run a process, `xerj mcp` is that stdio server, inside the same binary
@@ -1898,7 +1898,7 @@ NO SHELL
       {"servers": {"xerj": {"type": "stdio", "command": "/abs/path/to/xerj", "args": ["mcp"]}}}
   success: `xerj_hub_ask` is in the tool list. If `xerj_search` is listed and no
   `xerj_hub_*` tool is, the binary has no hub key. The three hub tools are in the
-  default tool list; add "--tools", "all" to the args to list all 25 tools.
+  default tool list; add "--tools", "all" to the args to list all 28 tools.
   CLAUDE CODE reads CLAUDE.md, not AGENTS.md: in our test a line placed only in
   AGENTS.md never reached Claude Code, and the same line in CLAUDE.md did. `xerj init`
   writes .mcp.json, the `xerj` and `xerj-hub` skills under .claude/skills/, and a
@@ -1925,7 +1925,7 @@ ANSWERS FOR CODING AGENTS (measured 2026-10-19 on v1.0.0-rc.97; each page has a
 - Local code search MCP that uses fewer tokens than grep:
   https://xerj.org/answers/local-code-search-mcp-fewer-tokens-than-grep
   xerj autoindex <repo> --prefix req; xerj search --prefix req -k 3 --full 400 "<words in the code>";
-  xerj def --prefix req <symbol>; xerj init registers `xerj mcp` (25 tools on main; tools/list shows 10 unless --tools all).
+  xerj def --prefix req <symbol>; xerj init registers `xerj mcp` (28 tools on main; tools/list shows 10 unless --tools all).
   psf/requests: 1,303 bytes for the answer vs 25,150 bytes of `rg -n -i redirect`.
   rg is faster per call (6-7 ms vs 19-23 ms). No regex search in xerj.
 - Full-text search over JSONL and CSV from the CLI or MCP:

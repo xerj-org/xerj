@@ -109,6 +109,154 @@
       }
     },
     {
+      "name": "xerj_callers",
+      "description": "AST direct callers of a symbol: queries indexed function/method symbol docs whose tree-sitter `callees` field contains `symbol`, returning each caller (`path:line`, kind, name) and the exact call-site lines. Comments and string literals are excluded. Returns compact text by default; pass `verbose: true` for structured JSON. Tags `mode: \"ast_callgraph\"` when the index maps `callees`, or falls back clearly with `mode: \"lexical_fallback\"` on older indices that lack `callees`. Honest scope: matches bare callee identifiers; dynamic dispatch, function pointers, and trait objects are not resolved, and same-named methods on unrelated types may co-match.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Target callee identifier, e.g. `parse_symbols` or `Cache::get`."
+          },
+          "prefix": {
+            "type": "string",
+            "description": "Autoindex prefix: `project` searches `project-*`. Cannot be combined with `index`. Defaults to `ax`."
+          },
+          "index": {
+            "type": "string",
+            "description": "Explicit index name or pattern instead of `prefix`."
+          },
+          "lang": {
+            "type": "string",
+            "description": "Optional language filter, e.g. `rust`, `python`, `typescript`."
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50,
+            "description": "Maximum callers to return (1..=200, default 50)."
+          },
+          "verbose": {
+            "type": "boolean",
+            "default": false,
+            "description": "false (default): compact text. true: full structured JSON."
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 32,
+            "default": 4000,
+            "description": "Token budget for the successful payload. A token is counted as UTF-8 bytes / 4, rounded up (an estimate of model tokens, not a tokenizer). Caller entries are dropped from the end of the page until it fits; `budget.trimmed` says how many. Minimum 32; when omitted the budget is 4000."
+          }
+        },
+        "required": [
+          "symbol"
+        ]
+      }
+    },
+    {
+      "name": "xerj_callees",
+      "description": "AST direct outgoing callees of a function or method symbol: looks up the symbol's definition doc(s) and returns every direct call target (`callees`) with `path:line` call sites extracted by tree-sitter (Rust, Python, JS/TS, Go, Java, C/C++). Comments and string literals are excluded. Returns compact text by default; pass `verbose: true` for structured JSON. Honest scope: AST direct calls only — dynamic dispatch, function pointers, trait objects, and reflective/aliased calls are not resolved. On older indices built without `callees`, reports `mode: \"unavailable_older_index\"`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Function or method identifier, e.g. `parse_symbols` or `Cache::get`. Bare name is matched against indexed symbol definitions."
+          },
+          "prefix": {
+            "type": "string",
+            "description": "Autoindex prefix: `project` searches `project-*`. Cannot be combined with `index`. Defaults to `ax`."
+          },
+          "index": {
+            "type": "string",
+            "description": "Explicit index name or pattern instead of `prefix`."
+          },
+          "lang": {
+            "type": "string",
+            "description": "Optional language filter, e.g. `rust`, `python`, `typescript`."
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10,
+            "description": "Maximum definitions of `symbol` to inspect (1..=50, default 10)."
+          },
+          "verbose": {
+            "type": "boolean",
+            "default": false,
+            "description": "false (default): compact text. true: full structured JSON."
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 32,
+            "default": 4000,
+            "description": "Token budget for the successful payload. A token is counted as UTF-8 bytes / 4, rounded up (an estimate of model tokens, not a tokenizer). Callee entries are dropped from the end of the page until it fits; `budget.trimmed` says how many. Minimum 32; when omitted the budget is 4000."
+          }
+        },
+        "required": [
+          "symbol"
+        ]
+      }
+    },
+    {
+      "name": "xerj_impact",
+      "description": "Transitive caller impact analysis: runs a bounded BFS over `xerj_callers` up to `depth` hops (1..=3, default 2) and `max_nodes` budget (1..=500, default 100), returning impacted callers grouped by hop distance plus the deduplicated list of affected files. Returns compact text by default; pass `verbose: true` for structured JSON. Uses `mode: \"ast_callgraph\"` when the index maps `callees`, falling back clearly to `mode: \"lexical_fallback\"` on older indices. Honest scope: AST direct calls matched by bare identifier; dynamic dispatch, function pointers, and trait objects are not statically resolved.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Changed/target symbol identifier to trace upstream callers from."
+          },
+          "depth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3,
+            "default": 2,
+            "description": "BFS caller hop depth (1..=3, default 2)."
+          },
+          "max_nodes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100,
+            "description": "Maximum impacted caller nodes to collect across all hops (1..=500, default 100)."
+          },
+          "prefix": {
+            "type": "string",
+            "description": "Autoindex prefix: `project` searches `project-*`. Cannot be combined with `index`. Defaults to `ax`."
+          },
+          "index": {
+            "type": "string",
+            "description": "Explicit index name or pattern instead of `prefix`."
+          },
+          "lang": {
+            "type": "string",
+            "description": "Optional language filter, e.g. `rust`, `python`, `typescript`."
+          },
+          "verbose": {
+            "type": "boolean",
+            "default": false,
+            "description": "false (default): compact text. true: full structured JSON."
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 32,
+            "default": 4000,
+            "description": "Token budget for the successful payload. A token is counted as UTF-8 bytes / 4, rounded up (an estimate of model tokens, not a tokenizer). Impacted caller entries are dropped from the end of the page until it fits; `budget.trimmed` says how many. Minimum 32; when omitted the budget is 4000."
+          }
+        },
+        "required": [
+          "symbol"
+        ]
+      }
+    },
+    {
       "name": "xerj_batch_search",
       "description": "Search 1..50 IDs or questions in one call, in input order. Shares the CLI xerj batch-search adapter. Each result has its zero-based position, optional caller key, and status hits, abstain (only a complete empty search), or error. Hits carry citations: index/id plus file/line or record locator when available. This retrieves evidence, not generated answers or calibrated confidence. Use identifier plus an explicitly keyword-mapped field for exact IDs; query takes plain text or an ES query clause. One bad item never discards its siblings; identical inputs remain separate. The batch shares one 25 s time budget; an item it does not reach fails alone as search_incomplete. Uses one _msearch request, plus at most one mapping read; a response over 32 MiB is retried in halves, and an item still over it alone fails alone. Omitted or null max_tokens defaults to 4000 and caps the entire successful JSON response, a token counted as 4 UTF-8 bytes (an estimate of model tokens, not a tokenizer). Budgeting removes raw hit bodies, then extra hits, retaining each item's status and at least one citation per matched item. If that minimum cannot fit, returns an actionable tool error, never truncated JSON or a false abstention. Errors are not truncated.",
       "inputSchema": {

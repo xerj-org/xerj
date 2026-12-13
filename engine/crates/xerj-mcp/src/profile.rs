@@ -42,7 +42,7 @@ pub const DEFAULT_TOOLS: &[&str] = &[
     "xerj_field_report",
 ];
 
-/// Strict 5-tool coding + memory profile selected by `--profile core`.
+/// Strict coding + memory profile selected by `--profile core`.
 /// Unlike the default lean listing (which hides tools from `tools/list` while
 /// still accepting calls to them), `--profile core` enforces this set on both
 /// `tools/list` and `tools/call`.
@@ -50,6 +50,9 @@ pub const CORE_PROFILE_TOOLS: &[&str] = &[
     "xerj_search",
     "xerj_def",
     "xerj_references",
+    "xerj_callers",
+    "xerj_callees",
+    "xerj_impact",
     "xerj_memory_recall",
     "xerj_memory_store",
 ];
@@ -336,6 +339,7 @@ pub(crate) fn instructions(all: bool, hub: bool) -> String {
     if all {
         text.push_str(
             " Every tool is listed (--tools all): call xerj_map before writing query DSL; \
+             xerj_callers, xerj_callees and xerj_impact for AST call-graph queries; \
              xerj_semantic_search, xerj_vector_search and xerj_hybrid_search for vector fields; \
              xerj_memory_store / xerj_memory_recall for agent memory; xerj_brain_* for a second \
              brain built by `xerj brain <folder>`; xerj_code_search for reference corpora. \

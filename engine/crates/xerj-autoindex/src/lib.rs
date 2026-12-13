@@ -594,6 +594,12 @@ fn graph_mapping_upgrade(plan: &Plan, dataset: &PlanDataset) -> Value {
             }
             properties.insert(name.into(), json!({"type": "long"}));
         }
+        // #1791: AST-extracted outgoing call targets per function/method symbol.
+        if !dataset.specs.iter().any(|spec| spec.name == "callees")
+            && !properties.contains_key("callees")
+        {
+            properties.insert("callees".into(), json!({"type": "keyword"}));
+        }
     }
     json!({"properties": properties})
 }
@@ -646,6 +652,11 @@ fn dataset_mapping_body(dataset: &PlanDataset, extra: &[infer::FieldSpec]) -> Va
             props
                 .entry("start_line".to_string())
                 .or_insert_with(|| json!({"type": "long"}));
+            // #1791: AST-extracted outgoing call targets on function/method symbols.
+            // Mapped outside `build_mapping` so frozen generation identities stay stable.
+            props
+                .entry("callees".to_string())
+                .or_insert_with(|| json!({"type": "keyword"}));
         }
     }
     if let Some(analyzer) = &dataset.text_analyzer {
@@ -17209,11 +17220,21 @@ mod stem_default_tests {
             body.pointer("/mappings/properties/end_line/type"),
             Some(&json!("long"))
         );
+        assert_eq!(
+            body.pointer("/mappings/properties/callees/type"),
+            Some(&json!("keyword")),
+            "{body}"
+        );
         assert_eq!(before, generation_contract_identities(&plan).unwrap());
         let upgrade = graph_mapping_upgrade(&plan, &code);
         assert_eq!(
             upgrade.pointer("/properties/start_line/type"),
             Some(&json!("long")),
+            "{upgrade}"
+        );
+        assert_eq!(
+            upgrade.pointer("/properties/callees/type"),
+            Some(&json!("keyword")),
             "{upgrade}"
         );
 

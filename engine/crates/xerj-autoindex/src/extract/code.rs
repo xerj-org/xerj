@@ -265,6 +265,8 @@ fn line_symbols(lang: &LineLang, text: &str) -> Vec<Symbol> {
             line: s.line,
             end_line: s.end_line,
             code: s.code,
+            callees: Vec::new(),
+            call_sites: Vec::new(),
         })
         .collect()
 }
@@ -1013,6 +1015,14 @@ pub fn extract(path: &Path, sn: &crate::sniff::Sniffed, sink: Sink) -> Result<Ex
 /// source in `body`, and `line`..`end_line` says exactly which lines the body
 /// occupies, so a caller that wants it can slice it instead of guessing the
 /// span from where the next symbol starts.
+/// One AST-extracted direct outgoing call site inside a function or method body (#1791).
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct CallSite {
+    callee: String,
+    /// 1-based source line where the callee identifier sits.
+    line: usize,
+}
+
 #[derive(Debug, Clone)]
 struct Symbol {
     name: String,
@@ -1025,6 +1035,326 @@ struct Symbol {
     end_line: usize,
     /// The declaration, signature only — see the type docs.
     code: String,
+    /// Deduplicated bare callee identifiers extracted from the AST body (#1791).
+    callees: Vec<String>,
+    /// Deduplicated `(callee, line)` call sites in source order (#1791).
+    call_sites: Vec<CallSite>,
+}
+
+/// Caps for AST call-edge extraction (#1791) so pathological generated functions
+/// cannot blow up document size or extraction time.
+const CALL_WALK_BUDGET: usize = 16_384;
+const MAX_CALLEES_PER_SYMBOL: usize = 256;
+const MAX_CALL_SITES_PER_SYMBOL: usize = 512;
+
+/// Whether `lang` supports tree-sitter AST call-edge extraction (#1791).
+fn supports_ast_callgraph(lang: &str) -> bool {
+    matches!(
+        lang,
+        "rust" | "python" | "javascript" | "typescript" | "tsx" | "go" | "java" | "c" | "cpp"
+    )
+}
+
+/// Locate the executable body node of a function/method declaration so we walk
+/// only its implementation (and never decorators, signatures, or sibling decls).
+fn find_function_body<'t>(lang: &str, decl: Node<'t>) -> Option<Node<'t>> {
+    match lang {
+        "python" => {
+            if decl.kind() == "decorated_definition" {
+                let mut cur = decl.walk();
+                for child in decl.named_children(&mut cur) {
+                    if child.kind() == "function_definition" {
+                        return child.child_by_field_name("body");
+                    }
+                }
+                None
+            } else {
+                decl.child_by_field_name("body")
+            }
+        }
+        "javascript" | "typescript" | "tsx" => {
+            if let Some(body) = decl.child_by_field_name("body") {
+                return Some(body);
+            }
+            // Arrow functions or function expressions bound via `const f = (...) => ...`
+            // or `export const f = (...) => ...`.
+            let mut stack = vec![decl];
+            let mut steps = 0usize;
+            while let Some(n) = stack.pop() {
+                if steps >= 64 {
+                    break;
+                }
+                steps += 1;
+                if matches!(
+                    n.kind(),
+                    "arrow_function"
+                        | "function_expression"
+                        | "function_declaration"
+                        | "generator_function_declaration"
+                        | "method_definition"
+                ) {
+                    if let Some(body) = n.child_by_field_name("body") {
+                        return Some(body);
+                    }
+                }
+                let mut cur = n.walk();
+                let children: Vec<Node<'t>> = n.named_children(&mut cur).collect();
+                for child in children.into_iter().rev() {
+                    stack.push(child);
+                }
+            }
+            None
+        }
+        _ => decl.child_by_field_name("body"),
+    }
+}
+
+/// Whether `node` is a nested named declaration whose own body is captured as a
+/// separate symbol, so we should not misattribute its inner calls to the outer
+/// enclosing function. Anonymous closures / lambdas are NOT skipped.
+fn is_nested_definition(lang: &str, node: Node<'_>) -> bool {
+    let kind = node.kind();
+    match lang {
+        "rust" => matches!(
+            kind,
+            "function_item"
+                | "struct_item"
+                | "enum_item"
+                | "trait_item"
+                | "impl_item"
+                | "mod_item"
+                | "macro_definition"
+        ),
+        "python" => matches!(kind, "function_definition" | "class_definition"),
+        "javascript" | "typescript" | "tsx" => {
+            if matches!(
+                kind,
+                "function_declaration"
+                    | "generator_function_declaration"
+                    | "class_declaration"
+                    | "method_definition"
+            ) {
+                return true;
+            }
+            if kind == "variable_declarator" {
+                return node
+                    .child_by_field_name("value")
+                    .is_some_and(|v| matches!(v.kind(), "arrow_function" | "function_expression"));
+            }
+            false
+        }
+        "go" => matches!(kind, "function_declaration" | "method_declaration"),
+        "java" => matches!(
+            kind,
+            "class_declaration"
+                | "interface_declaration"
+                | "enum_declaration"
+                | "method_declaration"
+                | "constructor_declaration"
+        ),
+        "c" | "cpp" => matches!(
+            kind,
+            "function_definition" | "class_specifier" | "struct_specifier"
+        ),
+        _ => false,
+    }
+}
+
+/// Unwrap a callee expression node to its rightmost bare identifier node.
+fn bare_callee_node<'t>(lang: &str, mut node: Node<'t>) -> Option<Node<'t>> {
+    for _ in 0..16 {
+        let kind = node.kind();
+        match lang {
+            "rust" => match kind {
+                "identifier" | "field_identifier" | "type_identifier" => return Some(node),
+                "scoped_identifier" => node = node.child_by_field_name("name")?,
+                "field_expression" => node = node.child_by_field_name("field")?,
+                "generic_function" => node = node.child_by_field_name("function")?,
+                _ => return None,
+            },
+            "python" => match kind {
+                "identifier" => return Some(node),
+                "attribute" => node = node.child_by_field_name("attribute")?,
+                _ => return None,
+            },
+            "javascript" | "typescript" | "tsx" => match kind {
+                "identifier" | "property_identifier" | "private_property_identifier" => {
+                    return Some(node);
+                }
+                "member_expression" => node = node.child_by_field_name("property")?,
+                "parenthesized_expression" => {
+                    let mut cur = node.walk();
+                    node = node.named_children(&mut cur).next()?;
+                }
+                _ => return None,
+            },
+            "go" => match kind {
+                "identifier" | "field_identifier" | "type_identifier" => return Some(node),
+                "selector_expression" => node = node.child_by_field_name("field")?,
+                "type_instantiation_expression" => {
+                    let mut cur = node.walk();
+                    node = node.named_children(&mut cur).next()?;
+                }
+                "parenthesized_expression" => {
+                    let mut cur = node.walk();
+                    node = node.named_children(&mut cur).next()?;
+                }
+                _ => return None,
+            },
+            "java" => match kind {
+                "identifier" | "type_identifier" => return Some(node),
+                "generic_type" => {
+                    let mut cur = node.walk();
+                    let next = node.named_children(&mut cur).find(|c| {
+                        matches!(c.kind(), "type_identifier" | "scoped_type_identifier")
+                    })?;
+                    node = next;
+                }
+                "scoped_type_identifier" => {
+                    let mut cur = node.walk();
+                    let last = node
+                        .named_children(&mut cur)
+                        .filter(|c| c.kind() == "type_identifier")
+                        .last()?;
+                    return Some(last);
+                }
+                _ => return None,
+            },
+            "c" | "cpp" => match kind {
+                "identifier" | "field_identifier" | "type_identifier" | "destructor_name" => {
+                    return Some(node);
+                }
+                "field_expression" => node = node.child_by_field_name("field")?,
+                "qualified_identifier" | "template_function" | "template_type" => {
+                    node = node.child_by_field_name("name")?;
+                }
+                "parenthesized_expression" => {
+                    let mut cur = node.walk();
+                    node = node.named_children(&mut cur).next()?;
+                }
+                _ => return None,
+            },
+            _ => return None,
+        }
+    }
+    None
+}
+
+/// If `node` is an AST call node for `lang`, return `(bare_callee, 1-based line)`.
+fn call_target_at(lang: &str, node: Node<'_>, text: &str) -> Option<(String, usize)> {
+    let target_node = match (lang, node.kind()) {
+        ("rust", "call_expression") => {
+            bare_callee_node(lang, node.child_by_field_name("function")?)
+        }
+        ("rust", "method_call_expression") => node.child_by_field_name("name"),
+        ("rust", "macro_invocation") => bare_callee_node(lang, node.child_by_field_name("macro")?),
+        ("python", "call") => bare_callee_node(lang, node.child_by_field_name("function")?),
+        ("javascript" | "typescript" | "tsx", "call_expression") => {
+            bare_callee_node(lang, node.child_by_field_name("function")?)
+        }
+        ("javascript" | "typescript" | "tsx", "new_expression") => {
+            bare_callee_node(lang, node.child_by_field_name("constructor")?)
+        }
+        ("go", "call_expression") => bare_callee_node(lang, node.child_by_field_name("function")?),
+        ("java", "method_invocation") => node.child_by_field_name("name"),
+        ("java", "object_creation_expression") => {
+            bare_callee_node(lang, node.child_by_field_name("type")?)
+        }
+        ("c" | "cpp", "call_expression") => {
+            bare_callee_node(lang, node.child_by_field_name("function")?)
+        }
+        ("cpp", "new_expression") => bare_callee_node(lang, node.child_by_field_name("type")?),
+        _ => None,
+    }?;
+    let raw = text.get(target_node.byte_range())?.trim();
+    // JS private field calls (`this.#helper()`) carry a leading `#`; strip it
+    // only if the rest is a non-empty identifier, otherwise keep clean ident.
+    let ident = raw.strip_prefix('#').unwrap_or(raw);
+    if ident.is_empty() || ident.len() > 200 {
+        return None;
+    }
+    if matches!(
+        ident,
+        "super" | "this" | "self" | "Self" | "true" | "false" | "null" | "None"
+    ) {
+        return None;
+    }
+    // Reject anything with whitespace or quotes so malformed ERROR nodes never
+    // pollute keyword indices.
+    if ident
+        .bytes()
+        .any(|b| b.is_ascii_whitespace() || matches!(b, b'"' | b'\'' | b'`' | b'(' | b')'))
+    {
+        return None;
+    }
+    Some((ident.to_string(), target_node.start_position().row + 1))
+}
+
+/// Extract direct outgoing callees and call sites from a function/method body node.
+fn extract_call_edges_from_body(
+    lang: &str,
+    body: Node<'_>,
+    text: &str,
+) -> (Vec<String>, Vec<CallSite>) {
+    let mut callees: Vec<String> = Vec::new();
+    let mut seen_callees: std::collections::HashSet<String> = std::collections::HashSet::new();
+    let mut call_sites: Vec<CallSite> = Vec::new();
+    let mut seen_sites: std::collections::HashSet<(String, usize)> =
+        std::collections::HashSet::new();
+
+    let mut stack = vec![body];
+    let mut visited = 0usize;
+    let body_id = body.id();
+    while let Some(node) = stack.pop() {
+        if visited >= CALL_WALK_BUDGET {
+            break;
+        }
+        visited += 1;
+        let kind = node.kind();
+        if kind.contains("comment") {
+            continue;
+        }
+        if node.id() != body_id && is_nested_definition(lang, node) {
+            continue;
+        }
+        if let Some((callee, line)) = call_target_at(lang, node, text) {
+            if callees.len() < MAX_CALLEES_PER_SYMBOL && seen_callees.insert(callee.clone()) {
+                callees.push(callee.clone());
+            }
+            if call_sites.len() < MAX_CALL_SITES_PER_SYMBOL
+                && seen_sites.insert((callee.clone(), line))
+            {
+                call_sites.push(CallSite { callee, line });
+            }
+        }
+        let mut cur = node.walk();
+        let children: Vec<Node<'_>> = node.named_children(&mut cur).collect();
+        for child in children.into_iter().rev() {
+            stack.push(child);
+        }
+    }
+    (callees, call_sites)
+}
+
+/// Extract direct outgoing callees and call sites for a captured symbol declaration.
+fn extract_call_edges(
+    lang: &str,
+    kind: &str,
+    decl: Node<'_>,
+    text: &str,
+) -> (Vec<String>, Vec<CallSite>) {
+    if !supports_ast_callgraph(lang) {
+        return (Vec::new(), Vec::new());
+    }
+    let callable = matches!(kind, "function" | "method")
+        || (matches!(lang, "javascript" | "typescript" | "tsx") && kind == "const");
+    if !callable {
+        return (Vec::new(), Vec::new());
+    }
+    let Some(body) = find_function_body(lang, decl) else {
+        return (Vec::new(), Vec::new());
+    };
+    extract_call_edges_from_body(lang, body, text)
 }
 
 /// Chars a stored `code` slice may occupy. Unchanged from the single-line
@@ -2011,12 +2341,15 @@ fn parse_symbols(def: &LangDef, text: &str) -> Option<Vec<Symbol>> {
                 code = lines.get(row).copied().unwrap_or("").trim().to_string();
             }
             let code = cap_chars(code, DECL_CAP);
+            let (callees, call_sites) = extract_call_edges(def.name, kind, decl, text);
             out.push(Symbol {
                 name: name.to_string(),
                 kind: kind.to_string(),
                 line: row + 1,
                 end_line: decl.end_position().row + 1,
                 code,
+                callees,
+                call_sites,
             });
             if out.len() >= 5000 {
                 return Some(out); // pathological generated file — enough
@@ -2092,12 +2425,15 @@ fn c_implicit_int_functions(root: Node<'_>, text: &str, out: &mut Vec<Symbol>) {
             .map(dedent)
             .unwrap_or_default();
         let code = cap_chars(code.trim_end().to_string(), DECL_CAP);
+        let (callees, call_sites) = extract_call_edges_from_body("c", *body, text);
         out.push(Symbol {
             name: name.to_string(),
             kind: "function".to_string(),
             line,
             end_line: body.end_position().row + 1,
             code,
+            callees,
+            call_sites,
         });
     }
 }
@@ -2360,6 +2696,26 @@ fn emit_symbol_records(
             Value::Number((s.end_line.max(line) as u64).into()),
         );
         sf.insert("code".into(), Value::String(s.code.clone()));
+        if !s.callees.is_empty() {
+            sf.insert(
+                "callees".into(),
+                Value::Array(s.callees.iter().cloned().map(Value::String).collect()),
+            );
+            sf.insert(
+                "call_sites".into(),
+                Value::Array(
+                    s.call_sites
+                        .iter()
+                        .map(|cs| {
+                            let mut m = Map::new();
+                            m.insert("callee".into(), Value::String(cs.callee.clone()));
+                            m.insert("line".into(), Value::Number((cs.line as u64).into()));
+                            Value::Object(m)
+                        })
+                        .collect(),
+                ),
+            );
+        }
         // #1237: symbol records carry a bounded `impl` slice (`body[line..=end_line]`,
         // capped at 16 KB on a UTF-8 char boundary) so `xerj code --fuse-symbols`
         // can score a second BM25 leg over definition bodies without length-norm
@@ -2467,6 +2823,9 @@ pub(crate) fn emit_inline_scripts(
         for s in &mut found {
             s.line = s.line.saturating_add(offset);
             s.end_line = s.end_line.saturating_add(offset);
+            for cs in &mut s.call_sites {
+                cs.line = cs.line.saturating_add(offset);
+            }
         }
         symbols.append(&mut found);
         if symbols.len() >= 5000 {
@@ -6576,5 +6935,208 @@ export function GuideBanner({ title }: { title: string }) {
                 "lang_filter_value({input:?})"
             );
         }
+    }
+
+    /// Helper: parse `src` under `lang` and return `(callees, call_sites)` for symbol `sym`.
+    fn callees_of(lang: &str, src: &str, sym: &str) -> (Vec<String>, Vec<(String, usize)>) {
+        let def = registry()
+            .iter()
+            .find(|d| d.name == lang)
+            .unwrap_or_else(|| panic!("missing grammar {lang}"));
+        let syms = parse_symbols(def, src).expect("parsed");
+        let s = syms
+            .iter()
+            .find(|s| s.name == sym)
+            .unwrap_or_else(|| panic!("missing symbol {sym} in {syms:?}"));
+        (
+            s.callees.clone(),
+            s.call_sites
+                .iter()
+                .map(|cs| (cs.callee.clone(), cs.line))
+                .collect(),
+        )
+    }
+
+    #[test]
+    fn ast_callgraph_extracts_rust_calls_and_excludes_comments_and_strings() {
+        let src = r#"
+pub fn caller(items: &[i32]) -> usize {
+    // fake_comment_call();
+    let msg = "fake_string_call()";
+    let v = Vec::new();
+    tracing::info!("msg: {}", msg);
+    let n = helper_fn::<u32>(items.len());
+    items.iter().map(|x| inside_closure(*x)).count();
+    fn inner_fn() {
+        only_in_inner();
+    }
+    inner_fn();
+    v.len() + n
+}
+"#;
+        let (callees, sites) = callees_of("rust", src, "caller");
+        for expected in [
+            "new",
+            "info",
+            "helper_fn",
+            "len",
+            "iter",
+            "map",
+            "inside_closure",
+            "count",
+            "inner_fn",
+        ] {
+            assert!(
+                callees.contains(&expected.to_string()),
+                "missing `{expected}` in {callees:?}"
+            );
+        }
+        for forbidden in ["fake_comment_call", "fake_string_call", "only_in_inner"] {
+            assert!(
+                !callees.contains(&forbidden.to_string()),
+                "unexpected `{forbidden}` in {callees:?}"
+            );
+        }
+        // `inner_fn` owns `only_in_inner`.
+        let (inner_callees, _) = callees_of("rust", src, "inner_fn");
+        assert_eq!(inner_callees, vec!["only_in_inner"]);
+        // Verify exact line numbers on call sites.
+        assert!(sites.contains(&("new".to_string(), 5)), "{sites:?}");
+        assert!(sites.contains(&("helper_fn".to_string(), 7)), "{sites:?}");
+    }
+
+    #[test]
+    fn ast_callgraph_extracts_python_js_ts_go_java_c_cpp_calls() {
+        // Python (including decorated function and nested def)
+        let py = r#"
+@trace
+def run(cfg):
+    # comment_call()
+    s = "string_call()"
+    cfg.validate()
+    os.path.join("a", "b")
+    def nested():
+        nested_only()
+    return finish(s)
+"#;
+        let (py_callees, py_sites) = callees_of("python", py, "run");
+        assert_eq!(py_callees, vec!["validate", "join", "finish"]);
+        assert!(
+            py_sites.contains(&("validate".to_string(), 6)),
+            "{py_sites:?}"
+        );
+        assert!(!py_callees.contains(&"nested_only".to_string()));
+        assert!(!py_callees.contains(&"comment_call".to_string()));
+        assert!(!py_callees.contains(&"string_call".to_string()));
+
+        // TypeScript (arrow expression body + method + new_expression)
+        let ts = r#"
+export const make = (x: number) => buildThing(x);
+class Svc {
+  handle(req: Req) {
+    // ghost()
+    const label = "ghost2()";
+    const w = new Worker(label);
+    return w.dispatch(parse(req));
+  }
+}
+"#;
+        let (make_callees, _) = callees_of("typescript", ts, "make");
+        assert_eq!(make_callees, vec!["buildThing"]);
+        let (handle_callees, _) = callees_of("typescript", ts, "handle");
+        assert_eq!(handle_callees, vec!["Worker", "dispatch", "parse"]);
+
+        // Go
+        let go = r#"
+package main
+func (s *Server) Handle(id string) {
+    // nope()
+    msg := "nope2()"
+    fmt.Println(msg)
+    s.store.Fetch(normalize(id))
+}
+"#;
+        let (go_callees, _) = callees_of("go", go, "Handle");
+        assert_eq!(go_callees, vec!["Println", "Fetch", "normalize"]);
+
+        // Java
+        let java = r#"
+class Runner {
+    void execute(String s) {
+        // ignored()
+        String x = "ignored2()";
+        Helper h = new Helper(x);
+        h.process(sanitize(s));
+    }
+}
+"#;
+        let (java_callees, _) = callees_of("java", java, "execute");
+        assert_eq!(java_callees, vec!["Helper", "process", "sanitize"]);
+
+        // C (prototype has empty callees; definition captures calls)
+        let c = r#"
+int proto_only(int x);
+int compute(struct Ctx *ctx) {
+    /* fake_c() */
+    const char *s = "fake_c2()";
+    ctx->log(s);
+    return add_one(read_val());
+}
+"#;
+        let (proto_callees, _) = callees_of("c", c, "proto_only");
+        assert!(proto_callees.is_empty());
+        let (c_callees, _) = callees_of("c", c, "compute");
+        assert_eq!(c_callees, vec!["log", "add_one", "read_val"]);
+
+        // C++
+        let cpp = r#"
+class Engine {
+    void run() {
+        // skip_cpp()
+        auto *w = new Widget();
+        ns::init_all();
+        w->tick(calc<int>(42));
+    }
+};
+"#;
+        let (cpp_callees, _) = callees_of("cpp", cpp, "run");
+        assert_eq!(cpp_callees, vec!["Widget", "init_all", "tick", "calc"]);
+    }
+
+    #[test]
+    fn symbol_records_emit_callees_and_call_sites_fields() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("sample.rs");
+        std::fs::write(
+            &file,
+            "fn leaf() -> i32 { 1 }\nfn mid() -> i32 { leaf() + leaf() }\nstruct Empty;\n",
+        )
+        .unwrap();
+        let sn = crate::sniff::sniff_with_name(&file, Path::new("sample.rs")).unwrap();
+        let mut records: Vec<RawRecord> = Vec::new();
+        extract(&file, &sn, &mut |r| {
+            records.push(r);
+            true
+        })
+        .unwrap();
+        let mid = records
+            .iter()
+            .find(|r| r.fields.get("name").and_then(Value::as_str) == Some("mid"))
+            .expect("mid symbol record");
+        assert_eq!(mid.fields["callees"], serde_json::json!(["leaf"]));
+        assert_eq!(
+            mid.fields["call_sites"],
+            serde_json::json!([{"callee": "leaf", "line": 2}])
+        );
+        let leaf = records
+            .iter()
+            .find(|r| r.fields.get("name").and_then(Value::as_str) == Some("leaf"))
+            .expect("leaf symbol record");
+        assert!(leaf.fields.get("callees").is_none());
+        let empty = records
+            .iter()
+            .find(|r| r.fields.get("name").and_then(Value::as_str) == Some("Empty"))
+            .expect("Empty struct record");
+        assert!(empty.fields.get("callees").is_none());
     }
 }

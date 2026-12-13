@@ -1,0 +1,2579 @@
+{
+  "issue": "#1791",
+  "date": "2026-12-13",
+  "corpora": {
+    "rust_xerj_common": {
+      "path": "engine/crates/xerj-common/src",
+      "language": "rust",
+      "files_evaluated": 57,
+      "callees": {
+        "queries": 15,
+        "metrics": {
+          "tp": 600,
+          "fp": 22,
+          "fn": 25,
+          "precision": 0.9646,
+          "recall": 0.96,
+          "f1": 0.9623
+        },
+        "mean_latency_ms": 103.91,
+        "details": [
+          {
+            "symbol": "run_code_query",
+            "mode": "ast_callgraph",
+            "latency_ms": 116.75,
+            "tp": 72,
+            "fp": [
+              "Some"
+            ],
+            "fn": []
+          },
+          {
+            "symbol": "build_search_query",
+            "mode": "ast_callgraph",
+            "latency_ms": 93.33,
+            "tp": 47,
+            "fp": [
+              "Some"
+            ],
+            "fn": [
+              "as_str",
+              "format",
+              "to_ascii_lowercase",
+              "trim"
+            ]
+          },
+          {
+            "symbol": "assemble_output",
+            "mode": "ast_callgraph",
+            "latency_ms": 111.41,
+            "tp": 44,
+            "fp": [
+              "Ok",
+              "Some"
+            ],
+            "fn": [
+              "Fn",
+              "slug"
+            ]
+          },
+          {
+            "symbol": "decode_pack_archive_bounded",
+            "mode": "ast_callgraph",
+            "latency_ms": 97.28,
+            "tp": 41,
+            "fp": [
+              "Err",
+              "Ok"
+            ],
+            "fn": [
+              "as_str",
+              "finalize"
+            ]
+          },
+          {
+            "symbol": "execute",
+            "mode": "ast_callgraph",
+            "latency_ms": 85.14,
+            "tp": 42,
+            "fp": [
+              "Err",
+              "Ok",
+              "Some"
+            ],
+            "fn": [
+              "Object"
+            ]
+          },
+          {
+            "symbol": "fuse_file_and_symbol_hits",
+            "mode": "ast_callgraph",
+            "latency_ms": 92.72,
+            "tp": 42,
+            "fp": [
+              "Some"
+            ],
+            "fn": []
+          },
+          {
+            "symbol": "rerank_question_hits",
+            "mode": "ast_callgraph",
+            "latency_ms": 90.33,
+            "tp": 41,
+            "fp": [],
+            "fn": [
+              "round"
+            ]
+          },
+          {
+            "symbol": "score_cvss_v40",
+            "mode": "ast_callgraph",
+            "latency_ms": 103.57,
+            "tp": 42,
+            "fp": [
+              "Err",
+              "Ok",
+              "Some"
+            ],
+            "fn": []
+          },
+          {
+            "symbol": "the_docs_site_config_page_agrees_with_the_real_defaults",
+            "mode": "ast_callgraph",
+            "latency_ms": 115.53,
+            "tp": 36,
+            "fp": [],
+            "fn": [
+              "join",
+              "len"
+            ]
+          },
+          {
+            "symbol": "fetch_corpus_hits",
+            "mode": "ast_callgraph",
+            "latency_ms": 94.01,
+            "tp": 34,
+            "fp": [
+              "Err",
+              "Ok"
+            ],
+            "fn": [
+              "display",
+              "hit"
+            ]
+          },
+          {
+            "symbol": "render_hit",
+            "mode": "ast_callgraph",
+            "latency_ms": 106.21,
+            "tp": 33,
+            "fp": [
+              "Some"
+            ],
+            "fn": [
+              "commaus",
+              "replace"
+            ]
+          },
+          {
+            "symbol": "score_cvss_v31",
+            "mode": "ast_callgraph",
+            "latency_ms": 108.58,
+            "tp": 35,
+            "fp": [
+              "Err",
+              "Ok",
+              "Some"
+            ],
+            "fn": []
+          },
+          {
+            "symbol": "draft",
+            "mode": "ast_callgraph",
+            "latency_ms": 111.16,
+            "tp": 33,
+            "fp": [
+              "Ok"
+            ],
+            "fn": [
+              "score_lines"
+            ]
+          },
+          {
+            "symbol": "render_answer",
+            "mode": "ast_callgraph",
+            "latency_ms": 119.07,
+            "tp": 32,
+            "fp": [
+              "Some"
+            ],
+            "fn": [
+              "unwrap_or"
+            ]
+          },
+          {
+            "symbol": "sessions_sharing_one_cache_directory_never_lose_or_orphan_an_entry",
+            "mode": "ast_callgraph",
+            "latency_ms": 113.5,
+            "tp": 26,
+            "fp": [
+              "Ok"
+            ],
+            "fn": [
+              "entry_count",
+              "is_file",
+              "len",
+              "min",
+              "pack_files",
+              "sha256_hex",
+              "used_bytes"
+            ]
+          }
+        ]
+      },
+      "callers": {
+        "queries": 15,
+        "direct_metrics": {
+          "tp": 200,
+          "fp": 0,
+          "fn": 65,
+          "precision": 1.0,
+          "recall": 0.7547,
+          "f1": 0.8602
+        },
+        "including_indirect_callbacks_metrics": {
+          "tp": 200,
+          "fp": 0,
+          "fn": 178,
+          "precision": 1.0,
+          "recall": 0.5291,
+          "f1": 0.692
+        },
+        "mean_latency_ms": 122.86,
+        "indirect_callback_misses": [
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "bio_pack.rs",
+            "caller": "is_clinical",
+            "line": 386
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "code_query.rs",
+            "caller": "hit_source_path",
+            "line": 578
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "code_query.rs",
+            "caller": "hit_source_path",
+            "line": 579
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "code_query.rs",
+            "caller": "hit_source_path",
+            "line": 580
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "code_query.rs",
+            "caller": "settings_use_cjk_bigrams",
+            "line": 739
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "code_query.rs",
+            "caller": "drop_cjk_run_phrases",
+            "line": 772
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "code_query.rs",
+            "caller": "merge_tiered_hits",
+            "line": 1094
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "code_query.rs",
+            "caller": "merge_tiered_hits",
+            "line": 1098
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "code_query.rs",
+            "caller": "numeric_property_names",
+            "line": 1227
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "code_query.rs",
+            "caller": "whole_identifier",
+            "line": 1589
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "code_query.rs",
+            "caller": "whole_identifier",
+            "line": 1594
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "code_query.rs",
+            "caller": "whole_identifier",
+            "line": 1615
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "code_query.rs",
+            "caller": "mapping_holds_code_text",
+            "line": 1653
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "code_query.rs",
+            "caller": "all_terms_first_filters_every_token_and_leaves_scoring_alone",
+            "line": 2693
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "code_rank.rs",
+            "caller": "source_path",
+            "line": 550
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "code_rank.rs",
+            "caller": "passage_object",
+            "line": 559
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "code_rank.rs",
+            "caller": "passage_object",
+            "line": 564
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "code_rank.rs",
+            "caller": "scored_text",
+            "line": 573
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "code_rank.rs",
+            "caller": "scored_text",
+            "line": 581
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "code_rank.rs",
+            "caller": "trim_passage",
+            "line": 618
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "cyber_advisory.rs",
+            "caller": "cve_ids",
+            "line": 337
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "field_coercion.rs",
+            "caller": "coerce_in",
+            "line": 483
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "field_coercion.rs",
+            "caller": "mapping_has_enforced_types",
+            "line": 553
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "mapping_dynamic.rs",
+            "caller": "of",
+            "line": 232
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "mapping_dynamic.rs",
+            "caller": "is_open_container",
+            "line": 482
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "normalizer.rs",
+            "caller": "paths",
+            "line": 422
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "normalizer.rs",
+            "caller": "multi_field_paths",
+            "line": 454
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "pack_catalog.rs",
+            "caller": "build",
+            "line": 54
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "pack_recipe.rs",
+            "caller": "corpus_query",
+            "line": 1006
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "pack_recipe.rs",
+            "caller": "evidence_floor",
+            "line": 1144
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "pack_recipe.rs",
+            "caller": "check_scope",
+            "line": 1547
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "pack_recipe.rs",
+            "caller": "mandatory_core",
+            "line": 2068
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "service.rs",
+            "caller": "render_launchd_plist",
+            "line": 387
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "thread_spawn.rs",
+            "caller": "a_returning_scoped_panic_is_the_join_error_and_scope_returns",
+            "line": 1635
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/fields.rs",
+            "caller": "numeric_fields",
+            "line": 218
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/fields.rs",
+            "caller": "own_text_fields",
+            "line": 249
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/fields.rs",
+            "caller": "has_symbol_impl",
+            "line": 340
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/fields.rs",
+            "caller": "semantic_capable",
+            "line": 363
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/licence.rs",
+            "caller": "reviewed_spdx",
+            "line": 83
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/manifest.rs",
+            "caller": "read_hub_manifest",
+            "line": 368
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/manifest.rs",
+            "caller": "read_hub_manifest",
+            "line": 387
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/manifest.rs",
+            "caller": "read_hub_manifest",
+            "line": 388
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/manifest.rs",
+            "caller": "read_hub_manifest",
+            "line": 396
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/manifest.rs",
+            "caller": "read_hub_manifest",
+            "line": 405
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/manifest.rs",
+            "caller": "licence_map_comes_from_the_record_not_the_prose",
+            "line": 533
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/manifest.rs",
+            "caller": "licence_map_uses_a_completed_review_for_an_unknown_licence",
+            "line": 571
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/mod.rs",
+            "caller": "hit_path",
+            "line": 822
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/mod.rs",
+            "caller": "hit_path",
+            "line": 823
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/mod.rs",
+            "caller": "hit_path",
+            "line": 824
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/mod.rs",
+            "caller": "diversify",
+            "line": 833
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/mod.rs",
+            "caller": "diversify",
+            "line": 847
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/mod.rs",
+            "caller": "diversify",
+            "line": 851
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/mod.rs",
+            "caller": "hit_file_key",
+            "line": 1026
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/mod.rs",
+            "caller": "hit_file_key",
+            "line": 1027
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/mod.rs",
+            "caller": "hit_file_key",
+            "line": 1028
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/mod.rs",
+            "caller": "merge_by_score",
+            "line": 1340
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/mod.rs",
+            "caller": "merge_by_score",
+            "line": 1352
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/mod.rs",
+            "caller": "corpus_review_uses",
+            "line": 1390
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/mod.rs",
+            "caller": "one_file_may_not_fill_the_page",
+            "line": 2242
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/mod.rs",
+            "caller": "one_repo_may_not_fill_the_page_when_the_fanout_is_wide",
+            "line": 2332
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/mod.rs",
+            "caller": "an_index_capped_hit_does_not_consume_its_file_slot",
+            "line": 2402
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/mod.rs",
+            "caller": "fuse_file_and_symbol_hits_rolls_up_per_file_and_stamps_winning_symbol_span",
+            "line": 2505
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/passage.rs",
+            "caller": "symbol_spans",
+            "line": 62
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/passage.rs",
+            "caller": "symbol_spans",
+            "line": 74
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/passage.rs",
+            "caller": "provenance",
+            "line": 278
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/passage.rs",
+            "caller": "absorb_term_clause",
+            "line": 580
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/passage.rs",
+            "caller": "passage_text_and_origin",
+            "line": 676
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/passage.rs",
+            "caller": "passage_text_and_origin",
+            "line": 681
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/passage.rs",
+            "caller": "source_text",
+            "line": 708
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/passage.rs",
+            "caller": "slice_text",
+            "line": 728
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/passage.rs",
+            "caller": "origin_of_slice",
+            "line": 774
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/render.rs",
+            "caller": "hit_haystack",
+            "line": 225
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/render.rs",
+            "caller": "source_looks_archived",
+            "line": 281
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/render.rs",
+            "caller": "hit_is_doc_like",
+            "line": 502
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/render.rs",
+            "caller": "hit_is_doc_like",
+            "line": 507
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/render.rs",
+            "caller": "hit_defines",
+            "line": 663
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/render.rs",
+            "caller": "hit_defines",
+            "line": 670
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/render.rs",
+            "caller": "citation_in",
+            "line": 798
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/render.rs",
+            "caller": "line_from_code_locator",
+            "line": 827
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/render.rs",
+            "caller": "symbol_file_line",
+            "line": 844
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/render.rs",
+            "caller": "symbol_file_line",
+            "line": 845
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/render.rs",
+            "caller": "symbol_named_in_passage",
+            "line": 863
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/render.rs",
+            "caller": "symbol_named_in_passage",
+            "line": 867
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/render.rs",
+            "caller": "is_prose_section",
+            "line": 919
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/render.rs",
+            "caller": "line_in_checkout",
+            "line": 959
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/render.rs",
+            "caller": "line_in_checkout",
+            "line": 963
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/render.rs",
+            "caller": "source_passage_line_in_checkout",
+            "line": 977
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/render.rs",
+            "caller": "source_passage_line_in_checkout",
+            "line": 983
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/render.rs",
+            "caller": "lexical_passage_line",
+            "line": 999
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "as_str",
+            "path": "xccode/state.rs",
+            "caller": "from_value",
+            "line": 62
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "parse",
+            "path": "cyber_advisory.rs",
+            "caller": "draft",
+            "line": 726
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "parse",
+            "path": "feedback_consent.rs",
+            "caller": "read",
+            "line": 105
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "parse",
+            "path": "feedback_consent.rs",
+            "caller": "current_from",
+            "line": 131
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "parse",
+            "path": "feedback_consent.rs",
+            "caller": "context_from",
+            "line": 359
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "parse",
+            "path": "mapping_dynamic.rs",
+            "caller": "root_dynamic",
+            "line": 88
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "parse",
+            "path": "mapping_dynamic.rs",
+            "caller": "coverage",
+            "line": 149
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "parse",
+            "path": "mapping_dynamic.rs",
+            "caller": "build_policy_nodes",
+            "line": 393
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "parse",
+            "path": "mapping_dynamic.rs",
+            "caller": "any_strict",
+            "line": 496
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "parse",
+            "path": "mapping_dynamic.rs",
+            "caller": "check_key",
+            "line": 567
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "display",
+            "path": "service/tests.rs",
+            "caller": "shown",
+            "line": 211
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "archive",
+            "path": "hub_client_cache/tests.rs",
+            "caller": "sessions_sharing_one_cache_directory_never_lose_or_orphan_an_entry",
+            "line": 975
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "archive",
+            "path": "hub_client_cache/tests.rs",
+            "caller": "lru_evicts_the_least_recently_used_pack_and_its_files",
+            "line": 1030
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "name",
+            "path": "xccode/render.rs",
+            "caller": "identifier_at",
+            "line": 894
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "normalized",
+            "path": "cyber_scope.rs",
+            "caller": "from_work_order",
+            "line": 196
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "plain",
+            "path": "service.rs",
+            "caller": "systemd_exec_token",
+            "line": 304
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "reference",
+            "path": "cyber_advisory.rs",
+            "caller": "verify_advisory_prose",
+            "line": 988
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "canonical_ip",
+            "path": "config.rs",
+            "caller": "bind_address_is_loopback",
+            "line": 629
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "hit_score",
+            "path": "xccode/render.rs",
+            "caller": "top_score",
+            "line": 188
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "source_path",
+            "path": "code_rank.rs",
+            "caller": "paths",
+            "line": 843
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "abstain_if_unsupported",
+            "path": "cyber_finding.rs",
+            "caller": "seal",
+            "line": 550
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "below_ephemeral_range",
+            "path": "loopback_test.rs",
+            "caller": "free_port_triple",
+            "line": 89
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "is_enforced_type",
+            "path": "field_coercion.rs",
+            "caller": "mapping_has_enforced_types",
+            "line": 554
+          },
+          {
+            "kind": "fn_pointer_callback",
+            "target": "parse_bool",
+            "path": "feedback.rs",
+            "caller": "enabled_from",
+            "line": 110
+          }
+        ],
+        "details": [
+          {
+            "symbol": "as_str",
+            "mode": "ast_callgraph",
+            "latency_ms": 320.56,
+            "tp": 91,
+            "fp": [],
+            "fn": [
+              "code_query.rs:build_search_query",
+              "code_query.rs:exact_id_clauses",
+              "corpus_feedback.rs:to_json",
+              "cyber_advisory.rs:the_finding_carries_the_vector_and_the_effective_score_the_shared_schema_verifies",
+              "cyber_blackbox.rs:at_entry",
+              "cyber_blackbox.rs:case_finding",
+              "cyber_blackbox.rs:case_id",
+              "cyber_blackbox.rs:derive_surface_tags",
+              "cyber_blackbox.rs:validate",
+              "cyber_exploitability.rs:reachability_is_shortest_not_reachable_or_unknown",
+              "cyber_exploitability.rs:validate_vulnerability_id",
+              "cyber_score.rs:v40_lookup_matches_every_first_macrovector_value",
+              "feedback_consent.rs:maybe_ask_first_run",
+              "feedback_consent.rs:record_from",
+              "feedback_consent.rs:the_env_overrides_the_file_and_the_file_path_is_overridable",
+              "feedback_consent.rs:the_send_rule_full_matrix",
+              "feedback_consent.rs:write",
+              "hub_client_cache.rs:decode_pack_archive_bounded",
+              "localnode.rs:restart_args_keep_the_flags_and_pin_the_dir_and_port",
+              "normalizer.rs:from_custom",
+              "pack_catalog.rs:groups_every_pack_in_fixed_order_and_counts_deterministically",
+              "pack_recipe.rs:bio_evidence_grades_with_a_receipt_and_never_ranks_a_non_human_study_above_level_5",
+              "pack_recipe.rs:bio_outline_groups_by_chapter_and_separates_clinical_evidence_in_each",
+              "packed_f32.rs:compact_then_expand_matches_the_number_array",
+              "xccode/passage.rs:absorb_query_clause",
+              "xccode/render.rs:path_is_archived",
+              "xccode/render.rs:path_looks_like_copy"
+            ],
+            "indirect_fn": [
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "bio_pack.rs",
+                "caller": "is_clinical",
+                "line": 386
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "code_query.rs",
+                "caller": "hit_source_path",
+                "line": 578
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "code_query.rs",
+                "caller": "hit_source_path",
+                "line": 579
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "code_query.rs",
+                "caller": "hit_source_path",
+                "line": 580
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "code_query.rs",
+                "caller": "settings_use_cjk_bigrams",
+                "line": 739
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "code_query.rs",
+                "caller": "drop_cjk_run_phrases",
+                "line": 772
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "code_query.rs",
+                "caller": "merge_tiered_hits",
+                "line": 1094
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "code_query.rs",
+                "caller": "merge_tiered_hits",
+                "line": 1098
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "code_query.rs",
+                "caller": "numeric_property_names",
+                "line": 1227
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "code_query.rs",
+                "caller": "whole_identifier",
+                "line": 1589
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "code_query.rs",
+                "caller": "whole_identifier",
+                "line": 1594
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "code_query.rs",
+                "caller": "whole_identifier",
+                "line": 1615
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "code_query.rs",
+                "caller": "mapping_holds_code_text",
+                "line": 1653
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "code_query.rs",
+                "caller": "all_terms_first_filters_every_token_and_leaves_scoring_alone",
+                "line": 2693
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "code_rank.rs",
+                "caller": "source_path",
+                "line": 550
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "code_rank.rs",
+                "caller": "passage_object",
+                "line": 559
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "code_rank.rs",
+                "caller": "passage_object",
+                "line": 564
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "code_rank.rs",
+                "caller": "scored_text",
+                "line": 573
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "code_rank.rs",
+                "caller": "scored_text",
+                "line": 581
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "code_rank.rs",
+                "caller": "trim_passage",
+                "line": 618
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "cyber_advisory.rs",
+                "caller": "cve_ids",
+                "line": 337
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "field_coercion.rs",
+                "caller": "coerce_in",
+                "line": 483
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "field_coercion.rs",
+                "caller": "mapping_has_enforced_types",
+                "line": 553
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "mapping_dynamic.rs",
+                "caller": "of",
+                "line": 232
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "mapping_dynamic.rs",
+                "caller": "is_open_container",
+                "line": 482
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "normalizer.rs",
+                "caller": "paths",
+                "line": 422
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "normalizer.rs",
+                "caller": "multi_field_paths",
+                "line": 454
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "pack_catalog.rs",
+                "caller": "build",
+                "line": 54
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "pack_recipe.rs",
+                "caller": "corpus_query",
+                "line": 1006
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "pack_recipe.rs",
+                "caller": "evidence_floor",
+                "line": 1144
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "pack_recipe.rs",
+                "caller": "check_scope",
+                "line": 1547
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "pack_recipe.rs",
+                "caller": "mandatory_core",
+                "line": 2068
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "service.rs",
+                "caller": "render_launchd_plist",
+                "line": 387
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "thread_spawn.rs",
+                "caller": "a_returning_scoped_panic_is_the_join_error_and_scope_returns",
+                "line": 1635
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/fields.rs",
+                "caller": "numeric_fields",
+                "line": 218
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/fields.rs",
+                "caller": "own_text_fields",
+                "line": 249
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/fields.rs",
+                "caller": "has_symbol_impl",
+                "line": 340
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/fields.rs",
+                "caller": "semantic_capable",
+                "line": 363
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/licence.rs",
+                "caller": "reviewed_spdx",
+                "line": 83
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/manifest.rs",
+                "caller": "read_hub_manifest",
+                "line": 368
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/manifest.rs",
+                "caller": "read_hub_manifest",
+                "line": 387
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/manifest.rs",
+                "caller": "read_hub_manifest",
+                "line": 388
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/manifest.rs",
+                "caller": "read_hub_manifest",
+                "line": 396
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/manifest.rs",
+                "caller": "read_hub_manifest",
+                "line": 405
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/manifest.rs",
+                "caller": "licence_map_comes_from_the_record_not_the_prose",
+                "line": 533
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/manifest.rs",
+                "caller": "licence_map_uses_a_completed_review_for_an_unknown_licence",
+                "line": 571
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/mod.rs",
+                "caller": "hit_path",
+                "line": 822
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/mod.rs",
+                "caller": "hit_path",
+                "line": 823
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/mod.rs",
+                "caller": "hit_path",
+                "line": 824
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/mod.rs",
+                "caller": "diversify",
+                "line": 833
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/mod.rs",
+                "caller": "diversify",
+                "line": 847
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/mod.rs",
+                "caller": "diversify",
+                "line": 851
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/mod.rs",
+                "caller": "hit_file_key",
+                "line": 1026
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/mod.rs",
+                "caller": "hit_file_key",
+                "line": 1027
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/mod.rs",
+                "caller": "hit_file_key",
+                "line": 1028
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/mod.rs",
+                "caller": "merge_by_score",
+                "line": 1340
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/mod.rs",
+                "caller": "merge_by_score",
+                "line": 1352
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/mod.rs",
+                "caller": "corpus_review_uses",
+                "line": 1390
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/mod.rs",
+                "caller": "one_file_may_not_fill_the_page",
+                "line": 2242
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/mod.rs",
+                "caller": "one_repo_may_not_fill_the_page_when_the_fanout_is_wide",
+                "line": 2332
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/mod.rs",
+                "caller": "an_index_capped_hit_does_not_consume_its_file_slot",
+                "line": 2402
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/mod.rs",
+                "caller": "fuse_file_and_symbol_hits_rolls_up_per_file_and_stamps_winning_symbol_span",
+                "line": 2505
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/passage.rs",
+                "caller": "symbol_spans",
+                "line": 62
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/passage.rs",
+                "caller": "symbol_spans",
+                "line": 74
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/passage.rs",
+                "caller": "provenance",
+                "line": 278
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/passage.rs",
+                "caller": "absorb_term_clause",
+                "line": 580
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/passage.rs",
+                "caller": "passage_text_and_origin",
+                "line": 676
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/passage.rs",
+                "caller": "passage_text_and_origin",
+                "line": 681
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/passage.rs",
+                "caller": "source_text",
+                "line": 708
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/passage.rs",
+                "caller": "slice_text",
+                "line": 728
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/passage.rs",
+                "caller": "origin_of_slice",
+                "line": 774
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/render.rs",
+                "caller": "hit_haystack",
+                "line": 225
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/render.rs",
+                "caller": "source_looks_archived",
+                "line": 281
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/render.rs",
+                "caller": "hit_is_doc_like",
+                "line": 502
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/render.rs",
+                "caller": "hit_is_doc_like",
+                "line": 507
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/render.rs",
+                "caller": "hit_defines",
+                "line": 663
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/render.rs",
+                "caller": "hit_defines",
+                "line": 670
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/render.rs",
+                "caller": "citation_in",
+                "line": 798
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/render.rs",
+                "caller": "line_from_code_locator",
+                "line": 827
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/render.rs",
+                "caller": "symbol_file_line",
+                "line": 844
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/render.rs",
+                "caller": "symbol_file_line",
+                "line": 845
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/render.rs",
+                "caller": "symbol_named_in_passage",
+                "line": 863
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/render.rs",
+                "caller": "symbol_named_in_passage",
+                "line": 867
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/render.rs",
+                "caller": "is_prose_section",
+                "line": 919
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/render.rs",
+                "caller": "line_in_checkout",
+                "line": 959
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/render.rs",
+                "caller": "line_in_checkout",
+                "line": 963
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/render.rs",
+                "caller": "source_passage_line_in_checkout",
+                "line": 977
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/render.rs",
+                "caller": "source_passage_line_in_checkout",
+                "line": 983
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/render.rs",
+                "caller": "lexical_passage_line",
+                "line": 999
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "as_str",
+                "path": "xccode/state.rs",
+                "caller": "from_value",
+                "line": 62
+              }
+            ]
+          },
+          {
+            "symbol": "parse",
+            "mode": "ast_callgraph",
+            "latency_ms": 148.27,
+            "tp": 51,
+            "fp": [],
+            "fn": [
+              "config.rs:trusted_proxies_default_to_empty",
+              "net.rs:malformed_entries_are_rejected_loudly"
+            ],
+            "indirect_fn": [
+              {
+                "kind": "fn_pointer_callback",
+                "target": "parse",
+                "path": "cyber_advisory.rs",
+                "caller": "draft",
+                "line": 726
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "parse",
+                "path": "feedback_consent.rs",
+                "caller": "read",
+                "line": 105
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "parse",
+                "path": "feedback_consent.rs",
+                "caller": "current_from",
+                "line": 131
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "parse",
+                "path": "feedback_consent.rs",
+                "caller": "context_from",
+                "line": 359
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "parse",
+                "path": "mapping_dynamic.rs",
+                "caller": "root_dynamic",
+                "line": 88
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "parse",
+                "path": "mapping_dynamic.rs",
+                "caller": "coverage",
+                "line": 149
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "parse",
+                "path": "mapping_dynamic.rs",
+                "caller": "build_policy_nodes",
+                "line": 393
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "parse",
+                "path": "mapping_dynamic.rs",
+                "caller": "any_strict",
+                "line": 496
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "parse",
+                "path": "mapping_dynamic.rs",
+                "caller": "check_key",
+                "line": 567
+              }
+            ]
+          },
+          {
+            "symbol": "display",
+            "mode": "ast_callgraph",
+            "latency_ms": 104.19,
+            "tp": 11,
+            "fp": [],
+            "fn": [
+              "config.rs:load",
+              "feedback_consent.rs:maybe_ask_first_run",
+              "feedback_consent.rs:record_from",
+              "fsio.rs:reject_case_folded_duplicate_destinations",
+              "fsio.rs:replace_file_for_durable_write",
+              "hub_client_cache.rs:sanitize_archive_path",
+              "hub_client_cache/tests.rs:a_damaged_pack_is_repaired_by_a_fetch_and_is_an_error_when_the_fetch_fails",
+              "localauth.rs:foreign_warning_against",
+              "localauth.rs:publish_admin_key_for_port",
+              "localnode.rs:pointer",
+              "localnode.rs:sentence",
+              "localnode.rs:start_for_url_in",
+              "localnode.rs:wait_serving",
+              "nodedir.rs:a_dead_pid_in_the_published_dir_names_the_dir_and_the_restart",
+              "nodedir.rs:an_auth_node_pointer_from_older_builds_still_locates_the_dir",
+              "nodedir.rs:publish_data_dir_for_port_in",
+              "pack_recipe.rs:fetch_corpus_hits",
+              "service.rs:config_data_dir",
+              "service.rs:install",
+              "service.rs:path_str",
+              "service.rs:run_steps",
+              "service.rs:status",
+              "service.rs:uninstall",
+              "service.rs:write_file_atomic",
+              "service/tests.rs:golden",
+              "service/tests.rs:launchd_install_writes_the_plist_and_bootstraps",
+              "service/tests.rs:linux_dry_run_prints_the_unit_and_touches_nothing",
+              "service/tests.rs:linux_status_and_uninstall",
+              "xccode/manifest.rs:hub_manifests_pass_the_untrusted_input_gate",
+              "xccode/manifest.rs:read_corpus_manifest",
+              "xccode/manifest.rs:read_hub_manifest",
+              "xccode/manifest.rs:set_corpus_own",
+              "xccode/render.rs:every_meatl_line_in_the_spec_page_parses",
+              "xccode/state.rs:load_state"
+            ],
+            "indirect_fn": [
+              {
+                "kind": "fn_pointer_callback",
+                "target": "display",
+                "path": "service/tests.rs",
+                "caller": "shown",
+                "line": 211
+              }
+            ]
+          },
+          {
+            "symbol": "archive",
+            "mode": "ast_callgraph",
+            "latency_ms": 144.89,
+            "tp": 23,
+            "fp": [],
+            "fn": [],
+            "indirect_fn": [
+              {
+                "kind": "fn_pointer_callback",
+                "target": "archive",
+                "path": "hub_client_cache/tests.rs",
+                "caller": "sessions_sharing_one_cache_directory_never_lose_or_orphan_an_entry",
+                "line": 975
+              },
+              {
+                "kind": "fn_pointer_callback",
+                "target": "archive",
+                "path": "hub_client_cache/tests.rs",
+                "caller": "lru_evicts_the_least_recently_used_pack_and_its_files",
+                "line": 1030
+              }
+            ]
+          },
+          {
+            "symbol": "name",
+            "mode": "ast_callgraph",
+            "latency_ms": 89.95,
+            "tp": 5,
+            "fp": [],
+            "fn": [
+              "xccode/state.rs:query_prefix"
+            ],
+            "indirect_fn": [
+              {
+                "kind": "fn_pointer_callback",
+                "target": "name",
+                "path": "xccode/render.rs",
+                "caller": "identifier_at",
+                "line": 894
+              }
+            ]
+          },
+          {
+            "symbol": "normalized",
+            "mode": "ast_callgraph",
+            "latency_ms": 112.13,
+            "tp": 4,
+            "fp": [],
+            "fn": [],
+            "indirect_fn": [
+              {
+                "kind": "fn_pointer_callback",
+                "target": "normalized",
+                "path": "cyber_scope.rs",
+                "caller": "from_work_order",
+                "line": 196
+              }
+            ]
+          },
+          {
+            "symbol": "plain",
+            "mode": "ast_callgraph",
+            "latency_ms": 102.18,
+            "tp": 3,
+            "fp": [],
+            "fn": [],
+            "indirect_fn": [
+              {
+                "kind": "fn_pointer_callback",
+                "target": "plain",
+                "path": "service.rs",
+                "caller": "systemd_exec_token",
+                "line": 304
+              }
+            ]
+          },
+          {
+            "symbol": "reference",
+            "mode": "ast_callgraph",
+            "latency_ms": 110.9,
+            "tp": 3,
+            "fp": [],
+            "fn": [],
+            "indirect_fn": [
+              {
+                "kind": "fn_pointer_callback",
+                "target": "reference",
+                "path": "cyber_advisory.rs",
+                "caller": "verify_advisory_prose",
+                "line": 988
+              }
+            ]
+          },
+          {
+            "symbol": "canonical_ip",
+            "mode": "ast_callgraph",
+            "latency_ms": 112.08,
+            "tp": 2,
+            "fp": [],
+            "fn": [],
+            "indirect_fn": [
+              {
+                "kind": "fn_pointer_callback",
+                "target": "canonical_ip",
+                "path": "config.rs",
+                "caller": "bind_address_is_loopback",
+                "line": 629
+              }
+            ]
+          },
+          {
+            "symbol": "hit_score",
+            "mode": "ast_callgraph",
+            "latency_ms": 98.16,
+            "tp": 2,
+            "fp": [],
+            "fn": [],
+            "indirect_fn": [
+              {
+                "kind": "fn_pointer_callback",
+                "target": "hit_score",
+                "path": "xccode/render.rs",
+                "caller": "top_score",
+                "line": 188
+              }
+            ]
+          },
+          {
+            "symbol": "source_path",
+            "mode": "ast_callgraph",
+            "latency_ms": 97.38,
+            "tp": 1,
+            "fp": [],
+            "fn": [
+              "code_rank.rs:a_page_that_is_mostly_prose_is_left_to_the_engine"
+            ],
+            "indirect_fn": [
+              {
+                "kind": "fn_pointer_callback",
+                "target": "source_path",
+                "path": "code_rank.rs",
+                "caller": "paths",
+                "line": 843
+              }
+            ]
+          },
+          {
+            "symbol": "abstain_if_unsupported",
+            "mode": "ast_callgraph",
+            "latency_ms": 116.58,
+            "tp": 1,
+            "fp": [],
+            "fn": [],
+            "indirect_fn": [
+              {
+                "kind": "fn_pointer_callback",
+                "target": "abstain_if_unsupported",
+                "path": "cyber_finding.rs",
+                "caller": "seal",
+                "line": 550
+              }
+            ]
+          },
+          {
+            "symbol": "below_ephemeral_range",
+            "mode": "ast_callgraph",
+            "latency_ms": 83.27,
+            "tp": 1,
+            "fp": [],
+            "fn": [],
+            "indirect_fn": [
+              {
+                "kind": "fn_pointer_callback",
+                "target": "below_ephemeral_range",
+                "path": "loopback_test.rs",
+                "caller": "free_port_triple",
+                "line": 89
+              }
+            ]
+          },
+          {
+            "symbol": "is_enforced_type",
+            "mode": "ast_callgraph",
+            "latency_ms": 106.38,
+            "tp": 1,
+            "fp": [],
+            "fn": [],
+            "indirect_fn": [
+              {
+                "kind": "fn_pointer_callback",
+                "target": "is_enforced_type",
+                "path": "field_coercion.rs",
+                "caller": "mapping_has_enforced_types",
+                "line": 554
+              }
+            ]
+          },
+          {
+            "symbol": "parse_bool",
+            "mode": "ast_callgraph",
+            "latency_ms": 95.92,
+            "tp": 1,
+            "fp": [],
+            "fn": [],
+            "indirect_fn": [
+              {
+                "kind": "fn_pointer_callback",
+                "target": "parse_bool",
+                "path": "feedback.rs",
+                "caller": "enabled_from",
+                "line": 110
+              }
+            ]
+          }
+        ]
+      },
+      "impact_depth_2": {
+        "queries": 6,
+        "metrics": {
+          "tp": 311,
+          "fp": 0,
+          "fn": 1119,
+          "precision": 1.0,
+          "recall": 0.2175,
+          "f1": 0.3573
+        },
+        "mean_latency_ms": 3630.9,
+        "details": [
+          {
+            "symbol": "as_str",
+            "mode": "ast_callgraph",
+            "latency_ms": 8033.86,
+            "pred_total": 91,
+            "truth_total": 576,
+            "affected_files": 51,
+            "tp": 91,
+            "fp": [],
+            "fn": [
+              "argv.rs:args_after_subcommand",
+              "argv.rs:v",
+              "bio_pack.rs:new",
+              "bio_pack.rs:normalized",
+              "bio_pack.rs:to_jcs",
+              "calibration.rs:ece_identities_and_the_fiqa_arithmetic",
+              "calibration.rs:fit",
+              "calibration.rs:fit_calibration",
+              "calibration.rs:held_out_split_is_deterministic_and_stratified",
+              "calibration.rs:isotonic_meets_the_fiqa_gate_on_the_baseline_curve"
+            ]
+          },
+          {
+            "symbol": "parse",
+            "mode": "ast_callgraph",
+            "latency_ms": 2344.78,
+            "pred_total": 86,
+            "truth_total": 190,
+            "affected_files": 30,
+            "tp": 86,
+            "fp": [],
+            "fn": [
+              "config.rs:cohere_rerank_endpoint_is_checked_from_file_and_environment",
+              "config.rs:loopback_spellings_produce_bindable_addresses",
+              "config.rs:non_ip_bind_has_no_socket_addr",
+              "config.rs:out_of_range_block_size_docs_is_refused_at_startup",
+              "config.rs:trusted_proxies_default_to_empty",
+              "cyber_blackbox.rs:detail_must_stay_bound_to_the_sealed_findings",
+              "cyber_code_review.rs:report_is_sealed_and_tampering_is_detected",
+              "cyber_finding.rs:a_zero_impact_vector_is_informational",
+              "cyber_finding.rs:abstain_flag_and_status_must_agree",
+              "cyber_finding.rs:cvss_v31_temporal_metrics_set_the_effective_score"
+            ]
+          },
+          {
+            "symbol": "display",
+            "mode": "ast_callgraph",
+            "latency_ms": 976.07,
+            "pred_total": 23,
+            "truth_total": 184,
+            "affected_files": 6,
+            "tp": 23,
+            "fp": [],
+            "fn": [
+              "code_query.rs:a_dotted_member_query_ranks_the_owner_definition",
+              "code_query.rs:all_terms_first_body",
+              "code_query.rs:all_terms_first_filters_every_token_and_leaves_scoring_alone",
+              "code_query.rs:an_exact_id_gets_term_clauses_only_on_mapped_id_fields",
+              "code_query.rs:hit_source_path",
+              "code_query.rs:mapped_property_names",
+              "code_query.rs:mapping_holds_code_text",
+              "code_query.rs:noise_sponges_demote_behind_source_unless_requested",
+              "code_query.rs:numeric_property_names",
+              "code_query.rs:partial_identifier_clauses_use_wildcard_and_and_subwords"
+            ]
+          },
+          {
+            "symbol": "archive",
+            "mode": "ast_callgraph",
+            "latency_ms": 1921.36,
+            "pred_total": 23,
+            "truth_total": 23,
+            "affected_files": 1,
+            "tp": 23,
+            "fp": [],
+            "fn": []
+          },
+          {
+            "symbol": "name",
+            "mode": "ast_callgraph",
+            "latency_ms": 956.89,
+            "pred_total": 15,
+            "truth_total": 21,
+            "affected_files": 3,
+            "tp": 15,
+            "fp": [],
+            "fn": [
+              "xccode/state.rs:a_29_day_old_index_is_served_and_reports_its_age",
+              "xccode/state.rs:a_hub_pack_is_never_refused_for_age",
+              "xccode/state.rs:hubpack_state_carries_source_pin_and_licence_and_pins_the_build",
+              "xccode/state.rs:legacy_state_parses_and_prefix_falls_back_in_order",
+              "xccode/state.rs:query_prefix",
+              "xccode/state.rs:stale_ok_is_the_only_override_and_missing_stamps_disable_the_check"
+            ]
+          },
+          {
+            "symbol": "normalized",
+            "mode": "ast_callgraph",
+            "latency_ms": 7552.44,
+            "pred_total": 73,
+            "truth_total": 436,
+            "affected_files": 47,
+            "tp": 73,
+            "fp": [],
+            "fn": [
+              "code_query.rs:only_defs_marks_a_code_corpus",
+              "code_rank.rs:a_typed_name_matches_as_a_substring",
+              "config.rs:cohere_rerank_endpoint_is_checked_from_file_and_environment",
+              "config.rs:out_of_range_block_size_docs_is_refused_at_startup",
+              "cyber_code_review.rs:builtin",
+              "cyber_code_review.rs:builtins_and_custom_recipes_are_deterministic",
+              "cyber_code_review.rs:evaluate",
+              "cyber_exploitability.rs:evaluate_preconditions",
+              "cyber_exploitability.rs:index_nodes",
+              "cyber_exploitability.rs:public_poc_citation_records_pin_and_duplicate_json_is_rejected"
+            ]
+          }
+        ]
+      },
+      "corpus_wide_fn_pointer_callback_sites": 124,
+      "sample_fn_pointer_callbacks": [
+        {
+          "kind": "fn_pointer_callback",
+          "target": "as_str",
+          "path": "bio_pack.rs",
+          "caller": "is_clinical",
+          "line": 386
+        },
+        {
+          "kind": "fn_pointer_callback",
+          "target": "as_str",
+          "path": "code_query.rs",
+          "caller": "hit_source_path",
+          "line": 578
+        },
+        {
+          "kind": "fn_pointer_callback",
+          "target": "as_str",
+          "path": "code_query.rs",
+          "caller": "hit_source_path",
+          "line": 579
+        },
+        {
+          "kind": "fn_pointer_callback",
+          "target": "as_str",
+          "path": "code_query.rs",
+          "caller": "hit_source_path",
+          "line": 580
+        },
+        {
+          "kind": "fn_pointer_callback",
+          "target": "as_str",
+          "path": "code_query.rs",
+          "caller": "settings_use_cjk_bigrams",
+          "line": 739
+        },
+        {
+          "kind": "fn_pointer_callback",
+          "target": "as_str",
+          "path": "code_query.rs",
+          "caller": "drop_cjk_run_phrases",
+          "line": 772
+        },
+        {
+          "kind": "fn_pointer_callback",
+          "target": "as_str",
+          "path": "code_query.rs",
+          "caller": "merge_tiered_hits",
+          "line": 1094
+        },
+        {
+          "kind": "fn_pointer_callback",
+          "target": "as_str",
+          "path": "code_query.rs",
+          "caller": "merge_tiered_hits",
+          "line": 1098
+        },
+        {
+          "kind": "fn_pointer_callback",
+          "target": "as_str",
+          "path": "code_query.rs",
+          "caller": "numeric_property_names",
+          "line": 1227
+        },
+        {
+          "kind": "fn_pointer_callback",
+          "target": "as_str",
+          "path": "code_query.rs",
+          "caller": "whole_identifier",
+          "line": 1589
+        }
+      ]
+    },
+    "python_scripts_seo": {
+      "path": "scripts/perf",
+      "language": "python",
+      "files_evaluated": 3,
+      "callees": {
+        "queries": 15,
+        "metrics": {
+          "tp": 187,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "mean_latency_ms": 97.6,
+        "details": [
+          {
+            "symbol": "cmd_run",
+            "mode": "ast_callgraph",
+            "latency_ms": 87.86,
+            "tp": 40,
+            "fp": [],
+            "fn": []
+          },
+          {
+            "symbol": "cmd_eval",
+            "mode": "ast_callgraph",
+            "latency_ms": 100.42,
+            "tp": 17,
+            "fp": [],
+            "fn": []
+          },
+          {
+            "symbol": "run_autoindex",
+            "mode": "ast_callgraph",
+            "latency_ms": 88.12,
+            "tp": 16,
+            "fp": [],
+            "fn": []
+          },
+          {
+            "symbol": "query",
+            "mode": "ast_callgraph",
+            "latency_ms": 97.65,
+            "tp": 12,
+            "fp": [],
+            "fn": []
+          },
+          {
+            "symbol": "docs",
+            "mode": "ast_callgraph",
+            "latency_ms": 84.75,
+            "tp": 11,
+            "fp": [],
+            "fn": []
+          },
+          {
+            "symbol": "markdown",
+            "mode": "ast_callgraph",
+            "latency_ms": 96.7,
+            "tp": 11,
+            "fp": [],
+            "fn": []
+          },
+          {
+            "symbol": "html",
+            "mode": "ast_callgraph",
+            "latency_ms": 108.75,
+            "tp": 10,
+            "fp": [],
+            "fn": []
+          },
+          {
+            "symbol": "start",
+            "mode": "ast_callgraph",
+            "latency_ms": 79.73,
+            "tp": 10,
+            "fp": [],
+            "fn": []
+          },
+          {
+            "symbol": "csv_small",
+            "mode": "ast_callgraph",
+            "latency_ms": 110.44,
+            "tp": 9,
+            "fp": [],
+            "fn": []
+          },
+          {
+            "symbol": "jsonl",
+            "mode": "ast_callgraph",
+            "latency_ms": 98.62,
+            "tp": 9,
+            "fp": [],
+            "fn": []
+          },
+          {
+            "symbol": "multi_array_json",
+            "mode": "ast_callgraph",
+            "latency_ms": 103.0,
+            "tp": 9,
+            "fp": [],
+            "fn": []
+          },
+          {
+            "symbol": "write",
+            "mode": "ast_callgraph",
+            "latency_ms": 106.99,
+            "tp": 9,
+            "fp": [],
+            "fn": []
+          },
+          {
+            "symbol": "code_file",
+            "mode": "ast_callgraph",
+            "latency_ms": 109.82,
+            "tp": 8,
+            "fp": [],
+            "fn": []
+          },
+          {
+            "symbol": "deep",
+            "mode": "ast_callgraph",
+            "latency_ms": 112.08,
+            "tp": 8,
+            "fp": [],
+            "fn": []
+          },
+          {
+            "symbol": "flight_json",
+            "mode": "ast_callgraph",
+            "latency_ms": 79.05,
+            "tp": 8,
+            "fp": [],
+            "fn": []
+          }
+        ]
+      },
+      "callers": {
+        "queries": 9,
+        "direct_metrics": {
+          "tp": 39,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "including_indirect_callbacks_metrics": {
+          "tp": 39,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "mean_latency_ms": 107.83,
+        "indirect_callback_misses": [],
+        "details": [
+          {
+            "symbol": "write",
+            "mode": "ast_callgraph",
+            "latency_ms": 120.34,
+            "tp": 15,
+            "fp": [],
+            "fn": [],
+            "indirect_fn": []
+          },
+          {
+            "symbol": "topic",
+            "mode": "ast_callgraph",
+            "latency_ms": 124.23,
+            "tp": 6,
+            "fp": [],
+            "fn": [],
+            "indirect_fn": []
+          },
+          {
+            "symbol": "http",
+            "mode": "ast_callgraph",
+            "latency_ms": 116.89,
+            "tp": 5,
+            "fp": [],
+            "fn": [],
+            "indirect_fn": []
+          },
+          {
+            "symbol": "para",
+            "mode": "ast_callgraph",
+            "latency_ms": 80.77,
+            "tp": 3,
+            "fp": [],
+            "fn": [],
+            "indirect_fn": []
+          },
+          {
+            "symbol": "alive",
+            "mode": "ast_callgraph",
+            "latency_ms": 100.07,
+            "tp": 2,
+            "fp": [],
+            "fn": [],
+            "indirect_fn": []
+          },
+          {
+            "symbol": "call",
+            "mode": "ast_callgraph",
+            "latency_ms": 112.94,
+            "tp": 2,
+            "fp": [],
+            "fn": [],
+            "indirect_fn": []
+          },
+          {
+            "symbol": "close",
+            "mode": "ast_callgraph",
+            "latency_ms": 94.5,
+            "tp": 2,
+            "fp": [],
+            "fn": [],
+            "indirect_fn": []
+          },
+          {
+            "symbol": "proc_status",
+            "mode": "ast_callgraph",
+            "latency_ms": 109.53,
+            "tp": 2,
+            "fp": [],
+            "fn": [],
+            "indirect_fn": []
+          },
+          {
+            "symbol": "start",
+            "mode": "ast_callgraph",
+            "latency_ms": 111.22,
+            "tp": 2,
+            "fp": [],
+            "fn": [],
+            "indirect_fn": []
+          }
+        ]
+      },
+      "impact_depth_2": {
+        "queries": 6,
+        "metrics": {
+          "tp": 43,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "mean_latency_ms": 138.37,
+        "details": [
+          {
+            "symbol": "write",
+            "mode": "ast_callgraph",
+            "latency_ms": 154.52,
+            "pred_total": 20,
+            "truth_total": 20,
+            "affected_files": 2,
+            "tp": 20,
+            "fp": [],
+            "fn": []
+          },
+          {
+            "symbol": "topic",
+            "mode": "ast_callgraph",
+            "latency_ms": 149.82,
+            "pred_total": 7,
+            "truth_total": 7,
+            "affected_files": 1,
+            "tp": 7,
+            "fp": [],
+            "fn": []
+          },
+          {
+            "symbol": "http",
+            "mode": "ast_callgraph",
+            "latency_ms": 133.16,
+            "pred_total": 6,
+            "truth_total": 6,
+            "affected_files": 2,
+            "tp": 6,
+            "fp": [],
+            "fn": []
+          },
+          {
+            "symbol": "para",
+            "mode": "ast_callgraph",
+            "latency_ms": 118.33,
+            "pred_total": 4,
+            "truth_total": 4,
+            "affected_files": 1,
+            "tp": 4,
+            "fp": [],
+            "fn": []
+          },
+          {
+            "symbol": "alive",
+            "mode": "ast_callgraph",
+            "latency_ms": 132.41,
+            "pred_total": 3,
+            "truth_total": 3,
+            "affected_files": 1,
+            "tp": 3,
+            "fp": [],
+            "fn": []
+          },
+          {
+            "symbol": "call",
+            "mode": "ast_callgraph",
+            "latency_ms": 141.95,
+            "pred_total": 3,
+            "truth_total": 3,
+            "affected_files": 1,
+            "tp": 3,
+            "fp": [],
+            "fn": []
+          }
+        ]
+      },
+      "corpus_wide_indirect_callback_sites": 1,
+      "sample_indirect_callbacks": [
+        {
+          "kind": "callback_passed_as_value",
+          "target": "worker",
+          "path": "es_baseline.py",
+          "caller": "main",
+          "line": 94
+        }
+      ]
+    }
+  }
+}
