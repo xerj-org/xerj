@@ -2067,13 +2067,7 @@ impl Es {
         let path = format!("/{index}/_settings");
         let (status, body) = self.request_json("GET", &path, None)?;
         if !(200..300).contains(&status) {
-            anyhow::bail!(
-                "{}{} returned HTTP {}: {}",
-                self.base,
-                path,
-                status,
-                body
-            );
+            anyhow::bail!("{}{} returned HTTP {}: {}", self.base, path, status, body);
         }
         Ok(Some(body))
     }

@@ -1076,7 +1076,9 @@ mod analyzer_drift_tests {
         let same = json!({"ax-prose": {"settings": {"index": {"analysis": {"analyzer": {"default": {"type": "xerj_cjk"}}}}}}});
         assert!(analyzer_drift_warning("ax-prose", Some(&same), &desired).is_none());
         let plain = json!({"ax-prose": {"settings": {}}});
-        assert!(analyzer_drift_warning("ax-prose", Some(&plain), &json!({"mappings": {}})).is_none());
+        assert!(
+            analyzer_drift_warning("ax-prose", Some(&plain), &json!({"mappings": {}})).is_none()
+        );
     }
 
     /// An Elasticsearch-style flat settings body reads the same as the
@@ -1084,7 +1086,8 @@ mod analyzer_drift_tests {
     /// compatible server that answers in the flat form.
     #[test]
     fn drift_reads_the_flat_settings_form() {
-        let flat = json!({"ax-prose": {"settings": {"index.analysis.analyzer.default.type": "standard"}}});
+        let flat =
+            json!({"ax-prose": {"settings": {"index.analysis.analyzer.default.type": "standard"}}});
         let desired =
             json!({"settings": {"analysis": {"analyzer": {"default": {"type": "xerj_cjk"}}}}});
         let warning = analyzer_drift_warning("ax-prose", Some(&flat), &desired).unwrap();
