@@ -1,10 +1,16 @@
 //! `xerj eval` — score retrieval against relevance judgments (#1798).
 //!
-//! Runs every judged query through the same query path as `xerj search`
-//! (prefix resolution, mapping-aware query body, code-corpus fetch window and
-//! re-rank) against a live node, and reports per-query nDCG@k, recall@k and
-//! MRR@k plus their means. `--compare <prev.json>` adds a paired, seeded
-//! randomization test against an earlier `--json` run.
+//! Supports two execution modes:
+//! - **Live node mode (default):** runs every judged query through the same
+//!   query path as `xerj search` against a running node.
+//! - **In-process embedded mode (`--corpus <jsonl>`):** loads a JSONL corpus
+//!   into [`xerj_engine::embedded::EmbeddedIndex`] with zero HTTP overhead,
+//!   configurable BM25 `--k1`/`--b`, per-field `--field-weights`, and exact
+//!   additive per-field `--explain` breakdowns.
+//!
+//! Reports per-query nDCG@k, recall@k and MRR@k plus their means.
+//! `--compare <prev.json>` adds a paired, seeded randomization test against an
+//! earlier `--json` run.
 //!
 //! Metric definitions (standard; no reference retrieval was needed):
 //! - gain is the judged relevance grade (linear gain, as in trec_eval's
@@ -17,15 +23,13 @@
 //!   nDCG and recall are undefined for them.
 //! - repeated document ids in one ranking keep their first position only
 //!   (a code corpus can return several passages of one file).
-//!
-//! Not in this command yet (follow-ups on #1798): a swappable scorer
-//! (BM25 k1/b, per-field weights), per-field score explanations, and an
-//! embeddable library mode.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
+use std::io::{BufRead, BufReader};
 use std::time::Instant;
 
 use serde_json::{json, Value};
+use xerj_engine::embedded::{EmbeddedIndex, ScoringProfile, DEFAULT_B, DEFAULT_K1};
 
 use crate::esclient::Es;
 use crate::search::{
@@ -34,7 +38,7 @@ use crate::search::{
 };
 
 const USAGE: &str = "\
-xerj eval — score retrieval on a running node against relevance judgments
+xerj eval — score retrieval against relevance judgments (live node or in-process)
 
 USAGE:
     xerj eval --qrels <FILE> --queries <FILE> [OPTIONS]
@@ -46,10 +50,16 @@ INPUTS:
                        (`qid<TAB>query text`)
 
 OPTIONS:
-    --prefix <P>       index prefix to search, as for `xerj search` (default \"ax\")
+    --corpus <JSONL>   run in-process via EmbeddedIndex over a JSONL corpus
+                       (no running server required)
+    --k1 <F32>         BM25 term-frequency saturation (default 1.2, with --corpus)
+    --b <F32>          BM25 length normalization in [0,1] (default 0.75, with --corpus)
+    --field-weights S  per-field weights, e.g. `title=2.0,body=1.0`
+    --explain          include per-field and per-term score breakdowns
+    --prefix <P>       index prefix to search on a live node (default \"ax\")
     -k, --k <N>        cutoff for every metric (default 10)
-    --id-field <F>     _source field holding the judged doc id (dotted path);
-                       default: the hit's _id
+    --id-field <F>     _source / doc field holding the judged doc id (dotted path);
+                       default: `_id` (or `id`/`doc_id`/`ax_path` in --corpus mode)
     --compare <FILE>   an earlier `xerj eval --json` output: adds a paired
                        randomization test per metric
     --iterations <N>   randomization rounds (default 10000)
@@ -58,13 +68,14 @@ OPTIONS:
     --api-key <K>      Authorization (or $XERJ_API_KEY)
     --json             print the full report as JSON (save it for --compare)
 
-Each query runs through the `xerj search` query path. Metrics: nDCG@k with
-linear gain (trec_eval ndcg_cut), recall@k, MRR@k; a grade > 0 is relevant.
+Metrics: nDCG@k with linear gain (trec_eval ndcg_cut), recall@k, MRR@k; a grade > 0 is relevant.
 Queries without a relevant judgment are skipped and counted.
 
-EXAMPLE:
+EXAMPLES:
+    xerj eval --corpus docs.jsonl --qrels qrels.tsv --queries queries.tsv --json > flat.json
+    xerj eval --corpus docs.jsonl --qrels qrels.tsv --queries queries.tsv --k1 1.5 --b 0.5 \\
+        --field-weights title=3.0,body=1.0 --explain --compare flat.json
     xerj eval --prefix scifact --qrels qrels/test.tsv --queries queries.jsonl --json > run-a.json
-    xerj eval --prefix scifact --qrels qrels/test.tsv --queries queries.jsonl --compare run-a.json
 ";
 
 /// Judged grades: qid → (doc id → grade).
@@ -345,6 +356,11 @@ pub fn hit_doc_id(hit: &Value, id_field: Option<&str>) -> Option<String> {
 struct EvalArgs {
     qrels: String,
     queries: String,
+    corpus: Option<String>,
+    k1: Option<f32>,
+    b: Option<f32>,
+    field_weights: BTreeMap<String, f32>,
+    explain: bool,
     prefix: String,
     k: usize,
     id_field: Option<String>,
@@ -356,10 +372,49 @@ struct EvalArgs {
     as_json: bool,
 }
 
+/// Parse a comma-separated `field=weight` specification into `out`.
+pub fn parse_field_weights(spec: &str, out: &mut BTreeMap<String, f32>) -> Result<(), String> {
+    let mut parsed_any = false;
+    for part in spec.split(',') {
+        let part = part.trim();
+        if part.is_empty() {
+            continue;
+        }
+        let (field, raw_w) = part.split_once('=').ok_or_else(|| {
+            format!("--field-weights entry {part:?} must have form `field=weight`")
+        })?;
+        let field = field.trim();
+        if field.is_empty() {
+            return Err(format!(
+                "--field-weights entry {part:?} has empty field name"
+            ));
+        }
+        let w: f32 = raw_w.trim().parse().map_err(|_| {
+            format!("--field-weights weight for {field:?} must be a number, got {raw_w:?}")
+        })?;
+        if !w.is_finite() || w < 0.0 {
+            return Err(format!(
+                "--field-weights weight for {field:?} must be finite and >= 0, got {w}"
+            ));
+        }
+        out.insert(field.to_string(), w);
+        parsed_any = true;
+    }
+    if !parsed_any {
+        return Err("--field-weights requires at least one `field=weight` entry".into());
+    }
+    Ok(())
+}
+
 fn parse_args(args: &[String]) -> Result<Option<EvalArgs>, String> {
     let mut a = EvalArgs {
         qrels: String::new(),
         queries: String::new(),
+        corpus: None,
+        k1: None,
+        b: None,
+        field_weights: BTreeMap::new(),
+        explain: false,
         prefix: crate::search::DEFAULT_SEARCH_PREFIX.to_string(),
         k: 10,
         id_field: None,
@@ -380,6 +435,32 @@ fn parse_args(args: &[String]) -> Result<Option<EvalArgs>, String> {
             "-h" | "--help" => return Ok(None),
             "--qrels" => a.qrels = value("--qrels", it.next())?,
             "--queries" => a.queries = value("--queries", it.next())?,
+            "--corpus" => a.corpus = Some(value("--corpus", it.next())?),
+            "--k1" => {
+                let raw = value("--k1", it.next())?;
+                let v: f32 = raw
+                    .parse()
+                    .map_err(|_| format!("--k1 needs a number, got {raw:?}"))?;
+                if !v.is_finite() || v < 0.0 {
+                    return Err(format!("--k1 must be finite and >= 0, got {v}"));
+                }
+                a.k1 = Some(v);
+            }
+            "--b" => {
+                let raw = value("--b", it.next())?;
+                let v: f32 = raw
+                    .parse()
+                    .map_err(|_| format!("--b needs a number, got {raw:?}"))?;
+                if !v.is_finite() || !(0.0..=1.0).contains(&v) {
+                    return Err(format!("--b must be finite and in [0, 1], got {v}"));
+                }
+                a.b = Some(v);
+            }
+            "--field-weights" => {
+                let spec = value("--field-weights", it.next())?;
+                parse_field_weights(&spec, &mut a.field_weights)?;
+            }
+            "--explain" => a.explain = true,
             "--prefix" => a.prefix = value("--prefix", it.next())?,
             "-k" | "--k" => {
                 a.k = crate::search::parse_count_arg("-k", it.next())?;
@@ -407,7 +488,216 @@ fn parse_args(args: &[String]) -> Result<Option<EvalArgs>, String> {
     if a.qrels.is_empty() || a.queries.is_empty() {
         return Err("--qrels and --queries are both required".into());
     }
+    if a.corpus.is_none() && (a.k1.is_some() || a.b.is_some()) {
+        return Err("--k1 and --b require --corpus <jsonl> (in-process EmbeddedIndex mode)".into());
+    }
     Ok(Some(a))
+}
+
+fn corpus_doc_id(doc: &Value, id_field: Option<&str>, line_no: usize) -> String {
+    if let Some(f) = id_field {
+        let ptr = format!("/{}", f.replace('.', "/"));
+        if let Some(id) = doc.pointer(&ptr).and_then(id_string) {
+            return id;
+        }
+    }
+    for key in ["_id", "id", "doc_id", "ax_path"] {
+        if let Some(id) = doc.get(key).and_then(id_string) {
+            return id;
+        }
+    }
+    format!("doc_{line_no}")
+}
+
+/// Load a JSONL corpus into an in-memory [`EmbeddedIndex`].
+pub fn load_jsonl_corpus(path: &str, id_field: Option<&str>) -> Result<EmbeddedIndex, String> {
+    let file = std::fs::File::open(path).map_err(|e| format!("cannot open corpus {path}: {e}"))?;
+    let mut index = EmbeddedIndex::in_memory().map_err(|e| format!("init EmbeddedIndex: {e:#}"))?;
+    for (idx, line) in BufReader::new(file).lines().enumerate() {
+        let line = line.map_err(|e| format!("corpus {path} line {}: {e}", idx + 1))?;
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let doc: Value = serde_json::from_str(trimmed)
+            .map_err(|e| format!("corpus {path} line {}: not JSON ({e})", idx + 1))?;
+        let id = corpus_doc_id(&doc, id_field, idx + 1);
+        index
+            .index_doc(id, doc)
+            .map_err(|e| format!("corpus {path} line {}: index failed ({e:#})", idx + 1))?;
+    }
+    index
+        .commit()
+        .map_err(|e| format!("commit EmbeddedIndex: {e:#}"))?;
+    Ok(index)
+}
+
+/// Evaluate queries + qrels in-process against an [`EmbeddedIndex`] using the
+/// given [`ScoringProfile`]. Returns the same JSON report shape as `xerj eval --json`.
+#[allow(clippy::too_many_arguments)]
+pub fn evaluate_embedded(
+    index: &mut EmbeddedIndex,
+    corpus_label: &str,
+    qrels: &Qrels,
+    queries: &[(String, String)],
+    k: usize,
+    profile: &ScoringProfile,
+    explain: bool,
+    id_field: Option<&str>,
+) -> Result<Value, String> {
+    let judged: Vec<&(String, String)> = queries
+        .iter()
+        .filter(|(qid, _)| qrels.contains_key(qid))
+        .collect();
+    let started = Instant::now();
+    let mut rows = Vec::new();
+    let mut skipped_no_relevant = 0usize;
+    let mut errors = Vec::new();
+
+    for (qid, text) in judged.iter().map(|p| (&p.0, &p.1)) {
+        let q_started = Instant::now();
+        let search_res = if explain {
+            index.explain(text, k, Some(profile), None)
+        } else {
+            index.search_with_scorer(text, k, Some(profile), None)
+        };
+        let (ranked, expl_rows) = match search_res {
+            Ok(hits) => {
+                let ids: Vec<String> = hits.iter().map(|h| h.id.clone()).collect();
+                let expls: Vec<Value> = if explain {
+                    hits.iter()
+                        .map(|h| {
+                            json!({
+                                "doc_id": h.id,
+                                "score": h.score,
+                                "explanation": h.explanation,
+                            })
+                        })
+                        .collect()
+                } else {
+                    Vec::new()
+                };
+                (ids, expls)
+            }
+            Err(e) => {
+                errors.push(json!({"qid": qid, "error": format!("{e:#}")}));
+                (Vec::new(), Vec::new())
+            }
+        };
+        let latency_ms = q_started.elapsed().as_secs_f64() * 1000.0;
+        let Some(m) = score_ranking(&ranked, &qrels[qid.as_str()], k) else {
+            skipped_no_relevant += 1;
+            continue;
+        };
+        let n_rel = qrels[qid.as_str()].values().filter(|g| **g > 0).count();
+        let mut top: Vec<&String> = Vec::new();
+        for d in &ranked {
+            if top.len() == k {
+                break;
+            }
+            if !top.contains(&d) {
+                top.push(d);
+            }
+        }
+        let mut row = json!({
+            "qid": qid,
+            "ndcg": m.ndcg,
+            "recall": m.recall,
+            "mrr": m.mrr,
+            "relevant": n_rel,
+            "retrieved": top,
+            "latency_ms": latency_ms,
+        });
+        if explain {
+            row["explanations"] = Value::Array(expl_rows);
+        }
+        rows.push(row);
+    }
+
+    let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
+    let n = rows.len();
+    let mean = |key: &str| {
+        if n == 0 {
+            0.0
+        } else {
+            rows.iter()
+                .filter_map(|r| r.get(key).and_then(Value::as_f64))
+                .sum::<f64>()
+                / n as f64
+        }
+    };
+    let weights_json: serde_json::Map<String, Value> = profile
+        .field_weights_map()
+        .into_iter()
+        .flat_map(|m| m.iter())
+        .map(|(f, w)| (f.clone(), json!(w)))
+        .collect();
+    Ok(json!({
+        "mode": "embedded",
+        "k": k,
+        "corpus": corpus_label,
+        "corpus_docs": index.doc_count(),
+        "indexed_fields": index.fields(),
+        "pattern": format!("embedded:{corpus_label}"),
+        "id_field": id_field.unwrap_or("_id"),
+        "scoring": {
+            "k1": profile.k1(),
+            "b": profile.b(),
+            "field_weights": Value::Object(weights_json),
+        },
+        "explain": explain,
+        "gain": "linear (trec_eval ndcg_cut)",
+        "queries_in_file": queries.len(),
+        "queries_judged": judged.len(),
+        "queries_scored": n,
+        "skipped_no_relevant": skipped_no_relevant,
+        "errors": errors,
+        "mean": {
+            "ndcg": mean("ndcg"),
+            "recall": mean("recall"),
+            "mrr": mean("mrr"),
+            "latency_ms": mean("latency_ms"),
+        },
+        "elapsed_ms": elapsed_ms,
+        "queries": rows,
+    }))
+}
+
+/// Apply `--field-weights` onto a live-node ES-compat query body when present.
+fn apply_live_field_weights(body: &mut Value, weights: &BTreeMap<String, f32>) {
+    if weights.is_empty() {
+        return;
+    }
+    let boosted: Vec<Value> = weights
+        .iter()
+        .filter(|(_, &w)| w > 0.0)
+        .map(|(f, w)| json!(format!("{f}^{w}")))
+        .collect();
+    if boosted.is_empty() {
+        return;
+    }
+    fn rewrite(node: &mut Value, boosted: &[Value]) {
+        let Some(obj) = node.as_object_mut() else {
+            return;
+        };
+        if let Some(mm) = obj.get_mut("multi_match").and_then(Value::as_object_mut) {
+            mm.insert("fields".into(), Value::Array(boosted.to_vec()));
+        }
+        for v in obj.values_mut() {
+            match v {
+                Value::Object(_) => rewrite(v, boosted),
+                Value::Array(arr) => {
+                    for item in arr {
+                        rewrite(item, boosted);
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    if let Some(q) = body.get_mut("query") {
+        rewrite(q, &boosted);
+    }
 }
 
 /// Entry point for `xerj eval`. Returns the process exit code: 0 on a
@@ -449,6 +739,59 @@ pub fn run_cli(args: &[String]) -> i32 {
             return 2;
         }
     };
+
+    // ── In-process embedded mode (`--corpus <jsonl>`) ────────────────────────
+    if let Some(corpus_path) = &a.corpus {
+        let mut index = match load_jsonl_corpus(corpus_path, a.id_field.as_deref()) {
+            Ok(idx) => idx,
+            Err(e) => {
+                eprintln!("xerj eval: {e}");
+                return 2;
+            }
+        };
+        let profile = ScoringProfile::bm25_weighted(
+            a.k1.unwrap_or(DEFAULT_K1),
+            a.b.unwrap_or(DEFAULT_B),
+            a.field_weights.clone(),
+        );
+        let mut report = match evaluate_embedded(
+            &mut index,
+            corpus_path,
+            &qrels,
+            &queries,
+            a.k,
+            &profile,
+            a.explain,
+            a.id_field.as_deref(),
+        ) {
+            Ok(r) => r,
+            Err(e) => {
+                eprintln!("xerj eval: {e}");
+                return 1;
+            }
+        };
+        if let Some(prev) = &previous {
+            report["compare"] = compare_runs(&report, prev, a.iterations, a.seed);
+        }
+        let failed = !report["errors"].as_array().is_none_or(Vec::is_empty);
+        if a.as_json {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&report).unwrap_or_default()
+            );
+        } else {
+            print!("{}", render_text(&report));
+        }
+        if failed {
+            eprintln!(
+                "xerj eval: {} query(ies) failed and scored 0; see `errors`",
+                report["errors"].as_array().map_or(0, Vec::len)
+            );
+            return 1;
+        }
+        return 0;
+    }
+
     let resolved = match resolve_prefix(&a.prefix) {
         Ok(r) => r,
         Err(e) => {
@@ -507,29 +850,54 @@ pub fn run_cli(args: &[String]) -> i32 {
             numeric.as_ref(),
             raw_mapping.as_ref(),
         );
+        apply_live_field_weights(&mut body, &a.field_weights);
+        if a.explain {
+            body["explain"] = json!(true);
+        }
         if cjk_bigrams {
             xerj_common::code_query::drop_cjk_run_phrases(&mut body, text);
         }
         if code_corpus {
             body["size"] = json!(search_fetch_size(a.k));
         }
-        let ranked: Vec<String> = match es.search_without_savings(&pattern, &body) {
+        let (ranked, expl_rows): (Vec<String>, Vec<Value>) = match es
+            .search_without_savings(&pattern, &body)
+        {
             Ok(mut resp) => {
                 if let Some(hits) = resp.pointer_mut("/hits/hits").and_then(Value::as_array_mut) {
                     rank_plain_search_hits(hits, code_corpus, a.k, text);
                 }
-                resp.pointer("/hits/hits")
-                    .and_then(Value::as_array)
+                let hits_slice = resp.pointer("/hits/hits").and_then(Value::as_array);
+                let ids = hits_slice
                     .map(|hs| {
                         hs.iter()
                             .filter_map(|h| hit_doc_id(h, a.id_field.as_deref()))
                             .collect()
                     })
-                    .unwrap_or_default()
+                    .unwrap_or_default();
+                let expls = if a.explain {
+                    hits_slice
+                        .map(|hs| {
+                            hs.iter()
+                                .take(a.k)
+                                .map(|h| {
+                                    json!({
+                                        "doc_id": hit_doc_id(h, a.id_field.as_deref()),
+                                        "score": h.get("_score"),
+                                        "explanation": h.get("_score_breakdown").or_else(|| h.get("_explanation")),
+                                    })
+                                })
+                                .collect()
+                        })
+                        .unwrap_or_default()
+                } else {
+                    Vec::new()
+                };
+                (ids, expls)
             }
             Err(e) => {
                 errors.push(json!({"qid": qid, "error": format!("{e:#}")}));
-                Vec::new()
+                (Vec::new(), Vec::new())
             }
         };
         let latency_ms = q_started.elapsed().as_secs_f64() * 1000.0;
@@ -547,7 +915,7 @@ pub fn run_cli(args: &[String]) -> i32 {
                 top.push(d);
             }
         }
-        rows.push(json!({
+        let mut row = json!({
             "qid": qid,
             "ndcg": m.ndcg,
             "recall": m.recall,
@@ -555,7 +923,11 @@ pub fn run_cli(args: &[String]) -> i32 {
             "relevant": n_rel,
             "retrieved": top,
             "latency_ms": latency_ms,
-        }));
+        });
+        if a.explain {
+            row["explanations"] = Value::Array(expl_rows);
+        }
+        rows.push(row);
     }
     let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
     let n = rows.len();
@@ -634,6 +1006,30 @@ pub fn render_text(report: &Value) -> String {
             q["mrr"].as_f64().unwrap_or(0.0),
             q["relevant"].as_u64().unwrap_or(0),
         ));
+        if let Some(expls) = q.get("explanations").and_then(Value::as_array) {
+            for (rank, h) in expls.iter().take(3).enumerate() {
+                let doc_id = h["doc_id"].as_str().unwrap_or("?");
+                let score = h["score"].as_f64().unwrap_or(0.0);
+                let field_parts: Vec<String> = h
+                    .pointer("/explanation/fields")
+                    .and_then(Value::as_object)
+                    .map(|m| {
+                        m.iter()
+                            .map(|(f, v)| format!("{f}={:.3}", v.as_f64().unwrap_or(0.0)))
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                if field_parts.is_empty() {
+                    out.push_str(&format!("  #{} {doc_id} score={score:.4}\n", rank + 1));
+                } else {
+                    out.push_str(&format!(
+                        "  #{} {doc_id} score={score:.4} [{}]\n",
+                        rank + 1,
+                        field_parts.join(", ")
+                    ));
+                }
+            }
+        }
     }
     let m = &report["mean"];
     out.push_str(&format!(
@@ -649,6 +1045,27 @@ pub fn render_text(report: &Value) -> String {
         report["pattern"].as_str().unwrap_or(""),
         report["elapsed_ms"].as_f64().unwrap_or(0.0),
     ));
+    if let Some(s) = report.get("scoring") {
+        let k1 = s["k1"].as_f64().unwrap_or(DEFAULT_K1 as f64);
+        let b = s["b"].as_f64().unwrap_or(DEFAULT_B as f64);
+        let weights: Vec<String> = s
+            .get("field_weights")
+            .and_then(Value::as_object)
+            .map(|m| {
+                m.iter()
+                    .map(|(f, v)| format!("{f}={:.2}", v.as_f64().unwrap_or(1.0)))
+                    .collect()
+            })
+            .unwrap_or_default();
+        if weights.is_empty() {
+            out.push_str(&format!("scoring: BM25(k1={k1:.2}, b={b:.2})\n"));
+        } else {
+            out.push_str(&format!(
+                "scoring: BM25(k1={k1:.2}, b={b:.2}) field_weights=[{}]\n",
+                weights.join(", ")
+            ));
+        }
+    }
     if let Some(c) = report.get("compare") {
         out.push_str(&format!(
             "\ncompare: {} paired queries, {}, {} rounds, seed {}{}\n",
@@ -867,5 +1284,141 @@ mod tests {
         assert_eq!((a.k, a.seed, a.as_json), (5, 9, true));
         assert_eq!(a.prefix, "scifact");
         assert_eq!(a.compare.as_deref(), Some("prev.json"));
+    }
+
+    #[test]
+    fn parses_corpus_scorer_flags_and_validates_bounds() {
+        let s = |v: &[&str]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        // --k1/--b without --corpus is rejected cleanly.
+        assert!(parse_args(&s(&["--qrels", "q", "--queries", "x", "--k1", "1.5"])).is_err());
+        assert!(parse_args(&s(&["--qrels", "q", "--queries", "x", "--b", "0.5"])).is_err());
+        // Invalid ranges are rejected.
+        assert!(parse_args(&s(&[
+            "--qrels",
+            "q",
+            "--queries",
+            "x",
+            "--corpus",
+            "c.jsonl",
+            "--b",
+            "1.5"
+        ]))
+        .is_err());
+        assert!(parse_args(&s(&[
+            "--qrels",
+            "q",
+            "--queries",
+            "x",
+            "--corpus",
+            "c.jsonl",
+            "--k1",
+            "-0.1"
+        ]))
+        .is_err());
+        assert!(parse_args(&s(&[
+            "--qrels",
+            "q",
+            "--queries",
+            "x",
+            "--field-weights",
+            "title=bad"
+        ]))
+        .is_err());
+
+        let a = parse_args(&s(&[
+            "--qrels",
+            "q",
+            "--queries",
+            "x",
+            "--corpus",
+            "docs.jsonl",
+            "--k1",
+            "1.6",
+            "--b",
+            "0.4",
+            "--field-weights",
+            "title=3.0,body=1.0",
+            "--explain",
+        ]))
+        .unwrap()
+        .unwrap();
+        assert_eq!(a.corpus.as_deref(), Some("docs.jsonl"));
+        assert_eq!(a.k1, Some(1.6));
+        assert_eq!(a.b, Some(0.4));
+        assert_eq!(a.field_weights["title"], 3.0);
+        assert_eq!(a.field_weights["body"], 1.0);
+        assert!(a.explain);
+    }
+
+    #[test]
+    fn embedded_eval_in_process_compares_flat_vs_field_weighted_with_explain() {
+        let dir = tempfile::tempdir().unwrap();
+        let corpus = dir.path().join("corpus.jsonl");
+        std::fs::write(
+            &corpus,
+            concat!(
+                r#"{"_id":"d_rel","title":"hnsw graph builder","body":"overview of vector index structure"}"#,
+                "\n",
+                r#"{"_id":"d_decoy","title":"weekly changelog","body":"hnsw hnsw hnsw graph graph builder builder mentions"}"#,
+                "\n",
+                r#"{"_id":"d_other","title":"bm25 scorer","body":"term frequency and inverse document frequency"}"#,
+                "\n",
+            ),
+        )
+        .unwrap();
+
+        let qrels = parse_qrels("q1 0 d_rel 1\nq2 0 d_other 1\n").unwrap();
+        let queries = parse_queries("q1\thnsw graph builder\nq2\tbm25 scorer\n").unwrap();
+
+        let mut idx = load_jsonl_corpus(corpus.to_str().unwrap(), None).unwrap();
+        assert_eq!(idx.doc_count(), 3);
+
+        // Flat body-only baseline (title weight 0) vs field-weighted (title=4.0, body=1.0).
+        let mut flat_w = BTreeMap::new();
+        flat_w.insert("title".to_string(), 0.0);
+        flat_w.insert("body".to_string(), 1.0);
+        let flat_profile = ScoringProfile::FieldWeights(flat_w);
+        let flat_report = evaluate_embedded(
+            &mut idx,
+            "corpus.jsonl",
+            &qrels,
+            &queries,
+            10,
+            &flat_profile,
+            false,
+            None,
+        )
+        .unwrap();
+
+        let mut field_w = BTreeMap::new();
+        field_w.insert("title".to_string(), 4.0);
+        field_w.insert("body".to_string(), 1.0);
+        let weighted_profile = ScoringProfile::bm25_weighted(1.2, 0.75, field_w);
+        let mut weighted_report = evaluate_embedded(
+            &mut idx,
+            "corpus.jsonl",
+            &qrels,
+            &queries,
+            10,
+            &weighted_profile,
+            true,
+            None,
+        )
+        .unwrap();
+
+        let cmp = compare_runs(&weighted_report, &flat_report, 1000, 42);
+        weighted_report["compare"] = cmp;
+
+        assert!(
+            weighted_report["mean"]["ndcg"].as_f64().unwrap()
+                > flat_report["mean"]["ndcg"].as_f64().unwrap(),
+            "field-weighted BM25 should beat body-only flat BM25 on title-bearing docs"
+        );
+        // Explain output carries per-field breakdowns.
+        let q1_expl = &weighted_report["queries"][0]["explanations"][0]["explanation"];
+        assert!(q1_expl["fields"]["title"].as_f64().unwrap() > 0.0);
+        let rendered = render_text(&weighted_report);
+        assert!(rendered.contains("scoring: BM25"), "{rendered}");
+        assert!(rendered.contains("title="), "{rendered}");
     }
 }

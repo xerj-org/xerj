@@ -1,0 +1,48 @@
+{"id":"gh:alice_chen","platform":"github","handle":"achen_rs","display_name":"Alice Chen","bio":"Rust compiler & search engines.","urls":["https://alicechen.dev"]}
+{"id":"x:alice_chen","platform":"x","handle":"@alice_builds","display_name":"Alice Chen","bio":"Writing about Rust and IR systems.","urls":["https://www.alicechen.dev/blog/?ref=x"]}
+{"id":"yt:alice_chen","platform":"youtube","handle":"@alicechen_systems","display_name":"Alice Chen","bio":"Deep dives into storage engines.","urls":["https://alicechen.dev"]}
+{"id":"gh:priya_nair","platform":"github","handle":"ferris_builder","display_name":"Priya Nair","bio":"Systems programmer. Videos at https://youtube.com/@priyacodes","urls":[]}
+{"id":"yt:priya_nair","platform":"youtube","handle":"@priyacodes","display_name":"Priya Systems Channel","bio":"Rust tutorials. Code: github.com/ferris_builder","urls":[]}
+{"id":"x:priya_nair","platform":"twitter","handle":"@priyanair_sys","display_name":"Priya Nair","bio":"GH: ferris_builder | YT: @priyacodes","urls":[]}
+{"id":"gh:kiran_kulkarni","platform":"github","handle":"kiran_kulkarni","display_name":"Kiran Kulkarni","bio":"Distributed consensus & Raft.","urls":[]}
+{"id":"rd:kiran_kulkarni","platform":"reddit","handle":"u/kiran-kulkarni","display_name":"","bio":"Mostly lurking in r/rust and r/databases.","urls":[]}
+{"id":"x:kiran_kulkarni","platform":"twitter","handle":"@kiran_kulkarni","display_name":"Kiran K.","bio":"Consensus protocols.","urls":[]}
+{"id":"gh:marcus_vance","platform":"github","handle":"marcus_vance_dev","display_name":"Marcus Vance","bio":"Database internals in C++ and Rust.","urls":[]}
+{"id":"yt:marcus_vance","platform":"youtube","handle":"@marcusvance_yt","display_name":"Marcus Vance","bio":"Query optimizer walkthroughs.","urls":[]}
+{"id":"rd:marcus_vance","platform":"reddit","handle":"u/real_marcusvance","display_name":"Marcus Vance","bio":"Database engineer.","urls":[]}
+{"id":"gh:mei_sato","platform":"github","handle":"meisato_rs","display_name":"Mei Sato","bio":"Vector search and quantization.","urls":[]}
+{"id":"x:mei_sato","platform":"x","handle":"@meisato99","display_name":"Mei Sato","bio":"ANN indexing notes.","urls":[]}
+{"id":"gh:tarun_sharma","platform":"github","handle":"tsharma_ir","display_name":"Tarun Sharma","bio":"Information retrieval researcher.","urls":["https://linktr.ee/tarun_systems"]}
+{"id":"yt:tarun_sharma","platform":"youtube","handle":"@tarun_explains","display_name":"Tarun Sharma","bio":"BM25 and ranking talks.","urls":["https://linktr.ee/tarun_systems"]}
+{"id":"gh:omar_hassan","platform":"github","handle":"omar_hassan_ml","display_name":"Omar Hassan","bio":"ML systems. Reddit: u/omar_hassan_ml","urls":[]}
+{"id":"rd:omar_hassan","platform":"reddit","handle":"u/omar_hassan_ml","display_name":"Omar H.","bio":"Sharing ML benchmarks.","urls":[]}
+{"id":"yt:omar_hassan","platform":"youtube","handle":"@omarml_channel","display_name":"Omar Hassan","bio":"GitHub: omar_hassan_ml","urls":[]}
+{"id":"gh:elena_rostova","platform":"github","handle":"elena_rostova","display_name":"Elena Rostova","bio":"Cryptography & TLS. Mastodon: @elena_rostova","urls":[]}
+{"id":"md:elena_rostova","platform":"mastodon","handle":"@elena_rostova@hachyderm.io","display_name":"Elena Rostova","bio":"Applied crypto. Same handle on GitHub: @elena_rostova","urls":[]}
+{"id":"gh:diego_silva","platform":"github","handle":"diegosilva_io","display_name":"Diego Silva","bio":"Open source tooling.","urls":["https://diegosilva.org"]}
+{"id":"x:diego_silva","platform":"twitter","handle":"@diegocodes","display_name":"Diego S.","bio":"Building dev tools.","urls":["https://diegosilva.org/notes"]}
+{"id":"gh:hannah_berg","platform":"github","handle":"hannahberg_sec","display_name":"Hannah Berg","bio":"Security auditing & fuzzing.","urls":[]}
+{"id":"x:hannah_berg","platform":"x","handle":"@hannahberg_official","display_name":"Hannah Berg","bio":"Fuzzing & memory safety.","urls":[]}
+{"id":"gh:noah_lindqvist","platform":"github","handle":"nlindqvist","display_name":"Noah Lindqvist","bio":"Compilers and WebAssembly.","urls":["https://noahlindqvist.se"]}
+{"id":"rd:noah_lindqvist","platform":"reddit","handle":"u/noahl_wasm","display_name":"Noah Lindqvist","bio":"WASM runtime hacking.","urls":["https://noahlindqvist.se"]}
+{"id":"gh:zara_okafor","platform":"github","handle":"zaraokafor","display_name":"Zara Okafor","bio":"Audio DSP in Rust. https://x.com/zara_dsp","urls":[]}
+{"id":"x:zara_okafor","platform":"twitter","handle":"@zara_dsp","display_name":"Zara Okafor","bio":"DSP & synths.","urls":[]}
+{"id":"gh:alex_smith","platform":"github","handle":"alexs_dev","display_name":"Alex Smith","bio":"Backend Go and Postgres engineer.","urls":[]}
+{"id":"rd:alex_sanders","platform":"reddit","handle":"u/alexs_tech","display_name":"Alex Sanders","bio":"Mechanical keyboards and PC hardware.","urls":[]}
+{"id":"yt:alex_silva","platform":"youtube","handle":"@alexs_yt","display_name":"Alex Silva","bio":"Woodworking and CNC builds.","urls":[]}
+{"id":"gh:david_kim_1","platform":"github","handle":"dkim_kernel","display_name":"David Kim","bio":"Linux kernel networking patches.","urls":[]}
+{"id":"yt:david_kim_2","platform":"youtube","handle":"@davidkimphoto","display_name":"David Kim","bio":"Landscape and street photography tutorials.","urls":[]}
+{"id":"rd:david_kim_3","platform":"reddit","handle":"u/dkim_finance","display_name":"David Kim","bio":"Personal finance and index funds.","urls":[]}
+{"id":"gh:liam_miller","platform":"github","handle":"lmiller_dev","display_name":"Liam Miller","bio":"Frontend TypeScript developer.","urls":[]}
+{"id":"x:lucas_muller","platform":"twitter","handle":"@lmuller_dev","display_name":"Lucas Muller","bio":"DevOps and Kubernetes.","urls":[]}
+{"id":"gh:bob_martinez","platform":"github","handle":"bmartinez_eng","display_name":"Bob Martinez","bio":"Engineer at @acmewidgets","urls":["https://acme-widgets.example"]}
+{"id":"gh:carol_wu","platform":"github","handle":"cwu_staff","display_name":"Carol Wu","bio":"Staff SWE at @acmewidgets","urls":["https://acme-widgets.example"]}
+{"id":"x:dan_patel","platform":"twitter","handle":"@dpatel_ops","display_name":"Dan Patel","bio":"SRE at @acmewidgets","urls":["https://acme-widgets.example"]}
+{"id":"x:sara_lopez","platform":"twitter","handle":"@sara_codes","display_name":"Sara Lopez","bio":"Working at @xerjsearch on Rust tooling.","urls":[]}
+{"id":"gh:xerj_org","platform":"github","handle":"xerjsearch","display_name":"XERJ Search","bio":"Unified search engine for AI.","urls":[]}
+{"id":"rd:ben_taylor","platform":"reddit","handle":"u/bentaylor_91","display_name":"Ben Taylor","bio":"Big fan of @priyacodes tutorials!","urls":[]}
+{"id":"gh:samir_patel","platform":"github","handle":"sam","display_name":"Samir Patel","bio":"Embedded C firmware.","urls":[]}
+{"id":"rd:samantha_brooks","platform":"reddit","handle":"u/sam","display_name":"Samantha Brooks","bio":"Gardening and sourdough.","urls":[]}
+{"id":"gh:jane_doe","platform":"github","handle":"jdoe_rust","display_name":"Jane Doe","bio":"Async Rust libraries.","urls":[]}
+{"id":"gh:john_doe","platform":"github","handle":"jdoe_py","display_name":"John Doe","bio":"Python data pipelines.","urls":[]}
+{"id":"yt:jdoe_ambig","platform":"youtube","handle":"@jdoe","display_name":"J. Doe","bio":"Tech commentary.","urls":[]}

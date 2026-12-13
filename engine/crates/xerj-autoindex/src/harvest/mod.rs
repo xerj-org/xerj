@@ -29,6 +29,7 @@
 //! `sources[]`); the tool does not and must not enforce them — the pack
 //! author owns what goes in the pack.
 
+pub mod fuzzy_identity;
 pub mod httpget;
 pub mod identity;
 pub mod normalize;

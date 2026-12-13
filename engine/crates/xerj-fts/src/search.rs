@@ -16,7 +16,10 @@
 
 use crate::{
     analyzer::AnalyzerRegistry,
-    bm25::{Bm25Scorer, CollectionStats, FieldStats, QueryExplanation, ScoreBreakdown},
+    bm25::{
+        Bm25Scorer, CollectionStats, CustomScorer, FieldStats, QueryExplanation, ScoreBreakdown,
+        ScoringProfile, TermScoreCtx,
+    },
     index::{FieldLengths, FtsIndexReader},
     postings::PostingsReader,
 };
@@ -898,6 +901,13 @@ pub struct FtsSearcher {
     /// uses when the index has at most one live scoring arm (where the union
     /// is the identity).
     collection: Option<Arc<CollectionStats>>,
+    /// Optional swappable BM25 parameters and per-field weights (#1798).
+    /// `None` keeps the default ES-compatible path (`k1 = 1.2, b = 0.75`,
+    /// uniform weights) bit-for-bit unchanged.
+    scoring_profile: Option<Arc<ScoringProfile>>,
+    /// Optional custom per-term scorer hook (#1798). When set, overrides the
+    /// BM25 term formula and bypasses WAND upper-bound pruning.
+    custom_scorer: Option<Arc<dyn CustomScorer>>,
 }
 
 impl FtsSearcher {
@@ -908,6 +918,8 @@ impl FtsSearcher {
             deadline: None,
             deadline_tripped: std::sync::atomic::AtomicBool::new(false),
             collection: None,
+            scoring_profile: None,
+            custom_scorer: None,
         }
     }
 
@@ -921,6 +933,19 @@ impl FtsSearcher {
     /// this segment's own (#188). `None` (default) keeps per-segment stats.
     pub fn with_collection_stats(mut self, stats: Option<Arc<CollectionStats>>) -> Self {
         self.collection = stats;
+        self
+    }
+
+    /// Builder: apply a swappable [`ScoringProfile`] (custom BM25 `k1`/`b`
+    /// and/or per-field weights) (#1798). `None` keeps default BM25.
+    pub fn with_scoring_profile(mut self, profile: Option<Arc<ScoringProfile>>) -> Self {
+        self.scoring_profile = profile;
+        self
+    }
+
+    /// Builder: override per-term scoring with a pluggable [`CustomScorer`] (#1798).
+    pub fn with_custom_scorer(mut self, scorer: Option<Arc<dyn CustomScorer>>) -> Self {
+        self.custom_scorer = scorer;
         self
     }
 
@@ -1037,6 +1062,11 @@ impl FtsSearcher {
     /// abandoned `should` clauses, surfaced as `timed_out: true` by
     /// [`Self::deadline_tripped`].
     fn wand_should_bool(&self, query: &Query, cap: usize) -> Result<Option<(Vec<ScoredHit>, u64)>> {
+        // Custom scorers do not necessarily obey BM25's `idf * (k1 + 1)` upper
+        // bound, so fall back to the exact scoring walk whenever one is active.
+        if self.custom_scorer.is_some() {
+            return Ok(None);
+        }
         let Query::Bool(bq) = query else {
             return Ok(None);
         };
@@ -1107,7 +1137,11 @@ impl FtsSearcher {
             let bm25 = self.make_scorer_with_local(&tq.field, local_stats);
             let score_df = self.scoring_df(&tq.field, &tq.term, tp.doc_frequency as u64);
             let idf = bm25.idf(score_df);
-            let ubound = idf * (bm25.k1 + 1.0) * tq.boost;
+            let effective_boost = self.effective_boost(&tq.field, tq.boost);
+            if bm25.k1 < 0.0 || effective_boost < 0.0 {
+                return Ok(None);
+            }
+            let ubound = idf * (bm25.k1 + 1.0) * effective_boost;
             scorers.push(WandTerm {
                 ord,
                 tq,
@@ -1167,7 +1201,8 @@ impl FtsSearcher {
                     } else {
                         s.lengths.get(d).unwrap_or(1) as u32
                     };
-                    sum += s.bm25.score_term_with_idf(s.idf, s.tf, doc_len) * s.tq.boost;
+                    let effective_boost = self.effective_boost(&s.tq.field, s.tq.boost);
+                    sum += s.bm25.score_term_with_idf(s.idf, s.tf, doc_len) * effective_boost;
                 }
                 top.push(ScoredHit {
                     doc_id: d,
@@ -1707,9 +1742,53 @@ impl FtsSearcher {
         // share a name.
         let score_df = self.scoring_df(&tq.field, &tq.term, tp.doc_frequency as u64);
         let idf = scorer.idf(score_df);
-        let boost = tq.boost;
+        let boost = self.effective_boost(&tq.field, tq.boost);
 
-        if explain {
+        if let Some(custom) = &self.custom_scorer {
+            if explain {
+                reader.for_each_doc_freq(|doc_id, term_freq| {
+                    let doc_len = lengths.get(doc_id).unwrap_or(1) as u32;
+                    let ctx = TermScoreCtx {
+                        field: &tq.field,
+                        term: &tq.term,
+                        doc_freq: score_df,
+                        term_freq,
+                        doc_length: doc_len,
+                        avg_doc_length: scorer.avg_dl,
+                        total_docs: scorer.total_docs,
+                        query_boost: boost,
+                    };
+                    let s = custom.score_term(&ctx);
+                    let bd = scorer.score_term_explain(&tq.term, score_df, term_freq, doc_len);
+                    let custom_bd = ScoreBreakdown { score: s, ..bd };
+                    emit(ScoredHit {
+                        doc_id,
+                        score: s,
+                        explanation: Some(QueryExplanation::new(vec![custom_bd])),
+                    });
+                });
+            } else {
+                reader.for_each_doc_freq(|doc_id, term_freq| {
+                    let doc_len = lengths.get(doc_id).unwrap_or(1) as u32;
+                    let ctx = TermScoreCtx {
+                        field: &tq.field,
+                        term: &tq.term,
+                        doc_freq: score_df,
+                        term_freq,
+                        doc_length: doc_len,
+                        avg_doc_length: scorer.avg_dl,
+                        total_docs: scorer.total_docs,
+                        query_boost: boost,
+                    };
+                    let s = custom.score_term(&ctx);
+                    emit(ScoredHit {
+                        doc_id,
+                        score: s,
+                        explanation: None,
+                    });
+                });
+            }
+        } else if explain {
             reader.for_each_doc_freq(|doc_id, term_freq| {
                 let doc_len = lengths.get(doc_id).unwrap_or(1) as u32;
                 let bd = scorer.score_term_explain(&tq.term, score_df, term_freq, doc_len);
@@ -1753,7 +1832,48 @@ impl FtsSearcher {
         let scorer = self.make_scorer_with_local(&tq.field, local_stats);
         let score_df = self.scoring_df(&tq.field, &tq.term, tp.doc_frequency as u64);
         let idf = scorer.idf(score_df);
-        let boost = tq.boost;
+        let boost = self.effective_boost(&tq.field, tq.boost);
+
+        if let Some(custom) = &self.custom_scorer {
+            match filter {
+                Some(bits) => {
+                    reader.for_each_doc_freq(|doc_id, term_freq| {
+                        if !filter_bits_contains(bits, doc_id) {
+                            return;
+                        }
+                        let doc_len = lengths.get(doc_id).unwrap_or(1) as u32;
+                        let ctx = TermScoreCtx {
+                            field: &tq.field,
+                            term: &tq.term,
+                            doc_freq: score_df,
+                            term_freq,
+                            doc_length: doc_len,
+                            avg_doc_length: scorer.avg_dl,
+                            total_docs: scorer.total_docs,
+                            query_boost: boost,
+                        };
+                        emit(doc_id, custom.score_term(&ctx));
+                    });
+                }
+                None => {
+                    reader.for_each_doc_freq(|doc_id, term_freq| {
+                        let doc_len = lengths.get(doc_id).unwrap_or(1) as u32;
+                        let ctx = TermScoreCtx {
+                            field: &tq.field,
+                            term: &tq.term,
+                            doc_freq: score_df,
+                            term_freq,
+                            doc_length: doc_len,
+                            avg_doc_length: scorer.avg_dl,
+                            total_docs: scorer.total_docs,
+                            query_boost: boost,
+                        };
+                        emit(doc_id, custom.score_term(&ctx));
+                    });
+                }
+            }
+            return;
+        }
 
         match filter {
             Some(bits) => {
@@ -1886,13 +2006,31 @@ impl FtsSearcher {
             }
 
             let doc_len = self.reader.field_length(&pq.field, doc_id).unwrap_or(1) as u32;
+            let phrase_boost = self.effective_boost(&pq.field, pq.boost);
             let mut total_score = 0.0f32;
             let mut breakdowns = Vec::new();
             for (term_idx, term) in pq.terms.iter().enumerate() {
                 let (map, _local_df) = &term_maps[term_idx];
                 let df = score_dfs[term_idx];
                 let tf = map.get(&doc_id).map(|(f, _)| *f).unwrap_or(1);
-                if explain {
+                if let Some(custom) = &self.custom_scorer {
+                    let ctx = TermScoreCtx {
+                        field: &pq.field,
+                        term,
+                        doc_freq: df,
+                        term_freq: tf,
+                        doc_length: doc_len,
+                        avg_doc_length: scorer.avg_dl,
+                        total_docs: scorer.total_docs,
+                        query_boost: 1.0,
+                    };
+                    let s = custom.score_term(&ctx);
+                    total_score += s;
+                    if explain {
+                        let bd = scorer.score_term_explain(term, df, tf, doc_len);
+                        breakdowns.push(ScoreBreakdown { score: s, ..bd });
+                    }
+                } else if explain {
                     let bd = scorer.score_term_explain(term, df, tf, doc_len);
                     total_score += bd.score;
                     breakdowns.push(bd);
@@ -1900,7 +2038,7 @@ impl FtsSearcher {
                     total_score += scorer.score_term(df, tf, doc_len);
                 }
             }
-            total_score *= pq.boost;
+            total_score *= phrase_boost;
 
             hits.push(ScoredHit {
                 doc_id,
@@ -2505,6 +2643,8 @@ impl FtsSearcher {
         }
 
         let mut score_map: rustc_hash::FxHashMap<u32, f32> = rustc_hash::FxHashMap::default();
+        let mut explain_map: rustc_hash::FxHashMap<u32, Vec<ScoreBreakdown>> =
+            rustc_hash::FxHashMap::default();
 
         // `must` scores, summed per document in clause order (only for surviving
         // required candidates; a deferred predicate adds its constant to each).
@@ -2519,6 +2659,14 @@ impl FtsSearcher {
                             continue;
                         }
                         *score_map.entry(hit.doc_id).or_insert(0.0) += hit.score;
+                        if explain {
+                            if let Some(expl) = &hit.explanation {
+                                explain_map
+                                    .entry(hit.doc_id)
+                                    .or_default()
+                                    .extend(expl.term_breakdowns.iter().cloned());
+                            }
+                        }
                     }
                 }
                 (Query::Predicate(p), None) => {
@@ -2548,6 +2696,14 @@ impl FtsSearcher {
                         }
                         *should_match_count.entry(hit.doc_id).or_insert(0) += 1;
                         *score_map.entry(hit.doc_id).or_insert(0.0) += hit.score;
+                        if explain {
+                            if let Some(expl) = &hit.explanation {
+                                explain_map
+                                    .entry(hit.doc_id)
+                                    .or_default()
+                                    .extend(expl.term_breakdowns.iter().cloned());
+                            }
+                        }
                     }
                 }
                 (Query::Predicate(p), None) => {
@@ -2590,10 +2746,24 @@ impl FtsSearcher {
             })
             .map(|doc_id| {
                 let score = score_map.get(&doc_id).copied().unwrap_or(0.0) * bq.boost;
+                let explanation = if explain {
+                    let mut bds = explain_map.remove(&doc_id).unwrap_or_default();
+                    if bq.boost.to_bits() != 1.0f32.to_bits() {
+                        for bd in &mut bds {
+                            bd.score *= bq.boost;
+                        }
+                    }
+                    Some(QueryExplanation {
+                        total_score: score,
+                        term_breakdowns: bds,
+                    })
+                } else {
+                    None
+                };
                 ScoredHit {
                     doc_id,
                     score,
-                    explanation: None,
+                    explanation,
                 }
             })
             .collect();
@@ -2677,12 +2847,42 @@ impl FtsSearcher {
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
+    /// Effective boost combining the query clause's boost with any per-field
+    /// weight from [`Self::scoring_profile`]. When no profile is attached (or
+    /// the field weight is `1.0`), returns `query_boost` untouched so default
+    /// scoring stays bit-for-bit identical.
+    #[inline]
+    fn effective_boost(&self, field: &str, query_boost: f32) -> f32 {
+        match &self.scoring_profile {
+            Some(p) => {
+                let w = p.field_weight(field);
+                if w.to_bits() == 1.0f32.to_bits() {
+                    query_boost
+                } else {
+                    query_boost * w
+                }
+            }
+            None => query_boost,
+        }
+    }
+
     /// The scorer for `field`: index-wide statistics when the engine supplied
     /// them (#188), else this segment's own — the historical behaviour, kept
     /// as the fallback for direct `xerj-fts` users and for fields the union
     /// never saw.
     #[inline]
     fn make_scorer_with_local(&self, field: &str, local_stats: &FieldStats) -> Bm25Scorer {
+        if let Some(p) = &self.scoring_profile {
+            let (k1, b) = (p.k1(), p.b());
+            if let Some(scorer) = self
+                .collection
+                .as_ref()
+                .and_then(|c| c.scorer_with_params(field, k1, b))
+            {
+                return scorer;
+            }
+            return local_stats.to_scorer_with_params(k1, b);
+        }
         if let Some(scorer) = self.collection.as_ref().and_then(|c| c.scorer(field)) {
             return scorer;
         }
@@ -2690,6 +2890,21 @@ impl FtsSearcher {
     }
 
     fn make_scorer(&self, field: &str) -> Bm25Scorer {
+        if let Some(p) = &self.scoring_profile {
+            let (k1, b) = (p.k1(), p.b());
+            if let Some(scorer) = self
+                .collection
+                .as_ref()
+                .and_then(|c| c.scorer_with_params(field, k1, b))
+            {
+                return scorer;
+            }
+            return self
+                .reader
+                .field_stats(field)
+                .map(|stats| stats.to_scorer_with_params(k1, b))
+                .unwrap_or_else(|| Bm25Scorer::with_params(k1, b, 1.0, 1));
+        }
         if let Some(scorer) = self.collection.as_ref().and_then(|c| c.scorer(field)) {
             return scorer;
         }
@@ -4954,5 +5169,75 @@ mod tests {
                 "case {case_idx} top-k mismatch"
             );
         }
+    }
+
+    #[test]
+    fn swappable_scoring_profile_and_custom_scorer_in_fts_searcher() {
+        use crate::index::{FieldValues, FtsIndexWriter};
+        use std::collections::{BTreeMap, HashMap};
+
+        let dir = tempfile::tempdir().unwrap();
+        let registry = Arc::new(AnalyzerRegistry::default());
+        let mut writer = FtsIndexWriter::new(dir.path(), "seg_swap", Arc::clone(&registry));
+
+        // Doc 0: matches "rust" in title, weak match in body.
+        let mut d0 = HashMap::new();
+        d0.insert("title".to_owned(), FieldValues::from("rust guide"));
+        d0.insert("body".to_owned(), FieldValues::from("systems overview"));
+        writer.add_document(0, &d0);
+
+        // Doc 1: no match in title, repeated match in body.
+        let mut d1 = HashMap::new();
+        d1.insert("title".to_owned(), FieldValues::from("general notes"));
+        d1.insert("body".to_owned(), FieldValues::from("rust rust rust guide"));
+        writer.add_document(1, &d1);
+
+        writer.finish().unwrap();
+
+        let reader =
+            Arc::new(FtsIndexReader::open(dir.path(), "seg_swap", &["title", "body"]).unwrap());
+        let q = Query::Bool(Box::new(
+            BoolQuery::new()
+                .should(Query::Term(TermQuery::new("title", "rust")))
+                .should(Query::Term(TermQuery::new("body", "rust"))),
+        ));
+
+        // Default profile is bit-identical to no profile.
+        let base_searcher = FtsSearcher::new(Arc::clone(&reader), Arc::clone(&registry));
+        let default_profile_searcher = FtsSearcher::new(Arc::clone(&reader), Arc::clone(&registry))
+            .with_scoring_profile(Some(Arc::new(ScoringProfile::default())));
+        let base_hits = base_searcher.search(&q, 10, false).unwrap();
+        let prof_hits = default_profile_searcher.search(&q, 10, false).unwrap();
+        assert_eq!(base_hits.len(), prof_hits.len());
+        for (a, b) in base_hits.iter().zip(prof_hits.iter()) {
+            assert_eq!(a.doc_id, b.doc_id);
+            assert_eq!(a.score.to_bits(), b.score.to_bits());
+        }
+
+        // FieldWeights boost on title flips ranking so doc 0 outranks doc 1.
+        let mut weights = BTreeMap::new();
+        weights.insert("title".to_string(), 5.0);
+        weights.insert("body".to_string(), 0.5);
+        let weighted_searcher = FtsSearcher::new(Arc::clone(&reader), Arc::clone(&registry))
+            .with_scoring_profile(Some(Arc::new(ScoringProfile::FieldWeights(weights))));
+        let w_hits = weighted_searcher.search(&q, 10, false).unwrap();
+        assert_eq!(w_hits[0].doc_id, 0);
+        assert!(w_hits[0].score > w_hits[1].score);
+
+        // CustomScorer hook: raw term_freq only -> doc 1 (tf=3) beats doc 0 (tf=1).
+        struct RawTfScorer;
+        impl CustomScorer for RawTfScorer {
+            fn score_term(&self, ctx: &TermScoreCtx<'_>) -> f32 {
+                ctx.term_freq as f32
+            }
+        }
+        let custom_searcher = FtsSearcher::new(Arc::clone(&reader), Arc::clone(&registry))
+            .with_custom_scorer(Some(Arc::new(RawTfScorer)));
+        let c_hits = custom_searcher.search(&q, 10, true).unwrap();
+        assert_eq!(c_hits[0].doc_id, 1);
+        assert!((c_hits[0].score - 3.0).abs() < 1e-6);
+        assert_eq!(c_hits[1].doc_id, 0);
+        assert!((c_hits[1].score - 1.0).abs() < 1e-6);
+        assert!(c_hits[0].explanation.is_some());
     }
 }

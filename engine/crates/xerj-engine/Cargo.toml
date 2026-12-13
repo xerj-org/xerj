@@ -45,6 +45,7 @@ chrono     = { workspace = true }
 chrono-tz  = "0.8"
 bytes      = { workspace = true }
 regex      = "1"
+tempfile   = { workspace = true }
 
 # Fast non-cryptographic hash — used to shard the engine FTS memtable
 # by doc_id so concurrent bulk ingest batches target different shards.
@@ -98,7 +99,6 @@ xerj-storage = { path = "../xerj-storage", features = ["test-hooks"] }
 # from the host core count. Dev-only: with resolver = "2" it never reaches the
 # release binary's graph.
 dashmap   = { workspace = true, features = ["raw-api"] }
-tempfile  = { workspace = true }
 # `test-util` is what lets a test pause tokio's clock (`start_paused = true`)
 # and step a background timer deterministically instead of sleeping through it.
 # Dev-only: with resolver = "2" it never reaches the release binary's graph.

@@ -463,6 +463,7 @@ const CORPUS_USAGE: &str =
        xerj corpus index <name> [--fresh] [--url URL] [--include-data]
          (can outlive an agent tool timeout; stopping is safe, re-run to resume)
        xerj corpus list [--url URL]
+       xerj corpus match-identities --input <jsonl> [--threshold 0.7] [--out <jsonl>] [--cluster]
 
 a flag may precede the verb (xerj corpus --url URL index <name>);
 clone the repos into ~/.xerj-code/corpora/<name>/ ($XERJ_CODE_HOME/corpora/<name>/
@@ -3874,7 +3875,17 @@ fn corpus_list_text(args: &[String]) -> (i32, Captured) {
 fn corpus_verb(arg: &str) -> bool {
     matches!(
         arg,
-        "add" | "build" | "sign" | "keygen" | "index" | "list" | "own" | "help" | "-h" | "--help"
+        "add"
+            | "build"
+            | "sign"
+            | "keygen"
+            | "index"
+            | "list"
+            | "own"
+            | "match-identities"
+            | "help"
+            | "-h"
+            | "--help"
     )
 }
 
@@ -3894,6 +3905,7 @@ pub fn run_corpus_cli(args: &[String]) -> i32 {
         "sign" | "keygen" => crate::harvest::sign::run_sign_cli(sub, &rest),
         "index" => run_corpus_index(&rest),
         "list" => run_corpus_list(&rest),
+        "match-identities" => crate::harvest::fuzzy_identity::run_match_identities_cli(&rest),
         "-h" | "--help" | "help" => {
             println!("{CORPUS_USAGE}");
             0

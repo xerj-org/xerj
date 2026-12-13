@@ -29,6 +29,7 @@ pub mod cluster_apply;
 mod cluster_state;
 mod code_blocks;
 mod collection_publication;
+pub mod embedded;
 pub mod engine;
 pub mod governor;
 pub mod index;
@@ -64,6 +65,10 @@ mod bounded_ingest_resources_tests;
 
 pub use cluster_apply::{EngineMetadataApplier, ReplicatedIndexSpec};
 pub use cluster_state::{ClusterStateBlockKind, ClusterStateBootStatus};
+pub use embedded::{
+    CustomScorer, EmbeddedExplanation, EmbeddedHit, EmbeddedIndex, FieldTermBreakdown,
+    ScoringProfile, TermScoreCtx,
+};
 pub use engine::{EmbeddingExecutionIdentity, Engine, HealthStatus, IndexInfo};
 pub use index::{
     detect_log_format, discover_object_store_indices, filter_object, json_len_sampled,

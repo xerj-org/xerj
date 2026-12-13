@@ -7664,6 +7664,7 @@ dependencies = [
  "walkdir",
  "xerj-ai",
  "xerj-common",
+ "xerj-engine",
  "xerj-sources",
  "xerj-wasm",
  "xxhash-rust",

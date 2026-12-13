@@ -72,8 +72,8 @@ pub use analyzer::{
 };
 
 pub use bm25::{
-    Bm25Scorer, CollectionStats, FieldStats, QueryExplanation, ScoreBreakdown, DEFAULT_B,
-    DEFAULT_K1,
+    Bm25Scorer, CollectionStats, CustomScorer, FieldStats, QueryExplanation, ScoreBreakdown,
+    ScoringProfile, TermScoreCtx, DEFAULT_B, DEFAULT_K1,
 };
 
 pub use index::{

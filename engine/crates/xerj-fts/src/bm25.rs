@@ -21,6 +21,8 @@
 //!
 //! These defaults match Elasticsearch's `BM25Similarity` exactly.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 /// Default term-frequency saturation constant (ES default = 1.2).
@@ -352,6 +354,16 @@ impl CollectionStats {
             .map(|s| s.to_scorer())
     }
 
+    /// A scorer seeded with the index-wide `avgdl` + `N` for `field` and
+    /// caller-chosen BM25 `(k1, b)` parameters (#1798).
+    #[inline]
+    pub fn scorer_with_params(&self, field: &str, k1: f32, b: f32) -> Option<Bm25Scorer> {
+        self.fields
+            .get(field)
+            .filter(|s| s.total_docs > 0)
+            .map(|s| s.to_scorer_with_params(k1, b))
+    }
+
     /// Index-wide doc_freq for `(field, term)`; `None` when the pair was not
     /// collected (caller falls back to its local df).
     #[inline]
@@ -381,6 +393,190 @@ impl CollectionStats {
         self.doc_freq
             .iter()
             .flat_map(|(f, terms)| terms.keys().map(move |t| (f, t)))
+    }
+}
+
+// ── Swappable scorer profile & custom scorer hook (#1798) ────────────────────
+
+/// Per-posting context handed to a [`CustomScorer`] for a single
+/// `(field, term, document)` match.
+#[derive(Debug, Clone, Copy)]
+pub struct TermScoreCtx<'a> {
+    /// Name of the indexed field being scored.
+    pub field: &'a str,
+    /// Analyzed term text being scored.
+    pub term: &'a str,
+    /// Document frequency of `term` in `field` (index-wide when available).
+    pub doc_freq: u64,
+    /// Raw term frequency in the candidate document's `field`.
+    pub term_freq: u32,
+    /// Field length of the candidate document (in tokens).
+    pub doc_length: u32,
+    /// Average field length across documents containing `field`.
+    pub avg_doc_length: f32,
+    /// Total number of documents containing `field`.
+    pub total_docs: u64,
+    /// Effective query-level boost on this clause (`1.0` when unboosted).
+    pub query_boost: f32,
+}
+
+/// Pluggable term-scoring hook for custom ranking functions and IR experiments (#1798).
+///
+/// Implementations must be `Send + Sync` so they can execute across rayon
+/// segment workers and be shared across concurrent searches.
+pub trait CustomScorer: Send + Sync {
+    /// Score a single `(field, term, document)` posting match.
+    fn score_term(&self, ctx: &TermScoreCtx<'_>) -> f32;
+
+    /// Human-readable scorer identifier surfaced in explanations and eval reports.
+    fn name(&self) -> &str {
+        "custom"
+    }
+}
+
+/// Configurable scoring profile for FTS queries (#1798).
+///
+/// Supports tuning BM25 `(k1, b)` saturation/length-normalization constants,
+/// assigning per-field multiplicative weights, or combining both. The default
+/// profile (`Bm25 { k1: 1.2, b: 0.75 }`) is bit-for-bit identical to
+/// Elasticsearch-compatible [`Bm25Scorer::new`].
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub enum ScoringProfile {
+    /// BM25 with custom `(k1, b)` parameters and uniform field weights (`1.0`).
+    Bm25 { k1: f32, b: f32 },
+    /// Default BM25 (`k1 = 1.2, b = 0.75`) with per-field multiplicative weights.
+    /// Fields absent from the map default to weight `1.0`.
+    FieldWeights(BTreeMap<String, f32>),
+    /// Combined custom BM25 `(k1, b)` and per-field multiplicative weights.
+    Bm25Weighted {
+        k1: f32,
+        b: f32,
+        field_weights: BTreeMap<String, f32>,
+    },
+}
+
+impl Default for ScoringProfile {
+    fn default() -> Self {
+        Self::Bm25 {
+            k1: DEFAULT_K1,
+            b: DEFAULT_B,
+        }
+    }
+}
+
+impl ScoringProfile {
+    /// Standard Elasticsearch-compatible BM25 (`k1 = 1.2, b = 0.75`).
+    pub fn default_bm25() -> Self {
+        Self::default()
+    }
+
+    /// BM25 with custom `(k1, b)` parameters.
+    pub fn bm25(k1: f32, b: f32) -> Self {
+        Self::Bm25 { k1, b }
+    }
+
+    /// Default BM25 with per-field weights.
+    pub fn field_weights(weights: BTreeMap<String, f32>) -> Self {
+        Self::FieldWeights(weights)
+    }
+
+    /// Combined custom BM25 `(k1, b)` and per-field weights.
+    pub fn bm25_weighted(k1: f32, b: f32, field_weights: BTreeMap<String, f32>) -> Self {
+        if field_weights.is_empty() {
+            Self::Bm25 { k1, b }
+        } else if k1.to_bits() == DEFAULT_K1.to_bits() && b.to_bits() == DEFAULT_B.to_bits() {
+            Self::FieldWeights(field_weights)
+        } else {
+            Self::Bm25Weighted {
+                k1,
+                b,
+                field_weights,
+            }
+        }
+    }
+
+    /// BM25 `k1` parameter for this profile.
+    #[inline]
+    pub fn k1(&self) -> f32 {
+        match self {
+            Self::Bm25 { k1, .. } | Self::Bm25Weighted { k1, .. } => *k1,
+            Self::FieldWeights(_) => DEFAULT_K1,
+        }
+    }
+
+    /// BM25 `b` parameter for this profile.
+    #[inline]
+    pub fn b(&self) -> f32 {
+        match self {
+            Self::Bm25 { b, .. } | Self::Bm25Weighted { b, .. } => *b,
+            Self::FieldWeights(_) => DEFAULT_B,
+        }
+    }
+
+    /// Multiplicative weight for `field` (`1.0` when not explicitly overridden).
+    #[inline]
+    pub fn field_weight(&self, field: &str) -> f32 {
+        match self {
+            Self::Bm25 { .. } => 1.0,
+            Self::FieldWeights(w)
+            | Self::Bm25Weighted {
+                field_weights: w, ..
+            } => w.get(field).copied().unwrap_or(1.0),
+        }
+    }
+
+    /// Explicit per-field weight map, if any.
+    #[inline]
+    pub fn field_weights_map(&self) -> Option<&BTreeMap<String, f32>> {
+        match self {
+            Self::Bm25 { .. } => None,
+            Self::FieldWeights(w)
+            | Self::Bm25Weighted {
+                field_weights: w, ..
+            } => Some(w),
+        }
+    }
+
+    /// True when this profile matches default BM25 (`k1 = 1.2, b = 0.75`) with
+    /// no non-unit field weight overrides.
+    pub fn is_default_bm25(&self) -> bool {
+        self.k1().to_bits() == DEFAULT_K1.to_bits()
+            && self.b().to_bits() == DEFAULT_B.to_bits()
+            && self
+                .field_weights_map()
+                .is_none_or(|w| w.values().all(|&v| v.to_bits() == 1.0f32.to_bits()))
+    }
+
+    /// Construct a [`Bm25Scorer`] configured with this profile's `(k1, b)`.
+    #[inline]
+    pub fn scorer_for(&self, avg_dl: f32, total_docs: u64) -> Bm25Scorer {
+        Bm25Scorer::with_params(self.k1(), self.b(), avg_dl, total_docs)
+    }
+}
+
+impl CustomScorer for ScoringProfile {
+    fn score_term(&self, ctx: &TermScoreCtx<'_>) -> f32 {
+        let scorer = self.scorer_for(ctx.avg_doc_length, ctx.total_docs);
+        let base = scorer.score_term(ctx.doc_freq, ctx.term_freq, ctx.doc_length);
+        let w = self.field_weight(ctx.field);
+        let mult = if w.to_bits() == 1.0f32.to_bits() {
+            ctx.query_boost
+        } else {
+            ctx.query_boost * w
+        };
+        if mult.to_bits() == 1.0f32.to_bits() {
+            base
+        } else {
+            base * mult
+        }
+    }
+
+    fn name(&self) -> &str {
+        match self {
+            Self::Bm25 { .. } => "bm25",
+            Self::FieldWeights(_) => "bm25_field_weights",
+            Self::Bm25Weighted { .. } => "bm25_weighted",
+        }
     }
 }
 
@@ -599,5 +795,111 @@ mod tests {
             "sanity: it is precisely because the lone-memtable score ({before}) beat the \
              correctly-scored top hit ({strong}) that an overwrite promoted the document"
         );
+    }
+
+    // ── #1798: swappable scorer profile & CustomScorer ───────────────────
+
+    #[test]
+    fn default_scoring_profile_is_bit_identical_to_default_bm25() {
+        let profile = ScoringProfile::default();
+        assert!(profile.is_default_bm25());
+        assert_eq!(profile.k1().to_bits(), DEFAULT_K1.to_bits());
+        assert_eq!(profile.b().to_bits(), DEFAULT_B.to_bits());
+
+        let base = Bm25Scorer::new(42.5, 500);
+        for &(df, tf, dl) in &[(1u64, 1u32, 10u32), (25, 4, 42), (500, 10, 200)] {
+            let expected = base.score_term(df, tf, dl);
+            let ctx = TermScoreCtx {
+                field: "body",
+                term: "rust",
+                doc_freq: df,
+                term_freq: tf,
+                doc_length: dl,
+                avg_doc_length: 42.5,
+                total_docs: 500,
+                query_boost: 1.0,
+            };
+            let actual = profile.score_term(&ctx);
+            assert_eq!(
+                actual.to_bits(),
+                expected.to_bits(),
+                "default profile must be bit-identical to Bm25Scorer::new"
+            );
+        }
+    }
+
+    #[test]
+    fn scoring_profile_k1_b_and_field_weights_affect_scores() {
+        let mut weights = BTreeMap::new();
+        weights.insert("title".to_string(), 3.0);
+        weights.insert("body".to_string(), 1.0);
+        let weighted = ScoringProfile::bm25_weighted(1.8, 0.3, weights);
+        assert!(!weighted.is_default_bm25());
+        assert_eq!(weighted.field_weight("title"), 3.0);
+        assert_eq!(weighted.field_weight("body"), 1.0);
+        assert_eq!(weighted.field_weight("unlisted"), 1.0);
+
+        let ctx_title = TermScoreCtx {
+            field: "title",
+            term: "search",
+            doc_freq: 10,
+            term_freq: 2,
+            doc_length: 5,
+            avg_doc_length: 20.0,
+            total_docs: 100,
+            query_boost: 1.0,
+        };
+        let ctx_body = TermScoreCtx {
+            field: "body",
+            ..ctx_title
+        };
+        let s_title = weighted.score_term(&ctx_title);
+        let s_body = weighted.score_term(&ctx_body);
+        assert!((s_title - s_body * 3.0).abs() < 1e-5);
+
+        // Lower b reduces length penalty on long documents compared to b=0.75.
+        let low_b = ScoringProfile::bm25(1.2, 0.1);
+        let high_b = ScoringProfile::bm25(1.2, 0.9);
+        let long_doc = TermScoreCtx {
+            field: "body",
+            term: "search",
+            doc_freq: 10,
+            term_freq: 2,
+            doc_length: 200,
+            avg_doc_length: 20.0,
+            total_docs: 100,
+            query_boost: 1.0,
+        };
+        assert!(low_b.score_term(&long_doc) > high_b.score_term(&long_doc));
+    }
+
+    #[test]
+    fn custom_scorer_trait_is_object_safe_and_send_sync() {
+        struct TfIdfScorer;
+        impl CustomScorer for TfIdfScorer {
+            fn score_term(&self, ctx: &TermScoreCtx<'_>) -> f32 {
+                let tf = (ctx.term_freq as f32).sqrt();
+                let idf = ((ctx.total_docs as f32 + 1.0) / (ctx.doc_freq as f32 + 1.0)).ln() + 1.0;
+                tf * idf * ctx.query_boost
+            }
+            fn name(&self) -> &str {
+                "tfidf"
+            }
+        }
+
+        let scorer: std::sync::Arc<dyn CustomScorer> = std::sync::Arc::new(TfIdfScorer);
+        assert_eq!(scorer.name(), "tfidf");
+        let ctx = TermScoreCtx {
+            field: "body",
+            term: "engine",
+            doc_freq: 4,
+            term_freq: 9,
+            doc_length: 50,
+            avg_doc_length: 40.0,
+            total_docs: 99,
+            query_boost: 2.0,
+        };
+        let expected = 3.0 * ((100.0f32 / 5.0).ln() + 1.0) * 2.0;
+        assert!((scorer.score_term(&ctx) - expected).abs() < 1e-5);
     }
 }
