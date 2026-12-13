@@ -1,0 +1,117 @@
+# Which documents of an index a search expression exposes when several parts
+# of the expression reach that index (#3764, from the review of #3185).
+#
+# ES filters an index by the UNION of the filters of the filtered aliases that
+# name it, and not at all when the expression also names the whole index: the
+# index itself, a wildcard that matches it, or an alias with no filter.
+# XERJ ANDed the filters, so `afu-a,afu-b` answered nothing, and kept the
+# filter on an index named beside its own filtered alias.
+setup:
+  - do:
+      indices.create:
+        index: afu
+        body:
+          settings:
+            number_of_shards: 1
+          mappings:
+            properties:
+              cat: { type: keyword }
+  - do:
+      bulk:
+        refresh: true
+        body:
+          - '{"index": {"_index": "afu", "_id": "1"}}'
+          - '{"cat": "a"}'
+          - '{"index": {"_index": "afu", "_id": "2"}}'
+          - '{"cat": "b"}'
+          - '{"index": {"_index": "afu", "_id": "3"}}'
+          - '{"cat": "c"}'
+          - '{"index": {"_index": "afu", "_id": "4"}}'
+          - '{"cat": "d"}'
+  - do:
+      indices.put_alias:
+        index: afu
+        name: afu-a
+        body: { filter: { term: { cat: a } } }
+  - do:
+      indices.put_alias:
+        index: afu
+        name: afu-b
+        body: { filter: { term: { cat: b } } }
+  - do:
+      indices.put_alias:
+        index: afu
+        name: afu-all
+
+---
+"two filtered aliases over one index are a union, not an intersection":
+  - do:
+      search:
+        index: afu-a
+        body:
+          query: { match_all: {} }
+  - match: { hits.total.value: 1 }
+
+  - do:
+      search:
+        index: afu-a,afu-b
+        body:
+          query: { match_all: {} }
+          sort: [ { _id: asc } ]
+  - match: { hits.total.value: 2 }
+  - match: { hits.hits.0._id: "1" }
+  - match: { hits.hits.1._id: "2" }
+
+  - do:
+      count:
+        index: afu-b,afu-a
+        body:
+          query: { match_all: {} }
+  - match: { count: 2 }
+
+  # The same filter reached twice is one filter.
+  - do:
+      count:
+        index: afu-a,afu-a
+        body:
+          query: { match_all: {} }
+  - match: { count: 1 }
+
+---
+"naming the index beside a filtered alias asks for the whole index":
+  - do:
+      search:
+        index: afu,afu-a
+        body:
+          query: { match_all: {} }
+  - match: { hits.total.value: 4 }
+
+  - do:
+      count:
+        index: afu-a,afu
+        body:
+          query: { match_all: {} }
+  - match: { count: 4 }
+
+  - do:
+      count:
+        index: afu-a,afu-b,afu
+        body:
+          query: { match_all: {} }
+  - match: { count: 4 }
+
+  # A wildcard that matches the index names it too.
+  - do:
+      count:
+        index: afu*,afu-a
+        body:
+          query: { match_all: {} }
+  - match: { count: 4 }
+
+  # So does an alias with no filter.
+  - do:
+      count:
+        index: afu-a,afu-all
+        body:
+          query: { match_all: {} }
+  - match: { count: 4 }

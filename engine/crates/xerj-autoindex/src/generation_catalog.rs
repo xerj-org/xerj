@@ -6,9 +6,11 @@
 //! complete, retry-stable projection without performing HTTP I/O.
 
 use crate::catalog;
+use crate::state::Plan;
 use crate::sync::{CommittedManifest, GenerationManifest, SyncOperationKind};
 use anyhow::{Context, Result};
 use serde_json::{json, Value};
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -170,6 +172,11 @@ pub fn project_generation(
         .execution
         .as_ref()
         .context("catalog generation has no execution identity")?;
+    // #3805: a plan sealed before junk rows were required to own their catalog
+    // id can name one content key twice. Resolve that here, deterministically,
+    // instead of refusing a generation whose durable replay would then fail on
+    // every pass and every restart.
+    let desired_plan = settled_plan(&desired.plan);
     let mut documents = BTreeMap::new();
     let mut managed_ids = BTreeSet::new();
     // #294 tripwire: counted from the sealed manifest, so a resumed or no-op
@@ -214,7 +221,7 @@ pub fn project_generation(
         .collect();
 
     for group in &desired.groups {
-        let assignment = desired.plan.files.get(&group.content_id).with_context(|| {
+        let assignment = desired_plan.files.get(&group.content_id).with_context(|| {
             format!(
                 "catalog group {} has no desired file assignment",
                 group.group_id
@@ -259,7 +266,7 @@ pub fn project_generation(
         }
     }
 
-    for junk in &desired.plan.junk_files {
+    for junk in &desired_plan.junk_files {
         // A junk/skipped file has no `plan.files` entry by construction, so
         // these cannot double-count the groups above.
         code.observe(&junk.format, 0);
@@ -292,7 +299,7 @@ pub fn project_generation(
         sum.checked_add(group.expected_junk_records)
             .context("catalog total junk-record count overflow")
     })?;
-    for dataset in &desired.plan.datasets {
+    for dataset in &desired_plan.datasets {
         let stats = dataset_stats.get(&dataset.slug).with_context(|| {
             format!(
                 "catalog generation has no exact statistics for dataset {}",
@@ -342,7 +349,7 @@ pub fn project_generation(
         .iter()
         .map(|group| 1usize + group.aliases.len())
         .sum::<usize>()
-        .checked_add(desired.plan.junk_files.len())
+        .checked_add(desired_plan.junk_files.len())
         .context("catalog file count overflow")?;
     let mut run_doc = json!({
         "doc_kind": "run",
@@ -355,8 +362,8 @@ pub fn project_generation(
         "files_total": files_total,
         "unique_content_files": desired.groups.len(),
         "files_indexed": desired.groups.len(),
-        "duplicate_files": desired.plan.duplicate_files.len(),
-        "files_junk": desired.plan.junk_files.len(),
+        "duplicate_files": desired_plan.duplicate_files.len(),
+        "files_junk": desired_plan.junk_files.len(),
         "records_total": total_records,
         "junk_records_total": total_junk_records,
         // Code/AST coverage (`CodeCoverage`): `records_total` counts records,
@@ -365,8 +372,7 @@ pub fn project_generation(
         "code_files": code.files,
         "code_files_indexed": code.indexed,
         "code_files_junked": code.junked,
-        "semantic": desired
-            .plan
+        "semantic": desired_plan
             .datasets
             .iter()
             .any(|dataset| dataset.semantic_field.is_some()),
@@ -374,19 +380,19 @@ pub fn project_generation(
     // #2336: absent unless every PDF failed to start the isolated parser, so
     // a generation with no such failure serializes the run document it always
     // did. The terminal line reads this field back and exits 1.
-    if let Some(n) = desired.plan.pdf_worker_unavailable_count() {
+    if let Some(n) = desired_plan.pdf_worker_unavailable_count() {
         run_doc["pdf_worker_unavailable"] = json!(n);
     }
     // #2370: omitted when no family is entirely or mostly junked, so a clean
     // generation serializes the run document it always did.
-    let family_warnings = crate::family_junk::from_groups(&desired.plan, &desired.groups);
+    let family_warnings = crate::family_junk::from_groups(&desired_plan, &desired.groups);
     if !family_warnings.is_empty() {
         run_doc["family_junk_warnings"] = serde_json::to_value(&family_warnings)
             .expect("family junk warnings are strings and counts");
     }
     // #929: a generation that lacks a dataset says so in the one document every
     // reader of the corpus starts from (`Plan::refused_run_fields`).
-    for (key, value) in desired.plan.refused_run_fields() {
+    for (key, value) in desired_plan.refused_run_fields() {
         run_doc[key] = value;
     }
     managed_ids.insert(format!("run:{}", metadata.generation_id));
@@ -506,6 +512,20 @@ fn insert_unique(documents: &mut BTreeMap<String, Value>, id: String, doc: Value
         "catalog projection contains duplicate document ID {id}"
     );
     Ok(())
+}
+
+/// The plan as the catalog must publish it (#3805): one row per content key.
+///
+/// Borrowed unchanged when the plan already satisfies that, which is every
+/// plan a current build seals. See [`Plan::settle_junk_ownership`] for which
+/// row wins.
+fn settled_plan(plan: &Plan) -> Cow<'_, Plan> {
+    if plan.junk_ownership_is_settled() {
+        return Cow::Borrowed(plan);
+    }
+    let mut settled = plan.clone();
+    settled.settle_junk_ownership();
+    Cow::Owned(settled)
 }
 
 #[cfg(test)]
@@ -692,6 +712,104 @@ mod tests {
         let file = &projection.documents[&catalog::file_id("ax", &key)];
         assert_eq!(file["status"], "skipped");
         assert!(file["reason"].as_str().unwrap().contains("changed while"));
+    }
+
+    /// #3805: a generation sealed by an earlier build can carry a junk row
+    /// under the same content id as an indexed file (the content was skipped
+    /// while it changed, then landed in the plan again). Both rows project to
+    /// `file:{prefix}:{key}`, and the durable replay of that pending generation
+    /// aborted on every pass and every restart. The indexed file is the live
+    /// truth for that id, so the stale junk row yields to it.
+    #[test]
+    fn a_junk_row_shadowing_an_indexed_file_does_not_wedge_publication() {
+        let key = "axf2-55afa01b91e8a622cf36fdb8514e5c23-276e";
+        let mut plan = Plan {
+            datasets: vec![dataset()],
+            ..Plan::default()
+        };
+        plan.files.insert(key.into(), assignment("notes.csv"));
+        plan.junk_files.push(JunkFile {
+            file_key: key.into(),
+            rel: "notes.csv".into(),
+            format: "csv".into(),
+            status: "skipped".into(),
+            reason: "changed while this run was reading it".into(),
+            bytes: 10,
+        });
+        let base = committed(manifest(0, "generation-0", Plan::default(), vec![]));
+        let desired = manifest(
+            1,
+            "generation-1",
+            plan,
+            vec![group(key, "notes.csv", vec![])],
+        );
+        let projection = project_generation(
+            &base,
+            &desired,
+            &metadata("generation-1"),
+            &stats(),
+            &BTreeMap::new(),
+            &BTreeSet::new(),
+        )
+        .expect("a stale junk row must not wedge a generation that indexes the same content");
+        let file = &projection.documents[&catalog::file_id("ax", key)];
+        assert_eq!(file["status"], "indexed", "{file}");
+        let run = &projection.documents["run:generation-1"];
+        assert_eq!(
+            (&run["files_total"], &run["files_junk"]),
+            (&json!(1), &json!(0))
+        );
+        projection.validate_observed(&projection.documents).unwrap();
+    }
+
+    /// #3805: two junk rows for one file (a rejection, then the quarantine of
+    /// the same content) are one catalog document. The newest row is the file's
+    /// status; an unrelated junk row is untouched and both are counted once.
+    #[test]
+    fn repeated_junk_rows_for_one_file_publish_the_newest_status() {
+        let junk = |key: &str, status: &str, reason: &str| JunkFile {
+            file_key: key.into(),
+            rel: format!("{key}.bin"),
+            format: "binary".into(),
+            status: status.into(),
+            reason: reason.into(),
+            bytes: 10,
+        };
+        let plan = Plan {
+            junk_files: vec![
+                junk("rejected", "junk", "binary content"),
+                junk("other", "junk", "binary content"),
+                junk(
+                    "rejected",
+                    "skipped",
+                    "changed while this run was reading it",
+                ),
+            ],
+            ..Plan::default()
+        };
+        let base = committed(manifest(0, "generation-0", Plan::default(), vec![]));
+        let desired = manifest(1, "generation-1", plan, vec![]);
+        let projection = project_generation(
+            &base,
+            &desired,
+            &metadata("generation-1"),
+            &BTreeMap::new(),
+            &BTreeMap::new(),
+            &BTreeSet::new(),
+        )
+        .expect("repeated junk rows for one file must not wedge publication");
+        assert_eq!(projection.documents.len(), 3); // two files plus the run
+        let rejected = &projection.documents[&catalog::file_id("ax", "rejected")];
+        assert_eq!(rejected["status"], "skipped", "{rejected}");
+        assert_eq!(
+            projection.documents[&catalog::file_id("ax", "other")]["status"],
+            "junk"
+        );
+        let run = &projection.documents["run:generation-1"];
+        assert_eq!(
+            (&run["files_total"], &run["files_junk"]),
+            (&json!(2), &json!(2))
+        );
     }
 
     /// #294 dropped every source file on this path — prepared as zero

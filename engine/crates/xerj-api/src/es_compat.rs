@@ -20664,7 +20664,7 @@ async fn search_impl(
     // time, before any member is searched.
     let mut parsed_alias_filters: HashMap<String, Vec<xerj_query::ast::QueryNode>> = HashMap::new();
     for (member, filters) in &member_alias_filters {
-        match parse_alias_filters(filters) {
+        match parse_alias_filters(body.query.as_ref(), filters) {
             Ok(parsed) => {
                 parsed_alias_filters.insert(member.clone(), parsed);
             }
@@ -32015,22 +32015,71 @@ pub async fn get_aliases(State(state): State<AppState>) -> impl IntoResponse {
 /// two-member alias with a filter on one member answered only the filtered
 /// member's slice). Parts are the selector names as written, so an alias
 /// still resolves after expansion removed its name from the member list.
+///
+/// A member that several selector parts reach is filtered the way ES filters
+/// it, and as `resolve_reindex_sources` already does for `_reindex` (#3764):
+///
+/// * reached through a concrete name, a wildcard or `_all`, or through an
+///   alias that has no filter, it is unfiltered: the caller asked for the
+///   whole index, and a filtered alias beside it cannot narrow that;
+/// * otherwise it is filtered by the UNION of the filters of the aliases that
+///   reach it, one `bool.should` clause with `minimum_should_match: 1`, so a
+///   document visible through any of them is visible through the pair. The
+///   same filter reached twice counts once.
+///
+/// Unfiltered members are absent from the map, as members that no alias
+/// filters always were.
 fn collect_alias_filters_by_member<'a>(
     state: &AppState,
     parts: impl Iterator<Item = &'a str>,
 ) -> HashMap<String, Vec<Value>> {
     let mut by_member: HashMap<String, Vec<Value>> = HashMap::new();
+    // Members an alias with no filter exposes whole, and the parts that name
+    // indices rather than aliases (concrete names, wildcards, `_all`).
+    let mut whole: HashSet<String> = HashSet::new();
+    let mut direct: Vec<&str> = Vec::new();
     for part in parts {
         let part = part.trim();
         if part.is_empty() {
             continue;
         }
-        if let Some(entry) = state.engine.aliases.get(part) {
-            for backing in entry.value().iter() {
-                if let Some(filter) = alias_filter_for(state, backing, part) {
-                    by_member.entry(backing.clone()).or_default().push(filter);
+        let Some(entry) = state.engine.aliases.get(part) else {
+            direct.push(part);
+            continue;
+        };
+        for backing in entry.value().iter() {
+            match alias_filter_for(state, backing, part) {
+                Some(filter) => {
+                    let filters = by_member.entry(backing.clone()).or_default();
+                    if !filters.contains(&filter) {
+                        filters.push(filter);
+                    }
+                }
+                None => {
+                    whole.insert(backing.clone());
                 }
             }
+        }
+    }
+    // Only a member some alias filters can be reached whole, so the direct
+    // parts are tested against those, not against every index in the node.
+    by_member.retain(|member, _| {
+        !whole.contains(member)
+            && !direct.iter().any(|part| {
+                if *part == "_all" {
+                    true
+                } else if part.contains('*') {
+                    glob_match_simple(part, member)
+                } else {
+                    part == member
+                }
+            })
+    });
+    for filters in by_member.values_mut() {
+        if filters.len() > 1 {
+            *filters = vec![json!({
+                "bool": { "should": std::mem::take(filters), "minimum_should_match": 1 }
+            })];
         }
     }
     by_member
@@ -32060,9 +32109,28 @@ fn apply_alias_filters(
 /// Parse one member's alias filters into query nodes (#3065). A malformed
 /// filter is the same 400 the combined query used to produce at parse time,
 /// before any member is searched.
+///
+/// `query` is the request's own query, the one these filters are ANDed onto.
+/// ES counts the clauses of the query a shard runs, so the query and its
+/// filters spend one `MAX_CLAUSE_COUNT` budget (#3764). They are parsed apart
+/// here, each well inside the cap on its own, so the pair is first parsed as
+/// the one `bool` that `_count` and the by-query paths send the engine
+/// (`must` the query, `filter` the filters), and only to charge that budget.
+/// A query and filters that do not fit the cap together answer ES's 400
+/// `too_many_clauses` on every path, not only on the ones that build the joined
+/// query.
 fn parse_alias_filters(
+    query: Option<&Value>,
     filters: &[Value],
 ) -> std::result::Result<Vec<xerj_query::ast::QueryNode>, xerj_common::XerjError> {
+    let joined = json!({
+        "bool": {
+            "must": [query.cloned().unwrap_or_else(|| json!({ "match_all": {} }))],
+            "filter": filters,
+        }
+    });
+    xerj_query::parse_query(&joined)
+        .map_err(|e| xerj_common::XerjError::invalid_query(e.to_string()))?;
     let mut parsed = Vec::with_capacity(filters.len());
     for filter in filters {
         parsed.push(
@@ -36899,7 +36967,8 @@ async fn msearch_impl(
             match member_alias_filters
                 .iter()
                 .map(|(member, filters)| {
-                    parse_alias_filters(filters).map(|parsed| (member.clone(), parsed))
+                    parse_alias_filters(effective_body.get("query"), filters)
+                        .map(|parsed| (member.clone(), parsed))
                 })
                 .collect::<Result<HashMap<String, Vec<xerj_query::ast::QueryNode>>, _>>()
             {
@@ -45114,19 +45183,56 @@ pub async fn get_snapshot(
     State(state): State<AppState>,
     Path((repo, snapshot)): Path<(String, String)>,
 ) -> impl IntoResponse {
-    if !state.engine.snapshot_repos.contains_key(&repo) {
-        let e = xerj_common::XerjError::index_not_found(format!("repository [{repo}] missing"));
-        return ApiError::new(e).into_response();
-    }
-    let key = format!("{}/{}", repo, snapshot);
-    match state.engine.snapshots.get(&key) {
-        Some(info) => Json(json!({ "snapshots": [info.clone()] })).into_response(),
+    let config = match state.engine.snapshot_repos.get(&repo) {
+        Some(config) => config.clone(),
         None => {
-            let e = xerj_common::XerjError::index_not_found(format!(
-                "snapshot [{snapshot}] missing in repository [{repo}]"
-            ));
-            ApiError::new(e).into_response()
+            let e = xerj_common::XerjError::index_not_found(format!("repository [{repo}] missing"));
+            return ApiError::new(e).into_response();
         }
+    };
+    let location = config
+        .pointer("/settings/location")
+        .and_then(Value::as_str)
+        .unwrap_or("/tmp/xerj-snapshots")
+        .to_owned();
+    let engine = state.engine.clone();
+    let selector = snapshot.clone();
+    let result =
+        tokio::task::spawn_blocking(move || engine.get_snapshots(&location, &selector)).await;
+    match result {
+        Ok(Ok(mut infos)) => {
+            // Apply request visibility after the blocking read, back inside
+            // the authorization task-local. Hide a whole snapshot if its
+            // metadata would disclose an inaccessible index.
+            infos.retain(|info| {
+                info["indices"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str)
+                    .chain(
+                        info["failures"]
+                            .as_array()
+                            .into_iter()
+                            .flatten()
+                            .filter_map(|failure| failure["index"].as_str()),
+                    )
+                    .all(xerj_engine::index_guard::visible)
+            });
+            if !infos.is_empty() || snapshot == "_all" || snapshot == "*" {
+                Json(json!({ "snapshots": infos })).into_response()
+            } else {
+                let e = xerj_common::XerjError::index_not_found(format!(
+                    "snapshot [{snapshot}] missing in repository [{repo}]"
+                ));
+                ApiError::new(e).into_response()
+            }
+        }
+        Ok(Err(e)) => ApiError::new(xerj_common::XerjError::from(e)).into_response(),
+        Err(e) => ApiError::new(xerj_common::XerjError::storage(format!(
+            "snapshot metadata read failed: {e}"
+        )))
+        .into_response(),
     }
 }
 
@@ -48340,7 +48446,8 @@ async fn msearch_template_impl(
             match member_alias_filters
                 .iter()
                 .map(|(member, filters)| {
-                    parse_alias_filters(filters).map(|parsed| (member.clone(), parsed))
+                    parse_alias_filters(search_body_val.get("query"), filters)
+                        .map(|parsed| (member.clone(), parsed))
                 })
                 .collect::<Result<HashMap<String, Vec<xerj_query::ast::QueryNode>>, _>>()
             {
@@ -53902,7 +54009,7 @@ pub async fn eql_search(
         if filters.is_empty() {
             continue;
         }
-        match parse_alias_filters(filters) {
+        match parse_alias_filters(Some(&inner_query), filters) {
             Ok(parsed) => {
                 parsed_alias_filters.insert(mname.clone(), parsed);
             }

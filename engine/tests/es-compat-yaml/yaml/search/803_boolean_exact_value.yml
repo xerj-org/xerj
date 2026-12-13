@@ -1,0 +1,154 @@
+# A `boolean` field is a single exact term: `true` or `false`, in whatever
+# clause wraps it and whether the field was mapped or inferred (#3487, #3764).
+#
+# Before the first `_flush` a `match` on a boolean field inside
+# `constant_score.filter` or `bool.filter` answered nothing on an inferred
+# field and on `_count`; and a `match` or `query_string` value spelled "TRUE"
+# matched every `true` doc, because the engine tokenised it through a
+# case-folding analyzer. ES takes the whole value, accepts exactly
+# `true`/`false`, answers 400 for any other value, and for a lenient clause
+# (`lenient: true`, and `query_string` without a `default_field`) matches
+# nothing.
+setup:
+  - do:
+      indices.create:
+        index: bm
+        body:
+          settings:
+            number_of_shards: 1
+          mappings:
+            properties:
+              active: { type: boolean }
+  - do:
+      bulk:
+        refresh: true
+        body:
+          - '{"index": {"_index": "bm", "_id": "1"}}'
+          - '{"active": true}'
+          - '{"index": {"_index": "bm", "_id": "2"}}'
+          - '{"active": false}'
+          - '{"index": {"_index": "bm", "_id": "3"}}'
+          - '{"active": true}'
+          # No mapping: `active` is inferred from the first document.
+          - '{"index": {"_index": "bd", "_id": "1"}}'
+          - '{"active": true}'
+          - '{"index": {"_index": "bd", "_id": "2"}}'
+          - '{"active": false}'
+          - '{"index": {"_index": "bd", "_id": "3"}}'
+          - '{"active": true}'
+
+---
+"match on a boolean field in filter context, mapped and inferred, before and after a flush":
+  - do:
+      search:
+        index: bm
+        body:
+          query: { constant_score: { filter: { match: { active: true } } } }
+  - match: { hits.total.value: 2 }
+  - do:
+      search:
+        index: bd
+        body:
+          query: { constant_score: { filter: { match: { active: true } } } }
+  - match: { hits.total.value: 2 }
+  - do:
+      count:
+        index: bd
+        body:
+          query: { bool: { filter: [ { match: { active: "true" } } ] } }
+  - match: { count: 2 }
+  - do:
+      count:
+        index: bm
+        body:
+          query: { bool: { filter: [ { match: { active: { query: "false" } } } ] } }
+  - match: { count: 1 }
+
+  - do:
+      indices.flush:
+        index: bm,bd
+
+  - do:
+      search:
+        index: bm
+        body:
+          query: { bool: { filter: [ { match: { active: true } } ] } }
+  - match: { hits.total.value: 2 }
+  - do:
+      search:
+        index: bd
+        body:
+          query: { constant_score: { filter: { match: { active: { query: "true" } } } } }
+  - match: { hits.total.value: 2 }
+  - do:
+      count:
+        index: bd
+        body:
+          query: { constant_score: { filter: { match: { active: true } } } }
+  - match: { count: 2 }
+
+---
+"a value that is not exactly true or false is a 400, or matches nothing when lenient":
+  - do:
+      catch: bad_request
+      search:
+        index: bd
+        body:
+          query: { match: { active: "TRUE" } }
+  - match: { status: 400 }
+  - match: { error.root_cause.0.type: "query_shard_exception" }
+  - match: { error.root_cause.0.reason: "failed to create query: Can't parse boolean value [TRUE], expected [true] or [false]" }
+
+  - do:
+      search:
+        index: bd
+        body:
+          query: { match: { active: { query: "TRUE", lenient: true } } }
+  - match: { hits.total.value: 0 }
+
+  - do:
+      search:
+        index: bm
+        body:
+          query: { match: { active: { query: "True", lenient: true } } }
+  - match: { hits.total.value: 0 }
+
+  # `query_string` is lenient when it names no `default_field`.
+  - do:
+      search:
+        index: bd
+        body:
+          query: { query_string: { query: "active:TRUE" } }
+  - match: { hits.total.value: 0 }
+
+  - do:
+      search:
+        index: bm
+        body:
+          query: { query_string: { query: "active:FALSE" } }
+  - match: { hits.total.value: 0 }
+
+  - do:
+      search:
+        index: bd
+        body:
+          query: { query_string: { query: "active:true" } }
+  - match: { hits.total.value: 2 }
+
+  - do:
+      indices.flush:
+        index: bm,bd
+
+  - do:
+      search:
+        index: bd
+        body:
+          query: { query_string: { query: "active:TRUE" } }
+  - match: { hits.total.value: 0 }
+
+  - do:
+      count:
+        index: bm
+        body:
+          query: { match: { active: { query: "TRUE", lenient: true } } }
+  - match: { count: 0 }
