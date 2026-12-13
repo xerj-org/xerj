@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Swift queries this for how refineid/refineid-apple implements it: Apple (selected work: Sources, Tests, CardCore)",
+ "domain": "an agent working on Swift queries this for how refineid/refineid-apple implements it: Moved to https://github.com/refineid/apple (legacy SHA-1 repository) (selected work: Sources, Tests, CardCore)",
  "repos": [
   {
    "repo": "refineid-apple",
