@@ -7,9 +7,15 @@
 //! * [`copy_tree_hashed`] copies a directory tree, hashing every file with
 //!   SHA-256 while it streams through, `fsync`s each file and each directory,
 //!   and records `relative path -> (size, sha256)`;
-//! * [`verify_digests`] compares the digests of a staged copy against the
-//!   ones a snapshot recorded, so a flipped byte, a truncated file, a missing
-//!   file or an extra file is refused before anything live is touched;
+//! * [`hash_tree`] walks a snapshot directory read-only to recompute per-file
+//!   SHA-256 + byte-size digests for `_verify` without touching live indices;
+//! * [`verify_digests`] compares the digests of a staged copy or on-disk
+//!   snapshot against the ones a snapshot recorded, so a flipped byte, a
+//!   truncated file, a missing file or an extra file is refused before
+//!   anything live is touched;
+//! * [`sweep_restore_staging`] removes orphaned `<data_dir>/_restore/<uuid>/`
+//!   staging directories at boot while preserving any whose `old/` directory
+//!   still holds a previous index copy from an interrupted rollback;
 //! * [`segment_file_id`] recognises the per-segment files under `segments/`,
 //!   so a snapshot copies only the segments its leased catalogue names.
 //!
@@ -121,6 +127,180 @@ fn copy_tree_inner(
     }
     xerj_common::fsio::fsync_dir(dst)?;
     Ok(())
+}
+
+/// Stream a single file through SHA-256 without copying or modifying it.
+fn hash_file(path: &Path) -> std::io::Result<FileDigest> {
+    let mut input = std::fs::File::open(path)?;
+    let mut hasher = Sha256::new();
+    let mut buf = vec![0u8; COPY_BUF];
+    let mut size: u64 = 0;
+    loop {
+        let n = match input.read(&mut buf) {
+            Ok(0) => break,
+            Ok(n) => n,
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(e) => return Err(e),
+        };
+        hasher.update(&buf[..n]);
+        size += n as u64;
+    }
+    Ok(FileDigest {
+        size,
+        sha256: hex_lower(&hasher.finalize()),
+    })
+}
+
+/// Recursively hash every regular file under `root`, recording its digest
+/// under its `/`-separated path relative to `root`. Refuses symlinks and
+/// special files so verification never escapes the snapshot directory or
+/// blocks on a FIFO.
+pub(crate) fn hash_tree(root: &Path, out: &mut FileDigests) -> std::io::Result<()> {
+    hash_tree_inner(root, "", out)
+}
+
+fn hash_tree_inner(dir: &Path, prefix: &str, out: &mut FileDigests) -> std::io::Result<()> {
+    for entry in std::fs::read_dir(dir)? {
+        let entry = entry?;
+        let ft = entry.file_type()?;
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        let rel = if prefix.is_empty() {
+            name.to_string()
+        } else {
+            format!("{prefix}/{name}")
+        };
+        if ft.is_symlink() {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                format!("unexpected symlink [{rel}] in snapshot"),
+            ));
+        } else if ft.is_dir() {
+            hash_tree_inner(&entry.path(), &rel, out)?;
+        } else if ft.is_file() {
+            let digest = hash_file(&entry.path())?;
+            out.insert(rel, digest);
+        } else {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                format!("unexpected non-regular file [{rel}] in snapshot"),
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// Boot-time cleanup of interrupted `<data_dir>/_restore/<uuid>/` staging
+/// directories (#3745).
+///
+/// Safety invariant (see `Engine::restore_snapshot_inner`): if `<uuid>/old/`
+/// exists and is non-empty (or cannot be inspected), it may hold the only
+/// remaining copy of a live index whose restore rollback was interrupted or
+/// failed. Those directories are NEVER removed — a warning is logged instead.
+/// Any `<uuid>/` directory whose `old/` is absent or empty is orphaned staging
+/// data and is removed; if `<data_dir>/_restore` is empty afterward, it is
+/// removed too.
+pub(crate) fn sweep_restore_staging(data_dir: &Path) {
+    let restore_root = data_dir.join(crate::engine::SNAPSHOT_RESTORE_DIR);
+    let entries = match std::fs::read_dir(&restore_root) {
+        Ok(rd) => rd,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return,
+        Err(e) => {
+            tracing::warn!(
+                path = %restore_root.display(),
+                error = %e,
+                "could not inspect restore staging root at boot"
+            );
+            return;
+        }
+    };
+    for entry in entries {
+        let entry = match entry {
+            Ok(e) => e,
+            Err(e) => {
+                tracing::warn!(
+                    path = %restore_root.display(),
+                    error = %e,
+                    "could not read entry in restore staging root at boot"
+                );
+                continue;
+            }
+        };
+        let path = entry.path();
+        let is_dir = match entry.file_type() {
+            Ok(ft) => ft.is_dir(),
+            Err(e) => {
+                tracing::warn!(
+                    path = %path.display(),
+                    error = %e,
+                    "skipping unreadable entry in restore staging root"
+                );
+                continue;
+            }
+        };
+        if !is_dir {
+            continue;
+        }
+        let old_dir = path.join("old");
+        let keep_for_rollback = match std::fs::symlink_metadata(&old_dir) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => false,
+            Ok(meta) if meta.file_type().is_dir() => match std::fs::read_dir(&old_dir) {
+                Ok(mut rd) => rd.next().is_some(),
+                Err(e) => {
+                    tracing::warn!(
+                        staging = %path.display(),
+                        error = %e,
+                        "preserving restore staging directory: could not inspect old/"
+                    );
+                    true
+                }
+            },
+            Ok(_) => {
+                tracing::warn!(
+                    staging = %path.display(),
+                    "preserving restore staging directory: unexpected non-directory old/"
+                );
+                true
+            }
+            Err(e) => {
+                tracing::warn!(
+                    staging = %path.display(),
+                    error = %e,
+                    "preserving restore staging directory: could not stat old/"
+                );
+                true
+            }
+        };
+        if keep_for_rollback {
+            tracing::warn!(
+                staging = %path.display(),
+                old = %old_dir.display(),
+                "preserving restore staging directory at boot: old/ holds previous index data from an interrupted rollback"
+            );
+            continue;
+        }
+        match std::fs::remove_dir_all(&path) {
+            Ok(()) => {
+                tracing::info!(
+                    staging = %path.display(),
+                    "swept orphaned restore staging directory at boot"
+                );
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => {
+                tracing::warn!(
+                    staging = %path.display(),
+                    error = %e,
+                    "could not remove orphaned restore staging directory at boot"
+                );
+            }
+        }
+    }
+    if let Ok(mut rd) = std::fs::read_dir(&restore_root) {
+        if rd.next().is_none() {
+            let _ = std::fs::remove_dir(&restore_root);
+        }
+    }
 }
 
 /// The segment id a file under `segments/` belongs to: its 36-character
@@ -250,5 +430,77 @@ mod tests {
         assert!(verify_digests(&first, &extra)
             .unwrap_err()
             .contains("not in the manifest"));
+    }
+
+    #[test]
+    fn hash_tree_matches_copy_tree_hashed_and_rejects_symlinks() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let src = dir.path().join("src");
+        let dst = dir.path().join("dst");
+        std::fs::create_dir_all(src.join("segments")).unwrap();
+        std::fs::write(src.join("segments/a.seg"), b"segment-bytes").unwrap();
+        std::fs::write(src.join("es_mapping.json"), b"{}").unwrap();
+
+        let mut copied = FileDigests::new();
+        copy_tree_hashed(&src, &dst, &|_| true, &mut copied).unwrap();
+        let mut hashed = FileDigests::new();
+        hash_tree(&dst, &mut hashed).unwrap();
+        assert_eq!(copied, hashed);
+
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(dir.path(), dst.join("escape")).unwrap();
+            let mut again = FileDigests::new();
+            let err = hash_tree(&dst, &mut again).unwrap_err();
+            assert_eq!(err.kind(), std::io::ErrorKind::InvalidData);
+            assert!(err.to_string().contains("symlink"), "{err}");
+        }
+    }
+
+    #[test]
+    fn sweep_restore_staging_removes_orphans_and_preserves_nonempty_old() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let root = dir.path().join(crate::engine::SNAPSHOT_RESTORE_DIR);
+
+        // Orphan 1: only `new/` (interrupted during Phase 1 staging).
+        let orphan_new = root.join("uuid-orphan-new");
+        std::fs::create_dir_all(orphan_new.join("new/logs")).unwrap();
+        std::fs::write(orphan_new.join("new/logs/file"), b"staged").unwrap();
+
+        // Orphan 2: empty `old/` (interrupted after retiring old copy).
+        let orphan_empty_old = root.join("uuid-orphan-empty-old");
+        std::fs::create_dir_all(orphan_empty_old.join("old")).unwrap();
+        std::fs::create_dir_all(orphan_empty_old.join("failed/logs")).unwrap();
+
+        // Rollback backup: non-empty `old/<index>` MUST be preserved!
+        let kept = root.join("uuid-kept-rollback");
+        std::fs::create_dir_all(kept.join("old/orders/wal")).unwrap();
+        std::fs::write(kept.join("old/orders/wal/0001.wal"), b"precious").unwrap();
+
+        sweep_restore_staging(dir.path());
+
+        assert!(
+            !orphan_new.exists(),
+            "orphan new/ staging dir must be swept"
+        );
+        assert!(
+            !orphan_empty_old.exists(),
+            "orphan with empty old/ must be swept"
+        );
+        assert!(
+            kept.exists(),
+            "staging dir with non-empty old/ must be kept"
+        );
+        assert_eq!(
+            std::fs::read(kept.join("old/orders/wal/0001.wal")).unwrap(),
+            b"precious"
+        );
+        assert!(root.exists(), "_restore root stays while kept dir exists");
+
+        // Once the operator recovers `old/` and removes `kept`, next sweep
+        // removes `_restore/` too.
+        std::fs::remove_dir_all(&kept).unwrap();
+        sweep_restore_staging(dir.path());
+        assert!(!root.exists(), "empty _restore root must be removed");
     }
 }

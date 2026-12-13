@@ -730,7 +730,10 @@ fn body_shape(method: &Method, segs: &[String]) -> BodyShape {
     if first == "_reindex" {
         return BodyShape::Reindex;
     }
-    if first == "_snapshot" {
+    if first == "_snapshot"
+        && method != Method::DELETE
+        && segs.last().map(String::as_str) != Some("_verify")
+    {
         return BodyShape::SnapshotIndices;
     }
     if first == "_monitoring" {
@@ -2835,6 +2838,31 @@ mod tests {
             Method::PUT,
             "/_snapshot/repo/s1",
             "{}"
+        ));
+        // DELETE and _verify always target the whole snapshot regardless of body.
+        assert!(!check(
+            &legacy,
+            Method::DELETE,
+            "/_snapshot/repo/s1",
+            r#"{"indices":["logs-2026"]}"#
+        ));
+        assert!(!check(
+            &legacy,
+            Method::POST,
+            "/_snapshot/repo/s1/_verify",
+            r#"{"indices":["logs-2026"]}"#
+        ));
+        assert!(check(
+            &Principal::Superuser,
+            Method::DELETE,
+            "/_snapshot/repo/s1",
+            ""
+        ));
+        assert!(check(
+            &Principal::Superuser,
+            Method::POST,
+            "/_snapshot/repo/s1/_verify",
+            ""
         ));
     }
 

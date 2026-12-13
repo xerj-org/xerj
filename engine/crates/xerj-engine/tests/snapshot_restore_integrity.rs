@@ -648,3 +648,179 @@ async fn resume_after_abort_restarts_the_hnsw_stale_rebuild() {
     assert_eq!(stats["stale"], json!(false), "rebuild ran again: {stats}");
     assert_eq!(stats["rebuilding"], json!(false), "{stats}");
 }
+
+/// #3745 boot cleanup: orphaned `_restore/<uuid>/` staging directories (where
+/// `old/` is absent or empty) are swept on `Engine::new`, while any `<uuid>/`
+/// whose `old/` still holds a previous index copy from an interrupted rollback
+/// is preserved intact.
+#[tokio::test]
+async fn boot_sweeps_orphaned_restore_staging_and_preserves_rollback_old_dir() {
+    let dir = TempDir::new().unwrap();
+    {
+        let engine = make_engine(&dir);
+        engine.create_index("live", Schema::empty()).unwrap();
+        index_docs(&engine, "live", 0, 10).await;
+        engine.flush_index("live").await.unwrap();
+    }
+
+    let restore_root = dir.path().join(xerj_engine::engine::SNAPSHOT_RESTORE_DIR);
+    // Orphan 1: interrupted during staging (only `new/` exists).
+    let orphan_new = restore_root.join("11111111111111111111111111111111");
+    std::fs::create_dir_all(orphan_new.join("new/live")).unwrap();
+    std::fs::write(orphan_new.join("new/live/staged.seg"), b"staged").unwrap();
+
+    // Orphan 2: `old/` exists but is empty (old copy was already retired).
+    let orphan_empty_old = restore_root.join("22222222222222222222222222222222");
+    std::fs::create_dir_all(orphan_empty_old.join("old")).unwrap();
+    std::fs::create_dir_all(orphan_empty_old.join("failed/live")).unwrap();
+    std::fs::write(orphan_empty_old.join("failed/live/bad.seg"), b"bad").unwrap();
+
+    // Preserved: non-empty `old/<index>` from an interrupted rollback.
+    let kept_rollback = restore_root.join("33333333333333333333333333333333");
+    std::fs::create_dir_all(kept_rollback.join("old/live/wal")).unwrap();
+    std::fs::write(
+        kept_rollback.join("old/live/wal/0001.wal"),
+        b"previous-copy",
+    )
+    .unwrap();
+
+    {
+        let engine = make_engine(&dir);
+        assert!(
+            !orphan_new.exists(),
+            "orphaned _restore/<uuid>/new/ staging dir must be removed on boot"
+        );
+        assert!(
+            !orphan_empty_old.exists(),
+            "orphaned _restore/<uuid>/ with empty old/ must be removed on boot"
+        );
+        assert!(
+            kept_rollback.exists(),
+            "_restore/<uuid>/ with non-empty old/ must be preserved on boot"
+        );
+        assert_eq!(
+            std::fs::read(kept_rollback.join("old/live/wal/0001.wal")).unwrap(),
+            b"previous-copy"
+        );
+        assert!(
+            restore_root.exists(),
+            "_restore root stays while rollback backup exists"
+        );
+        assert_eq!(count(&engine, "live").await, 10);
+    }
+
+    // Once the rollback backup is gone and only an orphan remains, boot
+    // removes the orphan and removes `_restore/` itself.
+    std::fs::remove_dir_all(&kept_rollback).unwrap();
+    let orphan_again = restore_root.join("44444444444444444444444444444444");
+    std::fs::create_dir_all(orphan_again.join("new/live")).unwrap();
+    std::fs::write(orphan_again.join("new/live/staged.seg"), b"staged").unwrap();
+
+    let engine = make_engine(&dir);
+    assert!(
+        !restore_root.exists(),
+        "empty _restore root must be removed on boot once all staging dirs are swept"
+    );
+    assert_eq!(count(&engine, "live").await, 10);
+}
+
+#[tokio::test]
+async fn verify_snapshot_checks_checksums_and_legacy_without_modifying_live_index() {
+    let dir = TempDir::new().unwrap();
+    let engine = make_engine(&dir);
+    let repo = dir.path().join("repo");
+    let repo_path = repo.to_str().unwrap();
+
+    engine.create_index("v", Schema::empty()).unwrap();
+    index_docs(&engine, "v", 0, 20).await;
+    engine.flush_index("v").await.unwrap();
+    engine
+        .create_snapshot(repo_path, "s1", Some(vec!["v".into()]))
+        .await
+        .unwrap();
+    index_docs(&engine, "v", 20, 30).await;
+    assert_eq!(count(&engine, "v").await, 30);
+
+    // Clean snapshot passes verification.
+    let ok = engine.verify_snapshot(repo_path, "s1").unwrap();
+    assert_eq!(ok["snapshot"], "s1");
+    assert_eq!(ok["verified"], true);
+    assert_eq!(ok["indices"], json!(["v"]));
+    assert!(ok["files_checked"].as_u64().unwrap() > 0, "{ok}");
+    assert_eq!(count(&engine, "v").await, 30, "live index untouched");
+
+    // Flip a byte -> verification fails with sha256 mismatch, no host path echoed.
+    let seg = a_segment_file(&repo.join("s1/v"));
+    let orig = std::fs::read(&seg).unwrap();
+    let mut flipped = orig.clone();
+    flipped[orig.len() / 2] ^= 0xff;
+    std::fs::write(&seg, &flipped).unwrap();
+    let err = engine.verify_snapshot(repo_path, "s1").unwrap_err();
+    let msg = err.to_string();
+    assert!(msg.contains("sha256 mismatch"), "{msg}");
+    assert!(!msg.contains(repo_path), "must not echo host path: {msg}");
+    assert_eq!(count(&engine, "v").await, 30, "live index untouched");
+
+    // Restore original bytes, add an extra stray file -> verification fails.
+    std::fs::write(&seg, &orig).unwrap();
+    let stray = repo.join("s1/v/stray.tmp");
+    std::fs::write(&stray, b"extra").unwrap();
+    let err = engine.verify_snapshot(repo_path, "s1").unwrap_err();
+    assert!(err.to_string().contains("not in the manifest"), "{err}");
+    std::fs::remove_file(&stray).unwrap();
+
+    // Missing file -> verification fails.
+    std::fs::remove_file(&seg).unwrap();
+    let err = engine.verify_snapshot(repo_path, "s1").unwrap_err();
+    assert!(err.to_string().contains("missing"), "{err}");
+    std::fs::write(&seg, &orig).unwrap();
+
+    // Legacy manifest without `xerj_files` reports verified: false honestly.
+    let mut manifest = read_manifest(&repo.join("s1"));
+    manifest.as_object_mut().unwrap().remove("xerj_files");
+    write_manifest(&repo.join("s1"), &manifest);
+    let legacy = engine.verify_snapshot(repo_path, "s1").unwrap();
+    assert_eq!(legacy["snapshot"], "s1");
+    assert_eq!(legacy["verified"], false);
+    assert_eq!(legacy["reason"], "legacy manifest without checksums");
+    assert_eq!(legacy["indices"], json!(["v"]));
+    assert_eq!(legacy["files_checked"], 0);
+    assert_eq!(count(&engine, "v").await, 30);
+}
+
+#[tokio::test]
+async fn delete_snapshot_removes_snapshot_and_protects_non_snapshot_dirs() {
+    let dir = TempDir::new().unwrap();
+    let engine = make_engine(&dir);
+    let repo = dir.path().join("repo");
+    let repo_path = repo.to_str().unwrap();
+
+    engine.create_index("d", Schema::empty()).unwrap();
+    index_docs(&engine, "d", 0, 5).await;
+    engine
+        .create_snapshot(repo_path, "s1", Some(vec!["d".into()]))
+        .await
+        .unwrap();
+    assert!(repo.join("s1").is_dir());
+
+    engine.delete_snapshot(repo_path, "s1").unwrap();
+    assert!(!repo.join("s1").exists());
+
+    // Second delete returns missing (404) without echoing host paths.
+    let err = engine.delete_snapshot(repo_path, "s1").unwrap_err();
+    let msg = err.to_string();
+    assert!(msg.contains("missing"), "{msg}");
+    assert!(!msg.contains(repo_path), "must not echo host path: {msg}");
+
+    // Path traversal / '.' are refused.
+    assert!(engine.delete_snapshot(repo_path, ".").is_err());
+    assert!(engine.delete_snapshot(repo_path, "..").is_err());
+    assert!(engine.delete_snapshot(repo_path, "../d").is_err());
+
+    // A repo pointing directly at data_dir must never delete a live index
+    // directory (it has no manifest.json).
+    let data_path = dir.path().to_str().unwrap();
+    assert!(engine.delete_snapshot(data_path, "d").is_err());
+    assert!(dir.path().join("d").is_dir());
+    assert_eq!(count(&engine, "d").await, 5);
+}

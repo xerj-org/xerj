@@ -44994,6 +44994,9 @@ pub async fn get_index_alias(
 // DELETE /_snapshot/{repo}
 // PUT    /_snapshot/{repo}/{snapshot}
 // GET    /_snapshot/{repo}/{snapshot}
+// DELETE /_snapshot/{repo}/{snapshot}
+// POST   /_snapshot/{repo}/{snapshot}/_restore
+// POST   /_snapshot/{repo}/{snapshot}/_verify
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// Validate a snapshot repository name. The `repo` is used as a key in the
@@ -45231,6 +45234,89 @@ pub async fn get_snapshot(
         Ok(Err(e)) => ApiError::new(xerj_common::XerjError::from(e)).into_response(),
         Err(e) => ApiError::new(xerj_common::XerjError::storage(format!(
             "snapshot metadata read failed: {e}"
+        )))
+        .into_response(),
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DELETE /_snapshot/{repo}/{snapshot}
+// ─────────────────────────────────────────────────────────────────────────────
+
+pub async fn delete_snapshot(
+    State(state): State<AppState>,
+    Path((repo, snapshot)): Path<(String, String)>,
+) -> impl IntoResponse {
+    if let Err(e) = validate_snapshot_repo_name(&repo) {
+        return ApiError::new(e).into_response();
+    }
+    if let Err(e) = validate_snapshot_name(&snapshot) {
+        return ApiError::new(e).into_response();
+    }
+    let repo_config = match state.engine.snapshot_repos.get(&repo) {
+        Some(cfg) => cfg.clone(),
+        None => {
+            let e = xerj_common::XerjError::index_not_found(format!("repository [{repo}] missing"));
+            return ApiError::new(e).into_response();
+        }
+    };
+    let location = repo_config
+        .pointer("/settings/location")
+        .and_then(Value::as_str)
+        .unwrap_or("/tmp/xerj-snapshots")
+        .to_owned();
+    let engine = state.engine.clone();
+    let snap = snapshot.clone();
+    let result =
+        tokio::task::spawn_blocking(move || engine.delete_snapshot(&location, &snap)).await;
+    match result {
+        Ok(Ok(())) => {
+            state.engine.snapshots.remove(&format!("{repo}/{snapshot}"));
+            Json(json!({ "acknowledged": true })).into_response()
+        }
+        Ok(Err(e)) => ApiError::new(xerj_common::XerjError::from(e)).into_response(),
+        Err(e) => ApiError::new(xerj_common::XerjError::storage(format!(
+            "snapshot deletion failed: {e}"
+        )))
+        .into_response(),
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// POST /_snapshot/{repo}/{snapshot}/_verify
+// ─────────────────────────────────────────────────────────────────────────────
+
+pub async fn verify_snapshot(
+    State(state): State<AppState>,
+    Path((repo, snapshot)): Path<(String, String)>,
+) -> impl IntoResponse {
+    if let Err(e) = validate_snapshot_repo_name(&repo) {
+        return ApiError::new(e).into_response();
+    }
+    if let Err(e) = validate_snapshot_name(&snapshot) {
+        return ApiError::new(e).into_response();
+    }
+    let repo_config = match state.engine.snapshot_repos.get(&repo) {
+        Some(cfg) => cfg.clone(),
+        None => {
+            let e = xerj_common::XerjError::index_not_found(format!("repository [{repo}] missing"));
+            return ApiError::new(e).into_response();
+        }
+    };
+    let location = repo_config
+        .pointer("/settings/location")
+        .and_then(Value::as_str)
+        .unwrap_or("/tmp/xerj-snapshots")
+        .to_owned();
+    let engine = state.engine.clone();
+    let snap = snapshot.clone();
+    let result =
+        tokio::task::spawn_blocking(move || engine.verify_snapshot(&location, &snap)).await;
+    match result {
+        Ok(Ok(report)) => Json(report).into_response(),
+        Ok(Err(e)) => ApiError::new(xerj_common::XerjError::from(e)).into_response(),
+        Err(e) => ApiError::new(xerj_common::XerjError::storage(format!(
+            "snapshot verification failed: {e}"
         )))
         .into_response(),
     }

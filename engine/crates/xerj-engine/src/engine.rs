@@ -1521,6 +1521,11 @@ impl Engine {
             // #3274: finish deletes whose bytes could not be removed last
             // run. Nothing is open yet, so nothing in the trash is mapped.
             crate::index_trash::sweep(&data_dir);
+            // #3745: clean up orphaned `_restore/<uuid>/` staging directories
+            // left behind by an interrupted restore, while preserving any
+            // whose `old/` directory holds a previous index copy from a
+            // failed rollback.
+            crate::snapshot_copy::sweep_restore_staging(&data_dir);
             // Scan data_dir for existing index directories.
             if let Ok(read_dir) = std::fs::read_dir(&data_dir) {
                 for entry in read_dir.flatten() {
@@ -5883,13 +5888,16 @@ impl Engine {
         };
         let mut snapshots = Vec::new();
         for name in names {
-            // Snapshot creation publishes by renaming these sibling work
-            // directories. They can already contain a complete manifest.
+            // Snapshot creation and deletion publish/retire by renaming these
+            // sibling work directories. They can already contain a complete
+            // manifest.
             let work_dir = name.starts_with('.')
-                && [".building-", ".replaced-"].iter().any(|marker| {
-                    name.rsplit_once(marker)
-                        .is_some_and(|(_, suffix)| uuid::Uuid::parse_str(suffix).is_ok())
-                });
+                && [".building-", ".replaced-", ".deleting-"]
+                    .iter()
+                    .any(|marker| {
+                        name.rsplit_once(marker)
+                            .is_some_and(|(_, suffix)| uuid::Uuid::parse_str(suffix).is_ok())
+                    });
             if name.contains("..") {
                 continue;
             }
@@ -5967,8 +5975,8 @@ impl Engine {
         // in only once its manifest is durable. Writing into `snap_dir`
         // directly deleted a previous snapshot of the same name index by
         // index before the new copy had succeeded. Re-using a name stays
-        // allowed (there is no snapshot DELETE route, and `xerj hub build`
-        // re-snapshots under a fixed name); see `commit_snapshot_dir`.
+        // allowed (`xerj hub build` re-snapshots under a fixed name); see
+        // `commit_snapshot_dir`.
         let repo_dir = snap_dir
             .parent()
             .map(std::path::Path::to_path_buf)
@@ -5995,6 +6003,321 @@ impl Engine {
         let manifest = result?;
         info!(snapshot = name, repo = repo_path, "snapshot created");
         Ok(manifest)
+    }
+
+    /// Delete a committed snapshot directory from a filesystem repository (#3745).
+    ///
+    /// Validates the repository and snapshot path through
+    /// [`validate_snapshot_path`] (never permitting the hub-pack cache),
+    /// refuses symlinks and directories without a regular `manifest.json`
+    /// (preventing accidental deletion of non-snapshot or live index
+    /// directories), and hides the snapshot atomically via a sibling rename
+    /// before removing its files. Never echoes host filesystem paths in errors.
+    pub fn delete_snapshot(&self, repo_path: &str, name: &str) -> Result<()> {
+        self.ensure_cluster_state_writable()?;
+        let raw_snap_dir = std::path::Path::new(repo_path).join(name);
+        // No hub-pack root: deletion must never touch the user's hub pack cache.
+        let snap_dir = validate_snapshot_path(
+            repo_path,
+            name,
+            &raw_snap_dir,
+            &self.data_dir,
+            &self.config.limits.snapshot_repo_allowlist,
+            None,
+        )?;
+        let dir_meta = match std::fs::symlink_metadata(&raw_snap_dir) {
+            Ok(meta) => meta,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                return Err(EngineError::Common(
+                    xerj_common::XerjError::index_not_found(format!("snapshot [{name}] missing")),
+                ));
+            }
+            Err(e) => {
+                return Err(EngineError::Common(xerj_common::XerjError::storage(
+                    format!("snapshot [{name}] could not be inspected: {e}"),
+                )));
+            }
+        };
+        if dir_meta.file_type().is_symlink() {
+            return Err(EngineError::Common(
+                xerj_common::XerjError::invalid_mapping(format!(
+                    "snapshot [{name}] must not be a symlink"
+                )),
+            ));
+        }
+        if !dir_meta.file_type().is_dir() {
+            return Err(EngineError::Common(
+                xerj_common::XerjError::index_not_found(format!("snapshot [{name}] missing")),
+            ));
+        }
+        // Only delete committed snapshot directories (those carrying a regular
+        // `manifest.json`). This mirrors `get_snapshots` and prevents a repo
+        // rooted at `data_dir` from deleting a live index directory.
+        let manifest_path = snap_dir.join("manifest.json");
+        match std::fs::symlink_metadata(&manifest_path) {
+            Ok(meta) if meta.file_type().is_file() => {}
+            Ok(_) => {
+                return Err(EngineError::Common(
+                    xerj_common::XerjError::invalid_mapping(format!(
+                        "snapshot [{name}] manifest must be a regular file"
+                    )),
+                ));
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                return Err(EngineError::Common(
+                    xerj_common::XerjError::index_not_found(format!("snapshot [{name}] missing")),
+                ));
+            }
+            Err(e) => {
+                return Err(EngineError::Common(xerj_common::XerjError::storage(
+                    format!("snapshot [{name}] manifest could not be inspected: {e}"),
+                )));
+            }
+        }
+        let repo_dir = snap_dir
+            .parent()
+            .map(std::path::Path::to_path_buf)
+            .ok_or_else(|| {
+                EngineError::Common(xerj_common::XerjError::invalid_mapping(format!(
+                    "snapshot [{name}] has no repository directory"
+                )))
+            })?;
+        // Rename out of view atomically so concurrent listings/restores never
+        // observe a half-deleted snapshot; `get_snapshots` ignores `.deleting-`
+        // work directories.
+        let deleting_dir = repo_dir.join(format!(
+            ".{name}.deleting-{}",
+            uuid::Uuid::new_v4().simple()
+        ));
+        std::fs::rename(&snap_dir, &deleting_dir).map_err(|e| {
+            EngineError::Common(xerj_common::XerjError::storage(format!(
+                "snapshot [{name}] could not be deleted: {e}"
+            )))
+        })?;
+        let _ = xerj_common::fsio::fsync_dir(&repo_dir);
+        if let Err(e) = std::fs::remove_dir_all(&deleting_dir) {
+            if e.kind() != std::io::ErrorKind::NotFound {
+                warn!(
+                    snapshot = name,
+                    error = %e,
+                    "deleted snapshot staging directory not removed"
+                );
+            }
+        }
+        let _ = xerj_common::fsio::fsync_dir(&repo_dir);
+        info!(snapshot = name, "snapshot deleted");
+        Ok(())
+    }
+
+    /// Verify a snapshot's `manifest.json` and every per-file SHA-256 + byte
+    /// size recorded under `xerj_files` without modifying any live index
+    /// (#3745).
+    ///
+    /// Returns:
+    /// * `Ok({"snapshot": name, "verified": true, "indices": [...], "files_checked": N})`
+    ///   when every listed index matches its recorded checksums with no missing,
+    ///   corrupt, truncated, or extra files;
+    /// * `Ok({"snapshot": name, "verified": false, "reason": "legacy manifest without checksums", "indices": [...], "files_checked": 0})`
+    ///   for legacy pre-#3745 snapshots whose `manifest.json` has no `xerj_files`
+    ///   section (after verifying each listed index directory exists);
+    /// * `Err` (404 if missing, 400 if path invalid, 500 `store_exception` if
+    ///   manifest or checksum verification fails). Never echoes host paths.
+    pub fn verify_snapshot(&self, repo_path: &str, name: &str) -> Result<Value> {
+        let raw_snap_dir = std::path::Path::new(repo_path).join(name);
+        let hub_packs = if self.config.limits.hub_pack_restore {
+            xerj_common::hub::hub_packs_dir()
+        } else {
+            None
+        };
+        let snap_dir = validate_snapshot_path(
+            repo_path,
+            name,
+            &raw_snap_dir,
+            &self.data_dir,
+            &self.config.limits.snapshot_repo_allowlist,
+            hub_packs.as_deref(),
+        )?;
+        let dir_meta = match std::fs::symlink_metadata(&raw_snap_dir) {
+            Ok(meta) => meta,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                return Err(EngineError::Common(
+                    xerj_common::XerjError::index_not_found(format!("snapshot [{name}] missing")),
+                ));
+            }
+            Err(e) => {
+                return Err(EngineError::Common(xerj_common::XerjError::storage(
+                    format!("snapshot [{name}] could not be inspected: {e}"),
+                )));
+            }
+        };
+        if dir_meta.file_type().is_symlink() {
+            return Err(EngineError::Common(
+                xerj_common::XerjError::invalid_mapping(format!(
+                    "snapshot [{name}] must not be a symlink"
+                )),
+            ));
+        }
+        if !dir_meta.file_type().is_dir() {
+            return Err(EngineError::Common(
+                xerj_common::XerjError::index_not_found(format!("snapshot [{name}] missing")),
+            ));
+        }
+        let manifest_path = snap_dir.join("manifest.json");
+        match std::fs::symlink_metadata(&manifest_path) {
+            Ok(meta) if meta.file_type().is_file() => {}
+            Ok(_) => {
+                return Err(EngineError::Common(xerj_common::XerjError::storage(
+                    format!("snapshot [{name}] manifest must be a regular file"),
+                )));
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                return Err(EngineError::Common(
+                    xerj_common::XerjError::index_not_found(format!("snapshot [{name}] missing")),
+                ));
+            }
+            Err(e) => {
+                return Err(EngineError::Common(xerj_common::XerjError::storage(
+                    format!("snapshot [{name}] manifest could not be inspected: {e}"),
+                )));
+            }
+        }
+        let manifest_bytes = std::fs::read(&manifest_path).map_err(|e| {
+            EngineError::Common(xerj_common::XerjError::storage(format!(
+                "snapshot [{name}] manifest could not be read: {e}"
+            )))
+        })?;
+        let manifest: Value = serde_json::from_slice(&manifest_bytes).map_err(|e| {
+            EngineError::Common(xerj_common::XerjError::storage(format!(
+                "snapshot [{name}] has an unreadable manifest: {e}"
+            )))
+        })?;
+        let state = manifest.get("state").and_then(Value::as_str);
+        let raw_indices = manifest.get("indices").and_then(Value::as_array);
+        if manifest.get("snapshot").and_then(Value::as_str) != Some(name)
+            || state.is_none()
+            || raw_indices.is_none()
+        {
+            return Err(EngineError::Common(xerj_common::XerjError::storage(
+                format!("snapshot [{name}] has an invalid manifest"),
+            )));
+        }
+        let state = state.unwrap();
+        let raw_indices = raw_indices.unwrap();
+        let mut indices = Vec::with_capacity(raw_indices.len());
+        for entry in raw_indices {
+            let Some(idx_name) = entry.as_str() else {
+                return Err(EngineError::Common(xerj_common::XerjError::storage(
+                    format!("snapshot [{name}] has an invalid manifest"),
+                )));
+            };
+            IndexName::new(idx_name).map_err(EngineError::Common)?;
+            indices.push(idx_name.to_string());
+        }
+        if state == "FAILED" {
+            return Err(EngineError::Common(xerj_common::XerjError::storage(
+                format!("snapshot [{name}] has state [FAILED] and cannot be verified"),
+            )));
+        }
+
+        let Some(files_val) = manifest.get(crate::snapshot_copy::MANIFEST_FILES_KEY) else {
+            // Legacy pre-#3745 manifest without per-file checksums: still
+            // confirm every listed index directory is present on disk, then
+            // report honestly that checksums were not available.
+            for idx_name in &indices {
+                let src_dir = snap_dir.join(idx_name);
+                match std::fs::symlink_metadata(&src_dir) {
+                    Ok(meta) if meta.file_type().is_dir() => {}
+                    Ok(_) => {
+                        return Err(EngineError::Common(xerj_common::XerjError::storage(
+                            format!(
+                                "snapshot [{name}] index [{idx_name}] data path is not a directory"
+                            ),
+                        )));
+                    }
+                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                        return Err(EngineError::Common(xerj_common::XerjError::storage(
+                            format!("snapshot [{name}] has no data for index [{idx_name}]"),
+                        )));
+                    }
+                    Err(e) => {
+                        return Err(EngineError::Common(xerj_common::XerjError::storage(
+                            format!(
+                                "snapshot [{name}] index [{idx_name}] could not be inspected: {e}"
+                            ),
+                        )));
+                    }
+                }
+            }
+            return Ok(serde_json::json!({
+                "snapshot": name,
+                "verified": false,
+                "reason": "legacy manifest without checksums",
+                "indices": indices,
+                "files_checked": 0,
+            }));
+        };
+
+        let Some(files_obj) = files_val.as_object() else {
+            return Err(EngineError::Common(xerj_common::XerjError::storage(
+                format!("snapshot [{name}] manifest has malformed checksums"),
+            )));
+        };
+
+        let mut files_checked: usize = 0;
+        let mut failures: Vec<String> = Vec::new();
+        for idx_name in &indices {
+            let Some(expected) = files_obj
+                .get(idx_name.as_str())
+                .and_then(crate::snapshot_copy::digests_from_json)
+            else {
+                failures.push(format!("index [{idx_name}]: manifest has no checksums"));
+                continue;
+            };
+            let src_dir = snap_dir.join(idx_name);
+            match std::fs::symlink_metadata(&src_dir) {
+                Ok(meta) if meta.file_type().is_dir() => {}
+                Ok(_) => {
+                    failures.push(format!("index [{idx_name}]: data path is not a directory"));
+                    continue;
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                    failures.push(format!("index [{idx_name}]: directory is missing"));
+                    continue;
+                }
+                Err(e) => {
+                    failures.push(format!(
+                        "index [{idx_name}]: could not inspect directory: {e}"
+                    ));
+                    continue;
+                }
+            }
+            let mut actual = crate::snapshot_copy::FileDigests::new();
+            if let Err(e) = crate::snapshot_copy::hash_tree(&src_dir, &mut actual) {
+                failures.push(format!("index [{idx_name}]: could not read files: {e}"));
+                continue;
+            }
+            if let Err(why) = crate::snapshot_copy::verify_digests(&expected, &actual) {
+                failures.push(format!("index [{idx_name}]: {why}"));
+                continue;
+            }
+            files_checked += expected.len();
+        }
+
+        if !failures.is_empty() {
+            return Err(EngineError::Common(xerj_common::XerjError::storage(
+                format!(
+                    "snapshot [{name}] failed checksum verification: {}",
+                    failures.join("; ")
+                ),
+            )));
+        }
+
+        Ok(serde_json::json!({
+            "snapshot": name,
+            "verified": true,
+            "indices": indices,
+            "files_checked": files_checked,
+        }))
     }
 
     /// Copy the selected indices and write `manifest.json` into `snap_dir`
@@ -6890,9 +7213,9 @@ fn validate_snapshot_path(
         .any(|c| matches!(c, std::path::Component::ParentDir))
     {
         return Err(EngineError::Common(
-            xerj_common::XerjError::invalid_mapping(format!(
-                "snapshot repository location [{repo_path}] must not contain '..' path components"
-            )),
+            xerj_common::XerjError::invalid_mapping(
+                "snapshot repository location must not contain '..' path components",
+            ),
         ));
     }
     let base_canon = |p: &std::path::Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
@@ -6909,21 +7232,22 @@ fn validate_snapshot_path(
     allowed_bases.extend(hub_packs.and_then(trusted_hub_pack_root));
     if !allowed_bases.iter().any(|base| repo_base.starts_with(base)) {
         return Err(EngineError::Common(
-            xerj_common::XerjError::invalid_mapping(format!(
-                "snapshot repository location [{repo_path}] is outside data_dir and not in \
+            xerj_common::XerjError::invalid_mapping(
+                "snapshot repository location is outside data_dir and not in \
                  limits.snapshot_repo_allowlist; refusing (set the allowlist to permit external \
-                 snapshot roots)"
-            )),
+                 snapshot roots)",
+            ),
         ));
     }
     if name.is_empty()
+        || name == "."
         || name.contains("..")
         || name.contains('/')
         || name.contains('\\')
         || name.contains('\0')
     {
         return Err(EngineError::Common(xerj_common::XerjError::invalid_mapping(
-            format!("invalid snapshot name [{name}]: must not be empty or contain '..', '/', '\\', or NUL"),
+            format!("invalid snapshot name [{name}]: must not be empty, '.', or contain '..', '/', '\\', or NUL"),
         )));
     }
     // Canonicalize repo_path. The repo may not yet exist (create_snapshot
@@ -6936,7 +7260,7 @@ fn validate_snapshot_path(
     // if it does not yet exist (the create_snapshot case), verify lexically
     // that it starts with the repo.
     if let Ok(snap_canon) = snap_dir.canonicalize() {
-        if !snap_canon.starts_with(&repo_canon) {
+        if !snap_canon.starts_with(&repo_canon) || snap_canon == repo_canon {
             return Err(EngineError::Common(
                 xerj_common::XerjError::invalid_mapping(format!(
                     "snapshot [{name}] resolves outside its repository; refusing"
@@ -6949,7 +7273,7 @@ fn validate_snapshot_path(
         // repo_path that canonicalize couldn't resolve because the parent
         // exists but the repo dir does not.
         let snap_lex = snap_dir.to_path_buf();
-        if !snap_lex.starts_with(&repo_canon) {
+        if !snap_lex.starts_with(&repo_canon) || snap_lex == repo_canon {
             return Err(EngineError::Common(
                 xerj_common::XerjError::invalid_mapping(format!(
                     "snapshot [{name}] resolves outside its repository; refusing"

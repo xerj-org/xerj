@@ -667,11 +667,17 @@ pub fn build_es_compat_router_with_hub(
         )
         .route(
             "/_snapshot/:repo/:snapshot",
-            put(es_compat::create_snapshot).get(es_compat::get_snapshot),
+            put(es_compat::create_snapshot)
+                .get(es_compat::get_snapshot)
+                .delete(es_compat::delete_snapshot),
         )
         .route(
             "/_snapshot/:repo/:snapshot/_restore",
             post(es_compat::restore_snapshot),
+        )
+        .route(
+            "/_snapshot/:repo/:snapshot/_verify",
+            post(es_compat::verify_snapshot),
         )
         // ── Cluster settings & reroute ─────────────────────────────────────
         .route(

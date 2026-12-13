@@ -178,3 +178,296 @@ async fn snapshot_listing_refuses_corrupt_manifests_and_external_roots() {
         StatusCode::BAD_REQUEST
     );
 }
+
+#[tokio::test]
+async fn delete_snapshot_endpoint_deletes_handles_404_and_refuses_traversal() {
+    let data = tempfile::tempdir().unwrap();
+    let external = tempfile::tempdir().unwrap();
+    let mut config = Config::default();
+    config.server.data_dir = data.path().to_str().unwrap().into();
+    config.auth.enabled = false;
+    let router = app(&config);
+    let root = data.path().join("backups");
+    let repository = json!({"type": "fs", "settings": {"location": root}});
+
+    assert_eq!(
+        send(&router, "PUT", "/_snapshot/backups", repository)
+            .await
+            .0,
+        StatusCode::OK
+    );
+    assert_eq!(
+        send(&router, "PUT", "/docs", json!({})).await.0,
+        StatusCode::OK
+    );
+    for name in ["s1", "s2"] {
+        assert_eq!(
+            send(
+                &router,
+                "PUT",
+                &format!("/_snapshot/backups/{name}"),
+                json!({"indices": "docs"}),
+            )
+            .await
+            .0,
+            StatusCode::OK
+        );
+    }
+
+    // Delete existing snapshot.
+    let (status, body) = send(&router, "DELETE", "/_snapshot/backups/s1", json!({})).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body, json!({"acknowledged": true}));
+    assert!(!root.join("s1").exists());
+    assert!(root.join("s2").is_dir());
+
+    // Subsequent GET and DELETE return 404 without echoing host paths.
+    assert_eq!(
+        send(&router, "GET", "/_snapshot/backups/s1", json!({}))
+            .await
+            .0,
+        StatusCode::NOT_FOUND
+    );
+    let (status, body) = send(&router, "DELETE", "/_snapshot/backups/s1", json!({})).await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "{body}");
+    let body_str = body.to_string();
+    assert!(
+        !body_str.contains(data.path().to_str().unwrap()),
+        "error must not echo host path: {body_str}"
+    );
+
+    // Missing repo -> 404.
+    assert_eq!(
+        send(&router, "DELETE", "/_snapshot/missing/s1", json!({}))
+            .await
+            .0,
+        StatusCode::NOT_FOUND
+    );
+
+    // Path traversal attempts are refused and never delete outside the repo.
+    let outside_sentinel = data.path().join("sentinel");
+    std::fs::create_dir_all(&outside_sentinel).unwrap();
+    std::fs::write(outside_sentinel.join("manifest.json"), b"{}").unwrap();
+    for bad in [
+        "/_snapshot/backups/..%2Fsentinel",
+        "/_snapshot/backups/..",
+        "/_snapshot/backups/.",
+    ] {
+        let (status, body) = send(&router, "DELETE", bad, json!({})).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{bad} -> {body}");
+        assert!(
+            !body.to_string().contains(data.path().to_str().unwrap()),
+            "{bad} echoed host path: {body}"
+        );
+    }
+    assert!(
+        outside_sentinel.is_dir(),
+        "traversal attempt must not touch sibling directory"
+    );
+    assert!(root.join("s2").is_dir(), "unrelated snapshot untouched");
+
+    // External repo outside data_dir is refused without echoing its host path.
+    std::fs::create_dir_all(external.path().join("ext")).unwrap();
+    std::fs::write(external.path().join("ext/manifest.json"), b"{}").unwrap();
+    assert_eq!(
+        send(
+            &router,
+            "PUT",
+            "/_snapshot/external",
+            json!({"type": "fs", "settings": {"location": external.path()}}),
+        )
+        .await
+        .0,
+        StatusCode::OK
+    );
+    let (status, body) = send(&router, "DELETE", "/_snapshot/external/ext", json!({})).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+    assert!(
+        !body.to_string().contains(external.path().to_str().unwrap()),
+        "error must not echo external host path: {body}"
+    );
+    assert!(external.path().join("ext").is_dir());
+}
+
+#[tokio::test]
+async fn verify_snapshot_endpoint_checks_integrity_without_touching_live_index() {
+    let data = tempfile::tempdir().unwrap();
+    let mut config = Config::default();
+    config.server.data_dir = data.path().to_str().unwrap().into();
+    config.auth.enabled = false;
+    let router = app(&config);
+    let root = data.path().join("backups");
+
+    assert_eq!(
+        send(
+            &router,
+            "PUT",
+            "/_snapshot/backups",
+            json!({"type": "fs", "settings": {"location": root}}),
+        )
+        .await
+        .0,
+        StatusCode::OK
+    );
+    assert_eq!(
+        send(&router, "PUT", "/docs", json!({})).await.0,
+        StatusCode::OK
+    );
+    for i in 0..5 {
+        assert_eq!(
+            send(
+                &router,
+                "PUT",
+                &format!("/docs/_doc/d{i}"),
+                json!({"title": format!("doc {i}")}),
+            )
+            .await
+            .0,
+            StatusCode::CREATED
+        );
+    }
+    assert_eq!(
+        send(&router, "POST", "/docs/_flush", json!({})).await.0,
+        StatusCode::OK
+    );
+
+    for name in ["clean", "corrupt", "missing_file", "legacy"] {
+        assert_eq!(
+            send(
+                &router,
+                "PUT",
+                &format!("/_snapshot/backups/{name}"),
+                json!({"indices": "docs"}),
+            )
+            .await
+            .0,
+            StatusCode::OK
+        );
+    }
+
+    // Add 3 more docs after snapshots: live index has 8 documents.
+    for i in 5..8 {
+        assert_eq!(
+            send(
+                &router,
+                "PUT",
+                &format!("/docs/_doc/d{i}"),
+                json!({"title": format!("doc {i}")}),
+            )
+            .await
+            .0,
+            StatusCode::CREATED
+        );
+    }
+
+    // Clean snapshot verifies with verified: true and files_checked > 0.
+    let (status, body) = send(
+        &router,
+        "POST",
+        "/_snapshot/backups/clean/_verify",
+        json!({}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["snapshot"], "clean");
+    assert_eq!(body["verified"], true);
+    assert_eq!(body["indices"], json!(["docs"]));
+    assert!(body["files_checked"].as_u64().unwrap() > 0, "{body}");
+
+    // Flip one byte in `corrupt` snapshot -> fails without touching live index.
+    let seg = std::fs::read_dir(root.join("corrupt/docs/segments"))
+        .unwrap()
+        .flatten()
+        .map(|e| e.path())
+        .find(|p| p.extension().and_then(|x| x.to_str()) == Some("seg"))
+        .expect("segment file in snapshot");
+    let mut bytes = std::fs::read(&seg).unwrap();
+    let mid = bytes.len() / 2;
+    bytes[mid] ^= 0xff;
+    std::fs::write(&seg, &bytes).unwrap();
+    let (status, body) = send(
+        &router,
+        "POST",
+        "/_snapshot/backups/corrupt/_verify",
+        json!({}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{body}");
+    let body_str = body.to_string();
+    assert!(body_str.contains("sha256 mismatch"), "{body_str}");
+    assert!(
+        !body_str.contains(data.path().to_str().unwrap()),
+        "error must not echo host path: {body_str}"
+    );
+
+    // Delete one file in `missing_file` snapshot -> fails with missing.
+    let missing_seg = std::fs::read_dir(root.join("missing_file/docs/segments"))
+        .unwrap()
+        .flatten()
+        .map(|e| e.path())
+        .find(|p| p.extension().and_then(|x| x.to_str()) == Some("seg"))
+        .expect("segment file in snapshot");
+    std::fs::remove_file(&missing_seg).unwrap();
+    let (status, body) = send(
+        &router,
+        "POST",
+        "/_snapshot/backups/missing_file/_verify",
+        json!({}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{body}");
+    assert!(body.to_string().contains("missing"), "{body}");
+
+    // Legacy manifest without `xerj_files` -> honest verified: false.
+    let legacy_manifest_path = root.join("legacy/manifest.json");
+    let mut manifest: Value =
+        serde_json::from_slice(&std::fs::read(&legacy_manifest_path).unwrap()).unwrap();
+    manifest.as_object_mut().unwrap().remove("xerj_files");
+    std::fs::write(
+        &legacy_manifest_path,
+        serde_json::to_vec(&manifest).unwrap(),
+    )
+    .unwrap();
+    let (status, body) = send(
+        &router,
+        "POST",
+        "/_snapshot/backups/legacy/_verify",
+        json!({}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["snapshot"], "legacy");
+    assert_eq!(body["verified"], false);
+    assert_eq!(body["reason"], "legacy manifest without checksums");
+    assert_eq!(body["indices"], json!(["docs"]));
+    assert_eq!(body["files_checked"], 0);
+
+    // Missing snapshot and missing repo -> 404.
+    assert_eq!(
+        send(
+            &router,
+            "POST",
+            "/_snapshot/backups/does_not_exist/_verify",
+            json!({}),
+        )
+        .await
+        .0,
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        send(
+            &router,
+            "POST",
+            "/_snapshot/missing/clean/_verify",
+            json!({})
+        )
+        .await
+        .0,
+        StatusCode::NOT_FOUND
+    );
+
+    // Live index still has all 8 documents untouched.
+    let (status, count) = send(&router, "GET", "/docs/_count", json!({})).await;
+    assert_eq!(status, StatusCode::OK, "{count}");
+    assert_eq!(count["count"], 8);
+}
