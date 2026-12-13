@@ -156,8 +156,8 @@ class FieldReportSectionTests(unittest.TestCase):
     def test_homepage_prompt_matches_its_copy_button(self):
         raw = (ROOT / "landing" / "index.html").read_text(encoding="utf-8")
         self.assertNotIn(OLD_ASK, raw)
-        # Exactly one copy button on the home page, and it is the agent prompt.
-        self.assertEqual(raw.count("data-copy="), 1)
+        # The agent prompt is the first copy button on the home page (a second tab holds CLI commands).
+        self.assertGreaterEqual(raw.count("data-copy="), 1)
         prompts = re.findall(HOME_PROMPT_RE, raw)
         self.assertEqual(len(prompts), 1, prompts)
         self.assertEqual(htmllib.unescape(prompts[0]), HOME_PROMPT)
