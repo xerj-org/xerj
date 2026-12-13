@@ -52,12 +52,18 @@
 )]
 
 pub mod argv;
+pub mod bio_pack;
 pub mod calibration;
 pub mod code_query;
 pub mod code_rank;
 pub mod config;
 pub mod corpus_feedback;
+pub mod cyber_advisory;
+pub mod cyber_blackbox;
+pub mod cyber_code_review;
+pub mod cyber_exploitability;
 pub mod cyber_finding;
+pub mod cyber_fuzz_plan;
 pub mod cyber_scope;
 pub mod cyber_score;
 pub mod disk_hint;
@@ -85,6 +91,7 @@ pub mod schema;
 pub mod service;
 pub mod thread_spawn;
 pub mod types;
+pub mod writing_pack;
 pub mod writing_review;
 pub mod xccode;
 

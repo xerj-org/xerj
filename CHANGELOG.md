@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Xerj Packs `xerj-common` core library primitives (#3087, #3088, #3089, #3090, #3091, #3299, #3300; Refs #2763, #2764, #2766, #2767, #2769, #2771, #2772, #2773, #2774, #2776):**
+  - `xerj_common::cyber_blackbox` (`docs/cyber-blackbox.md`) — scope-gated black-box attack-surface mapper and test planner on `CyberFindingReport::verify_with_scope` (#3087, #2772).
+  - `xerj_common::cyber_advisory` (`docs/cyber-advisory.md`) — corpus-resolved `cyber.cve_context` and citation-checked `cyber.advisory` with `cyber_score` CVSS evaluation and `ThreatIntelField` EPSS/KEV provenance (#3088, #2776).
+  - `xerj_common::cyber_code_review` (`docs/cyber-code-review.md`) — evidence-gated source-to-sink code review with explicit abstentions and RFC 8785 sealing (#3089, #2771).
+  - `xerj_common::cyber_fuzz_plan` (`docs/cyber-fuzz-plan.md`) — deterministic fuzz target ranker, licence-gated seed/dictionary selector (`ApproachOnly` hashes/provenance only), crash deduplicator, and harness skeleton generator (#3090, #2773).
+  - `xerj_common::cyber_exploitability` (`docs/cyber-exploitability.md`) — fail-closed, scope-gated reachability, precondition, and non-weaponized PoC strategy outline analysis (#3091, #2774).
+  - `xerj_common::writing_pack` (`docs/writing-pack.md`) — theme-grouped `write.outline` and JCS-budgeted `write.section` primitives with provenance and SHA-256 receipts (#3299, #2763, #2764).
+  - `xerj_common::bio_pack` (`docs/bio-pack.md`) — deterministic `bio.outline` and `bio.evidence` grading (`StudyType` -> `EvidenceTier` `Level1A`..`Level5`, non-human cap at `Level5`, `LicenceClass::Excluded` gate, non-medical-advice boundary notice, and JCS SHA-256 receipts) (#3300, #2766).
+
 ### Fixed
 
 - The npm hook installer now passes `--prefetch-bytes` and `--prefetch-ms` to memory recall even without index prefetch. The hook also waits for the configured recall timeout instead of cutting it short at 4.5 seconds.
