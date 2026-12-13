@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on compiler, llvm, programming-language queries this for how zeen-lang/zeen implements it: Zeen Programming Language (selected work: compiler)",
+ "domain": "an agent working on compiler, llvm, programming-language queries this for how zeen-lang/zeen implements it: A modern systems programming language where move semantics and automatic drops catch memory errors at compile time without taking away low-l (selected work: compiler)",
  "repos": [
   {
    "repo": "zeen",
