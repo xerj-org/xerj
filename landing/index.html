@@ -14,8 +14,8 @@
 <!-- ga4:end -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>XERJ: the search engine for AI agents</title>
-<meta name="description" content="The search engine for AI agents, with a neurosymbolic model inside: millisecond search on your own CPU, local, MCP-ready, and answers with the evidence.">
+<title>XERJ — Smarter AI Coding, Hybrid Search &amp; Agent Memory</title>
+<meta name="description" content="One local Rust binary for smarter AI coding (21/21 reference-coding tasks), 0.32 ms hybrid vector search, Elasticsearch 8.x compatibility, and agent memory.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -28,8 +28,8 @@
 <link rel="canonical" href="https://xerj.org/">
 <meta property="og:site_name" content="XERJ.ai">
 <meta property="og:type" content="website">
-<meta property="og:title" content="XERJ: the search engine for AI agents">
-<meta property="og:description" content="The search engine for AI agents, with a neurosymbolic model inside: millisecond search on your own CPU, local, MCP-ready, and answers with the evidence.">
+<meta property="og:title" content="XERJ — Smarter AI Coding, Hybrid Search &amp; Agent Memory">
+<meta property="og:description" content="One local Rust binary for smarter AI coding (21/21 reference-coding tasks), 0.32 ms hybrid vector search, Elasticsearch 8.x compatibility, and agent memory.">
 <meta property="og:url" content="https://xerj.org/">
 <meta property="og:image" content="https://xerj.org/og/xerj-card.png">
 <meta property="og:image:width" content="1200">
@@ -37,8 +37,8 @@
 <meta property="og:image:alt" content="XERJ.ai — the search engine built for AI agents">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="XERJ: the search engine for AI agents">
-<meta name="twitter:description" content="The search engine for AI agents, with a neurosymbolic model inside: millisecond search on your own CPU, local, MCP-ready, and answers with the evidence.">
+<meta name="twitter:title" content="XERJ — Smarter AI Coding, Hybrid Search &amp; Agent Memory">
+<meta name="twitter:description" content="One local Rust binary for smarter AI coding (21/21 reference-coding tasks), 0.32 ms hybrid vector search, Elasticsearch 8.x compatibility, and agent memory.">
 <meta name="twitter:image" content="https://xerj.org/og/xerj-card.png">
 <script type="application/ld+json">
 {
@@ -79,7 +79,7 @@
   "applicationSubCategory": "Search engine",
   "operatingSystem": "Linux, macOS, Windows",
   "url": "https://xerj.org/",
-  "description": "The search engine for AI agents, with a neurosymbolic model inside: millisecond search on your own CPU, local, MCP-ready, and answers with the evidence.",
+  "description": "One local Rust binary for smarter AI coding (21/21 reference-coding tasks), 0.32 ms hybrid vector search, Elasticsearch 8.x compatibility, and agent memory.",
   "image": "https://xerj.org/og/xerj-card.png",
   "license": "https://www.apache.org/licenses/LICENSE-2.0",
   "isAccessibleForFree": true,
@@ -130,8 +130,8 @@
 <section id="start" class="g">
   <div class="c8">
     <a class="pill" href="/blog/octen-weight-surgery"><b>New</b> Octen Weight Surgery (model.surgery + XERJ): +3.28 pts on RTEB-15 with zero training &rarr;</a>
-    <h1>Stop burning agent tokens on grep.</h1>
-    <p class="sub">XERJ is one local Rust binary that replaces raw grep loops, separate vector databases, Elasticsearch clusters, and ad-hoc agent memory. Run <code>xerj init</code> once to wire MCP, compact ranked search, and grep-rewriting hooks across <strong>16 coding-agent harnesses</strong>.</p>
+    <h1>Smarter AI coding. Full search &amp; memory in one binary.</h1>
+    <p class="sub">XERJ is far more than a grep replacement. One Apache-2.0 Rust binary gives AI agents <strong>smarter coding</strong> (reference-library retrieval, symbol definitions, and honest abstentions), <strong>0.32 ms hybrid vector + full-text search</strong>, <strong>drop-in Elasticsearch 8.x compatibility</strong>, and <strong>persistent agent memory</strong> &mdash; wired across 16 harnesses with one <code>xerj init</code>.</p>
 
     <div class="rc-tabs" role="tablist" aria-label="Setup mode">
       <button type="button" class="rc-tab active" role="tab" aria-selected="true" data-setup-tab="agent">Give to your AI agent</button>
@@ -164,38 +164,129 @@ xerj init &amp;&amp; xerj autoindex .</pre>
 
     <div class="rc-links-row">
       <a class="rc-btn" href="https://github.com/xerj-org/xerj/releases/tag/v1.0.0-rc.107" rel="external">Download v1.0.0-rc.107 &rarr;</a>
-      <a class="rc-btn-ghost" href="/benchmarks/">Benchmarks</a>
+      <a class="rc-btn-ghost" href="/case-studies/reference-coding">Smarter Coding Study</a>
+      <a class="rc-btn-ghost" href="/benchmarks/">rc.107 Scorecard</a>
       <a href="/llms.txt">llms.txt</a>
-      <a href="/docs/install">8 targets + .deb</a>
       <a href="https://platform.xerj.ai" rel="external">XERJ Platform &rarr;</a>
     </div>
   </div>
 
   <aside class="glance" aria-labelledby="glance-h">
-    <p class="label" id="glance-h">Measured on v1.0.0-rc.107</p>
+    <p class="label" id="glance-h">Smarter coding &amp; rc.107 scorecard</p>
     <dl>
       <div>
+        <dt>21 / 21</dt>
+        <dd><strong>Smarter coding via reference retrieval:</strong> <code>21/21</code> unfamiliar-API tasks solved (vs <code>1/21</code> from memory), <strong>6.5&times; cheaper</strong> (<code>$3.38</code> vs <code>$21.90</code>) and <strong>2.7&times; fewer output tokens</strong> than grep.</dd>
+      </div>
+      <div>
+        <dt>-88.6%</dt>
+        <dd><strong>Latest rc.107 agent scorecard:</strong> AgentQuery-Bench <code>2,403</code> vs <code>21,132</code> tok vs grep; Citrus Code E2E <code>-27.8%</code> total tokens; Claude Code hooks <code>-99.3%</code>; <code>16/16</code> harnesses passed.</dd>
+      </div>
+      <div>
         <dt>0.32 ms</dt>
-        <dd>Cold kNN@10 (<code>0.21 ms</code> filtered) on 5k&times;128-d vs Qdrant <code>0.87 ms</code>, Weaviate <code>1.45 ms</code>, Meilisearch <code>2.10 ms</code>.</dd>
-      </div>
-      <div>
-        <dt>-99.3%</dt>
-        <dd>Claude Code <code>PostToolUse Grep</code> payload compaction; <code>-65.3%</code> to <code>-87.1%</code> live search wire savings across agent harnesses.</dd>
-      </div>
-      <div>
-        <dt>1,574 / 0</dt>
-        <dd>Elasticsearch 8.x YAML conformance tests passed (<code>0</code> failed) with zero JVM and <code>~54&ndash;71 ms</code> cold start.</dd>
+        <dd><strong>Full hybrid search &amp; vector engine:</strong> cold kNN@10 (<code>100%</code> recall vs Qdrant <code>0.87 ms</code>), <strong>55W / 26T / 4L</strong> vs Elasticsearch 8.13 (<code>191k</code> docs/s ingest, <code>1,574</code> ES-YAML passed, zero JVM).</dd>
       </div>
     </dl>
-    <p class="more"><a href="/benchmarks/">See every benchmark &rarr;</a></p>
+    <p class="more"><a href="/benchmarks/">Full rc.107 benchmarks &amp; scorecard &rarr;</a></p>
   </aside>
 </section>
 
-<!-- ===================== 01 · 10 MATURE PRODUCTION USE CASES ===================== -->
+<!-- ===================== 01 · SMARTER CODING & RC.107 BENCHMARKS ===================== -->
+<section id="smarter-coding" class="g" aria-labelledby="coding-h">
+  <div class="c12">
+    <p class="label">01 &middot; Smarter AI coding &middot; Reference Coding + v1.0.0-rc.107 Scorecard</p>
+    <h2 id="coding-h">Read real implementations instead of guessing APIs.</h2>
+    <p>Replacing raw grep saves context, but the bigger win is <strong>smarter coding</strong>. Index your own polyglot repo (code, SQL, Protobuf, GraphQL, Terraform) alongside signed open-source libraries from <a href="https://hub.xerj.org" rel="external">Corpus Hub</a>, and your coding agent pulls exact definitions (<code>xerj def</code>), call edges, and honest <code>NOT FOUND</code> abstentions across <strong>16 harnesses</strong> wired by one <code>xerj init</code>.</p>
+
+    <div class="rc-kpi-strip">
+      <div class="rc-kpi">
+        <div class="k">Reference Coding Accuracy</div>
+        <div class="v">21 / 21</div>
+        <div class="s">Tasks solved across 13 unfamiliar libraries in 5 languages vs <code>1 / 21</code> from model memory alone (hidden-test verdicts). <a href="/case-studies/reference-coding">Read study &rarr;</a></div>
+      </div>
+      <div class="rc-kpi">
+        <div class="k">Reference Coding Cost &amp; Tokens</div>
+        <div class="v">6.5&times; less</div>
+        <div class="s"><code>$3.38</code> vs <code>$21.90</code> real billed cost on the same Claude Code model; <strong>2.7&times; fewer output tokens</strong> than grepping source (<code>9,982</code> vs <code>26,477</code>, 16/16 solved).</div>
+      </div>
+      <div class="rc-kpi">
+        <div class="k">rc.107 Release Scorecard</div>
+        <div class="v">-88.6%</div>
+        <div class="s">AgentQuery-Bench tokens vs grep (<code>2,403</code> vs <code>21,132</code>; <code>18</code> vs <code>22</code> turns); Citrus Code E2E <code>-27.8%</code> total tokens; <code>16/16</code> harnesses passed.</div>
+      </div>
+    </div>
+
+    <div class="rc-bars" aria-label="Measured token and cost savings across coding-agent benchmarks and harnesses in rc.107">
+      <div class="rc-bar-row">
+        <span><strong>Claude Code</strong> (<code>PostToolUse Grep</code> hook)</span>
+        <div class="rc-bar-track"><div class="rc-bar-fill win" style="width:99.3%"></div></div>
+        <span class="rc-bar-val"><strong>-99.3%</strong> payload</span>
+      </div>
+      <div class="rc-bar-row">
+        <span><strong>AgentQuery-Bench #1787</strong> (rc.107 vs grep)</span>
+        <div class="rc-bar-track"><div class="rc-bar-fill win" style="width:88.6%"></div></div>
+        <span class="rc-bar-val"><strong>-88.6%</strong> tokens</span>
+      </div>
+      <div class="rc-bar-row">
+        <span><strong>16&times;10 Harness Gate</strong> (LEANE vs raw JSON)</span>
+        <div class="rc-bar-track"><div class="rc-bar-fill win" style="width:88.1%"></div></div>
+        <span class="rc-bar-val"><strong>-88.1%</strong> wire tok</span>
+      </div>
+      <div class="rc-bar-row">
+        <span><strong>OpenCode · MiMo / DeepSeek</strong> (5-task live)</span>
+        <div class="rc-bar-track"><div class="rc-bar-fill win" style="width:87.1%"></div></div>
+        <span class="rc-bar-val"><strong>-72.9% to -87.1%</strong></span>
+      </div>
+      <div class="rc-bar-row">
+        <span><strong>Reference Coding</strong> (21 tasks, $3.38 vs $21.90)</span>
+        <div class="rc-bar-track"><div class="rc-bar-fill win" style="width:84.6%"></div></div>
+        <span class="rc-bar-val"><strong>-84.6%</strong> (6.5&times; less)</span>
+      </div>
+      <div class="rc-bar-row">
+        <span><strong>Antigravity</strong> (5-task polyglot, 4 vs 12 turns)</span>
+        <div class="rc-bar-track"><div class="rc-bar-fill win" style="width:65.3%"></div></div>
+        <span class="rc-bar-val"><strong>-65.3%</strong> (3&times; fewer)</span>
+      </div>
+      <div class="rc-bar-row">
+        <span><strong>Reference Coding vs grep</strong> (16/16 solved)</span>
+        <div class="rc-bar-track"><div class="rc-bar-fill win" style="width:62.3%"></div></div>
+        <span class="rc-bar-val"><strong>-62.3%</strong> (2.7&times; less)</span>
+      </div>
+      <div class="rc-bar-row">
+        <span><strong>Citrus Code E2E</strong> (54 tasks, guided vs rg)</span>
+        <div class="rc-bar-track"><div class="rc-bar-fill win" style="width:27.8%"></div></div>
+        <span class="rc-bar-val"><strong>-27.8%</strong> total tok</span>
+      </div>
+    </div>
+
+    <ul class="rc-hpills" aria-label="All 16 supported coding-agent harnesses">
+      <li class="rc-hpill hook">Claude Code · hooks</li>
+      <li class="rc-hpill hook">Cursor · hooks</li>
+      <li class="rc-hpill hook">Gemini CLI · hooks</li>
+      <li class="rc-hpill hook">VS Code &amp; Copilot · hooks</li>
+      <li class="rc-hpill hook">Qwen Code · hooks</li>
+      <li class="rc-hpill hook">Kiro · hooks</li>
+      <li class="rc-hpill hook">Goose · hooks</li>
+      <li class="rc-hpill">OpenCode</li>
+      <li class="rc-hpill">Codex CLI</li>
+      <li class="rc-hpill">Antigravity</li>
+      <li class="rc-hpill">Cline</li>
+      <li class="rc-hpill">Roo Code</li>
+      <li class="rc-hpill">Factory Droid</li>
+      <li class="rc-hpill">Kimi CLI</li>
+      <li class="rc-hpill">Continue &amp; Windsurf</li>
+      <li class="rc-hpill">Aider, Zed &amp; OpenHands</li>
+    </ul>
+
+    <p class="scope" style="margin-top:var(--sp-4);">Highlighted harnesses install native grep-rewriting hooks (opt out with <code>--no-hooks</code>). Every loss is published verbatim in the <a href="/benchmarks/#rc107">rc.107 release scorecard</a> and <a href="/case-studies/reference-coding">reference-coding case study</a>.</p>
+  </div>
+</section>
+
+<!-- ===================== 02 · 10 MATURE PRODUCTION USE CASES ===================== -->
 <section id="use-cases" class="g" aria-labelledby="uc-h">
   <div class="c12 g uc-head">
     <div class="c8">
-      <p class="label">01 &middot; Replace the stack, keep the data</p>
+      <p class="label">02 &middot; Replace the stack, keep the data</p>
       <h2 id="uc-h"><a class="uc-h-link" href="/use-cases">Ten production use cases in one binary.</a></h2>
     </div>
     <p class="uc-all"><a class="uc-all-link" href="/use-cases">Explore all 10 use cases &rarr;</a></p>
@@ -204,14 +295,14 @@ xerj init &amp;&amp; xerj autoindex .</pre>
   <div class="c12">
     <ol class="ucs">
       <li class="ucard">
+        <p class="ucn">21/21</p>
+        <p class="ucl">Smarter reference coding &amp; grep hooks across 16 harnesses (6.5&times; cheaper).</p>
+        <h3><a class="uc-link" href="/use-cases/zero-token-ai-search">Smarter AI Coding &amp; Zero-Token Search</a></h3>
+      </li>
+      <li class="ucard">
         <p class="ucn">0.32<span class="u"> ms</span></p>
         <p class="ucl">Cold kNN@10 + BM25 hybrid search with 100% recall &amp; compact 4-bit embeddings.</p>
         <h3><a class="uc-link" href="/use-cases/ai-search-retrieval">AI Search &amp; Hybrid Vector Retrieval</a></h3>
-      </li>
-      <li class="ucard">
-        <p class="ucn">-99.3<span class="u">%</span></p>
-        <p class="ucl">Grep-rewriting hooks &amp; compact LEANE wire across 16 coding-agent harnesses.</p>
-        <h3><a class="uc-link" href="/use-cases/zero-token-ai-search">Zero-Token AI Coding Search</a></h3>
       </li>
       <li class="ucard">
         <p class="ucn">19.7<span class="u"> ms</span></p>
@@ -219,8 +310,8 @@ xerj init &amp;&amp; xerj autoindex .</pre>
         <h3><a class="uc-link" href="/use-cases/enterprise-on-prem-cohere">On-Prem Enterprise AI Search</a></h3>
       </li>
       <li class="ucard">
-        <p class="ucn">1.20<span class="u">&times;</span></p>
-        <p class="ucl">Smaller on disk, 1,574 ES-YAML tests passed, ~54 ms cold start, zero JVM.</p>
+        <p class="ucn">55W<span class="u"> / 4L</span></p>
+        <p class="ucl">Vs Elasticsearch 8.13: 191k docs/s ingest, 1,574 ES-YAML passed, zero JVM.</p>
         <h3><a class="uc-link" href="/use-cases/elasticsearch-replacement">Drop-In Elasticsearch 8.x Replacement</a></h3>
       </li>
       <li class="ucard">
@@ -254,69 +345,6 @@ xerj init &amp;&amp; xerj autoindex .</pre>
         <h3><a class="uc-link" href="/use-cases/semantic-analytics">Semantic Analytics</a></h3>
       </li>
     </ol>
-  </div>
-</section>
-
-<!-- ===================== 02 · 16 CODING-AGENT HARNESSES (TOKEN SAVINGS CHART) ===================== -->
-<section id="harnesses" class="g" aria-labelledby="harnesses-h">
-  <div class="c12">
-    <p class="label">02 &middot; Zero-friction coding-agent integration</p>
-    <h2 id="harnesses-h">One <code>xerj init</code> wires 16 coding-agent harnesses.</h2>
-    <p>Instead of passive MCP configs that agents forget, <code>xerj init</code> installs MCP, compact <code>LEANE Wire</code> defaults, and native grep-rewriting hooks so shell <code>rg</code>/<code>grep</code> calls route straight through XERJ&rsquo;s ranked index. Here is how much context each measured harness saved:</p>
-
-    <div class="rc-bars" aria-label="Measured token and payload reduction by coding-agent harness">
-      <div class="rc-bar-row">
-        <span><strong>Claude Code</strong> (<code>PostToolUse Grep</code> hook)</span>
-        <div class="rc-bar-track"><div class="rc-bar-fill win" style="width:99.3%"></div></div>
-        <span class="rc-bar-val"><strong>-99.3%</strong> payload</span>
-      </div>
-      <div class="rc-bar-row">
-        <span><strong>LEANE Default</strong> vs Raw ES JSON (10 queries)</span>
-        <div class="rc-bar-track"><div class="rc-bar-fill win" style="width:93.3%"></div></div>
-        <span class="rc-bar-val"><strong>-93.3%</strong> tokens</span>
-      </div>
-      <div class="rc-bar-row">
-        <span><strong>OpenCode · MiMo</strong> (5-task live eval)</span>
-        <div class="rc-bar-track"><div class="rc-bar-fill win" style="width:87.1%"></div></div>
-        <span class="rc-bar-val"><strong>-87.1%</strong> payload</span>
-      </div>
-      <div class="rc-bar-row">
-        <span><strong>OpenCode · DeepSeek</strong> (5-task live eval)</span>
-        <div class="rc-bar-track"><div class="rc-bar-fill win" style="width:72.9%"></div></div>
-        <span class="rc-bar-val"><strong>-72.9%</strong> payload</span>
-      </div>
-      <div class="rc-bar-row">
-        <span><strong>Antigravity</strong> (5-task polyglot, 4 vs 12 turns)</span>
-        <div class="rc-bar-track"><div class="rc-bar-fill win" style="width:65.3%"></div></div>
-        <span class="rc-bar-val"><strong>-65.3%</strong> wire tok</span>
-      </div>
-      <div class="rc-bar-row">
-        <span><strong>Reference Coding</strong> (16/16 solved vs grep)</span>
-        <div class="rc-bar-track"><div class="rc-bar-fill win" style="width:62.3%"></div></div>
-        <span class="rc-bar-val"><strong>-62.3%</strong> (2.7&times; less)</span>
-      </div>
-    </div>
-
-    <ul class="rc-hpills" aria-label="All 16 supported coding-agent harnesses">
-      <li class="rc-hpill hook">Claude Code · hooks</li>
-      <li class="rc-hpill hook">Cursor · hooks</li>
-      <li class="rc-hpill hook">Gemini CLI · hooks</li>
-      <li class="rc-hpill hook">VS Code &amp; Copilot · hooks</li>
-      <li class="rc-hpill hook">Qwen Code · hooks</li>
-      <li class="rc-hpill hook">Kiro · hooks</li>
-      <li class="rc-hpill hook">Goose · hooks</li>
-      <li class="rc-hpill">OpenCode</li>
-      <li class="rc-hpill">Codex CLI</li>
-      <li class="rc-hpill">Antigravity</li>
-      <li class="rc-hpill">Cline</li>
-      <li class="rc-hpill">Roo Code</li>
-      <li class="rc-hpill">Factory Droid</li>
-      <li class="rc-hpill">Kimi CLI</li>
-      <li class="rc-hpill">Continue &amp; Windsurf</li>
-      <li class="rc-hpill">Aider, Zed &amp; OpenHands</li>
-    </ul>
-
-    <p class="scope" style="margin-top:var(--sp-4);">Verified in the <code>16&times;10</code> release gate (<code>all_passed: true</code> on <code>v1.0.0-rc.107</code>). Highlighted harnesses ship native grep-rewriting hooks (opt out with <code>--no-hooks</code>). <a href="/benchmarks/#rc107">Full harness &amp; LEANE Wire benchmarks &rarr;</a></p>
   </div>
 </section>
 
@@ -369,7 +397,7 @@ xerj init &amp;&amp; xerj autoindex .</pre>
       <span class="pf-meta">
         <span class="pf-kicker">model.surgery + XERJ &middot; <time datetime="2026-12-13">2026-12-13</time></span>
         <span class="pf-title">Octen Weight Surgery: +3.28 points on Qwen3-backed embeddings with zero training</span>
-        <span class="pf-lead">model.surgery recently joined XERJ. Our first joint forensic dissection of Octen-Embedding-0.6B against its Qwen3-Embedding-0.6B backbone uncovered a 68.6&times; singular-value cliff in late SwiGLU layers. Denoised rank-32 SVD extrapolation gains +3.28 NDCG@10 across all 15 public RTEB tasks in 12 seconds — beating Qwen3-8B at 13&times; fewer parameters.</span>
+        <span class="pf-lead">model.surgery recently joined XERJ. Our first joint forensic dissection of Octen-Embedding-0.6B against its Qwen3-Embedding-0.6B backbone uncovered a 68.6&times; singular-value cliff in late SwiGLU layers. Denoised rank-32 SVD extrapolation gains +3.28 NDCG@10 across all 15 public RTEB tasks in 12 seconds &mdash; beating Qwen3-8B at 13&times; fewer parameters.</span>
         <span class="pf-read">Read the post &rarr;</span>
       </span>
     </a>
@@ -389,7 +417,7 @@ xerj init &amp;&amp; xerj autoindex .</pre>
         <div class="bcard-body">
           <span class="bcard-date"><time datetime="2026-10-29">2026-10-29</time> &middot; Milestone</span>
           <span class="bcard-title">100 contributors behind 12,000 stars in 12 days</span>
-          <span class="bcard-desc">Meet the builders behind XERJ&rsquo;s open-source surge — what landed in the binary, what broke, and what comes next.</span>
+          <span class="bcard-desc">Meet the builders behind XERJ&rsquo;s open-source surge &mdash; what landed in the binary, what broke, and what comes next.</span>
         </div>
       </a>
 
@@ -414,15 +442,15 @@ xerj init &amp;&amp; xerj autoindex .</pre>
 
 <!-- seo:footer-begin — generated by scripts/seo/fix_links.py · do not hand-edit -->
 <footer class="site-footer">
-<div class="sf-brand"><a href="/" class="brand">XERJ</a><p>The local Rust search engine built for AI agents.</p></div>
+<div class="sf-brand"><a href="/" class="brand">XERJ</a><p>The local Rust search, memory &amp; reference-coding engine for AI.</p></div>
 <nav class="footer-map" aria-label="Site map">
   <div class="fm-col">
     <span class="fm-h">Product &amp; Use Cases</span>
     <a href="/product">Product overview</a>
     <a href="/xerj-query-1">XERJ Query-1</a>
     <a href="/use-cases">All 10 use cases</a>
+    <a href="/use-cases/zero-token-ai-search">Smarter AI coding search</a>
     <a href="/use-cases/ai-search-retrieval">AI search &amp; vector kNN</a>
-    <a href="/use-cases/zero-token-ai-search">Zero-token coding search</a>
     <a href="/use-cases/enterprise-on-prem-cohere">On-prem enterprise AI</a>
     <a href="/use-cases/elasticsearch-replacement">Elasticsearch replacement</a>
     <a href="/use-cases/second-brain">Second brain &amp; memory</a>

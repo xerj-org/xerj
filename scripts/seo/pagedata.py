@@ -51,11 +51,8 @@ PAGES: dict[str, dict[str, str]] = {
     # ── root / product ──────────────────────────────────────────────────────
     "index.html": dict(
         label="Home", kind="software",
-        title="XERJ: the search engine for AI agents",
-        # The canonical description (seo_head.ORG_DESCRIPTION). seo_lint gates
-        # duplicate descriptions, so /product, /for-agents and
-        # /answers/what-is-xerj carry the same clause behind a short lead-in.
-        description="The search engine for AI agents, with a neurosymbolic model inside: millisecond search on your own CPU, local, MCP-ready, and answers with the evidence.",
+        title="XERJ — Smarter AI Coding, Hybrid Search & Agent Memory",
+        description="One local Rust binary for smarter AI coding (21/21 reference-coding tasks), 0.32 ms hybrid vector search, Elasticsearch 8.x compatibility, and agent memory.",
     ),
     # `404.html` is what makes Cloudflare Pages return a real HTTP 404.  With
     # no top-level 404.html the project is treated as a single-page app and
