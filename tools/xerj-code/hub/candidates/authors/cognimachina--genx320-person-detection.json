@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on dataset, event-camera, genx320 queries this for how cognimachina/genx320-person-detection implements it: Live person detection with a Prophesee GenX320 event camera on an STM32F746 (Cortex-M7): firmware, recording, curation, simulation, training (selected work: tools, the project root)",
+ "domain": "an agent working on C queries this for how cognimachina/genx320-person-detection implements it: Person detection from a GenX320 event camera on a Cortex-M7: firmware, tools and the N-People dataset tools (selected work: tools, the project root)",
  "repos": [
   {
    "repo": "genx320-person-detection",

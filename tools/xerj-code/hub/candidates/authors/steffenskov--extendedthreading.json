@@ -8,15 +8,15 @@
   {
    "repo": "ExtendedThreading",
    "url": "https://github.com/steffenskov/ExtendedThreading",
-   "sha": "2d0b02bdfa005ff701ccbfea27c9c58d2ff87c84",
-   "licence": "MIT (LICENSE file at pin 2d0b02bdfa00, GitHub licence API 2026-12-10)",
+   "sha": "d4a52dc26b55559db93b53971f4f9a1839ab7f70",
+   "licence": "MIT (LICENSE file at pin d4a52dc26b55, GitHub licence API 2026-12-14)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T19:41Z",
     "consent_receipt": "56c7d76f493b",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T19:41Z (receipt 56c7d76f493b); pinned to the default-branch head. LICENSE file at pin 2d0b02bdfa00 detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T19:41Z (receipt 56c7d76f493b); pinned to the default-branch head. LICENSE file at pin d4a52dc26b55 detected as MIT by the GitHub licence API on 2026-12-14; used under that licence with attribution."
    }
   }
  ]

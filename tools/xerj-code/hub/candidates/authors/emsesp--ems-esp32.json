@@ -8,15 +8,15 @@
   {
    "repo": "EMS-ESP32",
    "url": "https://github.com/emsesp/EMS-ESP32",
-   "sha": "bbf112525b8f50a0efd6085294b6ea4fab03730d",
-   "licence": "GPL-3.0 (LICENSE file at pin bbf112525b8f, GitHub licence API 2026-12-06)",
+   "sha": "b22dd0ed9189c0c9c8a82b7e1ed12f68048c4ab2",
+   "licence": "GPL-3.0 (LICENSE file at pin b22dd0ed9189, GitHub licence API 2026-12-14)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-14T07:46Z",
     "consent_receipt": "49cbecdddfdf",
-    "note": "Inclusion consented by the commit author by email at 2026-10-14T07:46Z (receipt 49cbecdddfdf); selected commit bbf112525b8f: \"show recovery app in Version page\". LICENSE file at pin bbf112525b8f detected as GPL-3.0 by the GitHub licence API on 2026-12-06; used under that licence with attribution. Pinned to head bbf112525b8f (contains the selected commit): the LICENSE at the selected commit was LGPL-3.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @emsesp, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-14T07:46Z (receipt 49cbecdddfdf); selected commit b22dd0ed9189: \"show recovery app in Version page\". LICENSE file at pin b22dd0ed9189 detected as GPL-3.0 by the GitHub licence API on 2026-12-14; used under that licence with attribution. Pinned to head b22dd0ed9189 (contains the selected commit): the LICENSE at the selected commit was LGPL-3.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @emsesp, who has not added it."
    },
    "paths": [
     "interface",
