@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on ai-agents, android, appium queries this for how enessubass/mobiloop-mcp implements it: Guarded MCP tools for AI-assisted mobile build, Appium testing, security scanning, verification, and fix-retest loops (selected work: test, scripts, src)",
+ "domain": "an agent working on ai-agents, android, appium queries this for how enessubass/mobiloop-mcp implements it: Guarded MCP platform (122 tools, stdio + Streamable HTTP) for AI mobile QA, Appium testing, OWASP MASVS AppSec, and fix-retest loops (selected work: test, scripts, src)",
  "repos": [
   {
    "repo": "mobiloop-mcp",

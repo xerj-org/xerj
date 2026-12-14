@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on delta-sync, delta-synchronization, electron queries this for how WilliamBossard/Gens-Launcher implements it: Modern and lightweight open-source Minecraft launcher based on Electron. Integrates a native catalog mod,shader,texture (Modrinth), secure M (selected work: tests, src/main, src/gens-core)",
+ "domain": "an agent working on delta-sync, delta-synchronization, electron queries this for how WilliamBossard/Gens-Launcher implements it: Modern and lightweight open-source Minecraft launcher built with Rust & Tauri v2. Integrates a native Modrinth & CurseForge catalog (mods, s (selected work: tests, src/main, src/gens-core)",
  "repos": [
   {
    "repo": "Gens-Launcher",

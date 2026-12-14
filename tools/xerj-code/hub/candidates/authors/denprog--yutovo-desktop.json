@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on calculator, math, numbers queries this for how denprog/yutovo-desktop implements it: Powerful visual calculator (selected work: setup, src)",
+ "domain": "an agent working on calculator, math, numbers queries this for how denprog/yutovo-desktop implements it: Visual math notebook (selected work: setup, src)",
  "repos": [
   {
    "repo": "yutovo-desktop",
