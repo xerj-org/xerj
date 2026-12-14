@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on modeling-and-simulation, c-code-generator, code-generation queries this for how rrainey/obliq-2 implements it: A web-based modeling and simulation system (selected work: src/app, src/components)",
+ "domain": "an agent working on modeling-and-simulation, c-code-generator, code-generation queries this for how rrainey/obliq-2 implements it: A web-based modeling and simulation system: block-based models to embeded C-language code (selected work: src/app, src/components)",
  "repos": [
   {
    "repo": "obliq-2",
