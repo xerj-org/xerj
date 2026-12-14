@@ -265,6 +265,15 @@ PAGES: dict[str, dict[str, str]] = {
         og_image="og/blog-xerj-query-ai-model.png",
         og_image_alt="Cover: “XERJ Query-1” beside three grids of 160 squares from our 160-question test: XERJ Query-1, given each question’s own records, 1 wrong and 35 declined; RAG with BM25 top-10 on Opus 5.5, 9 wrong; Opus 5.5 reading the whole store, 6 wrong. Filled squares are right answers, blue squares wrong answers, rings declined",
     ),
+    # Octen Weight Surgery (model.surgery + XERJ), 2026-12-13.
+    "blog/octen-weight-surgery.html": dict(
+        label="Octen Weight Surgery", kind="article",
+        title="Octen Weight Surgery: Qwen3 Embeddings +3.28 (0 Training)",
+        description="model.surgery joined XERJ. Rank-32 SVD weight surgery on Qwen3-backed Octen-0.6B embeddings gains +3.28 NDCG@10 across all 15 public RTEB benchmarks in 12s.",
+        published="2026-12-13", updated="2026-12-13",
+        og_image="og/blog-octen-weight-surgery.png",
+        og_image_alt="Cover: “Octen Weight Surgery” in display type beside square-matrix spectral art: 28 columns for layers 0 to 27 of Octen minus Qwen3 (layers 20 to 27 ramp in yellow) above 15 squares for public RTEB-15 (13 yellow gains, 2 blue regressions, +3.28 points, rank-32 SVD, 68.6x cliff, 0 training steps)",
+    ),
     "blog/100-contributors.html": dict(
         label="Milestone", kind="article",
         title="100 contributors behind 12,000 stars in 12 days",

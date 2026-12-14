@@ -150,6 +150,17 @@
        Move to a generator only past ~10 posts. -->
   <ol class="blog-list">
     <li>
+      <a class="bl-card" href="/blog/octen-weight-surgery">
+        <img class="bl-thumb" src="/blog/covers/octen-weight-surgery-thumb.webp" width="640" height="336" alt="Cover art: 28 columns of squares plotting the per-layer Frobenius norm of Octen minus Qwen3 weights across layers 0 to 27, with layers 0 to 19 in ink and the steep layers 20 to 27 readout ramp in yellow, above a row of 15 squares showing 13 yellow gains and 2 blue regressions across the 15 public RTEB benchmarks" loading="lazy" decoding="async">
+        <div class="bl-meta">
+          <p class="bl-date"><time datetime="2026-12-13">2026-12-13</time> · WEIGHT SURGERY · MODEL.SURGERY + XERJ</p>
+          <h2 class="bl-title">Octen Weight Surgery: +3.28 points on Qwen3-backed embeddings with zero training</h2>
+          <p class="bl-excerpt">model.surgery recently joined XERJ. Our first joint forensic dissection of Octen-Embedding-0.6B against its Qwen3-Embedding-0.6B backbone found a 68.6&times; singular-value cliff in late SwiGLU layers. Denoised rank-32 SVD extrapolation (&alpha;=2.5) gains +3.28 NDCG@10 across all 15 public RTEB benchmarks in 12 seconds with zero training.</p>
+          <span class="bl-read">READ THE POST →</span>
+        </div>
+      </a>
+    </li>
+    <li>
       <a class="bl-card" href="/blog/xerj-query-ai-model">
         <img class="bl-thumb" src="/blog/covers/xerj-query-ai-model-thumb.webp" width="640" height="336" alt="Cover art: three grids of 160 squares, one per way of answering the same questions; filled squares are right answers, blue squares wrong answers, rings declined; the yellow XERJ Query-1 grid (given each question's own collection) has one blue square, RAG with BM25 top-10 on Opus 5.5 has nine, Opus 5.5 reading the whole store has six" loading="lazy" decoding="async">
         <div class="bl-meta">

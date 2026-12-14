@@ -665,6 +665,55 @@ def m_wrong160(w: float, h: float, rng: random.Random) -> str:
     return "".join(out)
 
 
+def m_surgery28(w: float, h: float, rng: random.Random) -> str:
+    """octen-weight-surgery: 28 transformer layers (L0..L27) of
+    DeltaW = W_Octen - W_Qwen3 from track1_forensics.json. Each column is a
+    square-matrix stack proportional to per-layer Frobenius norm (0.73..1.22);
+    L0..L19 in ink, the L20..L27 readout ramp in brand yellow, beside a
+    2-column rank-32 vs tail-noise cliff (68.6x, 94.7% energy) and the
+    15-task RTEB result (+3.28 pts, 13/15 up, 2 blue regressions)."""
+    frob = [
+        0.8208, 0.8132, 0.8067, 0.7984, 0.8034, 0.7806, 0.7694, 0.7558,
+        0.7590, 0.7545, 0.7577, 0.7501, 0.7401, 0.7324, 0.7317, 0.7289,
+        0.7404, 0.7544, 0.7756, 0.7838, 0.8301, 0.9122, 0.9753, 1.0647,
+        1.1070, 1.2127, 1.2191, 1.1876,
+    ]
+    out = []
+    # Top band: 28 columns of square cells for L0..L27 Frobenius norm
+    pitch = min((w - 16) / 28.0, 14.5)
+    r = pitch * 0.39
+    base_y = h * 0.62
+    max_cells = 14
+    x0 = 6.0
+    out.append(label(x0, 22.0, "||W_OCTEN - W_QWEN3||_F  ACROSS 28 LAYERS", "lab"))
+    out.append(label(x0 + 20 * pitch, 40.0, "L20-L27 RAMP", "lab y"))
+    for i, val in enumerate(frob):
+        n = max(4, round((val / 1.22) * max_cells))
+        cx = x0 + (i + 0.5) * pitch
+        ink = "y" if i >= 20 else "w"
+        for k in range(n):
+            cy = base_y - (k + 0.5) * pitch
+            out.append(dot(cx, cy, r, ink))
+    # Baseline hairline
+    out.append(hair(x0, base_y + 3.0, x0 + 28 * pitch, base_y + 3.0, "m", 1.0))
+    out.append(label(x0, base_y + 20.0, "L0", "lab m"))
+    out.append(label(x0 + 19 * pitch, base_y + 20.0, "L19", "lab m"))
+    out.append(label(x0 + 25.2 * pitch, base_y + 20.0, "L27", "lab y"))
+
+    # Bottom band: 15 RTEB tasks as 15 larger squares (13 yellow UP, 2 blue DOWN)
+    # plus rank-32 / 68.6x spectral readout on the right.
+    by = base_y + 56.0
+    bp = 19.0
+    br = bp * 0.39
+    for idx in range(15):
+        cx = x0 + (idx + 0.5) * bp
+        ink = "y" if idx < 13 else "b"
+        out.append(dot(cx, by, br, ink))
+    out.append(label(x0, by + 24.0, "RTEB-15: 13/15 UP  (+3.28 PTS)  ·  2 DOWN", "lab"))
+    out.append(label(x0, by + 44.0, "RANK-32 SVD  ·  68.6X CLIFF  ·  0 TRAINING STEPS", "lab y"))
+    return "".join(out)
+
+
 MOTIFS: dict[str, Callable[[float, float, random.Random], str]] = {
     "index28": m_index28,
     "jevbars": m_jevbars,
@@ -678,4 +727,5 @@ MOTIFS: dict[str, Callable[[float, float, random.Random], str]] = {
     "budget": m_budget,
     "fieldgate": m_fieldgate,
     "wrong160": m_wrong160,
+    "surgery28": m_surgery28,
 }

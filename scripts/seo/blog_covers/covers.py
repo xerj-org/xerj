@@ -135,6 +135,11 @@ POSTS: list[dict[str, str]] = [
          subtitle="A neurosymbolic model that compiles prompts to verifiable search queries.",
          alt="Three grids of 160 squares: XERJ Query-1 1 wrong (given each question’s own records), RAG with BM25 top-10 on Opus 5.5 9 wrong, Opus 5.5 reading the whole store 6 wrong; filled squares right, blue wrong, rings declined",
          og_alt="Cover: “XERJ Query-1” beside three grids of 160 squares from our 160-question test: XERJ Query-1, given each question’s own records, 1 wrong and 35 declined; RAG with BM25 top-10 on Opus 5.5, 9 wrong; Opus 5.5 reading the whole store, 6 wrong. Filled squares are right answers, blue squares wrong answers, rings declined"),
+    dict(slug="octen-weight-surgery", date="2026-12-13", motif="surgery28",
+         title="Octen Weight Surgery",
+         subtitle="+3.28 points on Qwen3-backed embeddings with zero training.",
+         alt="Cover art: 28 columns of squares plotting the per-layer Frobenius norm of Octen minus Qwen3 weights across layers 0 to 27, with layers 0 to 19 in ink and the steep layers 20 to 27 readout ramp in yellow, above a row of 15 squares showing 13 yellow gains and 2 blue regressions across the 15 public RTEB benchmarks",
+         og_alt="Cover: “Octen Weight Surgery” in display type beside square-matrix spectral art: 28 columns for layers 0 to 27 of Octen minus Qwen3 (layers 20 to 27 ramp in yellow) above 15 squares for public RTEB-15 (13 yellow gains, 2 blue regressions, +3.28 points, rank-32 SVD, 68.6x cliff, 0 training steps)"),
 ]
 
 # og: title + motif with its labels, for social feeds that show the card alone.
