@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on JavaScript queries this for how jadAkeel/Agent_MCP-Bridge implements it: jadAkeel/Agent_MCP-Bridge (JavaScript) (selected work: tests, bin, lib)",
+ "domain": "an agent working on JavaScript queries this for how jadAkeel/Agent_MCP-Bridge implements it: A local Node.js MCP server for delegating coding tasks to OpenCode. It isolates edits in Git worktrees, tracks jobs in SQLite and lets revie (selected work: tests, bin, lib)",
  "repos": [
   {
    "repo": "Agent_MCP-Bridge",

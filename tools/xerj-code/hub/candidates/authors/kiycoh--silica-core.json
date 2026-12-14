@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on obsidian, ai, ai-agents queries this for how kiycoh/silica-core implements it: Retrieval tools for coding agents, no model in the loop: SOTA-competitive files, search, read, code_pack and write_note over the folder your (selected work: tests, silica_core, the project root)",
+ "domain": "an agent working on obsidian, ai, ai-agents queries this for how kiycoh/silica-core implements it: Retrival engine for coding agents and harnesses in general, no model in the loop: SOTA-competitive files, search, read, code_pack and write_ (selected work: tests, silica_core, the project root)",
  "repos": [
   {
    "repo": "silica-core",
