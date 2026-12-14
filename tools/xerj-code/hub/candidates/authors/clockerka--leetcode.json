@@ -8,15 +8,15 @@
   {
    "repo": "leetcode",
    "url": "https://github.com/clockerka/leetcode",
-   "sha": "7c79d93a4fd77ee31a61cc3143b792abf5720336",
-   "licence": "MIT (LICENSE file at pin 7c79d93a4fd7, GitHub licence API 2026-12-09)",
+   "sha": "b6c7b1e1953146e27e6a8a53236a16c6839107dc",
+   "licence": "MIT (LICENSE file at pin b6c7b1e19531, GitHub licence API 2026-12-14)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-18T06:26Z",
     "consent_receipt": "eb3fb4d14c3f",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-18T06:26Z (receipt eb3fb4d14c3f); pinned to the default-branch head. LICENSE file at pin 7c79d93a4fd7 detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-18T06:26Z (receipt eb3fb4d14c3f); pinned to the default-branch head. LICENSE file at pin b6c7b1e19531 detected as MIT by the GitHub licence API on 2026-12-14; used under that licence with attribution."
    }
   }
  ]

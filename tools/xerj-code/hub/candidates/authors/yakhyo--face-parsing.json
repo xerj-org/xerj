@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on face-parsing, face-segmentation, onnx-inference queries this for how yakhyo/face-parsing implements it: Real-time facial semantic segmentation with BiSeNet",
+ "domain": "an agent working on face-parsing, face-segmentation, onnx-inference queries this for how yakhyo/face-parsing implements it: Real-time facial semantic segmentation with BiSeNet and SegFormer",
  "repos": [
   {
    "repo": "face-parsing",
