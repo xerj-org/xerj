@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Go queries this for how thellmwhisperer/la-roca implements it: AI Memory system La Roca: from dev environment to agentic ecosystem. Your agents write history nobody reads. Put it to work: better you, bet (selected work: internal/distribution, test, features)",
+ "domain": "an agent working on Rust queries this for how thellmwhisperer/la-roca implements it: AI Memory system La Roca: from dev environment to agentic ecosystem. Your agents write history nobody reads. Put it to work: better you, bet (selected work: internal/distribution, test, features)",
  "repos": [
   {
    "repo": "la-roca",

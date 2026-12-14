@@ -1,9 +1,9 @@
 {
- "corpus": "k-almahamid--liquid-glass-bottom-navigator",
+ "corpus": "khaledalmahamid--liquid-glass-bottom-navigator",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on Dart queries this for how K-Almahamid/liquid_glass_bottom_navigator implements it: A customizable Liquid Glass bottom navigation bar for Flutter, featuring smooth spring animations, glassmorphism, badges, theming, and acces (selected work: lib/src, test, example)",
+ "domain": "an agent working on Dart queries this for how khaledalmahamid/liquid_glass_bottom_navigator implements it: A customizable Liquid Glass bottom navigation bar for Flutter, featuring smooth spring animations, glassmorphism, badges, theming, and acces (selected work: lib/src, test, example)",
  "repos": [
   {
    "repo": "liquid_glass_bottom_navigator",

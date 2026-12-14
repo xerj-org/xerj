@@ -8,15 +8,15 @@
   {
    "repo": "webssh",
    "url": "https://github.com/bifrost0x/webssh",
-   "sha": "7ef11c118ddd6816390d3021e9c31f04354bfbe8",
-   "licence": "Apache-2.0 (LICENSE file at pin 7ef11c118ddd, GitHub licence API 2026-12-13)",
+   "sha": "3c01356bc69daf3f2c79b28be359fe6021bacb4e",
+   "licence": "Apache-2.0 (LICENSE file at pin 3c01356bc69d, GitHub licence API 2026-12-14)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-18T08:31Z",
     "consent_receipt": "a9c25984f872",
-    "note": "Inclusion consented by the commit author by email at 2026-10-18T08:31Z (receipt a9c25984f872); selected commit 7ef11c118ddd: \"Redesign the complete frontend workspace (#271)\". LICENSE file at pin 7ef11c118ddd detected as Apache-2.0 by the GitHub licence API on 2026-12-13; used under that licence with attribution. Pinned to head 7ef11c118ddd (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-18T08:31Z (receipt a9c25984f872); selected commit 3c01356bc69d: \"Redesign the complete frontend workspace (#271)\". LICENSE file at pin 3c01356bc69d detected as Apache-2.0 by the GitHub licence API on 2026-12-14; used under that licence with attribution. Pinned to head 3c01356bc69d (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

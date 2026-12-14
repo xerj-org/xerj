@@ -8,15 +8,15 @@
   {
    "repo": "x402-mcp-dotnet",
    "url": "https://github.com/Egoushka/x402-mcp-dotnet",
-   "sha": "ed982f3e8d45612ae35397c3591b806e9edf5dbe",
-   "licence": "MIT (LICENSE file at pin ed982f3e8d45, GitHub licence API 2026-12-13)",
+   "sha": "afaadb70069cfd0a8f69c960035da85dc6fee505",
+   "licence": "MIT (LICENSE file at pin afaadb70069c, GitHub licence API 2026-12-14)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T15:00Z",
     "consent_receipt": "1601bd53ffa0",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 1601bd53ffa0); pinned to the default-branch head. LICENSE file at pin ed982f3e8d45 detected as MIT by the GitHub licence API on 2026-12-13; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 1601bd53ffa0); pinned to the default-branch head. LICENSE file at pin afaadb70069c detected as MIT by the GitHub licence API on 2026-12-14; used under that licence with attribution."
    }
   }
  ]

@@ -2,8 +2,8 @@
  "corpus": "slopdotcash--slopdotcash",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how SlopDotCash/slopdotcash implements it: Make money shipping slop (selected work: src, tests)",
+ "shelf": "SEC",
+ "domain": "an agent working on coding-agents, open-source, open-source-funding queries this for how SlopDotCash/slopdotcash implements it: Make money shipping and securing open source. Funded project pools, prizes and private security reporting for open-source repos. Runs slop.c (selected work: src, tests)",
  "repos": [
   {
    "repo": "slopdotcash",
