@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on database-migrations, self-hosted, backup queries this for how hamzasgd/DbBackup implements it: \ud83e\udd16\ud83d\uddc4\ufe0f The agent-ready, self-hosted database backup platform \u2014 MySQL, MariaDB & PostgreSQL over SSH tunnels, AES-256-GCM encryption at rest (lo (selected work: server, client)",
+ "domain": "an agent working on database-migrations, self-hosted, backup queries this for how hamzasgd/DbBackup implements it: \ud83e\udd16\ud83d\udcbe Self-hosted database backups with an AI-ready MCP server \u2014 MySQL, MariaDB, PostgreSQL, MongoDB & Redis over SSH tunnels, AES-256-GCM encr (selected work: server, client)",
  "repos": [
   {
    "repo": "DbBackup",

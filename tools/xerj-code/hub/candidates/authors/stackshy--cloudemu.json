@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on Go queries this for how stackshy/cloudemu implements it: A real cloud simulator. It simulates real cloud resources (AWS, Azure, GCP) entirely in-memory on your machine (selected work: providers, server, services)",
+ "domain": "an agent working on aws, aws-emulator, azure queries this for how stackshy/cloudemu implements it: Local emulator for AWS, Azure, GCP, OCI and Kubernetes. Run one Docker container and point your app, SDKs, CLIs or Terraform at it. No cloud (selected work: providers, server, services)",
  "repos": [
   {
    "repo": "cloudemu",
