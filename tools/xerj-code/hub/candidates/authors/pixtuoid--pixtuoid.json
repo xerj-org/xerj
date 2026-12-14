@@ -1,0 +1,32 @@
+{
+ "corpus": "pixtuoid--pixtuoid",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on ai-agents, claude-code, cli queries this for how pixtuoid/pixtuoid implements it: A cozy pixel office where your AI coding agents come to life (selected work: crates/pixtuoid, crates/pixtuoid-scene, crates/pixtuoid-web)",
+ "repos": [
+  {
+   "repo": "pixtuoid",
+   "url": "https://github.com/pixtuoid/pixtuoid",
+   "sha": "bdff2ed3b1825f51f634c99b8df233aab7cce8c8",
+   "licence": "MIT (LICENSE file at pin bdff2ed3b182, GitHub licence API 2026-12-14)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-14T11:28Z",
+    "consent_receipt": "04088ac5e044",
+    "note": "Inclusion consented by the commit author by email at 2026-12-14T11:28Z (receipt 04088ac5e044); selected commit bdff2ed3b182: \"feat(audio,web): lofi 0.2's endless stream plays on both painters (#1\u2026\". LICENSE file at pin bdff2ed3b182 detected as MIT by the GitHub licence API on 2026-12-14; used under that licence with attribution. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @pixtuoid, who has not added it."
+   },
+   "paths": [
+    "crates/pixtuoid",
+    "crates/pixtuoid-scene/src/audio",
+    "crates/pixtuoid-scene/src/floor",
+    "crates/pixtuoid-scene/src/sky",
+    "crates/pixtuoid-web/src",
+    "docs",
+    "site"
+   ]
+  }
+ ]
+}

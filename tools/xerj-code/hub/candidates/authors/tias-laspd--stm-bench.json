@@ -1,9 +1,9 @@
 {
- "corpus": "hamsterpark--stm-bench",
+ "corpus": "tias-laspd--stm-bench",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Python queries this for how HamsterPark/STM-Bench implements it: A simulated scanning tunnelling microscope and an evidence-based benchmark for AI instrument control (selected work: tests, stmbench, stmsim)",
+ "domain": "an agent working on Python queries this for how tias-laspd/STM-Bench implements it: A simulated scanning tunnelling microscope and an evidence-based benchmark for AI instrument control (selected work: tests, stmbench, stmsim)",
  "repos": [
   {
    "repo": "STM-Bench",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on Kotlin queries this for how zyxnice/Geely-8600-Android43-CarPlay implements it: \u5409\u5229\u661f\u8d8a 2019 \u6b3e 8600 \u539f\u5382\u8f66\u673a\u4e13\u7528\uff08Android 4.3 / API 18\uff09\uff0c\u652f\u6301 USB \u4e0e\u65e0\u7ebf CarPlay\u3001HUD \u5bfc\u822a\u3002\u6b63\u5f0f\u7248 1.2.0.59 \u5df2\u901a\u8fc7\u8f66\u4e3b\u8bd5\u8f66\u3002 (selected work: shared, common)",
+ "domain": "an agent working on Kotlin queries this for how zyxnice/Geely-8600-Android43-CarPlay implements it: \u5409\u5229\u661f\u8d8a 2019 \u6b3e 8600 \u539f\u5382\u8f66\u673a\u4e13\u7528\uff08Android 4.3 / API 18\uff09\uff0c\u652f\u6301 USB \u4e0e\u65e0\u7ebf CarPlay\u3001HUD \u5bfc\u822a\u3002\u6b63\u5f0f\u7248 1.6.1.68 \u652f\u6301\u65b9\u5411\u76d8\u6eda\u8f6e\u6682\u505c\u4e0e\u6062\u590d\uff0c\u4fee\u590d\u4ece\u539f\u5382\u7535\u53f0\u8fd4\u56de CarPlay \u540e\u65e0\u6cd5\u5207\u6b4c\u7684\u95ee\u9898\u3002 (selected work: shared, common)",
  "repos": [
   {
    "repo": "Geely-8600-Android43-CarPlay",
