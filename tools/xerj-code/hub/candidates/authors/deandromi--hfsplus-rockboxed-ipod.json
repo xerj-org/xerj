@@ -2,8 +2,8 @@
  "corpus": "deandromi--hfsplus-rockboxed-ipod",
  "cloned_at": null,
  "status": "draft",
- "shelf": "DB",
- "domain": "an agent working on firmware, hfs, hfsplus queries this for how deandromi/hfsplus-rockboxed-ipod implements it: HFSPlus Rockboxed iPod brings the support for HFS+ configurated iPods to Rockpod (based on rockbox). HFS+ adds anti file corruption. Feature (selected work: uisimulator, firmware, apps/plugins)",
+ "shelf": "API",
+ "domain": "an agent working on firmware, hfs, hfsplus queries this for how deandromi/hfsplus-rockboxed-ipod implements it: No more future updates to come, please see the DenPod repo on my profile (selected work: uisimulator, firmware, apps/plugins)",
  "repos": [
   {
    "repo": "Rockbox-Rockpod-HFSPlus",

@@ -8,15 +8,15 @@
   {
    "repo": "paisa-rs",
    "url": "https://github.com/Tuhin-SnapD/paisa-rs",
-   "sha": "a71968a5ecc5ce063c1b3287644228f0fd2c9c8e",
-   "licence": "author's permission (LICENSE at pin a71968a5ecc5: NONE; repository: none)",
+   "sha": "620b14d6a63afdb9bcd9adb4de9d30675823e52f",
+   "licence": "author's permission (LICENSE at pin 620b14d6a63a: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-07T19:08Z",
     "consent_receipt": "a12d864781ba",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-07T19:08Z (receipt a12d864781ba); pinned to the default-branch head. LICENSE at pin a71968a5ecc5: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-07T19:08Z (receipt a12d864781ba); pinned to the default-branch head. LICENSE at pin 620b14d6a63a: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]
