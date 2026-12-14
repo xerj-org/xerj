@@ -1,9 +1,9 @@
 {
- "corpus": "agentty-org--claybin",
+ "corpus": "xibe-ai--claybin",
  "cloned_at": null,
  "status": "draft",
  "shelf": "SEC",
- "domain": "an agent working on C++ queries this for how agentty-org/claybin implements it: An authority compiler for C++23. Sandbox policy as a meet-semilattice: composition can only ever restrict. Draft->Sealed typestate, proof-ca (selected work: src/windows, tests, tools)",
+ "domain": "an agent working on C++ queries this for how xibe-ai/claybin implements it: An authority compiler for C++23. Sandbox policy as a meet-semilattice: composition can only ever restrict. Draft->Sealed typestate, proof-ca (selected work: src/windows, tests, tools)",
  "repos": [
   {
    "repo": "claybin",

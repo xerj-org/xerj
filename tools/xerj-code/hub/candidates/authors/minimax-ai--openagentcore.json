@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-runtime, ai-agents, claude-code queries this for how MiniMax-AI/OpenAgentCore implements it: The OpenAI Agents API, open source and self-hosted. Run Codex, Claude Code or MiniMax Code on your own machines with your own models, throug (selected work: services)",
+ "domain": "an agent working on agent-runtime, ai-agents, mcp queries this for how MiniMax-AI/OpenAgentCore implements it: An open-source implementation of Managed Agents. Run agents in long sessions that call tools and work in a sandbox of their own, on your mac (selected work: services)",
  "repos": [
   {
    "repo": "OpenAgentCore",

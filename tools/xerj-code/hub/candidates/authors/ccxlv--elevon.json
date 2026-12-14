@@ -1,9 +1,9 @@
 {
- "corpus": "hesychia-dev--elevon",
+ "corpus": "ccxlv--elevon",
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on deployment, deployment-automation, deployment-manager queries this for how hesychia-dev/elevon implements it: Simple, fast, and affordable container deployments for production infrastructure (selected work: crates/elevon-deploy, crates/elevon-config)",
+ "domain": "an agent working on deployment, deployment-automation, deployment-manager queries this for how CCXLV/elevon implements it: Simple, fast, and affordable container deployments for production infrastructure (selected work: crates/elevon-deploy, crates/elevon-config)",
  "repos": [
   {
    "repo": "elevon",

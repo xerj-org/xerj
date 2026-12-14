@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on Python queries this for how juanbonel/Churn-mlops-genai implements it: End-to-end MLOps project with MLflow, FastAPI, drift monitoring and GenAI extensions (selected work: databricks)",
+ "domain": "an agent working on Python queries this for how juanbonel/Churn-mlops-genai implements it: End-to-end ML pipeline with MLflow, FastAPI, CI/CD, drift monitoring and GenAI (selected work: databricks)",
  "repos": [
   {
    "repo": "Churn-mlops-genai",
