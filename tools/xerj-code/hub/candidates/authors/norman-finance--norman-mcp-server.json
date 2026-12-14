@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on bookkeeping, claude, cursor-plugin queries this for how norman-finance/norman-mcp-server implements it: Invoicing, full accounting, year-end preparation and taxes for freelancers and small businesses in the EU, including Germany and Poland (selected work: tests, norman_mcp)",
+ "domain": "an agent working on bookkeeping, claude, cursor-plugin queries this for how norman-finance/norman-mcp-server implements it: Official Norman Finance MCP server for ChatGPT, Claude and other assistants. Find missing receipts, manage invoices, check DATEV and ELSTER  (selected work: tests, norman_mcp)",
  "repos": [
   {
    "repo": "norman-mcp-server",

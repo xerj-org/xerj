@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agent, android, claude-code queries this for how noResign/paboot implements it: Build your personal agent for coding, socializing, and daily life. multi-agent group chats, AI think tank and cross-machine agent collaborat (selected work: ios)",
+ "domain": "an agent working on ai-agent, android, claude-code queries this for how noResign/paboot implements it: Self-hosted personal agent for coding, socializing & life \u2014 local memory & knowledge, AI think tank, multi-agent group chat & cross-machine  (selected work: ios)",
  "repos": [
   {
    "repo": "paboot",

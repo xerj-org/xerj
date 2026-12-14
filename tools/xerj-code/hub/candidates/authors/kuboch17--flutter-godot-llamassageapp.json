@@ -2,8 +2,8 @@
  "corpus": "kuboch17--flutter-godot-llamassageapp",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on GDScript queries this for how kuboch17/flutter-godot-llamassageapp implements it: kuboch17/flutter-godot-llamassageapp (GDScript) (selected work: lib/features, massage-app-, test)",
+ "shelf": "DB",
+ "domain": "an agent working on GDScript queries this for how kuboch17/flutter-godot-llamassageapp implements it: Indexed in XERJ ai open source reference corpus (selected work: lib/features, massage-app-, test)",
  "repos": [
   {
    "repo": "flutter-godot-llamassageapp",

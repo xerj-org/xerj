@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on from-scratch, numpy, python queries this for how sherzod-juraev/pyml implements it: Classic ML from scratch: NumPy and SciPy, no TensorFlow, no PyTorch (selected work: tests, pyml)",
+ "domain": "an agent working on artificial-intelligence, data-science, education queries this for how sherzod-juraev/pyml implements it: Classic machine learning from scratch on NumPy and SciPy, with a consistent API and documented formulas (selected work: tests, pyml)",
  "repos": [
   {
    "repo": "pyml",
