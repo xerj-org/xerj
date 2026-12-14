@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agent, ai-assistant, cli queries this for how Stuko0/alice-agent implements it: Alice Agent \u2014 the self-improving AI agent. CLI + desktop + 20 messaging platforms. Open source, runs anywhere (selected work: tests, alice_cli, apps/desktop)",
+ "domain": "an agent working on ai-agent, ai-assistant, cli queries this for how Stuko0/alice-agent implements it: Alice Agent by Stuko \u2014 the self-improving local AI agent. CLI, desktop, browser and 20+ messaging platforms. Open source (selected work: tests, alice_cli, apps/desktop)",
  "repos": [
   {
    "repo": "alice-agent",

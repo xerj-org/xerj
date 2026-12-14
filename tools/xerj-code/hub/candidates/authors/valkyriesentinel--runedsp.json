@@ -8,15 +8,15 @@
   {
    "repo": "runedsp",
    "url": "https://github.com/ValkyrieSentinel/runedsp",
-   "sha": "93fb36defa833f16eda65cdb5e9810c827470dbb",
-   "licence": "MIT (LICENSE file at pin 93fb36defa83, GitHub licence API 2026-12-13)",
+   "sha": "52fffa07ad183a883a5783abc7f3f889f1813d28",
+   "licence": "MIT (LICENSE file at pin 52fffa07ad18, GitHub licence API 2026-12-14)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-18T11:13Z",
     "consent_receipt": "61de78aeb204",
-    "note": "Inclusion consented by the commit author by email at 2026-10-18T11:13Z (receipt 61de78aeb204); selected commit 93fb36defa83: \"add source code\". LICENSE file at pin 93fb36defa83 detected as MIT by the GitHub licence API on 2026-12-13; used under that licence with attribution. Pinned to head 93fb36defa83 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-18T11:13Z (receipt 61de78aeb204); selected commit 52fffa07ad18: \"add source code\". LICENSE file at pin 52fffa07ad18 detected as MIT by the GitHub licence API on 2026-12-14; used under that licence with attribution. Pinned to head 52fffa07ad18 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

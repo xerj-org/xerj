@@ -2,21 +2,21 @@
  "corpus": "uwussimo--vibex",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on Swift queries this for how uwussimo/vibex implements it: Native macOS workstation: terminal, embedded iOS Simulator and side browser in one window, driven by Claude Code over MCP (selected work: Vibex, VibexTests)",
+ "shelf": "AI",
+ "domain": "an agent working on Swift queries this for how uwussimo/vibex implements it: The agentic development workspace for Mac (selected work: Vibex, VibexTests)",
  "repos": [
   {
    "repo": "vibex",
    "url": "https://github.com/uwussimo/vibex",
-   "sha": "9f098a8b270585f3364a7f398745f0a6e1120e82",
-   "licence": "MIT (LICENSE file at pin 9f098a8b2705, GitHub licence API 2026-12-13)",
+   "sha": "11d86c20cb26b8f19448728b7acfacd211327cd9",
+   "licence": "MIT (LICENSE file at pin 11d86c20cb26, GitHub licence API 2026-12-14)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-24T21:33Z",
     "consent_receipt": "d9908ad008cd",
-    "note": "Inclusion consented by the commit author by email at 2026-10-24T21:33Z (receipt d9908ad008cd); selected commit 9f098a8b2705: \"Add AI Agents usage dashboard and a Skills sidebar with the skills.sh\u2026\". LICENSE file at pin 9f098a8b2705 detected as MIT by the GitHub licence API on 2026-12-13; used under that licence with attribution. Pinned to head 9f098a8b2705 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-24T21:33Z (receipt d9908ad008cd); selected commit 11d86c20cb26: \"Add AI Agents usage dashboard and a Skills sidebar with the skills.sh\u2026\". LICENSE file at pin 11d86c20cb26 detected as MIT by the GitHub licence API on 2026-12-14; used under that licence with attribution. Pinned to head 11d86c20cb26 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
