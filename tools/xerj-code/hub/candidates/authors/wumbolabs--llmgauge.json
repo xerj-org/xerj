@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on benchmarking, cli, evals queries this for how WumboLabs/llmgauge implements it: Practical local LLM evaluation CLI for reproducible GGUF/llama.cpp testing on real hardware (selected work: src/llmgauge, tests)",
+ "domain": "an agent working on benchmarking, cli, evals queries this for how WumboLabs/llmgauge implements it: Standalone CLI for reproducible local LLM prompt-suite runs. See WELP for the broader WumboLabs evaluation framework (selected work: src/llmgauge, tests)",
  "repos": [
   {
    "repo": "llmgauge",

@@ -8,15 +8,15 @@
   {
    "repo": "SystemicRisk",
    "url": "https://github.com/TommasoBelluzzo/SystemicRisk",
-   "sha": "5b210708a7c34922f286062684617af8bb756936",
-   "licence": "Apache-2.0 (LICENSE file at pin 5b210708a7c3, GitHub licence API 2026-12-13)",
+   "sha": "15336e07bfba33f49e96b780c228a539a433abf9",
+   "licence": "Apache-2.0 (LICENSE file at pin 15336e07bfba, GitHub licence API 2026-12-14)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T22:48Z",
     "consent_receipt": "0f847b8f914f",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T22:48Z (receipt 0f847b8f914f); pinned to the default-branch head. LICENSE file at pin 5b210708a7c3 detected as Apache-2.0 by the GitHub licence API on 2026-12-13; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T22:48Z (receipt 0f847b8f914f); pinned to the default-branch head. LICENSE file at pin 15336e07bfba detected as Apache-2.0 by the GitHub licence API on 2026-12-14; used under that licence with attribution."
    }
   }
  ]
