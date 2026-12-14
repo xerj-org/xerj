@@ -1,9 +1,9 @@
 {
- "corpus": "isaachinman--encephalon",
+ "corpus": "marcoappio--encephalon",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, brain, memory queries this for how isaachinman/encephalon implements it: Durable, repository-local memory for coding agents, stored as Git-mergeable JSON and indexed by SQLite for fast search (selected work: test, src, encephalon)",
+ "domain": "an agent working on ai, brain, memory queries this for how marcoappio/encephalon implements it: Durable, repository-local memory for coding agents, stored as Git-mergeable JSON and indexed by SQLite for fast search (selected work: test, src, encephalon)",
  "repos": [
   {
    "repo": "encephalon",
