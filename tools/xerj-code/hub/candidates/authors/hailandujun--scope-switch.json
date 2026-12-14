@@ -8,15 +8,15 @@
   {
    "repo": "scope-switch",
    "url": "https://github.com/HaiLanDuJun/scope-switch",
-   "sha": "91ca666084615ff03aaff907abaa306cfdcbe1d6",
-   "licence": "MIT (LICENSE file at pin 91ca66608461, GitHub licence API 2026-10-30)",
+   "sha": "d4519844e20fe98be00a198c5ced7963186da168",
+   "licence": "MIT (LICENSE file at pin d4519844e20f, GitHub licence API 2026-12-14)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T03:57Z",
     "consent_receipt": "2685c686dc7b",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T03:57Z (receipt 2685c686dc7b); pinned to the default-branch head. LICENSE file at pin 91ca66608461 detected as MIT by the GitHub licence API on 2026-10-30; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T03:57Z (receipt 2685c686dc7b); pinned to the default-branch head. LICENSE file at pin d4519844e20f detected as MIT by the GitHub licence API on 2026-12-14; used under that licence with attribution."
    }
   }
  ]
