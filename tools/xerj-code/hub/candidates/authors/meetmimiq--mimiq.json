@@ -1,9 +1,9 @@
 {
- "corpus": "davidabou--micropaste",
+ "corpus": "meetmimiq--mimiq",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on clipboard-manager, productivity, windows queries this for how davidabou/micropaste implements it: A visual clipboard library for Windows 11 (selected work: src-tauri, app/composables, app/components)",
+ "domain": "an agent working on clipboard-manager, productivity, windows queries this for how meetmimiq/mimiq implements it: A visual clipboard library for Windows 11 (selected work: src-tauri, app/composables, app/components)",
  "repos": [
   {
    "repo": "micropaste",

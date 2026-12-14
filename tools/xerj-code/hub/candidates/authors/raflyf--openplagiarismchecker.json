@@ -2,8 +2,8 @@
  "corpus": "raflyf--openplagiarismchecker",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how Raflyf/OpenPlagiarismChecker implements it: Raflyf/OpenPlagiarismChecker (Python) (selected work: the project root, app/engine, app)",
+ "shelf": "AI",
+ "domain": "an agent working on academic-integrity, flask, indonesian queries this for how Raflyf/OpenPlagiarismChecker implements it: Self-hosted plagiarism checker for academic documents: 5-gram shingling, multilingual semantic similarity, and concurrent retrieval from Ind (selected work: the project root, app/engine, app)",
  "repos": [
   {
    "repo": "OpenPlagiarismChecker",

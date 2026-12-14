@@ -8,15 +8,15 @@
   {
    "repo": "fridge-core",
    "url": "https://github.com/jan-tdy/fridge-core",
-   "sha": "a1cb8d852d055a2eccb483da2e5b6aaaa9cf2592",
-   "licence": "MIT (LICENSE file at pin a1cb8d852d05, GitHub licence API 2026-12-03)",
+   "sha": "3fec01ca5e990eff527a1ea65874ae14f9f0a926",
+   "licence": "MIT (LICENSE file at pin 3fec01ca5e99, GitHub licence API 2026-12-14)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T19:53Z",
     "consent_receipt": "9b1b645ba0ce",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:53Z (receipt 9b1b645ba0ce); pinned to the default-branch head. LICENSE file at pin a1cb8d852d05 detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:53Z (receipt 9b1b645ba0ce); pinned to the default-branch head. LICENSE file at pin 3fec01ca5e99 detected as MIT by the GitHub licence API on 2026-12-14; used under that licence with attribution."
    }
   }
  ]
