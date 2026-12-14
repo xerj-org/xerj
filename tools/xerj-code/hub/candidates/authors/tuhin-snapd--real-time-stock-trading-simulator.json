@@ -8,15 +8,15 @@
   {
    "repo": "Real-Time-Stock-Trading-Simulator",
    "url": "https://github.com/Tuhin-SnapD/Real-Time-Stock-Trading-Simulator",
-   "sha": "1ff6279de18367e6f12d520d8212797a1a385c4d",
-   "licence": "MIT (LICENSE file at pin 1ff6279de183, GitHub licence API 2026-12-02)",
+   "sha": "c44f75661c83fdf5822eb0b19ad23e58b2d6e462",
+   "licence": "MIT (LICENSE file at pin c44f75661c83, GitHub licence API 2026-12-14)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T18:29Z",
     "consent_receipt": "039d26d0e3ee",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:29Z (receipt 039d26d0e3ee); pinned to the default-branch head. LICENSE file at pin 1ff6279de183 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:29Z (receipt 039d26d0e3ee); pinned to the default-branch head. LICENSE file at pin c44f75661c83 detected as MIT by the GitHub licence API on 2026-12-14; used under that licence with attribution."
    }
   }
  ]

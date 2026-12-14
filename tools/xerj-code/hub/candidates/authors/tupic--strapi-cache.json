@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on cache, strapi, strapi-v5 queries this for how TupiC/strapi-cache implements it: An LRU-Cache plugin for strapi v5 (selected work: test, server, benchmark)",
+ "domain": "an agent working on cache, strapi, strapi-v5 queries this for how TupiC/strapi-cache implements it: Redis, Valkey and in-memory API cache for Strapi v5: caches REST and GraphQL responses with automatic invalidation (selected work: test, server, benchmark)",
  "repos": [
   {
    "repo": "strapi-cache",

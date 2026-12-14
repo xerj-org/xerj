@@ -2,8 +2,8 @@
  "corpus": "milkstrawai--traceframe",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on JavaScript queries this for how milkstrawai/traceframe implements it: A tool for AI agents to record reliable video evidence of browser workflows (selected work: test, src)",
+ "shelf": "WEB",
+ "domain": "an agent working on JavaScript queries this for how milkstrawai/traceframe implements it: Your coding agent records narrated walkthroughs of your web app (selected work: test, src)",
  "repos": [
   {
    "repo": "traceframe",
