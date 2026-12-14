@@ -2,8 +2,8 @@
  "corpus": "gogetsomefries--alatka-messages",
  "cloned_at": null,
  "status": "draft",
- "shelf": "NET",
- "domain": "an agent working on bcd, ebcdic, fixed-length-records queries this for how goGetSomeFries/alatka-messages implements it: Fixed format/ISO 8583 message parsing tool; 1. Supports the message specifications of various card organizations (Visa/MasterCard/American E (selected work: alatka-messages-admin)",
+ "shelf": "DB",
+ "domain": "an agent working on bcd, ebcdic, fixed-length-records queries this for how goGetSomeFries/alatka-messages implements it: Java ISO-8583 and fixed-length message parser/builder with nested subfields, Java type mapping, YAML/XML/annotation/database configuration,  (selected work: alatka-messages-admin)",
  "repos": [
   {
    "repo": "alatka-messages",

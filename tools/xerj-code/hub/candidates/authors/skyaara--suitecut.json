@@ -2,8 +2,8 @@
  "corpus": "skyaara--suitecut",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on C++ queries this for how skyaara/suitecut implements it: Build narrated product videos directly from Playwright tests (selected work: scripts, src, tests)",
+ "shelf": "AI",
+ "domain": "an agent working on C++ queries this for how skyaara/suitecut implements it: Chromium engine on CEF, built for AI agents: real tabs over MCP, a CLI, C++ or C, inside your own app, and runs you can record with sound (selected work: scripts, src, tests)",
  "repos": [
   {
    "repo": "suitecut",
