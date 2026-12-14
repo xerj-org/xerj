@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, claude-code, claude-code-plugin queries this for how ATNexusLab/tightship implements it: A workflow for AI coding agents, from requirement to release. Ships as a native Claude Code plugin (selected work: xtask, harnesses)",
+ "domain": "an agent working on ai-agents, claude-code, claude-code-plugin queries this for how ATNexusLab/tightship implements it: A workflow for AI coding agents, from requirement to release. Native plugin for Claude Code, Cursor, Antigravity CLI and Codex (selected work: xtask, harnesses)",
  "repos": [
   {
    "repo": "tightship",

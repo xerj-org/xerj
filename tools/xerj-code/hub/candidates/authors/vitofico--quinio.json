@@ -8,15 +8,15 @@
   {
    "repo": "quinio",
    "url": "https://github.com/vitofico/quinio",
-   "sha": "e9b0ae04c55ae7668ba16fc5fde04206fc14c539",
-   "licence": "Apache-2.0 (LICENSE file at pin e9b0ae04c55a, GitHub licence API 2026-12-14)",
+   "sha": "b1b9f170ca227e20bc83ee47e7233f7a2fdf33eb",
+   "licence": "Apache-2.0 (LICENSE file at pin b1b9f170ca22, GitHub licence API 2026-12-14)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-24T10:44Z",
     "consent_receipt": "42a690ad33b0",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-24T10:44Z (receipt 42a690ad33b0); pinned to the default-branch head. LICENSE file at pin e9b0ae04c55a detected as Apache-2.0 by the GitHub licence API on 2026-12-14; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-24T10:44Z (receipt 42a690ad33b0); pinned to the default-branch head. LICENSE file at pin b1b9f170ca22 detected as Apache-2.0 by the GitHub licence API on 2026-12-14; used under that licence with attribution."
    }
   }
  ]
