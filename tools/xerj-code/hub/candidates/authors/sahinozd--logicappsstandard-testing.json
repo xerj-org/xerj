@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C# queries this for how sahinozd/LogicAppsStandard.Testing implements it: This solution is an Azure Logic Apps Standard management and integration testing framework. It's a reusable toolkit that lets teams write au (selected work: tests, source)",
+ "domain": "an agent working on azure, bdd, csharp queries this for how sahinozd/LogicAppsStandard.Testing implements it: Testing framework for Azure Logic Apps Standard: write automated acceptance tests for workflows in Gherkin (Given/When/Then), and trigger wo (selected work: tests, source)",
  "repos": [
   {
    "repo": "LogicAppsStandard.Testing",
