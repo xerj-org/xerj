@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on database queries this for how HeliosDatabase/HeliosDB-Nano implements it: Embedded SQL database for local-first apps, AI memory, edge analytics, and developer workflows (selected work: src/protocol, tests, src/sql)",
+ "domain": "an agent working on database, ai-agents, baas queries this for how HeliosDatabase/HeliosDB-Nano implements it: PostgreSQL & MySQL-compatible single-binary database in Rust: 0.45ms zero-tax branching, 8x PG durable OLTP, PQ vectors, BM25, BaaS & MCP (selected work: src/protocol, tests, src/sql)",
  "repos": [
   {
    "repo": "HeliosDB-Nano",

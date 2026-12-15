@@ -8,15 +8,15 @@
   {
    "repo": "job-finder",
    "url": "https://github.com/sandeep-miriyala/job-finder",
-   "sha": "3bc7a466937c64b0a8180d181555a51f8c3db06d",
-   "licence": "author's permission (LICENSE at pin 3bc7a466937c: NOASSERTION; repository: NOASSERTION)",
+   "sha": "fea213d5648dd833aa1ac6da5724e11dba903784",
+   "licence": "author's permission (LICENSE at pin fea213d5648d: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-11T14:10Z",
     "consent_receipt": "2ebf663227ba",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-11T14:10Z (receipt 2ebf663227ba); pinned to the default-branch head. LICENSE at pin 3bc7a466937c: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-11T14:10Z (receipt 2ebf663227ba); pinned to the default-branch head. LICENSE at pin fea213d5648d: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-governance, agent-runtime, agent-to-agent queries this for how markus-global/markus implements it: The all-in-one AI workforce platform, to build AI agent teams. You are the boss (selected work: packages/comms, packages/shared)",
+ "domain": "an agent working on agent-governance, agent-runtime, agent-to-agent queries this for how markus-global/markus implements it: The all-in-one AI digital employees platform, to build AI agent teams. You are the boss (selected work: packages/comms, packages/shared)",
  "repos": [
   {
    "repo": "markus",
