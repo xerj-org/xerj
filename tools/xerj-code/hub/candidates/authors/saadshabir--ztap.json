@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on container-networking, ebpf, golang queries this for how saadshabir/ZTAP implements it: Experimental Linux node agent that uses per-container eBPF to enforce Kubernetes NetworkPolicy rules for IPv4 TCP and UDP traffic. Exports a (selected work: tools, the project root)",
+ "domain": "an agent working on container-networking, ebpf, golang queries this for how saadshabir/ZTAP implements it: Experimental Kubernetes NetworkPolicy enforcement agent for Linux using eBPF and cgroup v2. Supports atomic policy updates, restart-safe enf (selected work: tools, the project root)",
  "repos": [
   {
    "repo": "ZTAP",
