@@ -1,0 +1,23 @@
+{
+ "corpus": "davewalker5--shoalsim",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on agent-based-modeling, animal-behavior, boids queries this for how davewalker5/ShoalSim implements it: An interactive, agent-based simulation for exploring emergent collective behaviour in fish shoals and schools",
+ "repos": [
+  {
+   "repo": "ShoalSim",
+   "url": "https://github.com/davewalker5/ShoalSim",
+   "sha": "ef00906313cfae4af27463674bce777001b252cc",
+   "licence": "MIT (LICENSE file at pin ef00906313cf, GitHub licence API 2026-12-15)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-15T09:29Z",
+    "consent_receipt": "cfadc45f3a48",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-15T09:29Z (receipt cfadc45f3a48); pinned to the default-branch head. LICENSE file at pin ef00906313cf detected as MIT by the GitHub licence API on 2026-12-15; used under that licence with attribution."
+   }
+  }
+ ]
+}
