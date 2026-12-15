@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Go queries this for how pphboy/piwork implements it: An AI-native workspace where portable Works, evolvable Harnesses, and AI-operated Services come together (selected work: internal/cli, internal/webapp, internal/coreapp)",
+ "domain": "an agent working on agent-runtime, agentic-ai, ai queries this for how pphboy/piwork implements it: An AI-native workspace where portable Works, evolvable Harnesses, and AI-operated Services come together (selected work: internal/cli, internal/webapp, internal/coreapp)",
  "repos": [
   {
    "repo": "piwork",

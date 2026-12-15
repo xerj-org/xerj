@@ -1,9 +1,9 @@
 {
- "corpus": "codewithmubasher--calabrass",
+ "corpus": "mubasher-chaudhary--calabrass",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agentic-coding, ai-agents, ai-automation queries this for how CodewithMubasher/Calabrass implements it: Calabrass is a free, open-source personal AI agent built to run locally Chat with AI models, organize files in your local folders, and conne (selected work: Frontend, Backend)",
+ "domain": "an agent working on agentic-coding, ai-agents, ai-automation queries this for how mubasher-chaudhary/Calabrass implements it: Calabrass is a free, open-source personal AI agent built to run locally Chat with AI models, organize files in your local folders, and conne (selected work: Frontend, Backend)",
  "repos": [
   {
    "repo": "Calabrass",

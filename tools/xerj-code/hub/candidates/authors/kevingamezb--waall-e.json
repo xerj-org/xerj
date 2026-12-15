@@ -1,9 +1,9 @@
 {
- "corpus": "kevingamezb--wall-e-robot",
+ "corpus": "kevingamezb--waall-e",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Python queries this for how kevingamezb/wall-e-robot implements it: C\u00f3digo para robot Wall-E (selected work: app/pantallas, tests, app/widgets)",
+ "domain": "an agent working on Python queries this for how kevingamezb/Waall-E implements it: C\u00f3digo para el robot Waall E (selected work: app/pantallas, tests, app/widgets)",
  "repos": [
   {
    "repo": "wall-e-robot",
