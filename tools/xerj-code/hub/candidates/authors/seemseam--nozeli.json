@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent, agpl-3-0, ai queries this for how SeemSeam/nozeli implements it: Agent \u534f\u4f5c\u7f16\u8f91\u5de5\u4f5c\u53f0\uff1a\u9605\u8bfb\u3001\u6279\u6ce8\u3001\u7f16\u8f91\u3001\u5206\u5c4f\u4e0e\u53ef\u5ba1\u9605\u7684\u4efb\u52a1\u95ed\u73af\u3002Linux Alpha\u3002 (selected work: apps/desktop)",
+ "domain": "an agent working on agent, agpl-3-0, ai queries this for how SeemSeam/nozeli implements it: \u9762\u5411\u672c\u5730\u6587\u6863\u7684 AI \u534f\u4f5c\u7f16\u8f91\u5de5\u4f5c\u53f0\u3002\u641c\u7d22\u9879\u76ee\u6587\u4ef6\uff0c\u5728\u539f\u6587\u4e0a\u6279\u6ce8\u3001\u8ba8\u8bba\u548c\u7f16\u8f91\uff0c\u5ba1\u9605 Agent \u63d0\u4ea4\u7684\u62a5\u544a\u4e0e\u6587\u4ef6\u5dee\u5f02\u3002\u652f\u6301 Linux\u3001macOS \u548c Windows\u3002 (selected work: apps/desktop)",
  "repos": [
   {
    "repo": "nozeli",
