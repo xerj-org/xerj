@@ -8,15 +8,15 @@
   {
    "repo": "fakh-patches",
    "url": "https://github.com/amfakh/fakh-patches",
-   "sha": "edc0453462aed5d7eee315120bb066bf7dd353f9",
-   "licence": "GPL-3.0 (LICENSE file at pin edc0453462ae, GitHub licence API 2026-12-14)",
+   "sha": "b41f6416c65afa5f2f5f33c7df03456c071a646d",
+   "licence": "GPL-3.0 (LICENSE file at pin b41f6416c65a, GitHub licence API 2026-12-15)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-28T17:47Z",
     "consent_receipt": "7ef68f834bc7",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T17:47Z (receipt 7ef68f834bc7); pinned to the default-branch head. LICENSE file at pin edc0453462ae detected as GPL-3.0 by the GitHub licence API on 2026-12-14; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T17:47Z (receipt 7ef68f834bc7); pinned to the default-branch head. LICENSE file at pin b41f6416c65a detected as GPL-3.0 by the GitHub licence API on 2026-12-15; used under that licence with attribution."
    }
   }
  ]

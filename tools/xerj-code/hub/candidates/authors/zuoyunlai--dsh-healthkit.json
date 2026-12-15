@@ -8,15 +8,15 @@
   {
    "repo": "dsh-healthkit",
    "url": "https://github.com/zuoyunlai/dsh-healthkit",
-   "sha": "3ebc2eaf4218307e4e135098e356d31fe8b5b416",
-   "licence": "MIT (LICENSE file at pin 3ebc2eaf4218, GitHub licence API 2026-12-03)",
+   "sha": "bfd11c5486d4249d6b0a921b488e6984f053ec23",
+   "licence": "MIT (LICENSE file at pin bfd11c5486d4, GitHub licence API 2026-12-15)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-21T04:34Z",
     "consent_receipt": "87091ac4cc6e",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-21T04:34Z (receipt 87091ac4cc6e); pinned to the default-branch head. LICENSE file at pin 3ebc2eaf4218 detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-21T04:34Z (receipt 87091ac4cc6e); pinned to the default-branch head. LICENSE file at pin bfd11c5486d4 detected as MIT by the GitHub licence API on 2026-12-15; used under that licence with attribution."
    }
   }
  ]
