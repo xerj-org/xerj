@@ -2,7 +2,7 @@
  "corpus": "alergeek-ventures--firmowid",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
+ "shelf": "AI",
  "domain": "an agent working on elixir, invoicing, ksef queries this for how Alergeek-Ventures/firmowid implements it: Open-source system for Polish businesses: KSeF e-invoicing, automatic bank transaction matching, and time tracking (selected work: lib/firmowid)",
  "repos": [
   {
