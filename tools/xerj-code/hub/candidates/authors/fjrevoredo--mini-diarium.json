@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "CRYPTO",
- "domain": "an agent working on journaling, open-source, privacy queries this for how fjrevoredo/mini-diarium implements it: A local-only journal with serious encryption. Free, open source, and never touches the internet (selected work: src/components, src/state, src/lib)",
+ "domain": "an agent working on journaling, open-source, privacy queries this for how fjrevoredo/mini-diarium implements it: Fenmark (formerly Mini Diarium): a local-only journal with serious encryption. Free, open source, and never touches the internet (selected work: src/components, src/state, src/lib)",
  "repos": [
   {
    "repo": "mini-diarium",

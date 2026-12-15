@@ -8,15 +8,15 @@
   {
    "repo": "OKF-Todo",
    "url": "https://github.com/dalby-md/OKF-Todo",
-   "sha": "380b378caba40d8f3291c1c2e15d6590fbd03f92",
-   "licence": "MIT (LICENSE file at pin 380b378caba4, GitHub licence API 2026-12-15)",
+   "sha": "ed7ef6ca207e398be92b0131c2dc7e510dfa64ef",
+   "licence": "MIT (LICENSE file at pin ed7ef6ca207e, GitHub licence API 2026-12-15)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-20T07:06Z",
     "consent_receipt": "67e361c45196",
-    "note": "Inclusion consented by the commit author by email at 2026-10-20T07:06Z (receipt 67e361c45196); selected commit 380b378caba4: \"v101\". LICENSE file at pin 380b378caba4 detected as MIT by the GitHub licence API on 2026-12-15; used under that licence with attribution. Pinned to head 380b378caba4 (contains the selected commit): the LICENSE at the selected commit was AGPL-3.0."
+    "note": "Inclusion consented by the commit author by email at 2026-10-20T07:06Z (receipt 67e361c45196); selected commit ed7ef6ca207e: \"v101\". LICENSE file at pin ed7ef6ca207e detected as MIT by the GitHub licence API on 2026-12-15; used under that licence with attribution. Pinned to head ed7ef6ca207e (contains the selected commit): the LICENSE at the selected commit was AGPL-3.0."
    }
   }
  ]
