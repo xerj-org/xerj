@@ -8,15 +8,15 @@
   {
    "repo": "AuroraRMG",
    "url": "https://github.com/sany86russ/AuroraRMG",
-   "sha": "46398899514f1c934289819b78a624ebefe8a195",
-   "licence": "MIT (LICENSE file at pin 46398899514f, GitHub licence API 2026-11-23)",
+   "sha": "5a38ae8e24c08f9135e823434648fcdd29c5bd13",
+   "licence": "MIT (LICENSE file at pin 5a38ae8e24c0, GitHub licence API 2026-12-15)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-06T09:03Z",
     "consent_receipt": "8b2bdba2a200",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T09:03Z (receipt 8b2bdba2a200); pinned to the default-branch head. LICENSE file at pin 46398899514f detected as MIT by the GitHub licence API on 2026-11-23; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T09:03Z (receipt 8b2bdba2a200); pinned to the default-branch head. LICENSE file at pin 5a38ae8e24c0 detected as MIT by the GitHub licence API on 2026-12-15; used under that licence with attribution."
    }
   }
  ]

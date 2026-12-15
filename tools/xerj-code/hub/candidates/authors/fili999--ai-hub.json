@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-skill, agents, ai queries this for how Fili999/ai-hub implements it: One hub for your AI coding agents, skills and workflows: write them once, install them into Claude Code, Codex, Antigravity CLI and local mo (selected work: tests, scripts, ui)",
+ "domain": "an agent working on agent-skill, agents, ai queries this for how Fili999/ai-hub implements it: Context engineering & multi-tool hub for AI coding agents, skills and workflows: Unix VFS, ROM/RAM/SSD memory, progressive disclosure, model (selected work: tests, scripts, ui)",
  "repos": [
   {
    "repo": "ai-hub",
