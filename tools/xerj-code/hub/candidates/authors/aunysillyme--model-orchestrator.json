@@ -8,15 +8,15 @@
   {
    "repo": "model-orchestrator",
    "url": "https://github.com/aunysillyme/model-orchestrator",
-   "sha": "fe621667809c7bbbab93b3a75197278edb288ab9",
-   "licence": "MIT (LICENSE file at pin fe621667809c, GitHub licence API 2026-12-13)",
+   "sha": "b8c31f4c3c0cf052d28632490cb2398adb803d02",
+   "licence": "MIT (LICENSE file at pin b8c31f4c3c0c, GitHub licence API 2026-12-15)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-10T18:37Z",
     "consent_receipt": "91927323e7fd",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-10T18:37Z (receipt 91927323e7fd); pinned to the default-branch head. LICENSE file at pin fe621667809c detected as MIT by the GitHub licence API on 2026-12-13; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-10T18:37Z (receipt 91927323e7fd); pinned to the default-branch head. LICENSE file at pin b8c31f4c3c0c detected as MIT by the GitHub licence API on 2026-12-15; used under that licence with attribution."
    }
   }
  ]
