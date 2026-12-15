@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on app-router, i18n, nextjs queries this for how joaoclaudioprestes/Portfolio implements it: Personal portfolio \u2014 projects, career timeline, and live GitHub stats. Bilingual PT/EN. Next.js 16 \u00b7 React 19 \u00b7 Tailwind v4 (selected work: src/components, src/content, src/app)",
+ "domain": "an agent working on app-router, i18n, nextjs queries this for how joaoclaudioprestes/Portfolio implements it: Personal portfolio: projects, career timeline and live GitHub stats, bilingual PT/EN, built with Next.js 16, React 19 and Tailwind v4 (selected work: src/components, src/content, src/app)",
  "repos": [
   {
    "repo": "Portfolio",
