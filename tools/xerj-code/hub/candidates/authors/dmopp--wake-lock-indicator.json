@@ -8,15 +8,15 @@
   {
    "repo": "wake-lock-indicator",
    "url": "https://github.com/dMopp/wake-lock-indicator",
-   "sha": "4b05f4d03eee2e90c283bb381dc4b3809f938d29",
-   "licence": "MIT (LICENSE file at pin 4b05f4d03eee, GitHub licence API 2026-12-09)",
+   "sha": "257cee314c6417deea566db10301a68cf936356b",
+   "licence": "MIT (LICENSE file at pin 257cee314c64, GitHub licence API 2026-12-15)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T20:24Z",
     "consent_receipt": "12a5caffa149",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T20:24Z (receipt 12a5caffa149); pinned to the default-branch head. LICENSE file at pin 4b05f4d03eee detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T20:24Z (receipt 12a5caffa149); pinned to the default-branch head. LICENSE file at pin 257cee314c64 detected as MIT by the GitHub licence API on 2026-12-15; used under that licence with attribution."
    }
   }
  ]

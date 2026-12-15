@@ -9,14 +9,14 @@
    "repo": "Mirlow",
    "url": "https://github.com/franciscogfsm/Mirlow",
    "sha": "e1a6815ebbfd00d32278ab075c9ee0ca7b5e389c",
-   "licence": "GPL-3.0 (LICENSE file at pin e1a6815ebbfd, GitHub licence API 2026-10-24)",
+   "licence": "author's permission (LICENSE at pin e1a6815ebbfd: GPL-3.0; repository: NOASSERTION)",
    "review": {
     "spdx": "GPL-3.0",
-    "use": "approach-only",
+    "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-19T09:03Z",
     "consent_receipt": "afba8e6c7c9e",
-    "note": "Inclusion consented by the commit author by email at 2026-10-19T09:03Z (receipt afba8e6c7c9e); selected commit e1a6815ebbfd: \"mroe imrpvoments\". LICENSE file at pin e1a6815ebbfd detected as GPL-3.0 by the GitHub licence API on 2026-10-24; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-19T09:03Z (receipt afba8e6c7c9e); selected commit e1a6815ebbfd: \"mroe imrpvoments\". LICENSE at pin e1a6815ebbfd: GPL-3.0 (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]
