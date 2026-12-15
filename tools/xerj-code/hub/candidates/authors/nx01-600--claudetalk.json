@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on claude-code, claude-code-plugin, dictation queries this for how nx01-600/claudeTalk implements it: Voice for Claude Code on Windows, native Rust: Claude talks back (a voice per session, glass player to pause, skip or stop it), local Whispe (selected work: native)",
+ "domain": "an agent working on claude-code, claude-code-plugin, dictation queries this for how nx01-600/claudeTalk implements it: Voice for Claude Code on Windows: talk mode (Claude speaks, a voice per session), local Whisper dictation that ends on silence, a key tap or (selected work: native)",
  "repos": [
   {
    "repo": "claudeTalk",
