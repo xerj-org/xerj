@@ -8,15 +8,15 @@
   {
    "repo": "stewart",
    "url": "https://github.com/ilyamiro/stewart",
-   "sha": "69b404c6bea298686c90b31f8bf3e0cae9614b66",
-   "licence": "AGPL-3.0 (LICENSE file at pin 69b404c6bea2, GitHub licence API 2026-12-15)",
+   "sha": "9d3f69db98b231ec77336aa52a683a1c6e636e39",
+   "licence": "AGPL-3.0 (LICENSE file at pin 9d3f69db98b2, GitHub licence API 2026-12-15)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-12T20:50Z",
     "consent_receipt": "c269d466f4b7",
-    "note": "Inclusion consented by the commit author by email at 2026-10-12T20:50Z (receipt c269d466f4b7); selected commit 69b404c6bea2: \"feat(gui): display dynamic user prompt and voice assistant response i\u2026\". LICENSE file at pin 69b404c6bea2 detected as AGPL-3.0 by the GitHub licence API on 2026-12-15; used under that licence with attribution. Pinned to head 69b404c6bea2 (contains the selected commit): the LICENSE at the selected commit was Apache-2.0."
+    "note": "Inclusion consented by the commit author by email at 2026-10-12T20:50Z (receipt c269d466f4b7); selected commit 9d3f69db98b2: \"feat(gui): display dynamic user prompt and voice assistant response i\u2026\". LICENSE file at pin 9d3f69db98b2 detected as AGPL-3.0 by the GitHub licence API on 2026-12-15; used under that licence with attribution. Pinned to head 9d3f69db98b2 (contains the selected commit): the LICENSE at the selected commit was Apache-2.0."
    }
   }
  ]

@@ -2,8 +2,8 @@
  "corpus": "beydah--voice-clone-f5-tts-tr",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on f5-tts, text-to-speech, turkish queries this for how beydah/voice-clone-f5-tts-tr implements it: Run zero-shot Turkish voice cloning and speech synthesis experiments with the F5-TTS toolkit (selected work: source, tests)",
+ "shelf": "AI",
+ "domain": "an agent working on f5-tts, text-to-speech, turkish queries this for how beydah/voice-clone-f5-tts-tr implements it: Zero-shot Turkish voice cloning in 10s with F5-TTS Flow Matching, Turkish text normalizer, audio QA, CLI, Gradio UI & Colab T4 notebooks (selected work: source, tests)",
  "repos": [
   {
    "repo": "voice-clone_f5-tts_tr",

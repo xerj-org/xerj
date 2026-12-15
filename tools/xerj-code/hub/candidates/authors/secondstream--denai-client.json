@@ -8,15 +8,15 @@
   {
    "repo": "DenAI-client",
    "url": "https://github.com/SecondStream/DenAI-client",
-   "sha": "cbfbd243d6ebf3c38b5de92abfb30ede6fc7d728",
-   "licence": "GPL-3.0 (LICENSE file at pin cbfbd243d6eb, GitHub licence API 2026-12-15)",
+   "sha": "22c1de4df57836ed7e71a7a4a9ff6f690c788bdf",
+   "licence": "GPL-3.0 (LICENSE file at pin 22c1de4df578, GitHub licence API 2026-12-15)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-13T16:51Z",
     "consent_receipt": "76122be68579",
-    "note": "Inclusion consented by the commit author by email at 2026-11-13T16:51Z (receipt 76122be68579); selected commit cbfbd243d6eb: \"Rebuilding lorebooks when changing the embedding model\". LICENSE file at pin cbfbd243d6eb detected as GPL-3.0 by the GitHub licence API on 2026-12-15; used under that licence with attribution. Pinned to head cbfbd243d6eb (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-13T16:51Z (receipt 76122be68579); selected commit 22c1de4df578: \"Rebuilding lorebooks when changing the embedding model\". LICENSE file at pin 22c1de4df578 detected as GPL-3.0 by the GitHub licence API on 2026-12-15; used under that licence with attribution. Pinned to head 22c1de4df578 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
