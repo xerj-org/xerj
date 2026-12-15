@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on JavaScript queries this for how linuser/zabbix-network-topology implements it: linuser/zabbix-network-topology (JavaScript) (selected work: tools, assets, actions)",
+ "domain": "an agent working on JavaScript queries this for how linuser/zabbix-network-topology implements it: Interactive network-topology map for Zabbix \u2014 a frontend module (Monitoring \u2192 Network Topology) that builds the map from LLDP/CDP, FDB, OSPF (selected work: tools, assets, actions)",
  "repos": [
   {
    "repo": "zabbix-network-topology",

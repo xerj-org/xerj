@@ -8,15 +8,15 @@
   {
    "repo": "HexShard-messenger",
    "url": "https://github.com/Ventaxis/HexShard-messenger",
-   "sha": "9518e6a6e97656a34987df714d0f6dca20329851",
-   "licence": "MIT (LICENSE file at pin 9518e6a6e976, GitHub licence API 2026-12-15)",
+   "sha": "4474778473722577ff03b03acfe7120b975f9b00",
+   "licence": "MIT (LICENSE file at pin 447477847372, GitHub licence API 2026-12-15)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T09:11Z",
     "consent_receipt": "c4f56e7dde25",
-    "note": "Inclusion consented by the commit author by email at 2026-11-07T09:11Z (receipt c4f56e7dde25); selected commit 9518e6a6e976: \"feat: improve security, messaging, and storage logic\". LICENSE file at pin 9518e6a6e976 detected as MIT by the GitHub licence API on 2026-12-15; used under that licence with attribution. Pinned to head 9518e6a6e976 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-07T09:11Z (receipt c4f56e7dde25); selected commit 447477847372: \"feat: improve security, messaging, and storage logic\". LICENSE file at pin 447477847372 detected as MIT by the GitHub licence API on 2026-12-15; used under that licence with attribution. Pinned to head 447477847372 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

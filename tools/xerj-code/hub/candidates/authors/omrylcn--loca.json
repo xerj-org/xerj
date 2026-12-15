@@ -8,15 +8,15 @@
   {
    "repo": "loca",
    "url": "https://github.com/omrylcn/loca",
-   "sha": "2106847110c538d60ef066141cdf2e4a6faf4467",
-   "licence": "AGPL-3.0 (LICENSE file at pin 2106847110c5, GitHub licence API 2026-12-15)",
+   "sha": "b5384017eb5fd226c4b39abbeb0ab4892ed03926",
+   "licence": "AGPL-3.0 (LICENSE file at pin b5384017eb5f, GitHub licence API 2026-12-15)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-11T21:10Z",
     "consent_receipt": "55b69994897c",
-    "note": "Inclusion consented by the commit author by email at 2026-10-11T21:10Z (receipt 55b69994897c); selected commit 2106847110c5: \"fix(runtime): relay final replies for steered attention (v0.12.3)\". LICENSE file at pin 2106847110c5 detected as AGPL-3.0 by the GitHub licence API on 2026-12-15; used under that licence with attribution. Pinned to head 2106847110c5 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-11T21:10Z (receipt 55b69994897c); selected commit b5384017eb5f: \"fix(runtime): relay final replies for steered attention (v0.12.3)\". LICENSE file at pin b5384017eb5f detected as AGPL-3.0 by the GitHub licence API on 2026-12-15; used under that licence with attribution. Pinned to head b5384017eb5f (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]
