@@ -8,15 +8,15 @@
   {
    "repo": "QAT-Kits",
    "url": "https://github.com/eraevous/QAT-Kits",
-   "sha": "37cef6c0ead69d839547cf75325ae0bd282b7a27",
-   "licence": "author's permission (LICENSE at pin 37cef6c0ead6: NONE; repository: none)",
+   "sha": "519bad6252ded75d118ed3dacd1a0f9ded0edeb1",
+   "licence": "author's permission (LICENSE at pin 519bad6252de: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-12T17:12Z",
     "consent_receipt": "7f86761336e6",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-12T17:12Z (receipt 7f86761336e6); pinned to the default-branch head. LICENSE at pin 37cef6c0ead6: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-12T17:12Z (receipt 7f86761336e6); pinned to the default-branch head. LICENSE at pin 519bad6252de: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]

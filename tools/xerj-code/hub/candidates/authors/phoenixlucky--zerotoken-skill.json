@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-discipline, ai-workflow, context-optimization queries this for how phoenixlucky/zerotoken-skill implements it: \u8ba9 Agent \u9ad8\u6548\u53c8\u5b88\u7eaa\u5f8b \u2014 \u4e0d\u6b62\u7701 token\uff1aZeroToken \u538b\u7f29\u65e0\u6548\u4e0a\u4e0b\u6587/\u63a8\u7406/\u8f93\u51fa\uff1b\u5c09\u7f2d\u5b50\u5341\u539f\u5219\u7ea6\u675f\u6743\u9650\u8fb9\u754c\u3001\u5355\u4e00\u6307\u4ee4\u3001\u5148\u8c0b\u540e\u52a8\u3001\u9a8c\u8bc1\u5148\u4e8e\u7ed3\u675f\uff1b\u9644 Unicode \u7f16\u7801\u89c4\u8303\u3001\u641c\u7d22\u89c4\u8303\u3001\u516d\u79cd\u4efb\u52a1\u6a21\u5f0f\u3002More than token savings: ZeroTok (selected work: scripts, the project root)",
+ "domain": "an agent working on agent-discipline, ai-workflow, context-optimization queries this for how phoenixlucky/zerotoken-skill implements it: ZeroToken \u5e2e\u52a9 AI \u7f16\u7a0b\u52a9\u624b\u6309\u9700\u8bfb\u53d6\u4ee3\u7801\u548c\u65e5\u5fd7\uff0c\u51cf\u5c11\u91cd\u590d\u8c03\u7528\uff0c\u8282\u7701 token\u3002\u6309\u6539\u52a8\u8303\u56f4\u505a\u9a8c\u8bc1\uff0c\u6309\u4f60\u7684\u8981\u6c42\u5c55\u5f00\u89e3\u91ca\uff0c\u652f\u6301\u8de8\u4f1a\u8bdd\u590d\u7528\u9879\u76ee\u6807\u7b7e\u3002 | A skill for coding agents to reduce redundant context and to (selected work: scripts, the project root)",
  "repos": [
   {
    "repo": "zerotoken-skill",
