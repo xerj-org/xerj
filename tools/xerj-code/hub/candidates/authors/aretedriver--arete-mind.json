@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, local-first, python queries this for how AreteDriver/arete-mind implements it: Arete Mind (formerly Animus) is a local-first AI environment with persistent memory, governed agent workflows, and user control (selected work: scripts, packages/core, tools)",
+ "domain": "an agent working on ai, local-first, python queries this for how AreteDriver/arete-mind implements it: Retired research project. Arete Mind (formerly Animus) explored local AI workflows, persistent memory and independent verification (selected work: scripts, packages/core, tools)",
  "repos": [
   {
    "repo": "animus",
