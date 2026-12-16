@@ -8,15 +8,15 @@
   {
    "repo": "informatics",
    "url": "https://github.com/clockerka/informatics",
-   "sha": "4357f2df9904949dab4cacb8ed1aa742383bd6a9",
-   "licence": "MIT (LICENSE file at pin 4357f2df9904, GitHub licence API 2026-12-16)",
+   "sha": "08a8f531c42f421eaf861d705649cd7eec2cbe61",
+   "licence": "MIT (LICENSE file at pin 08a8f531c42f, GitHub licence API 2026-12-16)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-18T06:26Z",
     "consent_receipt": "3ffc3652ad2d",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-18T06:26Z (receipt 3ffc3652ad2d); pinned to the default-branch head. LICENSE file at pin 4357f2df9904 detected as MIT by the GitHub licence API on 2026-12-16; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-18T06:26Z (receipt 3ffc3652ad2d); pinned to the default-branch head. LICENSE file at pin 08a8f531c42f detected as MIT by the GitHub licence API on 2026-12-16; used under that licence with attribution."
    }
   }
  ]

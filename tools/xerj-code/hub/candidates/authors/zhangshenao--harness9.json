@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Go queries this for how ZhangShenao/harness9 implements it: Local-First \u00b7 \u8f7b\u91cf\u7ea7 \u00b7 \u529f\u80fd\u5b8c\u5907 \u00b7 \u751f\u4ea7\u53ef\u7528\u7684\u901a\u7528 Agent \u6846\u67b6 (selected work: scratch, internal/memory, internal/engine)",
+ "domain": "an agent working on agent-harness, agent-runtime, ai-agent queries this for how ZhangShenao/harness9 implements it: Local-first, lightweight, production-ready Go Agent Harness \u2014 native Sandbox, MCP, OpenTelemetry, and 88.7% SWE-bench Lite (selected work: scratch, internal/memory, internal/engine)",
  "repos": [
   {
    "repo": "harness9",
