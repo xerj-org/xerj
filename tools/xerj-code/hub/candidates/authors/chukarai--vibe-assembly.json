@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, free-ai, multi-agent queries this for how ChukarAI/Vibe_Assembly implements it: Vibe Assembly - zero-dollar, infinite-context vibe coding architecture. Pure-Rust multi-agent harness with hash-anchored patches, non-pollut (selected work: crates/va-cli, crates/va-harness, crates/va-core)",
+ "domain": "an agent working on ai, free-ai, multi-agent queries this for how ChukarAI/Vibe_Assembly implements it: Vibe Assembly - pure-Rust multi-agent coding harness. Human desktop GUI + CLI and an MCP-first agent binary other agents can drive, one shar (selected work: crates/va-cli, crates/va-harness, crates/va-core)",
  "repos": [
   {
    "repo": "Vibe_Assembly",
