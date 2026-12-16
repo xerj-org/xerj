@@ -1,9 +1,9 @@
 {
- "corpus": "hyper-proj--hyper",
+ "corpus": "roolrz--hyper",
  "cloned_at": null,
  "status": "draft",
- "shelf": "NET",
- "domain": "an agent working on code queries this for how HypeR-Proj/HypeR implements it: HypeR operating system: documentation, quick start and workspace setup helper (selected work: kernel, sdk, app/memstat)",
+ "shelf": "API",
+ "domain": "an agent working on hypervisor, os queries this for how roolrz/HypeR implements it: A Type-1 hypervisor for native real-time tasks and virtual machines https://roolrz.github.io/HypeR/ (selected work: kernel, sdk, app/memstat)",
  "repos": [
   {
    "repo": "HypeR",
