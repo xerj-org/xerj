@@ -1,9 +1,9 @@
 {
- "corpus": "huyedits--symbio",
+ "corpus": "thepowerofcoal--symbio",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent, self-hosted, self-learning queries this for how huyedits/Symbio implements it: Symbio is a self fine tuning AI agent that gives power to users through seamless interaction with their machines. This flexible system adapt (selected work: symbio, tests)",
+ "domain": "an agent working on agent, self-hosted, self-learning queries this for how thepowerofcoal/Symbio implements it: Symbio is a self fine tuning AI agent that gives power to users through seamless interaction with their machines. This flexible system adapt (selected work: symbio, tests)",
  "repos": [
   {
    "repo": "Symbio",

@@ -8,15 +8,15 @@
   {
    "repo": "clean-architecture-android",
    "url": "https://github.com/Nerojust/clean-architecture-android",
-   "sha": "c96804b104f99d059a0d75d79bf308f8a02ae90e",
-   "licence": "MIT (LICENSE file at pin c96804b104f9, GitHub licence API 2026-12-14)",
+   "sha": "3d92fd071e9d344e3e537a2a4731b325bd5d9bcd",
+   "licence": "MIT (LICENSE file at pin 3d92fd071e9d, GitHub licence API 2026-12-16)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T08:19Z",
     "consent_receipt": "5937307bcb39",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T08:19Z (receipt 5937307bcb39); pinned to the default-branch head. LICENSE file at pin c96804b104f9 detected as MIT by the GitHub licence API on 2026-12-14; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T08:19Z (receipt 5937307bcb39); pinned to the default-branch head. LICENSE file at pin 3d92fd071e9d detected as MIT by the GitHub licence API on 2026-12-16; used under that licence with attribution."
    }
   }
  ]

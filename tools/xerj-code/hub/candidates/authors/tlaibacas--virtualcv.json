@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how tlaibacas/VirtualCV implements it: tlaibacas/VirtualCV (TypeScript) (selected work: frontend)",
+ "domain": "an agent working on code queries this for how tlaibacas/VirtualCV implements it: tlaibacas/VirtualCV (code) (selected work: frontend)",
  "repos": [
   {
    "repo": "VirtualCV",
