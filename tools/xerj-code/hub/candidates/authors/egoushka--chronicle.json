@@ -8,15 +8,15 @@
   {
    "repo": "chronicle",
    "url": "https://github.com/Egoushka/chronicle",
-   "sha": "86bf1675b5093284ef020bfff755cf22d74bf5e4",
-   "licence": "Apache-2.0 (LICENSE file at pin 86bf1675b509, GitHub licence API 2026-12-15)",
+   "sha": "636ae859195f928b0c9c459233346a1a070b6c17",
+   "licence": "Apache-2.0 (LICENSE file at pin 636ae859195f, GitHub licence API 2026-12-16)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T15:00Z",
     "consent_receipt": "7b3501c79dfb",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 7b3501c79dfb); pinned to the default-branch head. LICENSE file at pin 86bf1675b509 detected as Apache-2.0 by the GitHub licence API on 2026-12-15; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 7b3501c79dfb); pinned to the default-branch head. LICENSE file at pin 636ae859195f detected as Apache-2.0 by the GitHub licence API on 2026-12-16; used under that licence with attribution."
    }
   }
  ]

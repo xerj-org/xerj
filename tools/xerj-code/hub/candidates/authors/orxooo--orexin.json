@@ -2,8 +2,8 @@
  "corpus": "orxooo--orexin",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on apple-silicon, automation, clamshell-mode queries this for how Orxooo/Orexin implements it: A native macOS power terminal. Keep your Mac awake, work with the lid closed, and let it rest when the job is done (selected work: Tests, Sources, the project root)",
+ "shelf": "AI",
+ "domain": "an agent working on apple-silicon, automation, clamshell-mode queries this for how Orxooo/Orexin implements it: Keep your Mac awake while Claude Code, Codex, builds or downloads run, even with the lid closed. AI Mode detects agent activity and lets you (selected work: Tests, Sources, the project root)",
  "repos": [
   {
    "repo": "Orexin",
