@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how metergraph/cli implements it: The Metergraph CLI for agent setup, connection diagnostics, and workspace workflows (selected work: src, test, scripts)",
+ "domain": "an agent working on cli, developer-tools, fine-tuning queries this for how metergraph/cli implements it: Replay LLM traces, build local evals, train and export small classifiers, and connect to MeterGraph (selected work: src, test, scripts)",
  "repos": [
   {
    "repo": "cli",
