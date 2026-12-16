@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how NotifAI-USTC/NotifAI implements it: NotifAI-USTC/NotifAI (TypeScript) (selected work: src/components, tests)",
+ "domain": "an agent working on Dart queries this for how NotifAI-USTC/NotifAI implements it: NotifAI-USTC/NotifAI (Dart) (selected work: src/components, tests)",
  "repos": [
   {
    "repo": "NotifAI",

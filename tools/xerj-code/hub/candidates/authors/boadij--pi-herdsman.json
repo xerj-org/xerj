@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, herdr, multi-agent queries this for how boadij/pi-herdsman implements it: AI coding agent swarms, asynchronous subagents and multi-agent fleet orchestration for Pi. Run parallel coding agents and coordinate entire  (selected work: extension, scripts)",
+ "domain": "an agent working on ai-agents, herdr, multi-agent queries this for how boadij/pi-herdsman implements it: Asynchronous subagents and multi-agent orchestration for the Pi coding agent. Delegate background tasks, coordinate AI agent swarms and mana (selected work: extension, scripts)",
  "repos": [
   {
    "repo": "pi-herdsman",

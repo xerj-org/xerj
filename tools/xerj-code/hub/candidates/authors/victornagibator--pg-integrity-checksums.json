@@ -8,15 +8,15 @@
   {
    "repo": "pg_checksums",
    "url": "https://github.com/VictorNagibator/pg_checksums",
-   "sha": "f4ab20ca8702556f97e0c054f9bf9c294e8796fa",
-   "licence": "PostgreSQL (LICENSE file at pin f4ab20ca8702, GitHub licence API 2026-12-15)",
+   "sha": "8cf3b9f557790cbd28334f6600f5439c9a6a38be",
+   "licence": "PostgreSQL (LICENSE file at pin 8cf3b9f55779, GitHub licence API 2026-12-16)",
    "review": {
     "spdx": "PostgreSQL",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-18T14:19Z",
     "consent_receipt": "d96052e7c5f8",
-    "note": "Inclusion consented by the commit author by email at 2026-10-18T14:19Z (receipt d96052e7c5f8); selected commit f4ab20ca8702: \"Add support for partitioned tables\". LICENSE file at pin f4ab20ca8702 detected as PostgreSQL by the GitHub licence API on 2026-12-15; used under that licence with attribution. Pinned to head f4ab20ca8702 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-18T14:19Z (receipt d96052e7c5f8); selected commit 8cf3b9f55779: \"Add support for partitioned tables\". LICENSE file at pin 8cf3b9f55779 detected as PostgreSQL by the GitHub licence API on 2026-12-16; used under that licence with attribution. Pinned to head 8cf3b9f55779 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]
