@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xerj.org/schema/math-canon-record.json",
+  "title": "math-reference-canon record",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "kind",
+    "body",
+    "body_policy",
+    "aliases",
+    "wikidata_qid",
+    "msc_branch",
+    "msc_codes",
+    "msc_method",
+    "record_licence",
+    "origin_sources",
+    "origin_ids",
+    "urls",
+    "attribution",
+    "qid_conflict"
+  ],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "title": {"type": "string"},
+    "kind": {"enum": ["theorem", "lemma", "proposition", "corollary", "conjecture", "definition"]},
+    "body_policy": {"enum": ["licensed-excerpt", "locator-only"]},
+    "msc_branch": {"type": "string"},
+    "msc_codes": {"type": "array", "items": {"type": "string"}},
+    "origin_sources": {
+      "type": "array",
+      "items": {"enum": ["nlab", "kerodon", "planetmath", "wikipedia", "proofwiki", "eom"]}
+    },
+    "qid_conflict": {"type": "boolean"}
+  }
+}

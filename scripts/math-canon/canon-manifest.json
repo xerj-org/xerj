@@ -1,0 +1,1035 @@
+{
+  "generated_at": "2026-12-01T09:53:05+00:00",
+  "pack": "math-reference-canon",
+  "deduplicated_total": 12073,
+  "multi_source_records": 537,
+  "pairwise_overlap": {
+    "nlab|planetmath": 120,
+    "nlab|wikipedia": 232,
+    "planetmath|wikipedia": 387
+  },
+  "alias_merges": 286,
+  "alias_qid_vetoes": 4,
+  "by_msc_branch": {
+    "00": 76,
+    "01": 89,
+    "03": 502,
+    "05": 193,
+    "06": 156,
+    "08": 50,
+    "11": 758,
+    "12": 150,
+    "13": 216,
+    "14": 132,
+    "15": 299,
+    "16": 217,
+    "17": 68,
+    "18": 3462,
+    "19": 4,
+    "20": 361,
+    "22": 44,
+    "26": 271,
+    "28": 123,
+    "30": 166,
+    "31": 13,
+    "32": 77,
+    "33": 36,
+    "34": 61,
+    "35": 21,
+    "37": 55,
+    "39": 10,
+    "40": 165,
+    "41": 16,
+    "42": 25,
+    "43": 8,
+    "44": 17,
+    "45": 2,
+    "46": 185,
+    "47": 51,
+    "49": 9,
+    "51": 336,
+    "52": 29,
+    "53": 132,
+    "54": 359,
+    "55": 119,
+    "57": 50,
+    "58": 20,
+    "60": 169,
+    "62": 76,
+    "65": 31,
+    "68": 150,
+    "70": 1,
+    "78": 1,
+    "81": 17,
+    "82": 1,
+    "83": 2,
+    "86": 1,
+    "90": 3,
+    "91": 23,
+    "92": 4,
+    "93": 10,
+    "94": 26,
+    "97": 12,
+    "unclassified": 2413
+  },
+  "by_kind": {
+    "conjecture": 230,
+    "corollary": 1287,
+    "definition": 4967,
+    "lemma": 414,
+    "proposition": 1200,
+    "theorem": 3975
+  },
+  "by_msc_method": {
+    "keyword:adjoint-functor": 3,
+    "keyword:category": 12,
+    "keyword:combinatorics": 4,
+    "keyword:complex-analysis": 5,
+    "keyword:geometry": 24,
+    "keyword:group-theory": 3,
+    "keyword:linear-algebra": 3,
+    "keyword:logic": 1,
+    "keyword:manifold": 5,
+    "keyword:number-theory": 6,
+    "keyword:probability": 6,
+    "keyword:stokes": 2,
+    "keyword:topology": 15,
+    "keyword:yoneda": 7,
+    "source": 6231,
+    "source-repo": 84,
+    "unclassified": 2413,
+    "wikidata": 4,
+    "work-domain": 3245
+  },
+  "msc_catalog": {
+    "licence": "CC-BY-NC-SA-4.0",
+    "source_url": "https://msc2020.org/MSC_2020.csv",
+    "source_sha256": "f7c889354c202551fe01f89bad2ae95ccadec4c57ac1f6f9de38bbd658d3c78c",
+    "branches": 63
+  },
+  "sources": {
+    "nlab": {
+      "outcome": "ok",
+      "licence": "nlab-no-formal-licence",
+      "licence_note": "The nLab home page says there is currently no consensus on a formal licence. Entries are titles, stable URLs, and a kind taken from the title. Page prose is not stored. A show page is read only to notice a single Wikipedia or Wikidata subject link.",
+      "access": {
+        "outcome": "ok",
+        "attempts": [
+          {
+            "url": "https://ncatlab.org/nlab/all_pages",
+            "final_url": "https://ncatlab.org/nlab/all_pages",
+            "http_status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 2139185,
+            "error": null
+          }
+        ]
+      },
+      "raw_count": 20820,
+      "theorem_like_count": 595,
+      "show_pages_fetched": 595,
+      "show_page_errors": 0,
+      "show_page_error_samples": [],
+      "robots": "https://ncatlab.org/robots.txt allows /nlab/all_pages and /nlab/show/",
+      "seconds": 1.514
+    },
+    "kerodon": {
+      "outcome": "ok",
+      "complete": true,
+      "licence": "kerodon-all-rights-reserved",
+      "licence_note": "https://kerodon.net/about identifies Kerodon as an online textbook by Jacob Lurie and states no open licence. Records are tag, kind, identifier, section heading, and URL. Statement sentences are not stored. Every entry is filed under MSC 18-XX with method work-domain because Kerodon is a textbook on categorical homotopy theory and tags do not carry per-item MSC codes.",
+      "access": {
+        "outcome": "ok",
+        "attempts": [
+          {
+            "url": "https://kerodon.net/robots.txt",
+            "final_url": "https://kerodon.net/robots.txt",
+            "http_status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 121,
+            "error": null
+          },
+          {
+            "url": "https://kerodon.net/tag/0000",
+            "final_url": "https://kerodon.net/tag/0000",
+            "http_status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 50359,
+            "error": null
+          },
+          {
+            "url": "https://kerodon.net/",
+            "final_url": "https://kerodon.net/",
+            "http_status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 7791,
+            "error": null
+          }
+        ]
+      },
+      "raw_count": 7239,
+      "theorem_like_count": 3245,
+      "environment_mentions": 14625,
+      "pages_fetched": 8189,
+      "pages_queued": 8189,
+      "page_cap": 25000,
+      "fetch_errors": 0,
+      "fetch_error_samples": [],
+      "robots": "Disallow: /changes, /recent-comments, /tag/*/cite — tag pages are allowed",
+      "seconds": 1.643
+    },
+    "planetmath": {
+      "outcome": "ok",
+      "licence": "CC-BY-SA-3.0",
+      "licence_note": "Each cloned planetmath MSC repository ships Creative Commons Attribution-ShareAlike 3.0 Unported as LICENSE. Repositories whose LICENSE file does not contain that grant are not ingested.",
+      "collection_url": "https://github.com/planetmath/fem2016",
+      "raw_count": 9477,
+      "theorem_like_count": 6639,
+      "files_seen": 9477,
+      "skipped_not_article": 0,
+      "parse_errors": 0,
+      "parse_error_samples": [],
+      "repos_licence_rejected": 0,
+      "statement_missing": 6208,
+      "type_counts": {
+        "Definition": 4721,
+        "Theorem": 1809,
+        "Proof": 699,
+        "Example": 521,
+        "Topic": 511,
+        "Feature": 258,
+        "Result": 236,
+        "Derivation": 212,
+        "Biography": 168,
+        "Algorithm": 98,
+        "Conjecture": 55,
+        "Corollary": 54,
+        "Application": 45,
+        "Data Structure": 37,
+        "Bibliography": 26,
+        "Axiom": 21,
+        "unknown": 6
+      },
+      "repos": [
+        {
+          "repo": "00_General",
+          "sha": "f6b6fd1a507bf68001255dd23e173d82e41fb9ff",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 128
+        },
+        {
+          "repo": "01_History_and_biography",
+          "sha": "8d68d82f1c6978fee5e68aebd9babd77389ac57c",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 296
+        },
+        {
+          "repo": "03_Mathematical_logic_and_foundations",
+          "sha": "2599a6dc47c4039af2227c0f18460010d679f1e3",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 906
+        },
+        {
+          "repo": "05_Combinatorics",
+          "sha": "67cbdae45f3962728af91977f460099091540275",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 276
+        },
+        {
+          "repo": "06_Order_lattices_ordered_algebraic_structures",
+          "sha": "50a6166ba72cce84926025b8930368cd27fad283",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 188
+        },
+        {
+          "repo": "08_General_algebraic_systems",
+          "sha": "c4af20ae8c8ea45206e7dfbbe9108f6af2488559",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 61
+        },
+        {
+          "repo": "11_Number_theory",
+          "sha": "da34257fa8a961f4d6b8e289869901003a26dcf7",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 1071
+        },
+        {
+          "repo": "12_Field_theory_and_polynomials",
+          "sha": "5fd6c7f7d4d43c6e7443fb9d8f386803c5b454db",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 226
+        },
+        {
+          "repo": "13_Commutative_rings_and_algebras",
+          "sha": "90fa85d2a5e48a43cb744c3aa7245c92e34a90c3",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 295
+        },
+        {
+          "repo": "14_Algebraic_geometry",
+          "sha": "08688e97a2ae7e029fc71c1ce2a3e4a452778902",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 164
+        },
+        {
+          "repo": "15_Linear_and_multilinear_algebra_matrix_theory",
+          "sha": "6b5b3a453b1eabf13a56a11f015889e1643bc182",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 422
+        },
+        {
+          "repo": "16_Associative_rings_and_algebras",
+          "sha": "435f94680d982000ee764340b0da82aee334902e",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 272
+        },
+        {
+          "repo": "17_Nonassociative_rings_and_algebras",
+          "sha": "c149177c07d099acfa2caed816385a24c5de952e",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 85
+        },
+        {
+          "repo": "18_Category_theory_homological_algebra",
+          "sha": "a73cdf5ad79c8813596ea0d7c888e87c305d6340",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 313
+        },
+        {
+          "repo": "19_K-theory",
+          "sha": "d338094c8700da5dd06a425f1f6087e1991f5234",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 9
+        },
+        {
+          "repo": "20_Group_theory_and_generalizations",
+          "sha": "42bdd9d135b06f31f898abd41d721ed9f6ee2bf9",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 500
+        },
+        {
+          "repo": "22_Topological_groups_Lie_groups",
+          "sha": "2a8fea20e07f21575d5bf9df70f5d7ca5727fc20",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 48
+        },
+        {
+          "repo": "26_Real_functions",
+          "sha": "d43833d3f1a2b2f42b1833b4a703dc111ad32a9f",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 483
+        },
+        {
+          "repo": "28_Measure_and_integration",
+          "sha": "884f9a969050cfc79de62dd16f689d5e69327915",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 187
+        },
+        {
+          "repo": "30_Functions_of_a_complex_variable",
+          "sha": "696716842bf59560e902e4a878fc93b5cb5f1301",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 266
+        },
+        {
+          "repo": "31_Potential_theory",
+          "sha": "ae01352edec6eca19795b7a8e17ebef61ad95159",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 18
+        },
+        {
+          "repo": "32_Several_complex_variables_and_analytic_spaces",
+          "sha": "e0f2501b51c67e089d5ecb94cd6b693a0ac82c5c",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 87
+        },
+        {
+          "repo": "33_Special_functions",
+          "sha": "029dd87f8b6f89a56e3a83304969688efb3d159c",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 73
+        },
+        {
+          "repo": "34_Ordinary_differential_equations",
+          "sha": "a72c1caf087bf94520c4bf7589ec7fa7e58412d3",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 103
+        },
+        {
+          "repo": "35_Partial_differential_equations",
+          "sha": "26e5df5954a0f65af370a4c60302ee7c4c3f8fe3",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 37
+        },
+        {
+          "repo": "37_Dynamical_systems_and_ergodic_theory",
+          "sha": "0f3c9866303acf41afe3c77faa90a2d3efdc7673",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 64
+        },
+        {
+          "repo": "39_Difference_and_functional_equations",
+          "sha": "72d5d009e9f9a61935d1595495f2f498a6f688d1",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 14
+        },
+        {
+          "repo": "40_Sequences_series_summability",
+          "sha": "faee06ba5708d4e9bca9f86d7078e193d3721e28",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 228
+        },
+        {
+          "repo": "41_Approximations_and_expansions",
+          "sha": "2efbce2009f2982143ec996b3367399d206388ad",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 34
+        },
+        {
+          "repo": "42_Fourier_analysis",
+          "sha": "c7cd7202dcf2d766d5d0adfaa3b2bbbaf628a40d",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 38
+        },
+        {
+          "repo": "43_Abstract_harmonic_analysis",
+          "sha": "d7241e65d74ea013cfc2650857f45f46559f6f2a",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 12
+        },
+        {
+          "repo": "44_Integral_transforms_operational_calculus",
+          "sha": "e51605274bf16f4652c39b983f3c327ca1e04673",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 36
+        },
+        {
+          "repo": "45_Integral_equations",
+          "sha": "d537409b6118f1a5053dac9a965f0961f8526b85",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 4
+        },
+        {
+          "repo": "46_Functional_analysis",
+          "sha": "2839f1806def744cee3e7246a3107e37f9a7978b",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 248
+        },
+        {
+          "repo": "47_Operator_theory",
+          "sha": "6239ab5ceed242a4629f16c991a9f34dc53fc8f5",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 74
+        },
+        {
+          "repo": "49_Calculus_of_variations_and_optimal_control_optimization",
+          "sha": "b4b93ffd628f8d3030d02642f76583570c271df8",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 19
+        },
+        {
+          "repo": "51_Geometry",
+          "sha": "612c783d9ec05bb6fce1e35203a1b1623edae497",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 486
+        },
+        {
+          "repo": "52_Convex_and_discrete_geometry",
+          "sha": "228155913dd001d2c1df4adc77bc11142e42136d",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 36
+        },
+        {
+          "repo": "53_Differential_geometry",
+          "sha": "43e09c7988260f13c760d302dbfd10ff9ec0bf31",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 191
+        },
+        {
+          "repo": "54_General_topology",
+          "sha": "2e11490cbf30d55ffccc2add1255a9f36ee3eecd",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 483
+        },
+        {
+          "repo": "55_Algebraic_topology",
+          "sha": "5bfaa40850ffce877229ba6aee631fbb0a007c59",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 141
+        },
+        {
+          "repo": "57_Manifolds_and_cell_complexes",
+          "sha": "4b66dc58d73cc286e4c58f4b14c41941a1d28ae2",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 68
+        },
+        {
+          "repo": "58_Global_analysis_analysis_on_manifolds",
+          "sha": "295abbf25bcdb0ad5cc21b59bbde69d248b87ba7",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 28
+        },
+        {
+          "repo": "60_Probability_theory_and_stochastic_processes",
+          "sha": "d27a42d03a20ee552195a52b5caaa1640594a90f",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 221
+        },
+        {
+          "repo": "62_Statistics",
+          "sha": "96a720ae80d46ceb7d21ca8ad1c0f4076552f5f4",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 90
+        },
+        {
+          "repo": "65_Numerical_analysis",
+          "sha": "8db81ee133de2506eeeea4d0ddb58d804baecfa9",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 47
+        },
+        {
+          "repo": "68_Computer_science",
+          "sha": "b5bbfbcc61b0518ef77265b7ff71e2a1f668673f",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 199
+        },
+        {
+          "repo": "70_Mechanics_of_particles_and_systems",
+          "sha": "dd5cc1370b48b710da2b5704f59a137599444f6e",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 6
+        },
+        {
+          "repo": "74_Mechanics_of_deformable_solids",
+          "sha": "91452f3684cc1e6b9e757e7e0f601a1d49f4cc1f",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 0
+        },
+        {
+          "repo": "76_Fluid_mechanics",
+          "sha": "0fa0588c0189a9d635a066cc74ee7fe46e5c845b",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 0
+        },
+        {
+          "repo": "78_Optics_electromagnetic_theory",
+          "sha": "8abe454480cfde388e6f416df4d9306b3f3b1874",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 2
+        },
+        {
+          "repo": "80_Classical_thermodynamics_heat_transfer",
+          "sha": "cf14b22e741abbd0e11539f7b56c54e841f542f1",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 0
+        },
+        {
+          "repo": "81_Quantum_theory",
+          "sha": "487a53870387ebb92a4b4688324f5139ad963fbe",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 51
+        },
+        {
+          "repo": "82_Statistical_mechanics_structure_of_matter",
+          "sha": "a157c4af4759e331b6c3cb3f84cf0555702c6296",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 1
+        },
+        {
+          "repo": "83_Relativity_and_gravitational_theory",
+          "sha": "6512dee1f4db3aab15ec1e5fd35b2f211efbe0e0",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 5
+        },
+        {
+          "repo": "85_Astronomy_and_astrophysics",
+          "sha": "a115f7e8ff8e38c5c2ebcf500fc3fcd16c998b80",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 1
+        },
+        {
+          "repo": "86_Geophysics",
+          "sha": "e98d47014bd52ceef6c99a29ed96389983077b39",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 3
+        },
+        {
+          "repo": "90_Operations_research_mathematical_programming",
+          "sha": "d5fcb5ff3fbbe6c91b772037458c70119942cc75",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 7
+        },
+        {
+          "repo": "91_Game_theory_economics_social_and_behavioral_sciences",
+          "sha": "73b7b776c03b76d51070b39bc96a12738b004520",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 37
+        },
+        {
+          "repo": "92_Biology_and_other_natural_sciences",
+          "sha": "6472447be2f77dd482f049193e13317944d3f9e5",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 12
+        },
+        {
+          "repo": "93_Systems_theory_control",
+          "sha": "c8238017ec402081e7b848515359a751c58a12d1",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 14
+        },
+        {
+          "repo": "94_Information_and_communication_circuits",
+          "sha": "03a4a0c2fb6ac6bfe428537f423cc7c865b9d28d",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 38
+        },
+        {
+          "repo": "97_Mathematics_education",
+          "sha": "bfd59f1570febb866430d5868bc577a786f2539a",
+          "licence_file": true,
+          "licence_cc_by_sa_3": true,
+          "files": 25
+        }
+      ],
+      "seconds": 0.653
+    },
+    "wikipedia": {
+      "outcome": "ok",
+      "complete": true,
+      "licence": "CC-BY-SA-4.0",
+      "licence_note": "Wikipedia text is Creative Commons Attribution-ShareAlike 4.0. Each licensed excerpt carries the article URL and a Wikipedia contributors attribution. Wikidata P3285 supplies MSC codes when present. MathWorld is not requested.",
+      "access": {
+        "outcome": "ok",
+        "attempts": [
+          {
+            "url": "https://en.wikipedia.org/w/api.php?action=parse&page=List%20of%20theorems&prop=wikitext&format=json&formatversion=2",
+            "final_url": "https://en.wikipedia.org/w/api.php?action=parse&page=List%20of%20theorems&prop=wikitext&format=json&formatversion=2",
+            "http_status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 82005,
+            "error": null
+          },
+          {
+            "url": "https://en.wikipedia.org/w/api.php?action=parse&page=List%20of%20lemmas&prop=wikitext&format=json&formatversion=2",
+            "final_url": "https://en.wikipedia.org/w/api.php?action=parse&page=List%20of%20lemmas&prop=wikitext&format=json&formatversion=2",
+            "http_status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 8159,
+            "error": null
+          },
+          {
+            "url": "https://en.wikipedia.org/w/api.php?action=parse&page=List%20of%20conjectures&prop=wikitext&format=json&formatversion=2",
+            "final_url": "https://en.wikipedia.org/w/api.php?action=parse&page=List%20of%20conjectures&prop=wikitext&format=json&formatversion=2",
+            "http_status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 40607,
+            "error": null
+          },
+          {
+            "url": "https://en.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Category%3AMathematical%20theorems&cmlimit=500&cmtype=page%7Csubcat&format=json&formatversion=2",
+            "final_url": "https://en.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Category%3AMathematical%20theorems&cmlimit=500&cmtype=page%7Csubcat&format=json&formatversion=2",
+            "http_status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 4657,
+            "error": null
+          },
+          {
+            "url": "https://en.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Category%3ATheorems%20in%20mathematical%20physics&cmlimit=500&cmtype=page%7Csubcat&format=json&formatversion=2",
+            "final_url": "https://en.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Category%3ATheorems%20in%20mathematical%20physics&cmlimit=500&cmtype=page%7Csubcat&format=json&formatversion=2",
+            "http_status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 1020,
+            "error": null
+          },
+          {
+            "url": "https://en.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Category%3ALemmas&cmlimit=500&cmtype=page%7Csubcat&format=json&formatversion=2",
+            "final_url": "https://en.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Category%3ALemmas&cmlimit=500&cmtype=page%7Csubcat&format=json&formatversion=2",
+            "http_status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 4754,
+            "error": null
+          },
+          {
+            "url": "https://en.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Category%3AInequalities%20%28mathematics%29&cmlimit=500&cmtype=page%7Csubcat&format=json&formatversion=2",
+            "final_url": "https://en.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Category%3AInequalities%20%28mathematics%29&cmlimit=500&cmtype=page%7Csubcat&format=json&formatversion=2",
+            "http_status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 9246,
+            "error": null
+          },
+          {
+            "url": "https://en.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Category%3AMathematical%20identities&cmlimit=500&cmtype=page%7Csubcat&format=json&formatversion=2",
+            "final_url": "https://en.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Category%3AMathematical%20identities&cmlimit=500&cmtype=page%7Csubcat&format=json&formatversion=2",
+            "http_status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 4092,
+            "error": null
+          }
+        ]
+      },
+      "raw_count": 2875,
+      "theorem_like_count": 2613,
+      "list_counts": {
+        "list-of-theorems": 1240,
+        "list-of-lemmas": 151,
+        "list-of-conjectures": 35
+      },
+      "category_root": "Category:Mathematical theorems",
+      "category_pages_seen": 3085,
+      "categories_visited": 92,
+      "skipped_not_theorem_like": 256,
+      "skipped_disambiguation": 2,
+      "missing_pages": 4,
+      "pageprop_errors": 0,
+      "qids": 2423,
+      "qids_with_msc": 7,
+      "page_cap_hit": false,
+      "seconds": 0.275
+    },
+    "proofwiki": {
+      "outcome": "blocked",
+      "licence": null,
+      "licence_note": "ProofWiki did not return a dump or API payload from this host. No ProofWiki entries were created.",
+      "access": {
+        "outcome": "blocked",
+        "attempts": [
+          {
+            "url": "https://proofwiki.org/api.php?action=query&meta=siteinfo&siprop=general&format=json",
+            "final_url": "https://proofwiki.org/api.php?action=query&meta=siteinfo&siprop=general&format=json",
+            "http_status": 404,
+            "content_type": "text/html",
+            "bytes": 1260,
+            "error": "http-404"
+          },
+          {
+            "url": "https://proofwiki.org/wiki/Main_Page",
+            "final_url": "https://proofwiki.org/wiki/Main_Page",
+            "http_status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 61047,
+            "error": null
+          },
+          {
+            "url": "https://proofwiki.org/xmldumps/",
+            "final_url": "https://proofwiki.org/xmldumps/",
+            "http_status": 404,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 34372,
+            "error": "http-404"
+          },
+          {
+            "url": "https://proofwiki.org/wiki/Special:Export",
+            "final_url": "https://proofwiki.org/wiki/Special:Export",
+            "http_status": 403,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 5642,
+            "error": "cloudflare-challenge"
+          },
+          {
+            "url": "https://proofwiki.org/w/api.php?action=rsd",
+            "final_url": "https://proofwiki.org/w/api.php?action=rsd",
+            "http_status": 403,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 5660,
+            "error": "cloudflare-challenge"
+          }
+        ],
+        "statuses": [
+          404,
+          200,
+          404,
+          403,
+          403
+        ]
+      },
+      "raw_count": 0,
+      "theorem_like_count": 0,
+      "seconds": 0.234
+    },
+    "eom": {
+      "outcome": "blocked",
+      "licence": null,
+      "licence_note": "encyclopediaofmath.org did not return a dump or API payload from this host. No Encyclopedia of Mathematics entries were created. Springer book text is not fetched.",
+      "access": {
+        "outcome": "blocked",
+        "attempts": [
+          {
+            "url": "https://encyclopediaofmath.org/api.php?action=query&meta=siteinfo&siprop=general&format=json",
+            "final_url": "https://encyclopediaofmath.org/api.php?action=query&meta=siteinfo&siprop=general&format=json",
+            "http_status": 502,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 332,
+            "error": "server-error-page"
+          },
+          {
+            "url": "https://encyclopediaofmath.org/wiki/Main_Page",
+            "final_url": "https://encyclopediaofmath.org/wiki/Main_Page",
+            "http_status": 502,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 332,
+            "error": "server-error-page"
+          },
+          {
+            "url": "https://www.encyclopediaofmath.org/wiki/Main_Page",
+            "final_url": "https://www.encyclopediaofmath.org/wiki/Main_Page",
+            "http_status": 502,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 332,
+            "error": "server-error-page"
+          },
+          {
+            "url": "http://encyclopediaofmath.org/wiki/Main_Page",
+            "final_url": "http://encyclopediaofmath.org/wiki/Main_Page",
+            "http_status": 502,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 332,
+            "error": "server-error-page"
+          },
+          {
+            "url": "https://encyclopediaofmath.org/index.php?title=Special:Export&action=submit",
+            "final_url": "https://encyclopediaofmath.org/index.php?title=Special:Export&action=submit",
+            "http_status": 502,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 332,
+            "error": "server-error-page"
+          }
+        ],
+        "statuses": [
+          502,
+          502,
+          502,
+          502,
+          502
+        ]
+      },
+      "raw_count": 0,
+      "theorem_like_count": 0,
+      "seconds": 0.687
+    }
+  },
+  "seconds": 5.331,
+  "shard_files": {
+    "msc-00": 76,
+    "msc-01": 89,
+    "msc-03-p00": 98,
+    "msc-03-p01": 92,
+    "msc-03-p02": 80,
+    "msc-03-p03": 78,
+    "msc-03-p04": 77,
+    "msc-03-p05": 77,
+    "msc-05-p00": 99,
+    "msc-05-p01": 94,
+    "msc-06-p00": 74,
+    "msc-06-p01": 82,
+    "msc-08": 50,
+    "msc-11-p00": 90,
+    "msc-11-p01": 95,
+    "msc-11-p02": 99,
+    "msc-11-p03": 105,
+    "msc-11-p04": 91,
+    "msc-11-p05": 85,
+    "msc-11-p06": 97,
+    "msc-11-p07": 96,
+    "msc-12-p00": 69,
+    "msc-12-p01": 81,
+    "msc-13-p00": 78,
+    "msc-13-p01": 63,
+    "msc-13-p02": 75,
+    "msc-14-p00": 72,
+    "msc-14-p01": 60,
+    "msc-15-p00": 95,
+    "msc-15-p01": 87,
+    "msc-15-p02": 117,
+    "msc-16-p00": 87,
+    "msc-16-p01": 57,
+    "msc-16-p02": 73,
+    "msc-17": 68,
+    "msc-18-p00": 81,
+    "msc-18-p01": 105,
+    "msc-18-p02": 97,
+    "msc-18-p03": 102,
+    "msc-18-p04": 107,
+    "msc-18-p05": 99,
+    "msc-18-p06": 88,
+    "msc-18-p07": 101,
+    "msc-18-p08": 80,
+    "msc-18-p09": 100,
+    "msc-18-p10": 108,
+    "msc-18-p11": 96,
+    "msc-18-p12": 84,
+    "msc-18-p13": 104,
+    "msc-18-p14": 97,
+    "msc-18-p15": 107,
+    "msc-18-p16": 107,
+    "msc-18-p17": 94,
+    "msc-18-p18": 87,
+    "msc-18-p19": 94,
+    "msc-18-p20": 95,
+    "msc-18-p21": 103,
+    "msc-18-p22": 112,
+    "msc-18-p23": 107,
+    "msc-18-p24": 108,
+    "msc-18-p25": 90,
+    "msc-18-p26": 104,
+    "msc-18-p27": 92,
+    "msc-18-p28": 107,
+    "msc-18-p29": 91,
+    "msc-18-p30": 89,
+    "msc-18-p31": 98,
+    "msc-18-p32": 105,
+    "msc-18-p33": 105,
+    "msc-18-p34": 118,
+    "msc-19": 4,
+    "msc-20-p00": 96,
+    "msc-20-p01": 90,
+    "msc-20-p02": 91,
+    "msc-20-p03": 84,
+    "msc-22": 44,
+    "msc-26-p00": 102,
+    "msc-26-p01": 89,
+    "msc-26-p02": 80,
+    "msc-28-p00": 66,
+    "msc-28-p01": 57,
+    "msc-30-p00": 79,
+    "msc-30-p01": 87,
+    "msc-31": 13,
+    "msc-32": 77,
+    "msc-33": 36,
+    "msc-34": 61,
+    "msc-35": 21,
+    "msc-37": 55,
+    "msc-39": 10,
+    "msc-40-p00": 79,
+    "msc-40-p01": 86,
+    "msc-41": 16,
+    "msc-42": 25,
+    "msc-43": 8,
+    "msc-44": 17,
+    "msc-45": 2,
+    "msc-46-p00": 88,
+    "msc-46-p01": 97,
+    "msc-47": 51,
+    "msc-49": 9,
+    "msc-51-p00": 88,
+    "msc-51-p01": 99,
+    "msc-51-p02": 72,
+    "msc-51-p03": 77,
+    "msc-52": 29,
+    "msc-53-p00": 64,
+    "msc-53-p01": 68,
+    "msc-54-p00": 87,
+    "msc-54-p01": 89,
+    "msc-54-p02": 99,
+    "msc-54-p03": 84,
+    "msc-55-p00": 63,
+    "msc-55-p01": 56,
+    "msc-57": 50,
+    "msc-58": 20,
+    "msc-60-p00": 77,
+    "msc-60-p01": 92,
+    "msc-62": 76,
+    "msc-65": 31,
+    "msc-68-p00": 89,
+    "msc-68-p01": 61,
+    "msc-70": 1,
+    "msc-78": 1,
+    "msc-81": 17,
+    "msc-82": 1,
+    "msc-83": 2,
+    "msc-86": 1,
+    "msc-90": 3,
+    "msc-91": 23,
+    "msc-92": 4,
+    "msc-93": 10,
+    "msc-94": 26,
+    "msc-97": 12,
+    "msc-unclassified-p00": 89,
+    "msc-unclassified-p01": 92,
+    "msc-unclassified-p02": 99,
+    "msc-unclassified-p03": 98,
+    "msc-unclassified-p04": 94,
+    "msc-unclassified-p05": 99,
+    "msc-unclassified-p06": 96,
+    "msc-unclassified-p07": 96,
+    "msc-unclassified-p08": 90,
+    "msc-unclassified-p09": 91,
+    "msc-unclassified-p10": 96,
+    "msc-unclassified-p11": 102,
+    "msc-unclassified-p12": 85,
+    "msc-unclassified-p13": 96,
+    "msc-unclassified-p14": 103,
+    "msc-unclassified-p15": 98,
+    "msc-unclassified-p16": 98,
+    "msc-unclassified-p17": 129,
+    "msc-unclassified-p18": 110,
+    "msc-unclassified-p19": 83,
+    "msc-unclassified-p20": 94,
+    "msc-unclassified-p21": 104,
+    "msc-unclassified-p22": 88,
+    "msc-unclassified-p23": 91,
+    "msc-unclassified-p24": 92
+  },
+  "sample_records": 8
+}
