@@ -1,0 +1,14 @@
+{
+  "id": "msc:68W05",
+  "name": "68W05 Nonnumerical algorithms",
+  "code": "68W05",
+  "level": "five",
+  "parent": "68Wxx",
+  "top": "68",
+  "text": "Nonnumerical algorithms",
+  "description": "Nonnumerical algorithms",
+  "body": "68W05\nNonnumerical algorithms\nNonnumerical algorithms",
+  "defs": [
+    "68W05"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:leanprover-community/LeanSearchClient",
+  "name": "LeanSearchClient",
+  "owner": "leanprover-community",
+  "full_name": "leanprover-community/LeanSearchClient",
+  "repo_url": "https://github.com/leanprover-community/LeanSearchClient",
+  "git_url": "https://github.com/leanprover-community/LeanSearchClient",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Syntax for searching with natural language from Lean, using https://leansearch.net/ (may extend to other services)",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=41",
+  "created_at_text": "created=2024-09-11T03:44:24Z",
+  "updated_at_text": "updated=2026-11-28T08:04:50Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "146200e1ecbf7397e361475b5c0905adc5fe0670",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanSearchClient\nleanprover-community/LeanSearchClient\nSyntax for searching with natural language from Lean, using https://leansearch.net/ (may extend to other services)\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/leanprover-community/LeanSearchClient\nkeywords \nmsc \ndependencies \nstars stars=41\nupdated updated=2026-11-28T08:04:50Z",
+  "defs": [
+    "LeanSearchClient",
+    "leanprover-community/LeanSearchClient"
+  ]
+}

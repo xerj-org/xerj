@@ -1,0 +1,14 @@
+{
+  "id": "msc:16L60",
+  "name": "16L60 Quasi-Frobenius rings",
+  "code": "16L60",
+  "level": "five",
+  "parent": "16Lxx",
+  "top": "16",
+  "text": "Quasi-Frobenius rings",
+  "description": "Quasi-Frobenius rings [See also 16D50]",
+  "body": "16L60\nQuasi-Frobenius rings\nQuasi-Frobenius rings [See also 16D50]",
+  "defs": [
+    "16L60"
+  ]
+}

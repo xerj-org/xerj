@@ -1,0 +1,14 @@
+{
+  "id": "msc:20M15",
+  "name": "20M15 Mappings of semigroups",
+  "code": "20M15",
+  "level": "five",
+  "parent": "20Mxx",
+  "top": "20",
+  "text": "Mappings of semigroups",
+  "description": "Mappings of semigroups",
+  "body": "20M15\nMappings of semigroups\nMappings of semigroups",
+  "defs": [
+    "20M15"
+  ]
+}

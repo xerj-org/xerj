@@ -1,0 +1,14 @@
+{
+  "id": "msc:06C99",
+  "name": "06C99 Modular lattices, complemented lattices",
+  "code": "06C99",
+  "level": "five",
+  "parent": "06Cxx",
+  "top": "06",
+  "text": "Modular lattices, complemented lattices",
+  "description": "None of the above, but in this section",
+  "body": "06C99\nModular lattices, complemented lattices\nNone of the above, but in this section",
+  "defs": [
+    "06C99"
+  ]
+}

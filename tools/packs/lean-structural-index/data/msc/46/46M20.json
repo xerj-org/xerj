@@ -1,0 +1,14 @@
+{
+  "id": "msc:46M20",
+  "name": "46M20 Methods of algebraic topology in functional analysis (cohomology, sheaf and bundle theory, etc.)",
+  "code": "46M20",
+  "level": "five",
+  "parent": "46Mxx",
+  "top": "46",
+  "text": "Methods of algebraic topology in functional analysis (cohomology, sheaf and bundle theory, etc.)",
+  "description": "Methods of algebraic topology in functional analysis (cohomology, sheaf and bundle theory, etc.) [See also 14F06, 18Fxx, 19Kxx, 32Cxx, 32Lxx, 46L80, 46M15, 46M18, 55Rxx]",
+  "body": "46M20\nMethods of algebraic topology in functional analysis (cohomology, sheaf and bundle theory, etc.)\nMethods of algebraic topology in functional analysis (cohomology, sheaf and bundle theory, etc.) [See also 14F06, 18Fxx, 19Kxx, 32Cxx, 32Lxx, 46L80, 46M15, 46M18, 55Rxx]",
+  "defs": [
+    "46M20"
+  ]
+}

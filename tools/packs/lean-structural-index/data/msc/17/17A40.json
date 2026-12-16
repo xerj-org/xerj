@@ -1,0 +1,14 @@
+{
+  "id": "msc:17A40",
+  "name": "17A40 Ternary compositions",
+  "code": "17A40",
+  "level": "five",
+  "parent": "17Axx",
+  "top": "17",
+  "text": "Ternary compositions",
+  "description": "Ternary compositions",
+  "body": "17A40\nTernary compositions\nTernary compositions",
+  "defs": [
+    "17A40"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11B85",
+  "name": "11B85 Automata sequences",
+  "code": "11B85",
+  "level": "five",
+  "parent": "11Bxx",
+  "top": "11",
+  "text": "Automata sequences",
+  "description": "Automata sequences",
+  "body": "11B85\nAutomata sequences\nAutomata sequences",
+  "defs": [
+    "11B85"
+  ]
+}

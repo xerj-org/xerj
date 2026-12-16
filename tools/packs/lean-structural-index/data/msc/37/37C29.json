@@ -1,0 +1,14 @@
+{
+  "id": "msc:37C29",
+  "name": "37C29 Homoclinic and heteroclinic orbits for dynamical systems",
+  "code": "37C29",
+  "level": "five",
+  "parent": "37Cxx",
+  "top": "37",
+  "text": "Homoclinic and heteroclinic orbits for dynamical systems",
+  "description": "Homoclinic and heteroclinic orbits for dynamical systems",
+  "body": "37C29\nHomoclinic and heteroclinic orbits for dynamical systems\nHomoclinic and heteroclinic orbits for dynamical systems",
+  "defs": [
+    "37C29"
+  ]
+}

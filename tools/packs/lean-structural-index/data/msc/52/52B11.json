@@ -1,0 +1,14 @@
+{
+  "id": "msc:52B11",
+  "name": "52B11 \\(n\\)-dimensional polytopes",
+  "code": "52B11",
+  "level": "five",
+  "parent": "52Bxx",
+  "top": "52",
+  "text": "\\(n\\)-dimensional polytopes",
+  "description": "\\(n\\)-dimensional polytopes",
+  "body": "52B11\n\\(n\\)-dimensional polytopes\n\\(n\\)-dimensional polytopes",
+  "defs": [
+    "52B11"
+  ]
+}

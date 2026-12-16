@@ -1,0 +1,14 @@
+{
+  "id": "msc:28-XX",
+  "name": "28-XX Measure and integration",
+  "code": "28-XX",
+  "level": "top",
+  "parent": "",
+  "top": "28",
+  "text": "Measure and integration",
+  "description": "Measure and integration \\{For analysis on manifolds, see 58-XX\\}",
+  "body": "28-XX\nMeasure and integration\nMeasure and integration \\{For analysis on manifolds, see 58-XX\\}",
+  "defs": [
+    "28-XX"
+  ]
+}

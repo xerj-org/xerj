@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:yawara/OddOrder",
+  "name": "OddOrder",
+  "owner": "yawara",
+  "full_name": "yawara/OddOrder",
+  "repo_url": "https://github.com/yawara/odd-order",
+  "git_url": "https://github.com/yawara/odd-order",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "The Feit–Thompson odd order theorem in Lean 4, with the finite group theory library it required — Hall, Fitting, Frobenius groups, transfer, ZJ, Dade isometry, coherence",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=9",
+  "created_at_text": "created=2026-05-20T17:52:47Z",
+  "updated_at_text": "updated=2026-10-28T08:04:25Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "revision": "7a412eae81e9510a684fd8c180cf1fbd47b8d00d",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "OddOrder\nyawara/OddOrder\nThe Feit–Thompson odd order theorem in Lean 4, with the finite group theory library it required — Hall, Fitting, Frobenius groups, transfer, ZJ, Dade isometry, coherence\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.1\nrepo https://github.com/yawara/odd-order\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=9\nupdated updated=2026-10-28T08:04:25Z",
+  "defs": [
+    "OddOrder",
+    "yawara/OddOrder"
+  ]
+}

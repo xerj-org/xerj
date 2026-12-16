@@ -1,0 +1,14 @@
+{
+  "id": "msc:47D09",
+  "name": "47D09 Operator sine and cosine functions and higher-order Cauchy problems",
+  "code": "47D09",
+  "level": "five",
+  "parent": "47Dxx",
+  "top": "47",
+  "text": "Operator sine and cosine functions and higher-order Cauchy problems",
+  "description": "Operator sine and cosine functions and higher-order Cauchy problems [See also 34G10]",
+  "body": "47D09\nOperator sine and cosine functions and higher-order Cauchy problems\nOperator sine and cosine functions and higher-order Cauchy problems [See also 34G10]",
+  "defs": [
+    "47D09"
+  ]
+}

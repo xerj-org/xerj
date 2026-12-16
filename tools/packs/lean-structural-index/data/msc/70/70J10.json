@@ -1,0 +1,14 @@
+{
+  "id": "msc:70J10",
+  "name": "70J10 Modal analysis in linear vibration theory",
+  "code": "70J10",
+  "level": "five",
+  "parent": "70Jxx",
+  "top": "70",
+  "text": "Modal analysis in linear vibration theory",
+  "description": "Modal analysis in linear vibration theory",
+  "body": "70J10\nModal analysis in linear vibration theory\nModal analysis in linear vibration theory",
+  "defs": [
+    "70J10"
+  ]
+}

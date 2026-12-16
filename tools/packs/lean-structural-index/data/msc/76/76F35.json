@@ -1,0 +1,14 @@
+{
+  "id": "msc:76F35",
+  "name": "76F35 Convective turbulence",
+  "code": "76F35",
+  "level": "five",
+  "parent": "76Fxx",
+  "top": "76",
+  "text": "Convective turbulence",
+  "description": "Convective turbulence [See also 76E15, 76Rxx]",
+  "body": "76F35\nConvective turbulence\nConvective turbulence [See also 76E15, 76Rxx]",
+  "defs": [
+    "76F35"
+  ]
+}

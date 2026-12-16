@@ -1,0 +1,14 @@
+{
+  "id": "msc:70H05",
+  "name": "70H05 Hamilton's equations",
+  "code": "70H05",
+  "level": "five",
+  "parent": "70Hxx",
+  "top": "70",
+  "text": "Hamilton's equations",
+  "description": "Hamilton's equations",
+  "body": "70H05\nHamilton's equations\nHamilton's equations",
+  "defs": [
+    "70H05"
+  ]
+}

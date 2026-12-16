@@ -1,0 +1,14 @@
+{
+  "id": "msc:35B10",
+  "name": "35B10 Periodic solutions to PDEs",
+  "code": "35B10",
+  "level": "five",
+  "parent": "35Bxx",
+  "top": "35",
+  "text": "Periodic solutions to PDEs",
+  "description": "Periodic solutions to PDEs",
+  "body": "35B10\nPeriodic solutions to PDEs\nPeriodic solutions to PDEs",
+  "defs": [
+    "35B10"
+  ]
+}

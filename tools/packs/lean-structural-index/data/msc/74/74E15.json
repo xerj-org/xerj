@@ -1,0 +1,14 @@
+{
+  "id": "msc:74E15",
+  "name": "74E15 Crystalline structure",
+  "code": "74E15",
+  "level": "five",
+  "parent": "74Exx",
+  "top": "74",
+  "text": "Crystalline structure",
+  "description": "Crystalline structure",
+  "body": "74E15\nCrystalline structure\nCrystalline structure",
+  "defs": [
+    "74E15"
+  ]
+}

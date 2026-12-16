@@ -1,0 +1,14 @@
+{
+  "id": "msc:81P17",
+  "name": "81P17 Quantum entropies",
+  "code": "81P17",
+  "level": "five",
+  "parent": "81Pxx",
+  "top": "81",
+  "text": "Quantum entropies",
+  "description": "Quantum entropies",
+  "body": "81P17\nQuantum entropies\nQuantum entropies",
+  "defs": [
+    "81P17"
+  ]
+}

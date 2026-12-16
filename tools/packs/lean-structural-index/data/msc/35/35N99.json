@@ -1,0 +1,14 @@
+{
+  "id": "msc:35N99",
+  "name": "35N99 Overdetermined problems for partial differential equations and systems of partial differential equations",
+  "code": "35N99",
+  "level": "five",
+  "parent": "35Nxx",
+  "top": "35",
+  "text": "Overdetermined problems for partial differential equations and systems of partial differential equations",
+  "description": "None of the above, but in this section",
+  "body": "35N99\nOverdetermined problems for partial differential equations and systems of partial differential equations\nNone of the above, but in this section",
+  "defs": [
+    "35N99"
+  ]
+}

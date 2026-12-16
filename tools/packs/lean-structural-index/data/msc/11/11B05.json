@@ -1,0 +1,14 @@
+{
+  "id": "msc:11B05",
+  "name": "11B05 Density, gaps, topology",
+  "code": "11B05",
+  "level": "five",
+  "parent": "11Bxx",
+  "top": "11",
+  "text": "Density, gaps, topology",
+  "description": "Density, gaps, topology",
+  "body": "11B05\nDensity, gaps, topology\nDensity, gaps, topology",
+  "defs": [
+    "11B05"
+  ]
+}

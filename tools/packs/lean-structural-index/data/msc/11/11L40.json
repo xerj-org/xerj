@@ -1,0 +1,14 @@
+{
+  "id": "msc:11L40",
+  "name": "11L40 Estimates on character sums",
+  "code": "11L40",
+  "level": "five",
+  "parent": "11Lxx",
+  "top": "11",
+  "text": "Estimates on character sums",
+  "description": "Estimates on character sums",
+  "body": "11L40\nEstimates on character sums\nEstimates on character sums",
+  "defs": [
+    "11L40"
+  ]
+}

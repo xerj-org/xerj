@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:RemyDegenne/ChallengeGen",
+  "name": "ChallengeGen",
+  "owner": "RemyDegenne",
+  "full_name": "RemyDegenne/ChallengeGen",
+  "repo_url": "https://github.com/RemyDegenne/challenge-gen",
+  "git_url": "https://github.com/RemyDegenne/challenge-gen",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A Lean tool to generate Comparator challenge files",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-09-01T12:21:16Z",
+  "updated_at_text": "updated=2026-09-22T09:28:38Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.35.0-rc2",
+  "revision": "9b5a133a39dc8213e71a71f14e2b7463d6d1ffd8",
+  "dependencies": [
+    "MeaningGraph@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ChallengeGen\nRemyDegenne/ChallengeGen\nA Lean tool to generate Comparator challenge files\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0-rc2\nrepo https://github.com/RemyDegenne/challenge-gen\nkeywords \nmsc \ndependencies MeaningGraph@0.0.0\nstars stars=2\nupdated updated=2026-09-22T09:28:38Z",
+  "defs": [
+    "ChallengeGen",
+    "RemyDegenne/ChallengeGen"
+  ]
+}

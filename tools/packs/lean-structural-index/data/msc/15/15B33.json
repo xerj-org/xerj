@@ -1,0 +1,14 @@
+{
+  "id": "msc:15B33",
+  "name": "15B33 Matrices over special rings (quaternions, finite fields, etc.)",
+  "code": "15B33",
+  "level": "five",
+  "parent": "15Bxx",
+  "top": "15",
+  "text": "Matrices over special rings (quaternions, finite fields, etc.)",
+  "description": "Matrices over special rings (quaternions, finite fields, etc.)",
+  "body": "15B33\nMatrices over special rings (quaternions, finite fields, etc.)\nMatrices over special rings (quaternions, finite fields, etc.)",
+  "defs": [
+    "15B33"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:37B15",
+  "name": "37B15 Dynamical aspects of cellular automata",
+  "code": "37B15",
+  "level": "five",
+  "parent": "37Bxx",
+  "top": "37",
+  "text": "Dynamical aspects of cellular automata",
+  "description": "Dynamical aspects of cellular automata \\{For computational aspects, see 68Q80\\}",
+  "body": "37B15\nDynamical aspects of cellular automata\nDynamical aspects of cellular automata \\{For computational aspects, see 68Q80\\}",
+  "defs": [
+    "37B15"
+  ]
+}

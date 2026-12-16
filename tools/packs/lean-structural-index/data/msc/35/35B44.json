@@ -1,0 +1,14 @@
+{
+  "id": "msc:35B44",
+  "name": "35B44 Blow-up in context of PDEs",
+  "code": "35B44",
+  "level": "five",
+  "parent": "35Bxx",
+  "top": "35",
+  "text": "Blow-up in context of PDEs",
+  "description": "Blow-up in context of PDEs",
+  "body": "35B44\nBlow-up in context of PDEs\nBlow-up in context of PDEs",
+  "defs": [
+    "35B44"
+  ]
+}

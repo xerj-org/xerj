@@ -1,0 +1,14 @@
+{
+  "id": "msc:12G05",
+  "name": "12G05 Galois cohomology",
+  "code": "12G05",
+  "level": "five",
+  "parent": "12Gxx",
+  "top": "12",
+  "text": "Galois cohomology",
+  "description": "Galois cohomology [See also 14F22, 16H05, 16K50]",
+  "body": "12G05\nGalois cohomology\nGalois cohomology [See also 14F22, 16H05, 16K50]",
+  "defs": [
+    "12G05"
+  ]
+}

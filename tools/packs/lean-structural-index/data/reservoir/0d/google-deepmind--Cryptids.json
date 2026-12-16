@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:google-deepmind/Cryptids",
+  "name": "Cryptids",
+  "owner": "google-deepmind",
+  "full_name": "google-deepmind/Cryptids",
+  "repo_url": "https://github.com/google-deepmind/cryptids",
+  "git_url": "https://github.com/google-deepmind/cryptids",
+  "default_branch": "main",
+  "homepage": "https://google-deepmind.github.io/cryptids/",
+  "description": "Some Cryptids and Lean proofs",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=75",
+  "created_at_text": "created=2026-10-09T10:27:36Z",
+  "updated_at_text": "updated=2026-11-28T22:53:43Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.35.0-rc4",
+  "revision": "745c4e27153c4f748f3304625e65228bec127145",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "leanprover/verso@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=11",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Cryptids\ngoogle-deepmind/Cryptids\nSome Cryptids and Lean proofs\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0-rc4\nrepo https://github.com/google-deepmind/cryptids\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0 leanprover/verso@0.0.0\nstars stars=75\nupdated updated=2026-11-28T22:53:43Z",
+  "defs": [
+    "Cryptids",
+    "google-deepmind/Cryptids"
+  ]
+}

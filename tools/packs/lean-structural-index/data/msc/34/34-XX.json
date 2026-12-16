@@ -1,0 +1,14 @@
+{
+  "id": "msc:34-XX",
+  "name": "34-XX Ordinary differential equations",
+  "code": "34-XX",
+  "level": "top",
+  "parent": "",
+  "top": "34",
+  "text": "Ordinary differential equations",
+  "description": "Ordinary differential equations",
+  "body": "34-XX\nOrdinary differential equations\nOrdinary differential equations",
+  "defs": [
+    "34-XX"
+  ]
+}

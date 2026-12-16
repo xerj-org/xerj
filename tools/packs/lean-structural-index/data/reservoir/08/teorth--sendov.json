@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:teorth/sendov",
+  "name": "sendov",
+  "owner": "teorth",
+  "full_name": "teorth/sendov",
+  "repo_url": "https://github.com/teorth/sendov",
+  "git_url": "https://github.com/teorth/sendov",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=43",
+  "created_at_text": "created=2026-08-12T03:52:09Z",
+  "updated_at_text": "updated=2026-11-30T17:42:09Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.34.0-rc1",
+  "revision": "1ddea92d89f951a0a7cbbffa6c267cf7e6640b1d",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "sendov\nteorth/sendov\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.0-rc1\nrepo https://github.com/teorth/sendov\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=43\nupdated updated=2026-11-30T17:42:09Z",
+  "defs": [
+    "sendov",
+    "teorth/sendov"
+  ]
+}

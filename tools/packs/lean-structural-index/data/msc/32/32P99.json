@@ -1,0 +1,14 @@
+{
+  "id": "msc:32P99",
+  "name": "32P99 Non-Archimedean analysis",
+  "code": "32P99",
+  "level": "five",
+  "parent": "32Pxx",
+  "top": "32",
+  "text": "Non-Archimedean analysis",
+  "description": "None of the above, but in this section",
+  "body": "32P99\nNon-Archimedean analysis\nNone of the above, but in this section",
+  "defs": [
+    "32P99"
+  ]
+}

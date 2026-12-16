@@ -1,0 +1,14 @@
+{
+  "id": "msc:06E99",
+  "name": "06E99 Boolean algebras (Boolean rings)",
+  "code": "06E99",
+  "level": "five",
+  "parent": "06Exx",
+  "top": "06",
+  "text": "Boolean algebras (Boolean rings)",
+  "description": "None of the above, but in this section",
+  "body": "06E99\nBoolean algebras (Boolean rings)\nNone of the above, but in this section",
+  "defs": [
+    "06E99"
+  ]
+}

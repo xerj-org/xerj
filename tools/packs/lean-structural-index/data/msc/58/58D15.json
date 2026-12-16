@@ -1,0 +1,14 @@
+{
+  "id": "msc:58D15",
+  "name": "58D15 Manifolds of mappings",
+  "code": "58D15",
+  "level": "five",
+  "parent": "58Dxx",
+  "top": "58",
+  "text": "Manifolds of mappings",
+  "description": "Manifolds of mappings [See also 46T10, 54C35]",
+  "body": "58D15\nManifolds of mappings\nManifolds of mappings [See also 46T10, 54C35]",
+  "defs": [
+    "58D15"
+  ]
+}

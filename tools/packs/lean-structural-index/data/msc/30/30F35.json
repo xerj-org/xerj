@@ -1,0 +1,14 @@
+{
+  "id": "msc:30F35",
+  "name": "30F35 Fuchsian groups and automorphic functions (aspects of compact Riemann surfaces and uniformization)",
+  "code": "30F35",
+  "level": "five",
+  "parent": "30Fxx",
+  "top": "30",
+  "text": "Fuchsian groups and automorphic functions (aspects of compact Riemann surfaces and uniformization)",
+  "description": "Fuchsian groups and automorphic functions (aspects of compact Riemann surfaces and uniformization) [See also 11Fxx, 20H10, 22E40, 32Gxx, 32Nxx]",
+  "body": "30F35\nFuchsian groups and automorphic functions (aspects of compact Riemann surfaces and uniformization)\nFuchsian groups and automorphic functions (aspects of compact Riemann surfaces and uniformization) [See also 11Fxx, 20H10, 22E40, 32Gxx, 32Nxx]",
+  "defs": [
+    "30F35"
+  ]
+}

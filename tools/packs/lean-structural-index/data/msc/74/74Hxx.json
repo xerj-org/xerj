@@ -1,0 +1,14 @@
+{
+  "id": "msc:74Hxx",
+  "name": "74Hxx Dynamical problems in solid mechanics",
+  "code": "74Hxx",
+  "level": "three",
+  "parent": "74-XX",
+  "top": "74",
+  "text": "Dynamical problems in solid mechanics",
+  "description": "Dynamical problems in solid mechanics",
+  "body": "74Hxx\nDynamical problems in solid mechanics\nDynamical problems in solid mechanics",
+  "defs": [
+    "74Hxx"
+  ]
+}

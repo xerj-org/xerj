@@ -1,0 +1,14 @@
+{
+  "id": "msc:65M80",
+  "name": "65M80 Fundamental solutions, Green's function methods, etc. for initial value and initial-boundary value problems involving PDEs",
+  "code": "65M80",
+  "level": "five",
+  "parent": "65Mxx",
+  "top": "65",
+  "text": "Fundamental solutions, Green's function methods, etc. for initial value and initial-boundary value problems involving PDEs",
+  "description": "Fundamental solutions, Green's function methods, etc. for initial value and initial-boundary value problems involving PDEs",
+  "body": "65M80\nFundamental solutions, Green's function methods, etc. for initial value and initial-boundary value problems involving PDEs\nFundamental solutions, Green's function methods, etc. for initial value and initial-boundary value problems involving PDEs",
+  "defs": [
+    "65M80"
+  ]
+}

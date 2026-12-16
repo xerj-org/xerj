@@ -1,0 +1,14 @@
+{
+  "id": "msc:97B20",
+  "name": "97B20 Educational policy for general education",
+  "code": "97B20",
+  "level": "five",
+  "parent": "97Bxx",
+  "top": "97",
+  "text": "Educational policy for general education",
+  "description": "Educational policy for general education",
+  "body": "97B20\nEducational policy for general education\nEducational policy for general education",
+  "defs": [
+    "97B20"
+  ]
+}

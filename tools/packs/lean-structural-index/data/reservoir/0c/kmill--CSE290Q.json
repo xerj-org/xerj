@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:kmill/CSE290Q",
+  "name": "CSE290Q",
+  "owner": "kmill",
+  "full_name": "kmill/CSE290Q",
+  "repo_url": "https://github.com/kmill/cse290q-25sp",
+  "git_url": "https://github.com/kmill/cse290q-25sp",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "CSE 290Q: Topics in Interactive Theorem Provers",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2025-03-31T19:31:29Z",
+  "updated_at_text": "updated=2026-03-31T23:55:47Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.18.0-rc1",
+  "revision": "56994cd0491a5dbb1f7197952e40f88b76a2df28",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "CSE290Q\nkmill/CSE290Q\nCSE 290Q: Topics in Interactive Theorem Provers\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.18.0-rc1\nrepo https://github.com/kmill/cse290q-25sp\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-03-31T23:55:47Z",
+  "defs": [
+    "CSE290Q",
+    "kmill/CSE290Q"
+  ]
+}

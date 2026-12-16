@@ -1,0 +1,14 @@
+{
+  "id": "msc:35R60",
+  "name": "35R60 PDEs with randomness, stochastic partial differential equations",
+  "code": "35R60",
+  "level": "five",
+  "parent": "35Rxx",
+  "top": "35",
+  "text": "PDEs with randomness, stochastic partial differential equations",
+  "description": "PDEs with randomness, stochastic partial differential equations [See also 60H15]",
+  "body": "35R60\nPDEs with randomness, stochastic partial differential equations\nPDEs with randomness, stochastic partial differential equations [See also 60H15]",
+  "defs": [
+    "35R60"
+  ]
+}

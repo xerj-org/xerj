@@ -1,0 +1,14 @@
+{
+  "id": "msc:47J26",
+  "name": "47J26 Fixed-point iterations",
+  "code": "47J26",
+  "level": "five",
+  "parent": "47Jxx",
+  "top": "47",
+  "text": "Fixed-point iterations",
+  "description": "Fixed-point iterations [See also 47J25]",
+  "body": "47J26\nFixed-point iterations\nFixed-point iterations [See also 47J25]",
+  "defs": [
+    "47J26"
+  ]
+}

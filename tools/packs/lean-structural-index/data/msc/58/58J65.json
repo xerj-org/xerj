@@ -1,0 +1,14 @@
+{
+  "id": "msc:58J65",
+  "name": "58J65 Diffusion processes and stochastic analysis on manifolds",
+  "code": "58J65",
+  "level": "five",
+  "parent": "58Jxx",
+  "top": "58",
+  "text": "Diffusion processes and stochastic analysis on manifolds",
+  "description": "Diffusion processes and stochastic analysis on manifolds [See also 35R60, 60H10, 60J60]",
+  "body": "58J65\nDiffusion processes and stochastic analysis on manifolds\nDiffusion processes and stochastic analysis on manifolds [See also 35R60, 60H10, 60J60]",
+  "defs": [
+    "58J65"
+  ]
+}

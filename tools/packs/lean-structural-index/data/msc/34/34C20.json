@@ -1,0 +1,14 @@
+{
+  "id": "msc:34C20",
+  "name": "34C20 Transformation and reduction of ordinary differential equations and systems, normal forms",
+  "code": "34C20",
+  "level": "five",
+  "parent": "34Cxx",
+  "top": "34",
+  "text": "Transformation and reduction of ordinary differential equations and systems, normal forms",
+  "description": "Transformation and reduction of ordinary differential equations and systems, normal forms",
+  "body": "34C20\nTransformation and reduction of ordinary differential equations and systems, normal forms\nTransformation and reduction of ordinary differential equations and systems, normal forms",
+  "defs": [
+    "34C20"
+  ]
+}

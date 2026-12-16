@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C69",
+  "name": "05C69 Vertex subsets with special properties (dominating sets, independent sets, cliques, etc.)",
+  "code": "05C69",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Vertex subsets with special properties (dominating sets, independent sets, cliques, etc.)",
+  "description": "Vertex subsets with special properties (dominating sets, independent sets, cliques, etc.)",
+  "body": "05C69\nVertex subsets with special properties (dominating sets, independent sets, cliques, etc.)\nVertex subsets with special properties (dominating sets, independent sets, cliques, etc.)",
+  "defs": [
+    "05C69"
+  ]
+}

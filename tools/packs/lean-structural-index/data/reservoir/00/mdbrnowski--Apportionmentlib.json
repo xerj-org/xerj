@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:mdbrnowski/Apportionmentlib",
+  "name": "Apportionmentlib",
+  "owner": "mdbrnowski",
+  "full_name": "mdbrnowski/Apportionmentlib",
+  "repo_url": "https://github.com/mdbrnowski/apportionmentlib",
+  "git_url": "https://github.com/mdbrnowski/apportionmentlib",
+  "default_branch": "main",
+  "homepage": "https://mdbrnowski.github.io/apportionmentlib/docs",
+  "description": "Formal verification of apportionment theory.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2025-09-12T17:00:40Z",
+  "updated_at_text": "updated=2026-09-18T20:02:12Z",
+  "keywords": [
+    "math",
+    "social choice theory"
+  ],
+  "version": "0.7.0",
+  "toolchain": "leanprover/lean4:v4.33.0",
+  "revision": "34e0fb30422829494ba7d634e5ed983db94e54a2",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Apportionmentlib\nmdbrnowski/Apportionmentlib\nFormal verification of apportionment theory.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.33.0\nrepo https://github.com/mdbrnowski/apportionmentlib\nkeywords math social choice theory\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=3\nupdated updated=2026-09-18T20:02:12Z",
+  "defs": [
+    "Apportionmentlib",
+    "mdbrnowski/Apportionmentlib"
+  ]
+}

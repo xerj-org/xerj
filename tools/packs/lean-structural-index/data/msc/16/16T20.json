@@ -1,0 +1,14 @@
+{
+  "id": "msc:16T20",
+  "name": "16T20 Ring-theoretic aspects of quantum groups",
+  "code": "16T20",
+  "level": "five",
+  "parent": "16Txx",
+  "top": "16",
+  "text": "Ring-theoretic aspects of quantum groups",
+  "description": "Ring-theoretic aspects of quantum groups [See also 17B37, 20G42, 81R50]",
+  "body": "16T20\nRing-theoretic aspects of quantum groups\nRing-theoretic aspects of quantum groups [See also 17B37, 20G42, 81R50]",
+  "defs": [
+    "16T20"
+  ]
+}

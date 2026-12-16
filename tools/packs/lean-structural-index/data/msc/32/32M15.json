@@ -1,0 +1,14 @@
+{
+  "id": "msc:32M15",
+  "name": "32M15 Hermitian symmetric spaces, bounded symmetric domains, Jordan algebras (complex-analytic aspects)",
+  "code": "32M15",
+  "level": "five",
+  "parent": "32Mxx",
+  "top": "32",
+  "text": "Hermitian symmetric spaces, bounded symmetric domains, Jordan algebras (complex-analytic aspects)",
+  "description": "Hermitian symmetric spaces, bounded symmetric domains, Jordan algebras (complex-analytic aspects) [See also 22E10, 22E40, 53C35, 57T15]",
+  "body": "32M15\nHermitian symmetric spaces, bounded symmetric domains, Jordan algebras (complex-analytic aspects)\nHermitian symmetric spaces, bounded symmetric domains, Jordan algebras (complex-analytic aspects) [See also 22E10, 22E40, 53C35, 57T15]",
+  "defs": [
+    "32M15"
+  ]
+}

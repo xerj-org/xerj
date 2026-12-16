@@ -1,0 +1,14 @@
+{
+  "id": "msc:53Cxx",
+  "name": "53Cxx Global differential geometry",
+  "code": "53Cxx",
+  "level": "three",
+  "parent": "53-XX",
+  "top": "53",
+  "text": "Global differential geometry",
+  "description": "Global differential geometry [See also 51H25, 58-XX] \\{For related bundle theory, see 55Rxx, 57Rxx\\}",
+  "body": "53Cxx\nGlobal differential geometry\nGlobal differential geometry [See also 51H25, 58-XX] \\{For related bundle theory, see 55Rxx, 57Rxx\\}",
+  "defs": [
+    "53Cxx"
+  ]
+}

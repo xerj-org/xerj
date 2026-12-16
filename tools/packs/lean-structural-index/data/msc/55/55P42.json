@@ -1,0 +1,14 @@
+{
+  "id": "msc:55P42",
+  "name": "55P42 Stable homotopy theory, spectra",
+  "code": "55P42",
+  "level": "five",
+  "parent": "55Pxx",
+  "top": "55",
+  "text": "Stable homotopy theory, spectra",
+  "description": "Stable homotopy theory, spectra",
+  "body": "55P42\nStable homotopy theory, spectra\nStable homotopy theory, spectra",
+  "defs": [
+    "55P42"
+  ]
+}

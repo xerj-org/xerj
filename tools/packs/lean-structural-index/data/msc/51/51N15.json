@@ -1,0 +1,14 @@
+{
+  "id": "msc:51N15",
+  "name": "51N15 Projective analytic geometry",
+  "code": "51N15",
+  "level": "five",
+  "parent": "51Nxx",
+  "top": "51",
+  "text": "Projective analytic geometry",
+  "description": "Projective analytic geometry",
+  "body": "51N15\nProjective analytic geometry\nProjective analytic geometry",
+  "defs": [
+    "51N15"
+  ]
+}

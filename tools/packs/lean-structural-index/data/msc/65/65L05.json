@@ -1,0 +1,14 @@
+{
+  "id": "msc:65L05",
+  "name": "65L05 Numerical methods for initial value problems involving ordinary differential equations",
+  "code": "65L05",
+  "level": "five",
+  "parent": "65Lxx",
+  "top": "65",
+  "text": "Numerical methods for initial value problems involving ordinary differential equations",
+  "description": "Numerical methods for initial value problems involving ordinary differential equations",
+  "body": "65L05\nNumerical methods for initial value problems involving ordinary differential equations\nNumerical methods for initial value problems involving ordinary differential equations",
+  "defs": [
+    "65L05"
+  ]
+}

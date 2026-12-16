@@ -1,0 +1,14 @@
+{
+  "id": "msc:51Fxx",
+  "name": "51Fxx Metric geometry",
+  "code": "51Fxx",
+  "level": "three",
+  "parent": "51-XX",
+  "top": "51",
+  "text": "Metric geometry",
+  "description": "Metric geometry",
+  "body": "51Fxx\nMetric geometry\nMetric geometry",
+  "defs": [
+    "51Fxx"
+  ]
+}

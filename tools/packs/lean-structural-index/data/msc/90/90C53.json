@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C53",
+  "name": "90C53 Methods of quasi-Newton type",
+  "code": "90C53",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Methods of quasi-Newton type",
+  "description": "Methods of quasi-Newton type",
+  "body": "90C53\nMethods of quasi-Newton type\nMethods of quasi-Newton type",
+  "defs": [
+    "90C53"
+  ]
+}

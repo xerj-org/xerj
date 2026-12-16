@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:siddhartha-gadgil/saturn",
+  "name": "saturn",
+  "owner": "siddhartha-gadgil",
+  "full_name": "siddhartha-gadgil/saturn",
+  "repo_url": "https://github.com/siddhartha-gadgil/Saturn",
+  "git_url": "https://github.com/siddhartha-gadgil/Saturn",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Experiments with SAT solvers with proofs in Lean 4",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=64",
+  "created_at_text": "created=2021-06-03T01:41:57Z",
+  "updated_at_text": "updated=2026-07-13T00:21:39Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.8.0",
+  "revision": "3811a9dd46cdfd5fa0c0c1896720c28d2ec4a42a",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=6",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "saturn\nsiddhartha-gadgil/saturn\nExperiments with SAT solvers with proofs in Lean 4\nlicense MIT\ntoolchain leanprover/lean4:v4.8.0\nrepo https://github.com/siddhartha-gadgil/Saturn\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=64\nupdated updated=2026-07-13T00:21:39Z",
+  "defs": [
+    "saturn",
+    "siddhartha-gadgil/saturn"
+  ]
+}

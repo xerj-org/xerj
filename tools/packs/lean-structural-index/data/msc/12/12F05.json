@@ -1,0 +1,14 @@
+{
+  "id": "msc:12F05",
+  "name": "12F05 Algebraic field extensions",
+  "code": "12F05",
+  "level": "five",
+  "parent": "12Fxx",
+  "top": "12",
+  "text": "Algebraic field extensions",
+  "description": "Algebraic field extensions",
+  "body": "12F05\nAlgebraic field extensions\nAlgebraic field extensions",
+  "defs": [
+    "12F05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11G45",
+  "name": "11G45 Geometric class field theory",
+  "code": "11G45",
+  "level": "five",
+  "parent": "11Gxx",
+  "top": "11",
+  "text": "Geometric class field theory",
+  "description": "Geometric class field theory [See also 11R37, 14C35, 19F05]",
+  "body": "11G45\nGeometric class field theory\nGeometric class field theory [See also 11R37, 14C35, 19F05]",
+  "defs": [
+    "11G45"
+  ]
+}

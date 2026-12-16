@@ -1,0 +1,14 @@
+{
+  "id": "msc:03D10",
+  "name": "03D10 Turing machines and related notions",
+  "code": "03D10",
+  "level": "five",
+  "parent": "03Dxx",
+  "top": "03",
+  "text": "Turing machines and related notions",
+  "description": "Turing machines and related notions [See also 68Q04]",
+  "body": "03D10\nTuring machines and related notions\nTuring machines and related notions [See also 68Q04]",
+  "defs": [
+    "03D10"
+  ]
+}

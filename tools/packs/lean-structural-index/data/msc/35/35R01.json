@@ -1,0 +1,14 @@
+{
+  "id": "msc:35R01",
+  "name": "35R01 PDEs on manifolds",
+  "code": "35R01",
+  "level": "five",
+  "parent": "35Rxx",
+  "top": "35",
+  "text": "PDEs on manifolds",
+  "description": "PDEs on manifolds [See also 32Wxx, 53Cxx, 58Jxx]",
+  "body": "35R01\nPDEs on manifolds\nPDEs on manifolds [See also 32Wxx, 53Cxx, 58Jxx]",
+  "defs": [
+    "35R01"
+  ]
+}

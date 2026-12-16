@@ -1,0 +1,14 @@
+{
+  "id": "msc:42C15",
+  "name": "42C15 General harmonic expansions, frames",
+  "code": "42C15",
+  "level": "five",
+  "parent": "42Cxx",
+  "top": "42",
+  "text": "General harmonic expansions, frames",
+  "description": "General harmonic expansions, frames",
+  "body": "42C15\nGeneral harmonic expansions, frames\nGeneral harmonic expansions, frames",
+  "defs": [
+    "42C15"
+  ]
+}

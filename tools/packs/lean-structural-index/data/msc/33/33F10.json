@@ -1,0 +1,14 @@
+{
+  "id": "msc:33F10",
+  "name": "33F10 Symbolic computation of special functions (Gosper and Zeilberger algorithms, etc.)",
+  "code": "33F10",
+  "level": "five",
+  "parent": "33Fxx",
+  "top": "33",
+  "text": "Symbolic computation of special functions (Gosper and Zeilberger algorithms, etc.)",
+  "description": "Symbolic computation of special functions (Gosper and Zeilberger algorithms, etc.) [See also 68W30]",
+  "body": "33F10\nSymbolic computation of special functions (Gosper and Zeilberger algorithms, etc.)\nSymbolic computation of special functions (Gosper and Zeilberger algorithms, etc.) [See also 68W30]",
+  "defs": [
+    "33F10"
+  ]
+}

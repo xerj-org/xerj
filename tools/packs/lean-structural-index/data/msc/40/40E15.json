@@ -1,0 +1,14 @@
+{
+  "id": "msc:40E15",
+  "name": "40E15 Lacunary inversion theorems",
+  "code": "40E15",
+  "level": "five",
+  "parent": "40Exx",
+  "top": "40",
+  "text": "Lacunary inversion theorems",
+  "description": "Lacunary inversion theorems",
+  "body": "40E15\nLacunary inversion theorems\nLacunary inversion theorems",
+  "defs": [
+    "40E15"
+  ]
+}

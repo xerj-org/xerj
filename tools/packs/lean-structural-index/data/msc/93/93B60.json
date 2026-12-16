@@ -1,0 +1,14 @@
+{
+  "id": "msc:93B60",
+  "name": "93B60 Eigenvalue problems",
+  "code": "93B60",
+  "level": "five",
+  "parent": "93Bxx",
+  "top": "93",
+  "text": "Eigenvalue problems",
+  "description": "Eigenvalue problems",
+  "body": "93B60\nEigenvalue problems\nEigenvalue problems",
+  "defs": [
+    "93B60"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:13B40",
+  "name": "13B40 Étale and flat extensions; Henselization; Artin approximation",
+  "code": "13B40",
+  "level": "five",
+  "parent": "13Bxx",
+  "top": "13",
+  "text": "Étale and flat extensions; Henselization; Artin approximation",
+  "description": "Étale and flat extensions; Henselization; Artin approximation [See also 13J15, 14B12, 14B25]",
+  "body": "13B40\nÉtale and flat extensions; Henselization; Artin approximation\nÉtale and flat extensions; Henselization; Artin approximation [See also 13J15, 14B12, 14B25]",
+  "defs": [
+    "13B40"
+  ]
+}

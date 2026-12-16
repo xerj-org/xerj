@@ -1,0 +1,14 @@
+{
+  "id": "msc:35D35",
+  "name": "35D35 Strong solutions to PDEs",
+  "code": "35D35",
+  "level": "five",
+  "parent": "35Dxx",
+  "top": "35",
+  "text": "Strong solutions to PDEs",
+  "description": "Strong solutions to PDEs",
+  "body": "35D35\nStrong solutions to PDEs\nStrong solutions to PDEs",
+  "defs": [
+    "35D35"
+  ]
+}

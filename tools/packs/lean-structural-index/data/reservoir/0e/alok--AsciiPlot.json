@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:alok/AsciiPlot",
+  "name": "AsciiPlot",
+  "owner": "alok",
+  "full_name": "alok/AsciiPlot",
+  "repo_url": "https://github.com/alok/AsciiPlot",
+  "git_url": "https://github.com/alok/AsciiPlot",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "ASCII/Unicode plotting library for Lean 4 with legends and braille rendering",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2025-01-31T10:06:12Z",
+  "updated_at_text": "updated=2025-07-09T21:47:31Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4-nightly:nightly-2025-01-31",
+  "revision": "c6e6107a1bc60baaf1f2be779019a3e0029414a1",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "AsciiPlot\nalok/AsciiPlot\nASCII/Unicode plotting library for Lean 4 with legends and braille rendering\nlicense Apache-2.0\ntoolchain leanprover/lean4-nightly:nightly-2025-01-31\nrepo https://github.com/alok/AsciiPlot\nkeywords \nmsc \ndependencies \nstars stars=4\nupdated updated=2025-07-09T21:47:31Z",
+  "defs": [
+    "AsciiPlot",
+    "alok/AsciiPlot"
+  ]
+}

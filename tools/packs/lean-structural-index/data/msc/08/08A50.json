@@ -1,0 +1,14 @@
+{
+  "id": "msc:08A50",
+  "name": "08A50 Word problems (aspects of algebraic structures)",
+  "code": "08A50",
+  "level": "five",
+  "parent": "08Axx",
+  "top": "08",
+  "text": "Word problems (aspects of algebraic structures)",
+  "description": "Word problems (aspects of algebraic structures) [See also 03D40, 06B25, 20F10, 68R15]",
+  "body": "08A50\nWord problems (aspects of algebraic structures)\nWord problems (aspects of algebraic structures) [See also 03D40, 06B25, 20F10, 68R15]",
+  "defs": [
+    "08A50"
+  ]
+}

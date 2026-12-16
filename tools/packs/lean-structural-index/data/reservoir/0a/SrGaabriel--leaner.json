@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:SrGaabriel/leaner",
+  "name": "leaner",
+  "owner": "SrGaabriel",
+  "full_name": "SrGaabriel/leaner",
+  "repo_url": "https://github.com/SrGaabriel/leaner",
+  "git_url": "https://github.com/SrGaabriel/leaner",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "🪶 | A linter, formatter and whole-program dead code eliminator for Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-03-31T00:51:23Z",
+  "updated_at_text": "updated=2026-07-09T22:43:47Z",
+  "keywords": [],
+  "version": "0.2.0",
+  "toolchain": "leanprover/lean4:v4.29.0",
+  "revision": "72defe41df1b02d41720cccc75033a9344d85a91",
+  "dependencies": [
+    "kenosis@0.0.0",
+    "Cli@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "leaner\nSrGaabriel/leaner\n🪶 | A linter, formatter and whole-program dead code eliminator for Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.29.0\nrepo https://github.com/SrGaabriel/leaner\nkeywords \nmsc \ndependencies kenosis@0.0.0 Cli@0.0.0\nstars stars=2\nupdated updated=2026-07-09T22:43:47Z",
+  "defs": [
+    "leaner",
+    "SrGaabriel/leaner"
+  ]
+}

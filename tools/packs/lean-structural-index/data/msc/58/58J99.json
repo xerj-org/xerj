@@ -1,0 +1,14 @@
+{
+  "id": "msc:58J99",
+  "name": "58J99 Partial differential equations on manifolds; differential operators",
+  "code": "58J99",
+  "level": "five",
+  "parent": "58Jxx",
+  "top": "58",
+  "text": "Partial differential equations on manifolds; differential operators",
+  "description": "None of the above, but in this section",
+  "body": "58J99\nPartial differential equations on manifolds; differential operators\nNone of the above, but in this section",
+  "defs": [
+    "58J99"
+  ]
+}

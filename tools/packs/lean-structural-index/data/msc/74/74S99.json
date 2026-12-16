@@ -1,0 +1,14 @@
+{
+  "id": "msc:74S99",
+  "name": "74S99 Numerical and other methods in solid mechanics",
+  "code": "74S99",
+  "level": "five",
+  "parent": "74Sxx",
+  "top": "74",
+  "text": "Numerical and other methods in solid mechanics",
+  "description": "None of the above, but in this section",
+  "body": "74S99\nNumerical and other methods in solid mechanics\nNone of the above, but in this section",
+  "defs": [
+    "74S99"
+  ]
+}

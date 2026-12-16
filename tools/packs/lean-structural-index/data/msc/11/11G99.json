@@ -1,0 +1,14 @@
+{
+  "id": "msc:11G99",
+  "name": "11G99 Arithmetic algebraic geometry (Diophantine geometry)",
+  "code": "11G99",
+  "level": "five",
+  "parent": "11Gxx",
+  "top": "11",
+  "text": "Arithmetic algebraic geometry (Diophantine geometry)",
+  "description": "None of the above, but in this section",
+  "body": "11G99\nArithmetic algebraic geometry (Diophantine geometry)\nNone of the above, but in this section",
+  "defs": [
+    "11G99"
+  ]
+}

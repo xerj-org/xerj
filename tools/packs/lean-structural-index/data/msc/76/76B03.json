@@ -1,0 +1,14 @@
+{
+  "id": "msc:76B03",
+  "name": "76B03 Existence, uniqueness, and regularity theory for incompressible inviscid fluids",
+  "code": "76B03",
+  "level": "five",
+  "parent": "76Bxx",
+  "top": "76",
+  "text": "Existence, uniqueness, and regularity theory for incompressible inviscid fluids",
+  "description": "Existence, uniqueness, and regularity theory for incompressible inviscid fluids [See also 35Q35]",
+  "body": "76B03\nExistence, uniqueness, and regularity theory for incompressible inviscid fluids\nExistence, uniqueness, and regularity theory for incompressible inviscid fluids [See also 35Q35]",
+  "defs": [
+    "76B03"
+  ]
+}

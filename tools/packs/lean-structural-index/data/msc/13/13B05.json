@@ -1,0 +1,14 @@
+{
+  "id": "msc:13B05",
+  "name": "13B05 Galois theory and commutative ring extensions",
+  "code": "13B05",
+  "level": "five",
+  "parent": "13Bxx",
+  "top": "13",
+  "text": "Galois theory and commutative ring extensions",
+  "description": "Galois theory and commutative ring extensions",
+  "body": "13B05\nGalois theory and commutative ring extensions\nGalois theory and commutative ring extensions",
+  "defs": [
+    "13B05"
+  ]
+}

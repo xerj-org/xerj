@@ -1,0 +1,14 @@
+{
+  "id": "msc:46L70",
+  "name": "46L70 Nonassociative selfadjoint operator algebras",
+  "code": "46L70",
+  "level": "five",
+  "parent": "46Lxx",
+  "top": "46",
+  "text": "Nonassociative selfadjoint operator algebras",
+  "description": "Nonassociative selfadjoint operator algebras [See also 46H70, 46K70]",
+  "body": "46L70\nNonassociative selfadjoint operator algebras\nNonassociative selfadjoint operator algebras [See also 46H70, 46K70]",
+  "defs": [
+    "46L70"
+  ]
+}

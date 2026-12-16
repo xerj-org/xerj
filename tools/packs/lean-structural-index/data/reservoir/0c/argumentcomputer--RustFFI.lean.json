@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:argumentcomputer/RustFFI.lean",
+  "name": "RustFFI.lean",
+  "owner": "argumentcomputer",
+  "full_name": "argumentcomputer/RustFFI.lean",
+  "repo_url": "https://github.com/argumentcomputer/RustFFI.lean",
+  "git_url": "https://github.com/argumentcomputer/RustFFI.lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Template for Lean<->Rust FFI",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=17",
+  "created_at_text": "created=2022-11-15T21:11:25Z",
+  "updated_at_text": "updated=2026-06-21T09:34:28Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2022-12-08",
+  "revision": "af3a8f68d1657d4db9cac43e9bbba0bec1aaf1ad",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "RustFFI.lean\nargumentcomputer/RustFFI.lean\nTemplate for Lean<->Rust FFI\nlicense MIT\ntoolchain leanprover/lean4:nightly-2022-12-08\nrepo https://github.com/argumentcomputer/RustFFI.lean\nkeywords \nmsc \ndependencies \nstars stars=17\nupdated updated=2026-06-21T09:34:28Z",
+  "defs": [
+    "RustFFI.lean",
+    "argumentcomputer/RustFFI.lean"
+  ]
+}

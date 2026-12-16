@@ -1,0 +1,14 @@
+{
+  "id": "msc:92-03",
+  "name": "92-03 History of biology",
+  "code": "92-03",
+  "level": "hyphen",
+  "parent": "92-XX",
+  "top": "92",
+  "text": "History of biology",
+  "description": "History of biology [Consider also classification numbers from Section 01-XX]",
+  "body": "92-03\nHistory of biology\nHistory of biology [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "92-03"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:DominikPeters/hardness_reductions",
+  "name": "hardness_reductions",
+  "owner": "DominikPeters",
+  "full_name": "DominikPeters/hardness_reductions",
+  "repo_url": "https://github.com/DominikPeters/HardnessReductionsLean",
+  "git_url": "https://github.com/DominikPeters/HardnessReductionsLean",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "A Lean4 project based on mathlib formalizing NP-hardness reductions",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2026-07-16T10:02:32Z",
+  "updated_at_text": "updated=2026-11-06T15:43:49Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.32.0",
+  "revision": "786ea48cdea8513c00d935d4058bdde039af2dff",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "hardness_reductions\nDominikPeters/hardness_reductions\nA Lean4 project based on mathlib formalizing NP-hardness reductions\nlicense MIT\ntoolchain leanprover/lean4:v4.32.0\nrepo https://github.com/DominikPeters/HardnessReductionsLean\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=6\nupdated updated=2026-11-06T15:43:49Z",
+  "defs": [
+    "hardness_reductions",
+    "DominikPeters/hardness_reductions"
+  ]
+}

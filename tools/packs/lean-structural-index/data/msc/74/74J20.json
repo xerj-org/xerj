@@ -1,0 +1,14 @@
+{
+  "id": "msc:74J20",
+  "name": "74J20 Wave scattering in solid mechanics",
+  "code": "74J20",
+  "level": "five",
+  "parent": "74Jxx",
+  "top": "74",
+  "text": "Wave scattering in solid mechanics",
+  "description": "Wave scattering in solid mechanics",
+  "body": "74J20\nWave scattering in solid mechanics\nWave scattering in solid mechanics",
+  "defs": [
+    "74J20"
+  ]
+}

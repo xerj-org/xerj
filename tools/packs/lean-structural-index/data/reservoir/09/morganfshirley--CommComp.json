@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:morganfshirley/CommComp",
+  "name": "CommComp",
+  "owner": "morganfshirley",
+  "full_name": "morganfshirley/CommComp",
+  "repo_url": "https://github.com/morganfshirley/CommComp",
+  "git_url": "https://github.com/morganfshirley/CommComp",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Formalization of communication complexity in Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2024-09-13T12:14:24Z",
+  "updated_at_text": "updated=2025-01-07T20:17:16Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.12.0-rc1",
+  "revision": "16cd688070e0af6b4bcce8d78ec85df94b3fbc7d",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "doc-gen4@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=10",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "CommComp\nmorganfshirley/CommComp\nFormalization of communication complexity in Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.12.0-rc1\nrepo https://github.com/morganfshirley/CommComp\nkeywords \nmsc \ndependencies mathlib@0.0.0 doc-gen4@0.0.0\nstars stars=3\nupdated updated=2025-01-07T20:17:16Z",
+  "defs": [
+    "CommComp",
+    "morganfshirley/CommComp"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:03C40",
+  "name": "03C40 Interpolation, preservation, definability",
+  "code": "03C40",
+  "level": "five",
+  "parent": "03Cxx",
+  "top": "03",
+  "text": "Interpolation, preservation, definability",
+  "description": "Interpolation, preservation, definability",
+  "body": "03C40\nInterpolation, preservation, definability\nInterpolation, preservation, definability",
+  "defs": [
+    "03C40"
+  ]
+}

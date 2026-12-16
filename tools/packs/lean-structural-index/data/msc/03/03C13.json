@@ -1,0 +1,14 @@
+{
+  "id": "msc:03C13",
+  "name": "03C13 Model theory of finite structures",
+  "code": "03C13",
+  "level": "five",
+  "parent": "03Cxx",
+  "top": "03",
+  "text": "Model theory of finite structures",
+  "description": "Model theory of finite structures [See also 68Q15, 68Q19]",
+  "body": "03C13\nModel theory of finite structures\nModel theory of finite structures [See also 68Q15, 68Q19]",
+  "defs": [
+    "03C13"
+  ]
+}

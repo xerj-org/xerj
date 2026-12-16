@@ -1,0 +1,14 @@
+{
+  "id": "msc:76Uxx",
+  "name": "76Uxx Rotating fluids",
+  "code": "76Uxx",
+  "level": "three",
+  "parent": "76-XX",
+  "top": "76",
+  "text": "Rotating fluids",
+  "description": "Rotating fluids",
+  "body": "76Uxx\nRotating fluids\nRotating fluids",
+  "defs": [
+    "76Uxx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35R02",
+  "name": "35R02 PDEs on graphs and networks (ramified or polygonal spaces)",
+  "code": "35R02",
+  "level": "five",
+  "parent": "35Rxx",
+  "top": "35",
+  "text": "PDEs on graphs and networks (ramified or polygonal spaces)",
+  "description": "PDEs on graphs and networks (ramified or polygonal spaces)",
+  "body": "35R02\nPDEs on graphs and networks (ramified or polygonal spaces)\nPDEs on graphs and networks (ramified or polygonal spaces)",
+  "defs": [
+    "35R02"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:leanprover-community/mathport",
+  "name": "mathport",
+  "owner": "leanprover-community",
+  "full_name": "leanprover-community/mathport",
+  "repo_url": "https://github.com/leanprover-community/mathport",
+  "git_url": "https://github.com/leanprover-community/mathport",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Mathport is a tool for porting Lean3 projects to Lean4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=47",
+  "created_at_text": "created=2021-06-22T17:55:21Z",
+  "updated_at_text": "updated=2026-09-22T01:31:42Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.10.0-rc2",
+  "revision": "375a0a491c3179de17e4524875c69a7d92459588",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=6",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "mathport\nleanprover-community/mathport\nMathport is a tool for porting Lean3 projects to Lean4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.10.0-rc2\nrepo https://github.com/leanprover-community/mathport\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=47\nupdated updated=2026-09-22T01:31:42Z",
+  "defs": [
+    "mathport",
+    "leanprover-community/mathport"
+  ]
+}

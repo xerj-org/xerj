@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C08",
+  "name": "90C08 Special problems of linear programming (transportation, multi-index, data envelopment analysis, etc.)",
+  "code": "90C08",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Special problems of linear programming (transportation, multi-index, data envelopment analysis, etc.)",
+  "description": "Special problems of linear programming (transportation, multi-index, data envelopment analysis, etc.)",
+  "body": "90C08\nSpecial problems of linear programming (transportation, multi-index, data envelopment analysis, etc.)\nSpecial problems of linear programming (transportation, multi-index, data envelopment analysis, etc.)",
+  "defs": [
+    "90C08"
+  ]
+}

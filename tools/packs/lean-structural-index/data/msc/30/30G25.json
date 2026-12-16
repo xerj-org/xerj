@@ -1,0 +1,14 @@
+{
+  "id": "msc:30G25",
+  "name": "30G25 Discrete analytic functions",
+  "code": "30G25",
+  "level": "five",
+  "parent": "30Gxx",
+  "top": "30",
+  "text": "Discrete analytic functions",
+  "description": "Discrete analytic functions",
+  "body": "30G25\nDiscrete analytic functions\nDiscrete analytic functions",
+  "defs": [
+    "30G25"
+  ]
+}

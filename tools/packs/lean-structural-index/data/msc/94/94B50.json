@@ -1,0 +1,14 @@
+{
+  "id": "msc:94B50",
+  "name": "94B50 Synchronization error-correcting codes",
+  "code": "94B50",
+  "level": "five",
+  "parent": "94Bxx",
+  "top": "94",
+  "text": "Synchronization error-correcting codes",
+  "description": "Synchronization error-correcting codes",
+  "body": "94B50\nSynchronization error-correcting codes\nSynchronization error-correcting codes",
+  "defs": [
+    "94B50"
+  ]
+}

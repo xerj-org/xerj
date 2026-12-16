@@ -1,0 +1,14 @@
+{
+  "id": "msc:30C62",
+  "name": "30C62 Quasiconformal mappings in the complex plane",
+  "code": "30C62",
+  "level": "five",
+  "parent": "30Cxx",
+  "top": "30",
+  "text": "Quasiconformal mappings in the complex plane",
+  "description": "Quasiconformal mappings in the complex plane",
+  "body": "30C62\nQuasiconformal mappings in the complex plane\nQuasiconformal mappings in the complex plane",
+  "defs": [
+    "30C62"
+  ]
+}

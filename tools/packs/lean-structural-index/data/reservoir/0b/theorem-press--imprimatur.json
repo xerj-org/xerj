@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:theorem-press/imprimatur",
+  "name": "imprimatur",
+  "owner": "theorem-press",
+  "full_name": "theorem-press/imprimatur",
+  "repo_url": "https://github.com/theorem-press/imprimatur",
+  "git_url": "https://github.com/theorem-press/imprimatur",
+  "default_branch": "main",
+  "homepage": "https://theorem-press.github.io/imprimatur/",
+  "description": "Keep a paper's LaTeX in step with a Lean 4 development: render declarations into .tex and check prose against Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "Apache-2.0",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-10-17T10:09:59Z",
+  "updated_at_text": "updated=2026-11-21T15:12:25Z",
+  "keywords": [
+    "latex",
+    "documentation",
+    "papers",
+    "verification",
+    "notation"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "96b0e126fe944726f9c98dd687febad65681e4b1",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "imprimatur\ntheorem-press/imprimatur\nKeep a paper's LaTeX in step with a Lean 4 development: render declarations into .tex and check prose against Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/theorem-press/imprimatur\nkeywords latex documentation papers verification notation\nmsc \ndependencies \nstars stars=2\nupdated updated=2026-11-21T15:12:25Z",
+  "defs": [
+    "imprimatur",
+    "theorem-press/imprimatur"
+  ]
+}

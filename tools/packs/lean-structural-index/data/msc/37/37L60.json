@@ -1,0 +1,14 @@
+{
+  "id": "msc:37L60",
+  "name": "37L60 Lattice dynamics and infinite-dimensional dissipative dynamical systems",
+  "code": "37L60",
+  "level": "five",
+  "parent": "37Lxx",
+  "top": "37",
+  "text": "Lattice dynamics and infinite-dimensional dissipative dynamical systems",
+  "description": "Lattice dynamics and infinite-dimensional dissipative dynamical systems [See also 37K60]",
+  "body": "37L60\nLattice dynamics and infinite-dimensional dissipative dynamical systems\nLattice dynamics and infinite-dimensional dissipative dynamical systems [See also 37K60]",
+  "defs": [
+    "37L60"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C60",
+  "name": "90C60 Abstract computational complexity for mathematical programming problems",
+  "code": "90C60",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Abstract computational complexity for mathematical programming problems",
+  "description": "Abstract computational complexity for mathematical programming problems [See also 68Q25]",
+  "body": "90C60\nAbstract computational complexity for mathematical programming problems\nAbstract computational complexity for mathematical programming problems [See also 68Q25]",
+  "defs": [
+    "90C60"
+  ]
+}

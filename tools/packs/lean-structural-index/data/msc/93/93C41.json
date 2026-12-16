@@ -1,0 +1,14 @@
+{
+  "id": "msc:93C41",
+  "name": "93C41 Control/observation systems with incomplete information",
+  "code": "93C41",
+  "level": "five",
+  "parent": "93Cxx",
+  "top": "93",
+  "text": "Control/observation systems with incomplete information",
+  "description": "Control/observation systems with incomplete information",
+  "body": "93C41\nControl/observation systems with incomplete information\nControl/observation systems with incomplete information",
+  "defs": [
+    "93C41"
+  ]
+}

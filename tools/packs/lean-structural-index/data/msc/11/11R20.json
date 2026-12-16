@@ -1,0 +1,14 @@
+{
+  "id": "msc:11R20",
+  "name": "11R20 Other abelian and metabelian extensions",
+  "code": "11R20",
+  "level": "five",
+  "parent": "11Rxx",
+  "top": "11",
+  "text": "Other abelian and metabelian extensions",
+  "description": "Other abelian and metabelian extensions",
+  "body": "11R20\nOther abelian and metabelian extensions\nOther abelian and metabelian extensions",
+  "defs": [
+    "11R20"
+  ]
+}

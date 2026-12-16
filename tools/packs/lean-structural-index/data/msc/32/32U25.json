@@ -1,0 +1,14 @@
+{
+  "id": "msc:32U25",
+  "name": "32U25 Lelong numbers",
+  "code": "32U25",
+  "level": "five",
+  "parent": "32Uxx",
+  "top": "32",
+  "text": "Lelong numbers",
+  "description": "Lelong numbers",
+  "body": "32U25\nLelong numbers\nLelong numbers",
+  "defs": [
+    "32U25"
+  ]
+}

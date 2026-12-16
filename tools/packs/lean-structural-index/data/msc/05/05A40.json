@@ -1,0 +1,14 @@
+{
+  "id": "msc:05A40",
+  "name": "05A40 Umbral calculus",
+  "code": "05A40",
+  "level": "five",
+  "parent": "05Axx",
+  "top": "05",
+  "text": "Umbral calculus",
+  "description": "Umbral calculus",
+  "body": "05A40\nUmbral calculus\nUmbral calculus",
+  "defs": [
+    "05A40"
+  ]
+}

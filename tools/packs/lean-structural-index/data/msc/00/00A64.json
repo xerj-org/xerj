@@ -1,0 +1,14 @@
+{
+  "id": "msc:00A64",
+  "name": "00A64 Mathematics and literature",
+  "code": "00A64",
+  "level": "five",
+  "parent": "00Axx",
+  "top": "00",
+  "text": "Mathematics and literature",
+  "description": "Mathematics and literature",
+  "body": "00A64\nMathematics and literature\nMathematics and literature",
+  "defs": [
+    "00A64"
+  ]
+}

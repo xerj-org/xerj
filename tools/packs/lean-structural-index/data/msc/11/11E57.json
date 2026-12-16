@@ -1,0 +1,14 @@
+{
+  "id": "msc:11E57",
+  "name": "11E57 Classical groups",
+  "code": "11E57",
+  "level": "five",
+  "parent": "11Exx",
+  "top": "11",
+  "text": "Classical groups",
+  "description": "Classical groups [See also 14Lxx, 20Gxx]",
+  "body": "11E57\nClassical groups\nClassical groups [See also 14Lxx, 20Gxx]",
+  "defs": [
+    "11E57"
+  ]
+}

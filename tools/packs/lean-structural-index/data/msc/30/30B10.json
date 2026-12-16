@@ -1,0 +1,14 @@
+{
+  "id": "msc:30B10",
+  "name": "30B10 Power series (including lacunary series) in one complex variable",
+  "code": "30B10",
+  "level": "five",
+  "parent": "30Bxx",
+  "top": "30",
+  "text": "Power series (including lacunary series) in one complex variable",
+  "description": "Power series (including lacunary series) in one complex variable",
+  "body": "30B10\nPower series (including lacunary series) in one complex variable\nPower series (including lacunary series) in one complex variable",
+  "defs": [
+    "30B10"
+  ]
+}

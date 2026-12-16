@@ -1,0 +1,14 @@
+{
+  "id": "msc:34B07",
+  "name": "34B07 Linear boundary value problems for ordinary differential equations with nonlinear dependence on the spectral parameter",
+  "code": "34B07",
+  "level": "five",
+  "parent": "34Bxx",
+  "top": "34",
+  "text": "Linear boundary value problems for ordinary differential equations with nonlinear dependence on the spectral parameter",
+  "description": "Linear boundary value problems for ordinary differential equations with nonlinear dependence on the spectral parameter",
+  "body": "34B07\nLinear boundary value problems for ordinary differential equations with nonlinear dependence on the spectral parameter\nLinear boundary value problems for ordinary differential equations with nonlinear dependence on the spectral parameter",
+  "defs": [
+    "34B07"
+  ]
+}

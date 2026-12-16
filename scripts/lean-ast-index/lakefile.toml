@@ -1,0 +1,14 @@
+name = "lean-ast-index"
+version = "0.1.0"
+defaultTargets = ["extract"]
+
+# Pinned to the mathlib revision Reservoir indexed for Lean v4.37.0-rc1
+# (manifest bundledAt 2026-11-30T20:53:09Z, package mathlib version 0.0.0).
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "ea064f7f72334cc02af2bd7c0e61b8bdb9826e10"
+
+[[lean_exe]]
+name = "extract"
+root = "Extract"

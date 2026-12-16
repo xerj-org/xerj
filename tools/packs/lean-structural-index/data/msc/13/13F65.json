@@ -1,0 +1,14 @@
+{
+  "id": "msc:13F65",
+  "name": "13F65 Commutative rings defined by binomial ideals, toric rings, etc.",
+  "code": "13F65",
+  "level": "five",
+  "parent": "13Fxx",
+  "top": "13",
+  "text": "Commutative rings defined by binomial ideals, toric rings, etc.",
+  "description": "Commutative rings defined by binomial ideals, toric rings, etc. [See also 14M25]",
+  "body": "13F65\nCommutative rings defined by binomial ideals, toric rings, etc.\nCommutative rings defined by binomial ideals, toric rings, etc. [See also 14M25]",
+  "defs": [
+    "13F65"
+  ]
+}

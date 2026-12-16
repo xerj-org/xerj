@@ -1,0 +1,14 @@
+{
+  "id": "msc:13E05",
+  "name": "13E05 Commutative Noetherian rings and modules",
+  "code": "13E05",
+  "level": "five",
+  "parent": "13Exx",
+  "top": "13",
+  "text": "Commutative Noetherian rings and modules",
+  "description": "Commutative Noetherian rings and modules",
+  "body": "13E05\nCommutative Noetherian rings and modules\nCommutative Noetherian rings and modules",
+  "defs": [
+    "13E05"
+  ]
+}

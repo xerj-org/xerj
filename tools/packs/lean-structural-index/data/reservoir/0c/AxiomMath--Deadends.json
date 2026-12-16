@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:AxiomMath/Deadends",
+  "name": "Deadends",
+  "owner": "AxiomMath",
+  "full_name": "AxiomMath/Deadends",
+  "repo_url": "https://github.com/AxiomMath/dead-ends",
+  "git_url": "https://github.com/AxiomMath/dead-ends",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=15",
+  "created_at_text": "created=2026-01-29T14:43:25Z",
+  "updated_at_text": "updated=2026-07-17T22:44:52Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.26.0",
+  "revision": "80fc9124841a1f37a167d227d00780479d04f701",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Deadends\nAxiomMath/Deadends\n\nlicense MIT\ntoolchain leanprover/lean4:v4.26.0\nrepo https://github.com/AxiomMath/dead-ends\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=15\nupdated updated=2026-07-17T22:44:52Z",
+  "defs": [
+    "Deadends",
+    "AxiomMath/Deadends"
+  ]
+}

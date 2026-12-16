@@ -1,0 +1,14 @@
+{
+  "id": "msc:74Nxx",
+  "name": "74Nxx Phase transformations in solids",
+  "code": "74Nxx",
+  "level": "three",
+  "parent": "74-XX",
+  "top": "74",
+  "text": "Phase transformations in solids",
+  "description": "Phase transformations in solids [See also 74A50, 80A22, 82B26, 82C26]",
+  "body": "74Nxx\nPhase transformations in solids\nPhase transformations in solids [See also 74A50, 80A22, 82B26, 82C26]",
+  "defs": [
+    "74Nxx"
+  ]
+}

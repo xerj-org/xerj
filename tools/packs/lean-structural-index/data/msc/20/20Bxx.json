@@ -1,0 +1,14 @@
+{
+  "id": "msc:20Bxx",
+  "name": "20Bxx Permutation groups",
+  "code": "20Bxx",
+  "level": "three",
+  "parent": "20-XX",
+  "top": "20",
+  "text": "Permutation groups",
+  "description": "Permutation groups",
+  "body": "20Bxx\nPermutation groups\nPermutation groups",
+  "defs": [
+    "20Bxx"
+  ]
+}

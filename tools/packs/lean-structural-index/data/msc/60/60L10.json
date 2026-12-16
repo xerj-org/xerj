@@ -1,0 +1,14 @@
+{
+  "id": "msc:60L10",
+  "name": "60L10 Signatures and data streams",
+  "code": "60L10",
+  "level": "five",
+  "parent": "60Lxx",
+  "top": "60",
+  "text": "Signatures and data streams",
+  "description": "Signatures and data streams",
+  "body": "60L10\nSignatures and data streams\nSignatures and data streams",
+  "defs": [
+    "60L10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:14G05",
+  "name": "14G05 Rational points",
+  "code": "14G05",
+  "level": "five",
+  "parent": "14Gxx",
+  "top": "14",
+  "text": "Rational points",
+  "description": "Rational points",
+  "body": "14G05\nRational points\nRational points",
+  "defs": [
+    "14G05"
+  ]
+}

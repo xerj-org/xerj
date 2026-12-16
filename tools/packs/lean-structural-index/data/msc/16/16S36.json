@@ -1,0 +1,14 @@
+{
+  "id": "msc:16S36",
+  "name": "16S36 Ordinary and skew polynomial rings and semigroup rings",
+  "code": "16S36",
+  "level": "five",
+  "parent": "16Sxx",
+  "top": "16",
+  "text": "Ordinary and skew polynomial rings and semigroup rings",
+  "description": "Ordinary and skew polynomial rings and semigroup rings [See also 20M25]",
+  "body": "16S36\nOrdinary and skew polynomial rings and semigroup rings\nOrdinary and skew polynomial rings and semigroup rings [See also 20M25]",
+  "defs": [
+    "16S36"
+  ]
+}

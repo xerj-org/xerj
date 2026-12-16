@@ -1,0 +1,14 @@
+{
+  "id": "msc:37C10",
+  "name": "37C10 Dynamics induced by flows and semiflows",
+  "code": "37C10",
+  "level": "five",
+  "parent": "37Cxx",
+  "top": "37",
+  "text": "Dynamics induced by flows and semiflows",
+  "description": "Dynamics induced by flows and semiflows",
+  "body": "37C10\nDynamics induced by flows and semiflows\nDynamics induced by flows and semiflows",
+  "defs": [
+    "37C10"
+  ]
+}

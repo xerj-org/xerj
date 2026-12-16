@@ -1,0 +1,14 @@
+{
+  "id": "msc:55R60",
+  "name": "55R60 Microbundles and block bundles in algebraic topology",
+  "code": "55R60",
+  "level": "five",
+  "parent": "55Rxx",
+  "top": "55",
+  "text": "Microbundles and block bundles in algebraic topology",
+  "description": "Microbundles and block bundles in algebraic topology [See also 57N55, 57Q50]",
+  "body": "55R60\nMicrobundles and block bundles in algebraic topology\nMicrobundles and block bundles in algebraic topology [See also 57N55, 57Q50]",
+  "defs": [
+    "55R60"
+  ]
+}

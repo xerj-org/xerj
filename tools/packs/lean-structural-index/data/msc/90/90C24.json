@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C24",
+  "name": "90C24 Tropical optimization (e.g., max-plus optimization)",
+  "code": "90C24",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Tropical optimization (e.g., max-plus optimization)",
+  "description": "Tropical optimization (e.g., max-plus optimization)",
+  "body": "90C24\nTropical optimization (e.g., max-plus optimization)\nTropical optimization (e.g., max-plus optimization)",
+  "defs": [
+    "90C24"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:20F99",
+  "name": "20F99 Special aspects of infinite or finite groups",
+  "code": "20F99",
+  "level": "five",
+  "parent": "20Fxx",
+  "top": "20",
+  "text": "Special aspects of infinite or finite groups",
+  "description": "None of the above, but in this section",
+  "body": "20F99\nSpecial aspects of infinite or finite groups\nNone of the above, but in this section",
+  "defs": [
+    "20F99"
+  ]
+}

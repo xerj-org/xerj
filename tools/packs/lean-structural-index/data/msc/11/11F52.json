@@ -1,0 +1,14 @@
+{
+  "id": "msc:11F52",
+  "name": "11F52 Modular forms associated to Drinfel'd modules",
+  "code": "11F52",
+  "level": "five",
+  "parent": "11Fxx",
+  "top": "11",
+  "text": "Modular forms associated to Drinfel'd modules",
+  "description": "Modular forms associated to Drinfel'd modules",
+  "body": "11F52\nModular forms associated to Drinfel'd modules\nModular forms associated to Drinfel'd modules",
+  "defs": [
+    "11F52"
+  ]
+}

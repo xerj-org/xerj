@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q82",
+  "name": "35Q82 PDEs in connection with statistical mechanics",
+  "code": "35Q82",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "PDEs in connection with statistical mechanics",
+  "description": "PDEs in connection with statistical mechanics",
+  "body": "35Q82\nPDEs in connection with statistical mechanics\nPDEs in connection with statistical mechanics",
+  "defs": [
+    "35Q82"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:26-XX",
+  "name": "26-XX Real functions",
+  "code": "26-XX",
+  "level": "top",
+  "parent": "",
+  "top": "26",
+  "text": "Real functions",
+  "description": "Real functions [See also 54C30]",
+  "body": "26-XX\nReal functions\nReal functions [See also 54C30]",
+  "defs": [
+    "26-XX"
+  ]
+}

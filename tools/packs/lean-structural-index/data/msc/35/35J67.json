@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J67",
+  "name": "35J67 Boundary values of solutions to elliptic equations and elliptic systems",
+  "code": "35J67",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Boundary values of solutions to elliptic equations and elliptic systems",
+  "description": "Boundary values of solutions to elliptic equations and elliptic systems",
+  "body": "35J67\nBoundary values of solutions to elliptic equations and elliptic systems\nBoundary values of solutions to elliptic equations and elliptic systems",
+  "defs": [
+    "35J67"
+  ]
+}

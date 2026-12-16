@@ -1,0 +1,14 @@
+{
+  "id": "msc:57R57",
+  "name": "57R57 Applications of global analysis to structures on manifolds",
+  "code": "57R57",
+  "level": "five",
+  "parent": "57Rxx",
+  "top": "57",
+  "text": "Applications of global analysis to structures on manifolds",
+  "description": "Applications of global analysis to structures on manifolds [See also 57K41, 58-XX]",
+  "body": "57R57\nApplications of global analysis to structures on manifolds\nApplications of global analysis to structures on manifolds [See also 57K41, 58-XX]",
+  "defs": [
+    "57R57"
+  ]
+}

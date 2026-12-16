@@ -1,0 +1,14 @@
+{
+  "id": "msc:32V15",
+  "name": "32V15 CR manifolds as boundaries of domains",
+  "code": "32V15",
+  "level": "five",
+  "parent": "32Vxx",
+  "top": "32",
+  "text": "CR manifolds as boundaries of domains",
+  "description": "CR manifolds as boundaries of domains",
+  "body": "32V15\nCR manifolds as boundaries of domains\nCR manifolds as boundaries of domains",
+  "defs": [
+    "32V15"
+  ]
+}

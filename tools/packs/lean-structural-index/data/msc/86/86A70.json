@@ -1,0 +1,14 @@
+{
+  "id": "msc:86A70",
+  "name": "86A70 Vulcanology; magma and lava flow",
+  "code": "86A70",
+  "level": "five",
+  "parent": "86Axx",
+  "top": "86",
+  "text": "Vulcanology; magma and lava flow",
+  "description": "Vulcanology; magma and lava flow",
+  "body": "86A70\nVulcanology; magma and lava flow\nVulcanology; magma and lava flow",
+  "defs": [
+    "86A70"
+  ]
+}

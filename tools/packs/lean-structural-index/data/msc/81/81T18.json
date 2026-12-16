@@ -1,0 +1,14 @@
+{
+  "id": "msc:81T18",
+  "name": "81T18 Feynman diagrams",
+  "code": "81T18",
+  "level": "five",
+  "parent": "81Txx",
+  "top": "81",
+  "text": "Feynman diagrams",
+  "description": "Feynman diagrams",
+  "body": "81T18\nFeynman diagrams\nFeynman diagrams",
+  "defs": [
+    "81T18"
+  ]
+}

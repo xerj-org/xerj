@@ -1,0 +1,14 @@
+{
+  "id": "msc:03B25",
+  "name": "03B25 Decidability of theories and sets of sentences",
+  "code": "03B25",
+  "level": "five",
+  "parent": "03Bxx",
+  "top": "03",
+  "text": "Decidability of theories and sets of sentences",
+  "description": "Decidability of theories and sets of sentences [See also 11U05, 12L05, 20F10]",
+  "body": "03B25\nDecidability of theories and sets of sentences\nDecidability of theories and sets of sentences [See also 11U05, 12L05, 20F10]",
+  "defs": [
+    "03B25"
+  ]
+}

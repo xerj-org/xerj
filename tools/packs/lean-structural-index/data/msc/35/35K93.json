@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K93",
+  "name": "35K93 Quasilinear parabolic equations with mean curvature operator",
+  "code": "35K93",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Quasilinear parabolic equations with mean curvature operator",
+  "description": "Quasilinear parabolic equations with mean curvature operator",
+  "body": "35K93\nQuasilinear parabolic equations with mean curvature operator\nQuasilinear parabolic equations with mean curvature operator",
+  "defs": [
+    "35K93"
+  ]
+}

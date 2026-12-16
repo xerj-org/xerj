@@ -1,0 +1,14 @@
+{
+  "id": "msc:00A66",
+  "name": "00A66 Mathematics and visual arts",
+  "code": "00A66",
+  "level": "five",
+  "parent": "00Axx",
+  "top": "00",
+  "text": "Mathematics and visual arts",
+  "description": "Mathematics and visual arts",
+  "body": "00A66\nMathematics and visual arts\nMathematics and visual arts",
+  "defs": [
+    "00A66"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11K65",
+  "name": "11K65 Arithmetic functions in probabilistic number theory",
+  "code": "11K65",
+  "level": "five",
+  "parent": "11Kxx",
+  "top": "11",
+  "text": "Arithmetic functions in probabilistic number theory",
+  "description": "Arithmetic functions in probabilistic number theory [See also 11Nxx]",
+  "body": "11K65\nArithmetic functions in probabilistic number theory\nArithmetic functions in probabilistic number theory [See also 11Nxx]",
+  "defs": [
+    "11K65"
+  ]
+}

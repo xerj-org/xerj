@@ -1,0 +1,14 @@
+{
+  "id": "msc:33C75",
+  "name": "33C75 Elliptic integrals as hypergeometric functions",
+  "code": "33C75",
+  "level": "five",
+  "parent": "33Cxx",
+  "top": "33",
+  "text": "Elliptic integrals as hypergeometric functions",
+  "description": "Elliptic integrals as hypergeometric functions",
+  "body": "33C75\nElliptic integrals as hypergeometric functions\nElliptic integrals as hypergeometric functions",
+  "defs": [
+    "33C75"
+  ]
+}

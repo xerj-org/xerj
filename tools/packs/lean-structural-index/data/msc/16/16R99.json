@@ -1,0 +1,14 @@
+{
+  "id": "msc:16R99",
+  "name": "16R99 Rings with polynomial identity",
+  "code": "16R99",
+  "level": "five",
+  "parent": "16Rxx",
+  "top": "16",
+  "text": "Rings with polynomial identity",
+  "description": "None of the above, but in this section",
+  "body": "16R99\nRings with polynomial identity\nNone of the above, but in this section",
+  "defs": [
+    "16R99"
+  ]
+}

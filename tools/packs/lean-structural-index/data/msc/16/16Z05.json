@@ -1,0 +1,14 @@
+{
+  "id": "msc:16Z05",
+  "name": "16Z05 Computational aspects of associative rings (general theory)",
+  "code": "16Z05",
+  "level": "five",
+  "parent": "16Zxx",
+  "top": "16",
+  "text": "Computational aspects of associative rings (general theory)",
+  "description": "Computational aspects of associative rings (general theory) [See also 68W30]",
+  "body": "16Z05\nComputational aspects of associative rings (general theory)\nComputational aspects of associative rings (general theory) [See also 68W30]",
+  "defs": [
+    "16Z05"
+  ]
+}

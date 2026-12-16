@@ -1,0 +1,14 @@
+{
+  "id": "msc:05B20",
+  "name": "05B20 Combinatorial aspects of matrices (incidence, Hadamard, etc.)",
+  "code": "05B20",
+  "level": "five",
+  "parent": "05Bxx",
+  "top": "05",
+  "text": "Combinatorial aspects of matrices (incidence, Hadamard, etc.)",
+  "description": "Combinatorial aspects of matrices (incidence, Hadamard, etc.)",
+  "body": "05B20\nCombinatorial aspects of matrices (incidence, Hadamard, etc.)\nCombinatorial aspects of matrices (incidence, Hadamard, etc.)",
+  "defs": [
+    "05B20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:40C10",
+  "name": "40C10 Integral methods for summability",
+  "code": "40C10",
+  "level": "five",
+  "parent": "40Cxx",
+  "top": "40",
+  "text": "Integral methods for summability",
+  "description": "Integral methods for summability",
+  "body": "40C10\nIntegral methods for summability\nIntegral methods for summability",
+  "defs": [
+    "40C10"
+  ]
+}

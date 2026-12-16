@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C21",
+  "name": "05C21 Flows in graphs",
+  "code": "05C21",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Flows in graphs",
+  "description": "Flows in graphs",
+  "body": "05C21\nFlows in graphs\nFlows in graphs",
+  "defs": [
+    "05C21"
+  ]
+}

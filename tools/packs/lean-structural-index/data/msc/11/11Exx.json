@@ -1,0 +1,14 @@
+{
+  "id": "msc:11Exx",
+  "name": "11Exx Forms and linear algebraic groups",
+  "code": "11Exx",
+  "level": "three",
+  "parent": "11-XX",
+  "top": "11",
+  "text": "Forms and linear algebraic groups",
+  "description": "Forms and linear algebraic groups [See also 19Gxx] \\{For quadratic forms in linear algebra, see 15A63\\}",
+  "body": "11Exx\nForms and linear algebraic groups\nForms and linear algebraic groups [See also 19Gxx] \\{For quadratic forms in linear algebra, see 15A63\\}",
+  "defs": [
+    "11Exx"
+  ]
+}

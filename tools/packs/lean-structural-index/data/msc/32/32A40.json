@@ -1,0 +1,14 @@
+{
+  "id": "msc:32A40",
+  "name": "32A40 Boundary behavior of holomorphic functions of several complex variables",
+  "code": "32A40",
+  "level": "five",
+  "parent": "32Axx",
+  "top": "32",
+  "text": "Boundary behavior of holomorphic functions of several complex variables",
+  "description": "Boundary behavior of holomorphic functions of several complex variables",
+  "body": "32A40\nBoundary behavior of holomorphic functions of several complex variables\nBoundary behavior of holomorphic functions of several complex variables",
+  "defs": [
+    "32A40"
+  ]
+}

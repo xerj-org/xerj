@@ -1,0 +1,14 @@
+{
+  "id": "msc:18G80",
+  "name": "18G80 Derived categories, triangulated categories",
+  "code": "18G80",
+  "level": "five",
+  "parent": "18Gxx",
+  "top": "18",
+  "text": "Derived categories, triangulated categories",
+  "description": "Derived categories, triangulated categories",
+  "body": "18G80\nDerived categories, triangulated categories\nDerived categories, triangulated categories",
+  "defs": [
+    "18G80"
+  ]
+}

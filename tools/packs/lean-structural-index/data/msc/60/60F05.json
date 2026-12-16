@@ -1,0 +1,14 @@
+{
+  "id": "msc:60F05",
+  "name": "60F05 Central limit and other weak theorems",
+  "code": "60F05",
+  "level": "five",
+  "parent": "60Fxx",
+  "top": "60",
+  "text": "Central limit and other weak theorems",
+  "description": "Central limit and other weak theorems",
+  "body": "60F05\nCentral limit and other weak theorems\nCentral limit and other weak theorems",
+  "defs": [
+    "60F05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:47B25",
+  "name": "47B25 Linear symmetric and selfadjoint operators (unbounded)",
+  "code": "47B25",
+  "level": "five",
+  "parent": "47Bxx",
+  "top": "47",
+  "text": "Linear symmetric and selfadjoint operators (unbounded)",
+  "description": "Linear symmetric and selfadjoint operators (unbounded)",
+  "body": "47B25\nLinear symmetric and selfadjoint operators (unbounded)\nLinear symmetric and selfadjoint operators (unbounded)",
+  "defs": [
+    "47B25"
+  ]
+}

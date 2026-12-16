@@ -1,0 +1,14 @@
+{
+  "id": "msc:34Exx",
+  "name": "34Exx Asymptotic theory for ordinary differential equations",
+  "code": "34Exx",
+  "level": "three",
+  "parent": "34-XX",
+  "top": "34",
+  "text": "Asymptotic theory for ordinary differential equations",
+  "description": "Asymptotic theory for ordinary differential equations",
+  "body": "34Exx\nAsymptotic theory for ordinary differential equations\nAsymptotic theory for ordinary differential equations",
+  "defs": [
+    "34Exx"
+  ]
+}

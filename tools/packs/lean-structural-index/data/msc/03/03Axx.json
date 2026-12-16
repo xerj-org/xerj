@@ -1,0 +1,14 @@
+{
+  "id": "msc:03Axx",
+  "name": "03Axx Philosophical aspects of logic and foundations",
+  "code": "03Axx",
+  "level": "three",
+  "parent": "03-XX",
+  "top": "03",
+  "text": "Philosophical aspects of logic and foundations",
+  "description": "Philosophical aspects of logic and foundations",
+  "body": "03Axx\nPhilosophical aspects of logic and foundations\nPhilosophical aspects of logic and foundations",
+  "defs": [
+    "03Axx"
+  ]
+}

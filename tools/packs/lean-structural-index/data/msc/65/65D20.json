@@ -1,0 +1,14 @@
+{
+  "id": "msc:65D20",
+  "name": "65D20 Computation of special functions and constants, construction of tables",
+  "code": "65D20",
+  "level": "five",
+  "parent": "65Dxx",
+  "top": "65",
+  "text": "Computation of special functions and constants, construction of tables",
+  "description": "Computation of special functions and constants, construction of tables [See also 33F05]",
+  "body": "65D20\nComputation of special functions and constants, construction of tables\nComputation of special functions and constants, construction of tables [See also 33F05]",
+  "defs": [
+    "65D20"
+  ]
+}

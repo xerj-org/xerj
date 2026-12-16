@@ -1,0 +1,14 @@
+{
+  "id": "msc:62K10",
+  "name": "62K10 Statistical block designs",
+  "code": "62K10",
+  "level": "five",
+  "parent": "62Kxx",
+  "top": "62",
+  "text": "Statistical block designs",
+  "description": "Statistical block designs",
+  "body": "62K10\nStatistical block designs\nStatistical block designs",
+  "defs": [
+    "62K10"
+  ]
+}

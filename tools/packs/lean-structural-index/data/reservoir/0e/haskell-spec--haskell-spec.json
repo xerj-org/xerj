@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:haskell-spec/haskell-spec",
+  "name": "haskell-spec",
+  "owner": "haskell-spec",
+  "full_name": "haskell-spec/haskell-spec",
+  "repo_url": "https://github.com/haskell-spec/haskell-spec",
+  "git_url": "https://github.com/haskell-spec/haskell-spec",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Formal specification of the Haskell Language Report",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=36",
+  "created_at_text": "created=2025-06-07T12:12:49Z",
+  "updated_at_text": "updated=2026-11-26T16:40:21Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.22.0-rc4",
+  "revision": "d941b26f830712cdc027e04400ad94d3095dab6b",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "haskell-spec\nhaskell-spec/haskell-spec\nFormal specification of the Haskell Language Report\nlicense MIT\ntoolchain leanprover/lean4:v4.22.0-rc4\nrepo https://github.com/haskell-spec/haskell-spec\nkeywords \nmsc \ndependencies \nstars stars=36\nupdated updated=2026-11-26T16:40:21Z",
+  "defs": [
+    "haskell-spec",
+    "haskell-spec/haskell-spec"
+  ]
+}

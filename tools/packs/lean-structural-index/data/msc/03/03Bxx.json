@@ -1,0 +1,14 @@
+{
+  "id": "msc:03Bxx",
+  "name": "03Bxx General logic",
+  "code": "03Bxx",
+  "level": "three",
+  "parent": "03-XX",
+  "top": "03",
+  "text": "General logic",
+  "description": "General logic",
+  "body": "03Bxx\nGeneral logic\nGeneral logic",
+  "defs": [
+    "03Bxx"
+  ]
+}

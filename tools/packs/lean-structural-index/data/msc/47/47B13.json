@@ -1,0 +1,14 @@
+{
+  "id": "msc:47B13",
+  "name": "47B13 Cowen-Douglas operators",
+  "code": "47B13",
+  "level": "five",
+  "parent": "47Bxx",
+  "top": "47",
+  "text": "Cowen-Douglas operators",
+  "description": "Cowen-Douglas operators",
+  "body": "47B13\nCowen-Douglas operators\nCowen-Douglas operators",
+  "defs": [
+    "47B13"
+  ]
+}

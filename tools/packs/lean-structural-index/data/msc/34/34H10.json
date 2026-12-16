@@ -1,0 +1,14 @@
+{
+  "id": "msc:34H10",
+  "name": "34H10 Chaos control for problems involving ordinary differential equations",
+  "code": "34H10",
+  "level": "five",
+  "parent": "34Hxx",
+  "top": "34",
+  "text": "Chaos control for problems involving ordinary differential equations",
+  "description": "Chaos control for problems involving ordinary differential equations",
+  "body": "34H10\nChaos control for problems involving ordinary differential equations\nChaos control for problems involving ordinary differential equations",
+  "defs": [
+    "34H10"
+  ]
+}

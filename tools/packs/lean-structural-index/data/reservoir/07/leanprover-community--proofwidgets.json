@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:leanprover-community/proofwidgets",
+  "name": "proofwidgets",
+  "owner": "leanprover-community",
+  "full_name": "leanprover-community/proofwidgets",
+  "repo_url": "https://github.com/leanprover-community/ProofWidgets4",
+  "git_url": "https://github.com/leanprover-community/ProofWidgets4",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Helper toolkit for creating your own Lean 4 UserWidgets",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=235",
+  "created_at_text": "created=2022-11-15T09:42:25Z",
+  "updated_at_text": "updated=2026-11-29T01:14:15Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "197b8bdfd8bbfea6dff6ac04170a710b231c3aaa",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "proofwidgets\nleanprover-community/proofwidgets\nHelper toolkit for creating your own Lean 4 UserWidgets\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/leanprover-community/ProofWidgets4\nkeywords \nmsc \ndependencies \nstars stars=235\nupdated updated=2026-11-29T01:14:15Z",
+  "defs": [
+    "proofwidgets",
+    "leanprover-community/proofwidgets"
+  ]
+}

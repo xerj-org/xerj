@@ -1,0 +1,14 @@
+{
+  "id": "msc:34D30",
+  "name": "34D30 Structural stability and analogous concepts of solutions to ordinary differential equations",
+  "code": "34D30",
+  "level": "five",
+  "parent": "34Dxx",
+  "top": "34",
+  "text": "Structural stability and analogous concepts of solutions to ordinary differential equations",
+  "description": "Structural stability and analogous concepts of solutions to ordinary differential equations [See also 37C20]",
+  "body": "34D30\nStructural stability and analogous concepts of solutions to ordinary differential equations\nStructural stability and analogous concepts of solutions to ordinary differential equations [See also 37C20]",
+  "defs": [
+    "34D30"
+  ]
+}

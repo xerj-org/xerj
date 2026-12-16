@@ -1,0 +1,14 @@
+{
+  "id": "msc:53-00",
+  "name": "53-00 General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to differential geometry",
+  "code": "53-00",
+  "level": "hyphen",
+  "parent": "53-XX",
+  "top": "53",
+  "text": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to differential geometry",
+  "description": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to differential geometry",
+  "body": "53-00\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to differential geometry\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to differential geometry",
+  "defs": [
+    "53-00"
+  ]
+}

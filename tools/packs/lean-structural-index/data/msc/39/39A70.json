@@ -1,0 +1,14 @@
+{
+  "id": "msc:39A70",
+  "name": "39A70 Difference operators",
+  "code": "39A70",
+  "level": "five",
+  "parent": "39Axx",
+  "top": "39",
+  "text": "Difference operators",
+  "description": "Difference operators [See also 47B39]",
+  "body": "39A70\nDifference operators\nDifference operators [See also 47B39]",
+  "defs": [
+    "39A70"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:33E15",
+  "name": "33E15 Other wave functions",
+  "code": "33E15",
+  "level": "five",
+  "parent": "33Exx",
+  "top": "33",
+  "text": "Other wave functions",
+  "description": "Other wave functions",
+  "body": "33E15\nOther wave functions\nOther wave functions",
+  "defs": [
+    "33E15"
+  ]
+}

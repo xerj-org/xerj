@@ -1,0 +1,14 @@
+{
+  "id": "msc:37G20",
+  "name": "37G20 Hyperbolic singular points with homoclinic trajectories in dynamical systems",
+  "code": "37G20",
+  "level": "five",
+  "parent": "37Gxx",
+  "top": "37",
+  "text": "Hyperbolic singular points with homoclinic trajectories in dynamical systems",
+  "description": "Hyperbolic singular points with homoclinic trajectories in dynamical systems",
+  "body": "37G20\nHyperbolic singular points with homoclinic trajectories in dynamical systems\nHyperbolic singular points with homoclinic trajectories in dynamical systems",
+  "defs": [
+    "37G20"
+  ]
+}

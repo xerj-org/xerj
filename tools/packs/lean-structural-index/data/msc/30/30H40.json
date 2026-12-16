@@ -1,0 +1,14 @@
+{
+  "id": "msc:30H40",
+  "name": "30H40 Zygmund spaces",
+  "code": "30H40",
+  "level": "five",
+  "parent": "30Hxx",
+  "top": "30",
+  "text": "Zygmund spaces",
+  "description": "Zygmund spaces",
+  "body": "30H40\nZygmund spaces\nZygmund spaces",
+  "defs": [
+    "30H40"
+  ]
+}

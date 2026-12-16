@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:marcusrossel/egg",
+  "name": "egg",
+  "owner": "marcusrossel",
+  "full_name": "marcusrossel/egg",
+  "repo_url": "https://github.com/marcusrossel/lean-egg",
+  "git_url": "https://github.com/marcusrossel/lean-egg",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A deprecated equality saturation tactic for Lean based on egg.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=89",
+  "created_at_text": "created=2024-01-15T08:14:47Z",
+  "updated_at_text": "updated=2026-11-30T13:08:38Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.30.0-rc2",
+  "revision": "2605a63b6a78407114c692f5dc626531ff62df55",
+  "dependencies": [
+    "nomeata/calcify@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "egg\nmarcusrossel/egg\nA deprecated equality saturation tactic for Lean based on egg.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.30.0-rc2\nrepo https://github.com/marcusrossel/lean-egg\nkeywords \nmsc \ndependencies nomeata/calcify@0.0.0\nstars stars=89\nupdated updated=2026-11-30T13:08:38Z",
+  "defs": [
+    "egg",
+    "marcusrossel/egg"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:62F40",
+  "name": "62F40 Bootstrap, jackknife and other resampling methods",
+  "code": "62F40",
+  "level": "five",
+  "parent": "62Fxx",
+  "top": "62",
+  "text": "Bootstrap, jackknife and other resampling methods",
+  "description": "Bootstrap, jackknife and other resampling methods",
+  "body": "62F40\nBootstrap, jackknife and other resampling methods\nBootstrap, jackknife and other resampling methods",
+  "defs": [
+    "62F40"
+  ]
+}

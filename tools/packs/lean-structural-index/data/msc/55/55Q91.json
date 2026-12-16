@@ -1,0 +1,14 @@
+{
+  "id": "msc:55Q91",
+  "name": "55Q91 Equivariant homotopy groups",
+  "code": "55Q91",
+  "level": "five",
+  "parent": "55Qxx",
+  "top": "55",
+  "text": "Equivariant homotopy groups",
+  "description": "Equivariant homotopy groups [See also 19L47]",
+  "body": "55Q91\nEquivariant homotopy groups\nEquivariant homotopy groups [See also 19L47]",
+  "defs": [
+    "55Q91"
+  ]
+}

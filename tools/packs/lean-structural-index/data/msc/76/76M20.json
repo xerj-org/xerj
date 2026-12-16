@@ -1,0 +1,14 @@
+{
+  "id": "msc:76M20",
+  "name": "76M20 Finite difference methods applied to problems in fluid mechanics",
+  "code": "76M20",
+  "level": "five",
+  "parent": "76Mxx",
+  "top": "76",
+  "text": "Finite difference methods applied to problems in fluid mechanics",
+  "description": "Finite difference methods applied to problems in fluid mechanics",
+  "body": "76M20\nFinite difference methods applied to problems in fluid mechanics\nFinite difference methods applied to problems in fluid mechanics",
+  "defs": [
+    "76M20"
+  ]
+}

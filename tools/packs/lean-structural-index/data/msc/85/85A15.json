@@ -1,0 +1,14 @@
+{
+  "id": "msc:85A15",
+  "name": "85A15 Galactic and stellar structure",
+  "code": "85A15",
+  "level": "five",
+  "parent": "85Axx",
+  "top": "85",
+  "text": "Galactic and stellar structure",
+  "description": "Galactic and stellar structure",
+  "body": "85A15\nGalactic and stellar structure\nGalactic and stellar structure",
+  "defs": [
+    "85A15"
+  ]
+}

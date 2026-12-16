@@ -1,0 +1,14 @@
+{
+  "id": "msc:11Y05",
+  "name": "11Y05 Factorization",
+  "code": "11Y05",
+  "level": "five",
+  "parent": "11Yxx",
+  "top": "11",
+  "text": "Factorization",
+  "description": "Factorization",
+  "body": "11Y05\nFactorization\nFactorization",
+  "defs": [
+    "11Y05"
+  ]
+}

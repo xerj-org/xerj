@@ -1,0 +1,14 @@
+{
+  "id": "msc:11B50",
+  "name": "11B50 Sequences (mod \\(m\\))",
+  "code": "11B50",
+  "level": "five",
+  "parent": "11Bxx",
+  "top": "11",
+  "text": "Sequences (mod \\(m\\))",
+  "description": "Sequences (mod \\(m\\))",
+  "body": "11B50\nSequences (mod \\(m\\))\nSequences (mod \\(m\\))",
+  "defs": [
+    "11B50"
+  ]
+}

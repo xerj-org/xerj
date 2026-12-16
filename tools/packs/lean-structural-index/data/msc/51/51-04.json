@@ -1,0 +1,14 @@
+{
+  "id": "msc:51-04",
+  "name": "51-04 Software, source code, etc. for problems pertaining to geometry",
+  "code": "51-04",
+  "level": "hyphen",
+  "parent": "51-XX",
+  "top": "51",
+  "text": "Software, source code, etc. for problems pertaining to geometry",
+  "description": "Software, source code, etc. for problems pertaining to geometry",
+  "body": "51-04\nSoftware, source code, etc. for problems pertaining to geometry\nSoftware, source code, etc. for problems pertaining to geometry",
+  "defs": [
+    "51-04"
+  ]
+}

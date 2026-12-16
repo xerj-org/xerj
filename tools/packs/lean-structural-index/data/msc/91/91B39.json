@@ -1,0 +1,14 @@
+{
+  "id": "msc:91B39",
+  "name": "91B39 Labor markets",
+  "code": "91B39",
+  "level": "five",
+  "parent": "91Bxx",
+  "top": "91",
+  "text": "Labor markets",
+  "description": "Labor markets",
+  "body": "91B39\nLabor markets\nLabor markets",
+  "defs": [
+    "91B39"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11B13",
+  "name": "11B13 Additive bases, including sumsets",
+  "code": "11B13",
+  "level": "five",
+  "parent": "11Bxx",
+  "top": "11",
+  "text": "Additive bases, including sumsets",
+  "description": "Additive bases, including sumsets [See also 05B10]",
+  "body": "11B13\nAdditive bases, including sumsets\nAdditive bases, including sumsets [See also 05B10]",
+  "defs": [
+    "11B13"
+  ]
+}

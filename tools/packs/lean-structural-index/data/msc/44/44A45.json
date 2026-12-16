@@ -1,0 +1,14 @@
+{
+  "id": "msc:44A45",
+  "name": "44A45 Classical operational calculus",
+  "code": "44A45",
+  "level": "five",
+  "parent": "44Axx",
+  "top": "44",
+  "text": "Classical operational calculus",
+  "description": "Classical operational calculus",
+  "body": "44A45\nClassical operational calculus\nClassical operational calculus",
+  "defs": [
+    "44A45"
+  ]
+}

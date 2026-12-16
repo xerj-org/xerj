@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:mrdouglasny/BochnerMinlos",
+  "name": "BochnerMinlos",
+  "owner": "mrdouglasny",
+  "full_name": "mrdouglasny/BochnerMinlos",
+  "repo_url": "https://github.com/mrdouglasny/bochner",
+  "git_url": "https://github.com/mrdouglasny/bochner",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2026-02-26T18:04:55Z",
+  "updated_at_text": "updated=2026-08-08T22:37:52Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.33.0-rc1",
+  "revision": "58405ecd328cf8383a1c0b53d37605fe61a0b3f6",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "kolmogorov_extension4@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "BochnerMinlos\nmrdouglasny/BochnerMinlos\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.33.0-rc1\nrepo https://github.com/mrdouglasny/bochner\nkeywords \nmsc \ndependencies mathlib@0.0.0 kolmogorov_extension4@0.0.0\nstars stars=3\nupdated updated=2026-08-08T22:37:52Z",
+  "defs": [
+    "BochnerMinlos",
+    "mrdouglasny/BochnerMinlos"
+  ]
+}

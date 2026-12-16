@@ -1,0 +1,14 @@
+{
+  "id": "msc:26A12",
+  "name": "26A12 Rate of growth of functions, orders of infinity, slowly varying functions",
+  "code": "26A12",
+  "level": "five",
+  "parent": "26Axx",
+  "top": "26",
+  "text": "Rate of growth of functions, orders of infinity, slowly varying functions",
+  "description": "Rate of growth of functions, orders of infinity, slowly varying functions [See also 26A48]",
+  "body": "26A12\nRate of growth of functions, orders of infinity, slowly varying functions\nRate of growth of functions, orders of infinity, slowly varying functions [See also 26A48]",
+  "defs": [
+    "26A12"
+  ]
+}

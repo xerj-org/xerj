@@ -1,0 +1,14 @@
+{
+  "id": "msc:82M12",
+  "name": "82M12 Finite volume methods applied to problems in statistical mechanics",
+  "code": "82M12",
+  "level": "five",
+  "parent": "82Mxx",
+  "top": "82",
+  "text": "Finite volume methods applied to problems in statistical mechanics",
+  "description": "Finite volume methods applied to problems in statistical mechanics",
+  "body": "82M12\nFinite volume methods applied to problems in statistical mechanics\nFinite volume methods applied to problems in statistical mechanics",
+  "defs": [
+    "82M12"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:37B51",
+  "name": "37B51 Multidimensional shifts of finite type",
+  "code": "37B51",
+  "level": "five",
+  "parent": "37Bxx",
+  "top": "37",
+  "text": "Multidimensional shifts of finite type",
+  "description": "Multidimensional shifts of finite type",
+  "body": "37B51\nMultidimensional shifts of finite type\nMultidimensional shifts of finite type",
+  "defs": [
+    "37B51"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:80Axx",
+  "name": "80Axx Thermodynamics and heat transfer",
+  "code": "80Axx",
+  "level": "three",
+  "parent": "80-XX",
+  "top": "80",
+  "text": "Thermodynamics and heat transfer",
+  "description": "Thermodynamics and heat transfer",
+  "body": "80Axx\nThermodynamics and heat transfer\nThermodynamics and heat transfer",
+  "defs": [
+    "80Axx"
+  ]
+}

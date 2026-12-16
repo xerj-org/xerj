@@ -1,0 +1,14 @@
+{
+  "id": "msc:34A07",
+  "name": "34A07 Fuzzy ordinary differential equations",
+  "code": "34A07",
+  "level": "five",
+  "parent": "34Axx",
+  "top": "34",
+  "text": "Fuzzy ordinary differential equations",
+  "description": "Fuzzy ordinary differential equations",
+  "body": "34A07\nFuzzy ordinary differential equations\nFuzzy ordinary differential equations",
+  "defs": [
+    "34A07"
+  ]
+}

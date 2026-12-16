@@ -1,0 +1,14 @@
+{
+  "id": "msc:30F20",
+  "name": "30F20 Classification theory of Riemann surfaces",
+  "code": "30F20",
+  "level": "five",
+  "parent": "30Fxx",
+  "top": "30",
+  "text": "Classification theory of Riemann surfaces",
+  "description": "Classification theory of Riemann surfaces",
+  "body": "30F20\nClassification theory of Riemann surfaces\nClassification theory of Riemann surfaces",
+  "defs": [
+    "30F20"
+  ]
+}

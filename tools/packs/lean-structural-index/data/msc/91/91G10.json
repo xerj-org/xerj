@@ -1,0 +1,14 @@
+{
+  "id": "msc:91G10",
+  "name": "91G10 Portfolio theory",
+  "code": "91G10",
+  "level": "five",
+  "parent": "91Gxx",
+  "top": "91",
+  "text": "Portfolio theory",
+  "description": "Portfolio theory",
+  "body": "91G10\nPortfolio theory\nPortfolio theory",
+  "defs": [
+    "91G10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:49J53",
+  "name": "49J53 Set-valued and variational analysis",
+  "code": "49J53",
+  "level": "five",
+  "parent": "49Jxx",
+  "top": "49",
+  "text": "Set-valued and variational analysis",
+  "description": "Set-valued and variational analysis [See also 28B20, 47H04, 54C60, 58C06]",
+  "body": "49J53\nSet-valued and variational analysis\nSet-valued and variational analysis [See also 28B20, 47H04, 54C60, 58C06]",
+  "defs": [
+    "49J53"
+  ]
+}

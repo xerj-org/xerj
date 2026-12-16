@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:siddhartha-gadgil/LeanLion",
+  "name": "LeanLion",
+  "owner": "siddhartha-gadgil",
+  "full_name": "siddhartha-gadgil/LeanLion",
+  "repo_url": "https://github.com/siddhartha-gadgil/LeanLion",
+  "git_url": "https://github.com/siddhartha-gadgil/LeanLion",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Code for Singapore Workshop on Formal Proofs and Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2024-03-26T06:07:56Z",
+  "updated_at_text": "updated=2026-07-06T06:15:50Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.22.0",
+  "revision": "56951aea7f2dbbb5c6826b81b329dae4586f4244",
+  "dependencies": [
+    "LeanAideTools@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanLion\nsiddhartha-gadgil/LeanLion\nCode for Singapore Workshop on Formal Proofs and Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.22.0\nrepo https://github.com/siddhartha-gadgil/LeanLion\nkeywords \nmsc \ndependencies LeanAideTools@0.0.0 mathlib@0.0.0\nstars stars=4\nupdated updated=2026-07-06T06:15:50Z",
+  "defs": [
+    "LeanLion",
+    "siddhartha-gadgil/LeanLion"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:03B10",
+  "name": "03B10 Classical first-order logic",
+  "code": "03B10",
+  "level": "five",
+  "parent": "03Bxx",
+  "top": "03",
+  "text": "Classical first-order logic",
+  "description": "Classical first-order logic",
+  "body": "03B10\nClassical first-order logic\nClassical first-order logic",
+  "defs": [
+    "03B10"
+  ]
+}

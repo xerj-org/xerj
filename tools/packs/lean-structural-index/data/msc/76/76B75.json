@@ -1,0 +1,14 @@
+{
+  "id": "msc:76B75",
+  "name": "76B75 Flow control and optimization for incompressible inviscid fluids",
+  "code": "76B75",
+  "level": "five",
+  "parent": "76Bxx",
+  "top": "76",
+  "text": "Flow control and optimization for incompressible inviscid fluids",
+  "description": "Flow control and optimization for incompressible inviscid fluids [See also 49Q10, 93C20, 93C95]",
+  "body": "76B75\nFlow control and optimization for incompressible inviscid fluids\nFlow control and optimization for incompressible inviscid fluids [See also 49Q10, 93C20, 93C95]",
+  "defs": [
+    "76B75"
+  ]
+}

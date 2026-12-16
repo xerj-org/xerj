@@ -1,0 +1,14 @@
+{
+  "id": "msc:33-01",
+  "name": "33-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to special functions",
+  "code": "33-01",
+  "level": "hyphen",
+  "parent": "33-XX",
+  "top": "33",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to special functions",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to special functions",
+  "body": "33-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to special functions\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to special functions",
+  "defs": [
+    "33-01"
+  ]
+}

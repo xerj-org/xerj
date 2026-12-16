@@ -1,0 +1,14 @@
+{
+  "id": "msc:62N01",
+  "name": "62N01 Censored data models",
+  "code": "62N01",
+  "level": "five",
+  "parent": "62Nxx",
+  "top": "62",
+  "text": "Censored data models",
+  "description": "Censored data models",
+  "body": "62N01\nCensored data models\nCensored data models",
+  "defs": [
+    "62N01"
+  ]
+}

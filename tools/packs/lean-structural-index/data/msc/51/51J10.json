@@ -1,0 +1,14 @@
+{
+  "id": "msc:51J10",
+  "name": "51J10 Projective incidence groups",
+  "code": "51J10",
+  "level": "five",
+  "parent": "51Jxx",
+  "top": "51",
+  "text": "Projective incidence groups",
+  "description": "Projective incidence groups",
+  "body": "51J10\nProjective incidence groups\nProjective incidence groups",
+  "defs": [
+    "51J10"
+  ]
+}

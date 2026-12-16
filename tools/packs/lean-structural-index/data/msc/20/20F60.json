@@ -1,0 +1,14 @@
+{
+  "id": "msc:20F60",
+  "name": "20F60 Ordered groups (group-theoretic aspects)",
+  "code": "20F60",
+  "level": "five",
+  "parent": "20Fxx",
+  "top": "20",
+  "text": "Ordered groups (group-theoretic aspects)",
+  "description": "Ordered groups (group-theoretic aspects) [See mainly 06F15]",
+  "body": "20F60\nOrdered groups (group-theoretic aspects)\nOrdered groups (group-theoretic aspects) [See mainly 06F15]",
+  "defs": [
+    "20F60"
+  ]
+}

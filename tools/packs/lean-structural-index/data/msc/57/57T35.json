@@ -1,0 +1,14 @@
+{
+  "id": "msc:57T35",
+  "name": "57T35 Applications of Eilenberg-Moore spectral sequences",
+  "code": "57T35",
+  "level": "five",
+  "parent": "57Txx",
+  "top": "57",
+  "text": "Applications of Eilenberg-Moore spectral sequences",
+  "description": "Applications of Eilenberg-Moore spectral sequences [See also 55R20, 55T20]",
+  "body": "57T35\nApplications of Eilenberg-Moore spectral sequences\nApplications of Eilenberg-Moore spectral sequences [See also 55R20, 55T20]",
+  "defs": [
+    "57T35"
+  ]
+}

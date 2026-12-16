@@ -1,0 +1,14 @@
+{
+  "id": "msc:74C05",
+  "name": "74C05 Small-strain, rate-independent theories of plasticity (including rigid-plastic and elasto-plastic materials)",
+  "code": "74C05",
+  "level": "five",
+  "parent": "74Cxx",
+  "top": "74",
+  "text": "Small-strain, rate-independent theories of plasticity (including rigid-plastic and elasto-plastic materials)",
+  "description": "Small-strain, rate-independent theories of plasticity (including rigid-plastic and elasto-plastic materials)",
+  "body": "74C05\nSmall-strain, rate-independent theories of plasticity (including rigid-plastic and elasto-plastic materials)\nSmall-strain, rate-independent theories of plasticity (including rigid-plastic and elasto-plastic materials)",
+  "defs": [
+    "74C05"
+  ]
+}

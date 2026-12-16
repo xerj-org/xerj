@@ -1,0 +1,14 @@
+{
+  "id": "msc:40E05",
+  "name": "40E05 Tauberian theorems",
+  "code": "40E05",
+  "level": "five",
+  "parent": "40Exx",
+  "top": "40",
+  "text": "Tauberian theorems",
+  "description": "Tauberian theorems",
+  "body": "40E05\nTauberian theorems\nTauberian theorems",
+  "defs": [
+    "40E05"
+  ]
+}

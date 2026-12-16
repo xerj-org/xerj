@@ -1,0 +1,14 @@
+{
+  "id": "msc:65N22",
+  "name": "65N22 Numerical solution of discretized equations for boundary value problems involving PDEs",
+  "code": "65N22",
+  "level": "five",
+  "parent": "65Nxx",
+  "top": "65",
+  "text": "Numerical solution of discretized equations for boundary value problems involving PDEs",
+  "description": "Numerical solution of discretized equations for boundary value problems involving PDEs [See also 65Fxx, 65Hxx]",
+  "body": "65N22\nNumerical solution of discretized equations for boundary value problems involving PDEs\nNumerical solution of discretized equations for boundary value problems involving PDEs [See also 65Fxx, 65Hxx]",
+  "defs": [
+    "65N22"
+  ]
+}

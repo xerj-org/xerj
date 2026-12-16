@@ -1,0 +1,14 @@
+{
+  "id": "msc:37C55",
+  "name": "37C55 Periodic and quasi-periodic flows and diffeomorphisms",
+  "code": "37C55",
+  "level": "five",
+  "parent": "37Cxx",
+  "top": "37",
+  "text": "Periodic and quasi-periodic flows and diffeomorphisms",
+  "description": "Periodic and quasi-periodic flows and diffeomorphisms",
+  "body": "37C55\nPeriodic and quasi-periodic flows and diffeomorphisms\nPeriodic and quasi-periodic flows and diffeomorphisms",
+  "defs": [
+    "37C55"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:82B20",
+  "name": "82B20 Lattice systems (Ising, dimer, Potts, etc.) and systems on graphs arising in equilibrium statistical mechanics",
+  "code": "82B20",
+  "level": "five",
+  "parent": "82Bxx",
+  "top": "82",
+  "text": "Lattice systems (Ising, dimer, Potts, etc.) and systems on graphs arising in equilibrium statistical mechanics",
+  "description": "Lattice systems (Ising, dimer, Potts, etc.) and systems on graphs arising in equilibrium statistical mechanics [See also 05Cxx]",
+  "body": "82B20\nLattice systems (Ising, dimer, Potts, etc.) and systems on graphs arising in equilibrium statistical mechanics\nLattice systems (Ising, dimer, Potts, etc.) and systems on graphs arising in equilibrium statistical mechanics [See also 05Cxx]",
+  "defs": [
+    "82B20"
+  ]
+}

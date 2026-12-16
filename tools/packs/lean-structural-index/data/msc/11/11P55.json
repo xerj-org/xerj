@@ -1,0 +1,14 @@
+{
+  "id": "msc:11P55",
+  "name": "11P55 Applications of the Hardy-Littlewood method",
+  "code": "11P55",
+  "level": "five",
+  "parent": "11Pxx",
+  "top": "11",
+  "text": "Applications of the Hardy-Littlewood method",
+  "description": "Applications of the Hardy-Littlewood method [See also 11D85]",
+  "body": "11P55\nApplications of the Hardy-Littlewood method\nApplications of the Hardy-Littlewood method [See also 11D85]",
+  "defs": [
+    "11P55"
+  ]
+}

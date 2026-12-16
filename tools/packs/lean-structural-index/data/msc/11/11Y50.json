@@ -1,0 +1,14 @@
+{
+  "id": "msc:11Y50",
+  "name": "11Y50 Computer solution of Diophantine equations",
+  "code": "11Y50",
+  "level": "five",
+  "parent": "11Yxx",
+  "top": "11",
+  "text": "Computer solution of Diophantine equations",
+  "description": "Computer solution of Diophantine equations",
+  "body": "11Y50\nComputer solution of Diophantine equations\nComputer solution of Diophantine equations",
+  "defs": [
+    "11Y50"
+  ]
+}

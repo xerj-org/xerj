@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C23",
+  "name": "90C23 Polynomial optimization",
+  "code": "90C23",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Polynomial optimization",
+  "description": "Polynomial optimization",
+  "body": "90C23\nPolynomial optimization\nPolynomial optimization",
+  "defs": [
+    "90C23"
+  ]
+}

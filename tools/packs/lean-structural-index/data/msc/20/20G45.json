@@ -1,0 +1,14 @@
+{
+  "id": "msc:20G45",
+  "name": "20G45 Applications of linear algebraic groups to the sciences",
+  "code": "20G45",
+  "level": "five",
+  "parent": "20Gxx",
+  "top": "20",
+  "text": "Applications of linear algebraic groups to the sciences",
+  "description": "Applications of linear algebraic groups to the sciences",
+  "body": "20G45\nApplications of linear algebraic groups to the sciences\nApplications of linear algebraic groups to the sciences",
+  "defs": [
+    "20G45"
+  ]
+}

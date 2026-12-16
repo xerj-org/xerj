@@ -1,0 +1,45 @@
+{
+  "id": "reservoir:YaelDillies/GibbsMeasure",
+  "name": "GibbsMeasure",
+  "owner": "YaelDillies",
+  "full_name": "YaelDillies/GibbsMeasure",
+  "repo_url": "https://github.com/YaelDillies/gibbs-measure",
+  "git_url": "https://github.com/YaelDillies/gibbs-measure",
+  "default_branch": "main",
+  "homepage": "https://yaeldillies.github.io/gibbs-measure/",
+  "description": "ASCI Summer Research Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=11",
+  "created_at_text": "created=2024-05-16T08:26:46Z",
+  "updated_at_text": "updated=2026-11-24T16:31:00Z",
+  "keywords": [
+    "math",
+    "probability",
+    "measure-theory",
+    "statistical-physics",
+    "percolation",
+    "ising-model"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "8543dfaa222304a9e7f33601a587ccb46da225bc",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "checkdecls@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [
+    "28",
+    "60"
+  ],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "GibbsMeasure\nYaelDillies/GibbsMeasure\nASCI Summer Research Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/YaelDillies/gibbs-measure\nkeywords math probability measure-theory statistical-physics percolation ising-model\nmsc \ndependencies mathlib@0.0.0 checkdecls@0.0.0\nstars stars=11\nupdated updated=2026-11-24T16:31:00Z",
+  "defs": [
+    "GibbsMeasure",
+    "YaelDillies/GibbsMeasure"
+  ]
+}

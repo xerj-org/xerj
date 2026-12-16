@@ -1,0 +1,14 @@
+{
+  "id": "msc:16G70",
+  "name": "16G70 Auslander-Reiten sequences (almost split sequences) and Auslander-Reiten quivers",
+  "code": "16G70",
+  "level": "five",
+  "parent": "16Gxx",
+  "top": "16",
+  "text": "Auslander-Reiten sequences (almost split sequences) and Auslander-Reiten quivers",
+  "description": "Auslander-Reiten sequences (almost split sequences) and Auslander-Reiten quivers",
+  "body": "16G70\nAuslander-Reiten sequences (almost split sequences) and Auslander-Reiten quivers\nAuslander-Reiten sequences (almost split sequences) and Auslander-Reiten quivers",
+  "defs": [
+    "16G70"
+  ]
+}

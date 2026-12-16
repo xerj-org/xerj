@@ -1,0 +1,14 @@
+{
+  "id": "msc:37Fxx",
+  "name": "37Fxx Dynamical systems over complex numbers",
+  "code": "37Fxx",
+  "level": "three",
+  "parent": "37-XX",
+  "top": "37",
+  "text": "Dynamical systems over complex numbers",
+  "description": "Dynamical systems over complex numbers [See also 30D05, 32H50]",
+  "body": "37Fxx\nDynamical systems over complex numbers\nDynamical systems over complex numbers [See also 30D05, 32H50]",
+  "defs": [
+    "37Fxx"
+  ]
+}

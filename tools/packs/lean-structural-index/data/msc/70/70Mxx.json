@@ -1,0 +1,14 @@
+{
+  "id": "msc:70Mxx",
+  "name": "70Mxx Orbital mechanics",
+  "code": "70Mxx",
+  "level": "three",
+  "parent": "70-XX",
+  "top": "70",
+  "text": "Orbital mechanics",
+  "description": "Orbital mechanics",
+  "body": "70Mxx\nOrbital mechanics\nOrbital mechanics",
+  "defs": [
+    "70Mxx"
+  ]
+}

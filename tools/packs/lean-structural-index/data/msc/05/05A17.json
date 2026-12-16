@@ -1,0 +1,14 @@
+{
+  "id": "msc:05A17",
+  "name": "05A17 Combinatorial aspects of partitions of integers",
+  "code": "05A17",
+  "level": "five",
+  "parent": "05Axx",
+  "top": "05",
+  "text": "Combinatorial aspects of partitions of integers",
+  "description": "Combinatorial aspects of partitions of integers [See also 11P81, 11P82, 11P83]",
+  "body": "05A17\nCombinatorial aspects of partitions of integers\nCombinatorial aspects of partitions of integers [See also 11P81, 11P82, 11P83]",
+  "defs": [
+    "05A17"
+  ]
+}

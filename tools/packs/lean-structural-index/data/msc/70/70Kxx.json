@@ -1,0 +1,14 @@
+{
+  "id": "msc:70Kxx",
+  "name": "70Kxx Nonlinear dynamics in mechanics",
+  "code": "70Kxx",
+  "level": "three",
+  "parent": "70-XX",
+  "top": "70",
+  "text": "Nonlinear dynamics in mechanics",
+  "description": "Nonlinear dynamics in mechanics [See also 34Cxx, 37-XX]",
+  "body": "70Kxx\nNonlinear dynamics in mechanics\nNonlinear dynamics in mechanics [See also 34Cxx, 37-XX]",
+  "defs": [
+    "70Kxx"
+  ]
+}

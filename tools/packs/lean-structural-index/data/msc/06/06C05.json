@@ -1,0 +1,14 @@
+{
+  "id": "msc:06C05",
+  "name": "06C05 Modular lattices, Desarguesian lattices",
+  "code": "06C05",
+  "level": "five",
+  "parent": "06Cxx",
+  "top": "06",
+  "text": "Modular lattices, Desarguesian lattices",
+  "description": "Modular lattices, Desarguesian lattices",
+  "body": "06C05\nModular lattices, Desarguesian lattices\nModular lattices, Desarguesian lattices",
+  "defs": [
+    "06C05"
+  ]
+}

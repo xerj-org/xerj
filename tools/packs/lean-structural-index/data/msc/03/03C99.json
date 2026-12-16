@@ -1,0 +1,14 @@
+{
+  "id": "msc:03C99",
+  "name": "03C99 Model theory",
+  "code": "03C99",
+  "level": "five",
+  "parent": "03Cxx",
+  "top": "03",
+  "text": "Model theory",
+  "description": "None of the above, but in this section",
+  "body": "03C99\nModel theory\nNone of the above, but in this section",
+  "defs": [
+    "03C99"
+  ]
+}

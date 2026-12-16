@@ -1,0 +1,14 @@
+{
+  "id": "msc:80-XX",
+  "name": "80-XX Classical thermodynamics, heat transfer",
+  "code": "80-XX",
+  "level": "top",
+  "parent": "",
+  "top": "80",
+  "text": "Classical thermodynamics, heat transfer",
+  "description": "Classical thermodynamics, heat transfer \\{For thermodynamics of solids, see 74A15\\}",
+  "body": "80-XX\nClassical thermodynamics, heat transfer\nClassical thermodynamics, heat transfer \\{For thermodynamics of solids, see 74A15\\}",
+  "defs": [
+    "80-XX"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:acmepjz/Iwasawalib",
+  "name": "Iwasawalib",
+  "owner": "acmepjz",
+  "full_name": "acmepjz/Iwasawalib",
+  "repo_url": "https://github.com/acmepjz/lean-iwasawa",
+  "git_url": "https://github.com/acmepjz/lean-iwasawa",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Formalization of Iwasawa Theory in LꓱꓯN (tentative)",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=13",
+  "created_at_text": "created=2025-03-28T09:29:32Z",
+  "updated_at_text": "updated=2026-11-24T07:05:19Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.33.0-rc1",
+  "revision": "7fffeb8c80fbe13f989f318c23cbb0dcf2230092",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "checkdecls@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Iwasawalib\nacmepjz/Iwasawalib\nFormalization of Iwasawa Theory in LꓱꓯN (tentative)\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.33.0-rc1\nrepo https://github.com/acmepjz/lean-iwasawa\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0 checkdecls@0.0.0\nstars stars=13\nupdated updated=2026-11-24T07:05:19Z",
+  "defs": [
+    "Iwasawalib",
+    "acmepjz/Iwasawalib"
+  ]
+}

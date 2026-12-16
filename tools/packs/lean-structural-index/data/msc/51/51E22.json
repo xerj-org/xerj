@@ -1,0 +1,14 @@
+{
+  "id": "msc:51E22",
+  "name": "51E22 Linear codes and caps in Galois spaces",
+  "code": "51E22",
+  "level": "five",
+  "parent": "51Exx",
+  "top": "51",
+  "text": "Linear codes and caps in Galois spaces",
+  "description": "Linear codes and caps in Galois spaces [See also 94B05]",
+  "body": "51E22\nLinear codes and caps in Galois spaces\nLinear codes and caps in Galois spaces [See also 94B05]",
+  "defs": [
+    "51E22"
+  ]
+}

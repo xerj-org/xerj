@@ -1,0 +1,14 @@
+{
+  "id": "msc:03C60",
+  "name": "03C60 Model-theoretic algebra",
+  "code": "03C60",
+  "level": "five",
+  "parent": "03Cxx",
+  "top": "03",
+  "text": "Model-theoretic algebra",
+  "description": "Model-theoretic algebra [See also 08C10, 12Lxx, 13L05]",
+  "body": "03C60\nModel-theoretic algebra\nModel-theoretic algebra [See also 08C10, 12Lxx, 13L05]",
+  "defs": [
+    "03C60"
+  ]
+}

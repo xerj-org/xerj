@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:AxiomMath/PrimeGapsLib",
+  "name": "PrimeGapsLib",
+  "owner": "AxiomMath",
+  "full_name": "AxiomMath/PrimeGapsLib",
+  "repo_url": "https://github.com/AxiomMath/PrimeGapsLib",
+  "git_url": "https://github.com/AxiomMath/PrimeGapsLib",
+  "default_branch": "main",
+  "homepage": "https://primegaps.axiommath.ai/",
+  "description": "Lean formalization of bounded gaps between primes",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=50",
+  "created_at_text": "created=2026-08-14T14:18:33Z",
+  "updated_at_text": "updated=2026-11-24T14:04:30Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.33.0-rc1",
+  "revision": "1faa7b14e82ddebc2772dfb9153922f01b106477",
+  "dependencies": [
+    "PrimeNumberTheoremAnd@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=10",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "PrimeGapsLib\nAxiomMath/PrimeGapsLib\nLean formalization of bounded gaps between primes\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.33.0-rc1\nrepo https://github.com/AxiomMath/PrimeGapsLib\nkeywords \nmsc \ndependencies PrimeNumberTheoremAnd@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=50\nupdated updated=2026-11-24T14:04:30Z",
+  "defs": [
+    "PrimeGapsLib",
+    "AxiomMath/PrimeGapsLib"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:92C35",
+  "name": "92C35 Physiological flow",
+  "code": "92C35",
+  "level": "five",
+  "parent": "92Cxx",
+  "top": "92",
+  "text": "Physiological flow",
+  "description": "Physiological flow [See also 76Z05]",
+  "body": "92C35\nPhysiological flow\nPhysiological flow [See also 76Z05]",
+  "defs": [
+    "92C35"
+  ]
+}

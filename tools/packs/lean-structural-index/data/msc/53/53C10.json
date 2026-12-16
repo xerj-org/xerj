@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C10",
+  "name": "53C10 \\(G\\)-structures",
+  "code": "53C10",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "\\(G\\)-structures",
+  "description": "\\(G\\)-structures",
+  "body": "53C10\n\\(G\\)-structures\n\\(G\\)-structures",
+  "defs": [
+    "53C10"
+  ]
+}

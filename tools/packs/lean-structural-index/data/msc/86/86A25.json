@@ -1,0 +1,14 @@
+{
+  "id": "msc:86A25",
+  "name": "86A25 Geo-electricity and geomagnetism",
+  "code": "86A25",
+  "level": "five",
+  "parent": "86Axx",
+  "top": "86",
+  "text": "Geo-electricity and geomagnetism",
+  "description": "Geo-electricity and geomagnetism [See also 76W05, 78A25]",
+  "body": "86A25\nGeo-electricity and geomagnetism\nGeo-electricity and geomagnetism [See also 76W05, 78A25]",
+  "defs": [
+    "86A25"
+  ]
+}

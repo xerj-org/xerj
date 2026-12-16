@@ -1,0 +1,14 @@
+{
+  "id": "msc:41A28",
+  "name": "41A28 Simultaneous approximation",
+  "code": "41A28",
+  "level": "five",
+  "parent": "41Axx",
+  "top": "41",
+  "text": "Simultaneous approximation",
+  "description": "Simultaneous approximation",
+  "body": "41A28\nSimultaneous approximation\nSimultaneous approximation",
+  "defs": [
+    "41A28"
+  ]
+}

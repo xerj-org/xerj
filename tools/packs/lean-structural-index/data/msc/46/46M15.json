@@ -1,0 +1,14 @@
+{
+  "id": "msc:46M15",
+  "name": "46M15 Categories, functors in functional analysis",
+  "code": "46M15",
+  "level": "five",
+  "parent": "46Mxx",
+  "top": "46",
+  "text": "Categories, functors in functional analysis",
+  "description": "Categories, functors in functional analysis \\{For \\(K\\)-theory, Ext, etc., see 19K33, 46L80, 46M18, 46M20\\}",
+  "body": "46M15\nCategories, functors in functional analysis\nCategories, functors in functional analysis \\{For \\(K\\)-theory, Ext, etc., see 19K33, 46L80, 46M18, 46M20\\}",
+  "defs": [
+    "46M15"
+  ]
+}

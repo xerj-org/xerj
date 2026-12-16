@@ -1,0 +1,14 @@
+{
+  "id": "msc:65F60",
+  "name": "65F60 Numerical computation of matrix exponential and similar matrix functions",
+  "code": "65F60",
+  "level": "five",
+  "parent": "65Fxx",
+  "top": "65",
+  "text": "Numerical computation of matrix exponential and similar matrix functions",
+  "description": "Numerical computation of matrix exponential and similar matrix functions",
+  "body": "65F60\nNumerical computation of matrix exponential and similar matrix functions\nNumerical computation of matrix exponential and similar matrix functions",
+  "defs": [
+    "65F60"
+  ]
+}

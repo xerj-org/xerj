@@ -1,0 +1,14 @@
+{
+  "id": "msc:91B12",
+  "name": "91B12 Voting theory",
+  "code": "91B12",
+  "level": "five",
+  "parent": "91Bxx",
+  "top": "91",
+  "text": "Voting theory",
+  "description": "Voting theory",
+  "body": "91B12\nVoting theory\nVoting theory",
+  "defs": [
+    "91B12"
+  ]
+}

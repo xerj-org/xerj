@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A30",
+  "name": "91A30 Utility theory for games",
+  "code": "91A30",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "Utility theory for games",
+  "description": "Utility theory for games [See also 91B16]",
+  "body": "91A30\nUtility theory for games\nUtility theory for games [See also 91B16]",
+  "defs": [
+    "91A30"
+  ]
+}

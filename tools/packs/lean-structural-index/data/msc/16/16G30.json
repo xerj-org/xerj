@@ -1,0 +1,14 @@
+{
+  "id": "msc:16G30",
+  "name": "16G30 Representations of orders, lattices, algebras over commutative rings",
+  "code": "16G30",
+  "level": "five",
+  "parent": "16Gxx",
+  "top": "16",
+  "text": "Representations of orders, lattices, algebras over commutative rings",
+  "description": "Representations of orders, lattices, algebras over commutative rings [See also 16Hxx]",
+  "body": "16G30\nRepresentations of orders, lattices, algebras over commutative rings\nRepresentations of orders, lattices, algebras over commutative rings [See also 16Hxx]",
+  "defs": [
+    "16G30"
+  ]
+}

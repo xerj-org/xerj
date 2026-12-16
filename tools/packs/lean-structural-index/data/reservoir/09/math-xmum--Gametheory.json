@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:math-xmum/Gametheory",
+  "name": "Gametheory",
+  "owner": "math-xmum",
+  "full_name": "math-xmum/Gametheory",
+  "repo_url": "https://github.com/math-xmum/Brouwer",
+  "git_url": "https://github.com/math-xmum/Brouwer",
+  "default_branch": "main",
+  "homepage": "https://github.com/math-xmum/Brouwer",
+  "description": "This repo is about the proof of the Nash Equilibrium through Scarf and Brouwer by Mathlib.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=32",
+  "created_at_text": "created=2025-09-06T15:46:17Z",
+  "updated_at_text": "updated=2026-11-20T02:54:17Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "7ad618b835be4eec62dd38b8bb11c8764ae2da1d",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Gametheory\nmath-xmum/Gametheory\nThis repo is about the proof of the Nash Equilibrium through Scarf and Brouwer by Mathlib.\nlicense MIT\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/math-xmum/Brouwer\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=32\nupdated updated=2026-11-20T02:54:17Z",
+  "defs": [
+    "Gametheory",
+    "math-xmum/Gametheory"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:20Kxx",
+  "name": "20Kxx Abelian groups",
+  "code": "20Kxx",
+  "level": "three",
+  "parent": "20-XX",
+  "top": "20",
+  "text": "Abelian groups",
+  "description": "Abelian groups",
+  "body": "20Kxx\nAbelian groups\nAbelian groups",
+  "defs": [
+    "20Kxx"
+  ]
+}

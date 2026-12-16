@@ -1,0 +1,14 @@
+{
+  "id": "msc:94A29",
+  "name": "94A29 Source coding",
+  "code": "94A29",
+  "level": "five",
+  "parent": "94Axx",
+  "top": "94",
+  "text": "Source coding",
+  "description": "Source coding [See also 68P30]",
+  "body": "94A29\nSource coding\nSource coding [See also 68P30]",
+  "defs": [
+    "94A29"
+  ]
+}

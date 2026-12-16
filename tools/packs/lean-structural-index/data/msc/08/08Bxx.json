@@ -1,0 +1,14 @@
+{
+  "id": "msc:08Bxx",
+  "name": "08Bxx Varieties",
+  "code": "08Bxx",
+  "level": "three",
+  "parent": "08-XX",
+  "top": "08",
+  "text": "Varieties",
+  "description": "Varieties [See also 03C05]",
+  "body": "08Bxx\nVarieties\nVarieties [See also 03C05]",
+  "defs": [
+    "08Bxx"
+  ]
+}

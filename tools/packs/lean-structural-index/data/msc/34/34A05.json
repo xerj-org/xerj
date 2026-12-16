@@ -1,0 +1,14 @@
+{
+  "id": "msc:34A05",
+  "name": "34A05 Explicit solutions, first integrals of ordinary differential equations",
+  "code": "34A05",
+  "level": "five",
+  "parent": "34Axx",
+  "top": "34",
+  "text": "Explicit solutions, first integrals of ordinary differential equations",
+  "description": "Explicit solutions, first integrals of ordinary differential equations",
+  "body": "34A05\nExplicit solutions, first integrals of ordinary differential equations\nExplicit solutions, first integrals of ordinary differential equations",
+  "defs": [
+    "34A05"
+  ]
+}

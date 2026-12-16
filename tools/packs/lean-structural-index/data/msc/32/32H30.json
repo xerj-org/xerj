@@ -1,0 +1,14 @@
+{
+  "id": "msc:32H30",
+  "name": "32H30 Value distribution theory in higher dimensions",
+  "code": "32H30",
+  "level": "five",
+  "parent": "32Hxx",
+  "top": "32",
+  "text": "Value distribution theory in higher dimensions",
+  "description": "Value distribution theory in higher dimensions \\{For function-theoretic properties, see 32A22\\}",
+  "body": "32H30\nValue distribution theory in higher dimensions\nValue distribution theory in higher dimensions \\{For function-theoretic properties, see 32A22\\}",
+  "defs": [
+    "32H30"
+  ]
+}

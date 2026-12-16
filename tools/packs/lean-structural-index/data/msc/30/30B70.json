@@ -1,0 +1,14 @@
+{
+  "id": "msc:30B70",
+  "name": "30B70 Continued fractions; complex-analytic aspects",
+  "code": "30B70",
+  "level": "five",
+  "parent": "30Bxx",
+  "top": "30",
+  "text": "Continued fractions; complex-analytic aspects",
+  "description": "Continued fractions; complex-analytic aspects [See also 11A55, 40A15]",
+  "body": "30B70\nContinued fractions; complex-analytic aspects\nContinued fractions; complex-analytic aspects [See also 11A55, 40A15]",
+  "defs": [
+    "30B70"
+  ]
+}

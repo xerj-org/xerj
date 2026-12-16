@@ -1,0 +1,14 @@
+{
+  "id": "msc:05-02",
+  "name": "05-02 Research exposition (monographs, survey articles) pertaining to combinatorics",
+  "code": "05-02",
+  "level": "hyphen",
+  "parent": "05-XX",
+  "top": "05",
+  "text": "Research exposition (monographs, survey articles) pertaining to combinatorics",
+  "description": "Research exposition (monographs, survey articles) pertaining to combinatorics",
+  "body": "05-02\nResearch exposition (monographs, survey articles) pertaining to combinatorics\nResearch exposition (monographs, survey articles) pertaining to combinatorics",
+  "defs": [
+    "05-02"
+  ]
+}

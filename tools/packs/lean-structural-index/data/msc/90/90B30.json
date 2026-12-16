@@ -1,0 +1,14 @@
+{
+  "id": "msc:90B30",
+  "name": "90B30 Production models",
+  "code": "90B30",
+  "level": "five",
+  "parent": "90Bxx",
+  "top": "90",
+  "text": "Production models",
+  "description": "Production models",
+  "body": "90B30\nProduction models\nProduction models",
+  "defs": [
+    "90B30"
+  ]
+}

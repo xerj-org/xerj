@@ -1,0 +1,14 @@
+{
+  "id": "msc:53E20",
+  "name": "53E20 Ricci flows",
+  "code": "53E20",
+  "level": "five",
+  "parent": "53Exx",
+  "top": "53",
+  "text": "Ricci flows",
+  "description": "Ricci flows",
+  "body": "53E20\nRicci flows\nRicci flows",
+  "defs": [
+    "53E20"
+  ]
+}

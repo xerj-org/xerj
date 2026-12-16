@@ -1,0 +1,14 @@
+{
+  "id": "msc:57P99",
+  "name": "57P99 Generalized manifolds",
+  "code": "57P99",
+  "level": "five",
+  "parent": "57Pxx",
+  "top": "57",
+  "text": "Generalized manifolds",
+  "description": "None of the above, but in this section",
+  "body": "57P99\nGeneralized manifolds\nNone of the above, but in this section",
+  "defs": [
+    "57P99"
+  ]
+}

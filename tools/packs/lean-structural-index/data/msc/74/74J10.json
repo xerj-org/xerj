@@ -1,0 +1,14 @@
+{
+  "id": "msc:74J10",
+  "name": "74J10 Bulk waves in solid mechanics",
+  "code": "74J10",
+  "level": "five",
+  "parent": "74Jxx",
+  "top": "74",
+  "text": "Bulk waves in solid mechanics",
+  "description": "Bulk waves in solid mechanics",
+  "body": "74J10\nBulk waves in solid mechanics\nBulk waves in solid mechanics",
+  "defs": [
+    "74J10"
+  ]
+}

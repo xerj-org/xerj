@@ -1,0 +1,14 @@
+{
+  "id": "msc:70-01",
+  "name": "70-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to mechanics of particles and systems",
+  "code": "70-01",
+  "level": "hyphen",
+  "parent": "70-XX",
+  "top": "70",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to mechanics of particles and systems",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to mechanics of particles and systems",
+  "body": "70-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to mechanics of particles and systems\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to mechanics of particles and systems",
+  "defs": [
+    "70-01"
+  ]
+}

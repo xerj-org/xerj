@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:lean-machines-central/lean-machines",
+  "name": "lean-machines",
+  "owner": "lean-machines-central",
+  "full_name": "lean-machines-central/lean-machines",
+  "repo_url": "https://github.com/lean-machines-central/lean-machines",
+  "git_url": "https://github.com/lean-machines-central/lean-machines",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "a Lean4 framework for the modeling and refinement of stateful systems",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=39",
+  "created_at_text": "created=2024-08-07T12:55:05Z",
+  "updated_at_text": "updated=2026-11-04T15:20:05Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0-rc3",
+  "revision": "9f1f001f0a79e1722d2279ce35ffb5400c7c3461",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-machines\nlean-machines-central/lean-machines\na Lean4 framework for the modeling and refinement of stateful systems\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0-rc3\nrepo https://github.com/lean-machines-central/lean-machines\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=39\nupdated updated=2026-11-04T15:20:05Z",
+  "defs": [
+    "lean-machines",
+    "lean-machines-central/lean-machines"
+  ]
+}

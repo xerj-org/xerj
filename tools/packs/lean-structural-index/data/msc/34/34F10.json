@@ -1,0 +1,14 @@
+{
+  "id": "msc:34F10",
+  "name": "34F10 Bifurcation of solutions to ordinary differential equations involving randomness",
+  "code": "34F10",
+  "level": "five",
+  "parent": "34Fxx",
+  "top": "34",
+  "text": "Bifurcation of solutions to ordinary differential equations involving randomness",
+  "description": "Bifurcation of solutions to ordinary differential equations involving randomness",
+  "body": "34F10\nBifurcation of solutions to ordinary differential equations involving randomness\nBifurcation of solutions to ordinary differential equations involving randomness",
+  "defs": [
+    "34F10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:47A75",
+  "name": "47A75 Eigenvalue problems for linear operators",
+  "code": "47A75",
+  "level": "five",
+  "parent": "47Axx",
+  "top": "47",
+  "text": "Eigenvalue problems for linear operators",
+  "description": "Eigenvalue problems for linear operators [See also 47J10, 49R05]",
+  "body": "47A75\nEigenvalue problems for linear operators\nEigenvalue problems for linear operators [See also 47J10, 49R05]",
+  "defs": [
+    "47A75"
+  ]
+}

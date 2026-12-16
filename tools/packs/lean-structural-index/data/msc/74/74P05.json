@@ -1,0 +1,14 @@
+{
+  "id": "msc:74P05",
+  "name": "74P05 Compliance or weight optimization in solid mechanics",
+  "code": "74P05",
+  "level": "five",
+  "parent": "74Pxx",
+  "top": "74",
+  "text": "Compliance or weight optimization in solid mechanics",
+  "description": "Compliance or weight optimization in solid mechanics",
+  "body": "74P05\nCompliance or weight optimization in solid mechanics\nCompliance or weight optimization in solid mechanics",
+  "defs": [
+    "74P05"
+  ]
+}

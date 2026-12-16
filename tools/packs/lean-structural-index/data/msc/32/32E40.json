@@ -1,0 +1,14 @@
+{
+  "id": "msc:32E40",
+  "name": "32E40 The Levi problem",
+  "code": "32E40",
+  "level": "five",
+  "parent": "32Exx",
+  "top": "32",
+  "text": "The Levi problem",
+  "description": "The Levi problem",
+  "body": "32E40\nThe Levi problem\nThe Levi problem",
+  "defs": [
+    "32E40"
+  ]
+}

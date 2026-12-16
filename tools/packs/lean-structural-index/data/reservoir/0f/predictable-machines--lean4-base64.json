@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:predictable-machines/lean4-base64",
+  "name": "lean4-base64",
+  "owner": "predictable-machines",
+  "full_name": "predictable-machines/lean4-base64",
+  "repo_url": "https://github.com/predictable-machines/lean4-base64",
+  "git_url": "https://github.com/predictable-machines/lean4-base64",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "RFC 4648 Base64 encoding and decoding for Lean 4",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2026-03-30T08:34:30Z",
+  "updated_at_text": "updated=2026-07-16T11:23:10Z",
+  "keywords": [],
+  "version": "0.1.2",
+  "toolchain": "leanprover/lean4:v4.32.0",
+  "revision": "0f457b464797b5c4bde04548307f02f58ffebbd5",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean4-base64\npredictable-machines/lean4-base64\nRFC 4648 Base64 encoding and decoding for Lean 4\nlicense MIT\ntoolchain leanprover/lean4:v4.32.0\nrepo https://github.com/predictable-machines/lean4-base64\nkeywords \nmsc \ndependencies \nstars stars=4\nupdated updated=2026-07-16T11:23:10Z",
+  "defs": [
+    "lean4-base64",
+    "predictable-machines/lean4-base64"
+  ]
+}

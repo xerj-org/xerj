@@ -1,0 +1,14 @@
+{
+  "id": "msc:37G10",
+  "name": "37G10 Bifurcations of singular points in dynamical systems",
+  "code": "37G10",
+  "level": "five",
+  "parent": "37Gxx",
+  "top": "37",
+  "text": "Bifurcations of singular points in dynamical systems",
+  "description": "Bifurcations of singular points in dynamical systems",
+  "body": "37G10\nBifurcations of singular points in dynamical systems\nBifurcations of singular points in dynamical systems",
+  "defs": [
+    "37G10"
+  ]
+}

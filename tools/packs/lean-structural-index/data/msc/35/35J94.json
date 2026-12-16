@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J94",
+  "name": "35J94 Elliptic equations with infinity-Laplacian",
+  "code": "35J94",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Elliptic equations with infinity-Laplacian",
+  "description": "Elliptic equations with infinity-Laplacian",
+  "body": "35J94\nElliptic equations with infinity-Laplacian\nElliptic equations with infinity-Laplacian",
+  "defs": [
+    "35J94"
+  ]
+}

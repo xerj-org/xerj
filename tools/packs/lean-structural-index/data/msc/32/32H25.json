@@ -1,0 +1,14 @@
+{
+  "id": "msc:32H25",
+  "name": "32H25 Picard-type theorems and generalizations for several complex variables",
+  "code": "32H25",
+  "level": "five",
+  "parent": "32Hxx",
+  "top": "32",
+  "text": "Picard-type theorems and generalizations for several complex variables",
+  "description": "Picard-type theorems and generalizations for several complex variables \\{For function-theoretic properties, see 32A22\\}",
+  "body": "32H25\nPicard-type theorems and generalizations for several complex variables\nPicard-type theorems and generalizations for several complex variables \\{For function-theoretic properties, see 32A22\\}",
+  "defs": [
+    "32H25"
+  ]
+}

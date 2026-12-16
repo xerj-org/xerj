@@ -1,0 +1,14 @@
+{
+  "id": "msc:47G99",
+  "name": "47G99 Integral, integro-differential, and pseudodifferential operators",
+  "code": "47G99",
+  "level": "five",
+  "parent": "47Gxx",
+  "top": "47",
+  "text": "Integral, integro-differential, and pseudodifferential operators",
+  "description": "None of the above, but in this section",
+  "body": "47G99\nIntegral, integro-differential, and pseudodifferential operators\nNone of the above, but in this section",
+  "defs": [
+    "47G99"
+  ]
+}

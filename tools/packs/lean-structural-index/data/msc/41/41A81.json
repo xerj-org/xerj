@@ -1,0 +1,14 @@
+{
+  "id": "msc:41A81",
+  "name": "41A81 Weighted approximation",
+  "code": "41A81",
+  "level": "five",
+  "parent": "41Axx",
+  "top": "41",
+  "text": "Weighted approximation",
+  "description": "Weighted approximation",
+  "body": "41A81\nWeighted approximation\nWeighted approximation",
+  "defs": [
+    "41A81"
+  ]
+}

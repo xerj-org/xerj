@@ -1,0 +1,14 @@
+{
+  "id": "msc:30K20",
+  "name": "30K20 Compositional universality",
+  "code": "30K20",
+  "level": "five",
+  "parent": "30Kxx",
+  "top": "30",
+  "text": "Compositional universality",
+  "description": "Compositional universality",
+  "body": "30K20\nCompositional universality\nCompositional universality",
+  "defs": [
+    "30K20"
+  ]
+}

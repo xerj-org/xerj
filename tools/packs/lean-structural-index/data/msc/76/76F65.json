@@ -1,0 +1,14 @@
+{
+  "id": "msc:76F65",
+  "name": "76F65 Direct numerical and large eddy simulation of turbulence",
+  "code": "76F65",
+  "level": "five",
+  "parent": "76Fxx",
+  "top": "76",
+  "text": "Direct numerical and large eddy simulation of turbulence",
+  "description": "Direct numerical and large eddy simulation of turbulence",
+  "body": "76F65\nDirect numerical and large eddy simulation of turbulence\nDirect numerical and large eddy simulation of turbulence",
+  "defs": [
+    "76F65"
+  ]
+}

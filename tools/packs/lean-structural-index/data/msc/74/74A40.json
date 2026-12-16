@@ -1,0 +1,14 @@
+{
+  "id": "msc:74A40",
+  "name": "74A40 Random materials and composite materials",
+  "code": "74A40",
+  "level": "five",
+  "parent": "74Axx",
+  "top": "74",
+  "text": "Random materials and composite materials",
+  "description": "Random materials and composite materials",
+  "body": "74A40\nRandom materials and composite materials\nRandom materials and composite materials",
+  "defs": [
+    "74A40"
+  ]
+}

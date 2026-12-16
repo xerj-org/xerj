@@ -1,0 +1,14 @@
+{
+  "id": "msc:11F06",
+  "name": "11F06 Structure of modular groups and generalizations; arithmetic groups",
+  "code": "11F06",
+  "level": "five",
+  "parent": "11Fxx",
+  "top": "11",
+  "text": "Structure of modular groups and generalizations; arithmetic groups",
+  "description": "Structure of modular groups and generalizations; arithmetic groups [See also 20H05, 20H10, 22E40]",
+  "body": "11F06\nStructure of modular groups and generalizations; arithmetic groups\nStructure of modular groups and generalizations; arithmetic groups [See also 20H05, 20H10, 22E40]",
+  "defs": [
+    "11F06"
+  ]
+}

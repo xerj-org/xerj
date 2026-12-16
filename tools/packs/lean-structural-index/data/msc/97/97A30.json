@@ -1,0 +1,14 @@
+{
+  "id": "msc:97A30",
+  "name": "97A30 History in mathematics education",
+  "code": "97A30",
+  "level": "five",
+  "parent": "97Axx",
+  "top": "97",
+  "text": "History in mathematics education",
+  "description": "History in mathematics education \\{For mathematics history, see 01-XX; for biographies, see 01A70; for history of mathematics education, see 97-03\\}",
+  "body": "97A30\nHistory in mathematics education\nHistory in mathematics education \\{For mathematics history, see 01-XX; for biographies, see 01A70; for history of mathematics education, see 97-03\\}",
+  "defs": [
+    "97A30"
+  ]
+}

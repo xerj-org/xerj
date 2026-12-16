@@ -1,0 +1,14 @@
+{
+  "id": "msc:60A86",
+  "name": "60A86 Fuzzy probability",
+  "code": "60A86",
+  "level": "five",
+  "parent": "60Axx",
+  "top": "60",
+  "text": "Fuzzy probability",
+  "description": "Fuzzy probability",
+  "body": "60A86\nFuzzy probability\nFuzzy probability",
+  "defs": [
+    "60A86"
+  ]
+}

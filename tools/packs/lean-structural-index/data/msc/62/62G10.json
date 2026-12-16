@@ -1,0 +1,14 @@
+{
+  "id": "msc:62G10",
+  "name": "62G10 Nonparametric hypothesis testing",
+  "code": "62G10",
+  "level": "five",
+  "parent": "62Gxx",
+  "top": "62",
+  "text": "Nonparametric hypothesis testing",
+  "description": "Nonparametric hypothesis testing",
+  "body": "62G10\nNonparametric hypothesis testing\nNonparametric hypothesis testing",
+  "defs": [
+    "62G10"
+  ]
+}

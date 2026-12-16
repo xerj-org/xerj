@@ -1,0 +1,14 @@
+{
+  "id": "msc:52B12",
+  "name": "52B12 Special polytopes (linear programming, centrally symmetric, etc.)",
+  "code": "52B12",
+  "level": "five",
+  "parent": "52Bxx",
+  "top": "52",
+  "text": "Special polytopes (linear programming, centrally symmetric, etc.)",
+  "description": "Special polytopes (linear programming, centrally symmetric, etc.)",
+  "body": "52B12\nSpecial polytopes (linear programming, centrally symmetric, etc.)\nSpecial polytopes (linear programming, centrally symmetric, etc.)",
+  "defs": [
+    "52B12"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11D85",
+  "name": "11D85 Representation problems",
+  "code": "11D85",
+  "level": "five",
+  "parent": "11Dxx",
+  "top": "11",
+  "text": "Representation problems",
+  "description": "Representation problems [See also 11P55]",
+  "body": "11D85\nRepresentation problems\nRepresentation problems [See also 11P55]",
+  "defs": [
+    "11D85"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:60H05",
+  "name": "60H05 Stochastic integrals",
+  "code": "60H05",
+  "level": "five",
+  "parent": "60Hxx",
+  "top": "60",
+  "text": "Stochastic integrals",
+  "description": "Stochastic integrals",
+  "body": "60H05\nStochastic integrals\nStochastic integrals",
+  "defs": [
+    "60H05"
+  ]
+}

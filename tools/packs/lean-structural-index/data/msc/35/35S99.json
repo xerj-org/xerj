@@ -1,0 +1,14 @@
+{
+  "id": "msc:35S99",
+  "name": "35S99 Pseudodifferential operators and other generalizations of partial differential operators",
+  "code": "35S99",
+  "level": "five",
+  "parent": "35Sxx",
+  "top": "35",
+  "text": "Pseudodifferential operators and other generalizations of partial differential operators",
+  "description": "None of the above, but in this section",
+  "body": "35S99\nPseudodifferential operators and other generalizations of partial differential operators\nNone of the above, but in this section",
+  "defs": [
+    "35S99"
+  ]
+}

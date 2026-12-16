@@ -1,0 +1,14 @@
+{
+  "id": "msc:78M40",
+  "name": "78M40 Homogenization in optics and electromagnetic theory",
+  "code": "78M40",
+  "level": "five",
+  "parent": "78Mxx",
+  "top": "78",
+  "text": "Homogenization in optics and electromagnetic theory",
+  "description": "Homogenization in optics and electromagnetic theory",
+  "body": "78M40\nHomogenization in optics and electromagnetic theory\nHomogenization in optics and electromagnetic theory",
+  "defs": [
+    "78M40"
+  ]
+}

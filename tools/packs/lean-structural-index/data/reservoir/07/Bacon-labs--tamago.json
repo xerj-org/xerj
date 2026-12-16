@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:Bacon-labs/tamago",
+  "name": "tamago",
+  "owner": "Bacon-labs",
+  "full_name": "Bacon-labs/tamago",
+  "repo_url": "https://github.com/Bacon-labs/tamago",
+  "git_url": "https://github.com/Bacon-labs/tamago",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Common EVM smart contracts similar to solady/solmate, formally verified using Tama + Verity",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2026-05-06T17:17:43Z",
+  "updated_at_text": "updated=2026-05-29T13:46:05Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.22.0",
+  "revision": "db6a2ac47938a8f8701e35bb3ff9e1b606dd924a",
+  "dependencies": [
+    "verity@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=10",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "tamago\nBacon-labs/tamago\nCommon EVM smart contracts similar to solady/solmate, formally verified using Tama + Verity\nlicense MIT\ntoolchain leanprover/lean4:v4.22.0\nrepo https://github.com/Bacon-labs/tamago\nkeywords \nmsc \ndependencies verity@0.0.0\nstars stars=7\nupdated updated=2026-05-29T13:46:05Z",
+  "defs": [
+    "tamago",
+    "Bacon-labs/tamago"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:68T05",
+  "name": "68T05 Learning and adaptive systems in artificial intelligence",
+  "code": "68T05",
+  "level": "five",
+  "parent": "68Txx",
+  "top": "68",
+  "text": "Learning and adaptive systems in artificial intelligence",
+  "description": "Learning and adaptive systems in artificial intelligence [See also 68Q32]",
+  "body": "68T05\nLearning and adaptive systems in artificial intelligence\nLearning and adaptive systems in artificial intelligence [See also 68Q32]",
+  "defs": [
+    "68T05"
+  ]
+}

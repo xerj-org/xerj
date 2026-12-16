@@ -1,0 +1,14 @@
+{
+  "id": "msc:52B70",
+  "name": "52B70 Polyhedral manifolds",
+  "code": "52B70",
+  "level": "five",
+  "parent": "52Bxx",
+  "top": "52",
+  "text": "Polyhedral manifolds",
+  "description": "Polyhedral manifolds",
+  "body": "52B70\nPolyhedral manifolds\nPolyhedral manifolds",
+  "defs": [
+    "52B70"
+  ]
+}

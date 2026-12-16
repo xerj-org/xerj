@@ -1,0 +1,14 @@
+{
+  "id": "msc:14-03",
+  "name": "14-03 History of algebraic geometry",
+  "code": "14-03",
+  "level": "hyphen",
+  "parent": "14-XX",
+  "top": "14",
+  "text": "History of algebraic geometry",
+  "description": "History of algebraic geometry [Consider also classification numbers from Section 01-XX]",
+  "body": "14-03\nHistory of algebraic geometry\nHistory of algebraic geometry [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "14-03"
+  ]
+}

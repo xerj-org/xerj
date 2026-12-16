@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:girving/ray",
+  "name": "ray",
+  "owner": "girving",
+  "full_name": "girving/ray",
+  "repo_url": "https://github.com/girving/ray",
+  "git_url": "https://github.com/girving/ray",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Formalizing results about the Mandelbrot set in Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=30",
+  "created_at_text": "created=2022-07-28T20:41:27Z",
+  "updated_at_text": "updated=2026-11-28T18:56:32Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "75d38a904591d9ae222c5ee99952815ef07b60d9",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ray\ngirving/ray\nFormalizing results about the Mandelbrot set in Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/girving/ray\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=30\nupdated updated=2026-11-28T18:56:32Z",
+  "defs": [
+    "ray",
+    "girving/ray"
+  ]
+}

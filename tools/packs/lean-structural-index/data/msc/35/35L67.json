@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L67",
+  "name": "35L67 Shocks and singularities for hyperbolic equations",
+  "code": "35L67",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "Shocks and singularities for hyperbolic equations",
+  "description": "Shocks and singularities for hyperbolic equations [See also 58Kxx, 74J40, 76L05]",
+  "body": "35L67\nShocks and singularities for hyperbolic equations\nShocks and singularities for hyperbolic equations [See also 58Kxx, 74J40, 76L05]",
+  "defs": [
+    "35L67"
+  ]
+}

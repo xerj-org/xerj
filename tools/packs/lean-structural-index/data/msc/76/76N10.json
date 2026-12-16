@@ -1,0 +1,14 @@
+{
+  "id": "msc:76N10",
+  "name": "76N10 Existence, uniqueness, and regularity theory for compressible fluids and gas dynamics",
+  "code": "76N10",
+  "level": "five",
+  "parent": "76Nxx",
+  "top": "76",
+  "text": "Existence, uniqueness, and regularity theory for compressible fluids and gas dynamics",
+  "description": "Existence, uniqueness, and regularity theory for compressible fluids and gas dynamics [See also 35L60, 35L65, 35Q30]",
+  "body": "76N10\nExistence, uniqueness, and regularity theory for compressible fluids and gas dynamics\nExistence, uniqueness, and regularity theory for compressible fluids and gas dynamics [See also 35L60, 35L65, 35Q30]",
+  "defs": [
+    "76N10"
+  ]
+}

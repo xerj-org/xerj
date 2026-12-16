@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:kim-em/lean-finmap",
+  "name": "lean-finmap",
+  "owner": "kim-em",
+  "full_name": "kim-em/lean-finmap",
+  "repo_url": "https://github.com/kim-em/lean-finmap",
+  "git_url": "https://github.com/kim-em/lean-finmap",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2025-06-27T03:30:43Z",
+  "updated_at_text": "updated=2025-10-01T13:23:52Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:nightly-2025-08-19",
+  "revision": "27a8b65ebacbb823177f1e103c26e2d8027d6801",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-finmap\nkim-em/lean-finmap\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:nightly-2025-08-19\nrepo https://github.com/kim-em/lean-finmap\nkeywords \nmsc \ndependencies \nstars stars=4\nupdated updated=2025-10-01T13:23:52Z",
+  "defs": [
+    "lean-finmap",
+    "kim-em/lean-finmap"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:92C15",
+  "name": "92C15 Developmental biology, pattern formation",
+  "code": "92C15",
+  "level": "five",
+  "parent": "92Cxx",
+  "top": "92",
+  "text": "Developmental biology, pattern formation",
+  "description": "Developmental biology, pattern formation",
+  "body": "92C15\nDevelopmental biology, pattern formation\nDevelopmental biology, pattern formation",
+  "defs": [
+    "92C15"
+  ]
+}

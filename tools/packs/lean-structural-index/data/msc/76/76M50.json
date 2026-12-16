@@ -1,0 +1,14 @@
+{
+  "id": "msc:76M50",
+  "name": "76M50 Homogenization applied to problems in fluid mechanics",
+  "code": "76M50",
+  "level": "five",
+  "parent": "76Mxx",
+  "top": "76",
+  "text": "Homogenization applied to problems in fluid mechanics",
+  "description": "Homogenization applied to problems in fluid mechanics",
+  "body": "76M50\nHomogenization applied to problems in fluid mechanics\nHomogenization applied to problems in fluid mechanics",
+  "defs": [
+    "76M50"
+  ]
+}

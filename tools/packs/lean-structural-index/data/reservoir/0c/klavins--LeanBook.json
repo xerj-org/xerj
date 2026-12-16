@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:klavins/LeanBook",
+  "name": "LeanBook",
+  "owner": "klavins",
+  "full_name": "klavins/LeanBook",
+  "repo_url": "https://github.com/klavins/LeanBook",
+  "git_url": "https://github.com/klavins/LeanBook",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Notes on the Foundations of Lean",
+  "package_license": "GPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2025-04-29T21:09:07Z",
+  "updated_at_text": "updated=2025-08-21T19:48:32Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.19.0-rc3",
+  "revision": "6e90f87f804d2b4bb68a03c2dba5762aaa96cbf1",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanBook\nklavins/LeanBook\nNotes on the Foundations of Lean\nlicense GPL-3.0\ntoolchain leanprover/lean4:v4.19.0-rc3\nrepo https://github.com/klavins/LeanBook\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2025-08-21T19:48:32Z",
+  "defs": [
+    "LeanBook",
+    "klavins/LeanBook"
+  ]
+}

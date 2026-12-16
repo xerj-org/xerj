@@ -1,0 +1,14 @@
+{
+  "id": "msc:54D30",
+  "name": "54D30 Compactness",
+  "code": "54D30",
+  "level": "five",
+  "parent": "54Dxx",
+  "top": "54",
+  "text": "Compactness",
+  "description": "Compactness",
+  "body": "54D30\nCompactness\nCompactness",
+  "defs": [
+    "54D30"
+  ]
+}

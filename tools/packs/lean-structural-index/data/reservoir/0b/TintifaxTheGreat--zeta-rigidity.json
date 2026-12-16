@@ -1,0 +1,41 @@
+{
+  "id": "reservoir:TintifaxTheGreat/zeta-rigidity",
+  "name": "zeta-rigidity",
+  "owner": "TintifaxTheGreat",
+  "full_name": "TintifaxTheGreat/zeta-rigidity",
+  "repo_url": "https://github.com/TintifaxTheGreat/zeta-rigidity",
+  "git_url": "https://github.com/TintifaxTheGreat/zeta-rigidity",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "A rigidity theorem: a valuation whose Dirichlet series matches the Riemann zeta function must be the ordinary primes.",
+  "package_license": "Apache-2.0",
+  "version_license": "Apache-2.0",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2026-09-28T17:14:30Z",
+  "updated_at_text": "updated=2026-10-08T23:23:39Z",
+  "keywords": [
+    "math",
+    "number-theory",
+    "analytic-number-theory",
+    "prime-numbers",
+    "riemann-zeta-function",
+    "formalization"
+  ],
+  "version": "0.2.0",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "revision": "ac9a69170c5c08c662f0d46e5c46ccf3a7d34da1",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "11",
+  "msc_tag_rule": "keyword:number-theory",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "zeta-rigidity\nTintifaxTheGreat/zeta-rigidity\nA rigidity theorem: a valuation whose Dirichlet series matches the Riemann zeta function must be the ordinary primes.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.1\nrepo https://github.com/TintifaxTheGreat/zeta-rigidity\nkeywords math number-theory analytic-number-theory prime-numbers riemann-zeta-function formalization\nmsc 11\ndependencies leanprover-community/mathlib@0.0.0\nstars stars=4\nupdated updated=2026-10-08T23:23:39Z",
+  "defs": [
+    "zeta-rigidity",
+    "TintifaxTheGreat/zeta-rigidity"
+  ]
+}

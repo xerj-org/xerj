@@ -1,0 +1,14 @@
+{
+  "id": "msc:68Wxx",
+  "name": "68Wxx Algorithms in computer science",
+  "code": "68Wxx",
+  "level": "three",
+  "parent": "68-XX",
+  "top": "68",
+  "text": "Algorithms in computer science",
+  "description": "Algorithms in computer science \\{For numerical algorithms, see 65-XX; for combinatorics and graph theory, see 05C85, 68Rxx\\}",
+  "body": "68Wxx\nAlgorithms in computer science\nAlgorithms in computer science \\{For numerical algorithms, see 65-XX; for combinatorics and graph theory, see 05C85, 68Rxx\\}",
+  "defs": [
+    "68Wxx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:12J27",
+  "name": "12J27 Krasner-Tate algebras",
+  "code": "12J27",
+  "level": "five",
+  "parent": "12Jxx",
+  "top": "12",
+  "text": "Krasner-Tate algebras",
+  "description": "Krasner-Tate algebras [See mainly 32P05; see also 46S10, 47S10]",
+  "body": "12J27\nKrasner-Tate algebras\nKrasner-Tate algebras [See mainly 32P05; see also 46S10, 47S10]",
+  "defs": [
+    "12J27"
+  ]
+}

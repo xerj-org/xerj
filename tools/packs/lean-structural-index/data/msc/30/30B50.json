@@ -1,0 +1,14 @@
+{
+  "id": "msc:30B50",
+  "name": "30B50 Dirichlet series, exponential series and other series in one complex variable",
+  "code": "30B50",
+  "level": "five",
+  "parent": "30Bxx",
+  "top": "30",
+  "text": "Dirichlet series, exponential series and other series in one complex variable",
+  "description": "Dirichlet series, exponential series and other series in one complex variable [See also 11M41, 42-XX]",
+  "body": "30B50\nDirichlet series, exponential series and other series in one complex variable\nDirichlet series, exponential series and other series in one complex variable [See also 11M41, 42-XX]",
+  "defs": [
+    "30B50"
+  ]
+}

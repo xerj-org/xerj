@@ -1,0 +1,14 @@
+{
+  "id": "msc:41Axx",
+  "name": "41Axx Approximations and expansions",
+  "code": "41Axx",
+  "level": "three",
+  "parent": "41-XX",
+  "top": "41",
+  "text": "Approximations and expansions",
+  "description": "Approximations and expansions \\{For approximation theory in the complex domain, see 30E05, 30E10; for trigonometric approximation and interpolation, see 42A10, 42A15; for numerical approximation, see 65Dxx\\}",
+  "body": "41Axx\nApproximations and expansions\nApproximations and expansions \\{For approximation theory in the complex domain, see 30E05, 30E10; for trigonometric approximation and interpolation, see 42A10, 42A15; for numerical approximation, see 65Dxx\\}",
+  "defs": [
+    "41Axx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C50",
+  "name": "53C50 Global differential geometry of Lorentz manifolds, manifolds with indefinite metrics",
+  "code": "53C50",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Global differential geometry of Lorentz manifolds, manifolds with indefinite metrics",
+  "description": "Global differential geometry of Lorentz manifolds, manifolds with indefinite metrics",
+  "body": "53C50\nGlobal differential geometry of Lorentz manifolds, manifolds with indefinite metrics\nGlobal differential geometry of Lorentz manifolds, manifolds with indefinite metrics",
+  "defs": [
+    "53C50"
+  ]
+}

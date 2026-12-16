@@ -1,0 +1,14 @@
+{
+  "id": "msc:20E36",
+  "name": "20E36 Automorphisms of infinite groups",
+  "code": "20E36",
+  "level": "five",
+  "parent": "20Exx",
+  "top": "20",
+  "text": "Automorphisms of infinite groups",
+  "description": "Automorphisms of infinite groups \\{For automorphisms of finite groups, see 20D45\\}",
+  "body": "20E36\nAutomorphisms of infinite groups\nAutomorphisms of infinite groups \\{For automorphisms of finite groups, see 20D45\\}",
+  "defs": [
+    "20E36"
+  ]
+}

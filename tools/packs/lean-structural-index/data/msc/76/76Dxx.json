@@ -1,0 +1,14 @@
+{
+  "id": "msc:76Dxx",
+  "name": "76Dxx Incompressible viscous fluids",
+  "code": "76Dxx",
+  "level": "three",
+  "parent": "76-XX",
+  "top": "76",
+  "text": "Incompressible viscous fluids",
+  "description": "Incompressible viscous fluids",
+  "body": "76Dxx\nIncompressible viscous fluids\nIncompressible viscous fluids",
+  "defs": [
+    "76Dxx"
+  ]
+}

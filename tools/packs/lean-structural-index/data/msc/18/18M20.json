@@ -1,0 +1,14 @@
+{
+  "id": "msc:18M20",
+  "name": "18M20 Fusion categories, modular tensor categories, modular functors",
+  "code": "18M20",
+  "level": "five",
+  "parent": "18Mxx",
+  "top": "18",
+  "text": "Fusion categories, modular tensor categories, modular functors",
+  "description": "Fusion categories, modular tensor categories, modular functors \\{For applications to topological quantum field theories, see also 57R56; for applications to conformal field theories, see also 81T40\\}",
+  "body": "18M20\nFusion categories, modular tensor categories, modular functors\nFusion categories, modular tensor categories, modular functors \\{For applications to topological quantum field theories, see also 57R56; for applications to conformal field theories, see also 81T40\\}",
+  "defs": [
+    "18M20"
+  ]
+}

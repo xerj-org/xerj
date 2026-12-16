@@ -1,0 +1,14 @@
+{
+  "id": "msc:12H10",
+  "name": "12H10 Difference algebra",
+  "code": "12H10",
+  "level": "five",
+  "parent": "12Hxx",
+  "top": "12",
+  "text": "Difference algebra",
+  "description": "Difference algebra [See also 39Axx]",
+  "body": "12H10\nDifference algebra\nDifference algebra [See also 39Axx]",
+  "defs": [
+    "12H10"
+  ]
+}

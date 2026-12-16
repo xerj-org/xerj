@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:alok/lean-autograd",
+  "name": "lean-autograd",
+  "owner": "alok",
+  "full_name": "alok/lean-autograd",
+  "repo_url": "https://github.com/alok/lean-autograd",
+  "git_url": "https://github.com/alok/lean-autograd",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Automatic differentiation in Lean following JAX's autodidax tutorial",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2024-06-28T17:30:19Z",
+  "updated_at_text": "updated=2026-01-02T00:04:38Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly",
+  "revision": "e3dc1c4d3c677a759c50d4637fd3ee77bae1402c",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-autograd\nalok/lean-autograd\nAutomatic differentiation in Lean following JAX's autodidax tutorial\nlicense Apache-2.0\ntoolchain leanprover/lean4:nightly\nrepo https://github.com/alok/lean-autograd\nkeywords \nmsc \ndependencies \nstars stars=2\nupdated updated=2026-01-02T00:04:38Z",
+  "defs": [
+    "lean-autograd",
+    "alok/lean-autograd"
+  ]
+}

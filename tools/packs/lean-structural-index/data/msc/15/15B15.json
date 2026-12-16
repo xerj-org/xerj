@@ -1,0 +1,14 @@
+{
+  "id": "msc:15B15",
+  "name": "15B15 Fuzzy matrices",
+  "code": "15B15",
+  "level": "five",
+  "parent": "15Bxx",
+  "top": "15",
+  "text": "Fuzzy matrices",
+  "description": "Fuzzy matrices",
+  "body": "15B15\nFuzzy matrices\nFuzzy matrices",
+  "defs": [
+    "15B15"
+  ]
+}

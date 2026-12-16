@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:alexeikolesnikov/lean-seminar",
+  "name": "lean-seminar",
+  "owner": "alexeikolesnikov",
+  "full_name": "alexeikolesnikov/lean-seminar",
+  "repo_url": "https://github.com/alexeikolesnikov/lean-seminar",
+  "git_url": "https://github.com/alexeikolesnikov/lean-seminar",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Files for Lean Seminar at Towson University",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-08-16T23:35:56Z",
+  "updated_at_text": "updated=2026-09-10T12:07:40Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.33.0",
+  "revision": "c98fab92e66315b3bdb595ffe313c91646e1d3aa",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-seminar\nalexeikolesnikov/lean-seminar\nFiles for Lean Seminar at Towson University\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.33.0\nrepo https://github.com/alexeikolesnikov/lean-seminar\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-09-10T12:07:40Z",
+  "defs": [
+    "lean-seminar",
+    "alexeikolesnikov/lean-seminar"
+  ]
+}

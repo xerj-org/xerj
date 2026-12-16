@@ -1,0 +1,14 @@
+{
+  "id": "msc:22E55",
+  "name": "22E55 Representations of Lie and linear algebraic groups over global fields and adèle rings",
+  "code": "22E55",
+  "level": "five",
+  "parent": "22Exx",
+  "top": "22",
+  "text": "Representations of Lie and linear algebraic groups over global fields and adèle rings",
+  "description": "Representations of Lie and linear algebraic groups over global fields and adèle rings [See also 11F70, 20G05]",
+  "body": "22E55\nRepresentations of Lie and linear algebraic groups over global fields and adèle rings\nRepresentations of Lie and linear algebraic groups over global fields and adèle rings [See also 11F70, 20G05]",
+  "defs": [
+    "22E55"
+  ]
+}

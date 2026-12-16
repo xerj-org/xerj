@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K65",
+  "name": "35K65 Degenerate parabolic equations",
+  "code": "35K65",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Degenerate parabolic equations",
+  "description": "Degenerate parabolic equations",
+  "body": "35K65\nDegenerate parabolic equations\nDegenerate parabolic equations",
+  "defs": [
+    "35K65"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35A15",
+  "name": "35A15 Variational methods applied to PDEs",
+  "code": "35A15",
+  "level": "five",
+  "parent": "35Axx",
+  "top": "35",
+  "text": "Variational methods applied to PDEs",
+  "description": "Variational methods applied to PDEs",
+  "body": "35A15\nVariational methods applied to PDEs\nVariational methods applied to PDEs",
+  "defs": [
+    "35A15"
+  ]
+}

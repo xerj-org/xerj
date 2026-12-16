@@ -1,0 +1,14 @@
+{
+  "id": "msc:01A90",
+  "name": "01A90 Bibliographic studies",
+  "code": "01A90",
+  "level": "five",
+  "parent": "01Axx",
+  "top": "01",
+  "text": "Bibliographic studies",
+  "description": "Bibliographic studies",
+  "body": "01A90\nBibliographic studies\nBibliographic studies",
+  "defs": [
+    "01A90"
+  ]
+}

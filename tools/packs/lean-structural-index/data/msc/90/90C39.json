@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C39",
+  "name": "90C39 Dynamic programming",
+  "code": "90C39",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Dynamic programming",
+  "description": "Dynamic programming [See also 49L20]",
+  "body": "90C39\nDynamic programming\nDynamic programming [See also 49L20]",
+  "defs": [
+    "90C39"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:76Z10",
+  "name": "76Z10 Biopropulsion in water and in air",
+  "code": "76Z10",
+  "level": "five",
+  "parent": "76Zxx",
+  "top": "76",
+  "text": "Biopropulsion in water and in air",
+  "description": "Biopropulsion in water and in air",
+  "body": "76Z10\nBiopropulsion in water and in air\nBiopropulsion in water and in air",
+  "defs": [
+    "76Z10"
+  ]
+}

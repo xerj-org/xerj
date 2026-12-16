@@ -1,0 +1,14 @@
+{
+  "id": "msc:46N20",
+  "name": "46N20 Applications of functional analysis to differential and integral equations",
+  "code": "46N20",
+  "level": "five",
+  "parent": "46Nxx",
+  "top": "46",
+  "text": "Applications of functional analysis to differential and integral equations",
+  "description": "Applications of functional analysis to differential and integral equations",
+  "body": "46N20\nApplications of functional analysis to differential and integral equations\nApplications of functional analysis to differential and integral equations",
+  "defs": [
+    "46N20"
+  ]
+}

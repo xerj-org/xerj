@@ -1,0 +1,14 @@
+{
+  "id": "msc:14M12",
+  "name": "14M12 Determinantal varieties",
+  "code": "14M12",
+  "level": "five",
+  "parent": "14Mxx",
+  "top": "14",
+  "text": "Determinantal varieties",
+  "description": "Determinantal varieties [See also 13C40]",
+  "body": "14M12\nDeterminantal varieties\nDeterminantal varieties [See also 13C40]",
+  "defs": [
+    "14M12"
+  ]
+}

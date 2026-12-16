@@ -1,0 +1,14 @@
+{
+  "id": "msc:03B20",
+  "name": "03B20 Subsystems of classical logic (including intuitionistic logic)",
+  "code": "03B20",
+  "level": "five",
+  "parent": "03Bxx",
+  "top": "03",
+  "text": "Subsystems of classical logic (including intuitionistic logic)",
+  "description": "Subsystems of classical logic (including intuitionistic logic)",
+  "body": "03B20\nSubsystems of classical logic (including intuitionistic logic)\nSubsystems of classical logic (including intuitionistic logic)",
+  "defs": [
+    "03B20"
+  ]
+}

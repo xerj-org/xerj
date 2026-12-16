@@ -1,0 +1,14 @@
+{
+  "id": "msc:30H05",
+  "name": "30H05 Spaces of bounded analytic functions of one complex variable",
+  "code": "30H05",
+  "level": "five",
+  "parent": "30Hxx",
+  "top": "30",
+  "text": "Spaces of bounded analytic functions of one complex variable",
+  "description": "Spaces of bounded analytic functions of one complex variable",
+  "body": "30H05\nSpaces of bounded analytic functions of one complex variable\nSpaces of bounded analytic functions of one complex variable",
+  "defs": [
+    "30H05"
+  ]
+}

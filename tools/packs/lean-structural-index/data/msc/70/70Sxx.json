@@ -1,0 +1,14 @@
+{
+  "id": "msc:70Sxx",
+  "name": "70Sxx Classical field theories",
+  "code": "70Sxx",
+  "level": "three",
+  "parent": "70-XX",
+  "top": "70",
+  "text": "Classical field theories",
+  "description": "Classical field theories [See also 37Kxx, 37Lxx, 78-XX, 81Txx, 83-XX]",
+  "body": "70Sxx\nClassical field theories\nClassical field theories [See also 37Kxx, 37Lxx, 78-XX, 81Txx, 83-XX]",
+  "defs": [
+    "70Sxx"
+  ]
+}

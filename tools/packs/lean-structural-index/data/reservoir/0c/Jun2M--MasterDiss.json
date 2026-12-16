@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:Jun2M/MasterDiss",
+  "name": "MasterDiss",
+  "owner": "Jun2M",
+  "full_name": "Jun2M/MasterDiss",
+  "repo_url": "https://github.com/Jun2M/Main-theorem-of-polytopes",
+  "git_url": "https://github.com/Jun2M/Main-theorem-of-polytopes",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Proving the main theorem of polytopes using Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2023-08-29T07:34:02Z",
+  "updated_at_text": "updated=2026-05-21T19:17:39Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.7.0-rc2",
+  "revision": "1cf5a280987b5f53b4ddf185979ba02ac9f9e76a",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=6",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "MasterDiss\nJun2M/MasterDiss\nProving the main theorem of polytopes using Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.7.0-rc2\nrepo https://github.com/Jun2M/Main-theorem-of-polytopes\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=3\nupdated updated=2026-05-21T19:17:39Z",
+  "defs": [
+    "MasterDiss",
+    "Jun2M/MasterDiss"
+  ]
+}

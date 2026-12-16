@@ -1,0 +1,14 @@
+{
+  "id": "msc:47E05",
+  "name": "47E05 General theory of ordinary differential operators",
+  "code": "47E05",
+  "level": "five",
+  "parent": "47Exx",
+  "top": "47",
+  "text": "General theory of ordinary differential operators",
+  "description": "General theory of ordinary differential operators [Should also be assigned at least one other classification number in Section 47-XX] [See also 34Bxx, 34Lxx]",
+  "body": "47E05\nGeneral theory of ordinary differential operators\nGeneral theory of ordinary differential operators [Should also be assigned at least one other classification number in Section 47-XX] [See also 34Bxx, 34Lxx]",
+  "defs": [
+    "47E05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:70L10",
+  "name": "70L10 Stochastic geometric mechanics",
+  "code": "70L10",
+  "level": "five",
+  "parent": "70Lxx",
+  "top": "70",
+  "text": "Stochastic geometric mechanics",
+  "description": "Stochastic geometric mechanics",
+  "body": "70L10\nStochastic geometric mechanics\nStochastic geometric mechanics",
+  "defs": [
+    "70L10"
+  ]
+}

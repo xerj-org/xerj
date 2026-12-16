@@ -1,0 +1,14 @@
+{
+  "id": "msc:35A27",
+  "name": "35A27 Microlocal methods and methods of sheaf theory and homological algebra applied to PDEs",
+  "code": "35A27",
+  "level": "five",
+  "parent": "35Axx",
+  "top": "35",
+  "text": "Microlocal methods and methods of sheaf theory and homological algebra applied to PDEs",
+  "description": "Microlocal methods and methods of sheaf theory and homological algebra applied to PDEs [See also 32C38, 58J15]",
+  "body": "35A27\nMicrolocal methods and methods of sheaf theory and homological algebra applied to PDEs\nMicrolocal methods and methods of sheaf theory and homological algebra applied to PDEs [See also 32C38, 58J15]",
+  "defs": [
+    "35A27"
+  ]
+}

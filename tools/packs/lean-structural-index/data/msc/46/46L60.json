@@ -1,0 +1,14 @@
+{
+  "id": "msc:46L60",
+  "name": "46L60 Applications of selfadjoint operator algebras to physics",
+  "code": "46L60",
+  "level": "five",
+  "parent": "46Lxx",
+  "top": "46",
+  "text": "Applications of selfadjoint operator algebras to physics",
+  "description": "Applications of selfadjoint operator algebras to physics [See also 46N50, 46N55, 47L90, 81T05, 82B10, 82C10]",
+  "body": "46L60\nApplications of selfadjoint operator algebras to physics\nApplications of selfadjoint operator algebras to physics [See also 46N50, 46N55, 47L90, 81T05, 82B10, 82C10]",
+  "defs": [
+    "46L60"
+  ]
+}

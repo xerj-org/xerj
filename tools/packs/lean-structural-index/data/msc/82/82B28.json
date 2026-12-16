@@ -1,0 +1,14 @@
+{
+  "id": "msc:82B28",
+  "name": "82B28 Renormalization group methods in equilibrium statistical mechanics",
+  "code": "82B28",
+  "level": "five",
+  "parent": "82Bxx",
+  "top": "82",
+  "text": "Renormalization group methods in equilibrium statistical mechanics",
+  "description": "Renormalization group methods in equilibrium statistical mechanics [See also 81T17]",
+  "body": "82B28\nRenormalization group methods in equilibrium statistical mechanics\nRenormalization group methods in equilibrium statistical mechanics [See also 81T17]",
+  "defs": [
+    "82B28"
+  ]
+}

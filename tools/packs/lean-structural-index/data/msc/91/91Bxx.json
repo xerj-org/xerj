@@ -1,0 +1,14 @@
+{
+  "id": "msc:91Bxx",
+  "name": "91Bxx Mathematical economics",
+  "code": "91Bxx",
+  "level": "three",
+  "parent": "91-XX",
+  "top": "91",
+  "text": "Mathematical economics",
+  "description": "Mathematical economics \\{For econometrics, see 62P20\\}",
+  "body": "91Bxx\nMathematical economics\nMathematical economics \\{For econometrics, see 62P20\\}",
+  "defs": [
+    "91Bxx"
+  ]
+}

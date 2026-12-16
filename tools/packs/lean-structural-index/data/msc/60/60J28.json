@@ -1,0 +1,14 @@
+{
+  "id": "msc:60J28",
+  "name": "60J28 Applications of continuous-time Markov processes on discrete state spaces",
+  "code": "60J28",
+  "level": "five",
+  "parent": "60Jxx",
+  "top": "60",
+  "text": "Applications of continuous-time Markov processes on discrete state spaces",
+  "description": "Applications of continuous-time Markov processes on discrete state spaces",
+  "body": "60J28\nApplications of continuous-time Markov processes on discrete state spaces\nApplications of continuous-time Markov processes on discrete state spaces",
+  "defs": [
+    "60J28"
+  ]
+}

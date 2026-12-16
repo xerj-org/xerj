@@ -1,0 +1,14 @@
+{
+  "id": "msc:76A20",
+  "name": "76A20 Thin fluid films",
+  "code": "76A20",
+  "level": "five",
+  "parent": "76Axx",
+  "top": "76",
+  "text": "Thin fluid films",
+  "description": "Thin fluid films",
+  "body": "76A20\nThin fluid films\nThin fluid films",
+  "defs": [
+    "76A20"
+  ]
+}

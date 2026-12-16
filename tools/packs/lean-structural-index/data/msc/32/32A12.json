@@ -1,0 +1,14 @@
+{
+  "id": "msc:32A12",
+  "name": "32A12 Multifunctions of several complex variables",
+  "code": "32A12",
+  "level": "five",
+  "parent": "32Axx",
+  "top": "32",
+  "text": "Multifunctions of several complex variables",
+  "description": "Multifunctions of several complex variables",
+  "body": "32A12\nMultifunctions of several complex variables\nMultifunctions of several complex variables",
+  "defs": [
+    "32A12"
+  ]
+}

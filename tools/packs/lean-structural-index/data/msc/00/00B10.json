@@ -1,0 +1,14 @@
+{
+  "id": "msc:00B10",
+  "name": "00B10 Collections of articles of general interest",
+  "code": "00B10",
+  "level": "five",
+  "parent": "00Bxx",
+  "top": "00",
+  "text": "Collections of articles of general interest",
+  "description": "Collections of articles of general interest",
+  "body": "00B10\nCollections of articles of general interest\nCollections of articles of general interest",
+  "defs": [
+    "00B10"
+  ]
+}

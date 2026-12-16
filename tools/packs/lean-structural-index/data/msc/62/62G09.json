@@ -1,0 +1,14 @@
+{
+  "id": "msc:62G09",
+  "name": "62G09 Nonparametric statistical resampling methods",
+  "code": "62G09",
+  "level": "five",
+  "parent": "62Gxx",
+  "top": "62",
+  "text": "Nonparametric statistical resampling methods",
+  "description": "Nonparametric statistical resampling methods",
+  "body": "62G09\nNonparametric statistical resampling methods\nNonparametric statistical resampling methods",
+  "defs": [
+    "62G09"
+  ]
+}

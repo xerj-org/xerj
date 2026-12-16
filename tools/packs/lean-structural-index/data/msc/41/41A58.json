@@ -1,0 +1,14 @@
+{
+  "id": "msc:41A58",
+  "name": "41A58 Series expansions (e.g., Taylor, Lidstone series, but not Fourier series)",
+  "code": "41A58",
+  "level": "five",
+  "parent": "41Axx",
+  "top": "41",
+  "text": "Series expansions (e.g., Taylor, Lidstone series, but not Fourier series)",
+  "description": "Series expansions (e.g., Taylor, Lidstone series, but not Fourier series)",
+  "body": "41A58\nSeries expansions (e.g., Taylor, Lidstone series, but not Fourier series)\nSeries expansions (e.g., Taylor, Lidstone series, but not Fourier series)",
+  "defs": [
+    "41A58"
+  ]
+}

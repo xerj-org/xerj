@@ -1,0 +1,14 @@
+{
+  "id": "msc:44A30",
+  "name": "44A30 Multiple integral transforms",
+  "code": "44A30",
+  "level": "five",
+  "parent": "44Axx",
+  "top": "44",
+  "text": "Multiple integral transforms",
+  "description": "Multiple integral transforms",
+  "body": "44A30\nMultiple integral transforms\nMultiple integral transforms",
+  "defs": [
+    "44A30"
+  ]
+}

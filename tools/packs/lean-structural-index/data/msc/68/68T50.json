@@ -1,0 +1,14 @@
+{
+  "id": "msc:68T50",
+  "name": "68T50 Natural language processing",
+  "code": "68T50",
+  "level": "five",
+  "parent": "68Txx",
+  "top": "68",
+  "text": "Natural language processing",
+  "description": "Natural language processing [See also 03B65, 91F20]",
+  "body": "68T50\nNatural language processing\nNatural language processing [See also 03B65, 91F20]",
+  "defs": [
+    "68T50"
+  ]
+}

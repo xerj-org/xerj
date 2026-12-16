@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A12",
+  "name": "91A12 Cooperative games",
+  "code": "91A12",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "Cooperative games",
+  "description": "Cooperative games",
+  "body": "91A12\nCooperative games\nCooperative games",
+  "defs": [
+    "91A12"
+  ]
+}

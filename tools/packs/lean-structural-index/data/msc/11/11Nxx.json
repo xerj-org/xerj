@@ -1,0 +1,14 @@
+{
+  "id": "msc:11Nxx",
+  "name": "11Nxx Multiplicative number theory",
+  "code": "11Nxx",
+  "level": "three",
+  "parent": "11-XX",
+  "top": "11",
+  "text": "Multiplicative number theory",
+  "description": "Multiplicative number theory",
+  "body": "11Nxx\nMultiplicative number theory\nMultiplicative number theory",
+  "defs": [
+    "11Nxx"
+  ]
+}

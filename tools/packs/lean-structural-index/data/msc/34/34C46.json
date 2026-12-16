@@ -1,0 +1,14 @@
+{
+  "id": "msc:34C46",
+  "name": "34C46 Multifrequency systems of ordinary differential equations",
+  "code": "34C46",
+  "level": "five",
+  "parent": "34Cxx",
+  "top": "34",
+  "text": "Multifrequency systems of ordinary differential equations",
+  "description": "Multifrequency systems of ordinary differential equations",
+  "body": "34C46\nMultifrequency systems of ordinary differential equations\nMultifrequency systems of ordinary differential equations",
+  "defs": [
+    "34C46"
+  ]
+}

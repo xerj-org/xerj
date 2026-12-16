@@ -1,0 +1,14 @@
+{
+  "id": "msc:47Exx",
+  "name": "47Exx Ordinary differential operators",
+  "code": "47Exx",
+  "level": "three",
+  "parent": "47-XX",
+  "top": "47",
+  "text": "Ordinary differential operators",
+  "description": "Ordinary differential operators [See also 34Bxx, 34Lxx]",
+  "body": "47Exx\nOrdinary differential operators\nOrdinary differential operators [See also 34Bxx, 34Lxx]",
+  "defs": [
+    "47Exx"
+  ]
+}

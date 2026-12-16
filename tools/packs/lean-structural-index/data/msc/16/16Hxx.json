@@ -1,0 +1,14 @@
+{
+  "id": "msc:16Hxx",
+  "name": "16Hxx Associative algebras and orders",
+  "code": "16Hxx",
+  "level": "three",
+  "parent": "16-XX",
+  "top": "16",
+  "text": "Associative algebras and orders",
+  "description": "Associative algebras and orders \\{For arithmetic aspects, see 11R52, 11R54, 11S45; for representation theory, see 16G30\\}",
+  "body": "16Hxx\nAssociative algebras and orders\nAssociative algebras and orders \\{For arithmetic aspects, see 11R52, 11R54, 11S45; for representation theory, see 16G30\\}",
+  "defs": [
+    "16Hxx"
+  ]
+}

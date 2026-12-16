@@ -1,0 +1,39 @@
+{
+  "id": "reservoir:catskillsresearch/scott_models",
+  "name": "scott_models",
+  "owner": "catskillsresearch",
+  "full_name": "catskillsresearch/scott_models",
+  "repo_url": "https://github.com/catskillsresearch/scott_models",
+  "git_url": "https://github.com/catskillsresearch/scott_models",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-06-29T12:13:48Z",
+  "updated_at_text": "updated=2026-09-05T01:01:52Z",
+  "keywords": [
+    "domain-theory",
+    "scott",
+    "equivalence",
+    "lean4"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.33.0",
+  "revision": "14292b855c6e7286716c429838a5581356a723b6",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "scott_models\ncatskillsresearch/scott_models\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.33.0\nrepo https://github.com/catskillsresearch/scott_models\nkeywords domain-theory scott equivalence lean4\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-09-05T01:01:52Z",
+  "defs": [
+    "scott_models",
+    "catskillsresearch/scott_models"
+  ]
+}

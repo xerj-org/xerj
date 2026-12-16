@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:Beneficial-AI-Foundation/Curve25519Dalek",
+  "name": "Curve25519Dalek",
+  "owner": "Beneficial-AI-Foundation",
+  "full_name": "Beneficial-AI-Foundation/Curve25519Dalek",
+  "repo_url": "https://github.com/Beneficial-AI-Foundation/curve25519-dalek-lean-verify",
+  "git_url": "https://github.com/Beneficial-AI-Foundation/curve25519-dalek-lean-verify",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Verifying curve25519-dalek using Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=14",
+  "created_at_text": "created=2025-10-15T13:22:09Z",
+  "updated_at_text": "updated=2026-11-05T10:23:35Z",
+  "keywords": [
+    "formal verification"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.31.0",
+  "revision": "52cad87d054943c96c984d99d9ea9e5d043b0d65",
+  "dependencies": [
+    "PrimeCert@0.0.0",
+    "aeneas@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=9",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Curve25519Dalek\nBeneficial-AI-Foundation/Curve25519Dalek\nVerifying curve25519-dalek using Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.31.0\nrepo https://github.com/Beneficial-AI-Foundation/curve25519-dalek-lean-verify\nkeywords formal verification\nmsc \ndependencies PrimeCert@0.0.0 aeneas@0.0.0\nstars stars=14\nupdated updated=2026-11-05T10:23:35Z",
+  "defs": [
+    "Curve25519Dalek",
+    "Beneficial-AI-Foundation/Curve25519Dalek"
+  ]
+}

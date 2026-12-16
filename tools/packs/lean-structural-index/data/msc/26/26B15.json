@@ -1,0 +1,14 @@
+{
+  "id": "msc:26B15",
+  "name": "26B15 Integration of real functions of several variables: length, area, volume",
+  "code": "26B15",
+  "level": "five",
+  "parent": "26Bxx",
+  "top": "26",
+  "text": "Integration of real functions of several variables: length, area, volume",
+  "description": "Integration of real functions of several variables: length, area, volume [See also 28A75, 51M25]",
+  "body": "26B15\nIntegration of real functions of several variables: length, area, volume\nIntegration of real functions of several variables: length, area, volume [See also 28A75, 51M25]",
+  "defs": [
+    "26B15"
+  ]
+}

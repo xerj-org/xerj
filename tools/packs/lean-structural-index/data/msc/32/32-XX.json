@@ -1,0 +1,14 @@
+{
+  "id": "msc:32-XX",
+  "name": "32-XX Several complex variables and analytic spaces",
+  "code": "32-XX",
+  "level": "top",
+  "parent": "",
+  "top": "32",
+  "text": "Several complex variables and analytic spaces",
+  "description": "Several complex variables and analytic spaces \\{For infinite-dimensional holomorphy, see also 46G20, 58B12\\}",
+  "body": "32-XX\nSeveral complex variables and analytic spaces\nSeveral complex variables and analytic spaces \\{For infinite-dimensional holomorphy, see also 46G20, 58B12\\}",
+  "defs": [
+    "32-XX"
+  ]
+}

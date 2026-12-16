@@ -1,0 +1,14 @@
+{
+  "id": "msc:80A21",
+  "name": "80A21 Radiative heat transfer",
+  "code": "80A21",
+  "level": "five",
+  "parent": "80Axx",
+  "top": "80",
+  "text": "Radiative heat transfer",
+  "description": "Radiative heat transfer",
+  "body": "80A21\nRadiative heat transfer\nRadiative heat transfer",
+  "defs": [
+    "80A21"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:14G50",
+  "name": "14G50 Applications to coding theory and cryptography of arithmetic geometry",
+  "code": "14G50",
+  "level": "five",
+  "parent": "14Gxx",
+  "top": "14",
+  "text": "Applications to coding theory and cryptography of arithmetic geometry",
+  "description": "Applications to coding theory and cryptography of arithmetic geometry [See also 94A60, 94B27, 94B40]",
+  "body": "14G50\nApplications to coding theory and cryptography of arithmetic geometry\nApplications to coding theory and cryptography of arithmetic geometry [See also 94A60, 94B27, 94B40]",
+  "defs": [
+    "14G50"
+  ]
+}

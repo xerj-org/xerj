@@ -1,0 +1,14 @@
+{
+  "id": "msc:55R70",
+  "name": "55R70 Fibrewise topology",
+  "code": "55R70",
+  "level": "five",
+  "parent": "55Rxx",
+  "top": "55",
+  "text": "Fibrewise topology",
+  "description": "Fibrewise topology",
+  "body": "55R70\nFibrewise topology\nFibrewise topology",
+  "defs": [
+    "55R70"
+  ]
+}

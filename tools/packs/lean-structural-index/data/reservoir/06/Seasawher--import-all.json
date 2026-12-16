@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:Seasawher/import-all",
+  "name": "import-all",
+  "owner": "Seasawher",
+  "full_name": "Seasawher/import-all",
+  "repo_url": "https://github.com/Seasawher/import-all",
+  "git_url": "https://github.com/Seasawher/import-all",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "This script can check and auto-generate `import` statements in a lean4 repository.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=5",
+  "created_at_text": "created=2024-01-06T14:29:33Z",
+  "updated_at_text": "updated=2026-09-16T00:02:35Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0-rc1",
+  "revision": "aabd92acd30143e4de0e794602ec868acd4e1ab3",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "import-all\nSeasawher/import-all\nThis script can check and auto-generate `import` statements in a lean4 repository.\nlicense MIT\ntoolchain leanprover/lean4:v4.35.0-rc1\nrepo https://github.com/Seasawher/import-all\nkeywords \nmsc \ndependencies \nstars stars=5\nupdated updated=2026-09-16T00:02:35Z",
+  "defs": [
+    "import-all",
+    "Seasawher/import-all"
+  ]
+}

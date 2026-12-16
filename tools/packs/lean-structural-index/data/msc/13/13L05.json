@@ -1,0 +1,14 @@
+{
+  "id": "msc:13L05",
+  "name": "13L05 Applications of logic to commutative algebra",
+  "code": "13L05",
+  "level": "five",
+  "parent": "13Lxx",
+  "top": "13",
+  "text": "Applications of logic to commutative algebra",
+  "description": "Applications of logic to commutative algebra [See also 03Cxx, 03Hxx]",
+  "body": "13L05\nApplications of logic to commutative algebra\nApplications of logic to commutative algebra [See also 03Cxx, 03Hxx]",
+  "defs": [
+    "13L05"
+  ]
+}

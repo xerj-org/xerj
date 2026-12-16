@@ -1,0 +1,14 @@
+{
+  "id": "msc:20H30",
+  "name": "20H30 Other matrix groups over finite fields",
+  "code": "20H30",
+  "level": "five",
+  "parent": "20Hxx",
+  "top": "20",
+  "text": "Other matrix groups over finite fields",
+  "description": "Other matrix groups over finite fields",
+  "body": "20H30\nOther matrix groups over finite fields\nOther matrix groups over finite fields",
+  "defs": [
+    "20H30"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:vasnesterov/HadwigerNelson",
+  "name": "HadwigerNelson",
+  "owner": "vasnesterov",
+  "full_name": "vasnesterov/HadwigerNelson",
+  "repo_url": "https://github.com/vasnesterov/HadwigerNelson",
+  "git_url": "https://github.com/vasnesterov/HadwigerNelson",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Hadwiger-Nelson Problem Formalization in Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=9",
+  "created_at_text": "created=2024-07-11T08:22:32Z",
+  "updated_at_text": "updated=2026-10-10T00:29:30Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2024-07-11",
+  "revision": "ad7843546da5f4db4fcf9827e0951f34295ad7cc",
+  "dependencies": [
+    "LeanSAT@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=6",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "HadwigerNelson\nvasnesterov/HadwigerNelson\nHadwiger-Nelson Problem Formalization in Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:nightly-2024-07-11\nrepo https://github.com/vasnesterov/HadwigerNelson\nkeywords \nmsc \ndependencies LeanSAT@0.0.0 mathlib@0.0.0\nstars stars=9\nupdated updated=2026-10-10T00:29:30Z",
+  "defs": [
+    "HadwigerNelson",
+    "vasnesterov/HadwigerNelson"
+  ]
+}

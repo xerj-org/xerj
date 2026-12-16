@@ -1,0 +1,14 @@
+{
+  "id": "msc:65N30",
+  "name": "65N30 Finite element, Rayleigh-Ritz and Galerkin methods for boundary value problems involving PDEs",
+  "code": "65N30",
+  "level": "five",
+  "parent": "65Nxx",
+  "top": "65",
+  "text": "Finite element, Rayleigh-Ritz and Galerkin methods for boundary value problems involving PDEs",
+  "description": "Finite element, Rayleigh-Ritz and Galerkin methods for boundary value problems involving PDEs",
+  "body": "65N30\nFinite element, Rayleigh-Ritz and Galerkin methods for boundary value problems involving PDEs\nFinite element, Rayleigh-Ritz and Galerkin methods for boundary value problems involving PDEs",
+  "defs": [
+    "65N30"
+  ]
+}

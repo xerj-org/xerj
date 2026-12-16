@@ -1,0 +1,14 @@
+{
+  "id": "msc:81Q50",
+  "name": "81Q50 Quantum chaos",
+  "code": "81Q50",
+  "level": "five",
+  "parent": "81Qxx",
+  "top": "81",
+  "text": "Quantum chaos",
+  "description": "Quantum chaos [See also 37D45]",
+  "body": "81Q50\nQuantum chaos\nQuantum chaos [See also 37D45]",
+  "defs": [
+    "81Q50"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:00A72",
+  "name": "00A72 General theory of simulation",
+  "code": "00A72",
+  "level": "five",
+  "parent": "00Axx",
+  "top": "00",
+  "text": "General theory of simulation",
+  "description": "General theory of simulation",
+  "body": "00A72\nGeneral theory of simulation\nGeneral theory of simulation",
+  "defs": [
+    "00A72"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:52Axx",
+  "name": "52Axx General convexity",
+  "code": "52Axx",
+  "level": "three",
+  "parent": "52-XX",
+  "top": "52",
+  "text": "General convexity",
+  "description": "General convexity",
+  "body": "52Axx\nGeneral convexity\nGeneral convexity",
+  "defs": [
+    "52Axx"
+  ]
+}

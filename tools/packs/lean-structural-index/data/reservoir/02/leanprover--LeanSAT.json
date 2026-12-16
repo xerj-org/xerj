@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:leanprover/LeanSAT",
+  "name": "LeanSAT",
+  "owner": "leanprover",
+  "full_name": "leanprover/LeanSAT",
+  "repo_url": "https://github.com/leanprover/leansat",
+  "git_url": "https://github.com/leanprover/leansat",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "This package provides an interface and foundation for verified SAT reasoning",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=57",
+  "created_at_text": "created=2023-11-20T22:09:05Z",
+  "updated_at_text": "updated=2026-05-21T16:04:25Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2024-08-02",
+  "revision": "b83b5d8631ee54bc913b0e6aaf44711c34a50e0d",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanSAT\nleanprover/LeanSAT\nThis package provides an interface and foundation for verified SAT reasoning\nlicense Apache-2.0\ntoolchain leanprover/lean4:nightly-2024-08-02\nrepo https://github.com/leanprover/leansat\nkeywords \nmsc \ndependencies \nstars stars=57\nupdated updated=2026-05-21T16:04:25Z",
+  "defs": [
+    "LeanSAT",
+    "leanprover/LeanSAT"
+  ]
+}

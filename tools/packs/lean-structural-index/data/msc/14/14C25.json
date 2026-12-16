@@ -1,0 +1,14 @@
+{
+  "id": "msc:14C25",
+  "name": "14C25 Algebraic cycles",
+  "code": "14C25",
+  "level": "five",
+  "parent": "14Cxx",
+  "top": "14",
+  "text": "Algebraic cycles",
+  "description": "Algebraic cycles",
+  "body": "14C25\nAlgebraic cycles\nAlgebraic cycles",
+  "defs": [
+    "14C25"
+  ]
+}

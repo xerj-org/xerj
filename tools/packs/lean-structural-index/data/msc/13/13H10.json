@@ -1,0 +1,14 @@
+{
+  "id": "msc:13H10",
+  "name": "13H10 Special types (Cohen-Macaulay, Gorenstein, Buchsbaum, etc.)",
+  "code": "13H10",
+  "level": "five",
+  "parent": "13Hxx",
+  "top": "13",
+  "text": "Special types (Cohen-Macaulay, Gorenstein, Buchsbaum, etc.)",
+  "description": "Special types (Cohen-Macaulay, Gorenstein, Buchsbaum, etc.) [See also 14M05]",
+  "body": "13H10\nSpecial types (Cohen-Macaulay, Gorenstein, Buchsbaum, etc.)\nSpecial types (Cohen-Macaulay, Gorenstein, Buchsbaum, etc.) [See also 14M05]",
+  "defs": [
+    "13H10"
+  ]
+}

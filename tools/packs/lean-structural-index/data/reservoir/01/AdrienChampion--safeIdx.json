@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:AdrienChampion/safeIdx",
+  "name": "safeIdx",
+  "owner": "AdrienChampion",
+  "full_name": "AdrienChampion/safeIdx",
+  "repo_url": "https://github.com/AdrienChampion/safeIdx",
+  "git_url": "https://github.com/AdrienChampion/safeIdx",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Type-safe indexing library.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2023-06-04T09:11:25Z",
+  "updated_at_text": "updated=2025-11-30T09:53:05Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.24.0",
+  "revision": "7d827183bc5d6490453cfcd02c7ea371277d9f66",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "safeIdx\nAdrienChampion/safeIdx\nType-safe indexing library.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.24.0\nrepo https://github.com/AdrienChampion/safeIdx\nkeywords \nmsc \ndependencies \nstars stars=2\nupdated updated=2025-11-30T09:53:05Z",
+  "defs": [
+    "safeIdx",
+    "AdrienChampion/safeIdx"
+  ]
+}

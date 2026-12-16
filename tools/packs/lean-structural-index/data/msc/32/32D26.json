@@ -1,0 +1,14 @@
+{
+  "id": "msc:32D26",
+  "name": "32D26 Riemann domains",
+  "code": "32D26",
+  "level": "five",
+  "parent": "32Dxx",
+  "top": "32",
+  "text": "Riemann domains",
+  "description": "Riemann domains",
+  "body": "32D26\nRiemann domains\nRiemann domains",
+  "defs": [
+    "32D26"
+  ]
+}

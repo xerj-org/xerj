@@ -1,0 +1,14 @@
+{
+  "id": "msc:16S34",
+  "name": "16S34 Group rings",
+  "code": "16S34",
+  "level": "five",
+  "parent": "16Sxx",
+  "top": "16",
+  "text": "Group rings",
+  "description": "Group rings [See also 20C05, 20C07], Laurent polynomial rings (associative algebraic aspects)",
+  "body": "16S34\nGroup rings\nGroup rings [See also 20C05, 20C07], Laurent polynomial rings (associative algebraic aspects)",
+  "defs": [
+    "16S34"
+  ]
+}

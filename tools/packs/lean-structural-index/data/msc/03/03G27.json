@@ -1,0 +1,14 @@
+{
+  "id": "msc:03G27",
+  "name": "03G27 Abstract algebraic logic",
+  "code": "03G27",
+  "level": "five",
+  "parent": "03Gxx",
+  "top": "03",
+  "text": "Abstract algebraic logic",
+  "description": "Abstract algebraic logic",
+  "body": "03G27\nAbstract algebraic logic\nAbstract algebraic logic",
+  "defs": [
+    "03G27"
+  ]
+}

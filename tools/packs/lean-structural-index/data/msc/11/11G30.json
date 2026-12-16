@@ -1,0 +1,14 @@
+{
+  "id": "msc:11G30",
+  "name": "11G30 Curves of arbitrary genus or genus \\(\\ne 1\\) over global fields",
+  "code": "11G30",
+  "level": "five",
+  "parent": "11Gxx",
+  "top": "11",
+  "text": "Curves of arbitrary genus or genus \\(\\ne 1\\) over global fields",
+  "description": "Curves of arbitrary genus or genus \\(\\ne 1\\) over global fields [See also 14H25]",
+  "body": "11G30\nCurves of arbitrary genus or genus \\(\\ne 1\\) over global fields\nCurves of arbitrary genus or genus \\(\\ne 1\\) over global fields [See also 14H25]",
+  "defs": [
+    "11G30"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G15",
+  "name": "60G15 Gaussian processes",
+  "code": "60G15",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "Gaussian processes",
+  "description": "Gaussian processes",
+  "body": "60G15\nGaussian processes\nGaussian processes",
+  "defs": [
+    "60G15"
+  ]
+}

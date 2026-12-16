@@ -1,0 +1,14 @@
+{
+  "id": "msc:60J90",
+  "name": "60J90 Coalescent processes",
+  "code": "60J90",
+  "level": "five",
+  "parent": "60Jxx",
+  "top": "60",
+  "text": "Coalescent processes",
+  "description": "Coalescent processes",
+  "body": "60J90\nCoalescent processes\nCoalescent processes",
+  "defs": [
+    "60J90"
+  ]
+}

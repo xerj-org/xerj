@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C42",
+  "name": "53C42 Differential geometry of immersions (minimal, prescribed curvature, tight, etc.)",
+  "code": "53C42",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Differential geometry of immersions (minimal, prescribed curvature, tight, etc.)",
+  "description": "Differential geometry of immersions (minimal, prescribed curvature, tight, etc.) [See also 49Q05, 49Q10, 53A10, 57R40, 57R42]",
+  "body": "53C42\nDifferential geometry of immersions (minimal, prescribed curvature, tight, etc.)\nDifferential geometry of immersions (minimal, prescribed curvature, tight, etc.) [See also 49Q05, 49Q10, 53A10, 57R40, 57R42]",
+  "defs": [
+    "53C42"
+  ]
+}

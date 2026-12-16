@@ -1,0 +1,14 @@
+{
+  "id": "msc:14J40",
+  "name": "14J40 \\(n\\)-folds (\\(n>4\\))",
+  "code": "14J40",
+  "level": "five",
+  "parent": "14Jxx",
+  "top": "14",
+  "text": "\\(n\\)-folds (\\(n>4\\))",
+  "description": "\\(n\\)-folds (\\(n>4\\))",
+  "body": "14J40\n\\(n\\)-folds (\\(n>4\\))\n\\(n\\)-folds (\\(n>4\\))",
+  "defs": [
+    "14J40"
+  ]
+}

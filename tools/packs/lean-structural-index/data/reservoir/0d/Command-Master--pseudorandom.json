@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:Command-Master/pseudorandom",
+  "name": "pseudorandom",
+  "owner": "Command-Master",
+  "full_name": "Command-Master/pseudorandom",
+  "repo_url": "https://github.com/Command-Master/lean-bourgain",
+  "git_url": "https://github.com/Command-Master/lean-bourgain",
+  "default_branch": "main",
+  "homepage": "https://command-master.github.io/lean-bourgain/",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2024-03-17T04:23:13Z",
+  "updated_at_text": "updated=2024-11-05T15:06:19Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.7.0",
+  "revision": "07fe8b2feac3e72d4f0bd1c8d094e1ebd0a02ffb",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "LeanAPAP@0.0.0",
+    "checkdecls@0.0.0",
+    "doc-gen4@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=9",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "pseudorandom\nCommand-Master/pseudorandom\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.7.0\nrepo https://github.com/Command-Master/lean-bourgain\nkeywords \nmsc \ndependencies mathlib@0.0.0 LeanAPAP@0.0.0 checkdecls@0.0.0 doc-gen4@0.0.0\nstars stars=4\nupdated updated=2024-11-05T15:06:19Z",
+  "defs": [
+    "pseudorandom",
+    "Command-Master/pseudorandom"
+  ]
+}

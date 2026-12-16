@@ -1,0 +1,14 @@
+{
+  "id": "msc:47D08",
+  "name": "47D08 Schrödinger and Feynman-Kac semigroups",
+  "code": "47D08",
+  "level": "five",
+  "parent": "47Dxx",
+  "top": "47",
+  "text": "Schrödinger and Feynman-Kac semigroups",
+  "description": "Schrödinger and Feynman-Kac semigroups",
+  "body": "47D08\nSchrödinger and Feynman-Kac semigroups\nSchrödinger and Feynman-Kac semigroups",
+  "defs": [
+    "47D08"
+  ]
+}

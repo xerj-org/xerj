@@ -1,0 +1,14 @@
+{
+  "id": "msc:65Dxx",
+  "name": "65Dxx Numerical approximation and computational geometry (primarily algorithms)",
+  "code": "65Dxx",
+  "level": "three",
+  "parent": "65-XX",
+  "top": "65",
+  "text": "Numerical approximation and computational geometry (primarily algorithms)",
+  "description": "Numerical approximation and computational geometry (primarily algorithms) \\{For theoretical aspects, see 41-XX, 68Uxx\\}",
+  "body": "65Dxx\nNumerical approximation and computational geometry (primarily algorithms)\nNumerical approximation and computational geometry (primarily algorithms) \\{For theoretical aspects, see 41-XX, 68Uxx\\}",
+  "defs": [
+    "65Dxx"
+  ]
+}

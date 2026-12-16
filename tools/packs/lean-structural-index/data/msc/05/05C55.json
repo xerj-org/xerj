@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C55",
+  "name": "05C55 Generalized Ramsey theory",
+  "code": "05C55",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Generalized Ramsey theory",
+  "description": "Generalized Ramsey theory [See also 05D10]",
+  "body": "05C55\nGeneralized Ramsey theory\nGeneralized Ramsey theory [See also 05D10]",
+  "defs": [
+    "05C55"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:62Hxx",
+  "name": "62Hxx Multivariate analysis",
+  "code": "62Hxx",
+  "level": "three",
+  "parent": "62-XX",
+  "top": "62",
+  "text": "Multivariate analysis",
+  "description": "Multivariate analysis [See also 60Exx]",
+  "body": "62Hxx\nMultivariate analysis\nMultivariate analysis [See also 60Exx]",
+  "defs": [
+    "62Hxx"
+  ]
+}

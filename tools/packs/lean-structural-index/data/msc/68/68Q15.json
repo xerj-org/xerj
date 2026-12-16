@@ -1,0 +1,14 @@
+{
+  "id": "msc:68Q15",
+  "name": "68Q15 Complexity classes (hierarchies, relations among complexity classes, etc.)",
+  "code": "68Q15",
+  "level": "five",
+  "parent": "68Qxx",
+  "top": "68",
+  "text": "Complexity classes (hierarchies, relations among complexity classes, etc.)",
+  "description": "Complexity classes (hierarchies, relations among complexity classes, etc.) [See also 03D15, 68Q17, 68Q19]",
+  "body": "68Q15\nComplexity classes (hierarchies, relations among complexity classes, etc.)\nComplexity classes (hierarchies, relations among complexity classes, etc.) [See also 03D15, 68Q17, 68Q19]",
+  "defs": [
+    "68Q15"
+  ]
+}

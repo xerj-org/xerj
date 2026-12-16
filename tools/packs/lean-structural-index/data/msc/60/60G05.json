@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G05",
+  "name": "60G05 Foundations of stochastic processes",
+  "code": "60G05",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "Foundations of stochastic processes",
+  "description": "Foundations of stochastic processes",
+  "body": "60G05\nFoundations of stochastic processes\nFoundations of stochastic processes",
+  "defs": [
+    "60G05"
+  ]
+}

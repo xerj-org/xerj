@@ -1,0 +1,14 @@
+{
+  "id": "msc:11Y40",
+  "name": "11Y40 Algebraic number theory computations",
+  "code": "11Y40",
+  "level": "five",
+  "parent": "11Yxx",
+  "top": "11",
+  "text": "Algebraic number theory computations",
+  "description": "Algebraic number theory computations",
+  "body": "11Y40\nAlgebraic number theory computations\nAlgebraic number theory computations",
+  "defs": [
+    "11Y40"
+  ]
+}

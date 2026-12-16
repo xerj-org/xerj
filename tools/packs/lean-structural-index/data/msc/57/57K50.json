@@ -1,0 +1,14 @@
+{
+  "id": "msc:57K50",
+  "name": "57K50 Low-dimensional manifolds of specific dimension 5 or higher",
+  "code": "57K50",
+  "level": "five",
+  "parent": "57Kxx",
+  "top": "57",
+  "text": "Low-dimensional manifolds of specific dimension 5 or higher",
+  "description": "Low-dimensional manifolds of specific dimension 5 or higher",
+  "body": "57K50\nLow-dimensional manifolds of specific dimension 5 or higher\nLow-dimensional manifolds of specific dimension 5 or higher",
+  "defs": [
+    "57K50"
+  ]
+}

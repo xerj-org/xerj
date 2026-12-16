@@ -1,0 +1,14 @@
+{
+  "id": "msc:42Bxx",
+  "name": "42Bxx Harmonic analysis in several variables",
+  "code": "42Bxx",
+  "level": "three",
+  "parent": "42-XX",
+  "top": "42",
+  "text": "Harmonic analysis in several variables",
+  "description": "Harmonic analysis in several variables \\{For automorphic theory, see mainly 11F30\\}",
+  "body": "42Bxx\nHarmonic analysis in several variables\nHarmonic analysis in several variables \\{For automorphic theory, see mainly 11F30\\}",
+  "defs": [
+    "42Bxx"
+  ]
+}

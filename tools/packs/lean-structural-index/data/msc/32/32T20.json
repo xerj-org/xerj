@@ -1,0 +1,14 @@
+{
+  "id": "msc:32T20",
+  "name": "32T20 Worm domains",
+  "code": "32T20",
+  "level": "five",
+  "parent": "32Txx",
+  "top": "32",
+  "text": "Worm domains",
+  "description": "Worm domains",
+  "body": "32T20\nWorm domains\nWorm domains",
+  "defs": [
+    "32T20"
+  ]
+}

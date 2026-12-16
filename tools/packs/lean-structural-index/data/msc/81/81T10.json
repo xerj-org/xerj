@@ -1,0 +1,14 @@
+{
+  "id": "msc:81T10",
+  "name": "81T10 Model quantum field theories",
+  "code": "81T10",
+  "level": "five",
+  "parent": "81Txx",
+  "top": "81",
+  "text": "Model quantum field theories",
+  "description": "Model quantum field theories",
+  "body": "81T10\nModel quantum field theories\nModel quantum field theories",
+  "defs": [
+    "81T10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:49N80",
+  "name": "49N80 Mean field games and control",
+  "code": "49N80",
+  "level": "five",
+  "parent": "49Nxx",
+  "top": "49",
+  "text": "Mean field games and control",
+  "description": "Mean field games and control \\{For partial differential equations, see 35Q89; for game theory, see 91A16\\}",
+  "body": "49N80\nMean field games and control\nMean field games and control \\{For partial differential equations, see 35Q89; for game theory, see 91A16\\}",
+  "defs": [
+    "49N80"
+  ]
+}

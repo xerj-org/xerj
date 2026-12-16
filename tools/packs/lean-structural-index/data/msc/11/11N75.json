@@ -1,0 +1,14 @@
+{
+  "id": "msc:11N75",
+  "name": "11N75 Applications of automorphic functions and forms to multiplicative problems",
+  "code": "11N75",
+  "level": "five",
+  "parent": "11Nxx",
+  "top": "11",
+  "text": "Applications of automorphic functions and forms to multiplicative problems",
+  "description": "Applications of automorphic functions and forms to multiplicative problems [See also 11Fxx]",
+  "body": "11N75\nApplications of automorphic functions and forms to multiplicative problems\nApplications of automorphic functions and forms to multiplicative problems [See also 11Fxx]",
+  "defs": [
+    "11N75"
+  ]
+}

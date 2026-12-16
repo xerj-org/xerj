@@ -1,0 +1,14 @@
+{
+  "id": "msc:46B26",
+  "name": "46B26 Nonseparable Banach spaces",
+  "code": "46B26",
+  "level": "five",
+  "parent": "46Bxx",
+  "top": "46",
+  "text": "Nonseparable Banach spaces",
+  "description": "Nonseparable Banach spaces",
+  "body": "46B26\nNonseparable Banach spaces\nNonseparable Banach spaces",
+  "defs": [
+    "46B26"
+  ]
+}

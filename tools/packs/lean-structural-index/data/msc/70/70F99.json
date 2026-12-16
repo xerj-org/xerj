@@ -1,0 +1,14 @@
+{
+  "id": "msc:70F99",
+  "name": "70F99 Dynamics of a system of particles, including celestial mechanics",
+  "code": "70F99",
+  "level": "five",
+  "parent": "70Fxx",
+  "top": "70",
+  "text": "Dynamics of a system of particles, including celestial mechanics",
+  "description": "None of the above, but in this section",
+  "body": "70F99\nDynamics of a system of particles, including celestial mechanics\nNone of the above, but in this section",
+  "defs": [
+    "70F99"
+  ]
+}

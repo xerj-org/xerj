@@ -1,0 +1,14 @@
+{
+  "id": "msc:13C20",
+  "name": "13C20 Class groups",
+  "code": "13C20",
+  "level": "five",
+  "parent": "13Cxx",
+  "top": "13",
+  "text": "Class groups",
+  "description": "Class groups [See also 11R29]",
+  "body": "13C20\nClass groups\nClass groups [See also 11R29]",
+  "defs": [
+    "13C20"
+  ]
+}

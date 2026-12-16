@@ -1,0 +1,39 @@
+{
+  "id": "reservoir:AnirudhG07/huffman",
+  "name": "huffman",
+  "owner": "AnirudhG07",
+  "full_name": "AnirudhG07/huffman",
+  "repo_url": "https://github.com/AnirudhG07/LeanHuffmanCoding",
+  "git_url": "https://github.com/AnirudhG07/LeanHuffmanCoding",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Huffman coding in Lean 4 with a formal optimality proof and Unix pack/unpack (.z) compatibility.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2025-03-15T14:25:11Z",
+  "updated_at_text": "updated=2026-08-24T00:11:09Z",
+  "keywords": [
+    "huffman",
+    "compression",
+    "pack",
+    "formal-verification"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.31.0",
+  "revision": "82acb4cfbe7deffbba3c110b188286a527429b63",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "huffman\nAnirudhG07/huffman\nHuffman coding in Lean 4 with a formal optimality proof and Unix pack/unpack (.z) compatibility.\nlicense MIT\ntoolchain leanprover/lean4:v4.31.0\nrepo https://github.com/AnirudhG07/LeanHuffmanCoding\nkeywords huffman compression pack formal-verification\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=4\nupdated updated=2026-08-24T00:11:09Z",
+  "defs": [
+    "huffman",
+    "AnirudhG07/huffman"
+  ]
+}

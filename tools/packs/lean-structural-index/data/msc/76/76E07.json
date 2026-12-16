@@ -1,0 +1,14 @@
+{
+  "id": "msc:76E07",
+  "name": "76E07 Rotation in hydrodynamic stability",
+  "code": "76E07",
+  "level": "five",
+  "parent": "76Exx",
+  "top": "76",
+  "text": "Rotation in hydrodynamic stability",
+  "description": "Rotation in hydrodynamic stability",
+  "body": "76E07\nRotation in hydrodynamic stability\nRotation in hydrodynamic stability",
+  "defs": [
+    "76E07"
+  ]
+}

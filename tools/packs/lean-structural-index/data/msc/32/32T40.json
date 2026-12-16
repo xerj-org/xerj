@@ -1,0 +1,14 @@
+{
+  "id": "msc:32T40",
+  "name": "32T40 Peak functions",
+  "code": "32T40",
+  "level": "five",
+  "parent": "32Txx",
+  "top": "32",
+  "text": "Peak functions",
+  "description": "Peak functions",
+  "body": "32T40\nPeak functions\nPeak functions",
+  "defs": [
+    "32T40"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:34K32",
+  "name": "34K32 Implicit functional-differential equations",
+  "code": "34K32",
+  "level": "five",
+  "parent": "34Kxx",
+  "top": "34",
+  "text": "Implicit functional-differential equations",
+  "description": "Implicit functional-differential equations",
+  "body": "34K32\nImplicit functional-differential equations\nImplicit functional-differential equations",
+  "defs": [
+    "34K32"
+  ]
+}

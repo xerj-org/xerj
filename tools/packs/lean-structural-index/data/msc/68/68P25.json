@@ -1,0 +1,14 @@
+{
+  "id": "msc:68P25",
+  "name": "68P25 Data encryption (aspects in computer science)",
+  "code": "68P25",
+  "level": "five",
+  "parent": "68Pxx",
+  "top": "68",
+  "text": "Data encryption (aspects in computer science)",
+  "description": "Data encryption (aspects in computer science) [See also 81P94, 94A60]",
+  "body": "68P25\nData encryption (aspects in computer science)\nData encryption (aspects in computer science) [See also 81P94, 94A60]",
+  "defs": [
+    "68P25"
+  ]
+}

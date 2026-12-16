@@ -1,0 +1,14 @@
+{
+  "id": "msc:58D07",
+  "name": "58D07 Groups and semigroups of nonlinear operators",
+  "code": "58D07",
+  "level": "five",
+  "parent": "58Dxx",
+  "top": "58",
+  "text": "Groups and semigroups of nonlinear operators",
+  "description": "Groups and semigroups of nonlinear operators [See also 17B65, 47H20]",
+  "body": "58D07\nGroups and semigroups of nonlinear operators\nGroups and semigroups of nonlinear operators [See also 17B65, 47H20]",
+  "defs": [
+    "58D07"
+  ]
+}

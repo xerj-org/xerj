@@ -1,0 +1,14 @@
+{
+  "id": "msc:65Y05",
+  "name": "65Y05 Parallel numerical computation",
+  "code": "65Y05",
+  "level": "five",
+  "parent": "65Yxx",
+  "top": "65",
+  "text": "Parallel numerical computation",
+  "description": "Parallel numerical computation",
+  "body": "65Y05\nParallel numerical computation\nParallel numerical computation",
+  "defs": [
+    "65Y05"
+  ]
+}

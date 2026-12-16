@@ -1,0 +1,14 @@
+{
+  "id": "msc:13C14",
+  "name": "13C14 Cohen-Macaulay modules",
+  "code": "13C14",
+  "level": "five",
+  "parent": "13Cxx",
+  "top": "13",
+  "text": "Cohen-Macaulay modules",
+  "description": "Cohen-Macaulay modules [See also 13H10]",
+  "body": "13C14\nCohen-Macaulay modules\nCohen-Macaulay modules [See also 13H10]",
+  "defs": [
+    "13C14"
+  ]
+}

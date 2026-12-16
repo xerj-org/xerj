@@ -1,0 +1,14 @@
+{
+  "id": "msc:12J25",
+  "name": "12J25 Non-Archimedean valued fields",
+  "code": "12J25",
+  "level": "five",
+  "parent": "12Jxx",
+  "top": "12",
+  "text": "Non-Archimedean valued fields",
+  "description": "Non-Archimedean valued fields [See also 30G06, 46S10]",
+  "body": "12J25\nNon-Archimedean valued fields\nNon-Archimedean valued fields [See also 30G06, 46S10]",
+  "defs": [
+    "12J25"
+  ]
+}

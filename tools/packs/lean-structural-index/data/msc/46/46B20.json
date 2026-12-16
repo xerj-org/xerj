@@ -1,0 +1,14 @@
+{
+  "id": "msc:46B20",
+  "name": "46B20 Geometry and structure of normed linear spaces",
+  "code": "46B20",
+  "level": "five",
+  "parent": "46Bxx",
+  "top": "46",
+  "text": "Geometry and structure of normed linear spaces",
+  "description": "Geometry and structure of normed linear spaces",
+  "body": "46B20\nGeometry and structure of normed linear spaces\nGeometry and structure of normed linear spaces",
+  "defs": [
+    "46B20"
+  ]
+}

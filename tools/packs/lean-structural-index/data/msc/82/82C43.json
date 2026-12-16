@@ -1,0 +1,14 @@
+{
+  "id": "msc:82C43",
+  "name": "82C43 Time-dependent percolation in statistical mechanics",
+  "code": "82C43",
+  "level": "five",
+  "parent": "82Cxx",
+  "top": "82",
+  "text": "Time-dependent percolation in statistical mechanics",
+  "description": "Time-dependent percolation in statistical mechanics [See also 60K35]",
+  "body": "82C43\nTime-dependent percolation in statistical mechanics\nTime-dependent percolation in statistical mechanics [See also 60K35]",
+  "defs": [
+    "82C43"
+  ]
+}

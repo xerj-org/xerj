@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:Beneficial-AI-Foundation/PQXDH-lean",
+  "name": "PQXDH-lean",
+  "owner": "Beneficial-AI-Foundation",
+  "full_name": "Beneficial-AI-Foundation/PQXDH-lean",
+  "repo_url": "https://github.com/Beneficial-AI-Foundation/PostQuantumeXtendedDiffieHellman-model",
+  "git_url": "https://github.com/Beneficial-AI-Foundation/PostQuantumeXtendedDiffieHellman-model",
+  "default_branch": "main",
+  "homepage": "https://beneficial-ai-foundation.github.io/PostQuantumeXtendedDiffieHellman-model/",
+  "description": "",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=9",
+  "created_at_text": "created=2026-03-11T17:47:23Z",
+  "updated_at_text": "updated=2026-09-22T19:31:24Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "7e02d5c76faeb93a0aaee27bf52d7fefd162d30f",
+  "dependencies": [
+    "VCVio@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "PQXDH-lean\nBeneficial-AI-Foundation/PQXDH-lean\n\nlicense MIT\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/Beneficial-AI-Foundation/PostQuantumeXtendedDiffieHellman-model\nkeywords math\nmsc \ndependencies VCVio@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=9\nupdated updated=2026-09-22T19:31:24Z",
+  "defs": [
+    "PQXDH-lean",
+    "Beneficial-AI-Foundation/PQXDH-lean"
+  ]
+}

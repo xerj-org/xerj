@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A20",
+  "name": "91A20 Multistage and repeated games",
+  "code": "91A20",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "Multistage and repeated games",
+  "description": "Multistage and repeated games",
+  "body": "91A20\nMultistage and repeated games\nMultistage and repeated games",
+  "defs": [
+    "91A20"
+  ]
+}

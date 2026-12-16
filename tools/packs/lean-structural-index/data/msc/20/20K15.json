@@ -1,0 +1,14 @@
+{
+  "id": "msc:20K15",
+  "name": "20K15 Torsion-free groups, finite rank",
+  "code": "20K15",
+  "level": "five",
+  "parent": "20Kxx",
+  "top": "20",
+  "text": "Torsion-free groups, finite rank",
+  "description": "Torsion-free groups, finite rank",
+  "body": "20K15\nTorsion-free groups, finite rank\nTorsion-free groups, finite rank",
+  "defs": [
+    "20K15"
+  ]
+}

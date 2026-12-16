@@ -1,0 +1,14 @@
+{
+  "id": "msc:70E18",
+  "name": "70E18 Motion of a rigid body in contact with a solid surface",
+  "code": "70E18",
+  "level": "five",
+  "parent": "70Exx",
+  "top": "70",
+  "text": "Motion of a rigid body in contact with a solid surface",
+  "description": "Motion of a rigid body in contact with a solid surface [See also 70F25]",
+  "body": "70E18\nMotion of a rigid body in contact with a solid surface\nMotion of a rigid body in contact with a solid surface [See also 70F25]",
+  "defs": [
+    "70E18"
+  ]
+}

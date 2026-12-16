@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A06",
+  "name": "91A06 \\(n\\)-person games, \\(n>2\\)",
+  "code": "91A06",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "\\(n\\)-person games, \\(n>2\\)",
+  "description": "\\(n\\)-person games, \\(n>2\\)",
+  "body": "91A06\n\\(n\\)-person games, \\(n>2\\)\n\\(n\\)-person games, \\(n>2\\)",
+  "defs": [
+    "91A06"
+  ]
+}

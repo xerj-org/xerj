@@ -1,0 +1,14 @@
+{
+  "id": "msc:11C20",
+  "name": "11C20 Matrices, determinants in number theory",
+  "code": "11C20",
+  "level": "five",
+  "parent": "11Cxx",
+  "top": "11",
+  "text": "Matrices, determinants in number theory",
+  "description": "Matrices, determinants in number theory [See also 15B36]",
+  "body": "11C20\nMatrices, determinants in number theory\nMatrices, determinants in number theory [See also 15B36]",
+  "defs": [
+    "11C20"
+  ]
+}

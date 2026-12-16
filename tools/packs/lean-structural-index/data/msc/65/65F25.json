@@ -1,0 +1,14 @@
+{
+  "id": "msc:65F25",
+  "name": "65F25 Orthogonalization in numerical linear algebra",
+  "code": "65F25",
+  "level": "five",
+  "parent": "65Fxx",
+  "top": "65",
+  "text": "Orthogonalization in numerical linear algebra",
+  "description": "Orthogonalization in numerical linear algebra",
+  "body": "65F25\nOrthogonalization in numerical linear algebra\nOrthogonalization in numerical linear algebra",
+  "defs": [
+    "65F25"
+  ]
+}

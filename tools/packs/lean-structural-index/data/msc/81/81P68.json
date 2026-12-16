@@ -1,0 +1,14 @@
+{
+  "id": "msc:81P68",
+  "name": "81P68 Quantum computation",
+  "code": "81P68",
+  "level": "five",
+  "parent": "81Pxx",
+  "top": "81",
+  "text": "Quantum computation",
+  "description": "Quantum computation [See also 68Q09] \\{For algorithmic aspects, see 68Q12\\}",
+  "body": "81P68\nQuantum computation\nQuantum computation [See also 68Q09] \\{For algorithmic aspects, see 68Q12\\}",
+  "defs": [
+    "81P68"
+  ]
+}

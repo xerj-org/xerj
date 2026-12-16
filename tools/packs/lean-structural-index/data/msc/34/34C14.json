@@ -1,0 +1,14 @@
+{
+  "id": "msc:34C14",
+  "name": "34C14 Symmetries, invariants of ordinary differential equations",
+  "code": "34C14",
+  "level": "five",
+  "parent": "34Cxx",
+  "top": "34",
+  "text": "Symmetries, invariants of ordinary differential equations",
+  "description": "Symmetries, invariants of ordinary differential equations [See also 37C79]",
+  "body": "34C14\nSymmetries, invariants of ordinary differential equations\nSymmetries, invariants of ordinary differential equations [See also 37C79]",
+  "defs": [
+    "34C14"
+  ]
+}

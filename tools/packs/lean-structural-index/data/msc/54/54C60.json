@@ -1,0 +1,14 @@
+{
+  "id": "msc:54C60",
+  "name": "54C60 Set-valued maps in general topology",
+  "code": "54C60",
+  "level": "five",
+  "parent": "54Cxx",
+  "top": "54",
+  "text": "Set-valued maps in general topology",
+  "description": "Set-valued maps in general topology [See also 26E25, 28B20, 47H04, 58C06]",
+  "body": "54C60\nSet-valued maps in general topology\nSet-valued maps in general topology [See also 26E25, 28B20, 47H04, 58C06]",
+  "defs": [
+    "54C60"
+  ]
+}

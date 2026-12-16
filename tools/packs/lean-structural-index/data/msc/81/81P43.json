@@ -1,0 +1,14 @@
+{
+  "id": "msc:81P43",
+  "name": "81P43 Quantum discord",
+  "code": "81P43",
+  "level": "five",
+  "parent": "81Pxx",
+  "top": "81",
+  "text": "Quantum discord",
+  "description": "Quantum discord",
+  "body": "81P43\nQuantum discord\nQuantum discord",
+  "defs": [
+    "81P43"
+  ]
+}

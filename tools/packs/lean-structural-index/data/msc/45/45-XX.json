@@ -1,0 +1,14 @@
+{
+  "id": "msc:45-XX",
+  "name": "45-XX Integral equations",
+  "code": "45-XX",
+  "level": "top",
+  "parent": "",
+  "top": "45",
+  "text": "Integral equations",
+  "description": "Integral equations",
+  "body": "45-XX\nIntegral equations\nIntegral equations",
+  "defs": [
+    "45-XX"
+  ]
+}

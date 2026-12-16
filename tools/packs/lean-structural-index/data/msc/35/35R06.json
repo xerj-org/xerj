@@ -1,0 +1,14 @@
+{
+  "id": "msc:35R06",
+  "name": "35R06 PDEs with measure",
+  "code": "35R06",
+  "level": "five",
+  "parent": "35Rxx",
+  "top": "35",
+  "text": "PDEs with measure",
+  "description": "PDEs with measure",
+  "body": "35R06\nPDEs with measure\nPDEs with measure",
+  "defs": [
+    "35R06"
+  ]
+}

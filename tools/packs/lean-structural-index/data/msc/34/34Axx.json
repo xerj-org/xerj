@@ -1,0 +1,14 @@
+{
+  "id": "msc:34Axx",
+  "name": "34Axx General theory for ordinary differential equations",
+  "code": "34Axx",
+  "level": "three",
+  "parent": "34-XX",
+  "top": "34",
+  "text": "General theory for ordinary differential equations",
+  "description": "General theory for ordinary differential equations",
+  "body": "34Axx\nGeneral theory for ordinary differential equations\nGeneral theory for ordinary differential equations",
+  "defs": [
+    "34Axx"
+  ]
+}

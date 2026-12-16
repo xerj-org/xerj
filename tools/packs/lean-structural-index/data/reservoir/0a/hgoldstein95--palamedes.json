@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:hgoldstein95/palamedes",
+  "name": "palamedes",
+  "owner": "hgoldstein95",
+  "full_name": "hgoldstein95/palamedes",
+  "repo_url": "https://github.com/hgoldstein95/palamedes-lean",
+  "git_url": "https://github.com/hgoldstein95/palamedes-lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2024-12-13T00:54:49Z",
+  "updated_at_text": "updated=2026-09-16T06:53:55Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.31.0",
+  "revision": "c2012b84fc4ad8ee03e3528838175b959fcc9cf8",
+  "dependencies": [
+    "plausible@0.0.0",
+    "aesop@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=6",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "palamedes\nhgoldstein95/palamedes\n\nlicense MIT\ntoolchain leanprover/lean4:v4.31.0\nrepo https://github.com/hgoldstein95/palamedes-lean\nkeywords \nmsc \ndependencies plausible@0.0.0 aesop@0.0.0 mathlib@0.0.0\nstars stars=7\nupdated updated=2026-09-16T06:53:55Z",
+  "defs": [
+    "palamedes",
+    "hgoldstein95/palamedes"
+  ]
+}

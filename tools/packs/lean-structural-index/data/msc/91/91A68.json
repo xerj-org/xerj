@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A68",
+  "name": "91A68 Algorithmic game theory and complexity",
+  "code": "91A68",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "Algorithmic game theory and complexity",
+  "description": "Algorithmic game theory and complexity [See also 68Qxx, 68Wxx]",
+  "body": "91A68\nAlgorithmic game theory and complexity\nAlgorithmic game theory and complexity [See also 68Qxx, 68Wxx]",
+  "defs": [
+    "91A68"
+  ]
+}

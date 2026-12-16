@@ -1,0 +1,14 @@
+{
+  "id": "msc:57R22",
+  "name": "57R22 Topology of vector bundles and fiber bundles",
+  "code": "57R22",
+  "level": "five",
+  "parent": "57Rxx",
+  "top": "57",
+  "text": "Topology of vector bundles and fiber bundles",
+  "description": "Topology of vector bundles and fiber bundles [See also 55Rxx]",
+  "body": "57R22\nTopology of vector bundles and fiber bundles\nTopology of vector bundles and fiber bundles [See also 55Rxx]",
+  "defs": [
+    "57R22"
+  ]
+}

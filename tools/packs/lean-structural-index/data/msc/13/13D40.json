@@ -1,0 +1,14 @@
+{
+  "id": "msc:13D40",
+  "name": "13D40 Hilbert-Samuel and Hilbert-Kunz functions; Poincaré series",
+  "code": "13D40",
+  "level": "five",
+  "parent": "13Dxx",
+  "top": "13",
+  "text": "Hilbert-Samuel and Hilbert-Kunz functions; Poincaré series",
+  "description": "Hilbert-Samuel and Hilbert-Kunz functions; Poincaré series",
+  "body": "13D40\nHilbert-Samuel and Hilbert-Kunz functions; Poincaré series\nHilbert-Samuel and Hilbert-Kunz functions; Poincaré series",
+  "defs": [
+    "13D40"
+  ]
+}

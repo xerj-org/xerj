@@ -1,0 +1,14 @@
+{
+  "id": "msc:92B20",
+  "name": "92B20 Neural networks for/in biological studies, artificial life and related topics",
+  "code": "92B20",
+  "level": "five",
+  "parent": "92Bxx",
+  "top": "92",
+  "text": "Neural networks for/in biological studies, artificial life and related topics",
+  "description": "Neural networks for/in biological studies, artificial life and related topics [See also 68T05, 82C32, 94Cxx]",
+  "body": "92B20\nNeural networks for/in biological studies, artificial life and related topics\nNeural networks for/in biological studies, artificial life and related topics [See also 68T05, 82C32, 94Cxx]",
+  "defs": [
+    "92B20"
+  ]
+}

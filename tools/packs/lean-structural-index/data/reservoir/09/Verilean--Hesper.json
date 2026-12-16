@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:Verilean/Hesper",
+  "name": "Hesper",
+  "owner": "Verilean",
+  "full_name": "Verilean/Hesper",
+  "repo_url": "https://github.com/Verilean/hesper",
+  "git_url": "https://github.com/Verilean/hesper",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Verified GPU programming framework for Lean 4. Write type-safe WebGPU shaders with formal verification, hardware-accelerated matrix ops, and cross-platform support (Metal/Vulkan/D3D12). Build provably correct GPU compute and ML inference engines.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=52",
+  "created_at_text": "created=2026-01-24T08:13:51Z",
+  "updated_at_text": "updated=2026-11-15T04:43:56Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "38fba72000a0d39a0421c5911378df9d28f6aca9",
+  "dependencies": [
+    "doc-gen4@0.0.0",
+    "LSpec@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=4",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Hesper\nVerilean/Hesper\nVerified GPU programming framework for Lean 4. Write type-safe WebGPU shaders with formal verification, hardware-accelerated matrix ops, and cross-platform support (Metal/Vulkan/D3D12). Build provably correct GPU compute and ML inference engines.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/Verilean/hesper\nkeywords \nmsc \ndependencies doc-gen4@0.0.0 LSpec@0.0.0\nstars stars=52\nupdated updated=2026-11-15T04:43:56Z",
+  "defs": [
+    "Hesper",
+    "Verilean/Hesper"
+  ]
+}

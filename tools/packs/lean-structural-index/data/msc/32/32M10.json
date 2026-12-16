@@ -1,0 +1,14 @@
+{
+  "id": "msc:32M10",
+  "name": "32M10 Homogeneous complex manifolds",
+  "code": "32M10",
+  "level": "five",
+  "parent": "32Mxx",
+  "top": "32",
+  "text": "Homogeneous complex manifolds",
+  "description": "Homogeneous complex manifolds [See also 14M17, 57T15]",
+  "body": "32M10\nHomogeneous complex manifolds\nHomogeneous complex manifolds [See also 14M17, 57T15]",
+  "defs": [
+    "32M10"
+  ]
+}

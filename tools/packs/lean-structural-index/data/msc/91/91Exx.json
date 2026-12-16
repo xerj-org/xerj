@@ -1,0 +1,14 @@
+{
+  "id": "msc:91Exx",
+  "name": "91Exx Mathematical psychology",
+  "code": "91Exx",
+  "level": "three",
+  "parent": "91-XX",
+  "top": "91",
+  "text": "Mathematical psychology",
+  "description": "Mathematical psychology \\{For psychometrics, see 62P15\\}",
+  "body": "91Exx\nMathematical psychology\nMathematical psychology \\{For psychometrics, see 62P15\\}",
+  "defs": [
+    "91Exx"
+  ]
+}

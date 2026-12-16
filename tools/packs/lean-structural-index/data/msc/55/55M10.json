@@ -1,0 +1,14 @@
+{
+  "id": "msc:55M10",
+  "name": "55M10 Dimension theory in algebraic topology",
+  "code": "55M10",
+  "level": "five",
+  "parent": "55Mxx",
+  "top": "55",
+  "text": "Dimension theory in algebraic topology",
+  "description": "Dimension theory in algebraic topology [See also 54F45]",
+  "body": "55M10\nDimension theory in algebraic topology\nDimension theory in algebraic topology [See also 54F45]",
+  "defs": [
+    "55M10"
+  ]
+}

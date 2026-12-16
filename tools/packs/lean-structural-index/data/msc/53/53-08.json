@@ -1,0 +1,14 @@
+{
+  "id": "msc:53-08",
+  "name": "53-08 Computational methods for problems pertaining to differential geometry",
+  "code": "53-08",
+  "level": "hyphen",
+  "parent": "53-XX",
+  "top": "53",
+  "text": "Computational methods for problems pertaining to differential geometry",
+  "description": "Computational methods for problems pertaining to differential geometry",
+  "body": "53-08\nComputational methods for problems pertaining to differential geometry\nComputational methods for problems pertaining to differential geometry",
+  "defs": [
+    "53-08"
+  ]
+}

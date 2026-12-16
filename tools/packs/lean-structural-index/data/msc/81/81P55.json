@@ -1,0 +1,14 @@
+{
+  "id": "msc:81P55",
+  "name": "81P55 Special bases (entangled, mutual unbiased, etc.)",
+  "code": "81P55",
+  "level": "five",
+  "parent": "81Pxx",
+  "top": "81",
+  "text": "Special bases (entangled, mutual unbiased, etc.)",
+  "description": "Special bases (entangled, mutual unbiased, etc.)",
+  "body": "81P55\nSpecial bases (entangled, mutual unbiased, etc.)\nSpecial bases (entangled, mutual unbiased, etc.)",
+  "defs": [
+    "81P55"
+  ]
+}

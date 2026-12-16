@@ -1,0 +1,14 @@
+{
+  "id": "msc:39B32",
+  "name": "39B32 Functional equations for complex functions",
+  "code": "39B32",
+  "level": "five",
+  "parent": "39Bxx",
+  "top": "39",
+  "text": "Functional equations for complex functions",
+  "description": "Functional equations for complex functions [See also 30D05]",
+  "body": "39B32\nFunctional equations for complex functions\nFunctional equations for complex functions [See also 30D05]",
+  "defs": [
+    "39B32"
+  ]
+}

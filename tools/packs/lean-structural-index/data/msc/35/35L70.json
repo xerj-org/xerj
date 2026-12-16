@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L70",
+  "name": "35L70 Second-order nonlinear hyperbolic equations",
+  "code": "35L70",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "Second-order nonlinear hyperbolic equations",
+  "description": "Second-order nonlinear hyperbolic equations",
+  "body": "35L70\nSecond-order nonlinear hyperbolic equations\nSecond-order nonlinear hyperbolic equations",
+  "defs": [
+    "35L70"
+  ]
+}

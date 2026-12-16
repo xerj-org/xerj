@@ -1,0 +1,14 @@
+{
+  "id": "msc:65F45",
+  "name": "65F45 Numerical methods for matrix equations",
+  "code": "65F45",
+  "level": "five",
+  "parent": "65Fxx",
+  "top": "65",
+  "text": "Numerical methods for matrix equations",
+  "description": "Numerical methods for matrix equations",
+  "body": "65F45\nNumerical methods for matrix equations\nNumerical methods for matrix equations",
+  "defs": [
+    "65F45"
+  ]
+}

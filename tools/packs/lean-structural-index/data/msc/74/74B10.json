@@ -1,0 +1,14 @@
+{
+  "id": "msc:74B10",
+  "name": "74B10 Linear elasticity with initial stresses",
+  "code": "74B10",
+  "level": "five",
+  "parent": "74Bxx",
+  "top": "74",
+  "text": "Linear elasticity with initial stresses",
+  "description": "Linear elasticity with initial stresses",
+  "body": "74B10\nLinear elasticity with initial stresses\nLinear elasticity with initial stresses",
+  "defs": [
+    "74B10"
+  ]
+}

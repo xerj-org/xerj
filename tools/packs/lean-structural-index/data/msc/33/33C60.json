@@ -1,0 +1,14 @@
+{
+  "id": "msc:33C60",
+  "name": "33C60 Hypergeometric integrals and functions defined by them (\\(E\\), \\(G\\), \\(H\\) and \\(I\\) functions)",
+  "code": "33C60",
+  "level": "five",
+  "parent": "33Cxx",
+  "top": "33",
+  "text": "Hypergeometric integrals and functions defined by them (\\(E\\), \\(G\\), \\(H\\) and \\(I\\) functions)",
+  "description": "Hypergeometric integrals and functions defined by them (\\(E\\), \\(G\\), \\(H\\) and \\(I\\) functions)",
+  "body": "33C60\nHypergeometric integrals and functions defined by them (\\(E\\), \\(G\\), \\(H\\) and \\(I\\) functions)\nHypergeometric integrals and functions defined by them (\\(E\\), \\(G\\), \\(H\\) and \\(I\\) functions)",
+  "defs": [
+    "33C60"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:45K99",
+  "name": "45K99 Integro-partial differential equations",
+  "code": "45K99",
+  "level": "five",
+  "parent": "45Kxx",
+  "top": "45",
+  "text": "Integro-partial differential equations",
+  "description": "None of the above, but in this section",
+  "body": "45K99\nIntegro-partial differential equations\nNone of the above, but in this section",
+  "defs": [
+    "45K99"
+  ]
+}

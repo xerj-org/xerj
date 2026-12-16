@@ -1,0 +1,14 @@
+{
+  "id": "msc:65H99",
+  "name": "65H99 Nonlinear algebraic or transcendental equations",
+  "code": "65H99",
+  "level": "five",
+  "parent": "65Hxx",
+  "top": "65",
+  "text": "Nonlinear algebraic or transcendental equations",
+  "description": "None of the above, but in this section",
+  "body": "65H99\nNonlinear algebraic or transcendental equations\nNone of the above, but in this section",
+  "defs": [
+    "65H99"
+  ]
+}

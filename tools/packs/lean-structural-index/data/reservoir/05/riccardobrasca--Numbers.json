@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:riccardobrasca/Numbers",
+  "name": "Numbers",
+  "owner": "riccardobrasca",
+  "full_name": "riccardobrasca/Numbers",
+  "repo_url": "https://github.com/riccardobrasca/Numbers",
+  "git_url": "https://github.com/riccardobrasca/Numbers",
+  "default_branch": "main",
+  "homepage": "https://riccardobrasca.github.io/Numbers/",
+  "description": "An introduction to numbers",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=13",
+  "created_at_text": "created=2025-07-02T05:38:20Z",
+  "updated_at_text": "updated=2026-07-21T09:11:04Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.31.0",
+  "revision": "b325224c280d9479a1d695427e7af664234f2104",
+  "dependencies": [
+    "doc-gen4@0.0.0",
+    "checkdecls@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=12",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Numbers\nriccardobrasca/Numbers\nAn introduction to numbers\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.31.0\nrepo https://github.com/riccardobrasca/Numbers\nkeywords \nmsc \ndependencies doc-gen4@0.0.0 checkdecls@0.0.0 mathlib@0.0.0\nstars stars=13\nupdated updated=2026-07-21T09:11:04Z",
+  "defs": [
+    "Numbers",
+    "riccardobrasca/Numbers"
+  ]
+}

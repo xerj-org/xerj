@@ -1,0 +1,14 @@
+{
+  "id": "msc:32Bxx",
+  "name": "32Bxx Local analytic geometry",
+  "code": "32Bxx",
+  "level": "three",
+  "parent": "32-XX",
+  "top": "32",
+  "text": "Local analytic geometry",
+  "description": "Local analytic geometry [See also 13-XX, 14-XX]",
+  "body": "32Bxx\nLocal analytic geometry\nLocal analytic geometry [See also 13-XX, 14-XX]",
+  "defs": [
+    "32Bxx"
+  ]
+}

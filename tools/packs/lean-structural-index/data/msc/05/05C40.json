@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C40",
+  "name": "05C40 Connectivity",
+  "code": "05C40",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Connectivity",
+  "description": "Connectivity",
+  "body": "05C40\nConnectivity\nConnectivity",
+  "defs": [
+    "05C40"
+  ]
+}

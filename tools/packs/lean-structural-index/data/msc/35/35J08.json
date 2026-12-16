@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J08",
+  "name": "35J08 Green's functions for elliptic equations",
+  "code": "35J08",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Green's functions for elliptic equations",
+  "description": "Green's functions for elliptic equations",
+  "body": "35J08\nGreen's functions for elliptic equations\nGreen's functions for elliptic equations",
+  "defs": [
+    "35J08"
+  ]
+}

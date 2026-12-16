@@ -1,0 +1,14 @@
+{
+  "id": "msc:47H25",
+  "name": "47H25 Nonlinear ergodic theorems",
+  "code": "47H25",
+  "level": "five",
+  "parent": "47Hxx",
+  "top": "47",
+  "text": "Nonlinear ergodic theorems",
+  "description": "Nonlinear ergodic theorems [See also 28Dxx, 37Axx, 47A35]",
+  "body": "47H25\nNonlinear ergodic theorems\nNonlinear ergodic theorems [See also 28Dxx, 37Axx, 47A35]",
+  "defs": [
+    "47H25"
+  ]
+}

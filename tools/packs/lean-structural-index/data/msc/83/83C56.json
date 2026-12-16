@@ -1,0 +1,14 @@
+{
+  "id": "msc:83C56",
+  "name": "83C56 Dark matter and dark energy",
+  "code": "83C56",
+  "level": "five",
+  "parent": "83Cxx",
+  "top": "83",
+  "text": "Dark matter and dark energy",
+  "description": "Dark matter and dark energy",
+  "body": "83C56\nDark matter and dark energy\nDark matter and dark energy",
+  "defs": [
+    "83C56"
+  ]
+}

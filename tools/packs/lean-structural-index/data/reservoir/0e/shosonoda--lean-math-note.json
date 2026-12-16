@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:shosonoda/lean-math-note",
+  "name": "lean-math-note",
+  "owner": "shosonoda",
+  "full_name": "shosonoda/lean-math-note",
+  "repo_url": "https://github.com/shosonoda/lean-math-note",
+  "git_url": "https://github.com/shosonoda/lean-math-note",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2026-06-16T11:43:41Z",
+  "updated_at_text": "updated=2026-07-13T14:23:15Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.30.0",
+  "revision": "d5708f1797dab9179b690484ce379a62077352c1",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "mdgen@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-math-note\nshosonoda/lean-math-note\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.30.0\nrepo https://github.com/shosonoda/lean-math-note\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0 mdgen@0.0.0\nstars stars=6\nupdated updated=2026-07-13T14:23:15Z",
+  "defs": [
+    "lean-math-note",
+    "shosonoda/lean-math-note"
+  ]
+}

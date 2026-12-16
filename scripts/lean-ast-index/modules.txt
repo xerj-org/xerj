@@ -1,0 +1,6 @@
+# Modules extracted from the pinned mathlib oleans.
+# One Lean module name per line. Lines starting with # are comments.
+# Only names whose .olean import succeeded are recorded in the corpus.
+Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle
+Mathlib.Topology.Spectral.Basic
+Mathlib.RingTheory.LocalRing.ResidueField.Defs

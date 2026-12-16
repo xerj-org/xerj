@@ -1,0 +1,14 @@
+{
+  "id": "msc:15B52",
+  "name": "15B52 Random matrices (algebraic aspects)",
+  "code": "15B52",
+  "level": "five",
+  "parent": "15Bxx",
+  "top": "15",
+  "text": "Random matrices (algebraic aspects)",
+  "description": "Random matrices (algebraic aspects) \\{For probabilistic aspects, see 60B20\\}",
+  "body": "15B52\nRandom matrices (algebraic aspects)\nRandom matrices (algebraic aspects) \\{For probabilistic aspects, see 60B20\\}",
+  "defs": [
+    "15B52"
+  ]
+}

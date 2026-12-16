@@ -1,0 +1,14 @@
+{
+  "id": "msc:32S10",
+  "name": "32S10 Invariants of analytic local rings",
+  "code": "32S10",
+  "level": "five",
+  "parent": "32Sxx",
+  "top": "32",
+  "text": "Invariants of analytic local rings",
+  "description": "Invariants of analytic local rings",
+  "body": "32S10\nInvariants of analytic local rings\nInvariants of analytic local rings",
+  "defs": [
+    "32S10"
+  ]
+}

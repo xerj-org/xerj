@@ -1,0 +1,14 @@
+{
+  "id": "msc:16T10",
+  "name": "16T10 Bialgebras",
+  "code": "16T10",
+  "level": "five",
+  "parent": "16Txx",
+  "top": "16",
+  "text": "Bialgebras",
+  "description": "Bialgebras",
+  "body": "16T10\nBialgebras\nBialgebras",
+  "defs": [
+    "16T10"
+  ]
+}

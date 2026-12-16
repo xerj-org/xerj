@@ -1,0 +1,14 @@
+{
+  "id": "msc:58Cxx",
+  "name": "58Cxx Calculus on manifolds; nonlinear operators",
+  "code": "58Cxx",
+  "level": "three",
+  "parent": "58-XX",
+  "top": "58",
+  "text": "Calculus on manifolds; nonlinear operators",
+  "description": "Calculus on manifolds; nonlinear operators [See also 46Txx, 47Hxx, 47Jxx]",
+  "body": "58Cxx\nCalculus on manifolds; nonlinear operators\nCalculus on manifolds; nonlinear operators [See also 46Txx, 47Hxx, 47Jxx]",
+  "defs": [
+    "58Cxx"
+  ]
+}

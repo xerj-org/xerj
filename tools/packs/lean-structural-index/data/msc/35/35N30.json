@@ -1,0 +1,14 @@
+{
+  "id": "msc:35N30",
+  "name": "35N30 Overdetermined initial-boundary value problems for PDEs and systems of PDEs",
+  "code": "35N30",
+  "level": "five",
+  "parent": "35Nxx",
+  "top": "35",
+  "text": "Overdetermined initial-boundary value problems for PDEs and systems of PDEs",
+  "description": "Overdetermined initial-boundary value problems for PDEs and systems of PDEs",
+  "body": "35N30\nOverdetermined initial-boundary value problems for PDEs and systems of PDEs\nOverdetermined initial-boundary value problems for PDEs and systems of PDEs",
+  "defs": [
+    "35N30"
+  ]
+}

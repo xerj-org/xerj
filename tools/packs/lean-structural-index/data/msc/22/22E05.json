@@ -1,0 +1,14 @@
+{
+  "id": "msc:22E05",
+  "name": "22E05 Local Lie groups",
+  "code": "22E05",
+  "level": "five",
+  "parent": "22Exx",
+  "top": "22",
+  "text": "Local Lie groups",
+  "description": "Local Lie groups [See also 34-XX, 35-XX, 58H05]",
+  "body": "22E05\nLocal Lie groups\nLocal Lie groups [See also 34-XX, 35-XX, 58H05]",
+  "defs": [
+    "22E05"
+  ]
+}

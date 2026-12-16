@@ -1,0 +1,14 @@
+{
+  "id": "msc:46E27",
+  "name": "46E27 Spaces of measures",
+  "code": "46E27",
+  "level": "five",
+  "parent": "46Exx",
+  "top": "46",
+  "text": "Spaces of measures",
+  "description": "Spaces of measures [See also 28A33, 46Gxx]",
+  "body": "46E27\nSpaces of measures\nSpaces of measures [See also 28A33, 46Gxx]",
+  "defs": [
+    "46E27"
+  ]
+}

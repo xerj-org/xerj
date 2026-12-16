@@ -1,0 +1,14 @@
+{
+  "id": "msc:51N99",
+  "name": "51N99 Analytic and descriptive geometry",
+  "code": "51N99",
+  "level": "five",
+  "parent": "51Nxx",
+  "top": "51",
+  "text": "Analytic and descriptive geometry",
+  "description": "None of the above, but in this section",
+  "body": "51N99\nAnalytic and descriptive geometry\nNone of the above, but in this section",
+  "defs": [
+    "51N99"
+  ]
+}

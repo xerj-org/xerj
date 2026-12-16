@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K51",
+  "name": "35K51 Initial-boundary value problems for second-order parabolic systems",
+  "code": "35K51",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Initial-boundary value problems for second-order parabolic systems",
+  "description": "Initial-boundary value problems for second-order parabolic systems",
+  "body": "35K51\nInitial-boundary value problems for second-order parabolic systems\nInitial-boundary value problems for second-order parabolic systems",
+  "defs": [
+    "35K51"
+  ]
+}

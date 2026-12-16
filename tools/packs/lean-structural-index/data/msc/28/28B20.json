@@ -1,0 +1,14 @@
+{
+  "id": "msc:28B20",
+  "name": "28B20 Set-valued set functions and measures; integration of set-valued functions; measurable selections",
+  "code": "28B20",
+  "level": "five",
+  "parent": "28Bxx",
+  "top": "28",
+  "text": "Set-valued set functions and measures; integration of set-valued functions; measurable selections",
+  "description": "Set-valued set functions and measures; integration of set-valued functions; measurable selections [See also 26E25, 54C60, 54C65, 91B14]",
+  "body": "28B20\nSet-valued set functions and measures; integration of set-valued functions; measurable selections\nSet-valued set functions and measures; integration of set-valued functions; measurable selections [See also 26E25, 54C60, 54C65, 91B14]",
+  "defs": [
+    "28B20"
+  ]
+}

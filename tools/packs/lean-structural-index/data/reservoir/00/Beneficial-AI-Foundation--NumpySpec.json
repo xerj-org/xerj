@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:Beneficial-AI-Foundation/NumpySpec",
+  "name": "NumpySpec",
+  "owner": "Beneficial-AI-Foundation",
+  "full_name": "Beneficial-AI-Foundation/NumpySpec",
+  "repo_url": "https://github.com/Beneficial-AI-Foundation/NumpySpec",
+  "git_url": "https://github.com/Beneficial-AI-Foundation/NumpySpec",
+  "default_branch": "main",
+  "homepage": "https://beneficialaifoundation.org",
+  "description": "numpy -> lean 4 through ai",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=5",
+  "created_at_text": "created=2025-04-14T07:50:32Z",
+  "updated_at_text": "updated=2026-07-08T23:10:56Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly",
+  "revision": "02bea3956f9a042ba9550a2a5b5341954102e679",
+  "dependencies": [
+    "Qq@0.0.0",
+    "batteries@0.0.0",
+    "verso@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=2",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "NumpySpec\nBeneficial-AI-Foundation/NumpySpec\nnumpy -> lean 4 through ai\nlicense Apache-2.0\ntoolchain leanprover/lean4:nightly\nrepo https://github.com/Beneficial-AI-Foundation/NumpySpec\nkeywords \nmsc \ndependencies Qq@0.0.0 batteries@0.0.0 verso@0.0.0\nstars stars=5\nupdated updated=2026-07-08T23:10:56Z",
+  "defs": [
+    "NumpySpec",
+    "Beneficial-AI-Foundation/NumpySpec"
+  ]
+}

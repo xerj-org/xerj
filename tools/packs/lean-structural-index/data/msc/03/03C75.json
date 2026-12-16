@@ -1,0 +1,14 @@
+{
+  "id": "msc:03C75",
+  "name": "03C75 Other infinitary logic",
+  "code": "03C75",
+  "level": "five",
+  "parent": "03Cxx",
+  "top": "03",
+  "text": "Other infinitary logic",
+  "description": "Other infinitary logic",
+  "body": "03C75\nOther infinitary logic\nOther infinitary logic",
+  "defs": [
+    "03C75"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G55",
+  "name": "60G55 Point processes (e.g., Poisson, Cox, Hawkes processes)",
+  "code": "60G55",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "Point processes (e.g., Poisson, Cox, Hawkes processes)",
+  "description": "Point processes (e.g., Poisson, Cox, Hawkes processes)",
+  "body": "60G55\nPoint processes (e.g., Poisson, Cox, Hawkes processes)\nPoint processes (e.g., Poisson, Cox, Hawkes processes)",
+  "defs": [
+    "60G55"
+  ]
+}

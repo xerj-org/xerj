@@ -1,0 +1,14 @@
+{
+  "id": "msc:32S30",
+  "name": "32S30 Deformations of complex singularities; vanishing cycles",
+  "code": "32S30",
+  "level": "five",
+  "parent": "32Sxx",
+  "top": "32",
+  "text": "Deformations of complex singularities; vanishing cycles",
+  "description": "Deformations of complex singularities; vanishing cycles [See also 14B07]",
+  "body": "32S30\nDeformations of complex singularities; vanishing cycles\nDeformations of complex singularities; vanishing cycles [See also 14B07]",
+  "defs": [
+    "32S30"
+  ]
+}

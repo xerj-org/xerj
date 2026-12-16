@@ -1,0 +1,14 @@
+{
+  "id": "msc:42A20",
+  "name": "42A20 Convergence and absolute convergence of Fourier and trigonometric series",
+  "code": "42A20",
+  "level": "five",
+  "parent": "42Axx",
+  "top": "42",
+  "text": "Convergence and absolute convergence of Fourier and trigonometric series",
+  "description": "Convergence and absolute convergence of Fourier and trigonometric series",
+  "body": "42A20\nConvergence and absolute convergence of Fourier and trigonometric series\nConvergence and absolute convergence of Fourier and trigonometric series",
+  "defs": [
+    "42A20"
+  ]
+}

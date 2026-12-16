@@ -1,0 +1,14 @@
+{
+  "id": "msc:42A16",
+  "name": "42A16 Fourier coefficients, Fourier series of functions with special properties, special Fourier series",
+  "code": "42A16",
+  "level": "five",
+  "parent": "42Axx",
+  "top": "42",
+  "text": "Fourier coefficients, Fourier series of functions with special properties, special Fourier series",
+  "description": "Fourier coefficients, Fourier series of functions with special properties, special Fourier series \\{For automorphic theory, see mainly 11F30\\}",
+  "body": "42A16\nFourier coefficients, Fourier series of functions with special properties, special Fourier series\nFourier coefficients, Fourier series of functions with special properties, special Fourier series \\{For automorphic theory, see mainly 11F30\\}",
+  "defs": [
+    "42A16"
+  ]
+}

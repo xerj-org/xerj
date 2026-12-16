@@ -1,0 +1,14 @@
+{
+  "id": "msc:94A40",
+  "name": "94A40 Channel models (including quantum) in information and communication theory",
+  "code": "94A40",
+  "level": "five",
+  "parent": "94Axx",
+  "top": "94",
+  "text": "Channel models (including quantum) in information and communication theory",
+  "description": "Channel models (including quantum) in information and communication theory [See also 81P47]",
+  "body": "94A40\nChannel models (including quantum) in information and communication theory\nChannel models (including quantum) in information and communication theory [See also 81P47]",
+  "defs": [
+    "94A40"
+  ]
+}

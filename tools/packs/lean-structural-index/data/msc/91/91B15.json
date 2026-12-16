@@ -1,0 +1,14 @@
+{
+  "id": "msc:91B15",
+  "name": "91B15 Welfare economics",
+  "code": "91B15",
+  "level": "five",
+  "parent": "91Bxx",
+  "top": "91",
+  "text": "Welfare economics",
+  "description": "Welfare economics",
+  "body": "91B15\nWelfare economics\nWelfare economics",
+  "defs": [
+    "91B15"
+  ]
+}

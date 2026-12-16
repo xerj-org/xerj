@@ -1,0 +1,14 @@
+{
+  "id": "msc:26Bxx",
+  "name": "26Bxx Functions of several variables",
+  "code": "26Bxx",
+  "level": "three",
+  "parent": "26-XX",
+  "top": "26",
+  "text": "Functions of several variables",
+  "description": "Functions of several variables",
+  "body": "26Bxx\nFunctions of several variables\nFunctions of several variables",
+  "defs": [
+    "26Bxx"
+  ]
+}

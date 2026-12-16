@@ -1,0 +1,14 @@
+{
+  "id": "msc:37H20",
+  "name": "37H20 Bifurcation theory for random and stochastic dynamical systems",
+  "code": "37H20",
+  "level": "five",
+  "parent": "37Hxx",
+  "top": "37",
+  "text": "Bifurcation theory for random and stochastic dynamical systems",
+  "description": "Bifurcation theory for random and stochastic dynamical systems [See also 37Gxx]",
+  "body": "37H20\nBifurcation theory for random and stochastic dynamical systems\nBifurcation theory for random and stochastic dynamical systems [See also 37Gxx]",
+  "defs": [
+    "37H20"
+  ]
+}

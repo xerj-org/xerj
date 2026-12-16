@@ -1,0 +1,14 @@
+{
+  "id": "msc:35M11",
+  "name": "35M11 Initial value problems for PDEs of mixed type",
+  "code": "35M11",
+  "level": "five",
+  "parent": "35Mxx",
+  "top": "35",
+  "text": "Initial value problems for PDEs of mixed type",
+  "description": "Initial value problems for PDEs of mixed type",
+  "body": "35M11\nInitial value problems for PDEs of mixed type\nInitial value problems for PDEs of mixed type",
+  "defs": [
+    "35M11"
+  ]
+}

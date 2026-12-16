@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:AxiomMath/PartitionPolynomial",
+  "name": "PartitionPolynomial",
+  "owner": "AxiomMath",
+  "full_name": "AxiomMath/PartitionPolynomial",
+  "repo_url": "https://github.com/AxiomMath/PartitionPolynomial",
+  "git_url": "https://github.com/AxiomMath/PartitionPolynomial",
+  "default_branch": "main",
+  "homepage": "https://arxiv.org/abs/2605.21718",
+  "description": "Lean formalizations for the paper \"Reciprocals of Partition Polynomials\"",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-05-18T21:30:25Z",
+  "updated_at_text": "updated=2026-07-19T13:26:59Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "5b53cfcac173af6488fbeca09a8a0ece7c44a190",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "PartitionPolynomial\nAxiomMath/PartitionPolynomial\nLean formalizations for the paper \"Reciprocals of Partition Polynomials\"\nlicense MIT\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/AxiomMath/PartitionPolynomial\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-07-19T13:26:59Z",
+  "defs": [
+    "PartitionPolynomial",
+    "AxiomMath/PartitionPolynomial"
+  ]
+}

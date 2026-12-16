@@ -1,0 +1,14 @@
+{
+  "id": "msc:28E05",
+  "name": "28E05 Nonstandard measure theory",
+  "code": "28E05",
+  "level": "five",
+  "parent": "28Exx",
+  "top": "28",
+  "text": "Nonstandard measure theory",
+  "description": "Nonstandard measure theory [See also 03H05, 26E35]",
+  "body": "28E05\nNonstandard measure theory\nNonstandard measure theory [See also 03H05, 26E35]",
+  "defs": [
+    "28E05"
+  ]
+}

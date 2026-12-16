@@ -1,0 +1,14 @@
+{
+  "id": "msc:51N10",
+  "name": "51N10 Affine analytic geometry",
+  "code": "51N10",
+  "level": "five",
+  "parent": "51Nxx",
+  "top": "51",
+  "text": "Affine analytic geometry",
+  "description": "Affine analytic geometry",
+  "body": "51N10\nAffine analytic geometry\nAffine analytic geometry",
+  "defs": [
+    "51N10"
+  ]
+}

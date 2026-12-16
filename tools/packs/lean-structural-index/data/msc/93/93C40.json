@@ -1,0 +1,14 @@
+{
+  "id": "msc:93C40",
+  "name": "93C40 Adaptive control/observation systems",
+  "code": "93C40",
+  "level": "five",
+  "parent": "93Cxx",
+  "top": "93",
+  "text": "Adaptive control/observation systems",
+  "description": "Adaptive control/observation systems",
+  "body": "93C40\nAdaptive control/observation systems\nAdaptive control/observation systems",
+  "defs": [
+    "93C40"
+  ]
+}

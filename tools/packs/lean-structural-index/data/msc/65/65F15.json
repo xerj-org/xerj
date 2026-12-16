@@ -1,0 +1,14 @@
+{
+  "id": "msc:65F15",
+  "name": "65F15 Numerical computation of eigenvalues and eigenvectors of matrices",
+  "code": "65F15",
+  "level": "five",
+  "parent": "65Fxx",
+  "top": "65",
+  "text": "Numerical computation of eigenvalues and eigenvectors of matrices",
+  "description": "Numerical computation of eigenvalues and eigenvectors of matrices",
+  "body": "65F15\nNumerical computation of eigenvalues and eigenvectors of matrices\nNumerical computation of eigenvalues and eigenvectors of matrices",
+  "defs": [
+    "65F15"
+  ]
+}

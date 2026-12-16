@@ -1,0 +1,14 @@
+{
+  "id": "msc:03B35",
+  "name": "03B35 Mechanization of proofs and logical operations",
+  "code": "03B35",
+  "level": "five",
+  "parent": "03Bxx",
+  "top": "03",
+  "text": "Mechanization of proofs and logical operations",
+  "description": "Mechanization of proofs and logical operations [See also 68V15]",
+  "body": "03B35\nMechanization of proofs and logical operations\nMechanization of proofs and logical operations [See also 68V15]",
+  "defs": [
+    "03B35"
+  ]
+}

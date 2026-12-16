@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:zengineco/gonzalgo",
+  "name": "gonzalgo",
+  "owner": "zengineco",
+  "full_name": "zengineco/gonzalgo",
+  "repo_url": "https://github.com/zengineco/gonzalgo",
+  "git_url": "https://github.com/zengineco/gonzalgo",
+  "default_branch": "main",
+  "homepage": "https://f-keys.com/gonzalgo/",
+  "description": "Write out the declaration graph of a Lean environment, statement dependencies kept apart from proof dependencies, so you can find what a theorem actually rests on.",
+  "package_license": "Apache-2.0",
+  "version_license": "Apache-2.0",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-08-04T06:00:05Z",
+  "updated_at_text": "updated=2026-08-09T08:59:08Z",
+  "keywords": [
+    "axioms",
+    "provenance",
+    "sorry",
+    "native_decide",
+    "dependency-analysis"
+  ],
+  "version": "0.5.2",
+  "toolchain": "leanprover/lean4:v4.32.1",
+  "revision": "0d2b3b575ebd3e4c4fd888cd52d1cb3eefd6c921",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "gonzalgo\nzengineco/gonzalgo\nWrite out the declaration graph of a Lean environment, statement dependencies kept apart from proof dependencies, so you can find what a theorem actually rests on.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.32.1\nrepo https://github.com/zengineco/gonzalgo\nkeywords axioms provenance sorry native_decide dependency-analysis\nmsc \ndependencies \nstars stars=2\nupdated updated=2026-08-09T08:59:08Z",
+  "defs": [
+    "gonzalgo",
+    "zengineco/gonzalgo"
+  ]
+}

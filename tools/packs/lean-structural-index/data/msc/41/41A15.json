@@ -1,0 +1,14 @@
+{
+  "id": "msc:41A15",
+  "name": "41A15 Spline approximation",
+  "code": "41A15",
+  "level": "five",
+  "parent": "41Axx",
+  "top": "41",
+  "text": "Spline approximation",
+  "description": "Spline approximation",
+  "body": "41A15\nSpline approximation\nSpline approximation",
+  "defs": [
+    "41A15"
+  ]
+}

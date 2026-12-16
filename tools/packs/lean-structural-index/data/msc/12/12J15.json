@@ -1,0 +1,14 @@
+{
+  "id": "msc:12J15",
+  "name": "12J15 Ordered fields",
+  "code": "12J15",
+  "level": "five",
+  "parent": "12Jxx",
+  "top": "12",
+  "text": "Ordered fields",
+  "description": "Ordered fields",
+  "body": "12J15\nOrdered fields\nOrdered fields",
+  "defs": [
+    "12J15"
+  ]
+}

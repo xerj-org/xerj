@@ -1,0 +1,14 @@
+{
+  "id": "msc:81P94",
+  "name": "81P94 Quantum cryptography (quantum-theoretic aspects)",
+  "code": "81P94",
+  "level": "five",
+  "parent": "81Pxx",
+  "top": "81",
+  "text": "Quantum cryptography (quantum-theoretic aspects)",
+  "description": "Quantum cryptography (quantum-theoretic aspects) [See also 94A60]",
+  "body": "81P94\nQuantum cryptography (quantum-theoretic aspects)\nQuantum cryptography (quantum-theoretic aspects) [See also 94A60]",
+  "defs": [
+    "81P94"
+  ]
+}

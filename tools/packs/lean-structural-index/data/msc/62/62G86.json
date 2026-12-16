@@ -1,0 +1,14 @@
+{
+  "id": "msc:62G86",
+  "name": "62G86 Nonparametric inference and fuzziness",
+  "code": "62G86",
+  "level": "five",
+  "parent": "62Gxx",
+  "top": "62",
+  "text": "Nonparametric inference and fuzziness",
+  "description": "Nonparametric inference and fuzziness",
+  "body": "62G86\nNonparametric inference and fuzziness\nNonparametric inference and fuzziness",
+  "defs": [
+    "62G86"
+  ]
+}

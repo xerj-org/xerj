@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:madvorak/duality",
+  "name": "duality",
+  "owner": "madvorak",
+  "full_name": "madvorak/duality",
+  "repo_url": "https://github.com/madvorak/duality",
+  "git_url": "https://github.com/madvorak/duality",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Duality theory in linear optimization and its extensions",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=13",
+  "created_at_text": "created=2024-07-17T14:43:59Z",
+  "updated_at_text": "updated=2026-11-17T09:02:30Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.18.0",
+  "revision": "99e264cc44894ad5920465e1289924c2ab435160",
+  "dependencies": [
+    "linters@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=9",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "duality\nmadvorak/duality\nDuality theory in linear optimization and its extensions\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.18.0\nrepo https://github.com/madvorak/duality\nkeywords \nmsc \ndependencies linters@0.0.0\nstars stars=13\nupdated updated=2026-11-17T09:02:30Z",
+  "defs": [
+    "duality",
+    "madvorak/duality"
+  ]
+}

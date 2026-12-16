@@ -1,0 +1,14 @@
+{
+  "id": "msc:14M15",
+  "name": "14M15 Grassmannians, Schubert varieties, flag manifolds",
+  "code": "14M15",
+  "level": "five",
+  "parent": "14Mxx",
+  "top": "14",
+  "text": "Grassmannians, Schubert varieties, flag manifolds",
+  "description": "Grassmannians, Schubert varieties, flag manifolds [See also 32M10, 51M35]",
+  "body": "14M15\nGrassmannians, Schubert varieties, flag manifolds\nGrassmannians, Schubert varieties, flag manifolds [See also 32M10, 51M35]",
+  "defs": [
+    "14M15"
+  ]
+}

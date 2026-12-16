@@ -1,0 +1,14 @@
+{
+  "id": "msc:47A56",
+  "name": "47A56 Functions whose values are linear operators (operator- and matrix-valued functions, etc., including analytic and meromorphic ones)",
+  "code": "47A56",
+  "level": "five",
+  "parent": "47Axx",
+  "top": "47",
+  "text": "Functions whose values are linear operators (operator- and matrix-valued functions, etc., including analytic and meromorphic ones)",
+  "description": "Functions whose values are linear operators (operator- and matrix-valued functions, etc., including analytic and meromorphic ones)",
+  "body": "47A56\nFunctions whose values are linear operators (operator- and matrix-valued functions, etc., including analytic and meromorphic ones)\nFunctions whose values are linear operators (operator- and matrix-valued functions, etc., including analytic and meromorphic ones)",
+  "defs": [
+    "47A56"
+  ]
+}

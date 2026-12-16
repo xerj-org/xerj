@@ -1,0 +1,14 @@
+{
+  "id": "msc:19D23",
+  "name": "19D23 Symmetric monoidal categories",
+  "code": "19D23",
+  "level": "five",
+  "parent": "19Dxx",
+  "top": "19",
+  "text": "Symmetric monoidal categories",
+  "description": "Symmetric monoidal categories [See also 18M05]",
+  "body": "19D23\nSymmetric monoidal categories\nSymmetric monoidal categories [See also 18M05]",
+  "defs": [
+    "19D23"
+  ]
+}

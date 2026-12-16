@@ -1,0 +1,14 @@
+{
+  "id": "msc:14K30",
+  "name": "14K30 Picard schemes, higher Jacobians",
+  "code": "14K30",
+  "level": "five",
+  "parent": "14Kxx",
+  "top": "14",
+  "text": "Picard schemes, higher Jacobians",
+  "description": "Picard schemes, higher Jacobians [See also 14H40, 32G20]",
+  "body": "14K30\nPicard schemes, higher Jacobians\nPicard schemes, higher Jacobians [See also 14H40, 32G20]",
+  "defs": [
+    "14K30"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:45P05",
+  "name": "45P05 Integral operators",
+  "code": "45P05",
+  "level": "five",
+  "parent": "45Pxx",
+  "top": "45",
+  "text": "Integral operators",
+  "description": "Integral operators [See also 47B38, 47G10]",
+  "body": "45P05\nIntegral operators\nIntegral operators [See also 47B38, 47G10]",
+  "defs": [
+    "45P05"
+  ]
+}

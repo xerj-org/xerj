@@ -1,0 +1,14 @@
+{
+  "id": "msc:03G05",
+  "name": "03G05 Logical aspects of Boolean algebras",
+  "code": "03G05",
+  "level": "five",
+  "parent": "03Gxx",
+  "top": "03",
+  "text": "Logical aspects of Boolean algebras",
+  "description": "Logical aspects of Boolean algebras [See also 06Exx]",
+  "body": "03G05\nLogical aspects of Boolean algebras\nLogical aspects of Boolean algebras [See also 06Exx]",
+  "defs": [
+    "03G05"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "reservoir:uda-lab/lerayHopf",
+  "name": "lerayHopf",
+  "owner": "uda-lab",
+  "full_name": "uda-lab/lerayHopf",
+  "repo_url": "https://github.com/uda-lab/leray-hopf",
+  "git_url": "https://github.com/uda-lab/leray-hopf",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean 4 formalization of Leray-Hopf weak-solution existence for the incompressible Navier-Stokes equations on the periodic 3-torus and on R^3, via the Galerkin method. Two capstone theorems are proved kernel-only (no project axioms, no sorryAx); see README.md for the exact modeling scope and claims table.",
+  "package_license": "Apache-2.0",
+  "version_license": "Apache-2.0",
+  "stars_text": "stars=10",
+  "created_at_text": "created=2026-06-19T14:14:58Z",
+  "updated_at_text": "updated=2026-11-06T04:43:42Z",
+  "keywords": [
+    "math",
+    "pde",
+    "navier-stokes",
+    "leray-hopf",
+    "formalization",
+    "galerkin"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.31.0-rc2",
+  "revision": "e704400f2fb2f26b2ee7f4372c3e1ecbbc82f3dc",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lerayHopf\nuda-lab/lerayHopf\nLean 4 formalization of Leray-Hopf weak-solution existence for the incompressible Navier-Stokes equations on the periodic 3-torus and on R^3, via the Galerkin method. Two capstone theorems are proved kernel-only (no project axioms, no sorryAx); see README.md for the exact modeling scope and claims table.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.31.0-rc2\nrepo https://github.com/uda-lab/leray-hopf\nkeywords math pde navier-stokes leray-hopf formalization galerkin\nmsc \ndependencies mathlib@0.0.0\nstars stars=10\nupdated updated=2026-11-06T04:43:42Z",
+  "defs": [
+    "lerayHopf",
+    "uda-lab/lerayHopf"
+  ]
+}

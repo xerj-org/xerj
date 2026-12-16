@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:QudeLeap/QuantumAlg",
+  "name": "QuantumAlg",
+  "owner": "QudeLeap",
+  "full_name": "QudeLeap/QuantumAlg",
+  "repo_url": "https://github.com/QudeLeap/Lean-QuantumAlg",
+  "git_url": "https://github.com/QudeLeap/Lean-QuantumAlg",
+  "default_branch": "main",
+  "homepage": "https://qudeleap.github.io/Lean-QuantumAlg/",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2026-06-13T05:18:23Z",
+  "updated_at_text": "updated=2026-09-24T03:11:27Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.33.1",
+  "revision": "a4d21db569af9a8a5c7a5bfd4cf46adecb75247a",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "QuantumAlg\nQudeLeap/QuantumAlg\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.33.1\nrepo https://github.com/QudeLeap/Lean-QuantumAlg\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=7\nupdated updated=2026-09-24T03:11:27Z",
+  "defs": [
+    "QuantumAlg",
+    "QudeLeap/QuantumAlg"
+  ]
+}

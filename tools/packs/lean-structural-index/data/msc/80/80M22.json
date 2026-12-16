@@ -1,0 +1,14 @@
+{
+  "id": "msc:80M22",
+  "name": "80M22 Spectral, collocation and related (meshless) methods applied to problems in thermodynamics and heat transfer",
+  "code": "80M22",
+  "level": "five",
+  "parent": "80Mxx",
+  "top": "80",
+  "text": "Spectral, collocation and related (meshless) methods applied to problems in thermodynamics and heat transfer",
+  "description": "Spectral, collocation and related (meshless) methods applied to problems in thermodynamics and heat transfer",
+  "body": "80M22\nSpectral, collocation and related (meshless) methods applied to problems in thermodynamics and heat transfer\nSpectral, collocation and related (meshless) methods applied to problems in thermodynamics and heat transfer",
+  "defs": [
+    "80M22"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11M20",
+  "name": "11M20 Real zeros of \\(L(s, \\chi)\\); results on \\(L(1, \\chi)\\)",
+  "code": "11M20",
+  "level": "five",
+  "parent": "11Mxx",
+  "top": "11",
+  "text": "Real zeros of \\(L(s, \\chi)\\); results on \\(L(1, \\chi)\\)",
+  "description": "Real zeros of \\(L(s, \\chi)\\); results on \\(L(1, \\chi)\\)",
+  "body": "11M20\nReal zeros of \\(L(s, \\chi)\\); results on \\(L(1, \\chi)\\)\nReal zeros of \\(L(s, \\chi)\\); results on \\(L(1, \\chi)\\)",
+  "defs": [
+    "11M20"
+  ]
+}

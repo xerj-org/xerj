@@ -1,0 +1,14 @@
+{
+  "id": "msc:13C40",
+  "name": "13C40 Linkage, complete intersections and determinantal ideals",
+  "code": "13C40",
+  "level": "five",
+  "parent": "13Cxx",
+  "top": "13",
+  "text": "Linkage, complete intersections and determinantal ideals",
+  "description": "Linkage, complete intersections and determinantal ideals [See also 14M06, 14M10, 14M12]",
+  "body": "13C40\nLinkage, complete intersections and determinantal ideals\nLinkage, complete intersections and determinantal ideals [See also 14M06, 14M10, 14M12]",
+  "defs": [
+    "13C40"
+  ]
+}

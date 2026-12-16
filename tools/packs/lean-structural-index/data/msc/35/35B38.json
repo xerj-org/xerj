@@ -1,0 +1,14 @@
+{
+  "id": "msc:35B38",
+  "name": "35B38 Critical points of functionals in context of PDEs (e.g., energy functionals)",
+  "code": "35B38",
+  "level": "five",
+  "parent": "35Bxx",
+  "top": "35",
+  "text": "Critical points of functionals in context of PDEs (e.g., energy functionals)",
+  "description": "Critical points of functionals in context of PDEs (e.g., energy functionals) [See also 57R70, 58K05, 58E05]",
+  "body": "35B38\nCritical points of functionals in context of PDEs (e.g., energy functionals)\nCritical points of functionals in context of PDEs (e.g., energy functionals) [See also 57R70, 58K05, 58E05]",
+  "defs": [
+    "35B38"
+  ]
+}

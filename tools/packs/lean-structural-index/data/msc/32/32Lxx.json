@@ -1,0 +1,14 @@
+{
+  "id": "msc:32Lxx",
+  "name": "32Lxx Holomorphic fiber spaces",
+  "code": "32Lxx",
+  "level": "three",
+  "parent": "32-XX",
+  "top": "32",
+  "text": "Holomorphic fiber spaces",
+  "description": "Holomorphic fiber spaces [See also 55Rxx]",
+  "body": "32Lxx\nHolomorphic fiber spaces\nHolomorphic fiber spaces [See also 55Rxx]",
+  "defs": [
+    "32Lxx"
+  ]
+}

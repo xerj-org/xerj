@@ -1,0 +1,14 @@
+{
+  "id": "msc:32G10",
+  "name": "32G10 Deformations of submanifolds and subspaces",
+  "code": "32G10",
+  "level": "five",
+  "parent": "32Gxx",
+  "top": "32",
+  "text": "Deformations of submanifolds and subspaces",
+  "description": "Deformations of submanifolds and subspaces",
+  "body": "32G10\nDeformations of submanifolds and subspaces\nDeformations of submanifolds and subspaces",
+  "defs": [
+    "32G10"
+  ]
+}

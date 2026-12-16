@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:SamuelSchlesinger/sensitivity",
+  "name": "sensitivity",
+  "owner": "SamuelSchlesinger",
+  "full_name": "SamuelSchlesinger/sensitivity",
+  "repo_url": "https://github.com/SamuelSchlesinger/sensitivity-conjecture",
+  "git_url": "https://github.com/SamuelSchlesinger/sensitivity-conjecture",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean 4 formalization of the Sensitivity Conjecture (Huang 2019)",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2026-02-25T21:45:57Z",
+  "updated_at_text": "updated=2026-06-19T20:21:57Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "9d2cff46ed11b43973a38d6150cf74dc8ab9a751",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "sensitivity\nSamuelSchlesinger/sensitivity\nLean 4 formalization of the Sensitivity Conjecture (Huang 2019)\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/SamuelSchlesinger/sensitivity-conjecture\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=6\nupdated updated=2026-06-19T20:21:57Z",
+  "defs": [
+    "sensitivity",
+    "SamuelSchlesinger/sensitivity"
+  ]
+}

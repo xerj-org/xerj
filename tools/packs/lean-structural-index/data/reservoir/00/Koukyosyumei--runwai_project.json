@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:Koukyosyumei/runwai_project",
+  "name": "runwai_project",
+  "owner": "Koukyosyumei",
+  "full_name": "Koukyosyumei/runwai_project",
+  "repo_url": "https://github.com/Koukyosyumei/Runwai",
+  "git_url": "https://github.com/Koukyosyumei/Runwai",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "COMS 6998 (Fall 2025): Refinement-typed DSL for certified AIR constraints and lookups",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2025-04-27T15:14:43Z",
+  "updated_at_text": "updated=2026-03-26T22:13:00Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.24.0",
+  "revision": "7bb9009d0f57ce5023d51a75dfe06ae1a38f4730",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "runwai_project\nKoukyosyumei/runwai_project\nCOMS 6998 (Fall 2025): Refinement-typed DSL for certified AIR constraints and lookups\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.24.0\nrepo https://github.com/Koukyosyumei/Runwai\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=6\nupdated updated=2026-03-26T22:13:00Z",
+  "defs": [
+    "runwai_project",
+    "Koukyosyumei/runwai_project"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q40",
+  "name": "35Q40 PDEs in connection with quantum mechanics",
+  "code": "35Q40",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "PDEs in connection with quantum mechanics",
+  "description": "PDEs in connection with quantum mechanics",
+  "body": "35Q40\nPDEs in connection with quantum mechanics\nPDEs in connection with quantum mechanics",
+  "defs": [
+    "35Q40"
+  ]
+}

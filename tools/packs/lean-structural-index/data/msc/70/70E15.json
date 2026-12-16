@@ -1,0 +1,14 @@
+{
+  "id": "msc:70E15",
+  "name": "70E15 Free motion of a rigid body",
+  "code": "70E15",
+  "level": "five",
+  "parent": "70Exx",
+  "top": "70",
+  "text": "Free motion of a rigid body",
+  "description": "Free motion of a rigid body [See also 70M20]",
+  "body": "70E15\nFree motion of a rigid body\nFree motion of a rigid body [See also 70M20]",
+  "defs": [
+    "70E15"
+  ]
+}

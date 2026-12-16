@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:VTrelat/ZFLean",
+  "name": "ZFLean",
+  "owner": "VTrelat",
+  "full_name": "VTrelat/ZFLean",
+  "repo_url": "https://github.com/VTrelat/ZFLean",
+  "git_url": "https://github.com/VTrelat/ZFLean",
+  "default_branch": "main",
+  "homepage": "https://vtrelat.github.io/ZFLean/docs/ZFLean",
+  "description": "A Lean 4 framework for set-theoretic mathematics",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=11",
+  "created_at_text": "created=2025-10-30T14:13:23Z",
+  "updated_at_text": "updated=2026-11-24T09:37:47Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.33.0",
+  "revision": "6a59d39721c79a99417404cea6a4be26bc021968",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ZFLean\nVTrelat/ZFLean\nA Lean 4 framework for set-theoretic mathematics\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.33.0\nrepo https://github.com/VTrelat/ZFLean\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=11\nupdated updated=2026-11-24T09:37:47Z",
+  "defs": [
+    "ZFLean",
+    "VTrelat/ZFLean"
+  ]
+}

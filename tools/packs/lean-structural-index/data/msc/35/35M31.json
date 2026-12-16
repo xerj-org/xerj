@@ -1,0 +1,14 @@
+{
+  "id": "msc:35M31",
+  "name": "35M31 Initial value problems for mixed-type systems of PDEs",
+  "code": "35M31",
+  "level": "five",
+  "parent": "35Mxx",
+  "top": "35",
+  "text": "Initial value problems for mixed-type systems of PDEs",
+  "description": "Initial value problems for mixed-type systems of PDEs",
+  "body": "35M31\nInitial value problems for mixed-type systems of PDEs\nInitial value problems for mixed-type systems of PDEs",
+  "defs": [
+    "35M31"
+  ]
+}

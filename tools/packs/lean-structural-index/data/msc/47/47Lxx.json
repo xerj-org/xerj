@@ -1,0 +1,14 @@
+{
+  "id": "msc:47Lxx",
+  "name": "47Lxx Linear spaces and algebras of operators",
+  "code": "47Lxx",
+  "level": "three",
+  "parent": "47-XX",
+  "top": "47",
+  "text": "Linear spaces and algebras of operators",
+  "description": "Linear spaces and algebras of operators [See also 46Lxx]",
+  "body": "47Lxx\nLinear spaces and algebras of operators\nLinear spaces and algebras of operators [See also 46Lxx]",
+  "defs": [
+    "47Lxx"
+  ]
+}

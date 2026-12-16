@@ -1,0 +1,14 @@
+{
+  "id": "msc:32A20",
+  "name": "32A20 Meromorphic functions of several complex variables",
+  "code": "32A20",
+  "level": "five",
+  "parent": "32Axx",
+  "top": "32",
+  "text": "Meromorphic functions of several complex variables",
+  "description": "Meromorphic functions of several complex variables",
+  "body": "32A20\nMeromorphic functions of several complex variables\nMeromorphic functions of several complex variables",
+  "defs": [
+    "32A20"
+  ]
+}

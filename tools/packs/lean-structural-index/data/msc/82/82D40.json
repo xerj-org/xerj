@@ -1,0 +1,14 @@
+{
+  "id": "msc:82D40",
+  "name": "82D40 Statistical mechanics of magnetic materials",
+  "code": "82D40",
+  "level": "five",
+  "parent": "82Dxx",
+  "top": "82",
+  "text": "Statistical mechanics of magnetic materials",
+  "description": "Statistical mechanics of magnetic materials",
+  "body": "82D40\nStatistical mechanics of magnetic materials\nStatistical mechanics of magnetic materials",
+  "defs": [
+    "82D40"
+  ]
+}

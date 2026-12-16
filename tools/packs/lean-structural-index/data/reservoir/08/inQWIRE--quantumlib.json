@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:inQWIRE/quantumlib",
+  "name": "quantumlib",
+  "owner": "inQWIRE",
+  "full_name": "inQWIRE/quantumlib",
+  "repo_url": "https://github.com/inQWIRE/LeanQuantum",
+  "git_url": "https://github.com/inQWIRE/LeanQuantum",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A Quantum Computing Library in LEAN",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=28",
+  "created_at_text": "created=2025-01-13T19:35:16Z",
+  "updated_at_text": "updated=2026-11-11T23:45:37Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.30.0-rc2",
+  "revision": "44fc4eb1f4ba512e659deacd3468fda0a764d162",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "quantumlib\ninQWIRE/quantumlib\nA Quantum Computing Library in LEAN\nlicense MIT\ntoolchain leanprover/lean4:v4.30.0-rc2\nrepo https://github.com/inQWIRE/LeanQuantum\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=28\nupdated updated=2026-11-11T23:45:37Z",
+  "defs": [
+    "quantumlib",
+    "inQWIRE/quantumlib"
+  ]
+}

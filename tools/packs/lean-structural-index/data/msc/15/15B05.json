@@ -1,0 +1,14 @@
+{
+  "id": "msc:15B05",
+  "name": "15B05 Toeplitz, Cauchy, and related matrices",
+  "code": "15B05",
+  "level": "five",
+  "parent": "15Bxx",
+  "top": "15",
+  "text": "Toeplitz, Cauchy, and related matrices",
+  "description": "Toeplitz, Cauchy, and related matrices",
+  "body": "15B05\nToeplitz, Cauchy, and related matrices\nToeplitz, Cauchy, and related matrices",
+  "defs": [
+    "15B05"
+  ]
+}

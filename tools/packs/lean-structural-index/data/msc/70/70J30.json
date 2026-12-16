@@ -1,0 +1,14 @@
+{
+  "id": "msc:70J30",
+  "name": "70J30 Free motions in linear vibration theory",
+  "code": "70J30",
+  "level": "five",
+  "parent": "70Jxx",
+  "top": "70",
+  "text": "Free motions in linear vibration theory",
+  "description": "Free motions in linear vibration theory",
+  "body": "70J30\nFree motions in linear vibration theory\nFree motions in linear vibration theory",
+  "defs": [
+    "70J30"
+  ]
+}

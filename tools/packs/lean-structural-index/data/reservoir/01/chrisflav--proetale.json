@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:chrisflav/proetale",
+  "name": "proetale",
+  "owner": "chrisflav",
+  "full_name": "chrisflav/proetale",
+  "repo_url": "https://github.com/chrisflav/proetale",
+  "git_url": "https://github.com/chrisflav/proetale",
+  "default_branch": "master",
+  "homepage": "https://chrisflav.github.io/proetale/blueprint/",
+  "description": "Proétale cohomology in Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=18",
+  "created_at_text": "created=2025-05-03T09:30:08Z",
+  "updated_at_text": "updated=2026-11-23T19:21:16Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.30.0",
+  "revision": "c815a07678fc5937809e6d4c8af78a107b064056",
+  "dependencies": [
+    "upstreamer@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "proetale\nchrisflav/proetale\nProétale cohomology in Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.30.0\nrepo https://github.com/chrisflav/proetale\nkeywords math\nmsc \ndependencies upstreamer@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=18\nupdated updated=2026-11-23T19:21:16Z",
+  "defs": [
+    "proetale",
+    "chrisflav/proetale"
+  ]
+}

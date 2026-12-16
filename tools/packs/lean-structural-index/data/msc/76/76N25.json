@@ -1,0 +1,14 @@
+{
+  "id": "msc:76N25",
+  "name": "76N25 Flow control and optimization for compressible fluids and gas dynamics",
+  "code": "76N25",
+  "level": "five",
+  "parent": "76Nxx",
+  "top": "76",
+  "text": "Flow control and optimization for compressible fluids and gas dynamics",
+  "description": "Flow control and optimization for compressible fluids and gas dynamics",
+  "body": "76N25\nFlow control and optimization for compressible fluids and gas dynamics\nFlow control and optimization for compressible fluids and gas dynamics",
+  "defs": [
+    "76N25"
+  ]
+}

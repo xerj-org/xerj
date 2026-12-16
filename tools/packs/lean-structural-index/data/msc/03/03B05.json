@@ -1,0 +1,14 @@
+{
+  "id": "msc:03B05",
+  "name": "03B05 Classical propositional logic",
+  "code": "03B05",
+  "level": "five",
+  "parent": "03Bxx",
+  "top": "03",
+  "text": "Classical propositional logic",
+  "description": "Classical propositional logic",
+  "body": "03B05\nClassical propositional logic\nClassical propositional logic",
+  "defs": [
+    "03B05"
+  ]
+}

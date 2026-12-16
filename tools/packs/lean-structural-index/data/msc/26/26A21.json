@@ -1,0 +1,14 @@
+{
+  "id": "msc:26A21",
+  "name": "26A21 Classification of real functions; Baire classification of sets and functions",
+  "code": "26A21",
+  "level": "five",
+  "parent": "26Axx",
+  "top": "26",
+  "text": "Classification of real functions; Baire classification of sets and functions",
+  "description": "Classification of real functions; Baire classification of sets and functions [See also 03E15, 28A05, 54C50, 54H05]",
+  "body": "26A21\nClassification of real functions; Baire classification of sets and functions\nClassification of real functions; Baire classification of sets and functions [See also 03E15, 28A05, 54C50, 54H05]",
+  "defs": [
+    "26A21"
+  ]
+}

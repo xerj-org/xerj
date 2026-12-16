@@ -1,0 +1,14 @@
+{
+  "id": "msc:46Gxx",
+  "name": "46Gxx Measures, integration, derivative, holomorphy (all involving infinite-dimensional spaces)",
+  "code": "46Gxx",
+  "level": "three",
+  "parent": "46-XX",
+  "top": "46",
+  "text": "Measures, integration, derivative, holomorphy (all involving infinite-dimensional spaces)",
+  "description": "Measures, integration, derivative, holomorphy (all involving infinite-dimensional spaces) [See also 28-XX, 46Txx]",
+  "body": "46Gxx\nMeasures, integration, derivative, holomorphy (all involving infinite-dimensional spaces)\nMeasures, integration, derivative, holomorphy (all involving infinite-dimensional spaces) [See also 28-XX, 46Txx]",
+  "defs": [
+    "46Gxx"
+  ]
+}

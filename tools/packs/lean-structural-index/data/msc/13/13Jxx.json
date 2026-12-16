@@ -1,0 +1,14 @@
+{
+  "id": "msc:13Jxx",
+  "name": "13Jxx Topological rings and modules",
+  "code": "13Jxx",
+  "level": "three",
+  "parent": "13-XX",
+  "top": "13",
+  "text": "Topological rings and modules",
+  "description": "Topological rings and modules [See also 16W60, 16W80]",
+  "body": "13Jxx\nTopological rings and modules\nTopological rings and modules [See also 16W60, 16W80]",
+  "defs": [
+    "13Jxx"
+  ]
+}

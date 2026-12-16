@@ -1,0 +1,14 @@
+{
+  "id": "msc:70F35",
+  "name": "70F35 Collision of rigid or pseudo-rigid bodies",
+  "code": "70F35",
+  "level": "five",
+  "parent": "70Fxx",
+  "top": "70",
+  "text": "Collision of rigid or pseudo-rigid bodies",
+  "description": "Collision of rigid or pseudo-rigid bodies",
+  "body": "70F35\nCollision of rigid or pseudo-rigid bodies\nCollision of rigid or pseudo-rigid bodies",
+  "defs": [
+    "70F35"
+  ]
+}

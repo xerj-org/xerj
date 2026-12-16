@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:nimarasekh/Formalization_SoSe25",
+  "name": "Formalization_SoSe25",
+  "owner": "nimarasekh",
+  "full_name": "nimarasekh/Formalization_SoSe25",
+  "repo_url": "https://github.com/nimarasekh/Formalization-SoSe25",
+  "git_url": "https://github.com/nimarasekh/Formalization-SoSe25",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Teaching Material for Course on Formalization Summer Semester 2025 at Uni Greifswald",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=19",
+  "created_at_text": "created=2025-03-04T20:54:21Z",
+  "updated_at_text": "updated=2026-04-10T20:25:40Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.22.0-rc3",
+  "revision": "e342dc9a92190f4da2e38e85b1b4755d21634ffe",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Formalization_SoSe25\nnimarasekh/Formalization_SoSe25\nTeaching Material for Course on Formalization Summer Semester 2025 at Uni Greifswald\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.22.0-rc3\nrepo https://github.com/nimarasekh/Formalization-SoSe25\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=19\nupdated updated=2026-04-10T20:25:40Z",
+  "defs": [
+    "Formalization_SoSe25",
+    "nimarasekh/Formalization_SoSe25"
+  ]
+}

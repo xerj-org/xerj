@@ -1,0 +1,14 @@
+{
+  "id": "msc:55P50",
+  "name": "55P50 String topology",
+  "code": "55P50",
+  "level": "five",
+  "parent": "55Pxx",
+  "top": "55",
+  "text": "String topology",
+  "description": "String topology",
+  "body": "55P50\nString topology\nString topology",
+  "defs": [
+    "55P50"
+  ]
+}

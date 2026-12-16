@@ -1,0 +1,14 @@
+{
+  "id": "msc:14K02",
+  "name": "14K02 Isogeny",
+  "code": "14K02",
+  "level": "five",
+  "parent": "14Kxx",
+  "top": "14",
+  "text": "Isogeny",
+  "description": "Isogeny",
+  "body": "14K02\nIsogeny\nIsogeny",
+  "defs": [
+    "14K02"
+  ]
+}

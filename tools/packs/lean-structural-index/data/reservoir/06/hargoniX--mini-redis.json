@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:hargoniX/mini-redis",
+  "name": "mini-redis",
+  "owner": "hargoniX",
+  "full_name": "hargoniX/mini-redis",
+  "repo_url": "https://github.com/hargoniX/mini-redis",
+  "git_url": "https://github.com/hargoniX/mini-redis",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "An implementation of mini-redis in Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2025-05-16T11:59:47Z",
+  "updated_at_text": "updated=2025-07-04T06:31:35Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4-pr-releases:pr-release-8003",
+  "revision": "312192dfaa8038e83edff933eec60d4885824a09",
+  "dependencies": [
+    "leanprover/Cli@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "mini-redis\nhargoniX/mini-redis\nAn implementation of mini-redis in Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4-pr-releases:pr-release-8003\nrepo https://github.com/hargoniX/mini-redis\nkeywords \nmsc \ndependencies leanprover/Cli@0.0.0\nstars stars=4\nupdated updated=2025-07-04T06:31:35Z",
+  "defs": [
+    "mini-redis",
+    "hargoniX/mini-redis"
+  ]
+}

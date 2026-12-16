@@ -1,0 +1,14 @@
+{
+  "id": "msc:65R30",
+  "name": "65R30 Numerical methods for ill-posed problems for integral equations",
+  "code": "65R30",
+  "level": "five",
+  "parent": "65Rxx",
+  "top": "65",
+  "text": "Numerical methods for ill-posed problems for integral equations",
+  "description": "Numerical methods for ill-posed problems for integral equations",
+  "body": "65R30\nNumerical methods for ill-posed problems for integral equations\nNumerical methods for ill-posed problems for integral equations",
+  "defs": [
+    "65R30"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:34B30",
+  "name": "34B30 Special ordinary differential equations (Mathieu, Hill, Bessel, etc.)",
+  "code": "34B30",
+  "level": "five",
+  "parent": "34Bxx",
+  "top": "34",
+  "text": "Special ordinary differential equations (Mathieu, Hill, Bessel, etc.)",
+  "description": "Special ordinary differential equations (Mathieu, Hill, Bessel, etc.)",
+  "body": "34B30\nSpecial ordinary differential equations (Mathieu, Hill, Bessel, etc.)\nSpecial ordinary differential equations (Mathieu, Hill, Bessel, etc.)",
+  "defs": [
+    "34B30"
+  ]
+}

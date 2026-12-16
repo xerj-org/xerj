@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:math-inc/FormalQualBench",
+  "name": "FormalQualBench",
+  "owner": "math-inc",
+  "full_name": "math-inc/FormalQualBench",
+  "repo_url": "https://github.com/math-inc/FormalQualBench",
+  "git_url": "https://github.com/math-inc/FormalQualBench",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=11",
+  "created_at_text": "created=2026-03-24T00:25:01Z",
+  "updated_at_text": "updated=2026-06-29T17:01:47Z",
+  "keywords": [
+    "math",
+    "benchmark"
+  ],
+  "version": "1.0.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "efaa113c6a00a79e92842ce541b407d7695d7699",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "FormalQualBench\nmath-inc/FormalQualBench\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/math-inc/FormalQualBench\nkeywords math benchmark\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=11\nupdated updated=2026-06-29T17:01:47Z",
+  "defs": [
+    "FormalQualBench",
+    "math-inc/FormalQualBench"
+  ]
+}

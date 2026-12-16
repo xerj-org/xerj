@@ -1,0 +1,14 @@
+{
+  "id": "msc:41A55",
+  "name": "41A55 Approximate quadratures",
+  "code": "41A55",
+  "level": "five",
+  "parent": "41Axx",
+  "top": "41",
+  "text": "Approximate quadratures",
+  "description": "Approximate quadratures",
+  "body": "41A55\nApproximate quadratures\nApproximate quadratures",
+  "defs": [
+    "41A55"
+  ]
+}

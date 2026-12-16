@@ -1,0 +1,14 @@
+{
+  "id": "msc:70A99",
+  "name": "70A99 Axiomatics, foundations",
+  "code": "70A99",
+  "level": "five",
+  "parent": "70Axx",
+  "top": "70",
+  "text": "Axiomatics, foundations",
+  "description": "None of the above, but in this section",
+  "body": "70A99\nAxiomatics, foundations\nNone of the above, but in this section",
+  "defs": [
+    "70A99"
+  ]
+}

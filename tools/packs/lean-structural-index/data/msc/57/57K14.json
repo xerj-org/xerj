@@ -1,0 +1,14 @@
+{
+  "id": "msc:57K14",
+  "name": "57K14 Knot polynomials",
+  "code": "57K14",
+  "level": "five",
+  "parent": "57Kxx",
+  "top": "57",
+  "text": "Knot polynomials",
+  "description": "Knot polynomials",
+  "body": "57K14\nKnot polynomials\nKnot polynomials",
+  "defs": [
+    "57K14"
+  ]
+}

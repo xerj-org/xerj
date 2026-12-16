@@ -1,0 +1,14 @@
+{
+  "id": "msc:55Rxx",
+  "name": "55Rxx Fiber spaces and bundles in algebraic topology",
+  "code": "55Rxx",
+  "level": "three",
+  "parent": "55-XX",
+  "top": "55",
+  "text": "Fiber spaces and bundles in algebraic topology",
+  "description": "Fiber spaces and bundles in algebraic topology [See also 18F15, 32Lxx, 46M20, 57R20, 57R22, 57R25]",
+  "body": "55Rxx\nFiber spaces and bundles in algebraic topology\nFiber spaces and bundles in algebraic topology [See also 18F15, 32Lxx, 46M20, 57R20, 57R22, 57R25]",
+  "defs": [
+    "55Rxx"
+  ]
+}

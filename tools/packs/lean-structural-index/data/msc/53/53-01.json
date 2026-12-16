@@ -1,0 +1,14 @@
+{
+  "id": "msc:53-01",
+  "name": "53-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to differential geometry",
+  "code": "53-01",
+  "level": "hyphen",
+  "parent": "53-XX",
+  "top": "53",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to differential geometry",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to differential geometry",
+  "body": "53-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to differential geometry\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to differential geometry",
+  "defs": [
+    "53-01"
+  ]
+}

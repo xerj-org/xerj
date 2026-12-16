@@ -1,0 +1,14 @@
+{
+  "id": "msc:57Q30",
+  "name": "57Q30 Engulfing",
+  "code": "57Q30",
+  "level": "five",
+  "parent": "57Qxx",
+  "top": "57",
+  "text": "Engulfing",
+  "description": "Engulfing",
+  "body": "57Q30\nEngulfing\nEngulfing",
+  "defs": [
+    "57Q30"
+  ]
+}

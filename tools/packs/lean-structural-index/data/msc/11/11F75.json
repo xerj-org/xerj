@@ -1,0 +1,14 @@
+{
+  "id": "msc:11F75",
+  "name": "11F75 Cohomology of arithmetic groups",
+  "code": "11F75",
+  "level": "five",
+  "parent": "11Fxx",
+  "top": "11",
+  "text": "Cohomology of arithmetic groups",
+  "description": "Cohomology of arithmetic groups",
+  "body": "11F75\nCohomology of arithmetic groups\nCohomology of arithmetic groups",
+  "defs": [
+    "11F75"
+  ]
+}

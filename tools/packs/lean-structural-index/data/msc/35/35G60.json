@@ -1,0 +1,14 @@
+{
+  "id": "msc:35G60",
+  "name": "35G60 Boundary value problems for systems of nonlinear higher-order PDEs",
+  "code": "35G60",
+  "level": "five",
+  "parent": "35Gxx",
+  "top": "35",
+  "text": "Boundary value problems for systems of nonlinear higher-order PDEs",
+  "description": "Boundary value problems for systems of nonlinear higher-order PDEs",
+  "body": "35G60\nBoundary value problems for systems of nonlinear higher-order PDEs\nBoundary value problems for systems of nonlinear higher-order PDEs",
+  "defs": [
+    "35G60"
+  ]
+}

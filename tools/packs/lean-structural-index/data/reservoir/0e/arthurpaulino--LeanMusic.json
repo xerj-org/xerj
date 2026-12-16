@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:arthurpaulino/LeanMusic",
+  "name": "LeanMusic",
+  "owner": "arthurpaulino",
+  "full_name": "arthurpaulino/LeanMusic",
+  "repo_url": "https://github.com/arthurpaulino/LeanMusic",
+  "git_url": "https://github.com/arthurpaulino/LeanMusic",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=9",
+  "created_at_text": "created=2021-12-30T03:40:12Z",
+  "updated_at_text": "updated=2025-10-01T09:28:43Z",
+  "keywords": [
+    "music-theory"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2021-12-28",
+  "revision": "aac6cdc34fd7cc950898a150816ef2a505dc7fda",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanMusic\narthurpaulino/LeanMusic\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:nightly-2021-12-28\nrepo https://github.com/arthurpaulino/LeanMusic\nkeywords music-theory\nmsc \ndependencies \nstars stars=9\nupdated updated=2025-10-01T09:28:43Z",
+  "defs": [
+    "LeanMusic",
+    "arthurpaulino/LeanMusic"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:46-XX",
+  "name": "46-XX Functional analysis",
+  "code": "46-XX",
+  "level": "top",
+  "parent": "",
+  "top": "46",
+  "text": "Functional analysis",
+  "description": "Functional analysis \\{For manifolds modeled on topological linear spaces, see 57Nxx, 58Bxx\\}",
+  "body": "46-XX\nFunctional analysis\nFunctional analysis \\{For manifolds modeled on topological linear spaces, see 57Nxx, 58Bxx\\}",
+  "defs": [
+    "46-XX"
+  ]
+}

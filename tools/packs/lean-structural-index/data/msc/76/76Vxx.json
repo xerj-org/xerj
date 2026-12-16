@@ -1,0 +1,14 @@
+{
+  "id": "msc:76Vxx",
+  "name": "76Vxx Reaction effects in flows",
+  "code": "76Vxx",
+  "level": "three",
+  "parent": "76-XX",
+  "top": "76",
+  "text": "Reaction effects in flows",
+  "description": "Reaction effects in flows [See also 80A32]",
+  "body": "76Vxx\nReaction effects in flows\nReaction effects in flows [See also 80A32]",
+  "defs": [
+    "76Vxx"
+  ]
+}

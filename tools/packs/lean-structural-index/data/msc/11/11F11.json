@@ -1,0 +1,14 @@
+{
+  "id": "msc:11F11",
+  "name": "11F11 Holomorphic modular forms of integral weight",
+  "code": "11F11",
+  "level": "five",
+  "parent": "11Fxx",
+  "top": "11",
+  "text": "Holomorphic modular forms of integral weight",
+  "description": "Holomorphic modular forms of integral weight",
+  "body": "11F11\nHolomorphic modular forms of integral weight\nHolomorphic modular forms of integral weight",
+  "defs": [
+    "11F11"
+  ]
+}

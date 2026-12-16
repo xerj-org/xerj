@@ -1,0 +1,14 @@
+{
+  "id": "msc:62F15",
+  "name": "62F15 Bayesian inference",
+  "code": "62F15",
+  "level": "five",
+  "parent": "62Fxx",
+  "top": "62",
+  "text": "Bayesian inference",
+  "description": "Bayesian inference",
+  "body": "62F15\nBayesian inference\nBayesian inference",
+  "defs": [
+    "62F15"
+  ]
+}

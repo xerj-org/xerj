@@ -1,0 +1,14 @@
+{
+  "id": "msc:47J05",
+  "name": "47J05 Equations involving nonlinear operators (general)",
+  "code": "47J05",
+  "level": "five",
+  "parent": "47Jxx",
+  "top": "47",
+  "text": "Equations involving nonlinear operators (general)",
+  "description": "Equations involving nonlinear operators (general) [See also 47H10, 47J25]",
+  "body": "47J05\nEquations involving nonlinear operators (general)\nEquations involving nonlinear operators (general) [See also 47H10, 47J25]",
+  "defs": [
+    "47J05"
+  ]
+}

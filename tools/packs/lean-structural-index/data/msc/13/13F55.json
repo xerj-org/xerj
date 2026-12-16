@@ -1,0 +1,14 @@
+{
+  "id": "msc:13F55",
+  "name": "13F55 Commutative rings defined by monomial ideals; Stanley-Reisner face rings; simplicial complexes",
+  "code": "13F55",
+  "level": "five",
+  "parent": "13Fxx",
+  "top": "13",
+  "text": "Commutative rings defined by monomial ideals; Stanley-Reisner face rings; simplicial complexes",
+  "description": "Commutative rings defined by monomial ideals; Stanley-Reisner face rings; simplicial complexes [See also 55U10]",
+  "body": "13F55\nCommutative rings defined by monomial ideals; Stanley-Reisner face rings; simplicial complexes\nCommutative rings defined by monomial ideals; Stanley-Reisner face rings; simplicial complexes [See also 55U10]",
+  "defs": [
+    "13F55"
+  ]
+}

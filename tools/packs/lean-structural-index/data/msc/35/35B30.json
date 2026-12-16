@@ -1,0 +1,14 @@
+{
+  "id": "msc:35B30",
+  "name": "35B30 Dependence of solutions to PDEs on initial and/or boundary data and/or on parameters of PDEs",
+  "code": "35B30",
+  "level": "five",
+  "parent": "35Bxx",
+  "top": "35",
+  "text": "Dependence of solutions to PDEs on initial and/or boundary data and/or on parameters of PDEs",
+  "description": "Dependence of solutions to PDEs on initial and/or boundary data and/or on parameters of PDEs [See also 37Cxx]",
+  "body": "35B30\nDependence of solutions to PDEs on initial and/or boundary data and/or on parameters of PDEs\nDependence of solutions to PDEs on initial and/or boundary data and/or on parameters of PDEs [See also 37Cxx]",
+  "defs": [
+    "35B30"
+  ]
+}

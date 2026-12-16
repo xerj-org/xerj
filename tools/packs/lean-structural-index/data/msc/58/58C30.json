@@ -1,0 +1,14 @@
+{
+  "id": "msc:58C30",
+  "name": "58C30 Fixed-point theorems on manifolds",
+  "code": "58C30",
+  "level": "five",
+  "parent": "58Cxx",
+  "top": "58",
+  "text": "Fixed-point theorems on manifolds",
+  "description": "Fixed-point theorems on manifolds [See also 47H10]",
+  "body": "58C30\nFixed-point theorems on manifolds\nFixed-point theorems on manifolds [See also 47H10]",
+  "defs": [
+    "58C30"
+  ]
+}

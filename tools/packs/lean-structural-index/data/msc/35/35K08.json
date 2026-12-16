@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K08",
+  "name": "35K08 Heat kernel",
+  "code": "35K08",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Heat kernel",
+  "description": "Heat kernel",
+  "body": "35K08\nHeat kernel\nHeat kernel",
+  "defs": [
+    "35K08"
+  ]
+}

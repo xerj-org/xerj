@@ -1,0 +1,14 @@
+{
+  "id": "msc:13D15",
+  "name": "13D15 Grothendieck groups, \\(K\\)-theory and commutative rings",
+  "code": "13D15",
+  "level": "five",
+  "parent": "13Dxx",
+  "top": "13",
+  "text": "Grothendieck groups, \\(K\\)-theory and commutative rings",
+  "description": "Grothendieck groups, \\(K\\)-theory and commutative rings [See also 14C35, 18F30, 19Axx, 19D50]",
+  "body": "13D15\nGrothendieck groups, \\(K\\)-theory and commutative rings\nGrothendieck groups, \\(K\\)-theory and commutative rings [See also 14C35, 18F30, 19Axx, 19D50]",
+  "defs": [
+    "13D15"
+  ]
+}

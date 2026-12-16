@@ -1,0 +1,14 @@
+{
+  "id": "msc:57N37",
+  "name": "57N37 Isotopy and pseudo-isotopy",
+  "code": "57N37",
+  "level": "five",
+  "parent": "57Nxx",
+  "top": "57",
+  "text": "Isotopy and pseudo-isotopy",
+  "description": "Isotopy and pseudo-isotopy",
+  "body": "57N37\nIsotopy and pseudo-isotopy\nIsotopy and pseudo-isotopy",
+  "defs": [
+    "57N37"
+  ]
+}

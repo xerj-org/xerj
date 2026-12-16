@@ -1,0 +1,14 @@
+{
+  "id": "msc:76Txx",
+  "name": "76Txx Multiphase and multicomponent flows",
+  "code": "76Txx",
+  "level": "three",
+  "parent": "76-XX",
+  "top": "76",
+  "text": "Multiphase and multicomponent flows",
+  "description": "Multiphase and multicomponent flows",
+  "body": "76Txx\nMultiphase and multicomponent flows\nMultiphase and multicomponent flows",
+  "defs": [
+    "76Txx"
+  ]
+}

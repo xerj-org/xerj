@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:leanprover/versowebcomponents",
+  "name": "versowebcomponents",
+  "owner": "leanprover",
+  "full_name": "leanprover/versowebcomponents",
+  "repo_url": "https://github.com/leanprover/verso-web-components",
+  "git_url": "https://github.com/leanprover/verso-web-components",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A collection of reusable components from the Lean website designed build related sites with the same look and feel.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2025-11-10T21:30:22Z",
+  "updated_at_text": "updated=2026-09-17T12:53:17Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0-rc2",
+  "revision": "0ec0c6511ed1db829f9f2f347174de34826250ea",
+  "dependencies": [
+    "subverso@0.0.0",
+    "verso@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=4",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "versowebcomponents\nleanprover/versowebcomponents\nA collection of reusable components from the Lean website designed build related sites with the same look and feel.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0-rc2\nrepo https://github.com/leanprover/verso-web-components\nkeywords \nmsc \ndependencies subverso@0.0.0 verso@0.0.0\nstars stars=3\nupdated updated=2026-09-17T12:53:17Z",
+  "defs": [
+    "versowebcomponents",
+    "leanprover/versowebcomponents"
+  ]
+}

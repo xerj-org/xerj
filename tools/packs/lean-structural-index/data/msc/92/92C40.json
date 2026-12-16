@@ -1,0 +1,14 @@
+{
+  "id": "msc:92C40",
+  "name": "92C40 Biochemistry, molecular biology",
+  "code": "92C40",
+  "level": "five",
+  "parent": "92Cxx",
+  "top": "92",
+  "text": "Biochemistry, molecular biology",
+  "description": "Biochemistry, molecular biology",
+  "body": "92C40\nBiochemistry, molecular biology\nBiochemistry, molecular biology",
+  "defs": [
+    "92C40"
+  ]
+}

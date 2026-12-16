@@ -1,0 +1,14 @@
+{
+  "id": "msc:40Exx",
+  "name": "40Exx Inversion theorems",
+  "code": "40Exx",
+  "level": "three",
+  "parent": "40-XX",
+  "top": "40",
+  "text": "Inversion theorems",
+  "description": "Inversion theorems",
+  "body": "40Exx\nInversion theorems\nInversion theorems",
+  "defs": [
+    "40Exx"
+  ]
+}

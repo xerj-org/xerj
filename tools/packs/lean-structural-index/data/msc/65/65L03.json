@@ -1,0 +1,14 @@
+{
+  "id": "msc:65L03",
+  "name": "65L03 Numerical methods for functional-differential equations",
+  "code": "65L03",
+  "level": "five",
+  "parent": "65Lxx",
+  "top": "65",
+  "text": "Numerical methods for functional-differential equations",
+  "description": "Numerical methods for functional-differential equations",
+  "body": "65L03\nNumerical methods for functional-differential equations\nNumerical methods for functional-differential equations",
+  "defs": [
+    "65L03"
+  ]
+}

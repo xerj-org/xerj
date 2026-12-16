@@ -1,0 +1,14 @@
+{
+  "id": "msc:76T17",
+  "name": "76T17 Two gas multicomponent flows",
+  "code": "76T17",
+  "level": "five",
+  "parent": "76Txx",
+  "top": "76",
+  "text": "Two gas multicomponent flows",
+  "description": "Two gas multicomponent flows",
+  "body": "76T17\nTwo gas multicomponent flows\nTwo gas multicomponent flows",
+  "defs": [
+    "76T17"
+  ]
+}

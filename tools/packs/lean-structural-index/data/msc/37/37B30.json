@@ -1,0 +1,14 @@
+{
+  "id": "msc:37B30",
+  "name": "37B30 Index theory for dynamical systems, Morse-Conley indices",
+  "code": "37B30",
+  "level": "five",
+  "parent": "37Bxx",
+  "top": "37",
+  "text": "Index theory for dynamical systems, Morse-Conley indices",
+  "description": "Index theory for dynamical systems, Morse-Conley indices",
+  "body": "37B30\nIndex theory for dynamical systems, Morse-Conley indices\nIndex theory for dynamical systems, Morse-Conley indices",
+  "defs": [
+    "37B30"
+  ]
+}

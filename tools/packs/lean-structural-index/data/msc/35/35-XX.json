@@ -1,0 +1,14 @@
+{
+  "id": "msc:35-XX",
+  "name": "35-XX Partial differential equations",
+  "code": "35-XX",
+  "level": "top",
+  "parent": "",
+  "top": "35",
+  "text": "Partial differential equations",
+  "description": "Partial differential equations",
+  "body": "35-XX\nPartial differential equations\nPartial differential equations",
+  "defs": [
+    "35-XX"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:74S10",
+  "name": "74S10 Finite volume methods applied to problems in solid mechanics",
+  "code": "74S10",
+  "level": "five",
+  "parent": "74Sxx",
+  "top": "74",
+  "text": "Finite volume methods applied to problems in solid mechanics",
+  "description": "Finite volume methods applied to problems in solid mechanics",
+  "body": "74S10\nFinite volume methods applied to problems in solid mechanics\nFinite volume methods applied to problems in solid mechanics",
+  "defs": [
+    "74S10"
+  ]
+}

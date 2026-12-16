@@ -1,0 +1,14 @@
+{
+  "id": "msc:94C99",
+  "name": "94C99 Circuits, networks",
+  "code": "94C99",
+  "level": "five",
+  "parent": "94Cxx",
+  "top": "94",
+  "text": "Circuits, networks",
+  "description": "None of the above, but in this section",
+  "body": "94C99\nCircuits, networks\nNone of the above, but in this section",
+  "defs": [
+    "94C99"
+  ]
+}

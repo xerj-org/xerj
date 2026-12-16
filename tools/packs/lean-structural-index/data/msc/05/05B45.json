@@ -1,0 +1,14 @@
+{
+  "id": "msc:05B45",
+  "name": "05B45 Combinatorial aspects of tessellation and tiling problems",
+  "code": "05B45",
+  "level": "five",
+  "parent": "05Bxx",
+  "top": "05",
+  "text": "Combinatorial aspects of tessellation and tiling problems",
+  "description": "Combinatorial aspects of tessellation and tiling problems [See also 52C20, 52C22]",
+  "body": "05B45\nCombinatorial aspects of tessellation and tiling problems\nCombinatorial aspects of tessellation and tiling problems [See also 52C20, 52C22]",
+  "defs": [
+    "05B45"
+  ]
+}

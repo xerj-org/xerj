@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:gdncc/cryptography",
+  "name": "cryptography",
+  "owner": "gdncc",
+  "full_name": "gdncc/cryptography",
+  "repo_url": "https://github.com/gdncc/Cryptography",
+  "git_url": "https://github.com/gdncc/Cryptography",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean 4 programming language and theorem prover cryptography experiments",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=11",
+  "created_at_text": "created=2024-10-21T20:22:06Z",
+  "updated_at_text": "updated=2026-11-06T08:00:48Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.27.0",
+  "revision": "883139dc0cd152a0f6f219b23aae35cbf6d67223",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "cryptography\ngdncc/cryptography\nLean 4 programming language and theorem prover cryptography experiments\nlicense MIT\ntoolchain leanprover/lean4:v4.27.0\nrepo https://github.com/gdncc/Cryptography\nkeywords \nmsc \ndependencies \nstars stars=11\nupdated updated=2026-11-06T08:00:48Z",
+  "defs": [
+    "cryptography",
+    "gdncc/cryptography"
+  ]
+}

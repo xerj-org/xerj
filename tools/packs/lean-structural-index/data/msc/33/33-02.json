@@ -1,0 +1,14 @@
+{
+  "id": "msc:33-02",
+  "name": "33-02 Research exposition (monographs, survey articles) pertaining to special functions",
+  "code": "33-02",
+  "level": "hyphen",
+  "parent": "33-XX",
+  "top": "33",
+  "text": "Research exposition (monographs, survey articles) pertaining to special functions",
+  "description": "Research exposition (monographs, survey articles) pertaining to special functions",
+  "body": "33-02\nResearch exposition (monographs, survey articles) pertaining to special functions\nResearch exposition (monographs, survey articles) pertaining to special functions",
+  "defs": [
+    "33-02"
+  ]
+}

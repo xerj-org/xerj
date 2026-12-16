@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:kckennylau/EllipticCurve",
+  "name": "EllipticCurve",
+  "owner": "kckennylau",
+  "full_name": "kckennylau/EllipticCurve",
+  "repo_url": "https://github.com/kckennylau/EllipticCurve",
+  "git_url": "https://github.com/kckennylau/EllipticCurve",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Towards a general definition of elliptic curve over schemes",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2025-07-06T19:56:07Z",
+  "updated_at_text": "updated=2025-11-04T10:57:09Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.25.0-rc2",
+  "revision": "2b319cc0cc5d7d057c239955a1d127e2da9b5754",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "EllipticCurve\nkckennylau/EllipticCurve\nTowards a general definition of elliptic curve over schemes\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.25.0-rc2\nrepo https://github.com/kckennylau/EllipticCurve\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2025-11-04T10:57:09Z",
+  "defs": [
+    "EllipticCurve",
+    "kckennylau/EllipticCurve"
+  ]
+}

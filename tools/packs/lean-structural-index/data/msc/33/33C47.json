@@ -1,0 +1,14 @@
+{
+  "id": "msc:33C47",
+  "name": "33C47 Other special orthogonal polynomials and functions",
+  "code": "33C47",
+  "level": "five",
+  "parent": "33Cxx",
+  "top": "33",
+  "text": "Other special orthogonal polynomials and functions",
+  "description": "Other special orthogonal polynomials and functions",
+  "body": "33C47\nOther special orthogonal polynomials and functions\nOther special orthogonal polynomials and functions",
+  "defs": [
+    "33C47"
+  ]
+}

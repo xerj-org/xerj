@@ -1,0 +1,14 @@
+{
+  "id": "msc:42A05",
+  "name": "42A05 Trigonometric polynomials, inequalities, extremal problems",
+  "code": "42A05",
+  "level": "five",
+  "parent": "42Axx",
+  "top": "42",
+  "text": "Trigonometric polynomials, inequalities, extremal problems",
+  "description": "Trigonometric polynomials, inequalities, extremal problems",
+  "body": "42A05\nTrigonometric polynomials, inequalities, extremal problems\nTrigonometric polynomials, inequalities, extremal problems",
+  "defs": [
+    "42A05"
+  ]
+}

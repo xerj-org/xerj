@@ -1,0 +1,14 @@
+{
+  "id": "msc:28E10",
+  "name": "28E10 Fuzzy measure theory",
+  "code": "28E10",
+  "level": "five",
+  "parent": "28Exx",
+  "top": "28",
+  "text": "Fuzzy measure theory",
+  "description": "Fuzzy measure theory [See also 03E72, 26E50, 94D05]",
+  "body": "28E10\nFuzzy measure theory\nFuzzy measure theory [See also 03E72, 26E50, 94D05]",
+  "defs": [
+    "28E10"
+  ]
+}

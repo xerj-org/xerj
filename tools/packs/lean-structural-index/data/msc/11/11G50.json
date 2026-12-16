@@ -1,0 +1,14 @@
+{
+  "id": "msc:11G50",
+  "name": "11G50 Heights",
+  "code": "11G50",
+  "level": "five",
+  "parent": "11Gxx",
+  "top": "11",
+  "text": "Heights",
+  "description": "Heights [See also 14G40, 37P30]",
+  "body": "11G50\nHeights\nHeights [See also 14G40, 37P30]",
+  "defs": [
+    "11G50"
+  ]
+}

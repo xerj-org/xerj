@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:andrejbauer/partial-combinatory-algebras",
+  "name": "partial-combinatory-algebras",
+  "owner": "andrejbauer",
+  "full_name": "andrejbauer/partial-combinatory-algebras",
+  "repo_url": "https://github.com/andrejbauer/partial-combinatory-algebras",
+  "git_url": "https://github.com/andrejbauer/partial-combinatory-algebras",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A Lean 4 formalization of partial combinatory algebras.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=15",
+  "created_at_text": "created=2024-11-09T10:51:11Z",
+  "updated_at_text": "updated=2026-08-08T19:07:53Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.15.0-rc1",
+  "revision": "8a97af138268bfe1a3bd0e2e21333bd70d14c4ee",
+  "dependencies": [
+    "doc-gen4@0.0.0",
+    "checkdecls@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=11",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "partial-combinatory-algebras\nandrejbauer/partial-combinatory-algebras\nA Lean 4 formalization of partial combinatory algebras.\nlicense MIT\ntoolchain leanprover/lean4:v4.15.0-rc1\nrepo https://github.com/andrejbauer/partial-combinatory-algebras\nkeywords \nmsc \ndependencies doc-gen4@0.0.0 checkdecls@0.0.0 mathlib@0.0.0\nstars stars=15\nupdated updated=2026-08-08T19:07:53Z",
+  "defs": [
+    "partial-combinatory-algebras",
+    "andrejbauer/partial-combinatory-algebras"
+  ]
+}

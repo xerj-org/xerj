@@ -1,0 +1,14 @@
+{
+  "id": "msc:76N17",
+  "name": "76N17 Viscous-inviscid interaction for compressible fluids and gas dynamics",
+  "code": "76N17",
+  "level": "five",
+  "parent": "76Nxx",
+  "top": "76",
+  "text": "Viscous-inviscid interaction for compressible fluids and gas dynamics",
+  "description": "Viscous-inviscid interaction for compressible fluids and gas dynamics",
+  "body": "76N17\nViscous-inviscid interaction for compressible fluids and gas dynamics\nViscous-inviscid interaction for compressible fluids and gas dynamics",
+  "defs": [
+    "76N17"
+  ]
+}

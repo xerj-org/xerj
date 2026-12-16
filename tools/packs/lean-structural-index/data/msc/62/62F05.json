@@ -1,0 +1,14 @@
+{
+  "id": "msc:62F05",
+  "name": "62F05 Asymptotic properties of parametric tests",
+  "code": "62F05",
+  "level": "five",
+  "parent": "62Fxx",
+  "top": "62",
+  "text": "Asymptotic properties of parametric tests",
+  "description": "Asymptotic properties of parametric tests",
+  "body": "62F05\nAsymptotic properties of parametric tests\nAsymptotic properties of parametric tests",
+  "defs": [
+    "62F05"
+  ]
+}

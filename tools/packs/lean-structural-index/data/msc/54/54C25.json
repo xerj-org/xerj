@@ -1,0 +1,14 @@
+{
+  "id": "msc:54C25",
+  "name": "54C25 Embedding",
+  "code": "54C25",
+  "level": "five",
+  "parent": "54Cxx",
+  "top": "54",
+  "text": "Embedding",
+  "description": "Embedding",
+  "body": "54C25\nEmbedding\nEmbedding",
+  "defs": [
+    "54C25"
+  ]
+}

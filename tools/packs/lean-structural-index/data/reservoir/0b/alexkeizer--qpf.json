@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:alexkeizer/qpf",
+  "name": "qpf",
+  "owner": "alexkeizer",
+  "full_name": "alexkeizer/qpf",
+  "repo_url": "https://github.com/alexkeizer/QPFTypes",
+  "git_url": "https://github.com/alexkeizer/QPFTypes",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A WIP definitional (co)datatype package for Lean4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=56",
+  "created_at_text": "created=2022-03-15T14:48:15Z",
+  "updated_at_text": "updated=2026-11-18T22:31:06Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.25.0",
+  "revision": "5b5dd4f83121662838b99d129b92f632f263c508",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "qpf\nalexkeizer/qpf\nA WIP definitional (co)datatype package for Lean4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.25.0\nrepo https://github.com/alexkeizer/QPFTypes\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=56\nupdated updated=2026-11-18T22:31:06Z",
+  "defs": [
+    "qpf",
+    "alexkeizer/qpf"
+  ]
+}

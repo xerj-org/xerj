@@ -1,0 +1,14 @@
+{
+  "id": "msc:33D99",
+  "name": "33D99 Basic hypergeometric functions",
+  "code": "33D99",
+  "level": "five",
+  "parent": "33Dxx",
+  "top": "33",
+  "text": "Basic hypergeometric functions",
+  "description": "None of the above, but in this section",
+  "body": "33D99\nBasic hypergeometric functions\nNone of the above, but in this section",
+  "defs": [
+    "33D99"
+  ]
+}

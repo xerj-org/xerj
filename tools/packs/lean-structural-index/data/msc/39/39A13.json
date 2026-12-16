@@ -1,0 +1,14 @@
+{
+  "id": "msc:39A13",
+  "name": "39A13 Difference equations, scaling (\\(q\\)-differences)",
+  "code": "39A13",
+  "level": "five",
+  "parent": "39Axx",
+  "top": "39",
+  "text": "Difference equations, scaling (\\(q\\)-differences)",
+  "description": "Difference equations, scaling (\\(q\\)-differences) [See also 33Dxx]",
+  "body": "39A13\nDifference equations, scaling (\\(q\\)-differences)\nDifference equations, scaling (\\(q\\)-differences) [See also 33Dxx]",
+  "defs": [
+    "39A13"
+  ]
+}

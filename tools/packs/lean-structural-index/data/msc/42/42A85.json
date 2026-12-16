@@ -1,0 +1,14 @@
+{
+  "id": "msc:42A85",
+  "name": "42A85 Convolution, factorization for one variable harmonic analysis",
+  "code": "42A85",
+  "level": "five",
+  "parent": "42Axx",
+  "top": "42",
+  "text": "Convolution, factorization for one variable harmonic analysis",
+  "description": "Convolution, factorization for one variable harmonic analysis",
+  "body": "42A85\nConvolution, factorization for one variable harmonic analysis\nConvolution, factorization for one variable harmonic analysis",
+  "defs": [
+    "42A85"
+  ]
+}

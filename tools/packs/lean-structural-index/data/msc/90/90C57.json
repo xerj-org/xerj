@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C57",
+  "name": "90C57 Polyhedral combinatorics, branch-and-bound, branch-and-cut",
+  "code": "90C57",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Polyhedral combinatorics, branch-and-bound, branch-and-cut",
+  "description": "Polyhedral combinatorics, branch-and-bound, branch-and-cut",
+  "body": "90C57\nPolyhedral combinatorics, branch-and-bound, branch-and-cut\nPolyhedral combinatorics, branch-and-bound, branch-and-cut",
+  "defs": [
+    "90C57"
+  ]
+}

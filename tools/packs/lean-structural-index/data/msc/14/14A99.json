@@ -1,0 +1,14 @@
+{
+  "id": "msc:14A99",
+  "name": "14A99 Foundations of algebraic geometry",
+  "code": "14A99",
+  "level": "five",
+  "parent": "14Axx",
+  "top": "14",
+  "text": "Foundations of algebraic geometry",
+  "description": "None of the above, but in this section",
+  "body": "14A99\nFoundations of algebraic geometry\nNone of the above, but in this section",
+  "defs": [
+    "14A99"
+  ]
+}

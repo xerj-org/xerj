@@ -1,0 +1,14 @@
+{
+  "id": "msc:34C11",
+  "name": "34C11 Growth and boundedness of solutions to ordinary differential equations",
+  "code": "34C11",
+  "level": "five",
+  "parent": "34Cxx",
+  "top": "34",
+  "text": "Growth and boundedness of solutions to ordinary differential equations",
+  "description": "Growth and boundedness of solutions to ordinary differential equations",
+  "body": "34C11\nGrowth and boundedness of solutions to ordinary differential equations\nGrowth and boundedness of solutions to ordinary differential equations",
+  "defs": [
+    "34C11"
+  ]
+}

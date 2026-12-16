@@ -1,0 +1,14 @@
+{
+  "id": "msc:65L80",
+  "name": "65L80 Numerical methods for differential-algebraic equations",
+  "code": "65L80",
+  "level": "five",
+  "parent": "65Lxx",
+  "top": "65",
+  "text": "Numerical methods for differential-algebraic equations",
+  "description": "Numerical methods for differential-algebraic equations",
+  "body": "65L80\nNumerical methods for differential-algebraic equations\nNumerical methods for differential-algebraic equations",
+  "defs": [
+    "65L80"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:leanprover-community/Game",
+  "name": "Game",
+  "owner": "leanprover-community",
+  "full_name": "leanprover-community/Game",
+  "repo_url": "https://github.com/leanprover-community/NNG4",
+  "git_url": "https://github.com/leanprover-community/NNG4",
+  "default_branch": "main",
+  "homepage": "https://adam.math.hhu.de",
+  "description": "Natural Number Game",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=416",
+  "created_at_text": "created=2023-04-25T16:28:58Z",
+  "updated_at_text": "updated=2026-11-30T19:02:25Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "revision": "6dfc8b9a46b1e6d7bf928b0e1c8fe86d9f377e37",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "hhu-adam/GameServer@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=9",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Game\nleanprover-community/Game\nNatural Number Game\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.36.0\nrepo https://github.com/leanprover-community/NNG4\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0 hhu-adam/GameServer@0.0.0\nstars stars=416\nupdated updated=2026-11-30T19:02:25Z",
+  "defs": [
+    "Game",
+    "leanprover-community/Game"
+  ]
+}

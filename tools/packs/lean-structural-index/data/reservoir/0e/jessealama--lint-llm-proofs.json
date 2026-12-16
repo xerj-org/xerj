@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:jessealama/lint-llm-proofs",
+  "name": "lint-llm-proofs",
+  "owner": "jessealama",
+  "full_name": "jessealama/lint-llm-proofs",
+  "repo_url": "https://github.com/jessealama/lint-llm-proofs",
+  "git_url": "https://github.com/jessealama/lint-llm-proofs",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean 4 linters for LLM-generated proof patterns",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-01-02T16:45:32Z",
+  "updated_at_text": "updated=2026-02-19T20:23:20Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.26.0",
+  "revision": "d1d57fbca40375c670790ff472ea34caad60586e",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lint-llm-proofs\njessealama/lint-llm-proofs\nLean 4 linters for LLM-generated proof patterns\nlicense MIT\ntoolchain leanprover/lean4:v4.26.0\nrepo https://github.com/jessealama/lint-llm-proofs\nkeywords \nmsc \ndependencies \nstars stars=2\nupdated updated=2026-02-19T20:23:20Z",
+  "defs": [
+    "lint-llm-proofs",
+    "jessealama/lint-llm-proofs"
+  ]
+}

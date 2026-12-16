@@ -1,0 +1,14 @@
+{
+  "id": "msc:53E30",
+  "name": "53E30 Flows related to complex manifolds (e.g., Kähler-Ricci flows, Chern-Ricci flows)",
+  "code": "53E30",
+  "level": "five",
+  "parent": "53Exx",
+  "top": "53",
+  "text": "Flows related to complex manifolds (e.g., Kähler-Ricci flows, Chern-Ricci flows)",
+  "description": "Flows related to complex manifolds (e.g., Kähler-Ricci flows, Chern-Ricci flows)",
+  "body": "53E30\nFlows related to complex manifolds (e.g., Kähler-Ricci flows, Chern-Ricci flows)\nFlows related to complex manifolds (e.g., Kähler-Ricci flows, Chern-Ricci flows)",
+  "defs": [
+    "53E30"
+  ]
+}

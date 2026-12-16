@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C43",
+  "name": "53C43 Differential geometric aspects of harmonic maps",
+  "code": "53C43",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Differential geometric aspects of harmonic maps",
+  "description": "Differential geometric aspects of harmonic maps [See also 58E20]",
+  "body": "53C43\nDifferential geometric aspects of harmonic maps\nDifferential geometric aspects of harmonic maps [See also 58E20]",
+  "defs": [
+    "53C43"
+  ]
+}

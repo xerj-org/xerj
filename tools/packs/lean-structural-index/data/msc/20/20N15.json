@@ -1,0 +1,14 @@
+{
+  "id": "msc:20N15",
+  "name": "20N15 \\(n\\)-ary systems \\((n\\ge 3)\\)",
+  "code": "20N15",
+  "level": "five",
+  "parent": "20Nxx",
+  "top": "20",
+  "text": "\\(n\\)-ary systems \\((n\\ge 3)\\)",
+  "description": "\\(n\\)-ary systems \\((n\\ge 3)\\)",
+  "body": "20N15\n\\(n\\)-ary systems \\((n\\ge 3)\\)\n\\(n\\)-ary systems \\((n\\ge 3)\\)",
+  "defs": [
+    "20N15"
+  ]
+}

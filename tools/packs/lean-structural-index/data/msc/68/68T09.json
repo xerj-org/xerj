@@ -1,0 +1,14 @@
+{
+  "id": "msc:68T09",
+  "name": "68T09 Computational aspects of data analysis and big data",
+  "code": "68T09",
+  "level": "five",
+  "parent": "68Txx",
+  "top": "68",
+  "text": "Computational aspects of data analysis and big data",
+  "description": "Computational aspects of data analysis and big data [See also 62R07] \\{For homological aspects, see 55N31\\}",
+  "body": "68T09\nComputational aspects of data analysis and big data\nComputational aspects of data analysis and big data [See also 62R07] \\{For homological aspects, see 55N31\\}",
+  "defs": [
+    "68T09"
+  ]
+}

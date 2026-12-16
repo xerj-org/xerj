@@ -1,0 +1,14 @@
+{
+  "id": "msc:37C79",
+  "name": "37C79 Symmetries and invariants of dynamical systems",
+  "code": "37C79",
+  "level": "five",
+  "parent": "37Cxx",
+  "top": "37",
+  "text": "Symmetries and invariants of dynamical systems",
+  "description": "Symmetries and invariants of dynamical systems [See also 34C14, 34K04]",
+  "body": "37C79\nSymmetries and invariants of dynamical systems\nSymmetries and invariants of dynamical systems [See also 34C14, 34K04]",
+  "defs": [
+    "37C79"
+  ]
+}

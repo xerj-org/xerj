@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:aochagavia/tic-tac-toe",
+  "name": "tic-tac-toe",
+  "owner": "aochagavia",
+  "full_name": "aochagavia/tic-tac-toe",
+  "repo_url": "https://github.com/aochagavia/tic-tac-toe-lean",
+  "git_url": "https://github.com/aochagavia/tic-tac-toe-lean",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=13",
+  "created_at_text": "created=2025-08-27T20:05:07Z",
+  "updated_at_text": "updated=2026-08-20T13:58:23Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.22.0",
+  "revision": "28c407ebf50260e291ef3bb7910a390f819e6e75",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "tic-tac-toe\naochagavia/tic-tac-toe\n\nlicense MIT\ntoolchain leanprover/lean4:v4.22.0\nrepo https://github.com/aochagavia/tic-tac-toe-lean\nkeywords \nmsc \ndependencies \nstars stars=13\nupdated updated=2026-08-20T13:58:23Z",
+  "defs": [
+    "tic-tac-toe",
+    "aochagavia/tic-tac-toe"
+  ]
+}

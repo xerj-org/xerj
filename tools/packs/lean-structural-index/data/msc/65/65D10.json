@@ -1,0 +1,14 @@
+{
+  "id": "msc:65D10",
+  "name": "65D10 Numerical smoothing, curve fitting",
+  "code": "65D10",
+  "level": "five",
+  "parent": "65Dxx",
+  "top": "65",
+  "text": "Numerical smoothing, curve fitting",
+  "description": "Numerical smoothing, curve fitting",
+  "body": "65D10\nNumerical smoothing, curve fitting\nNumerical smoothing, curve fitting",
+  "defs": [
+    "65D10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J30",
+  "name": "35J30 Higher-order elliptic equations",
+  "code": "35J30",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Higher-order elliptic equations",
+  "description": "Higher-order elliptic equations [See also 31A30, 31B30]",
+  "body": "35J30\nHigher-order elliptic equations\nHigher-order elliptic equations [See also 31A30, 31B30]",
+  "defs": [
+    "35J30"
+  ]
+}

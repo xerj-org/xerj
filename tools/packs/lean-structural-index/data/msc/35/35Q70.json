@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q70",
+  "name": "35Q70 PDEs in connection with mechanics of particles and systems of particles",
+  "code": "35Q70",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "PDEs in connection with mechanics of particles and systems of particles",
+  "description": "PDEs in connection with mechanics of particles and systems of particles",
+  "body": "35Q70\nPDEs in connection with mechanics of particles and systems of particles\nPDEs in connection with mechanics of particles and systems of particles",
+  "defs": [
+    "35Q70"
+  ]
+}

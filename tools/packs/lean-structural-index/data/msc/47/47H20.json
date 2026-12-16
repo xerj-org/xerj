@@ -1,0 +1,14 @@
+{
+  "id": "msc:47H20",
+  "name": "47H20 Semigroups of nonlinear operators",
+  "code": "47H20",
+  "level": "five",
+  "parent": "47Hxx",
+  "top": "47",
+  "text": "Semigroups of nonlinear operators",
+  "description": "Semigroups of nonlinear operators [See also 37L05, 47J35, 54H15, 58D07]",
+  "body": "47H20\nSemigroups of nonlinear operators\nSemigroups of nonlinear operators [See also 37L05, 47J35, 54H15, 58D07]",
+  "defs": [
+    "47H20"
+  ]
+}

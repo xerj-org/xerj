@@ -1,0 +1,14 @@
+{
+  "id": "msc:11M41",
+  "name": "11M41 Other Dirichlet series and zeta functions",
+  "code": "11M41",
+  "level": "five",
+  "parent": "11Mxx",
+  "top": "11",
+  "text": "Other Dirichlet series and zeta functions",
+  "description": "Other Dirichlet series and zeta functions \\{For local and global ground fields, see 11R42, 11R52, 11S40, 11S45; for algebro-geometric methods, see 14G10\\} [See also 11E45, 11F66, 11F70, 11F72]",
+  "body": "11M41\nOther Dirichlet series and zeta functions\nOther Dirichlet series and zeta functions \\{For local and global ground fields, see 11R42, 11R52, 11S40, 11S45; for algebro-geometric methods, see 14G10\\} [See also 11E45, 11F66, 11F70, 11F72]",
+  "defs": [
+    "11M41"
+  ]
+}

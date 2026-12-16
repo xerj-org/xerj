@@ -1,0 +1,14 @@
+{
+  "id": "msc:03B50",
+  "name": "03B50 Many-valued logic",
+  "code": "03B50",
+  "level": "five",
+  "parent": "03Bxx",
+  "top": "03",
+  "text": "Many-valued logic",
+  "description": "Many-valued logic",
+  "body": "03B50\nMany-valued logic\nMany-valued logic",
+  "defs": [
+    "03B50"
+  ]
+}

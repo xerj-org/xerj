@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C85",
+  "name": "05C85 Graph algorithms (graph-theoretic aspects)",
+  "code": "05C85",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Graph algorithms (graph-theoretic aspects)",
+  "description": "Graph algorithms (graph-theoretic aspects) [See also 68R10, 68W05]",
+  "body": "05C85\nGraph algorithms (graph-theoretic aspects)\nGraph algorithms (graph-theoretic aspects) [See also 68R10, 68W05]",
+  "defs": [
+    "05C85"
+  ]
+}

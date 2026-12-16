@@ -1,0 +1,14 @@
+{
+  "id": "msc:35B07",
+  "name": "35B07 Axially symmetric solutions to PDEs",
+  "code": "35B07",
+  "level": "five",
+  "parent": "35Bxx",
+  "top": "35",
+  "text": "Axially symmetric solutions to PDEs",
+  "description": "Axially symmetric solutions to PDEs",
+  "body": "35B07\nAxially symmetric solutions to PDEs\nAxially symmetric solutions to PDEs",
+  "defs": [
+    "35B07"
+  ]
+}

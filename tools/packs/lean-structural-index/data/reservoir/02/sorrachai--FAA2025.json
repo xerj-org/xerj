@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:sorrachai/FAA2025",
+  "name": "FAA2025",
+  "owner": "sorrachai",
+  "full_name": "sorrachai/FAA2025",
+  "repo_url": "https://github.com/sorrachai/FAA2025",
+  "git_url": "https://github.com/sorrachai/FAA2025",
+  "default_branch": "main",
+  "homepage": "https://sites.google.com/view/sorrachai/teaching",
+  "description": "This is the repository for the course \"Formalizing Analysis of Algorithms\", Autumn 2025.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=21",
+  "created_at_text": "created=2025-09-13T17:55:04Z",
+  "updated_at_text": "updated=2026-11-20T02:44:58Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.22.0-rc3",
+  "revision": "4b51be32d9122003635045c599a4c49e56d44099",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "FAA2025\nsorrachai/FAA2025\nThis is the repository for the course \"Formalizing Analysis of Algorithms\", Autumn 2025.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.22.0-rc3\nrepo https://github.com/sorrachai/FAA2025\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=21\nupdated updated=2026-11-20T02:44:58Z",
+  "defs": [
+    "FAA2025",
+    "sorrachai/FAA2025"
+  ]
+}

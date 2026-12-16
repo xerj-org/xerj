@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:leanprover/TenCert",
+  "name": "TenCert",
+  "owner": "leanprover",
+  "full_name": "leanprover/TenCert",
+  "repo_url": "https://github.com/leanprover/TenCert",
+  "git_url": "https://github.com/leanprover/TenCert",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Verified tensor compilation in Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=9",
+  "created_at_text": "created=2024-09-20T12:52:58Z",
+  "updated_at_text": "updated=2026-04-14T16:16:42Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.19.0",
+  "revision": "caa51a0a8fb4425f13e9b4baf018d561e24fa349",
+  "dependencies": [
+    "TensorLib@0.0.0",
+    "KLR@0.0.0",
+    "SHerLOC@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=10",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "TenCert\nleanprover/TenCert\nVerified tensor compilation in Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.19.0\nrepo https://github.com/leanprover/TenCert\nkeywords \nmsc \ndependencies TensorLib@0.0.0 KLR@0.0.0 SHerLOC@0.0.0\nstars stars=9\nupdated updated=2026-04-14T16:16:42Z",
+  "defs": [
+    "TenCert",
+    "leanprover/TenCert"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:58A30",
+  "name": "58A30 Vector distributions (subbundles of the tangent bundles)",
+  "code": "58A30",
+  "level": "five",
+  "parent": "58Axx",
+  "top": "58",
+  "text": "Vector distributions (subbundles of the tangent bundles)",
+  "description": "Vector distributions (subbundles of the tangent bundles)",
+  "body": "58A30\nVector distributions (subbundles of the tangent bundles)\nVector distributions (subbundles of the tangent bundles)",
+  "defs": [
+    "58A30"
+  ]
+}

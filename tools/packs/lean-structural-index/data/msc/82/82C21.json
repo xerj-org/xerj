@@ -1,0 +1,14 @@
+{
+  "id": "msc:82C21",
+  "name": "82C21 Dynamic continuum models (systems of particles, etc.) in time-dependent statistical mechanics",
+  "code": "82C21",
+  "level": "five",
+  "parent": "82Cxx",
+  "top": "82",
+  "text": "Dynamic continuum models (systems of particles, etc.) in time-dependent statistical mechanics",
+  "description": "Dynamic continuum models (systems of particles, etc.) in time-dependent statistical mechanics",
+  "body": "82C21\nDynamic continuum models (systems of particles, etc.) in time-dependent statistical mechanics\nDynamic continuum models (systems of particles, etc.) in time-dependent statistical mechanics",
+  "defs": [
+    "82C21"
+  ]
+}

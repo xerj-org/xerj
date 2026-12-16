@@ -1,0 +1,14 @@
+{
+  "id": "msc:60H40",
+  "name": "60H40 White noise theory",
+  "code": "60H40",
+  "level": "five",
+  "parent": "60Hxx",
+  "top": "60",
+  "text": "White noise theory",
+  "description": "White noise theory",
+  "body": "60H40\nWhite noise theory\nWhite noise theory",
+  "defs": [
+    "60H40"
+  ]
+}

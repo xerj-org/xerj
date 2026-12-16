@@ -1,0 +1,14 @@
+{
+  "id": "msc:80A22",
+  "name": "80A22 Stefan problems, phase changes, etc.",
+  "code": "80A22",
+  "level": "five",
+  "parent": "80Axx",
+  "top": "80",
+  "text": "Stefan problems, phase changes, etc.",
+  "description": "Stefan problems, phase changes, etc. [See also 74Nxx]",
+  "body": "80A22\nStefan problems, phase changes, etc.\nStefan problems, phase changes, etc. [See also 74Nxx]",
+  "defs": [
+    "80A22"
+  ]
+}

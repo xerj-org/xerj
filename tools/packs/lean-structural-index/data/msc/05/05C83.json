@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C83",
+  "name": "05C83 Graph minors",
+  "code": "05C83",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Graph minors",
+  "description": "Graph minors",
+  "body": "05C83\nGraph minors\nGraph minors",
+  "defs": [
+    "05C83"
+  ]
+}

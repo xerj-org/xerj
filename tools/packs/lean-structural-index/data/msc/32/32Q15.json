@@ -1,0 +1,14 @@
+{
+  "id": "msc:32Q15",
+  "name": "32Q15 Kähler manifolds",
+  "code": "32Q15",
+  "level": "five",
+  "parent": "32Qxx",
+  "top": "32",
+  "text": "Kähler manifolds",
+  "description": "Kähler manifolds",
+  "body": "32Q15\nKähler manifolds\nKähler manifolds",
+  "defs": [
+    "32Q15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:58C10",
+  "name": "58C10 Holomorphic maps on manifolds",
+  "code": "58C10",
+  "level": "five",
+  "parent": "58Cxx",
+  "top": "58",
+  "text": "Holomorphic maps on manifolds",
+  "description": "Holomorphic maps on manifolds [See also 32-XX]",
+  "body": "58C10\nHolomorphic maps on manifolds\nHolomorphic maps on manifolds [See also 32-XX]",
+  "defs": [
+    "58C10"
+  ]
+}

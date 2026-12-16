@@ -1,0 +1,14 @@
+{
+  "id": "msc:70K70",
+  "name": "70K70 Systems with slow and fast motions for nonlinear problems in mechanics",
+  "code": "70K70",
+  "level": "five",
+  "parent": "70Kxx",
+  "top": "70",
+  "text": "Systems with slow and fast motions for nonlinear problems in mechanics",
+  "description": "Systems with slow and fast motions for nonlinear problems in mechanics",
+  "body": "70K70\nSystems with slow and fast motions for nonlinear problems in mechanics\nSystems with slow and fast motions for nonlinear problems in mechanics",
+  "defs": [
+    "70K70"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:14C05",
+  "name": "14C05 Parametrization (Chow and Hilbert schemes)",
+  "code": "14C05",
+  "level": "five",
+  "parent": "14Cxx",
+  "top": "14",
+  "text": "Parametrization (Chow and Hilbert schemes)",
+  "description": "Parametrization (Chow and Hilbert schemes)",
+  "body": "14C05\nParametrization (Chow and Hilbert schemes)\nParametrization (Chow and Hilbert schemes)",
+  "defs": [
+    "14C05"
+  ]
+}

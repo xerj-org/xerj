@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C25",
+  "name": "90C25 Convex programming",
+  "code": "90C25",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Convex programming",
+  "description": "Convex programming",
+  "body": "90C25\nConvex programming\nConvex programming",
+  "defs": [
+    "90C25"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:32Exx",
+  "name": "32Exx Holomorphic convexity",
+  "code": "32Exx",
+  "level": "three",
+  "parent": "32-XX",
+  "top": "32",
+  "text": "Holomorphic convexity",
+  "description": "Holomorphic convexity",
+  "body": "32Exx\nHolomorphic convexity\nHolomorphic convexity",
+  "defs": [
+    "32Exx"
+  ]
+}

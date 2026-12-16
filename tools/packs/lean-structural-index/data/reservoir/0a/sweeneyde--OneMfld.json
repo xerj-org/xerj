@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:sweeneyde/OneMfld",
+  "name": "OneMfld",
+  "owner": "sweeneyde",
+  "full_name": "sweeneyde/OneMfld",
+  "repo_url": "https://github.com/sweeneyde/1mfld",
+  "git_url": "https://github.com/sweeneyde/1mfld",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Work on classifying 1-manifolds in lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2024-01-17T21:18:25Z",
+  "updated_at_text": "updated=2026-09-10T20:46:46Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.33.0",
+  "revision": "83e961ba28dd8182e7bae844756aba614eb1512e",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "OneMfld\nsweeneyde/OneMfld\nWork on classifying 1-manifolds in lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.33.0\nrepo https://github.com/sweeneyde/1mfld\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=2\nupdated updated=2026-09-10T20:46:46Z",
+  "defs": [
+    "OneMfld",
+    "sweeneyde/OneMfld"
+  ]
+}

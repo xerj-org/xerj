@@ -1,0 +1,14 @@
+{
+  "id": "msc:11S05",
+  "name": "11S05 Polynomials",
+  "code": "11S05",
+  "level": "five",
+  "parent": "11Sxx",
+  "top": "11",
+  "text": "Polynomials",
+  "description": "Polynomials",
+  "body": "11S05\nPolynomials\nPolynomials",
+  "defs": [
+    "11S05"
+  ]
+}

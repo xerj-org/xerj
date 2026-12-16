@@ -1,0 +1,14 @@
+{
+  "id": "msc:93D23",
+  "name": "93D23 Exponential stability",
+  "code": "93D23",
+  "level": "five",
+  "parent": "93Dxx",
+  "top": "93",
+  "text": "Exponential stability",
+  "description": "Exponential stability",
+  "body": "93D23\nExponential stability\nExponential stability",
+  "defs": [
+    "93D23"
+  ]
+}

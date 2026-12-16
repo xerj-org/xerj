@@ -1,0 +1,14 @@
+{
+  "id": "msc:57R90",
+  "name": "57R90 Other types of cobordism",
+  "code": "57R90",
+  "level": "five",
+  "parent": "57Rxx",
+  "top": "57",
+  "text": "Other types of cobordism",
+  "description": "Other types of cobordism [See also 55N22]",
+  "body": "57R90\nOther types of cobordism\nOther types of cobordism [See also 55N22]",
+  "defs": [
+    "57R90"
+  ]
+}

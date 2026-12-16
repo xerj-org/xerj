@@ -1,0 +1,14 @@
+{
+  "id": "msc:14H30",
+  "name": "14H30 Coverings of curves, fundamental group",
+  "code": "14H30",
+  "level": "five",
+  "parent": "14Hxx",
+  "top": "14",
+  "text": "Coverings of curves, fundamental group",
+  "description": "Coverings of curves, fundamental group [See also 14E20, 14F35]",
+  "body": "14H30\nCoverings of curves, fundamental group\nCoverings of curves, fundamental group [See also 14E20, 14F35]",
+  "defs": [
+    "14H30"
+  ]
+}

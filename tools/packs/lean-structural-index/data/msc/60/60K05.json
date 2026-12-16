@@ -1,0 +1,14 @@
+{
+  "id": "msc:60K05",
+  "name": "60K05 Renewal theory",
+  "code": "60K05",
+  "level": "five",
+  "parent": "60Kxx",
+  "top": "60",
+  "text": "Renewal theory",
+  "description": "Renewal theory",
+  "body": "60K05\nRenewal theory\nRenewal theory",
+  "defs": [
+    "60K05"
+  ]
+}

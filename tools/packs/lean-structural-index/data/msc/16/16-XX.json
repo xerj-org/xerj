@@ -1,0 +1,14 @@
+{
+  "id": "msc:16-XX",
+  "name": "16-XX Associative rings and algebras",
+  "code": "16-XX",
+  "level": "top",
+  "parent": "",
+  "top": "16",
+  "text": "Associative rings and algebras",
+  "description": "Associative rings and algebras \\{For the commutative case, see 13-XX\\}",
+  "body": "16-XX\nAssociative rings and algebras\nAssociative rings and algebras \\{For the commutative case, see 13-XX\\}",
+  "defs": [
+    "16-XX"
+  ]
+}

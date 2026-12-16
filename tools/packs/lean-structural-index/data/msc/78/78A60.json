@@ -1,0 +1,14 @@
+{
+  "id": "msc:78A60",
+  "name": "78A60 Lasers, masers, optical bistability, nonlinear optics",
+  "code": "78A60",
+  "level": "five",
+  "parent": "78Axx",
+  "top": "78",
+  "text": "Lasers, masers, optical bistability, nonlinear optics",
+  "description": "Lasers, masers, optical bistability, nonlinear optics [See also 81V80]",
+  "body": "78A60\nLasers, masers, optical bistability, nonlinear optics\nLasers, masers, optical bistability, nonlinear optics [See also 81V80]",
+  "defs": [
+    "78A60"
+  ]
+}

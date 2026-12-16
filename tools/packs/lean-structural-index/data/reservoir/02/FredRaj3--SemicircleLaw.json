@@ -1,0 +1,40 @@
+{
+  "id": "reservoir:FredRaj3/SemicircleLaw",
+  "name": "SemicircleLaw",
+  "owner": "FredRaj3",
+  "full_name": "FredRaj3/SemicircleLaw",
+  "repo_url": "https://github.com/FredRaj3/SemicircleLaw",
+  "git_url": "https://github.com/FredRaj3/SemicircleLaw",
+  "default_branch": "main",
+  "homepage": "https://fredraj3.github.io/SemicircleLaw/",
+  "description": "Formalization of Wigner's Semicircle Law in Lean",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=8",
+  "created_at_text": "created=2025-05-16T01:36:37Z",
+  "updated_at_text": "updated=2026-10-18T04:23:24Z",
+  "keywords": [
+    "math",
+    "probability",
+    "random-matrix-theory"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "7c9eb0dac7de5ff00add687a82a250e39bc89eea",
+  "dependencies": [
+    "checkdecls@0.0.0",
+    "leanprover-community/mathlib@0.0.0",
+    "Hammer@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=12",
+  "math_related": "flag=yes",
+  "msc_tag": "60",
+  "msc_tag_rule": "keyword:probability",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "SemicircleLaw\nFredRaj3/SemicircleLaw\nFormalization of Wigner's Semicircle Law in Lean\nlicense MIT\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/FredRaj3/SemicircleLaw\nkeywords math probability random-matrix-theory\nmsc 60\ndependencies checkdecls@0.0.0 leanprover-community/mathlib@0.0.0 Hammer@0.0.0\nstars stars=8\nupdated updated=2026-10-18T04:23:24Z",
+  "defs": [
+    "SemicircleLaw",
+    "FredRaj3/SemicircleLaw"
+  ]
+}

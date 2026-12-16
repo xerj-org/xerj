@@ -1,0 +1,14 @@
+{
+  "id": "msc:34A09",
+  "name": "34A09 Implicit ordinary differential equations, differential-algebraic equations",
+  "code": "34A09",
+  "level": "five",
+  "parent": "34Axx",
+  "top": "34",
+  "text": "Implicit ordinary differential equations, differential-algebraic equations",
+  "description": "Implicit ordinary differential equations, differential-algebraic equations",
+  "body": "34A09\nImplicit ordinary differential equations, differential-algebraic equations\nImplicit ordinary differential equations, differential-algebraic equations",
+  "defs": [
+    "34A09"
+  ]
+}

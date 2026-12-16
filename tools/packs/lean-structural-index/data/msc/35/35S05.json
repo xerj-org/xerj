@@ -1,0 +1,14 @@
+{
+  "id": "msc:35S05",
+  "name": "35S05 Pseudodifferential operators as generalizations of partial differential operators",
+  "code": "35S05",
+  "level": "five",
+  "parent": "35Sxx",
+  "top": "35",
+  "text": "Pseudodifferential operators as generalizations of partial differential operators",
+  "description": "Pseudodifferential operators as generalizations of partial differential operators [See also 32W25, 47G30, 47L80, 58J40]",
+  "body": "35S05\nPseudodifferential operators as generalizations of partial differential operators\nPseudodifferential operators as generalizations of partial differential operators [See also 32W25, 47G30, 47L80, 58J40]",
+  "defs": [
+    "35S05"
+  ]
+}

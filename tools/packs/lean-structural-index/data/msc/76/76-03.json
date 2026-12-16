@@ -1,0 +1,14 @@
+{
+  "id": "msc:76-03",
+  "name": "76-03 History of fluid mechanics",
+  "code": "76-03",
+  "level": "hyphen",
+  "parent": "76-XX",
+  "top": "76",
+  "text": "History of fluid mechanics",
+  "description": "History of fluid mechanics [Consider also classification numbers from Section 01-XX]",
+  "body": "76-03\nHistory of fluid mechanics\nHistory of fluid mechanics [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "76-03"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:33B10",
+  "name": "33B10 Exponential and trigonometric functions",
+  "code": "33B10",
+  "level": "five",
+  "parent": "33Bxx",
+  "top": "33",
+  "text": "Exponential and trigonometric functions",
+  "description": "Exponential and trigonometric functions",
+  "body": "33B10\nExponential and trigonometric functions\nExponential and trigonometric functions",
+  "defs": [
+    "33B10"
+  ]
+}

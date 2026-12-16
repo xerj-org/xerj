@@ -1,0 +1,14 @@
+{
+  "id": "msc:74C15",
+  "name": "74C15 Large-strain, rate-independent theories of plasticity (including nonlinear plasticity)",
+  "code": "74C15",
+  "level": "five",
+  "parent": "74Cxx",
+  "top": "74",
+  "text": "Large-strain, rate-independent theories of plasticity (including nonlinear plasticity)",
+  "description": "Large-strain, rate-independent theories of plasticity (including nonlinear plasticity)",
+  "body": "74C15\nLarge-strain, rate-independent theories of plasticity (including nonlinear plasticity)\nLarge-strain, rate-independent theories of plasticity (including nonlinear plasticity)",
+  "defs": [
+    "74C15"
+  ]
+}

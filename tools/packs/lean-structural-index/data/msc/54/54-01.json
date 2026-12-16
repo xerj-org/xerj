@@ -1,0 +1,14 @@
+{
+  "id": "msc:54-01",
+  "name": "54-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to general topology",
+  "code": "54-01",
+  "level": "hyphen",
+  "parent": "54-XX",
+  "top": "54",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to general topology",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to general topology",
+  "body": "54-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to general topology\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to general topology",
+  "defs": [
+    "54-01"
+  ]
+}

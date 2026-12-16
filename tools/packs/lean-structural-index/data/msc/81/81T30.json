@@ -1,0 +1,14 @@
+{
+  "id": "msc:81T30",
+  "name": "81T30 String and superstring theories; other extended objects (e.g., branes) in quantum field theory",
+  "code": "81T30",
+  "level": "five",
+  "parent": "81Txx",
+  "top": "81",
+  "text": "String and superstring theories; other extended objects (e.g., branes) in quantum field theory",
+  "description": "String and superstring theories; other extended objects (e.g., branes) in quantum field theory [See also 83E30]",
+  "body": "81T30\nString and superstring theories; other extended objects (e.g., branes) in quantum field theory\nString and superstring theories; other extended objects (e.g., branes) in quantum field theory [See also 83E30]",
+  "defs": [
+    "81T30"
+  ]
+}

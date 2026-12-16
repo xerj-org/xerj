@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J50",
+  "name": "35J50 Variational methods for elliptic systems",
+  "code": "35J50",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Variational methods for elliptic systems",
+  "description": "Variational methods for elliptic systems",
+  "body": "35J50\nVariational methods for elliptic systems\nVariational methods for elliptic systems",
+  "defs": [
+    "35J50"
+  ]
+}

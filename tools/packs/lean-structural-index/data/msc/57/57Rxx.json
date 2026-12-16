@@ -1,0 +1,14 @@
+{
+  "id": "msc:57Rxx",
+  "name": "57Rxx Differential topology",
+  "code": "57Rxx",
+  "level": "three",
+  "parent": "57-XX",
+  "top": "57",
+  "text": "Differential topology",
+  "description": "Differential topology \\{For foundational questions of differentiable manifolds, see 58Axx; for infinite-dimensional manifolds, see 58Bxx\\}",
+  "body": "57Rxx\nDifferential topology\nDifferential topology \\{For foundational questions of differentiable manifolds, see 58Axx; for infinite-dimensional manifolds, see 58Bxx\\}",
+  "defs": [
+    "57Rxx"
+  ]
+}

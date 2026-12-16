@@ -1,0 +1,14 @@
+{
+  "id": "msc:01A85",
+  "name": "01A85 Historiography",
+  "code": "01A85",
+  "level": "five",
+  "parent": "01Axx",
+  "top": "01",
+  "text": "Historiography",
+  "description": "Historiography",
+  "body": "01A85\nHistoriography\nHistoriography",
+  "defs": [
+    "01A85"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:14P99",
+  "name": "14P99 Real algebraic and real-analytic geometry",
+  "code": "14P99",
+  "level": "five",
+  "parent": "14Pxx",
+  "top": "14",
+  "text": "Real algebraic and real-analytic geometry",
+  "description": "None of the above, but in this section",
+  "body": "14P99\nReal algebraic and real-analytic geometry\nNone of the above, but in this section",
+  "defs": [
+    "14P99"
+  ]
+}

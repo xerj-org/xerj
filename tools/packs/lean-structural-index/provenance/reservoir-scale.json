@@ -1,0 +1,1762 @@
+{
+  "math_related_catalog": 198,
+  "skipped": [
+    {
+      "id": "reservoir:Bergschaf/Localic-Caratheodory-Extensions",
+      "full_name": "Bergschaf/Localic-Caratheodory-Extensions",
+      "reason": "licence not in the open set (GPL-3.0)"
+    },
+    {
+      "id": "reservoir:GasStationManager/CodeProofTheArena",
+      "full_name": "GasStationManager/CodeProofTheArena",
+      "reason": "licence not in the open set (GPL-3.0)"
+    },
+    {
+      "id": "reservoir:JadAbouHawili/SmullyanKnightsAndKnaves",
+      "full_name": "JadAbouHawili/SmullyanKnightsAndKnaves",
+      "reason": "licence not in the open set (GPL-3.0)"
+    },
+    {
+      "id": "reservoir:Matherunner/First",
+      "full_name": "Matherunner/First",
+      "reason": "licence not in the open set (GPL-3.0)"
+    },
+    {
+      "id": "reservoir:MichaelStollBayreuth/Heights",
+      "full_name": "MichaelStollBayreuth/Heights",
+      "reason": "licence not in the open set (GPL-2.0)"
+    },
+    {
+      "id": "reservoir:MichaelStollBayreuth/Weights",
+      "full_name": "MichaelStollBayreuth/Weights",
+      "reason": "licence not in the open set (GPL-2.0)"
+    },
+    {
+      "id": "reservoir:klavins/LeanBook",
+      "full_name": "klavins/LeanBook",
+      "reason": "licence not in the open set (GPL-3.0)"
+    },
+    {
+      "id": "reservoir:klavins/LeanW26",
+      "full_name": "klavins/LeanW26",
+      "reason": "licence not in the open set (GPL-3.0)"
+    },
+    {
+      "id": "reservoir:leanprover-community/mathlib",
+      "full_name": "leanprover-community/mathlib",
+      "reason": "cross-reference: mathlib4 is the mathlib olean extract"
+    },
+    {
+      "id": "reservoir:postechsv/bakery",
+      "full_name": "postechsv/bakery",
+      "reason": "licence not in the open set (GPL-3.0)"
+    },
+    {
+      "id": "reservoir:teorth/PFR",
+      "full_name": "teorth/PFR",
+      "reason": "cross-reference: skipped by name (PFR)"
+    }
+  ],
+  "eligible": 187,
+  "clone": {
+    "cloned": 184,
+    "clone-failed": 3
+  },
+  "clone_failures": [
+    {
+      "id": "reservoir:Mintpath/p_ne_np",
+      "full_name": "Mintpath/p_ne_np",
+      "url": "https://github.com/Mintpath/p-neq-np-lean",
+      "dest": "/tmp/reservoir-src/Mintpath--p_ne_np",
+      "status": "clone-failed",
+      "exit": 128,
+      "error": "fatal: repository 'https://github.com/Mintpath/p-neq-np-lean/' not found",
+      "seconds": 0.12,
+      "license": "MIT"
+    },
+    {
+      "id": "reservoir:Project-Navi/OrdvecFormalization",
+      "full_name": "Project-Navi/OrdvecFormalization",
+      "url": "https://github.com/Project-Navi/ordvec-formalization",
+      "dest": "/tmp/reservoir-src/Project-Navi--OrdvecFormalization",
+      "status": "clone-failed",
+      "exit": 128,
+      "error": "fatal: repository 'https://github.com/Project-Navi/ordvec-formalization/' not found",
+      "seconds": 0.113,
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "reservoir:rainrzk/LeanPolyLog",
+      "full_name": "rainrzk/LeanPolyLog",
+      "url": "https://github.com/rainrzk/LeanPolyLog",
+      "dest": "/tmp/reservoir-src/rainrzk--LeanPolyLog",
+      "status": "clone-failed",
+      "exit": 128,
+      "error": "fatal: repository 'https://github.com/rainrzk/LeanPolyLog/' not found",
+      "seconds": 0.124,
+      "license": "Apache-2.0"
+    }
+  ],
+  "extract_mode": {
+    "source-ast": 184
+  },
+  "source_header_declarations": 2981090,
+  "repos": [
+    {
+      "full_name": "1a776/mathmatic_in_elementary_number_th",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 43,
+      "toolchain": "leanprover/lean4:v4.24.0-rc1",
+      "cache_seconds": 20.038,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "2540825244/m2r-group-7",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 469,
+      "toolchain": "leanprover/lean4:v4.29.1",
+      "cache_seconds": 20.032,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "ATOMSLab/DimensionalAnalysis",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 200,
+      "toolchain": "leanprover/lean4:v4.23.0-rc2",
+      "cache_seconds": 20.012,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "AlexeyMilovanov/kolmogorov_complexity",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 36139,
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "cache_seconds": 6.036,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "AmosNico/validator",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 690,
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "AxiomMath/Deadends",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 209,
+      "toolchain": "leanprover/lean4:v4.26.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "AxiomMath/FelConjecture",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 217,
+      "toolchain": "leanprover/lean4:v4.34.0-rc2",
+      "cache_seconds": 6.003,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "AxiomMath/LatticeTriangle",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 538,
+      "toolchain": "leanprover/lean4:v4.34.0-rc2",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "AxiomMath/ParityDifferential",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 17,
+      "toolchain": "leanprover/lean4:v4.34.0-rc2",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "AxiomMath/PartialRegularity",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 275,
+      "toolchain": "leanprover/lean4:v4.34.0-rc2",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "AxiomMath/PartitionPolynomial",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 876,
+      "toolchain": "leanprover/lean4:v4.28.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "Axiomatic-AI/LeanCryptography",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 55,
+      "toolchain": "leanprover/lean4:v4.25.0-rc2",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "Beneficial-AI-Foundation/PQXDH-lean",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 111,
+      "toolchain": "leanprover/lean4:v4.28.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "BoltonBailey/FormalSnarksProject",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 441,
+      "toolchain": "leanprover/lean4:v4.33.0",
+      "cache_seconds": 6.009,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "CloK-Lab/OpenGALib",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 3515,
+      "toolchain": "leanprover/lean4:v4.33.1",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "Corrram/copula",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 6293,
+      "toolchain": "leanprover/lean4:v4.34.0",
+      "cache_seconds": 6.003,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "DhyeyMavani2003/chip-firing-with-lean",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 378,
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "cache_seconds": 6.002,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "DominikPeters/hardness_reductions",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 3283,
+      "toolchain": "leanprover/lean4:v4.32.0",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "ElNando888/KrafftSieve",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 267,
+      "toolchain": "leanprover/lean4:v4.32.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "FredRaj3/SemicircleLaw",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 302,
+      "toolchain": "leanprover/lean4:v4.28.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "Happyves/LeanGrowAlpha",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 1300,
+      "toolchain": "leanprover/lean4:v4.18.0-rc1",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "Hayata-Yamasaki-Group/Quantum",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 1234,
+      "toolchain": "leanprover/lean4:v4.29.0-rc6",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "JD-Jones-ASES/FsFormal",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 365,
+      "toolchain": "leanprover/lean4:v4.33.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "JD-Jones-ASES/l2Lean",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 242,
+      "toolchain": "leanprover/lean4:v4.35.0-rc2",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "JD-Jones-ASES/nsLean",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 126,
+      "toolchain": "leanprover/lean4:v4.33.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "JD-Jones-ASES/spernerT7Lean",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 205,
+      "toolchain": "leanprover/lean4:v4.35.0-rc2",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "JJYYY-JJY/NormalForms",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 2257,
+      "toolchain": "leanprover/lean4:v4.32.0",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "James-Hanson/junk-theorems",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 50,
+      "toolchain": "leanprover/lean4:v4.26.0-rc2",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "JobPetrovcic/ArtinWedderburn",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 225,
+      "toolchain": "leanprover/lean4:v4.14.0-rc2",
+      "cache_seconds": 6.018,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "JokerXin2025/Calculus_21",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 1194,
+      "toolchain": "leanprover/lean4:v4.32.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "Komyyy/ado",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 473,
+      "toolchain": "leanprover/lean4:v4.36.0-rc2",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "LeanPool/lean-pool",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 928095,
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "cache_seconds": 6.009,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "LeastAuthority/STIR",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 53,
+      "toolchain": "leanprover/lean4:v4.19.0-rc3",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "LieLean/Lie",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 302,
+      "toolchain": "leanprover/lean4:v4.19.0",
+      "cache_seconds": 6.008,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "LionSR/MIPStarRE",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 4045,
+      "toolchain": "leanprover/lean4:v4.35.0-rc2",
+      "cache_seconds": 6.003,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "LionSR/TNLean",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 43669,
+      "toolchain": "leanprover/lean4:v4.36.0-rc1",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "Luka-O/polya-enumeration-theorem",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 74,
+      "toolchain": "leanprover/lean4:v4.14.0-rc2",
+      "cache_seconds": 6.014,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "Mathias-Stout/many-sorted-model-theory",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 1861,
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "cache_seconds": 6.007,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "NYULean26/Lectures",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 1008,
+      "toolchain": "leanprover/lean4:v4.34.0-rc2",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "NethermindEth/plonky3-example",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 92,
+      "toolchain": "leanprover/lean4:v4.23.0-rc2",
+      "cache_seconds": 6.026,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "NyxFoundation/TopSingleLayer",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 41,
+      "toolchain": "leanprover/lean4:v4.24.0-rc1",
+      "cache_seconds": 6.02,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "Parcly-Taxel/Redhill",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 317,
+      "toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "cache_seconds": 6.008,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "Philogy/remco-mul",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 9,
+      "toolchain": "leanprover/lean4:v4.29.0",
+      "cache_seconds": 6.003,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "Polarnova/ProbabilityApproximation",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 1777,
+      "toolchain": "leanprover/lean4:v4.32.0",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "Project-Navi/CdFormal",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 107,
+      "toolchain": "leanprover/lean4:v4.34.1",
+      "cache_seconds": 6.002,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "QDU-Math-in-lean/mathmatic_in_elementary_number_th",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 83,
+      "toolchain": "leanprover/lean4:v4.24.0-rc1",
+      "cache_seconds": 6.027,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "QECLean/QEC",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 3312,
+      "toolchain": "leanprover/lean4:v4.36.0-rc2",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "Rickerd1234/RelationalAlgebra",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 384,
+      "toolchain": "leanprover/lean4:v4.24.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "RobertoZunino/ITP_course",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 382,
+      "toolchain": "leanprover/lean4:v4.27.0",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "SamuelSchlesinger/sensitivity",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 56,
+      "toolchain": "leanprover/lean4:v4.28.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "Seasawher/mathlib4-help",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 4,
+      "toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "cache_seconds": 6.025,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "ShangtongZhang/RL-Theory",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 326,
+      "toolchain": "leanprover/lean4:v4.22.0-rc3",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "Shreyas4991/DGAlgorithms",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 403,
+      "toolchain": "leanprover/lean4:v4.28.0",
+      "cache_seconds": 6.258,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "TataSatyaPratheek/MathPhysics",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 1567,
+      "toolchain": "leanprover/lean4:v4.26.0",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "TauCetiProject/TauCeti",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 708308,
+      "toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "cache_seconds": 6.013,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "TauCetiProject/TauCetiRoadmap",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 22933,
+      "toolchain": "leanprover/lean4:v4.36.0-rc2",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "TintifaxTheGreat/zeta-rigidity",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 252,
+      "toolchain": "leanprover/lean4:v4.34.1",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "UAI-VUT-Brno/ECRuntime",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 3153,
+      "toolchain": "leanprover/lean4:v4.32.1",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "VTrelat/ZFLean",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 1090,
+      "toolchain": "leanprover/lean4:v4.33.0",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "Verified-zkEVM/VCVio",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 30695,
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "cache_seconds": 6.037,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "Whysoserioushah/BrauerGroup",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 963,
+      "toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "cache_seconds": 6.01,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "WuProver/GroebnerTac",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 58,
+      "toolchain": "leanprover/lean4:v4.34.1",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "WuProver/MonomialOrderedPolynomial",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 368,
+      "toolchain": "leanprover/lean4:v4.29.0-rc8",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "WuProver/groebner",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 456,
+      "toolchain": "leanprover/lean4:v4.34.1",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "YaelDillies/APAP",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 698,
+      "toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "cache_seconds": 6.01,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "YaelDillies/CamCombi",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 122,
+      "toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "cache_seconds": 6.01,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "YaelDillies/ForbiddenMatrix",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 96,
+      "toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "cache_seconds": 6.01,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "YaelDillies/GibbsMeasure",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 118,
+      "toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "cache_seconds": 6.009,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "YaelDillies/MeanFourier",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 364,
+      "toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "cache_seconds": 6.01,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "YaelDillies/MiscYD",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 184,
+      "toolchain": "leanprover/lean4:v4.36.0-rc2",
+      "cache_seconds": 6.003,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "YaelDillies/Toric",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 178,
+      "toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "cache_seconds": 6.009,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "YellPika/quasi-borel-spaces",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 611,
+      "toolchain": "leanprover/lean4:v4.28.0-rc1",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "YijunYuan/HarderNarasimhan",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 280,
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "YijunYuan/SphericalCompleteness",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 175,
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "cache_seconds": 6.009,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "a2435191/logic-formalization",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 323,
+      "toolchain": "leanprover/lean4:v4.20.0-rc5",
+      "cache_seconds": 6.007,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "acmepjz/Iwasawalib",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 817,
+      "toolchain": "leanprover/lean4:v4.33.0-rc1",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "agenticsnz/unsorry",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 11947,
+      "toolchain": "leanprover/lean4:v4.30.0",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "alexeikolesnikov/lean-seminar",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 555,
+      "toolchain": "leanprover/lean4:v4.33.0",
+      "cache_seconds": 6.003,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "alexjgreig/Quave",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 77,
+      "toolchain": "leanprover/lean4:v4.16.0-rc2",
+      "cache_seconds": 6.007,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "alok/ConvolutedProofs",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 12,
+      "toolchain": "leanprover/lean4:v4.22.0-rc4",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "anoma/juvix-lean",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 227,
+      "toolchain": "leanprover/lean4:v4.19.0-rc2",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "apnelson1/Matroid",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 20706,
+      "toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "cache_seconds": 6.007,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "artie2000/real-closed-field",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 516,
+      "toolchain": "leanprover/lean4:v4.36.0-rc2",
+      "cache_seconds": 6.008,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "asnelt/Flashlight",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 35,
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "atrieu/cryptolib",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 88,
+      "toolchain": "leanprover/lean4:v4.17.0-rc1",
+      "cache_seconds": 6.008,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "avigad/LeanSudoku",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 67,
+      "toolchain": "leanprover/lean4:v4.13.0-rc3",
+      "cache_seconds": 6.007,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "b-mehta/PrimeCert",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 137,
+      "toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "cache_seconds": 6.009,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "bjoernkjoshanssen/math654",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 41,
+      "toolchain": "leanprover/lean4:v4.27.0-rc1",
+      "cache_seconds": 6.148,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "bridgekat/filter-game",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 124,
+      "toolchain": "leanprover/lean4:v4.32.0-rc1",
+      "cache_seconds": 6.007,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "cavargar/SHSLib",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 5080,
+      "toolchain": "leanprover/lean4:v4.28.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "celioboulay/ExpanderGraphs",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 104,
+      "toolchain": "leanprover/lean4:v4.31.0-rc1",
+      "cache_seconds": 6.002,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "chenle02/neumann-cosine-lean",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 294,
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "chrisflav/proetale",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 1032,
+      "toolchain": "leanprover/lean4:v4.30.0",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "compiler64/Monad",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 62,
+      "toolchain": "leanprover/lean4:v4.29.0-rc1",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "cslib-community/AlgoLib",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 1462,
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "cslib-community/bignum",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 546,
+      "toolchain": "leanprover/lean4:v4.36.0-rc1",
+      "cache_seconds": 6.007,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "ecyrbe/lean-units",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 500,
+      "toolchain": "leanprover/lean4:v4.24.0",
+      "cache_seconds": 6.003,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "edwin1729/bppl",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 244,
+      "toolchain": "leanprover/lean4:v4.28.0",
+      "cache_seconds": 6.003,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "eic/EpsilonEridani",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 5289,
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "cache_seconds": 6.009,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "elazarg/GameTheory",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 18293,
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "cache_seconds": 6.035,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "fplaunchpad/sal",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 3816,
+      "toolchain": "leanprover/lean4:v4.28.0",
+      "cache_seconds": 6.002,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "fpvandoorn/LeanCourse25",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 822,
+      "toolchain": "leanprover/lean4:v4.24.0",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "gdanezis/leandag",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 6980,
+      "toolchain": "leanprover/lean4:v4.32.2",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "google-deepmind/Cryptids",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 66651,
+      "toolchain": "leanprover/lean4:v4.35.0-rc4",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "google-deepmind/formal_conjectures",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 14350,
+      "toolchain": "leanprover/lean4:v4.33.1",
+      "cache_seconds": 6.003,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "guanyangwang/ktv_swap_lean_comparator",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 49,
+      "toolchain": "leanprover/lean4:v4.31.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "haruhisa-enomoto/mathlib4-all-tactics",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 0,
+      "toolchain": "leanprover/lean4:v4.0.0-rc4",
+      "cache_seconds": 6.015,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "hdmkindom/mathmatic_in_elementary_number_th",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 16,
+      "toolchain": "leanprover/lean4:v4.24.0-rc1",
+      "cache_seconds": 6.027,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "informatica-unica/PL_Lean",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 581,
+      "toolchain": "leanprover/lean4:v4.28.0",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "ivankobe/FactorizationSystems",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 151,
+      "toolchain": "leanprover/lean4:v4.14.0-rc2",
+      "cache_seconds": 6.007,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "josephmckinsey/flean",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 208,
+      "toolchain": "leanprover/lean4:v4.27.0-rc1",
+      "cache_seconds": 6.016,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "jsm28/AM",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 380,
+      "toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "cache_seconds": 6.025,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "kbuzzard/ClassFieldTheory",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 1007,
+      "toolchain": "leanprover/lean4:v4.36.0-rc2",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "kbuzzard/ComplexNumberGame",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 84,
+      "toolchain": "leanprover/lean4:v4.34.1",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "kckennylau/EllipticCurve",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 959,
+      "toolchain": "leanprover/lean4:v4.25.0-rc2",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "kim-em/ErdosUnitDistance",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 119,
+      "toolchain": "leanprover/lean4:v4.32.2",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "kkytola/VirasoroProject",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 483,
+      "toolchain": "leanprover/lean4:v4.34.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "kmill/CSE290Q",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 723,
+      "toolchain": "leanprover/lean4:v4.18.0-rc1",
+      "cache_seconds": 6.009,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "kmill/LeanTeX_Mathlib",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 6,
+      "toolchain": "leanprover/lean4:v4.18.0-rc1",
+      "cache_seconds": 6.028,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "lambda-fairy/taleve",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 27,
+      "toolchain": "leanprover/lean4:v4.23.0-rc2",
+      "cache_seconds": 6.013,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "lana-agents/iut",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 16630,
+      "toolchain": "leanprover/lean4:v4.32.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "leanprover-community/AddCombi",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 290,
+      "toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "cache_seconds": 6.012,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "leanprover/hex-lll",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 119,
+      "toolchain": "leanprover/lean4:v4.35.0-rc3",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "leanprover/sos",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 338,
+      "toolchain": "leanprover/lean4:v4.33.1",
+      "cache_seconds": 6.359,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "linglib-community/linglib",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 59439,
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "cache_seconds": 6.037,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "logical-intelligence/Putnam",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 184,
+      "toolchain": "leanprover/lean4:v4.26.0-rc2",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "marcmorningstar/ErgodicTheory",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 5425,
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "cache_seconds": 6.062,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "mariovagomarzal/HigherCategoryTheory",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 143,
+      "toolchain": "leanprover/lean4:v4.33.1",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "matematiflo/leanproject",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 283,
+      "toolchain": "leanprover/lean4:v4.10.0-rc2",
+      "cache_seconds": 6.021,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "math-inc/FormalQualBench",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 40,
+      "toolchain": "leanprover/lean4:v4.28.0",
+      "cache_seconds": 6.002,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "math-xmum/Gametheory",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 411,
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "cache_seconds": 6.008,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "mattrobball/BridgelandStability",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 1233,
+      "toolchain": "leanprover/lean4:v4.33.0",
+      "cache_seconds": 6.008,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "mccorvie/ClassificationOfSurfaces",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 24158,
+      "toolchain": "leanprover/lean4:v4.32.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "mdbrnowski/Apportionmentlib",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 33,
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "mgignoux/GL",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 425,
+      "toolchain": "leanprover/lean4:v4.28.0",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "micah541/TJK",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 1465,
+      "toolchain": "leanprover/lean4:v4.33.1",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "misaka10987/archimedes",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 48,
+      "toolchain": "leanprover/lean4:v4.25.0-rc2",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "mitchell-horner/ErdosStoneSimonovitsKovariSosTuran",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 294,
+      "toolchain": "leanprover/lean4:v4.16.0-rc2",
+      "cache_seconds": 6.007,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "mlyean/coxeter",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 205,
+      "toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "cache_seconds": 6.008,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "mo271/Apery",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 17701,
+      "toolchain": "leanprover/lean4:v4.34.0-rc1",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "mrdouglasny/HilleYosida",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 225,
+      "toolchain": "leanprover/lean4:v4.29.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "mrdouglasny/LGT",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 396,
+      "toolchain": "leanprover/lean4:v4.30.0",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "mrdouglasny/MarkovSemigroups",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 988,
+      "toolchain": "leanprover/lean4:v4.30.0",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "mrdouglasny/SpectralPositivity",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 59,
+      "toolchain": "leanprover/lean4:v4.30.0",
+      "cache_seconds": 6.003,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "mrdouglasny/pphi2",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 2920,
+      "toolchain": "leanprover/lean4:v4.30.0",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "mroximut/dLean",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 1818,
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "n-yamaguchi-0729/Nyll",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 40629,
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "cache_seconds": 6.008,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "nikhgarg/AppliedModelingLib",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 84272,
+      "toolchain": "leanprover/lean4:v4.30.0-rc2",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "nomeata/loogle",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 137,
+      "toolchain": "leanprover/lean4:v4.30.0-rc1",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "npflueger/demazure",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 910,
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "cache_seconds": 6.05,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "pelicanhere/AutoGeneralization",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 326,
+      "toolchain": "leanprover/lean4:v4.33.0-rc1",
+      "cache_seconds": 6.003,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "project-numina/kakeya",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 9711,
+      "toolchain": "leanprover/lean4:v4.32.0-rc1",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "provables/special-numbers",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 65,
+      "toolchain": "leanprover/lean4:v4.15.0",
+      "cache_seconds": 6.008,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "resolutionorg/hironaka",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 18533,
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "rkirov/category-theory-in-context-lean",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 104,
+      "toolchain": "leanprover/lean4:v4.24.0-rc1",
+      "cache_seconds": 6.008,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "rkirov/jordan_pick",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 2342,
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "cache_seconds": 6.009,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "roos-j/BooleanFun",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 130,
+      "toolchain": "leanprover/lean4:v4.34.0-rc2",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "ruplet/BoundedArithmetic",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 354,
+      "toolchain": "leanprover/lean4:v4.22.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "samuelborza/IsTranscendentalPi",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 132,
+      "toolchain": "leanprover/lean4:v4.30.0-rc2",
+      "cache_seconds": 6.003,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "shosonoda/lean-math-note",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 156,
+      "toolchain": "leanprover/lean4:v4.30.0",
+      "cache_seconds": 6.007,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "shosonoda/lean-ridgelet",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 2789,
+      "toolchain": "leanprover/lean4:v4.32.0",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "siddhartha-gadgil/LeanLangur",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 364,
+      "toolchain": "leanprover/lean4:v4.29.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "stepchowfun/proofs_lean",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 115,
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "cache_seconds": 6.017,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "subfish-zhou/goldbach",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 89750,
+      "toolchain": "leanprover/lean4:v4.33.0-rc1",
+      "cache_seconds": 6.011,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "suomela/Distributed2Coloring",
+      "license": "MIT",
+      "mode": "source-ast",
+      "declarations": 1021,
+      "toolchain": "leanprover/lean4:v4.28.0",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "teorth/sendov",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 867,
+      "toolchain": "leanprover/lean4:v4.34.0-rc1",
+      "cache_seconds": 6.007,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "the-omega-institute/trureturing",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 500058,
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "cache_seconds": 6.008,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "timbrigham/zero_paradox",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 5202,
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "uda-lab/lerayHopf",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 1553,
+      "toolchain": "leanprover/lean4:v4.31.0-rc2",
+      "cache_seconds": 6.003,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "ulfjack/ryu",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 47,
+      "toolchain": "leanprover/lean4:v4.27.0-rc1",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "umpolungfish/imscrbgrmr-lean",
+      "license": "Unlicense",
+      "mode": "source-ast",
+      "declarations": 811,
+      "toolchain": "leanprover/lean4:v4.28.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "urkud/SardMoreira",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 241,
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "cache_seconds": 6.039,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "vihdzp/CombinatorialGames",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 3554,
+      "toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "vikraman/event-structures",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 414,
+      "toolchain": "leanprover/lean4:v4.34.0",
+      "cache_seconds": 6.006,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "wupr/order-p-q",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 80,
+      "toolchain": "leanprover/lean4:v4.15.0",
+      "cache_seconds": 6.01,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "wwylele/Compass",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 153,
+      "toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "cache_seconds": 6.008,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "wwylele/PentagonalNumber",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 168,
+      "toolchain": "leanprover/lean4:v4.26.0-rc2",
+      "cache_seconds": 6.002,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "yawara/OddOrder",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 25071,
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "yuma-mizuno-lean/Mei",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 12025,
+      "toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "cache_seconds": 6.008,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "zilberstein/Pom",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 558,
+      "toolchain": "leanprover/lean4:v4.32.2",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "zilberstein/convex-powerset",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 132,
+      "toolchain": "leanprover/lean4:v4.32.2",
+      "cache_seconds": 6.005,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "zilberstein/domain-theory",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 43,
+      "toolchain": "leanprover/lean4:v4.32.2",
+      "cache_seconds": 6.003,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "zinan-huang/Ripple",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 55500,
+      "toolchain": "leanprover/lean4:v4.33.0",
+      "cache_seconds": 6.002,
+      "cache_result": "timeout"
+    },
+    {
+      "full_name": "zkcrypto/cryptolib",
+      "license": "Apache-2.0",
+      "mode": "source-ast",
+      "declarations": 455,
+      "toolchain": "leanprover/lean4:v4.19.0-rc2",
+      "cache_seconds": 6.004,
+      "cache_result": "timeout"
+    }
+  ]
+}

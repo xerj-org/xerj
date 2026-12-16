@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:alexf91/lean4-ctypes",
+  "name": "lean4-ctypes",
+  "owner": "alexf91",
+  "full_name": "alexf91/lean4-ctypes",
+  "repo_url": "https://github.com/alexf91/lean4-ctypes",
+  "git_url": "https://github.com/alexf91/lean4-ctypes",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "FFI for Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2023-09-05T22:19:39Z",
+  "updated_at_text": "updated=2025-03-14T09:10:22Z",
+  "keywords": [
+    "ffi"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2023-11-21",
+  "revision": "c9754f3da2ce5afc566adf77a73507bca5d2dc78",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean4-ctypes\nalexf91/lean4-ctypes\nFFI for Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:nightly-2023-11-21\nrepo https://github.com/alexf91/lean4-ctypes\nkeywords ffi\nmsc \ndependencies \nstars stars=4\nupdated updated=2025-03-14T09:10:22Z",
+  "defs": [
+    "lean4-ctypes",
+    "alexf91/lean4-ctypes"
+  ]
+}

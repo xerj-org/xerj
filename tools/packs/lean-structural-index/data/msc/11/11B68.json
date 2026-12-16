@@ -1,0 +1,14 @@
+{
+  "id": "msc:11B68",
+  "name": "11B68 Bernoulli and Euler numbers and polynomials",
+  "code": "11B68",
+  "level": "five",
+  "parent": "11Bxx",
+  "top": "11",
+  "text": "Bernoulli and Euler numbers and polynomials",
+  "description": "Bernoulli and Euler numbers and polynomials",
+  "body": "11B68\nBernoulli and Euler numbers and polynomials\nBernoulli and Euler numbers and polynomials",
+  "defs": [
+    "11B68"
+  ]
+}

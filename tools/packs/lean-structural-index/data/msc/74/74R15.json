@@ -1,0 +1,14 @@
+{
+  "id": "msc:74R15",
+  "name": "74R15 High-velocity fracture",
+  "code": "74R15",
+  "level": "five",
+  "parent": "74Rxx",
+  "top": "74",
+  "text": "High-velocity fracture",
+  "description": "High-velocity fracture",
+  "body": "74R15\nHigh-velocity fracture\nHigh-velocity fracture",
+  "defs": [
+    "74R15"
+  ]
+}

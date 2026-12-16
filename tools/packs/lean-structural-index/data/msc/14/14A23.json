@@ -1,0 +1,14 @@
+{
+  "id": "msc:14A23",
+  "name": "14A23 Geometry over the field with one element",
+  "code": "14A23",
+  "level": "five",
+  "parent": "14Axx",
+  "top": "14",
+  "text": "Geometry over the field with one element",
+  "description": "Geometry over the field with one element",
+  "body": "14A23\nGeometry over the field with one element\nGeometry over the field with one element",
+  "defs": [
+    "14A23"
+  ]
+}

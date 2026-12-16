@@ -1,0 +1,14 @@
+{
+  "id": "msc:74G30",
+  "name": "74G30 Uniqueness of solutions of equilibrium problems in solid mechanics",
+  "code": "74G30",
+  "level": "five",
+  "parent": "74Gxx",
+  "top": "74",
+  "text": "Uniqueness of solutions of equilibrium problems in solid mechanics",
+  "description": "Uniqueness of solutions of equilibrium problems in solid mechanics",
+  "body": "74G30\nUniqueness of solutions of equilibrium problems in solid mechanics\nUniqueness of solutions of equilibrium problems in solid mechanics",
+  "defs": [
+    "74G30"
+  ]
+}

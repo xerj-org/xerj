@@ -1,0 +1,14 @@
+{
+  "id": "msc:47S99",
+  "name": "47S99 Other (nonclassical) types of operator theory",
+  "code": "47S99",
+  "level": "five",
+  "parent": "47Sxx",
+  "top": "47",
+  "text": "Other (nonclassical) types of operator theory",
+  "description": "None of the above, but in this section",
+  "body": "47S99\nOther (nonclassical) types of operator theory\nNone of the above, but in this section",
+  "defs": [
+    "47S99"
+  ]
+}

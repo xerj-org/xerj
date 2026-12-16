@@ -1,0 +1,14 @@
+{
+  "id": "msc:65Y04",
+  "name": "65Y04 Numerical algorithms for computer arithmetic, etc.",
+  "code": "65Y04",
+  "level": "five",
+  "parent": "65Yxx",
+  "top": "65",
+  "text": "Numerical algorithms for computer arithmetic, etc.",
+  "description": "Numerical algorithms for computer arithmetic, etc. [See also 68M07]",
+  "body": "65Y04\nNumerical algorithms for computer arithmetic, etc.\nNumerical algorithms for computer arithmetic, etc. [See also 68M07]",
+  "defs": [
+    "65Y04"
+  ]
+}

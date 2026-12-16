@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:zer0-star/ac-library",
+  "name": "ac-library",
+  "owner": "zer0-star",
+  "full_name": "zer0-star/ac-library",
+  "repo_url": "https://github.com/zer0-star/lean-ac-library",
+  "git_url": "https://github.com/zer0-star/lean-ac-library",
+  "default_branch": "main",
+  "homepage": "https://zer0-star.github.io/lean-ac-library/",
+  "description": "ac-library for lean4",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2025-03-15T14:52:23Z",
+  "updated_at_text": "updated=2026-09-05T03:04:25Z",
+  "keywords": [],
+  "version": "0.0.1",
+  "toolchain": "leanprover/lean4:v4.22.0",
+  "revision": "d6e8ed7463aa62659c122e6fe4eb6a8242951fed",
+  "dependencies": [
+    "fgdorais/Parser@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=9",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ac-library\nzer0-star/ac-library\nac-library for lean4\nlicense MIT\ntoolchain leanprover/lean4:v4.22.0\nrepo https://github.com/zer0-star/lean-ac-library\nkeywords \nmsc \ndependencies fgdorais/Parser@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=3\nupdated updated=2026-09-05T03:04:25Z",
+  "defs": [
+    "ac-library",
+    "zer0-star/ac-library"
+  ]
+}

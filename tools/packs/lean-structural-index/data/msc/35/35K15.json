@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K15",
+  "name": "35K15 Initial value problems for second-order parabolic equations",
+  "code": "35K15",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Initial value problems for second-order parabolic equations",
+  "description": "Initial value problems for second-order parabolic equations",
+  "body": "35K15\nInitial value problems for second-order parabolic equations\nInitial value problems for second-order parabolic equations",
+  "defs": [
+    "35K15"
+  ]
+}

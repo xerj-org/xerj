@@ -1,0 +1,14 @@
+{
+  "id": "msc:53A35",
+  "name": "53A35 Non-Euclidean differential geometry",
+  "code": "53A35",
+  "level": "five",
+  "parent": "53Axx",
+  "top": "53",
+  "text": "Non-Euclidean differential geometry",
+  "description": "Non-Euclidean differential geometry",
+  "body": "53A35\nNon-Euclidean differential geometry\nNon-Euclidean differential geometry",
+  "defs": [
+    "53A35"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35B45",
+  "name": "35B45 A priori estimates in context of PDEs",
+  "code": "35B45",
+  "level": "five",
+  "parent": "35Bxx",
+  "top": "35",
+  "text": "A priori estimates in context of PDEs",
+  "description": "A priori estimates in context of PDEs",
+  "body": "35B45\nA priori estimates in context of PDEs\nA priori estimates in context of PDEs",
+  "defs": [
+    "35B45"
+  ]
+}

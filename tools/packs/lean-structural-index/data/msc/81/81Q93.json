@@ -1,0 +1,14 @@
+{
+  "id": "msc:81Q93",
+  "name": "81Q93 Quantum control",
+  "code": "81Q93",
+  "level": "five",
+  "parent": "81Qxx",
+  "top": "81",
+  "text": "Quantum control",
+  "description": "Quantum control",
+  "body": "81Q93\nQuantum control\nQuantum control",
+  "defs": [
+    "81Q93"
+  ]
+}

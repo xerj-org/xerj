@@ -1,0 +1,14 @@
+{
+  "id": "msc:76Z05",
+  "name": "76Z05 Physiological flows",
+  "code": "76Z05",
+  "level": "five",
+  "parent": "76Zxx",
+  "top": "76",
+  "text": "Physiological flows",
+  "description": "Physiological flows [See also 92C35]",
+  "body": "76Z05\nPhysiological flows\nPhysiological flows [See also 92C35]",
+  "defs": [
+    "76Z05"
+  ]
+}

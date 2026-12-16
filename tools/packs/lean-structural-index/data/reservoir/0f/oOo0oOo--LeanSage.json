@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:oOo0oOo/LeanSage",
+  "name": "LeanSage",
+  "owner": "oOo0oOo",
+  "full_name": "oOo0oOo/LeanSage",
+  "repo_url": "https://github.com/oOo0oOo/LeanSage",
+  "git_url": "https://github.com/oOo0oOo/LeanSage",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "SageMath integration for Lean4",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=15",
+  "created_at_text": "created=2025-09-21T08:16:52Z",
+  "updated_at_text": "updated=2026-10-09T10:37:46Z",
+  "keywords": [],
+  "version": "0.2.0",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "revision": "0beba0375b154a28ac53dea13f9da32e37ba29ba",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanSage\noOo0oOo/LeanSage\nSageMath integration for Lean4\nlicense MIT\ntoolchain leanprover/lean4:v4.34.1\nrepo https://github.com/oOo0oOo/LeanSage\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=15\nupdated updated=2026-10-09T10:37:46Z",
+  "defs": [
+    "LeanSage",
+    "oOo0oOo/LeanSage"
+  ]
+}

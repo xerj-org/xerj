@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q20",
+  "name": "35Q20 Boltzmann equations",
+  "code": "35Q20",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "Boltzmann equations",
+  "description": "Boltzmann equations \\{For fluid mechanics, see 76P05; for statistical mechanics, see 82B40, 82C40, 82D05\\}",
+  "body": "35Q20\nBoltzmann equations\nBoltzmann equations \\{For fluid mechanics, see 76P05; for statistical mechanics, see 82B40, 82C40, 82D05\\}",
+  "defs": [
+    "35Q20"
+  ]
+}

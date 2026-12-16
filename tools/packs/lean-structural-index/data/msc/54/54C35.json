@@ -1,0 +1,14 @@
+{
+  "id": "msc:54C35",
+  "name": "54C35 Function spaces in general topology",
+  "code": "54C35",
+  "level": "five",
+  "parent": "54Cxx",
+  "top": "54",
+  "text": "Function spaces in general topology",
+  "description": "Function spaces in general topology [See also 46Exx, 58D15]",
+  "body": "54C35\nFunction spaces in general topology\nFunction spaces in general topology [See also 46Exx, 58D15]",
+  "defs": [
+    "54C35"
+  ]
+}

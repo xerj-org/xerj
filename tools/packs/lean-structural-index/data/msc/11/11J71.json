@@ -1,0 +1,14 @@
+{
+  "id": "msc:11J71",
+  "name": "11J71 Distribution modulo one",
+  "code": "11J71",
+  "level": "five",
+  "parent": "11Jxx",
+  "top": "11",
+  "text": "Distribution modulo one",
+  "description": "Distribution modulo one [See also 11K06]",
+  "body": "11J71\nDistribution modulo one\nDistribution modulo one [See also 11K06]",
+  "defs": [
+    "11J71"
+  ]
+}

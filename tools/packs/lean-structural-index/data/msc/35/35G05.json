@@ -1,0 +1,14 @@
+{
+  "id": "msc:35G05",
+  "name": "35G05 Linear higher-order PDEs",
+  "code": "35G05",
+  "level": "five",
+  "parent": "35Gxx",
+  "top": "35",
+  "text": "Linear higher-order PDEs",
+  "description": "Linear higher-order PDEs",
+  "body": "35G05\nLinear higher-order PDEs\nLinear higher-order PDEs",
+  "defs": [
+    "35G05"
+  ]
+}

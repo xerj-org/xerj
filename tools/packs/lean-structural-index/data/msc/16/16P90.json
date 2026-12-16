@@ -1,0 +1,14 @@
+{
+  "id": "msc:16P90",
+  "name": "16P90 Growth rate, Gelfand-Kirillov dimension",
+  "code": "16P90",
+  "level": "five",
+  "parent": "16Pxx",
+  "top": "16",
+  "text": "Growth rate, Gelfand-Kirillov dimension",
+  "description": "Growth rate, Gelfand-Kirillov dimension",
+  "body": "16P90\nGrowth rate, Gelfand-Kirillov dimension\nGrowth rate, Gelfand-Kirillov dimension",
+  "defs": [
+    "16P90"
+  ]
+}

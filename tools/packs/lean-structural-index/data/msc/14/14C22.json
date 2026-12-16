@@ -1,0 +1,14 @@
+{
+  "id": "msc:14C22",
+  "name": "14C22 Picard groups",
+  "code": "14C22",
+  "level": "five",
+  "parent": "14Cxx",
+  "top": "14",
+  "text": "Picard groups",
+  "description": "Picard groups",
+  "body": "14C22\nPicard groups\nPicard groups",
+  "defs": [
+    "14C22"
+  ]
+}

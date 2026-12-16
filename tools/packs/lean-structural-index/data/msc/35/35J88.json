@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J88",
+  "name": "35J88 Unilateral problems for elliptic systems and systems of variational inequalities with elliptic operators",
+  "code": "35J88",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Unilateral problems for elliptic systems and systems of variational inequalities with elliptic operators",
+  "description": "Unilateral problems for elliptic systems and systems of variational inequalities with elliptic operators [See also 35R35, 49J40]",
+  "body": "35J88\nUnilateral problems for elliptic systems and systems of variational inequalities with elliptic operators\nUnilateral problems for elliptic systems and systems of variational inequalities with elliptic operators [See also 35R35, 49J40]",
+  "defs": [
+    "35J88"
+  ]
+}

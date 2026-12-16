@@ -1,0 +1,14 @@
+{
+  "id": "msc:93-XX",
+  "name": "93-XX Systems theory; control",
+  "code": "93-XX",
+  "level": "top",
+  "parent": "",
+  "top": "93",
+  "text": "Systems theory; control",
+  "description": "Systems theory; control \\{For optimal control, see 49-XX\\}",
+  "body": "93-XX\nSystems theory; control\nSystems theory; control \\{For optimal control, see 49-XX\\}",
+  "defs": [
+    "93-XX"
+  ]
+}

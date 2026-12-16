@@ -1,0 +1,14 @@
+{
+  "id": "msc:35R13",
+  "name": "35R13 Fuzzy partial differential equations",
+  "code": "35R13",
+  "level": "five",
+  "parent": "35Rxx",
+  "top": "35",
+  "text": "Fuzzy partial differential equations",
+  "description": "Fuzzy partial differential equations",
+  "body": "35R13\nFuzzy partial differential equations\nFuzzy partial differential equations",
+  "defs": [
+    "35R13"
+  ]
+}

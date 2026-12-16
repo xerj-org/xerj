@@ -1,0 +1,14 @@
+{
+  "id": "msc:81V70",
+  "name": "81V70 Many-body theory; quantum Hall effect",
+  "code": "81V70",
+  "level": "five",
+  "parent": "81Vxx",
+  "top": "81",
+  "text": "Many-body theory; quantum Hall effect",
+  "description": "Many-body theory; quantum Hall effect",
+  "body": "81V70\nMany-body theory; quantum Hall effect\nMany-body theory; quantum Hall effect",
+  "defs": [
+    "81V70"
+  ]
+}

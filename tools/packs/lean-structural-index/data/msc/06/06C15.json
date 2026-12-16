@@ -1,0 +1,14 @@
+{
+  "id": "msc:06C15",
+  "name": "06C15 Complemented lattices, orthocomplemented lattices and posets",
+  "code": "06C15",
+  "level": "five",
+  "parent": "06Cxx",
+  "top": "06",
+  "text": "Complemented lattices, orthocomplemented lattices and posets",
+  "description": "Complemented lattices, orthocomplemented lattices and posets [See also 03G12, 81P10]",
+  "body": "06C15\nComplemented lattices, orthocomplemented lattices and posets\nComplemented lattices, orthocomplemented lattices and posets [See also 03G12, 81P10]",
+  "defs": [
+    "06C15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:54-XX",
+  "name": "54-XX General topology",
+  "code": "54-XX",
+  "level": "top",
+  "parent": "",
+  "top": "54",
+  "text": "General topology",
+  "description": "General topology \\{For the topology of manifolds of all dimensions, see 57Nxx\\}",
+  "body": "54-XX\nGeneral topology\nGeneral topology \\{For the topology of manifolds of all dimensions, see 57Nxx\\}",
+  "defs": [
+    "54-XX"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:19Kxx",
+  "name": "19Kxx \\(K\\)-theory and operator algebras",
+  "code": "19Kxx",
+  "level": "three",
+  "parent": "19-XX",
+  "top": "19",
+  "text": "\\(K\\)-theory and operator algebras",
+  "description": "\\(K\\)-theory and operator algebras [See mainly 46L80, and also 46M20]",
+  "body": "19Kxx\n\\(K\\)-theory and operator algebras\n\\(K\\)-theory and operator algebras [See mainly 46L80, and also 46M20]",
+  "defs": [
+    "19Kxx"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:Volland/lean-elpi",
+  "name": "lean-elpi",
+  "owner": "Volland",
+  "full_name": "Volland/lean-elpi",
+  "repo_url": "https://github.com/Volland/lean-elpi",
+  "git_url": "https://github.com/Volland/lean-elpi",
+  "default_branch": "main",
+  "homepage": "https://volland.github.io/lean-elpi/",
+  "description": "λProlog inside Lean 4: write tactics, commands and proof search as logic programs, share types with Lean both ways, and get kernel-checked proofs.",
+  "package_license": "Apache-2.0",
+  "version_license": "Apache-2.0",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2026-10-14T09:13:02Z",
+  "updated_at_text": "updated=2026-10-29T10:28:57Z",
+  "keywords": [
+    "lambda-prolog",
+    "elpi",
+    "logic-programming",
+    "metaprogramming",
+    "tactics"
+  ],
+  "version": "0.3.3",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "e7faef78aebfda1c4750c19cc36cb8bb20adcc93",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-elpi\nVolland/lean-elpi\nλProlog inside Lean 4: write tactics, commands and proof search as logic programs, share types with Lean both ways, and get kernel-checked proofs.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/Volland/lean-elpi\nkeywords lambda-prolog elpi logic-programming metaprogramming tactics\nmsc \ndependencies \nstars stars=6\nupdated updated=2026-10-29T10:28:57Z",
+  "defs": [
+    "lean-elpi",
+    "Volland/lean-elpi"
+  ]
+}

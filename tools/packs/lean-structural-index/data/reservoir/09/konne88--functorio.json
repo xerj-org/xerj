@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:konne88/functorio",
+  "name": "functorio",
+  "owner": "konne88",
+  "full_name": "konne88/functorio",
+  "repo_url": "https://github.com/konne88/functorio",
+  "git_url": "https://github.com/konne88/functorio",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=297",
+  "created_at_text": "created=2025-08-22T07:44:43Z",
+  "updated_at_text": "updated=2026-11-25T10:55:12Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.20.1",
+  "revision": "d4d09d0c7ee9d76eedf852b322022a979ec7063f",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "functorio\nkonne88/functorio\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.20.1\nrepo https://github.com/konne88/functorio\nkeywords \nmsc \ndependencies \nstars stars=297\nupdated updated=2026-11-25T10:55:12Z",
+  "defs": [
+    "functorio",
+    "konne88/functorio"
+  ]
+}

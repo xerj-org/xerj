@@ -1,0 +1,14 @@
+{
+  "id": "msc:55Qxx",
+  "name": "55Qxx Homotopy groups",
+  "code": "55Qxx",
+  "level": "three",
+  "parent": "55-XX",
+  "top": "55",
+  "text": "Homotopy groups",
+  "description": "Homotopy groups",
+  "body": "55Qxx\nHomotopy groups\nHomotopy groups",
+  "defs": [
+    "55Qxx"
+  ]
+}

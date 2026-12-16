@@ -1,0 +1,14 @@
+{
+  "id": "msc:20D35",
+  "name": "20D35 Subnormal subgroups of abstract finite groups",
+  "code": "20D35",
+  "level": "five",
+  "parent": "20Dxx",
+  "top": "20",
+  "text": "Subnormal subgroups of abstract finite groups",
+  "description": "Subnormal subgroups of abstract finite groups",
+  "body": "20D35\nSubnormal subgroups of abstract finite groups\nSubnormal subgroups of abstract finite groups",
+  "defs": [
+    "20D35"
+  ]
+}

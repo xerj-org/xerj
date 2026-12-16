@@ -1,0 +1,14 @@
+{
+  "id": "msc:34C12",
+  "name": "34C12 Monotone systems involving ordinary differential equations",
+  "code": "34C12",
+  "level": "five",
+  "parent": "34Cxx",
+  "top": "34",
+  "text": "Monotone systems involving ordinary differential equations",
+  "description": "Monotone systems involving ordinary differential equations",
+  "body": "34C12\nMonotone systems involving ordinary differential equations\nMonotone systems involving ordinary differential equations",
+  "defs": [
+    "34C12"
+  ]
+}

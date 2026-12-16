@@ -1,0 +1,14 @@
+{
+  "id": "msc:70K42",
+  "name": "70K42 Equilibria and periodic trajectories for nonlinear problems in mechanics",
+  "code": "70K42",
+  "level": "five",
+  "parent": "70Kxx",
+  "top": "70",
+  "text": "Equilibria and periodic trajectories for nonlinear problems in mechanics",
+  "description": "Equilibria and periodic trajectories for nonlinear problems in mechanics",
+  "body": "70K42\nEquilibria and periodic trajectories for nonlinear problems in mechanics\nEquilibria and periodic trajectories for nonlinear problems in mechanics",
+  "defs": [
+    "70K42"
+  ]
+}

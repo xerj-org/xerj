@@ -1,0 +1,14 @@
+{
+  "id": "msc:91G60",
+  "name": "91G60 Numerical methods (including Monte Carlo methods)",
+  "code": "91G60",
+  "level": "five",
+  "parent": "91Gxx",
+  "top": "91",
+  "text": "Numerical methods (including Monte Carlo methods)",
+  "description": "Numerical methods (including Monte Carlo methods)",
+  "body": "91G60\nNumerical methods (including Monte Carlo methods)\nNumerical methods (including Monte Carlo methods)",
+  "defs": [
+    "91G60"
+  ]
+}

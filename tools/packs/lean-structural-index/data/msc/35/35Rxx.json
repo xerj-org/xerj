@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Rxx",
+  "name": "35Rxx Miscellaneous topics in partial differential equations",
+  "code": "35Rxx",
+  "level": "three",
+  "parent": "35-XX",
+  "top": "35",
+  "text": "Miscellaneous topics in partial differential equations",
+  "description": "Miscellaneous topics in partial differential equations \\{For equations on manifolds, see 32Wxx, 58Jxx; for manifolds of solutions, see 58Bxx; for stochastic PDEs, see 60H15\\}",
+  "body": "35Rxx\nMiscellaneous topics in partial differential equations\nMiscellaneous topics in partial differential equations \\{For equations on manifolds, see 32Wxx, 58Jxx; for manifolds of solutions, see 58Bxx; for stochastic PDEs, see 60H15\\}",
+  "defs": [
+    "35Rxx"
+  ]
+}

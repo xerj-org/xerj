@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:fgdorais/UnicodeBasic",
+  "name": "UnicodeBasic",
+  "owner": "fgdorais",
+  "full_name": "fgdorais/UnicodeBasic",
+  "repo_url": "https://github.com/fgdorais/lean4-unicode-basic",
+  "git_url": "https://github.com/fgdorais/lean4-unicode-basic",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Basic Unicode support for Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=16",
+  "created_at_text": "created=2023-03-11T15:23:41Z",
+  "updated_at_text": "updated=2026-11-29T17:22:52Z",
+  "keywords": [
+    "unicode"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "34e7ad4b6f13c4dd19e66c7d650d5883f68fbbd5",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "UnicodeBasic\nfgdorais/UnicodeBasic\nBasic Unicode support for Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/fgdorais/lean4-unicode-basic\nkeywords unicode\nmsc \ndependencies \nstars stars=16\nupdated updated=2026-11-29T17:22:52Z",
+  "defs": [
+    "UnicodeBasic",
+    "fgdorais/UnicodeBasic"
+  ]
+}

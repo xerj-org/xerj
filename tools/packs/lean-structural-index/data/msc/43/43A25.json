@@ -1,0 +1,14 @@
+{
+  "id": "msc:43A25",
+  "name": "43A25 Fourier and Fourier-Stieltjes transforms on locally compact and other abelian groups",
+  "code": "43A25",
+  "level": "five",
+  "parent": "43Axx",
+  "top": "43",
+  "text": "Fourier and Fourier-Stieltjes transforms on locally compact and other abelian groups",
+  "description": "Fourier and Fourier-Stieltjes transforms on locally compact and other abelian groups",
+  "body": "43A25\nFourier and Fourier-Stieltjes transforms on locally compact and other abelian groups\nFourier and Fourier-Stieltjes transforms on locally compact and other abelian groups",
+  "defs": [
+    "43A25"
+  ]
+}

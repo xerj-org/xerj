@@ -1,0 +1,14 @@
+{
+  "id": "msc:06A12",
+  "name": "06A12 Semilattices",
+  "code": "06A12",
+  "level": "five",
+  "parent": "06Axx",
+  "top": "06",
+  "text": "Semilattices",
+  "description": "Semilattices [See also 20M10] \\{For topological semilattices, see 22A26\\}",
+  "body": "06A12\nSemilattices\nSemilattices [See also 20M10] \\{For topological semilattices, see 22A26\\}",
+  "defs": [
+    "06A12"
+  ]
+}

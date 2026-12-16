@@ -1,0 +1,14 @@
+{
+  "id": "msc:20B22",
+  "name": "20B22 Multiply transitive infinite groups",
+  "code": "20B22",
+  "level": "five",
+  "parent": "20Bxx",
+  "top": "20",
+  "text": "Multiply transitive infinite groups",
+  "description": "Multiply transitive infinite groups",
+  "body": "20B22\nMultiply transitive infinite groups\nMultiply transitive infinite groups",
+  "defs": [
+    "20B22"
+  ]
+}

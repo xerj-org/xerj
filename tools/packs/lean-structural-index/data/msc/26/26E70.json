@@ -1,0 +1,14 @@
+{
+  "id": "msc:26E70",
+  "name": "26E70 Real analysis on time scales or measure chains",
+  "code": "26E70",
+  "level": "five",
+  "parent": "26Exx",
+  "top": "26",
+  "text": "Real analysis on time scales or measure chains",
+  "description": "Real analysis on time scales or measure chains \\{For dynamic equations on time scales or measure chains, see 34N05\\}",
+  "body": "26E70\nReal analysis on time scales or measure chains\nReal analysis on time scales or measure chains \\{For dynamic equations on time scales or measure chains, see 34N05\\}",
+  "defs": [
+    "26E70"
+  ]
+}

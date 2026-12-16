@@ -1,0 +1,14 @@
+{
+  "id": "msc:91F99",
+  "name": "91F99 Other social and behavioral sciences (mathematical treatment)",
+  "code": "91F99",
+  "level": "five",
+  "parent": "91Fxx",
+  "top": "91",
+  "text": "Other social and behavioral sciences (mathematical treatment)",
+  "description": "None of the above, but in this section",
+  "body": "91F99\nOther social and behavioral sciences (mathematical treatment)\nNone of the above, but in this section",
+  "defs": [
+    "91F99"
+  ]
+}

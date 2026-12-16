@@ -1,0 +1,14 @@
+{
+  "id": "msc:11H46",
+  "name": "11H46 Products of linear forms",
+  "code": "11H46",
+  "level": "five",
+  "parent": "11Hxx",
+  "top": "11",
+  "text": "Products of linear forms",
+  "description": "Products of linear forms",
+  "body": "11H46\nProducts of linear forms\nProducts of linear forms",
+  "defs": [
+    "11H46"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:94B20",
+  "name": "94B20 Burst-correcting codes",
+  "code": "94B20",
+  "level": "five",
+  "parent": "94Bxx",
+  "top": "94",
+  "text": "Burst-correcting codes",
+  "description": "Burst-correcting codes",
+  "body": "94B20\nBurst-correcting codes\nBurst-correcting codes",
+  "defs": [
+    "94B20"
+  ]
+}

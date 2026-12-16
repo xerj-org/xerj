@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C17",
+  "name": "53C17 Sub-Riemannian geometry",
+  "code": "53C17",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Sub-Riemannian geometry",
+  "description": "Sub-Riemannian geometry",
+  "body": "53C17\nSub-Riemannian geometry\nSub-Riemannian geometry",
+  "defs": [
+    "53C17"
+  ]
+}

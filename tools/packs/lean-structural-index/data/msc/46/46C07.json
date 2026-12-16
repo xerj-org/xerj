@@ -1,0 +1,14 @@
+{
+  "id": "msc:46C07",
+  "name": "46C07 Hilbert subspaces (= operator ranges); complementation (Aronszajn, de Branges, etc.)",
+  "code": "46C07",
+  "level": "five",
+  "parent": "46Cxx",
+  "top": "46",
+  "text": "Hilbert subspaces (= operator ranges); complementation (Aronszajn, de Branges, etc.)",
+  "description": "Hilbert subspaces (= operator ranges); complementation (Aronszajn, de Branges, etc.) [See also 46B70, 46M35]",
+  "body": "46C07\nHilbert subspaces (= operator ranges); complementation (Aronszajn, de Branges, etc.)\nHilbert subspaces (= operator ranges); complementation (Aronszajn, de Branges, etc.) [See also 46B70, 46M35]",
+  "defs": [
+    "46C07"
+  ]
+}

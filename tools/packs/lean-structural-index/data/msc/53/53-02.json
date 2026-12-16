@@ -1,0 +1,14 @@
+{
+  "id": "msc:53-02",
+  "name": "53-02 Research exposition (monographs, survey articles) pertaining to differential geometry",
+  "code": "53-02",
+  "level": "hyphen",
+  "parent": "53-XX",
+  "top": "53",
+  "text": "Research exposition (monographs, survey articles) pertaining to differential geometry",
+  "description": "Research exposition (monographs, survey articles) pertaining to differential geometry",
+  "body": "53-02\nResearch exposition (monographs, survey articles) pertaining to differential geometry\nResearch exposition (monographs, survey articles) pertaining to differential geometry",
+  "defs": [
+    "53-02"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:65D30",
+  "name": "65D30 Numerical integration",
+  "code": "65D30",
+  "level": "five",
+  "parent": "65Dxx",
+  "top": "65",
+  "text": "Numerical integration",
+  "description": "Numerical integration",
+  "body": "65D30\nNumerical integration\nNumerical integration",
+  "defs": [
+    "65D30"
+  ]
+}

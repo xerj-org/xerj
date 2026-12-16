@@ -1,0 +1,14 @@
+{
+  "id": "msc:46E30",
+  "name": "46E30 Spaces of measurable functions (\\(L^p\\)-spaces, Orlicz spaces, Köthe function spaces, Lorentz spaces, rearrangement invariant spaces, ideal spaces, etc.)",
+  "code": "46E30",
+  "level": "five",
+  "parent": "46Exx",
+  "top": "46",
+  "text": "Spaces of measurable functions (\\(L^p\\)-spaces, Orlicz spaces, Köthe function spaces, Lorentz spaces, rearrangement invariant spaces, ideal spaces, etc.)",
+  "description": "Spaces of measurable functions (\\(L^p\\)-spaces, Orlicz spaces, Köthe function spaces, Lorentz spaces, rearrangement invariant spaces, ideal spaces, etc.)",
+  "body": "46E30\nSpaces of measurable functions (\\(L^p\\)-spaces, Orlicz spaces, Köthe function spaces, Lorentz spaces, rearrangement invariant spaces, ideal spaces, etc.)\nSpaces of measurable functions (\\(L^p\\)-spaces, Orlicz spaces, Köthe function spaces, Lorentz spaces, rearrangement invariant spaces, ideal spaces, etc.)",
+  "defs": [
+    "46E30"
+  ]
+}

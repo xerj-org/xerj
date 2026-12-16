@@ -1,0 +1,14 @@
+{
+  "id": "msc:65S99",
+  "name": "65S99 Graphical methods in numerical analysis",
+  "code": "65S99",
+  "level": "five",
+  "parent": "65Sxx",
+  "top": "65",
+  "text": "Graphical methods in numerical analysis",
+  "description": "None of the above, but in this section",
+  "body": "65S99\nGraphical methods in numerical analysis\nNone of the above, but in this section",
+  "defs": [
+    "65S99"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C07",
+  "name": "05C07 Vertex degrees",
+  "code": "05C07",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Vertex degrees",
+  "description": "Vertex degrees [See also 05E30]",
+  "body": "05C07\nVertex degrees\nVertex degrees [See also 05E30]",
+  "defs": [
+    "05C07"
+  ]
+}

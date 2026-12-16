@@ -1,0 +1,14 @@
+{
+  "id": "msc:14Txx",
+  "name": "14Txx Tropical geometry",
+  "code": "14Txx",
+  "level": "three",
+  "parent": "14-XX",
+  "top": "14",
+  "text": "Tropical geometry",
+  "description": "Tropical geometry [See also 12K10, 14M25, 14N10, 52B20]",
+  "body": "14Txx\nTropical geometry\nTropical geometry [See also 12K10, 14M25, 14N10, 52B20]",
+  "defs": [
+    "14Txx"
+  ]
+}

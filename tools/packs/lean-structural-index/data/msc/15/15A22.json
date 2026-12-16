@@ -1,0 +1,14 @@
+{
+  "id": "msc:15A22",
+  "name": "15A22 Matrix pencils",
+  "code": "15A22",
+  "level": "five",
+  "parent": "15Axx",
+  "top": "15",
+  "text": "Matrix pencils",
+  "description": "Matrix pencils [See also 47A56]",
+  "body": "15A22\nMatrix pencils\nMatrix pencils [See also 47A56]",
+  "defs": [
+    "15A22"
+  ]
+}

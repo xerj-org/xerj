@@ -1,0 +1,14 @@
+{
+  "id": "msc:68M99",
+  "name": "68M99 Computer system organization",
+  "code": "68M99",
+  "level": "five",
+  "parent": "68Mxx",
+  "top": "68",
+  "text": "Computer system organization",
+  "description": "None of the above, but in this section",
+  "body": "68M99\nComputer system organization\nNone of the above, but in this section",
+  "defs": [
+    "68M99"
+  ]
+}

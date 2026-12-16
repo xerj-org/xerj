@@ -1,0 +1,14 @@
+{
+  "id": "msc:11B25",
+  "name": "11B25 Arithmetic progressions",
+  "code": "11B25",
+  "level": "five",
+  "parent": "11Bxx",
+  "top": "11",
+  "text": "Arithmetic progressions",
+  "description": "Arithmetic progressions [See also 11N13]",
+  "body": "11B25\nArithmetic progressions\nArithmetic progressions [See also 11N13]",
+  "defs": [
+    "11B25"
+  ]
+}

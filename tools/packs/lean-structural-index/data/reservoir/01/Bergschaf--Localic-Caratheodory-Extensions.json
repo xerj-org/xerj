@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:Bergschaf/Localic-Caratheodory-Extensions",
+  "name": "Localic-Caratheodory-Extensions",
+  "owner": "Bergschaf",
+  "full_name": "Bergschaf/Localic-Caratheodory-Extensions",
+  "repo_url": "https://github.com/Bergschaf/Localic-Caratheodory-Extensions",
+  "git_url": "https://github.com/Bergschaf/Localic-Caratheodory-Extensions",
+  "default_branch": "main",
+  "homepage": "https://bergschaf.github.io/Localic-Caratheodory-Extensions/",
+  "description": "",
+  "package_license": "GPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2024-10-27T14:42:51Z",
+  "updated_at_text": "updated=2026-03-12T13:57:15Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.28.0-rc1",
+  "revision": "5c53cc6abcacd2b24a73d6d1df2a648fead5cefa",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Localic-Caratheodory-Extensions\nBergschaf/Localic-Caratheodory-Extensions\n\nlicense GPL-3.0\ntoolchain leanprover/lean4:v4.28.0-rc1\nrepo https://github.com/Bergschaf/Localic-Caratheodory-Extensions\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=3\nupdated updated=2026-03-12T13:57:15Z",
+  "defs": [
+    "Localic-Caratheodory-Extensions",
+    "Bergschaf/Localic-Caratheodory-Extensions"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:97Gxx",
+  "name": "97Gxx Geometry education",
+  "code": "97Gxx",
+  "level": "three",
+  "parent": "97-XX",
+  "top": "97",
+  "text": "Geometry education",
+  "description": "Geometry education",
+  "body": "97Gxx\nGeometry education\nGeometry education",
+  "defs": [
+    "97Gxx"
+  ]
+}

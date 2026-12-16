@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C80",
+  "name": "05C80 Random graphs (graph-theoretic aspects)",
+  "code": "05C80",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Random graphs (graph-theoretic aspects)",
+  "description": "Random graphs (graph-theoretic aspects) [See also 60B20]",
+  "body": "05C80\nRandom graphs (graph-theoretic aspects)\nRandom graphs (graph-theoretic aspects) [See also 60B20]",
+  "defs": [
+    "05C80"
+  ]
+}

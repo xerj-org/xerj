@@ -1,0 +1,14 @@
+{
+  "id": "msc:32A38",
+  "name": "32A38 Algebras of holomorphic functions of several complex variables",
+  "code": "32A38",
+  "level": "five",
+  "parent": "32Axx",
+  "top": "32",
+  "text": "Algebras of holomorphic functions of several complex variables",
+  "description": "Algebras of holomorphic functions of several complex variables [See also 46J10, 46J15]",
+  "body": "32A38\nAlgebras of holomorphic functions of several complex variables\nAlgebras of holomorphic functions of several complex variables [See also 46J10, 46J15]",
+  "defs": [
+    "32A38"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:51N05",
+  "name": "51N05 Descriptive geometry",
+  "code": "51N05",
+  "level": "five",
+  "parent": "51Nxx",
+  "top": "51",
+  "text": "Descriptive geometry",
+  "description": "Descriptive geometry [See also 65D17, 68U07]",
+  "body": "51N05\nDescriptive geometry\nDescriptive geometry [See also 65D17, 68U07]",
+  "defs": [
+    "51N05"
+  ]
+}

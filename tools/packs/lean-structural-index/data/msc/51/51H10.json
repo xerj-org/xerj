@@ -1,0 +1,14 @@
+{
+  "id": "msc:51H10",
+  "name": "51H10 Topological linear incidence structures",
+  "code": "51H10",
+  "level": "five",
+  "parent": "51Hxx",
+  "top": "51",
+  "text": "Topological linear incidence structures",
+  "description": "Topological linear incidence structures",
+  "body": "51H10\nTopological linear incidence structures\nTopological linear incidence structures",
+  "defs": [
+    "51H10"
+  ]
+}

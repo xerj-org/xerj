@@ -1,0 +1,14 @@
+{
+  "id": "msc:35G50",
+  "name": "35G50 Systems of nonlinear higher-order PDEs",
+  "code": "35G50",
+  "level": "five",
+  "parent": "35Gxx",
+  "top": "35",
+  "text": "Systems of nonlinear higher-order PDEs",
+  "description": "Systems of nonlinear higher-order PDEs",
+  "body": "35G50\nSystems of nonlinear higher-order PDEs\nSystems of nonlinear higher-order PDEs",
+  "defs": [
+    "35G50"
+  ]
+}

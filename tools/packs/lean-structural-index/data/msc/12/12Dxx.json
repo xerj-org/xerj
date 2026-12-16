@@ -1,0 +1,14 @@
+{
+  "id": "msc:12Dxx",
+  "name": "12Dxx Real and complex fields",
+  "code": "12Dxx",
+  "level": "three",
+  "parent": "12-XX",
+  "top": "12",
+  "text": "Real and complex fields",
+  "description": "Real and complex fields",
+  "body": "12Dxx\nReal and complex fields\nReal and complex fields",
+  "defs": [
+    "12Dxx"
+  ]
+}

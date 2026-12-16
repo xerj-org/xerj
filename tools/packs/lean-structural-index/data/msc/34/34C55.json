@@ -1,0 +1,14 @@
+{
+  "id": "msc:34C55",
+  "name": "34C55 Hysteresis for ordinary differential equations",
+  "code": "34C55",
+  "level": "five",
+  "parent": "34Cxx",
+  "top": "34",
+  "text": "Hysteresis for ordinary differential equations",
+  "description": "Hysteresis for ordinary differential equations",
+  "body": "34C55\nHysteresis for ordinary differential equations\nHysteresis for ordinary differential equations",
+  "defs": [
+    "34C55"
+  ]
+}

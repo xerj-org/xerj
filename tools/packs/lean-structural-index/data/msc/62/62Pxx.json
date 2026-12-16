@@ -1,0 +1,14 @@
+{
+  "id": "msc:62Pxx",
+  "name": "62Pxx Applications of statistics",
+  "code": "62Pxx",
+  "level": "three",
+  "parent": "62-XX",
+  "top": "62",
+  "text": "Applications of statistics",
+  "description": "Applications of statistics [See also 90-XX, 91-XX, 92-XX]",
+  "body": "62Pxx\nApplications of statistics\nApplications of statistics [See also 90-XX, 91-XX, 92-XX]",
+  "defs": [
+    "62Pxx"
+  ]
+}

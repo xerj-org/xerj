@@ -1,0 +1,14 @@
+{
+  "id": "msc:90B06",
+  "name": "90B06 Transportation, logistics and supply chain management",
+  "code": "90B06",
+  "level": "five",
+  "parent": "90Bxx",
+  "top": "90",
+  "text": "Transportation, logistics and supply chain management",
+  "description": "Transportation, logistics and supply chain management",
+  "body": "90B06\nTransportation, logistics and supply chain management\nTransportation, logistics and supply chain management",
+  "defs": [
+    "90B06"
+  ]
+}

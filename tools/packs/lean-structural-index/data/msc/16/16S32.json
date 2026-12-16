@@ -1,0 +1,14 @@
+{
+  "id": "msc:16S32",
+  "name": "16S32 Rings of differential operators (associative algebraic aspects)",
+  "code": "16S32",
+  "level": "five",
+  "parent": "16Sxx",
+  "top": "16",
+  "text": "Rings of differential operators (associative algebraic aspects)",
+  "description": "Rings of differential operators (associative algebraic aspects) [See also 13N10, 32C38]",
+  "body": "16S32\nRings of differential operators (associative algebraic aspects)\nRings of differential operators (associative algebraic aspects) [See also 13N10, 32C38]",
+  "defs": [
+    "16S32"
+  ]
+}

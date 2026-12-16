@@ -1,0 +1,14 @@
+{
+  "id": "msc:22E99",
+  "name": "22E99 Lie groups",
+  "code": "22E99",
+  "level": "five",
+  "parent": "22Exx",
+  "top": "22",
+  "text": "Lie groups",
+  "description": "None of the above, but in this section",
+  "body": "22E99\nLie groups\nNone of the above, but in this section",
+  "defs": [
+    "22E99"
+  ]
+}

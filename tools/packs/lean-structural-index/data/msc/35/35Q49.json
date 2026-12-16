@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q49",
+  "name": "35Q49 Transport equations",
+  "code": "35Q49",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "Transport equations",
+  "description": "Transport equations \\{For calculus of variations and optimal control, see 49Q22; for fluid mechanics, see 76F25; for statistical mechanics, see 82C70, 82D75; for operations research, see 90B06; for mathematical programming, see 90C08\\}",
+  "body": "35Q49\nTransport equations\nTransport equations \\{For calculus of variations and optimal control, see 49Q22; for fluid mechanics, see 76F25; for statistical mechanics, see 82C70, 82D75; for operations research, see 90B06; for mathematical programming, see 90C08\\}",
+  "defs": [
+    "35Q49"
+  ]
+}

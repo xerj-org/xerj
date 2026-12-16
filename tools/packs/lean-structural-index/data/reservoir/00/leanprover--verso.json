@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:leanprover/verso",
+  "name": "verso",
+  "owner": "leanprover",
+  "full_name": "leanprover/verso",
+  "repo_url": "https://github.com/leanprover/verso",
+  "git_url": "https://github.com/leanprover/verso",
+  "default_branch": "main",
+  "homepage": "https://verso.lean-lang.org/",
+  "description": "Lean documentation authoring tool",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=421",
+  "created_at_text": "created=2023-12-06T08:49:17Z",
+  "updated_at_text": "updated=2026-11-30T16:27:45Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "9d0b366e445854d169049910578f7ab505a7674b",
+  "dependencies": [
+    "Cli@0.0.0",
+    "illuminate@0.0.0",
+    "plausible@0.0.0",
+    "MD4Lean@0.0.0",
+    "subverso@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "verso\nleanprover/verso\nLean documentation authoring tool\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/leanprover/verso\nkeywords \nmsc \ndependencies Cli@0.0.0 illuminate@0.0.0 plausible@0.0.0 MD4Lean@0.0.0 subverso@0.0.0\nstars stars=421\nupdated updated=2026-11-30T16:27:45Z",
+  "defs": [
+    "verso",
+    "leanprover/verso"
+  ]
+}

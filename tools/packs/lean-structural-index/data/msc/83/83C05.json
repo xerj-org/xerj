@@ -1,0 +1,14 @@
+{
+  "id": "msc:83C05",
+  "name": "83C05 Einstein's equations (general structure, canonical formalism, Cauchy problems)",
+  "code": "83C05",
+  "level": "five",
+  "parent": "83Cxx",
+  "top": "83",
+  "text": "Einstein's equations (general structure, canonical formalism, Cauchy problems)",
+  "description": "Einstein's equations (general structure, canonical formalism, Cauchy problems)",
+  "body": "83C05\nEinstein's equations (general structure, canonical formalism, Cauchy problems)\nEinstein's equations (general structure, canonical formalism, Cauchy problems)",
+  "defs": [
+    "83C05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:37C50",
+  "name": "37C50 Approximate trajectories (pseudotrajectories, shadowing, etc.) in smooth dynamics",
+  "code": "37C50",
+  "level": "five",
+  "parent": "37Cxx",
+  "top": "37",
+  "text": "Approximate trajectories (pseudotrajectories, shadowing, etc.) in smooth dynamics",
+  "description": "Approximate trajectories (pseudotrajectories, shadowing, etc.) in smooth dynamics",
+  "body": "37C50\nApproximate trajectories (pseudotrajectories, shadowing, etc.) in smooth dynamics\nApproximate trajectories (pseudotrajectories, shadowing, etc.) in smooth dynamics",
+  "defs": [
+    "37C50"
+  ]
+}

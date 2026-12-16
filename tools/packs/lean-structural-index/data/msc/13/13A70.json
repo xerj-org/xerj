@@ -1,0 +1,14 @@
+{
+  "id": "msc:13A70",
+  "name": "13A70 General commutative ring theory and combinatorics (zero-divisor graphs, annihilating-ideal graphs, etc.)",
+  "code": "13A70",
+  "level": "five",
+  "parent": "13Axx",
+  "top": "13",
+  "text": "General commutative ring theory and combinatorics (zero-divisor graphs, annihilating-ideal graphs, etc.)",
+  "description": "General commutative ring theory and combinatorics (zero-divisor graphs, annihilating-ideal graphs, etc.) [See also 05C25, 05E40]",
+  "body": "13A70\nGeneral commutative ring theory and combinatorics (zero-divisor graphs, annihilating-ideal graphs, etc.)\nGeneral commutative ring theory and combinatorics (zero-divisor graphs, annihilating-ideal graphs, etc.) [See also 05C25, 05E40]",
+  "defs": [
+    "13A70"
+  ]
+}

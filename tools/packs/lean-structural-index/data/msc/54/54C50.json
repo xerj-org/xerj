@@ -1,0 +1,14 @@
+{
+  "id": "msc:54C50",
+  "name": "54C50 Topology of special sets defined by functions",
+  "code": "54C50",
+  "level": "five",
+  "parent": "54Cxx",
+  "top": "54",
+  "text": "Topology of special sets defined by functions",
+  "description": "Topology of special sets defined by functions [See also 26A21]",
+  "body": "54C50\nTopology of special sets defined by functions\nTopology of special sets defined by functions [See also 26A21]",
+  "defs": [
+    "54C50"
+  ]
+}

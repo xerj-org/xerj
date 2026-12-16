@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C30",
+  "name": "53C30 Differential geometry of homogeneous manifolds",
+  "code": "53C30",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Differential geometry of homogeneous manifolds",
+  "description": "Differential geometry of homogeneous manifolds [See also 14M15, 14M17, 32M10, 57T15]",
+  "body": "53C30\nDifferential geometry of homogeneous manifolds\nDifferential geometry of homogeneous manifolds [See also 14M15, 14M17, 32M10, 57T15]",
+  "defs": [
+    "53C30"
+  ]
+}

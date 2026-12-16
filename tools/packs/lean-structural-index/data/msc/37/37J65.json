@@ -1,0 +1,14 @@
+{
+  "id": "msc:37J65",
+  "name": "37J65 Nonautonomous Hamiltonian dynamical systems (Painlevé equations, etc.)",
+  "code": "37J65",
+  "level": "five",
+  "parent": "37Jxx",
+  "top": "37",
+  "text": "Nonautonomous Hamiltonian dynamical systems (Painlevé equations, etc.)",
+  "description": "Nonautonomous Hamiltonian dynamical systems (Painlevé equations, etc.) [See also 34M55]",
+  "body": "37J65\nNonautonomous Hamiltonian dynamical systems (Painlevé equations, etc.)\nNonautonomous Hamiltonian dynamical systems (Painlevé equations, etc.) [See also 34M55]",
+  "defs": [
+    "37J65"
+  ]
+}

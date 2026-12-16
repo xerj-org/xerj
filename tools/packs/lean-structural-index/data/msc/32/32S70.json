@@ -1,0 +1,14 @@
+{
+  "id": "msc:32S70",
+  "name": "32S70 Other operations on complex singularities",
+  "code": "32S70",
+  "level": "five",
+  "parent": "32Sxx",
+  "top": "32",
+  "text": "Other operations on complex singularities",
+  "description": "Other operations on complex singularities",
+  "body": "32S70\nOther operations on complex singularities\nOther operations on complex singularities",
+  "defs": [
+    "32S70"
+  ]
+}

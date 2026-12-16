@@ -1,0 +1,14 @@
+{
+  "id": "msc:76Y99",
+  "name": "76Y99 Quantum hydrodynamics and relativistic hydrodynamics",
+  "code": "76Y99",
+  "level": "five",
+  "parent": "76Yxx",
+  "top": "76",
+  "text": "Quantum hydrodynamics and relativistic hydrodynamics",
+  "description": "None of the above, but in this section",
+  "body": "76Y99\nQuantum hydrodynamics and relativistic hydrodynamics\nNone of the above, but in this section",
+  "defs": [
+    "76Y99"
+  ]
+}

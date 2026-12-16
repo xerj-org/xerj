@@ -1,0 +1,14 @@
+{
+  "id": "msc:11R45",
+  "name": "11R45 Density theorems",
+  "code": "11R45",
+  "level": "five",
+  "parent": "11Rxx",
+  "top": "11",
+  "text": "Density theorems",
+  "description": "Density theorems",
+  "body": "11R45\nDensity theorems\nDensity theorems",
+  "defs": [
+    "11R45"
+  ]
+}

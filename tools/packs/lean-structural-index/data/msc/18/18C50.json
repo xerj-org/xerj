@@ -1,0 +1,14 @@
+{
+  "id": "msc:18C50",
+  "name": "18C50 Categorical semantics of formal languages",
+  "code": "18C50",
+  "level": "five",
+  "parent": "18Cxx",
+  "top": "18",
+  "text": "Categorical semantics of formal languages",
+  "description": "Categorical semantics of formal languages [See also 68Q55, 68Q65]",
+  "body": "18C50\nCategorical semantics of formal languages\nCategorical semantics of formal languages [See also 68Q55, 68Q65]",
+  "defs": [
+    "18C50"
+  ]
+}

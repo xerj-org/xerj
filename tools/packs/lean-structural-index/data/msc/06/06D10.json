@@ -1,0 +1,14 @@
+{
+  "id": "msc:06D10",
+  "name": "06D10 Complete distributivity",
+  "code": "06D10",
+  "level": "five",
+  "parent": "06Dxx",
+  "top": "06",
+  "text": "Complete distributivity",
+  "description": "Complete distributivity",
+  "body": "06D10\nComplete distributivity\nComplete distributivity",
+  "defs": [
+    "06D10"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:riccardobrasca/lFTCM2024",
+  "name": "lFTCM2024",
+  "owner": "riccardobrasca",
+  "full_name": "riccardobrasca/lFTCM2024",
+  "repo_url": "https://github.com/riccardobrasca/LFTCM2024",
+  "git_url": "https://github.com/riccardobrasca/LFTCM2024",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Repository for the conference LFTCM2024",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=11",
+  "created_at_text": "created=2024-02-23T10:35:39Z",
+  "updated_at_text": "updated=2026-02-09T12:51:27Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.7.0",
+  "revision": "33e1d8ee15893db8bc48ed380ecb688109bd1d47",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=6",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lFTCM2024\nriccardobrasca/lFTCM2024\nRepository for the conference LFTCM2024\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.7.0\nrepo https://github.com/riccardobrasca/LFTCM2024\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=11\nupdated updated=2026-02-09T12:51:27Z",
+  "defs": [
+    "lFTCM2024",
+    "riccardobrasca/lFTCM2024"
+  ]
+}

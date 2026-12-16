@@ -1,0 +1,14 @@
+{
+  "id": "msc:53A31",
+  "name": "53A31 Differential geometry of submanifolds of Möbius space",
+  "code": "53A31",
+  "level": "five",
+  "parent": "53Axx",
+  "top": "53",
+  "text": "Differential geometry of submanifolds of Möbius space",
+  "description": "Differential geometry of submanifolds of Möbius space",
+  "body": "53A31\nDifferential geometry of submanifolds of Möbius space\nDifferential geometry of submanifolds of Möbius space",
+  "defs": [
+    "53A31"
+  ]
+}

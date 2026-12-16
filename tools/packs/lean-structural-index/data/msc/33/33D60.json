@@ -1,0 +1,14 @@
+{
+  "id": "msc:33D60",
+  "name": "33D60 Basic hypergeometric integrals and functions defined by them",
+  "code": "33D60",
+  "level": "five",
+  "parent": "33Dxx",
+  "top": "33",
+  "text": "Basic hypergeometric integrals and functions defined by them",
+  "description": "Basic hypergeometric integrals and functions defined by them",
+  "body": "33D60\nBasic hypergeometric integrals and functions defined by them\nBasic hypergeometric integrals and functions defined by them",
+  "defs": [
+    "33D60"
+  ]
+}

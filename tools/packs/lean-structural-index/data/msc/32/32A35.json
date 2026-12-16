@@ -1,0 +1,14 @@
+{
+  "id": "msc:32A35",
+  "name": "32A35 \\(H^p\\)-spaces, Nevanlinna spaces of functions in several complex variables",
+  "code": "32A35",
+  "level": "five",
+  "parent": "32Axx",
+  "top": "32",
+  "text": "\\(H^p\\)-spaces, Nevanlinna spaces of functions in several complex variables",
+  "description": "\\(H^p\\)-spaces, Nevanlinna spaces of functions in several complex variables [See also 32M15, 42B30, 43A85, 46J15]",
+  "body": "32A35\n\\(H^p\\)-spaces, Nevanlinna spaces of functions in several complex variables\n\\(H^p\\)-spaces, Nevanlinna spaces of functions in several complex variables [See also 32M15, 42B30, 43A85, 46J15]",
+  "defs": [
+    "32A35"
+  ]
+}

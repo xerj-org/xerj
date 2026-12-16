@@ -1,0 +1,14 @@
+{
+  "id": "msc:52B20",
+  "name": "52B20 Lattice polytopes in convex geometry (including relations with commutative algebra and algebraic geometry)",
+  "code": "52B20",
+  "level": "five",
+  "parent": "52Bxx",
+  "top": "52",
+  "text": "Lattice polytopes in convex geometry (including relations with commutative algebra and algebraic geometry)",
+  "description": "Lattice polytopes in convex geometry (including relations with commutative algebra and algebraic geometry) [See also 06A11, 13F20, 13F55, 13Hxx, 52C05, 52C07]",
+  "body": "52B20\nLattice polytopes in convex geometry (including relations with commutative algebra and algebraic geometry)\nLattice polytopes in convex geometry (including relations with commutative algebra and algebraic geometry) [See also 06A11, 13F20, 13F55, 13Hxx, 52C05, 52C07]",
+  "defs": [
+    "52B20"
+  ]
+}

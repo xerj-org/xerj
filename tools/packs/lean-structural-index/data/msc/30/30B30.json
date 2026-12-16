@@ -1,0 +1,14 @@
+{
+  "id": "msc:30B30",
+  "name": "30B30 Boundary behavior of power series in one complex variable; over-convergence",
+  "code": "30B30",
+  "level": "five",
+  "parent": "30Bxx",
+  "top": "30",
+  "text": "Boundary behavior of power series in one complex variable; over-convergence",
+  "description": "Boundary behavior of power series in one complex variable; over-convergence",
+  "body": "30B30\nBoundary behavior of power series in one complex variable; over-convergence\nBoundary behavior of power series in one complex variable; over-convergence",
+  "defs": [
+    "30B30"
+  ]
+}

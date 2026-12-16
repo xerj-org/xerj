@@ -1,0 +1,14 @@
+{
+  "id": "msc:34A99",
+  "name": "34A99 General theory for ordinary differential equations",
+  "code": "34A99",
+  "level": "five",
+  "parent": "34Axx",
+  "top": "34",
+  "text": "General theory for ordinary differential equations",
+  "description": "None of the above, but in this section",
+  "body": "34A99\nGeneral theory for ordinary differential equations\nNone of the above, but in this section",
+  "defs": [
+    "34A99"
+  ]
+}

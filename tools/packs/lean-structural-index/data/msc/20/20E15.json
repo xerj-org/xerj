@@ -1,0 +1,14 @@
+{
+  "id": "msc:20E15",
+  "name": "20E15 Chains and lattices of subgroups, subnormal subgroups",
+  "code": "20E15",
+  "level": "five",
+  "parent": "20Exx",
+  "top": "20",
+  "text": "Chains and lattices of subgroups, subnormal subgroups",
+  "description": "Chains and lattices of subgroups, subnormal subgroups [See also 20F22]",
+  "body": "20E15\nChains and lattices of subgroups, subnormal subgroups\nChains and lattices of subgroups, subnormal subgroups [See also 20F22]",
+  "defs": [
+    "20E15"
+  ]
+}

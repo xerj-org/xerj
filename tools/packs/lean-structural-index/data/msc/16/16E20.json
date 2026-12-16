@@ -1,0 +1,14 @@
+{
+  "id": "msc:16E20",
+  "name": "16E20 Grothendieck groups, \\(K\\)-theory, etc.",
+  "code": "16E20",
+  "level": "five",
+  "parent": "16Exx",
+  "top": "16",
+  "text": "Grothendieck groups, \\(K\\)-theory, etc.",
+  "description": "Grothendieck groups, \\(K\\)-theory, etc. [See also 18F30, 19Axx, 19D50]",
+  "body": "16E20\nGrothendieck groups, \\(K\\)-theory, etc.\nGrothendieck groups, \\(K\\)-theory, etc. [See also 18F30, 19Axx, 19D50]",
+  "defs": [
+    "16E20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:47A80",
+  "name": "47A80 Tensor products of linear operators",
+  "code": "47A80",
+  "level": "five",
+  "parent": "47Axx",
+  "top": "47",
+  "text": "Tensor products of linear operators",
+  "description": "Tensor products of linear operators [See also 46M05]",
+  "body": "47A80\nTensor products of linear operators\nTensor products of linear operators [See also 46M05]",
+  "defs": [
+    "47A80"
+  ]
+}

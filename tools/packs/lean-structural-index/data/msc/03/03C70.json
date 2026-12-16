@@ -1,0 +1,14 @@
+{
+  "id": "msc:03C70",
+  "name": "03C70 Logic on admissible sets",
+  "code": "03C70",
+  "level": "five",
+  "parent": "03Cxx",
+  "top": "03",
+  "text": "Logic on admissible sets",
+  "description": "Logic on admissible sets",
+  "body": "03C70\nLogic on admissible sets\nLogic on admissible sets",
+  "defs": [
+    "03C70"
+  ]
+}

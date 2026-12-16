@@ -1,0 +1,14 @@
+{
+  "id": "msc:31B25",
+  "name": "31B25 Boundary behavior of harmonic functions in higher dimensions",
+  "code": "31B25",
+  "level": "five",
+  "parent": "31Bxx",
+  "top": "31",
+  "text": "Boundary behavior of harmonic functions in higher dimensions",
+  "description": "Boundary behavior of harmonic functions in higher dimensions",
+  "body": "31B25\nBoundary behavior of harmonic functions in higher dimensions\nBoundary behavior of harmonic functions in higher dimensions",
+  "defs": [
+    "31B25"
+  ]
+}

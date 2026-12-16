@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C27",
+  "name": "90C27 Combinatorial optimization",
+  "code": "90C27",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Combinatorial optimization",
+  "description": "Combinatorial optimization",
+  "body": "90C27\nCombinatorial optimization\nCombinatorial optimization",
+  "defs": [
+    "90C27"
+  ]
+}

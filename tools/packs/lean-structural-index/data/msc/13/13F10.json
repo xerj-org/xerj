@@ -1,0 +1,14 @@
+{
+  "id": "msc:13F10",
+  "name": "13F10 Principal ideal rings",
+  "code": "13F10",
+  "level": "five",
+  "parent": "13Fxx",
+  "top": "13",
+  "text": "Principal ideal rings",
+  "description": "Principal ideal rings",
+  "body": "13F10\nPrincipal ideal rings\nPrincipal ideal rings",
+  "defs": [
+    "13F10"
+  ]
+}

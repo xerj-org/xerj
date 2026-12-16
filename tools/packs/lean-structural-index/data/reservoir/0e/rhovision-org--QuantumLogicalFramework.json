@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:rhovision-org/QuantumLogicalFramework",
+  "name": "QuantumLogicalFramework",
+  "owner": "rhovision-org",
+  "full_name": "rhovision-org/QuantumLogicalFramework",
+  "repo_url": "https://github.com/rhovision-org/quantum-logical-framework",
+  "git_url": "https://github.com/rhovision-org/quantum-logical-framework",
+  "default_branch": "main",
+  "homepage": "https://rchain-community.github.io/quantum-logical-framework/",
+  "description": "quantum genesis constructive possibilist quantum logical synthesis",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=16",
+  "created_at_text": "created=2026-03-24T17:16:28Z",
+  "updated_at_text": "updated=2026-11-30T20:46:59Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.34.0-rc1",
+  "revision": "8d46b149cf3edf8c77a0c1cc5e61156b11014740",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "QuantumLogicalFramework\nrhovision-org/QuantumLogicalFramework\nquantum genesis constructive possibilist quantum logical synthesis\nlicense MIT\ntoolchain leanprover/lean4:v4.34.0-rc1\nrepo https://github.com/rhovision-org/quantum-logical-framework\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=16\nupdated updated=2026-11-30T20:46:59Z",
+  "defs": [
+    "QuantumLogicalFramework",
+    "rhovision-org/QuantumLogicalFramework"
+  ]
+}

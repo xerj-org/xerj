@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:Izzimach/pteffects",
+  "name": "pteffects",
+  "owner": "Izzimach",
+  "full_name": "Izzimach/pteffects",
+  "repo_url": "https://github.com/Izzimach/EffSpec-lean",
+  "git_url": "https://github.com/Izzimach/EffSpec-lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Effect monads with specifications (DIjkstra Monads) in Lean 4",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=12",
+  "created_at_text": "created=2023-12-21T16:49:10Z",
+  "updated_at_text": "updated=2026-07-11T23:23:47Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.3.0",
+  "revision": "1d1f527e957d4930f3c62415975117ab6ba973e4",
+  "dependencies": [
+    "aesop@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=4",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "pteffects\nIzzimach/pteffects\nEffect monads with specifications (DIjkstra Monads) in Lean 4\nlicense MIT\ntoolchain leanprover/lean4:v4.3.0\nrepo https://github.com/Izzimach/EffSpec-lean\nkeywords \nmsc \ndependencies aesop@0.0.0 mathlib@0.0.0\nstars stars=12\nupdated updated=2026-07-11T23:23:47Z",
+  "defs": [
+    "pteffects",
+    "Izzimach/pteffects"
+  ]
+}

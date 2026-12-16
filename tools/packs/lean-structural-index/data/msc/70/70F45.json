@@ -1,0 +1,14 @@
+{
+  "id": "msc:70F45",
+  "name": "70F45 The dynamics of infinite particle systems",
+  "code": "70F45",
+  "level": "five",
+  "parent": "70Fxx",
+  "top": "70",
+  "text": "The dynamics of infinite particle systems",
+  "description": "The dynamics of infinite particle systems",
+  "body": "70F45\nThe dynamics of infinite particle systems\nThe dynamics of infinite particle systems",
+  "defs": [
+    "70F45"
+  ]
+}

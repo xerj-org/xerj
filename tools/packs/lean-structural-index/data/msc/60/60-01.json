@@ -1,0 +1,14 @@
+{
+  "id": "msc:60-01",
+  "name": "60-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to probability theory",
+  "code": "60-01",
+  "level": "hyphen",
+  "parent": "60-XX",
+  "top": "60",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to probability theory",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to probability theory",
+  "body": "60-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to probability theory\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to probability theory",
+  "defs": [
+    "60-01"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:51M30",
+  "name": "51M30 Line geometries and their generalizations",
+  "code": "51M30",
+  "level": "five",
+  "parent": "51Mxx",
+  "top": "51",
+  "text": "Line geometries and their generalizations",
+  "description": "Line geometries and their generalizations [See also 53A25]",
+  "body": "51M30\nLine geometries and their generalizations\nLine geometries and their generalizations [See also 53A25]",
+  "defs": [
+    "51M30"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:47B36",
+  "name": "47B36 Jacobi (tridiagonal) operators (matrices) and generalizations",
+  "code": "47B36",
+  "level": "five",
+  "parent": "47Bxx",
+  "top": "47",
+  "text": "Jacobi (tridiagonal) operators (matrices) and generalizations",
+  "description": "Jacobi (tridiagonal) operators (matrices) and generalizations",
+  "body": "47B36\nJacobi (tridiagonal) operators (matrices) and generalizations\nJacobi (tridiagonal) operators (matrices) and generalizations",
+  "defs": [
+    "47B36"
+  ]
+}

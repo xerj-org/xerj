@@ -1,0 +1,14 @@
+{
+  "id": "msc:51K99",
+  "name": "51K99 Distance geometry",
+  "code": "51K99",
+  "level": "five",
+  "parent": "51Kxx",
+  "top": "51",
+  "text": "Distance geometry",
+  "description": "None of the above, but in this section",
+  "body": "51K99\nDistance geometry\nNone of the above, but in this section",
+  "defs": [
+    "51K99"
+  ]
+}

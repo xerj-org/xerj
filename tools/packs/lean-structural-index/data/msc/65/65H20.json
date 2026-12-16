@@ -1,0 +1,14 @@
+{
+  "id": "msc:65H20",
+  "name": "65H20 Global methods, including homotopy approaches to the numerical solution of nonlinear equations",
+  "code": "65H20",
+  "level": "five",
+  "parent": "65Hxx",
+  "top": "65",
+  "text": "Global methods, including homotopy approaches to the numerical solution of nonlinear equations",
+  "description": "Global methods, including homotopy approaches to the numerical solution of nonlinear equations [See also 58C30, 90C30]",
+  "body": "65H20\nGlobal methods, including homotopy approaches to the numerical solution of nonlinear equations\nGlobal methods, including homotopy approaches to the numerical solution of nonlinear equations [See also 58C30, 90C30]",
+  "defs": [
+    "65H20"
+  ]
+}

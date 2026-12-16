@@ -1,0 +1,14 @@
+{
+  "id": "msc:20K45",
+  "name": "20K45 Topological methods for abelian groups",
+  "code": "20K45",
+  "level": "five",
+  "parent": "20Kxx",
+  "top": "20",
+  "text": "Topological methods for abelian groups",
+  "description": "Topological methods for abelian groups [See also 22A05, 22B05]",
+  "body": "20K45\nTopological methods for abelian groups\nTopological methods for abelian groups [See also 22A05, 22B05]",
+  "defs": [
+    "20K45"
+  ]
+}

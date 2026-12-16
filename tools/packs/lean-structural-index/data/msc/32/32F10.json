@@ -1,0 +1,14 @@
+{
+  "id": "msc:32F10",
+  "name": "32F10 \\(q\\)-convexity, \\(q\\)-concavity",
+  "code": "32F10",
+  "level": "five",
+  "parent": "32Fxx",
+  "top": "32",
+  "text": "\\(q\\)-convexity, \\(q\\)-concavity",
+  "description": "\\(q\\)-convexity, \\(q\\)-concavity",
+  "body": "32F10\n\\(q\\)-convexity, \\(q\\)-concavity\n\\(q\\)-convexity, \\(q\\)-concavity",
+  "defs": [
+    "32F10"
+  ]
+}

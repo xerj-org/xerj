@@ -1,0 +1,14 @@
+{
+  "id": "msc:35G40",
+  "name": "35G40 Initial value problems for systems of linear higher-order PDEs",
+  "code": "35G40",
+  "level": "five",
+  "parent": "35Gxx",
+  "top": "35",
+  "text": "Initial value problems for systems of linear higher-order PDEs",
+  "description": "Initial value problems for systems of linear higher-order PDEs",
+  "body": "35G40\nInitial value problems for systems of linear higher-order PDEs\nInitial value problems for systems of linear higher-order PDEs",
+  "defs": [
+    "35G40"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:input-output-hk/PlutusCore",
+  "name": "PlutusCore",
+  "owner": "input-output-hk",
+  "full_name": "input-output-hk/PlutusCore",
+  "repo_url": "https://github.com/input-output-hk/PlutusCoreBlaster",
+  "git_url": "https://github.com/input-output-hk/PlutusCoreBlaster",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Plutus Core, CEK Machine in Lean 4, tailored for Blaster usage",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=16",
+  "created_at_text": "created=2026-04-07T09:37:42Z",
+  "updated_at_text": "updated=2026-11-30T14:49:47Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.24.0",
+  "revision": "64637d560a544af2083db5bec1c0443541534d94",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "PlutusCore\ninput-output-hk/PlutusCore\nPlutus Core, CEK Machine in Lean 4, tailored for Blaster usage\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.24.0\nrepo https://github.com/input-output-hk/PlutusCoreBlaster\nkeywords \nmsc \ndependencies \nstars stars=16\nupdated updated=2026-11-30T14:49:47Z",
+  "defs": [
+    "PlutusCore",
+    "input-output-hk/PlutusCore"
+  ]
+}

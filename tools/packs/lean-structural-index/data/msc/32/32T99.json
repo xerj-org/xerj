@@ -1,0 +1,14 @@
+{
+  "id": "msc:32T99",
+  "name": "32T99 Pseudoconvex domains",
+  "code": "32T99",
+  "level": "five",
+  "parent": "32Txx",
+  "top": "32",
+  "text": "Pseudoconvex domains",
+  "description": "None of the above, but in this section",
+  "body": "32T99\nPseudoconvex domains\nNone of the above, but in this section",
+  "defs": [
+    "32T99"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:82Cxx",
+  "name": "82Cxx Time-dependent statistical mechanics (dynamic and nonequilibrium)",
+  "code": "82Cxx",
+  "level": "three",
+  "parent": "82-XX",
+  "top": "82",
+  "text": "Time-dependent statistical mechanics (dynamic and nonequilibrium)",
+  "description": "Time-dependent statistical mechanics (dynamic and nonequilibrium)",
+  "body": "82Cxx\nTime-dependent statistical mechanics (dynamic and nonequilibrium)\nTime-dependent statistical mechanics (dynamic and nonequilibrium)",
+  "defs": [
+    "82Cxx"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:bjbraams/Main",
+  "name": "Main",
+  "owner": "bjbraams",
+  "full_name": "bjbraams/Main",
+  "repo_url": "https://github.com/bjbraams/lean-SCV",
+  "git_url": "https://github.com/bjbraams/lean-SCV",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean formalization of fundamental analytic theory of several complex variables",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2026-09-18T17:44:17Z",
+  "updated_at_text": "updated=2026-10-26T11:40:22Z",
+  "keywords": [],
+  "version": "0.2.0",
+  "toolchain": "leanprover/lean4:v4.36.0-rc1",
+  "revision": "8e67c93adb9342d922c06bf1fbe5301a98847c0e",
+  "dependencies": [
+    "TauCeti@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Main\nbjbraams/Main\nLean formalization of fundamental analytic theory of several complex variables\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.36.0-rc1\nrepo https://github.com/bjbraams/lean-SCV\nkeywords \nmsc \ndependencies TauCeti@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=4\nupdated updated=2026-10-26T11:40:22Z",
+  "defs": [
+    "Main",
+    "bjbraams/Main"
+  ]
+}

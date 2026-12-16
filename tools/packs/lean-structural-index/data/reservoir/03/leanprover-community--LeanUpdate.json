@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:leanprover-community/LeanUpdate",
+  "name": "LeanUpdate",
+  "owner": "leanprover-community",
+  "full_name": "leanprover-community/LeanUpdate",
+  "repo_url": "https://github.com/leanprover-community/lean-update",
+  "git_url": "https://github.com/leanprover-community/lean-update",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "GitHub Action which automatically updates Lean projects",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2025-02-24T14:51:15Z",
+  "updated_at_text": "updated=2026-10-02T06:39:42Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.35.0-rc3",
+  "revision": "d290683c61477adeb282fa32f2079339fff7f608",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanUpdate\nleanprover-community/LeanUpdate\nGitHub Action which automatically updates Lean projects\nlicense MIT\ntoolchain leanprover/lean4:v4.35.0-rc3\nrepo https://github.com/leanprover-community/lean-update\nkeywords \nmsc \ndependencies \nstars stars=7\nupdated updated=2026-10-02T06:39:42Z",
+  "defs": [
+    "LeanUpdate",
+    "leanprover-community/LeanUpdate"
+  ]
+}

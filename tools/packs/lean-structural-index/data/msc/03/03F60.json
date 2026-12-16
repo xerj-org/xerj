@@ -1,0 +1,14 @@
+{
+  "id": "msc:03F60",
+  "name": "03F60 Constructive and recursive analysis",
+  "code": "03F60",
+  "level": "five",
+  "parent": "03Fxx",
+  "top": "03",
+  "text": "Constructive and recursive analysis",
+  "description": "Constructive and recursive analysis [See also 03B30, 03D45, 03D78, 26E40, 46S30, 47S30]",
+  "body": "03F60\nConstructive and recursive analysis\nConstructive and recursive analysis [See also 03B30, 03D45, 03D78, 26E40, 46S30, 47S30]",
+  "defs": [
+    "03F60"
+  ]
+}

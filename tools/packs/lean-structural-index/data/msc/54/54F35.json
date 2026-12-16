@@ -1,0 +1,14 @@
+{
+  "id": "msc:54F35",
+  "name": "54F35 Higher-dimensional local connectedness",
+  "code": "54F35",
+  "level": "five",
+  "parent": "54Fxx",
+  "top": "54",
+  "text": "Higher-dimensional local connectedness",
+  "description": "Higher-dimensional local connectedness [See also 55Mxx, 55Nxx]",
+  "body": "54F35\nHigher-dimensional local connectedness\nHigher-dimensional local connectedness [See also 55Mxx, 55Nxx]",
+  "defs": [
+    "54F35"
+  ]
+}

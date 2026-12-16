@@ -1,0 +1,14 @@
+{
+  "id": "msc:70J35",
+  "name": "70J35 Forced motions in linear vibration theory",
+  "code": "70J35",
+  "level": "five",
+  "parent": "70Jxx",
+  "top": "70",
+  "text": "Forced motions in linear vibration theory",
+  "description": "Forced motions in linear vibration theory",
+  "body": "70J35\nForced motions in linear vibration theory\nForced motions in linear vibration theory",
+  "defs": [
+    "70J35"
+  ]
+}

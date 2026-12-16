@@ -1,0 +1,14 @@
+{
+  "id": "msc:34Nxx",
+  "name": "34Nxx Dynamic equations on time scales or measure chains",
+  "code": "34Nxx",
+  "level": "three",
+  "parent": "34-XX",
+  "top": "34",
+  "text": "Dynamic equations on time scales or measure chains",
+  "description": "Dynamic equations on time scales or measure chains \\{For real analysis on time scales, see 26E70\\}",
+  "body": "34Nxx\nDynamic equations on time scales or measure chains\nDynamic equations on time scales or measure chains \\{For real analysis on time scales, see 26E70\\}",
+  "defs": [
+    "34Nxx"
+  ]
+}

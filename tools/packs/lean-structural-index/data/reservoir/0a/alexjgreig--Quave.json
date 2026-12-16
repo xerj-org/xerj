@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:alexjgreig/Quave",
+  "name": "Quave",
+  "owner": "alexjgreig",
+  "full_name": "alexjgreig/Quave",
+  "repo_url": "https://github.com/alexjgreig/QHL-Lean",
+  "git_url": "https://github.com/alexjgreig/QHL-Lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Quantum Hoare Logic Lean 4 - A quantum program verification tool",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2025-01-08T11:34:09Z",
+  "updated_at_text": "updated=2025-09-08T02:10:04Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.16.0-rc2",
+  "revision": "0e4375878eabb279accceecbb782af4625158020",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Quave\nalexjgreig/Quave\nQuantum Hoare Logic Lean 4 - A quantum program verification tool\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.16.0-rc2\nrepo https://github.com/alexjgreig/QHL-Lean\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2025-09-08T02:10:04Z",
+  "defs": [
+    "Quave",
+    "alexjgreig/Quave"
+  ]
+}

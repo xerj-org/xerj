@@ -1,0 +1,14 @@
+{
+  "id": "msc:57K43",
+  "name": "57K43 Symplectic structures in 4 dimensions",
+  "code": "57K43",
+  "level": "five",
+  "parent": "57Kxx",
+  "top": "57",
+  "text": "Symplectic structures in 4 dimensions",
+  "description": "Symplectic structures in 4 dimensions [See also 57R17]",
+  "body": "57K43\nSymplectic structures in 4 dimensions\nSymplectic structures in 4 dimensions [See also 57R17]",
+  "defs": [
+    "57K43"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:70G10",
+  "name": "70G10 Generalized coordinates; event, impulse-energy, configuration, state, or phase space for problems in mechanics",
+  "code": "70G10",
+  "level": "five",
+  "parent": "70Gxx",
+  "top": "70",
+  "text": "Generalized coordinates; event, impulse-energy, configuration, state, or phase space for problems in mechanics",
+  "description": "Generalized coordinates; event, impulse-energy, configuration, state, or phase space for problems in mechanics",
+  "body": "70G10\nGeneralized coordinates; event, impulse-energy, configuration, state, or phase space for problems in mechanics\nGeneralized coordinates; event, impulse-energy, configuration, state, or phase space for problems in mechanics",
+  "defs": [
+    "70G10"
+  ]
+}

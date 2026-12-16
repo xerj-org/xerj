@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:AxiomMath/AgreeToDisagree",
+  "name": "AgreeToDisagree",
+  "owner": "AxiomMath",
+  "full_name": "AxiomMath/AgreeToDisagree",
+  "repo_url": "https://github.com/AxiomMath/AgreeToDisagree",
+  "git_url": "https://github.com/AxiomMath/AgreeToDisagree",
+  "default_branch": "main",
+  "homepage": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6837298",
+  "description": "Lean formalizations of the paper \"We Can't Agree to Disagree, Formally: Aumann's Theorem and Assumption Accounting in Lean\"",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=22",
+  "created_at_text": "created=2026-05-19T20:25:57Z",
+  "updated_at_text": "updated=2026-07-17T22:43:34Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "22f70edcfa9b6def011d14ee47d6e2937dc5829f",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "AgreeToDisagree\nAxiomMath/AgreeToDisagree\nLean formalizations of the paper \"We Can't Agree to Disagree, Formally: Aumann's Theorem and Assumption Accounting in Lean\"\nlicense MIT\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/AxiomMath/AgreeToDisagree\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=22\nupdated updated=2026-07-17T22:43:34Z",
+  "defs": [
+    "AgreeToDisagree",
+    "AxiomMath/AgreeToDisagree"
+  ]
+}

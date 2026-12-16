@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Exx",
+  "name": "35Exx Partial differential equations and systems of partial differential equations with constant coefficients",
+  "code": "35Exx",
+  "level": "three",
+  "parent": "35-XX",
+  "top": "35",
+  "text": "Partial differential equations and systems of partial differential equations with constant coefficients",
+  "description": "Partial differential equations and systems of partial differential equations with constant coefficients [See also 35N05]",
+  "body": "35Exx\nPartial differential equations and systems of partial differential equations with constant coefficients\nPartial differential equations and systems of partial differential equations with constant coefficients [See also 35N05]",
+  "defs": [
+    "35Exx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11D09",
+  "name": "11D09 Quadratic and bilinear Diophantine equations",
+  "code": "11D09",
+  "level": "five",
+  "parent": "11Dxx",
+  "top": "11",
+  "text": "Quadratic and bilinear Diophantine equations",
+  "description": "Quadratic and bilinear Diophantine equations",
+  "body": "11D09\nQuadratic and bilinear Diophantine equations\nQuadratic and bilinear Diophantine equations",
+  "defs": [
+    "11D09"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:34H15",
+  "name": "34H15 Stabilization of solutions to ordinary differential equations",
+  "code": "34H15",
+  "level": "five",
+  "parent": "34Hxx",
+  "top": "34",
+  "text": "Stabilization of solutions to ordinary differential equations",
+  "description": "Stabilization of solutions to ordinary differential equations",
+  "body": "34H15\nStabilization of solutions to ordinary differential equations\nStabilization of solutions to ordinary differential equations",
+  "defs": [
+    "34H15"
+  ]
+}

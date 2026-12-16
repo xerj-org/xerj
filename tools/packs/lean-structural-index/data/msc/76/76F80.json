@@ -1,0 +1,14 @@
+{
+  "id": "msc:76F80",
+  "name": "76F80 Turbulent combustion; reactive turbulence",
+  "code": "76F80",
+  "level": "five",
+  "parent": "76Fxx",
+  "top": "76",
+  "text": "Turbulent combustion; reactive turbulence",
+  "description": "Turbulent combustion; reactive turbulence",
+  "body": "76F80\nTurbulent combustion; reactive turbulence\nTurbulent combustion; reactive turbulence",
+  "defs": [
+    "76F80"
+  ]
+}

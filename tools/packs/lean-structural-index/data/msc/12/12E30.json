@@ -1,0 +1,14 @@
+{
+  "id": "msc:12E30",
+  "name": "12E30 Field arithmetic",
+  "code": "12E30",
+  "level": "five",
+  "parent": "12Exx",
+  "top": "12",
+  "text": "Field arithmetic",
+  "description": "Field arithmetic",
+  "body": "12E30\nField arithmetic\nField arithmetic",
+  "defs": [
+    "12E30"
+  ]
+}

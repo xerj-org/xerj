@@ -1,0 +1,14 @@
+{
+  "id": "msc:15-XX",
+  "name": "15-XX Linear and multilinear algebra; matrix theory",
+  "code": "15-XX",
+  "level": "top",
+  "parent": "",
+  "top": "15",
+  "text": "Linear and multilinear algebra; matrix theory",
+  "description": "Linear and multilinear algebra; matrix theory",
+  "body": "15-XX\nLinear and multilinear algebra; matrix theory\nLinear and multilinear algebra; matrix theory",
+  "defs": [
+    "15-XX"
+  ]
+}

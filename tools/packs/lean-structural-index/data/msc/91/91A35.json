@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A35",
+  "name": "91A35 Decision theory for games",
+  "code": "91A35",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "Decision theory for games",
+  "description": "Decision theory for games [See also 62Cxx, 90B50, 91B06]",
+  "body": "91A35\nDecision theory for games\nDecision theory for games [See also 62Cxx, 90B50, 91B06]",
+  "defs": [
+    "91A35"
+  ]
+}

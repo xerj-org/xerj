@@ -1,0 +1,14 @@
+{
+  "id": "msc:14M05",
+  "name": "14M05 Varieties defined by ring conditions (factorial, Cohen-Macaulay, seminormal)",
+  "code": "14M05",
+  "level": "five",
+  "parent": "14Mxx",
+  "top": "14",
+  "text": "Varieties defined by ring conditions (factorial, Cohen-Macaulay, seminormal)",
+  "description": "Varieties defined by ring conditions (factorial, Cohen-Macaulay, seminormal) [See also 13F15, 13F45, 13H10]",
+  "body": "14M05\nVarieties defined by ring conditions (factorial, Cohen-Macaulay, seminormal)\nVarieties defined by ring conditions (factorial, Cohen-Macaulay, seminormal) [See also 13F15, 13F45, 13H10]",
+  "defs": [
+    "14M05"
+  ]
+}

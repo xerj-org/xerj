@@ -1,0 +1,14 @@
+{
+  "id": "msc:30D20",
+  "name": "30D20 Entire functions of one complex variable (general theory)",
+  "code": "30D20",
+  "level": "five",
+  "parent": "30Dxx",
+  "top": "30",
+  "text": "Entire functions of one complex variable (general theory)",
+  "description": "Entire functions of one complex variable (general theory)",
+  "body": "30D20\nEntire functions of one complex variable (general theory)\nEntire functions of one complex variable (general theory)",
+  "defs": [
+    "30D20"
+  ]
+}

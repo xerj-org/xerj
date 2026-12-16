@@ -1,0 +1,14 @@
+{
+  "id": "msc:82M20",
+  "name": "82M20 Finite difference methods applied to problems in statistical mechanics",
+  "code": "82M20",
+  "level": "five",
+  "parent": "82Mxx",
+  "top": "82",
+  "text": "Finite difference methods applied to problems in statistical mechanics",
+  "description": "Finite difference methods applied to problems in statistical mechanics",
+  "body": "82M20\nFinite difference methods applied to problems in statistical mechanics\nFinite difference methods applied to problems in statistical mechanics",
+  "defs": [
+    "82M20"
+  ]
+}

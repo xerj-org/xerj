@@ -1,0 +1,14 @@
+{
+  "id": "msc:51M16",
+  "name": "51M16 Inequalities and extremum problems in real or complex geometry",
+  "code": "51M16",
+  "level": "five",
+  "parent": "51Mxx",
+  "top": "51",
+  "text": "Inequalities and extremum problems in real or complex geometry",
+  "description": "Inequalities and extremum problems in real or complex geometry \\{For convex problems, see 52A40\\}",
+  "body": "51M16\nInequalities and extremum problems in real or complex geometry\nInequalities and extremum problems in real or complex geometry \\{For convex problems, see 52A40\\}",
+  "defs": [
+    "51M16"
+  ]
+}

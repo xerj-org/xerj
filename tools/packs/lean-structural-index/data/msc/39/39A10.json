@@ -1,0 +1,14 @@
+{
+  "id": "msc:39A10",
+  "name": "39A10 Additive difference equations",
+  "code": "39A10",
+  "level": "five",
+  "parent": "39Axx",
+  "top": "39",
+  "text": "Additive difference equations",
+  "description": "Additive difference equations",
+  "body": "39A10\nAdditive difference equations\nAdditive difference equations",
+  "defs": [
+    "39A10"
+  ]
+}

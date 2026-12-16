@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C15",
+  "name": "90C15 Stochastic programming",
+  "code": "90C15",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Stochastic programming",
+  "description": "Stochastic programming",
+  "body": "90C15\nStochastic programming\nStochastic programming",
+  "defs": [
+    "90C15"
+  ]
+}

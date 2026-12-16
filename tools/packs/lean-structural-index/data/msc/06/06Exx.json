@@ -1,0 +1,14 @@
+{
+  "id": "msc:06Exx",
+  "name": "06Exx Boolean algebras (Boolean rings)",
+  "code": "06Exx",
+  "level": "three",
+  "parent": "06-XX",
+  "top": "06",
+  "text": "Boolean algebras (Boolean rings)",
+  "description": "Boolean algebras (Boolean rings) [See also 03G05]",
+  "body": "06Exx\nBoolean algebras (Boolean rings)\nBoolean algebras (Boolean rings) [See also 03G05]",
+  "defs": [
+    "06Exx"
+  ]
+}

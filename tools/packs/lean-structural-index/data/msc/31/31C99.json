@@ -1,0 +1,14 @@
+{
+  "id": "msc:31C99",
+  "name": "31C99 Generalizations of potential theory",
+  "code": "31C99",
+  "level": "five",
+  "parent": "31Cxx",
+  "top": "31",
+  "text": "Generalizations of potential theory",
+  "description": "None of the above, but in this section",
+  "body": "31C99\nGeneralizations of potential theory\nNone of the above, but in this section",
+  "defs": [
+    "31C99"
+  ]
+}

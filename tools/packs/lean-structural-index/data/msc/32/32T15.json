@@ -1,0 +1,14 @@
+{
+  "id": "msc:32T15",
+  "name": "32T15 Strongly pseudoconvex domains",
+  "code": "32T15",
+  "level": "five",
+  "parent": "32Txx",
+  "top": "32",
+  "text": "Strongly pseudoconvex domains",
+  "description": "Strongly pseudoconvex domains",
+  "body": "32T15\nStrongly pseudoconvex domains\nStrongly pseudoconvex domains",
+  "defs": [
+    "32T15"
+  ]
+}

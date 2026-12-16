@@ -1,0 +1,14 @@
+{
+  "id": "msc:58B15",
+  "name": "58B15 Fredholm structures on infinite-dimensional manifolds",
+  "code": "58B15",
+  "level": "five",
+  "parent": "58Bxx",
+  "top": "58",
+  "text": "Fredholm structures on infinite-dimensional manifolds",
+  "description": "Fredholm structures on infinite-dimensional manifolds [See also 47A53]",
+  "body": "58B15\nFredholm structures on infinite-dimensional manifolds\nFredholm structures on infinite-dimensional manifolds [See also 47A53]",
+  "defs": [
+    "58B15"
+  ]
+}

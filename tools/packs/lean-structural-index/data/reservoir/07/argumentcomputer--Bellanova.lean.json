@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:argumentcomputer/Bellanova.lean",
+  "name": "Bellanova.lean",
+  "owner": "argumentcomputer",
+  "full_name": "argumentcomputer/Bellanova.lean",
+  "repo_url": "https://github.com/argumentcomputer/Bellanova.lean",
+  "git_url": "https://github.com/argumentcomputer/Bellanova.lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2022-11-25T13:35:13Z",
+  "updated_at_text": "updated=2023-12-13T21:04:30Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2023-01-10",
+  "revision": "e0929d903d9f4092c3f203c2370f9ba6cee6ecbc",
+  "dependencies": [
+    "FFaCiL@0.0.0",
+    "YatimaStdLib@0.0.0",
+    "LSpec@0.0.0",
+    "LightData@0.0.0",
+    "std@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Bellanova.lean\nargumentcomputer/Bellanova.lean\n\nlicense MIT\ntoolchain leanprover/lean4:nightly-2023-01-10\nrepo https://github.com/argumentcomputer/Bellanova.lean\nkeywords \nmsc \ndependencies FFaCiL@0.0.0 YatimaStdLib@0.0.0 LSpec@0.0.0 LightData@0.0.0 std@0.0.0\nstars stars=2\nupdated updated=2023-12-13T21:04:30Z",
+  "defs": [
+    "Bellanova.lean",
+    "argumentcomputer/Bellanova.lean"
+  ]
+}

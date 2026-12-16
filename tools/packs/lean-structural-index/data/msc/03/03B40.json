@@ -1,0 +1,14 @@
+{
+  "id": "msc:03B40",
+  "name": "03B40 Combinatory logic and lambda calculus",
+  "code": "03B40",
+  "level": "five",
+  "parent": "03Bxx",
+  "top": "03",
+  "text": "Combinatory logic and lambda calculus",
+  "description": "Combinatory logic and lambda calculus [See also 68N18]",
+  "body": "03B40\nCombinatory logic and lambda calculus\nCombinatory logic and lambda calculus [See also 68N18]",
+  "defs": [
+    "03B40"
+  ]
+}

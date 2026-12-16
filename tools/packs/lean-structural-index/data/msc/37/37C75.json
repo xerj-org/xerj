@@ -1,0 +1,14 @@
+{
+  "id": "msc:37C75",
+  "name": "37C75 Stability theory for smooth dynamical systems",
+  "code": "37C75",
+  "level": "five",
+  "parent": "37Cxx",
+  "top": "37",
+  "text": "Stability theory for smooth dynamical systems",
+  "description": "Stability theory for smooth dynamical systems",
+  "body": "37C75\nStability theory for smooth dynamical systems\nStability theory for smooth dynamical systems",
+  "defs": [
+    "37C75"
+  ]
+}

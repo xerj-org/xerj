@@ -1,0 +1,14 @@
+{
+  "id": "msc:74G70",
+  "name": "74G70 Stress concentrations, singularities in solid mechanics",
+  "code": "74G70",
+  "level": "five",
+  "parent": "74Gxx",
+  "top": "74",
+  "text": "Stress concentrations, singularities in solid mechanics",
+  "description": "Stress concentrations, singularities in solid mechanics",
+  "body": "74G70\nStress concentrations, singularities in solid mechanics\nStress concentrations, singularities in solid mechanics",
+  "defs": [
+    "74G70"
+  ]
+}

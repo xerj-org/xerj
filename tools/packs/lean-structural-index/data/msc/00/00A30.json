@@ -1,0 +1,14 @@
+{
+  "id": "msc:00A30",
+  "name": "00A30 Philosophy of mathematics",
+  "code": "00A30",
+  "level": "five",
+  "parent": "00Axx",
+  "top": "00",
+  "text": "Philosophy of mathematics",
+  "description": "Philosophy of mathematics [See also 03A05]",
+  "body": "00A30\nPhilosophy of mathematics\nPhilosophy of mathematics [See also 03A05]",
+  "defs": [
+    "00A30"
+  ]
+}

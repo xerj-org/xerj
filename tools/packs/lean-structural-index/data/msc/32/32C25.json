@@ -1,0 +1,14 @@
+{
+  "id": "msc:32C25",
+  "name": "32C25 Analytic subsets and submanifolds",
+  "code": "32C25",
+  "level": "five",
+  "parent": "32Cxx",
+  "top": "32",
+  "text": "Analytic subsets and submanifolds",
+  "description": "Analytic subsets and submanifolds",
+  "body": "32C25\nAnalytic subsets and submanifolds\nAnalytic subsets and submanifolds",
+  "defs": [
+    "32C25"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:FormalizedFormalLogic/ProvabilityLogic",
+  "name": "ProvabilityLogic",
+  "owner": "FormalizedFormalLogic",
+  "full_name": "FormalizedFormalLogic/ProvabilityLogic",
+  "repo_url": "https://github.com/FormalizedFormalLogic/ProvabilityLogic",
+  "git_url": "https://github.com/FormalizedFormalLogic/ProvabilityLogic",
+  "default_branch": "main",
+  "homepage": "https://formalizedformallogic.github.io/ProvabilityLogic/docs/",
+  "description": "Lean 4 Mechanization about Provability Logics",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2026-05-13T01:37:34Z",
+  "updated_at_text": "updated=2026-09-17T23:48:31Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.34.0",
+  "revision": "ab1baa77917703183b93917acf6305469e53f73c",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "Forgive@0.0.0",
+    "LeanTypst@0.0.0",
+    "Foundation@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=13",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ProvabilityLogic\nFormalizedFormalLogic/ProvabilityLogic\nLean 4 Mechanization about Provability Logics\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.0\nrepo https://github.com/FormalizedFormalLogic/ProvabilityLogic\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0 Forgive@0.0.0 LeanTypst@0.0.0 Foundation@0.0.0\nstars stars=6\nupdated updated=2026-09-17T23:48:31Z",
+  "defs": [
+    "ProvabilityLogic",
+    "FormalizedFormalLogic/ProvabilityLogic"
+  ]
+}

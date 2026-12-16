@@ -1,0 +1,14 @@
+{
+  "id": "msc:52A10",
+  "name": "52A10 Convex sets in \\(2\\) dimensions (including convex curves)",
+  "code": "52A10",
+  "level": "five",
+  "parent": "52Axx",
+  "top": "52",
+  "text": "Convex sets in \\(2\\) dimensions (including convex curves)",
+  "description": "Convex sets in \\(2\\) dimensions (including convex curves) [See also 53A04]",
+  "body": "52A10\nConvex sets in \\(2\\) dimensions (including convex curves)\nConvex sets in \\(2\\) dimensions (including convex curves) [See also 53A04]",
+  "defs": [
+    "52A10"
+  ]
+}

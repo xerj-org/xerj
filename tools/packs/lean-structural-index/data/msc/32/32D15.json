@@ -1,0 +1,14 @@
+{
+  "id": "msc:32D15",
+  "name": "32D15 Continuation of analytic objects in several complex variables",
+  "code": "32D15",
+  "level": "five",
+  "parent": "32Dxx",
+  "top": "32",
+  "text": "Continuation of analytic objects in several complex variables",
+  "description": "Continuation of analytic objects in several complex variables",
+  "body": "32D15\nContinuation of analytic objects in several complex variables\nContinuation of analytic objects in several complex variables",
+  "defs": [
+    "32D15"
+  ]
+}

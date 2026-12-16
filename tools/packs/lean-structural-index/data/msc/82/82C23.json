@@ -1,0 +1,14 @@
+{
+  "id": "msc:82C23",
+  "name": "82C23 Exactly solvable dynamic models in time-dependent statistical mechanics",
+  "code": "82C23",
+  "level": "five",
+  "parent": "82Cxx",
+  "top": "82",
+  "text": "Exactly solvable dynamic models in time-dependent statistical mechanics",
+  "description": "Exactly solvable dynamic models in time-dependent statistical mechanics [See also 37K60]",
+  "body": "82C23\nExactly solvable dynamic models in time-dependent statistical mechanics\nExactly solvable dynamic models in time-dependent statistical mechanics [See also 37K60]",
+  "defs": [
+    "82C23"
+  ]
+}

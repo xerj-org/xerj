@@ -1,0 +1,14 @@
+{
+  "id": "msc:49R05",
+  "name": "49R05 Variational methods for eigenvalues of operators",
+  "code": "49R05",
+  "level": "five",
+  "parent": "49Rxx",
+  "top": "49",
+  "text": "Variational methods for eigenvalues of operators",
+  "description": "Variational methods for eigenvalues of operators [Should also be assigned at least one other classification number in Section 49-XX] [See also 47A75]",
+  "body": "49R05\nVariational methods for eigenvalues of operators\nVariational methods for eigenvalues of operators [Should also be assigned at least one other classification number in Section 49-XX] [See also 47A75]",
+  "defs": [
+    "49R05"
+  ]
+}

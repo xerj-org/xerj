@@ -1,0 +1,14 @@
+{
+  "id": "msc:11N30",
+  "name": "11N30 Turán theory",
+  "code": "11N30",
+  "level": "five",
+  "parent": "11Nxx",
+  "top": "11",
+  "text": "Turán theory",
+  "description": "Turán theory [See also 30Bxx]",
+  "body": "11N30\nTurán theory\nTurán theory [See also 30Bxx]",
+  "defs": [
+    "11N30"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:leanprover-community/Duper",
+  "name": "Duper",
+  "owner": "leanprover-community",
+  "full_name": "leanprover-community/Duper",
+  "repo_url": "https://github.com/leanprover-community/duper",
+  "git_url": "https://github.com/leanprover-community/duper",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=123",
+  "created_at_text": "created=2021-11-03T15:35:41Z",
+  "updated_at_text": "updated=2026-11-28T17:55:40Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "revision": "0958200fe25740c5a171bb2bf67559d631165d59",
+  "dependencies": [
+    "batteries@0.0.0",
+    "auto@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Duper\nleanprover-community/Duper\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.36.0\nrepo https://github.com/leanprover-community/duper\nkeywords \nmsc \ndependencies batteries@0.0.0 auto@0.0.0\nstars stars=123\nupdated updated=2026-11-28T17:55:40Z",
+  "defs": [
+    "Duper",
+    "leanprover-community/Duper"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:00A15",
+  "name": "00A15 Bibliographies for mathematics in general",
+  "code": "00A15",
+  "level": "five",
+  "parent": "00Axx",
+  "top": "00",
+  "text": "Bibliographies for mathematics in general",
+  "description": "Bibliographies for mathematics in general [See also 01A70 and the classification number --00 in the other sections]",
+  "body": "00A15\nBibliographies for mathematics in general\nBibliographies for mathematics in general [See also 01A70 and the classification number --00 in the other sections]",
+  "defs": [
+    "00A15"
+  ]
+}

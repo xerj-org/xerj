@@ -1,0 +1,40 @@
+{
+  "id": "reservoir:mrdouglasny/pphi2",
+  "name": "pphi2",
+  "owner": "mrdouglasny",
+  "full_name": "mrdouglasny/pphi2",
+  "repo_url": "https://github.com/mrdouglasny/pphi2",
+  "git_url": "https://github.com/mrdouglasny/pphi2",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Construction of phi^4_2 quantum field theory in Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2026-02-09T17:59:12Z",
+  "updated_at_text": "updated=2026-08-23T03:54:32Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.30.0",
+  "revision": "03fc44ccab3f7dc2f086b47f03cbd2241b6f7fcd",
+  "dependencies": [
+    "mrdouglasny/GibbsVariational@0.0.0",
+    "mrdouglasny/gaussian-hilbert@0.0.0",
+    "mrdouglasny/bochner@0.0.0",
+    "mrdouglasny/GaussianField@0.0.0",
+    "mrdouglasny/reflection-positivity@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=14",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "pphi2\nmrdouglasny/pphi2\nConstruction of phi^4_2 quantum field theory in Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.30.0\nrepo https://github.com/mrdouglasny/pphi2\nkeywords math\nmsc \ndependencies mrdouglasny/GibbsVariational@0.0.0 mrdouglasny/gaussian-hilbert@0.0.0 mrdouglasny/bochner@0.0.0 mrdouglasny/GaussianField@0.0.0 mrdouglasny/reflection-positivity@0.0.0\nstars stars=3\nupdated updated=2026-08-23T03:54:32Z",
+  "defs": [
+    "pphi2",
+    "mrdouglasny/pphi2"
+  ]
+}

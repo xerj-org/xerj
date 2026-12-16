@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C70",
+  "name": "05C70 Edge subsets with special properties (factorization, matching, partitioning, covering and packing, etc.)",
+  "code": "05C70",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Edge subsets with special properties (factorization, matching, partitioning, covering and packing, etc.)",
+  "description": "Edge subsets with special properties (factorization, matching, partitioning, covering and packing, etc.)",
+  "body": "05C70\nEdge subsets with special properties (factorization, matching, partitioning, covering and packing, etc.)\nEdge subsets with special properties (factorization, matching, partitioning, covering and packing, etc.)",
+  "defs": [
+    "05C70"
+  ]
+}

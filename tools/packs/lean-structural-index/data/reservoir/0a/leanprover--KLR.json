@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:leanprover/KLR",
+  "name": "KLR",
+  "owner": "leanprover",
+  "full_name": "leanprover/KLR",
+  "repo_url": "https://github.com/leanprover/KLR",
+  "git_url": "https://github.com/leanprover/KLR",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A formalization of ML kernel languages",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=53",
+  "created_at_text": "created=2024-09-18T14:06:55Z",
+  "updated_at_text": "updated=2026-09-02T07:41:37Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.23.0",
+  "revision": "7ccd18c174b2f4bd896bb6025eae7ded1386fa7d",
+  "dependencies": [
+    "SHerLOC@0.0.0",
+    "TensorLib@0.0.0",
+    "plausible@0.0.0",
+    "Cli@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=2",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "KLR\nleanprover/KLR\nA formalization of ML kernel languages\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.23.0\nrepo https://github.com/leanprover/KLR\nkeywords \nmsc \ndependencies SHerLOC@0.0.0 TensorLib@0.0.0 plausible@0.0.0 Cli@0.0.0\nstars stars=53\nupdated updated=2026-09-02T07:41:37Z",
+  "defs": [
+    "KLR",
+    "leanprover/KLR"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:57R10",
+  "name": "57R10 Smoothing in differential topology",
+  "code": "57R10",
+  "level": "five",
+  "parent": "57Rxx",
+  "top": "57",
+  "text": "Smoothing in differential topology",
+  "description": "Smoothing in differential topology",
+  "body": "57R10\nSmoothing in differential topology\nSmoothing in differential topology",
+  "defs": [
+    "57R10"
+  ]
+}

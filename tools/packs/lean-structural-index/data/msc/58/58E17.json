@@ -1,0 +1,14 @@
+{
+  "id": "msc:58E17",
+  "name": "58E17 Multiobjective variational problems, Pareto optimality, applications to economics, etc.",
+  "code": "58E17",
+  "level": "five",
+  "parent": "58Exx",
+  "top": "58",
+  "text": "Multiobjective variational problems, Pareto optimality, applications to economics, etc.",
+  "description": "Multiobjective variational problems, Pareto optimality, applications to economics, etc. [See also 90C29, 91Bxx]",
+  "body": "58E17\nMultiobjective variational problems, Pareto optimality, applications to economics, etc.\nMultiobjective variational problems, Pareto optimality, applications to economics, etc. [See also 90C29, 91Bxx]",
+  "defs": [
+    "58E17"
+  ]
+}

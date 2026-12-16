@@ -1,0 +1,14 @@
+{
+  "id": "msc:55Mxx",
+  "name": "55Mxx Classical topics in algebraic topology",
+  "code": "55Mxx",
+  "level": "three",
+  "parent": "55-XX",
+  "top": "55",
+  "text": "Classical topics in algebraic topology",
+  "description": "Classical topics in algebraic topology \\{For the topology of Euclidean spaces and manifolds, see 57Nxx\\}",
+  "body": "55Mxx\nClassical topics in algebraic topology\nClassical topics in algebraic topology \\{For the topology of Euclidean spaces and manifolds, see 57Nxx\\}",
+  "defs": [
+    "55Mxx"
+  ]
+}

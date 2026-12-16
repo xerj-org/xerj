@@ -1,0 +1,14 @@
+{
+  "id": "msc:37F10",
+  "name": "37F10 Dynamics of complex polynomials, rational maps, entire and meromorphic functions; Fatou and Julia sets",
+  "code": "37F10",
+  "level": "five",
+  "parent": "37Fxx",
+  "top": "37",
+  "text": "Dynamics of complex polynomials, rational maps, entire and meromorphic functions; Fatou and Julia sets",
+  "description": "Dynamics of complex polynomials, rational maps, entire and meromorphic functions; Fatou and Julia sets [See also 32A10, 32A20, 32H02, 32H04]",
+  "body": "37F10\nDynamics of complex polynomials, rational maps, entire and meromorphic functions; Fatou and Julia sets\nDynamics of complex polynomials, rational maps, entire and meromorphic functions; Fatou and Julia sets [See also 32A10, 32A20, 32H02, 32H04]",
+  "defs": [
+    "37F10"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:succinctlabs/sp1-clean-native",
+  "name": "sp1-clean-native",
+  "owner": "succinctlabs",
+  "full_name": "succinctlabs/sp1-clean-native",
+  "repo_url": "https://github.com/succinctlabs/sp1-lean",
+  "git_url": "https://github.com/succinctlabs/sp1-lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=29",
+  "created_at_text": "created=2025-05-27T19:01:47Z",
+  "updated_at_text": "updated=2026-11-14T15:17:28Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "512e944ab2a680593125265694dcbd9b058b4dcb",
+  "dependencies": [
+    "RISCV@0.0.0",
+    "LeanRV64D@0.0.0",
+    "Clean@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=9",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "sp1-clean-native\nsuccinctlabs/sp1-clean-native\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/succinctlabs/sp1-lean\nkeywords \nmsc \ndependencies RISCV@0.0.0 LeanRV64D@0.0.0 Clean@0.0.0 mathlib@0.0.0\nstars stars=29\nupdated updated=2026-11-14T15:17:28Z",
+  "defs": [
+    "sp1-clean-native",
+    "succinctlabs/sp1-clean-native"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:03C62",
+  "name": "03C62 Models of arithmetic and set theory",
+  "code": "03C62",
+  "level": "five",
+  "parent": "03Cxx",
+  "top": "03",
+  "text": "Models of arithmetic and set theory",
+  "description": "Models of arithmetic and set theory [See also 03Hxx]",
+  "body": "03C62\nModels of arithmetic and set theory\nModels of arithmetic and set theory [See also 03Hxx]",
+  "defs": [
+    "03C62"
+  ]
+}

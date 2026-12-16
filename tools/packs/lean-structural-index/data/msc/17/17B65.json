@@ -1,0 +1,14 @@
+{
+  "id": "msc:17B65",
+  "name": "17B65 Infinite-dimensional Lie (super)algebras",
+  "code": "17B65",
+  "level": "five",
+  "parent": "17Bxx",
+  "top": "17",
+  "text": "Infinite-dimensional Lie (super)algebras",
+  "description": "Infinite-dimensional Lie (super)algebras [See also 22E65]",
+  "body": "17B65\nInfinite-dimensional Lie (super)algebras\nInfinite-dimensional Lie (super)algebras [See also 22E65]",
+  "defs": [
+    "17B65"
+  ]
+}

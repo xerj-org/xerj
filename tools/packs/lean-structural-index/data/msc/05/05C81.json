@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C81",
+  "name": "05C81 Random walks on graphs",
+  "code": "05C81",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Random walks on graphs",
+  "description": "Random walks on graphs",
+  "body": "05C81\nRandom walks on graphs\nRandom walks on graphs",
+  "defs": [
+    "05C81"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C22",
+  "name": "53C22 Geodesics in global differential geometry",
+  "code": "53C22",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Geodesics in global differential geometry",
+  "description": "Geodesics in global differential geometry [See also 58E10]",
+  "body": "53C22\nGeodesics in global differential geometry\nGeodesics in global differential geometry [See also 58E10]",
+  "defs": [
+    "53C22"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:siddhartha-gadgil/LeanAideTools",
+  "name": "LeanAideTools",
+  "owner": "siddhartha-gadgil",
+  "full_name": "siddhartha-gadgil/LeanAideTools",
+  "repo_url": "https://github.com/siddhartha-gadgil/LeanAideTools",
+  "git_url": "https://github.com/siddhartha-gadgil/LeanAideTools",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Tools, specifically for running tactics in the background, with minimal dependencies",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2024-04-01T05:24:39Z",
+  "updated_at_text": "updated=2025-08-27T11:32:32Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "",
+  "revision": "54587fe04c1af357a7a495c58c980734f2e168eb",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanAideTools\nsiddhartha-gadgil/LeanAideTools\nTools, specifically for running tactics in the background, with minimal dependencies\nlicense Apache-2.0\ntoolchain \nrepo https://github.com/siddhartha-gadgil/LeanAideTools\nkeywords \nmsc \ndependencies \nstars stars=2\nupdated updated=2025-08-27T11:32:32Z",
+  "defs": [
+    "LeanAideTools",
+    "siddhartha-gadgil/LeanAideTools"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:65H04",
+  "name": "65H04 Numerical computation of roots of polynomial equations",
+  "code": "65H04",
+  "level": "five",
+  "parent": "65Hxx",
+  "top": "65",
+  "text": "Numerical computation of roots of polynomial equations",
+  "description": "Numerical computation of roots of polynomial equations",
+  "body": "65H04\nNumerical computation of roots of polynomial equations\nNumerical computation of roots of polynomial equations",
+  "defs": [
+    "65H04"
+  ]
+}

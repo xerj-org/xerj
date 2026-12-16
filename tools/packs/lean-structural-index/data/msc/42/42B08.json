@@ -1,0 +1,14 @@
+{
+  "id": "msc:42B08",
+  "name": "42B08 Summability in several variables",
+  "code": "42B08",
+  "level": "five",
+  "parent": "42Bxx",
+  "top": "42",
+  "text": "Summability in several variables",
+  "description": "Summability in several variables",
+  "body": "42B08\nSummability in several variables\nSummability in several variables",
+  "defs": [
+    "42B08"
+  ]
+}

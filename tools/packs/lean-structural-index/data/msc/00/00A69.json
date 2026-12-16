@@ -1,0 +1,14 @@
+{
+  "id": "msc:00A69",
+  "name": "00A69 General applied mathematics",
+  "code": "00A69",
+  "level": "five",
+  "parent": "00Axx",
+  "top": "00",
+  "text": "General applied mathematics",
+  "description": "General applied mathematics \\{For physics, see 00A79 and Sections 70-XX through 86-XX",
+  "body": "00A69\nGeneral applied mathematics\nGeneral applied mathematics \\{For physics, see 00A79 and Sections 70-XX through 86-XX",
+  "defs": [
+    "00A69"
+  ]
+}

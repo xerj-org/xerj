@@ -1,0 +1,14 @@
+{
+  "id": "msc:76D33",
+  "name": "76D33 Waves for incompressible viscous fluids",
+  "code": "76D33",
+  "level": "five",
+  "parent": "76Dxx",
+  "top": "76",
+  "text": "Waves for incompressible viscous fluids",
+  "description": "Waves for incompressible viscous fluids",
+  "body": "76D33\nWaves for incompressible viscous fluids\nWaves for incompressible viscous fluids",
+  "defs": [
+    "76D33"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:65D25",
+  "name": "65D25 Numerical differentiation",
+  "code": "65D25",
+  "level": "five",
+  "parent": "65Dxx",
+  "top": "65",
+  "text": "Numerical differentiation",
+  "description": "Numerical differentiation",
+  "body": "65D25\nNumerical differentiation\nNumerical differentiation",
+  "defs": [
+    "65D25"
+  ]
+}

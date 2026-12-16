@@ -1,0 +1,14 @@
+{
+  "id": "msc:34C15",
+  "name": "34C15 Nonlinear oscillations and coupled oscillators for ordinary differential equations",
+  "code": "34C15",
+  "level": "five",
+  "parent": "34Cxx",
+  "top": "34",
+  "text": "Nonlinear oscillations and coupled oscillators for ordinary differential equations",
+  "description": "Nonlinear oscillations and coupled oscillators for ordinary differential equations",
+  "body": "34C15\nNonlinear oscillations and coupled oscillators for ordinary differential equations\nNonlinear oscillations and coupled oscillators for ordinary differential equations",
+  "defs": [
+    "34C15"
+  ]
+}

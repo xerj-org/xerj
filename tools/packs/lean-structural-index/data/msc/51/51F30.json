@@ -1,0 +1,14 @@
+{
+  "id": "msc:51F30",
+  "name": "51F30 Lipschitz and coarse geometry of metric spaces",
+  "code": "51F30",
+  "level": "five",
+  "parent": "51Fxx",
+  "top": "51",
+  "text": "Lipschitz and coarse geometry of metric spaces",
+  "description": "Lipschitz and coarse geometry of metric spaces [See also 53C23]",
+  "body": "51F30\nLipschitz and coarse geometry of metric spaces\nLipschitz and coarse geometry of metric spaces [See also 53C23]",
+  "defs": [
+    "51F30"
+  ]
+}

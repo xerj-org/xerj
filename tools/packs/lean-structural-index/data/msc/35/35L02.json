@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L02",
+  "name": "35L02 First-order hyperbolic equations",
+  "code": "35L02",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "First-order hyperbolic equations",
+  "description": "First-order hyperbolic equations",
+  "body": "35L02\nFirst-order hyperbolic equations\nFirst-order hyperbolic equations",
+  "defs": [
+    "35L02"
+  ]
+}

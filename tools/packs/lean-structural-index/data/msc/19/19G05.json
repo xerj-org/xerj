@@ -1,0 +1,14 @@
+{
+  "id": "msc:19G05",
+  "name": "19G05 Stability for quadratic modules",
+  "code": "19G05",
+  "level": "five",
+  "parent": "19Gxx",
+  "top": "19",
+  "text": "Stability for quadratic modules",
+  "description": "Stability for quadratic modules",
+  "body": "19G05\nStability for quadratic modules\nStability for quadratic modules",
+  "defs": [
+    "19G05"
+  ]
+}

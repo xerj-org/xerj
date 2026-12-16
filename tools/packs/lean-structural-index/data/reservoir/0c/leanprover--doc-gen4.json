@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:leanprover/doc-gen4",
+  "name": "doc-gen4",
+  "owner": "leanprover",
+  "full_name": "leanprover/doc-gen4",
+  "repo_url": "https://github.com/leanprover/doc-gen4",
+  "git_url": "https://github.com/leanprover/doc-gen4",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Document Generator for Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=179",
+  "created_at_text": "created=2021-11-11T01:41:27Z",
+  "updated_at_text": "updated=2026-11-30T14:26:17Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "2dfc6cfccf0a9726fa1c9d25fa0ad4ce5c8315f7",
+  "dependencies": [
+    "leansqlite@0.0.0",
+    "Cli@0.0.0",
+    "UnicodeBasic@0.0.0",
+    "BibtexQuery@0.0.0",
+    "MD4Lean@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "doc-gen4\nleanprover/doc-gen4\nDocument Generator for Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/leanprover/doc-gen4\nkeywords \nmsc \ndependencies leansqlite@0.0.0 Cli@0.0.0 UnicodeBasic@0.0.0 BibtexQuery@0.0.0 MD4Lean@0.0.0\nstars stars=179\nupdated updated=2026-11-30T14:26:17Z",
+  "defs": [
+    "doc-gen4",
+    "leanprover/doc-gen4"
+  ]
+}

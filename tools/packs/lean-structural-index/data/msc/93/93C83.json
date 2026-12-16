@@ -1,0 +1,14 @@
+{
+  "id": "msc:93C83",
+  "name": "93C83 Control/observation systems involving computers (process control, etc.)",
+  "code": "93C83",
+  "level": "five",
+  "parent": "93Cxx",
+  "top": "93",
+  "text": "Control/observation systems involving computers (process control, etc.)",
+  "description": "Control/observation systems involving computers (process control, etc.)",
+  "body": "93C83\nControl/observation systems involving computers (process control, etc.)\nControl/observation systems involving computers (process control, etc.)",
+  "defs": [
+    "93C83"
+  ]
+}

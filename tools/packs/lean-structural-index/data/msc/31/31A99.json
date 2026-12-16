@@ -1,0 +1,14 @@
+{
+  "id": "msc:31A99",
+  "name": "31A99 Two-dimensional potential theory",
+  "code": "31A99",
+  "level": "five",
+  "parent": "31Axx",
+  "top": "31",
+  "text": "Two-dimensional potential theory",
+  "description": "None of the above, but in this section",
+  "body": "31A99\nTwo-dimensional potential theory\nNone of the above, but in this section",
+  "defs": [
+    "31A99"
+  ]
+}

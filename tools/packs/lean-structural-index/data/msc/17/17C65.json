@@ -1,0 +1,14 @@
+{
+  "id": "msc:17C65",
+  "name": "17C65 Jordan structures on Banach spaces and algebras",
+  "code": "17C65",
+  "level": "five",
+  "parent": "17Cxx",
+  "top": "17",
+  "text": "Jordan structures on Banach spaces and algebras",
+  "description": "Jordan structures on Banach spaces and algebras [See also 46H70, 46L70]",
+  "body": "17C65\nJordan structures on Banach spaces and algebras\nJordan structures on Banach spaces and algebras [See also 46H70, 46L70]",
+  "defs": [
+    "17C65"
+  ]
+}

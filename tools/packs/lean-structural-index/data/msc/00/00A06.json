@@ -1,0 +1,14 @@
+{
+  "id": "msc:00A06",
+  "name": "00A06 Mathematics for nonmathematicians (engineering, social sciences, etc.)",
+  "code": "00A06",
+  "level": "five",
+  "parent": "00Axx",
+  "top": "00",
+  "text": "Mathematics for nonmathematicians (engineering, social sciences, etc.)",
+  "description": "Mathematics for nonmathematicians (engineering, social sciences, etc.)",
+  "body": "00A06\nMathematics for nonmathematicians (engineering, social sciences, etc.)\nMathematics for nonmathematicians (engineering, social sciences, etc.)",
+  "defs": [
+    "00A06"
+  ]
+}

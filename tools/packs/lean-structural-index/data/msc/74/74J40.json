@@ -1,0 +1,14 @@
+{
+  "id": "msc:74J40",
+  "name": "74J40 Shocks and related discontinuities in solid mechanics",
+  "code": "74J40",
+  "level": "five",
+  "parent": "74Jxx",
+  "top": "74",
+  "text": "Shocks and related discontinuities in solid mechanics",
+  "description": "Shocks and related discontinuities in solid mechanics",
+  "body": "74J40\nShocks and related discontinuities in solid mechanics\nShocks and related discontinuities in solid mechanics",
+  "defs": [
+    "74J40"
+  ]
+}

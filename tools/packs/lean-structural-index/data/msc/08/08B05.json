@@ -1,0 +1,14 @@
+{
+  "id": "msc:08B05",
+  "name": "08B05 Equational logic, Mal'tsev conditions",
+  "code": "08B05",
+  "level": "five",
+  "parent": "08Bxx",
+  "top": "08",
+  "text": "Equational logic, Mal'tsev conditions",
+  "description": "Equational logic, Mal'tsev conditions",
+  "body": "08B05\nEquational logic, Mal'tsev conditions\nEquational logic, Mal'tsev conditions",
+  "defs": [
+    "08B05"
+  ]
+}

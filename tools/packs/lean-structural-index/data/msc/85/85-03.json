@@ -1,0 +1,14 @@
+{
+  "id": "msc:85-03",
+  "name": "85-03 History of astronomy and astrophysics",
+  "code": "85-03",
+  "level": "hyphen",
+  "parent": "85-XX",
+  "top": "85",
+  "text": "History of astronomy and astrophysics",
+  "description": "History of astronomy and astrophysics [Consider also classification numbers from Section 01-XX]",
+  "body": "85-03\nHistory of astronomy and astrophysics\nHistory of astronomy and astrophysics [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "85-03"
+  ]
+}

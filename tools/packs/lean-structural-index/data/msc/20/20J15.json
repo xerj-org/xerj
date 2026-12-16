@@ -1,0 +1,14 @@
+{
+  "id": "msc:20J15",
+  "name": "20J15 Category of groups",
+  "code": "20J15",
+  "level": "five",
+  "parent": "20Jxx",
+  "top": "20",
+  "text": "Category of groups",
+  "description": "Category of groups",
+  "body": "20J15\nCategory of groups\nCategory of groups",
+  "defs": [
+    "20J15"
+  ]
+}

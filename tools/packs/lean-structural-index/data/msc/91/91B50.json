@@ -1,0 +1,14 @@
+{
+  "id": "msc:91B50",
+  "name": "91B50 General equilibrium theory",
+  "code": "91B50",
+  "level": "five",
+  "parent": "91Bxx",
+  "top": "91",
+  "text": "General equilibrium theory",
+  "description": "General equilibrium theory",
+  "body": "91B50\nGeneral equilibrium theory\nGeneral equilibrium theory",
+  "defs": [
+    "91B50"
+  ]
+}

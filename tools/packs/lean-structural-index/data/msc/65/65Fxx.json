@@ -1,0 +1,14 @@
+{
+  "id": "msc:65Fxx",
+  "name": "65Fxx Numerical linear algebra",
+  "code": "65Fxx",
+  "level": "three",
+  "parent": "65-XX",
+  "top": "65",
+  "text": "Numerical linear algebra",
+  "description": "Numerical linear algebra",
+  "body": "65Fxx\nNumerical linear algebra\nNumerical linear algebra",
+  "defs": [
+    "65Fxx"
+  ]
+}

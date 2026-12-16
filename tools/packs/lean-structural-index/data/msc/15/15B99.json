@@ -1,0 +1,14 @@
+{
+  "id": "msc:15B99",
+  "name": "15B99 Special matrices",
+  "code": "15B99",
+  "level": "five",
+  "parent": "15Bxx",
+  "top": "15",
+  "text": "Special matrices",
+  "description": "None of the above, but in this section",
+  "body": "15B99\nSpecial matrices\nNone of the above, but in this section",
+  "defs": [
+    "15B99"
+  ]
+}

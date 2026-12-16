@@ -1,0 +1,14 @@
+{
+  "id": "msc:11J83",
+  "name": "11J83 Metric theory",
+  "code": "11J83",
+  "level": "five",
+  "parent": "11Jxx",
+  "top": "11",
+  "text": "Metric theory",
+  "description": "Metric theory",
+  "body": "11J83\nMetric theory\nMetric theory",
+  "defs": [
+    "11J83"
+  ]
+}

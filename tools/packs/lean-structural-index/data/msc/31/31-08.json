@@ -1,0 +1,14 @@
+{
+  "id": "msc:31-08",
+  "name": "31-08 Computational methods for problems pertaining to potential theory",
+  "code": "31-08",
+  "level": "hyphen",
+  "parent": "31-XX",
+  "top": "31",
+  "text": "Computational methods for problems pertaining to potential theory",
+  "description": "Computational methods for problems pertaining to potential theory [See also 65Exx]",
+  "body": "31-08\nComputational methods for problems pertaining to potential theory\nComputational methods for problems pertaining to potential theory [See also 65Exx]",
+  "defs": [
+    "31-08"
+  ]
+}

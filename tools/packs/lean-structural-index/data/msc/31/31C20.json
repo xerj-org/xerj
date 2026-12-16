@@ -1,0 +1,14 @@
+{
+  "id": "msc:31C20",
+  "name": "31C20 Discrete potential theory",
+  "code": "31C20",
+  "level": "five",
+  "parent": "31Cxx",
+  "top": "31",
+  "text": "Discrete potential theory",
+  "description": "Discrete potential theory",
+  "body": "31C20\nDiscrete potential theory\nDiscrete potential theory",
+  "defs": [
+    "31C20"
+  ]
+}

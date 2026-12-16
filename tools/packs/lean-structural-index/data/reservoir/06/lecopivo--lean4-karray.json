@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:lecopivo/lean4-karray",
+  "name": "lean4-karray",
+  "owner": "lecopivo",
+  "full_name": "lecopivo/lean4-karray",
+  "repo_url": "https://github.com/lecopivo/lean4-karray",
+  "git_url": "https://github.com/lecopivo/lean4-karray",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=13",
+  "created_at_text": "created=2021-12-09T19:00:54Z",
+  "updated_at_text": "updated=2025-01-11T19:18:28Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2022-01-19",
+  "revision": "fd3b0e7c5329d6eccdd9fe978e4df1fdaba00cad",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean4-karray\nlecopivo/lean4-karray\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:nightly-2022-01-19\nrepo https://github.com/lecopivo/lean4-karray\nkeywords \nmsc \ndependencies \nstars stars=13\nupdated updated=2025-01-11T19:18:28Z",
+  "defs": [
+    "lean4-karray",
+    "lecopivo/lean4-karray"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:18A50",
+  "name": "18A50 Graded categories (general)",
+  "code": "18A50",
+  "level": "five",
+  "parent": "18Axx",
+  "top": "18",
+  "text": "Graded categories (general)",
+  "description": "Graded categories (general) \\{For dg categories, see 18G35\\}",
+  "body": "18A50\nGraded categories (general)\nGraded categories (general) \\{For dg categories, see 18G35\\}",
+  "defs": [
+    "18A50"
+  ]
+}

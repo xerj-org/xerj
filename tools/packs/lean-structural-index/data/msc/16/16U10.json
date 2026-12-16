@@ -1,0 +1,14 @@
+{
+  "id": "msc:16U10",
+  "name": "16U10 Integral domains (associative rings and algebras)",
+  "code": "16U10",
+  "level": "five",
+  "parent": "16Uxx",
+  "top": "16",
+  "text": "Integral domains (associative rings and algebras)",
+  "description": "Integral domains (associative rings and algebras)",
+  "body": "16U10\nIntegral domains (associative rings and algebras)\nIntegral domains (associative rings and algebras)",
+  "defs": [
+    "16U10"
+  ]
+}

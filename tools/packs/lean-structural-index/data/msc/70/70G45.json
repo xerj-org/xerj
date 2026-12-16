@@ -1,0 +1,14 @@
+{
+  "id": "msc:70G45",
+  "name": "70G45 Differential geometric methods (tensors, connections, symplectic, Poisson, contact, Riemannian, nonholonomic, etc.) for problems in mechanics",
+  "code": "70G45",
+  "level": "five",
+  "parent": "70Gxx",
+  "top": "70",
+  "text": "Differential geometric methods (tensors, connections, symplectic, Poisson, contact, Riemannian, nonholonomic, etc.) for problems in mechanics",
+  "description": "Differential geometric methods (tensors, connections, symplectic, Poisson, contact, Riemannian, nonholonomic, etc.) for problems in mechanics [See also 53Cxx, 53Dxx, 58Axx]",
+  "body": "70G45\nDifferential geometric methods (tensors, connections, symplectic, Poisson, contact, Riemannian, nonholonomic, etc.) for problems in mechanics\nDifferential geometric methods (tensors, connections, symplectic, Poisson, contact, Riemannian, nonholonomic, etc.) for problems in mechanics [See also 53Cxx, 53Dxx, 58Axx]",
+  "defs": [
+    "70G45"
+  ]
+}

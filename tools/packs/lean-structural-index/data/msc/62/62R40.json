@@ -1,0 +1,14 @@
+{
+  "id": "msc:62R40",
+  "name": "62R40 Topological data analysis",
+  "code": "62R40",
+  "level": "five",
+  "parent": "62Rxx",
+  "top": "62",
+  "text": "Topological data analysis",
+  "description": "Topological data analysis [See also 55N31]",
+  "body": "62R40\nTopological data analysis\nTopological data analysis [See also 55N31]",
+  "defs": [
+    "62R40"
+  ]
+}

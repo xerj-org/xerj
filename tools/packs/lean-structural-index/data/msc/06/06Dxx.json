@@ -1,0 +1,14 @@
+{
+  "id": "msc:06Dxx",
+  "name": "06Dxx Distributive lattices",
+  "code": "06Dxx",
+  "level": "three",
+  "parent": "06-XX",
+  "top": "06",
+  "text": "Distributive lattices",
+  "description": "Distributive lattices",
+  "body": "06Dxx\nDistributive lattices\nDistributive lattices",
+  "defs": [
+    "06Dxx"
+  ]
+}

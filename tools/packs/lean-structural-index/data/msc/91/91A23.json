@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A23",
+  "name": "91A23 Differential games (aspects of game theory)",
+  "code": "91A23",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "Differential games (aspects of game theory)",
+  "description": "Differential games (aspects of game theory) [See also 49N70]",
+  "body": "91A23\nDifferential games (aspects of game theory)\nDifferential games (aspects of game theory) [See also 49N70]",
+  "defs": [
+    "91A23"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11J99",
+  "name": "11J99 Diophantine approximation, transcendental number theory",
+  "code": "11J99",
+  "level": "five",
+  "parent": "11Jxx",
+  "top": "11",
+  "text": "Diophantine approximation, transcendental number theory",
+  "description": "None of the above, but in this section",
+  "body": "11J99\nDiophantine approximation, transcendental number theory\nNone of the above, but in this section",
+  "defs": [
+    "11J99"
+  ]
+}

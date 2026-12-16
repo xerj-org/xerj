@@ -1,0 +1,14 @@
+{
+  "id": "msc:15A30",
+  "name": "15A30 Algebraic systems of matrices",
+  "code": "15A30",
+  "level": "five",
+  "parent": "15Axx",
+  "top": "15",
+  "text": "Algebraic systems of matrices",
+  "description": "Algebraic systems of matrices [See also 16S50, 20Gxx, 20Hxx]",
+  "body": "15A30\nAlgebraic systems of matrices\nAlgebraic systems of matrices [See also 16S50, 20Gxx, 20Hxx]",
+  "defs": [
+    "15A30"
+  ]
+}

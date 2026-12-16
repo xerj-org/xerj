@@ -1,0 +1,14 @@
+{
+  "id": "msc:60K30",
+  "name": "60K30 Applications of queueing theory (congestion, allocation, storage, traffic, etc.)",
+  "code": "60K30",
+  "level": "five",
+  "parent": "60Kxx",
+  "top": "60",
+  "text": "Applications of queueing theory (congestion, allocation, storage, traffic, etc.)",
+  "description": "Applications of queueing theory (congestion, allocation, storage, traffic, etc.) [See also 90Bxx]",
+  "body": "60K30\nApplications of queueing theory (congestion, allocation, storage, traffic, etc.)\nApplications of queueing theory (congestion, allocation, storage, traffic, etc.) [See also 90Bxx]",
+  "defs": [
+    "60K30"
+  ]
+}

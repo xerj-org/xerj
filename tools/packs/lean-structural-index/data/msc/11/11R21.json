@@ -1,0 +1,14 @@
+{
+  "id": "msc:11R21",
+  "name": "11R21 Other number fields",
+  "code": "11R21",
+  "level": "five",
+  "parent": "11Rxx",
+  "top": "11",
+  "text": "Other number fields",
+  "description": "Other number fields",
+  "body": "11R21\nOther number fields\nOther number fields",
+  "defs": [
+    "11R21"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:32T25",
+  "name": "32T25 Finite-type domains",
+  "code": "32T25",
+  "level": "five",
+  "parent": "32Txx",
+  "top": "32",
+  "text": "Finite-type domains",
+  "description": "Finite-type domains",
+  "body": "32T25\nFinite-type domains\nFinite-type domains",
+  "defs": [
+    "32T25"
+  ]
+}

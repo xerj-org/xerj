@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J57",
+  "name": "35J57 Boundary value problems for second-order elliptic systems",
+  "code": "35J57",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Boundary value problems for second-order elliptic systems",
+  "description": "Boundary value problems for second-order elliptic systems",
+  "body": "35J57\nBoundary value problems for second-order elliptic systems\nBoundary value problems for second-order elliptic systems",
+  "defs": [
+    "35J57"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:92-XX",
+  "name": "92-XX Biology and other natural sciences",
+  "code": "92-XX",
+  "level": "top",
+  "parent": "",
+  "top": "92",
+  "text": "Biology and other natural sciences",
+  "description": "Biology and other natural sciences",
+  "body": "92-XX\nBiology and other natural sciences\nBiology and other natural sciences",
+  "defs": [
+    "92-XX"
+  ]
+}

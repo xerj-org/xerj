@@ -1,0 +1,14 @@
+{
+  "id": "msc:18B99",
+  "name": "18B99 Special categories",
+  "code": "18B99",
+  "level": "five",
+  "parent": "18Bxx",
+  "top": "18",
+  "text": "Special categories",
+  "description": "None of the above, but in this section",
+  "body": "18B99\nSpecial categories\nNone of the above, but in this section",
+  "defs": [
+    "18B99"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:or4nge19/NeuralNetworks",
+  "name": "NeuralNetworks",
+  "owner": "or4nge19",
+  "full_name": "or4nge19/NeuralNetworks",
+  "repo_url": "https://github.com/or4nge19/NeuralNetworks",
+  "git_url": "https://github.com/or4nge19/NeuralNetworks",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Formalization of Neural Networks in Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=11",
+  "created_at_text": "created=2025-02-27T10:37:41Z",
+  "updated_at_text": "updated=2026-11-25T08:46:11Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.24.0-rc1",
+  "revision": "15b2e42d4e06eb94baa989f19682b7934f017481",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "NeuralNetworks\nor4nge19/NeuralNetworks\nFormalization of Neural Networks in Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.24.0-rc1\nrepo https://github.com/or4nge19/NeuralNetworks\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=11\nupdated updated=2026-11-25T08:46:11Z",
+  "defs": [
+    "NeuralNetworks",
+    "or4nge19/NeuralNetworks"
+  ]
+}

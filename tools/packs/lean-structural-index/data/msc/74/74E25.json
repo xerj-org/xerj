@@ -1,0 +1,14 @@
+{
+  "id": "msc:74E25",
+  "name": "74E25 Texture in solid mechanics",
+  "code": "74E25",
+  "level": "five",
+  "parent": "74Exx",
+  "top": "74",
+  "text": "Texture in solid mechanics",
+  "description": "Texture in solid mechanics",
+  "body": "74E25\nTexture in solid mechanics\nTexture in solid mechanics",
+  "defs": [
+    "74E25"
+  ]
+}

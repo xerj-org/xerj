@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:b-mehta/FormalisingMathematics2026",
+  "name": "FormalisingMathematics2026",
+  "owner": "b-mehta",
+  "full_name": "b-mehta/FormalisingMathematics2026",
+  "repo_url": "https://github.com/b-mehta/formalising-mathematics-notes",
+  "git_url": "https://github.com/b-mehta/formalising-mathematics-notes",
+  "default_branch": "main",
+  "homepage": "https://b-mehta.github.io/formalising-mathematics-notes/",
+  "description": "Course notes for Formalising Mathematics 2026",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=145",
+  "created_at_text": "created=2025-01-09T12:26:16Z",
+  "updated_at_text": "updated=2026-11-30T15:01:18Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.32.0",
+  "revision": "2a627ecab7ec76fe83d4898f5393f0adb603b3bc",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "FormalisingMathematics2026\nb-mehta/FormalisingMathematics2026\nCourse notes for Formalising Mathematics 2026\nlicense MIT\ntoolchain leanprover/lean4:v4.32.0\nrepo https://github.com/b-mehta/formalising-mathematics-notes\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=145\nupdated updated=2026-11-30T15:01:18Z",
+  "defs": [
+    "FormalisingMathematics2026",
+    "b-mehta/FormalisingMathematics2026"
+  ]
+}

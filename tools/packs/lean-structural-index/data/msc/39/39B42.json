@@ -1,0 +1,14 @@
+{
+  "id": "msc:39B42",
+  "name": "39B42 Matrix and operator functional equations",
+  "code": "39B42",
+  "level": "five",
+  "parent": "39Bxx",
+  "top": "39",
+  "text": "Matrix and operator functional equations",
+  "description": "Matrix and operator functional equations [See also 47Jxx]",
+  "body": "39B42\nMatrix and operator functional equations\nMatrix and operator functional equations [See also 47Jxx]",
+  "defs": [
+    "39B42"
+  ]
+}

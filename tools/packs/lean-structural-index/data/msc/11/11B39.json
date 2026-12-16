@@ -1,0 +1,14 @@
+{
+  "id": "msc:11B39",
+  "name": "11B39 Fibonacci and Lucas numbers and polynomials and generalizations",
+  "code": "11B39",
+  "level": "five",
+  "parent": "11Bxx",
+  "top": "11",
+  "text": "Fibonacci and Lucas numbers and polynomials and generalizations",
+  "description": "Fibonacci and Lucas numbers and polynomials and generalizations",
+  "body": "11B39\nFibonacci and Lucas numbers and polynomials and generalizations\nFibonacci and Lucas numbers and polynomials and generalizations",
+  "defs": [
+    "11B39"
+  ]
+}

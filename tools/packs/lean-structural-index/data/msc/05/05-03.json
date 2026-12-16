@@ -1,0 +1,14 @@
+{
+  "id": "msc:05-03",
+  "name": "05-03 History of combinatorics",
+  "code": "05-03",
+  "level": "hyphen",
+  "parent": "05-XX",
+  "top": "05",
+  "text": "History of combinatorics",
+  "description": "History of combinatorics [Consider also classification numbers from Section 01-XX]",
+  "body": "05-03\nHistory of combinatorics\nHistory of combinatorics [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "05-03"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:74N20",
+  "name": "74N20 Dynamics of phase boundaries in solids",
+  "code": "74N20",
+  "level": "five",
+  "parent": "74Nxx",
+  "top": "74",
+  "text": "Dynamics of phase boundaries in solids",
+  "description": "Dynamics of phase boundaries in solids",
+  "body": "74N20\nDynamics of phase boundaries in solids\nDynamics of phase boundaries in solids",
+  "defs": [
+    "74N20"
+  ]
+}

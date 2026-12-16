@@ -1,0 +1,14 @@
+{
+  "id": "msc:14A22",
+  "name": "14A22 Noncommutative algebraic geometry",
+  "code": "14A22",
+  "level": "five",
+  "parent": "14Axx",
+  "top": "14",
+  "text": "Noncommutative algebraic geometry",
+  "description": "Noncommutative algebraic geometry [See also 16S38]",
+  "body": "14A22\nNoncommutative algebraic geometry\nNoncommutative algebraic geometry [See also 16S38]",
+  "defs": [
+    "14A22"
+  ]
+}

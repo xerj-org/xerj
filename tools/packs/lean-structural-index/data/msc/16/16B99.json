@@ -1,0 +1,14 @@
+{
+  "id": "msc:16B99",
+  "name": "16B99 General and miscellaneous",
+  "code": "16B99",
+  "level": "five",
+  "parent": "16Bxx",
+  "top": "16",
+  "text": "General and miscellaneous",
+  "description": "None of the above, but in this section",
+  "body": "16B99\nGeneral and miscellaneous\nNone of the above, but in this section",
+  "defs": [
+    "16B99"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:Happyves/LeanGrowAlpha",
+  "name": "LeanGrowAlpha",
+  "owner": "Happyves",
+  "full_name": "Happyves/LeanGrowAlpha",
+  "repo_url": "https://github.com/Happyves/LeanGrowAlpha",
+  "git_url": "https://github.com/Happyves/LeanGrowAlpha",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2025-03-05T14:41:07Z",
+  "updated_at_text": "updated=2026-04-16T16:19:31Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.18.0-rc1",
+  "revision": "030abfe0c0dbd0bdff41b0bd4fecd3f8b2a13a6c",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanGrowAlpha\nHappyves/LeanGrowAlpha\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.18.0-rc1\nrepo https://github.com/Happyves/LeanGrowAlpha\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=4\nupdated updated=2026-04-16T16:19:31Z",
+  "defs": [
+    "LeanGrowAlpha",
+    "Happyves/LeanGrowAlpha"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:nomeata/calcify",
+  "name": "calcify",
+  "owner": "nomeata",
+  "full_name": "nomeata/calcify",
+  "repo_url": "https://github.com/nomeata/lean-calcify",
+  "git_url": "https://github.com/nomeata/lean-calcify",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=34",
+  "created_at_text": "created=2024-03-01T16:40:24Z",
+  "updated_at_text": "updated=2026-04-13T00:17:14Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.16.0",
+  "revision": "b89b823f26eb35a1d9ed57af2663128d6b3a35c2",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "calcify\nnomeata/calcify\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.16.0\nrepo https://github.com/nomeata/lean-calcify\nkeywords \nmsc \ndependencies \nstars stars=34\nupdated updated=2026-04-13T00:17:14Z",
+  "defs": [
+    "calcify",
+    "nomeata/calcify"
+  ]
+}

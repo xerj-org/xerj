@@ -1,0 +1,14 @@
+{
+  "id": "msc:52A22",
+  "name": "52A22 Random convex sets and integral geometry (aspects of convex geometry)",
+  "code": "52A22",
+  "level": "five",
+  "parent": "52Axx",
+  "top": "52",
+  "text": "Random convex sets and integral geometry (aspects of convex geometry)",
+  "description": "Random convex sets and integral geometry (aspects of convex geometry) [See also 53C65, 60D05]",
+  "body": "52A22\nRandom convex sets and integral geometry (aspects of convex geometry)\nRandom convex sets and integral geometry (aspects of convex geometry) [See also 53C65, 60D05]",
+  "defs": [
+    "52A22"
+  ]
+}

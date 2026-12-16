@@ -1,0 +1,14 @@
+{
+  "id": "msc:76F25",
+  "name": "76F25 Turbulent transport, mixing",
+  "code": "76F25",
+  "level": "five",
+  "parent": "76Fxx",
+  "top": "76",
+  "text": "Turbulent transport, mixing",
+  "description": "Turbulent transport, mixing",
+  "body": "76F25\nTurbulent transport, mixing\nTurbulent transport, mixing",
+  "defs": [
+    "76F25"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:53B05",
+  "name": "53B05 Linear and affine connections",
+  "code": "53B05",
+  "level": "five",
+  "parent": "53Bxx",
+  "top": "53",
+  "text": "Linear and affine connections",
+  "description": "Linear and affine connections",
+  "body": "53B05\nLinear and affine connections\nLinear and affine connections",
+  "defs": [
+    "53B05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:19B10",
+  "name": "19B10 Stable range conditions",
+  "code": "19B10",
+  "level": "five",
+  "parent": "19Bxx",
+  "top": "19",
+  "text": "Stable range conditions",
+  "description": "Stable range conditions",
+  "body": "19B10\nStable range conditions\nStable range conditions",
+  "defs": [
+    "19B10"
+  ]
+}

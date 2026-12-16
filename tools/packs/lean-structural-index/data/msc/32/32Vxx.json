@@ -1,0 +1,14 @@
+{
+  "id": "msc:32Vxx",
+  "name": "32Vxx CR manifolds",
+  "code": "32Vxx",
+  "level": "three",
+  "parent": "32-XX",
+  "top": "32",
+  "text": "CR manifolds",
+  "description": "CR manifolds",
+  "body": "32Vxx\nCR manifolds\nCR manifolds",
+  "defs": [
+    "32Vxx"
+  ]
+}

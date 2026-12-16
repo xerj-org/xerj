@@ -1,0 +1,14 @@
+{
+  "id": "msc:16Y60",
+  "name": "16Y60 Semirings",
+  "code": "16Y60",
+  "level": "five",
+  "parent": "16Yxx",
+  "top": "16",
+  "text": "Semirings",
+  "description": "Semirings [See also 12K10]",
+  "body": "16Y60\nSemirings\nSemirings [See also 12K10]",
+  "defs": [
+    "16Y60"
+  ]
+}

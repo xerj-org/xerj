@@ -1,0 +1,14 @@
+{
+  "id": "msc:37H12",
+  "name": "37H12 Random iteration",
+  "code": "37H12",
+  "level": "five",
+  "parent": "37Hxx",
+  "top": "37",
+  "text": "Random iteration",
+  "description": "Random iteration",
+  "body": "37H12\nRandom iteration\nRandom iteration",
+  "defs": [
+    "37H12"
+  ]
+}

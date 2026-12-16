@@ -1,0 +1,47 @@
+{
+  "id": "reservoir:YaelDillies/MiscYD",
+  "name": "MiscYD",
+  "owner": "YaelDillies",
+  "full_name": "YaelDillies/MiscYD",
+  "repo_url": "https://github.com/YaelDillies/misc-yd",
+  "git_url": "https://github.com/YaelDillies/misc-yd",
+  "default_branch": "master",
+  "homepage": "https://yaeldillies.github.io/misc-yd/",
+  "description": "Miscellaneous projects I am working on in Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2025-02-01T19:51:10Z",
+  "updated_at_text": "updated=2026-09-17T06:51:50Z",
+  "keywords": [
+    "math",
+    "combinatorics",
+    "additive-combinatorics",
+    "convex-geometry",
+    "measure-theory",
+    "probability"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0-rc1",
+  "revision": "765cef8bd924f11833a8a2d5f876f0cd630bcc2d",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "checkdecls@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [
+    "05",
+    "28",
+    "52",
+    "60"
+  ],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "MiscYD\nYaelDillies/MiscYD\nMiscellaneous projects I am working on in Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0-rc1\nrepo https://github.com/YaelDillies/misc-yd\nkeywords math combinatorics additive-combinatorics convex-geometry measure-theory probability\nmsc \ndependencies mathlib@0.0.0 checkdecls@0.0.0\nstars stars=4\nupdated updated=2026-09-17T06:51:50Z",
+  "defs": [
+    "MiscYD",
+    "YaelDillies/MiscYD"
+  ]
+}

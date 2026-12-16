@@ -1,0 +1,40 @@
+{
+  "id": "reservoir:RileyBetts/lean-tee",
+  "name": "lean-tee",
+  "owner": "RileyBetts",
+  "full_name": "RileyBetts/lean-tee",
+  "repo_url": "https://github.com/RileyBetts/lean-tee",
+  "git_url": "https://github.com/RileyBetts/lean-tee",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean-specified zkTEE: measured guest execution, hashed receipts, lean-grpc APIs",
+  "package_license": "Apache-2.0",
+  "version_license": "Apache-2.0",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2026-08-02T16:17:32Z",
+  "updated_at_text": "updated=2026-08-09T19:00:47Z",
+  "keywords": [
+    "tee",
+    "zkvm",
+    "grpc",
+    "compliance",
+    "attestation"
+  ],
+  "version": "1.0.1",
+  "toolchain": "leanprover/lean4:v4.32.1",
+  "revision": "4d305b987603d93969429f7936890bdd64910747",
+  "dependencies": [
+    "lean-grpc@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-tee\nRileyBetts/lean-tee\nLean-specified zkTEE: measured guest execution, hashed receipts, lean-grpc APIs\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.32.1\nrepo https://github.com/RileyBetts/lean-tee\nkeywords tee zkvm grpc compliance attestation\nmsc \ndependencies lean-grpc@0.0.0\nstars stars=3\nupdated updated=2026-08-09T19:00:47Z",
+  "defs": [
+    "lean-tee",
+    "RileyBetts/lean-tee"
+  ]
+}

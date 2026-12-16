@@ -1,0 +1,14 @@
+{
+  "id": "msc:93B70",
+  "name": "93B70 Networked control",
+  "code": "93B70",
+  "level": "five",
+  "parent": "93Bxx",
+  "top": "93",
+  "text": "Networked control",
+  "description": "Networked control",
+  "body": "93B70\nNetworked control\nNetworked control",
+  "defs": [
+    "93B70"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:80-04",
+  "name": "80-04 Software, source code, etc. for problems pertaining to classical thermodynamics",
+  "code": "80-04",
+  "level": "hyphen",
+  "parent": "80-XX",
+  "top": "80",
+  "text": "Software, source code, etc. for problems pertaining to classical thermodynamics",
+  "description": "Software, source code, etc. for problems pertaining to classical thermodynamics",
+  "body": "80-04\nSoftware, source code, etc. for problems pertaining to classical thermodynamics\nSoftware, source code, etc. for problems pertaining to classical thermodynamics",
+  "defs": [
+    "80-04"
+  ]
+}

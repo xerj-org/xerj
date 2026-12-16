@@ -1,0 +1,14 @@
+{
+  "id": "msc:49Q10",
+  "name": "49Q10 Optimization of shapes other than minimal surfaces",
+  "code": "49Q10",
+  "level": "five",
+  "parent": "49Qxx",
+  "top": "49",
+  "text": "Optimization of shapes other than minimal surfaces",
+  "description": "Optimization of shapes other than minimal surfaces [See also 90C90]",
+  "body": "49Q10\nOptimization of shapes other than minimal surfaces\nOptimization of shapes other than minimal surfaces [See also 90C90]",
+  "defs": [
+    "49Q10"
+  ]
+}

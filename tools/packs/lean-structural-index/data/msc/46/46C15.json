@@ -1,0 +1,14 @@
+{
+  "id": "msc:46C15",
+  "name": "46C15 Characterizations of Hilbert spaces",
+  "code": "46C15",
+  "level": "five",
+  "parent": "46Cxx",
+  "top": "46",
+  "text": "Characterizations of Hilbert spaces",
+  "description": "Characterizations of Hilbert spaces",
+  "body": "46C15\nCharacterizations of Hilbert spaces\nCharacterizations of Hilbert spaces",
+  "defs": [
+    "46C15"
+  ]
+}

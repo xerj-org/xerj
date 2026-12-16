@@ -1,0 +1,14 @@
+{
+  "id": "msc:26B20",
+  "name": "26B20 Integral formulas of real functions of several variables (Stokes, Gauss, Green, etc.)",
+  "code": "26B20",
+  "level": "five",
+  "parent": "26Bxx",
+  "top": "26",
+  "text": "Integral formulas of real functions of several variables (Stokes, Gauss, Green, etc.)",
+  "description": "Integral formulas of real functions of several variables (Stokes, Gauss, Green, etc.)",
+  "body": "26B20\nIntegral formulas of real functions of several variables (Stokes, Gauss, Green, etc.)\nIntegral formulas of real functions of several variables (Stokes, Gauss, Green, etc.)",
+  "defs": [
+    "26B20"
+  ]
+}

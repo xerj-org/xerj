@@ -1,0 +1,14 @@
+{
+  "id": "msc:14M30",
+  "name": "14M30 Supervarieties",
+  "code": "14M30",
+  "level": "five",
+  "parent": "14Mxx",
+  "top": "14",
+  "text": "Supervarieties",
+  "description": "Supervarieties [See also 32C11, 58A50]",
+  "body": "14M30\nSupervarieties\nSupervarieties [See also 32C11, 58A50]",
+  "defs": [
+    "14M30"
+  ]
+}

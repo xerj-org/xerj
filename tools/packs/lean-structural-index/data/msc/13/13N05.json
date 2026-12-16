@@ -1,0 +1,14 @@
+{
+  "id": "msc:13N05",
+  "name": "13N05 Modules of differentials",
+  "code": "13N05",
+  "level": "five",
+  "parent": "13Nxx",
+  "top": "13",
+  "text": "Modules of differentials",
+  "description": "Modules of differentials",
+  "body": "13N05\nModules of differentials\nModules of differentials",
+  "defs": [
+    "13N05"
+  ]
+}

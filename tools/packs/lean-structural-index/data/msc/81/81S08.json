@@ -1,0 +1,14 @@
+{
+  "id": "msc:81S08",
+  "name": "81S08 Canonical quantization",
+  "code": "81S08",
+  "level": "five",
+  "parent": "81Sxx",
+  "top": "81",
+  "text": "Canonical quantization",
+  "description": "Canonical quantization",
+  "body": "81S08\nCanonical quantization\nCanonical quantization",
+  "defs": [
+    "81S08"
+  ]
+}

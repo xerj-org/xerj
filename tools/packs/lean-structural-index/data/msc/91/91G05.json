@@ -1,0 +1,14 @@
+{
+  "id": "msc:91G05",
+  "name": "91G05 Actuarial mathematics",
+  "code": "91G05",
+  "level": "five",
+  "parent": "91Gxx",
+  "top": "91",
+  "text": "Actuarial mathematics",
+  "description": "Actuarial mathematics",
+  "body": "91G05\nActuarial mathematics\nActuarial mathematics",
+  "defs": [
+    "91G05"
+  ]
+}

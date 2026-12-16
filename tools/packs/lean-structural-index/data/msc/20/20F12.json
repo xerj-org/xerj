@@ -1,0 +1,14 @@
+{
+  "id": "msc:20F12",
+  "name": "20F12 Commutator calculus",
+  "code": "20F12",
+  "level": "five",
+  "parent": "20Fxx",
+  "top": "20",
+  "text": "Commutator calculus",
+  "description": "Commutator calculus",
+  "body": "20F12\nCommutator calculus\nCommutator calculus",
+  "defs": [
+    "20F12"
+  ]
+}

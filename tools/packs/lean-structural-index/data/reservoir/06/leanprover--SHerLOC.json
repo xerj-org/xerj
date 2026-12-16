@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:leanprover/SHerLOC",
+  "name": "SHerLOC",
+  "owner": "leanprover",
+  "full_name": "leanprover/SHerLOC",
+  "repo_url": "https://github.com/leanprover/SHerLOC",
+  "git_url": "https://github.com/leanprover/SHerLOC",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A StableHLO analyzer in Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=26",
+  "created_at_text": "created=2024-08-16T00:31:50Z",
+  "updated_at_text": "updated=2026-11-06T17:42:13Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.34.0",
+  "revision": "1d5ed5e91a4357f5e3718ff1edf02a9ee5fd4ce8",
+  "dependencies": [
+    "Cli@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "SHerLOC\nleanprover/SHerLOC\nA StableHLO analyzer in Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.0\nrepo https://github.com/leanprover/SHerLOC\nkeywords \nmsc \ndependencies Cli@0.0.0\nstars stars=26\nupdated updated=2026-11-06T17:42:13Z",
+  "defs": [
+    "SHerLOC",
+    "leanprover/SHerLOC"
+  ]
+}

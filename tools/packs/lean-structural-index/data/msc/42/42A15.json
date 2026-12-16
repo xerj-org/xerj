@@ -1,0 +1,14 @@
+{
+  "id": "msc:42A15",
+  "name": "42A15 Trigonometric interpolation",
+  "code": "42A15",
+  "level": "five",
+  "parent": "42Axx",
+  "top": "42",
+  "text": "Trigonometric interpolation",
+  "description": "Trigonometric interpolation",
+  "body": "42A15\nTrigonometric interpolation\nTrigonometric interpolation",
+  "defs": [
+    "42A15"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:leanprover/subverso",
+  "name": "subverso",
+  "owner": "leanprover",
+  "full_name": "leanprover/subverso",
+  "repo_url": "https://github.com/leanprover/subverso",
+  "git_url": "https://github.com/leanprover/subverso",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=8",
+  "created_at_text": "created=2024-02-28T12:54:17Z",
+  "updated_at_text": "updated=2026-10-14T21:11:07Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.29.0-rc7",
+  "revision": "892d6dc520270b5fb8c1291dd1b131e8c16255ed",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "subverso\nleanprover/subverso\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.29.0-rc7\nrepo https://github.com/leanprover/subverso\nkeywords \nmsc \ndependencies \nstars stars=8\nupdated updated=2026-10-14T21:11:07Z",
+  "defs": [
+    "subverso",
+    "leanprover/subverso"
+  ]
+}

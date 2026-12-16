@@ -1,0 +1,14 @@
+{
+  "id": "msc:20G25",
+  "name": "20G25 Linear algebraic groups over local fields and their integers",
+  "code": "20G25",
+  "level": "five",
+  "parent": "20Gxx",
+  "top": "20",
+  "text": "Linear algebraic groups over local fields and their integers",
+  "description": "Linear algebraic groups over local fields and their integers",
+  "body": "20G25\nLinear algebraic groups over local fields and their integers\nLinear algebraic groups over local fields and their integers",
+  "defs": [
+    "20G25"
+  ]
+}

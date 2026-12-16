@@ -1,0 +1,14 @@
+{
+  "id": "msc:19L47",
+  "name": "19L47 Equivariant \\(K\\)-theory",
+  "code": "19L47",
+  "level": "five",
+  "parent": "19Lxx",
+  "top": "19",
+  "text": "Equivariant \\(K\\)-theory",
+  "description": "Equivariant \\(K\\)-theory [See also 55N91, 55P91, 55Q91, 55R91, 55S91]",
+  "body": "19L47\nEquivariant \\(K\\)-theory\nEquivariant \\(K\\)-theory [See also 55N91, 55P91, 55Q91, 55R91, 55S91]",
+  "defs": [
+    "19L47"
+  ]
+}

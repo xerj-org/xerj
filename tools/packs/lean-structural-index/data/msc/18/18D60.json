@@ -1,0 +1,14 @@
+{
+  "id": "msc:18D60",
+  "name": "18D60 Profunctors (= correspondences, distributors, modules)",
+  "code": "18D60",
+  "level": "five",
+  "parent": "18Dxx",
+  "top": "18",
+  "text": "Profunctors (= correspondences, distributors, modules)",
+  "description": "Profunctors (= correspondences, distributors, modules)",
+  "body": "18D60\nProfunctors (= correspondences, distributors, modules)\nProfunctors (= correspondences, distributors, modules)",
+  "defs": [
+    "18D60"
+  ]
+}

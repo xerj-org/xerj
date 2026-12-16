@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L72",
+  "name": "35L72 Second-order quasilinear hyperbolic equations",
+  "code": "35L72",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "Second-order quasilinear hyperbolic equations",
+  "description": "Second-order quasilinear hyperbolic equations",
+  "body": "35L72\nSecond-order quasilinear hyperbolic equations\nSecond-order quasilinear hyperbolic equations",
+  "defs": [
+    "35L72"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:20M05",
+  "name": "20M05 Free semigroups, generators and relations, word problems",
+  "code": "20M05",
+  "level": "five",
+  "parent": "20Mxx",
+  "top": "20",
+  "text": "Free semigroups, generators and relations, word problems",
+  "description": "Free semigroups, generators and relations, word problems [See also 03D40, 08A50, 20F10]",
+  "body": "20M05\nFree semigroups, generators and relations, word problems\nFree semigroups, generators and relations, word problems [See also 03D40, 08A50, 20F10]",
+  "defs": [
+    "20M05"
+  ]
+}

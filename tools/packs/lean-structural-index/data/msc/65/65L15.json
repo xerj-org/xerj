@@ -1,0 +1,14 @@
+{
+  "id": "msc:65L15",
+  "name": "65L15 Numerical solution of eigenvalue problems involving ordinary differential equations",
+  "code": "65L15",
+  "level": "five",
+  "parent": "65Lxx",
+  "top": "65",
+  "text": "Numerical solution of eigenvalue problems involving ordinary differential equations",
+  "description": "Numerical solution of eigenvalue problems involving ordinary differential equations",
+  "body": "65L15\nNumerical solution of eigenvalue problems involving ordinary differential equations\nNumerical solution of eigenvalue problems involving ordinary differential equations",
+  "defs": [
+    "65L15"
+  ]
+}

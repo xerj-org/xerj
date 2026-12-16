@@ -1,0 +1,14 @@
+{
+  "id": "msc:14Lxx",
+  "name": "14Lxx Algebraic groups",
+  "code": "14Lxx",
+  "level": "three",
+  "parent": "14-XX",
+  "top": "14",
+  "text": "Algebraic groups",
+  "description": "Algebraic groups [See also 11E57] \\{For Lie algebras, see 17B45; for linear algebraic groups, see 20Gxx\\}",
+  "body": "14Lxx\nAlgebraic groups\nAlgebraic groups [See also 11E57] \\{For Lie algebras, see 17B45; for linear algebraic groups, see 20Gxx\\}",
+  "defs": [
+    "14Lxx"
+  ]
+}

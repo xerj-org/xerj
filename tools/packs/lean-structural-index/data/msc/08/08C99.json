@@ -1,0 +1,14 @@
+{
+  "id": "msc:08C99",
+  "name": "08C99 Other classes of algebras",
+  "code": "08C99",
+  "level": "five",
+  "parent": "08Cxx",
+  "top": "08",
+  "text": "Other classes of algebras",
+  "description": "None of the above, but in this section",
+  "body": "08C99\nOther classes of algebras\nNone of the above, but in this section",
+  "defs": [
+    "08C99"
+  ]
+}

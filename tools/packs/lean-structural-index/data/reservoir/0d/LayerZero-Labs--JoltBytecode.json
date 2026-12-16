@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:LayerZero-Labs/JoltBytecode",
+  "name": "JoltBytecode",
+  "owner": "LayerZero-Labs",
+  "full_name": "LayerZero-Labs/JoltBytecode",
+  "repo_url": "https://github.com/LayerZero-Labs/jolt-qed",
+  "git_url": "https://github.com/LayerZero-Labs/jolt-qed",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Formal Verification Of Jolt zk-VM",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2026-09-14T15:51:06Z",
+  "updated_at_text": "updated=2026-09-25T21:45:02Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.29.0-rc4",
+  "revision": "7b5d69ce0675ebbfc74c3c7be4193ef65e19083c",
+  "dependencies": [
+    "Sail@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "JoltBytecode\nLayerZero-Labs/JoltBytecode\nFormal Verification Of Jolt zk-VM\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.29.0-rc4\nrepo https://github.com/LayerZero-Labs/jolt-qed\nkeywords \nmsc \ndependencies Sail@0.0.0 mathlib@0.0.0\nstars stars=3\nupdated updated=2026-09-25T21:45:02Z",
+  "defs": [
+    "JoltBytecode",
+    "LayerZero-Labs/JoltBytecode"
+  ]
+}

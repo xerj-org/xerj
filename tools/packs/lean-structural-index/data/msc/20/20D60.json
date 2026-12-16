@@ -1,0 +1,14 @@
+{
+  "id": "msc:20D60",
+  "name": "20D60 Arithmetic and combinatorial problems involving abstract finite groups",
+  "code": "20D60",
+  "level": "five",
+  "parent": "20Dxx",
+  "top": "20",
+  "text": "Arithmetic and combinatorial problems involving abstract finite groups",
+  "description": "Arithmetic and combinatorial problems involving abstract finite groups",
+  "body": "20D60\nArithmetic and combinatorial problems involving abstract finite groups\nArithmetic and combinatorial problems involving abstract finite groups",
+  "defs": [
+    "20D60"
+  ]
+}

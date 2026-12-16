@@ -1,0 +1,14 @@
+{
+  "id": "msc:46Axx",
+  "name": "46Axx Topological linear spaces and related structures",
+  "code": "46Axx",
+  "level": "three",
+  "parent": "46-XX",
+  "top": "46",
+  "text": "Topological linear spaces and related structures",
+  "description": "Topological linear spaces and related structures \\{For function spaces, see 46Exx\\}",
+  "body": "46Axx\nTopological linear spaces and related structures\nTopological linear spaces and related structures \\{For function spaces, see 46Exx\\}",
+  "defs": [
+    "46Axx"
+  ]
+}

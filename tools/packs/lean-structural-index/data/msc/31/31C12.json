@@ -1,0 +1,14 @@
+{
+  "id": "msc:31C12",
+  "name": "31C12 Potential theory on Riemannian manifolds and other spaces",
+  "code": "31C12",
+  "level": "five",
+  "parent": "31Cxx",
+  "top": "31",
+  "text": "Potential theory on Riemannian manifolds and other spaces",
+  "description": "Potential theory on Riemannian manifolds and other spaces [See also 53C20] \\{For Hodge theory, see 58A14\\}",
+  "body": "31C12\nPotential theory on Riemannian manifolds and other spaces\nPotential theory on Riemannian manifolds and other spaces [See also 53C20] \\{For Hodge theory, see 58A14\\}",
+  "defs": [
+    "31C12"
+  ]
+}

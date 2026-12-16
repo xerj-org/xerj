@@ -1,0 +1,14 @@
+{
+  "id": "msc:34D45",
+  "name": "34D45 Attractors of solutions to ordinary differential equations",
+  "code": "34D45",
+  "level": "five",
+  "parent": "34Dxx",
+  "top": "34",
+  "text": "Attractors of solutions to ordinary differential equations",
+  "description": "Attractors of solutions to ordinary differential equations [See also 37C70, 37D45]",
+  "body": "34D45\nAttractors of solutions to ordinary differential equations\nAttractors of solutions to ordinary differential equations [See also 37C70, 37D45]",
+  "defs": [
+    "34D45"
+  ]
+}

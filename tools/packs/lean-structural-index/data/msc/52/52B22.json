@@ -1,0 +1,14 @@
+{
+  "id": "msc:52B22",
+  "name": "52B22 Shellability for polytopes and polyhedra",
+  "code": "52B22",
+  "level": "five",
+  "parent": "52Bxx",
+  "top": "52",
+  "text": "Shellability for polytopes and polyhedra",
+  "description": "Shellability for polytopes and polyhedra",
+  "body": "52B22\nShellability for polytopes and polyhedra\nShellability for polytopes and polyhedra",
+  "defs": [
+    "52B22"
+  ]
+}

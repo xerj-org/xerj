@@ -1,0 +1,14 @@
+{
+  "id": "msc:13D10",
+  "name": "13D10 Deformations and infinitesimal methods in commutative ring theory",
+  "code": "13D10",
+  "level": "five",
+  "parent": "13Dxx",
+  "top": "13",
+  "text": "Deformations and infinitesimal methods in commutative ring theory",
+  "description": "Deformations and infinitesimal methods in commutative ring theory [See also 14B10, 14B12, 14D15, 32Gxx]",
+  "body": "13D10\nDeformations and infinitesimal methods in commutative ring theory\nDeformations and infinitesimal methods in commutative ring theory [See also 14B10, 14B12, 14D15, 32Gxx]",
+  "defs": [
+    "13D10"
+  ]
+}

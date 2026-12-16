@@ -1,0 +1,14 @@
+{
+  "id": "msc:60H25",
+  "name": "60H25 Random operators and equations (aspects of stochastic analysis)",
+  "code": "60H25",
+  "level": "five",
+  "parent": "60Hxx",
+  "top": "60",
+  "text": "Random operators and equations (aspects of stochastic analysis)",
+  "description": "Random operators and equations (aspects of stochastic analysis) [See also 47B80]",
+  "body": "60H25\nRandom operators and equations (aspects of stochastic analysis)\nRandom operators and equations (aspects of stochastic analysis) [See also 47B80]",
+  "defs": [
+    "60H25"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:UOR-Foundation/uor-ffi",
+  "name": "uor-ffi",
+  "owner": "UOR-Foundation",
+  "full_name": "UOR-Foundation/uor-ffi",
+  "repo_url": "https://github.com/UOR-Foundation/atlas-12288",
+  "git_url": "https://github.com/UOR-Foundation/atlas-12288",
+  "default_branch": "main",
+  "homepage": "https://uor-foundation.github.io/atlas-12288/",
+  "description": "",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2025-08-23T13:52:13Z",
+  "updated_at_text": "updated=2026-07-23T07:11:05Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:stable",
+  "revision": "aef42a6fd5c323373222b6362050b439690136a1",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "uor-ffi\nUOR-Foundation/uor-ffi\n\nlicense MIT\ntoolchain leanprover/lean4:stable\nrepo https://github.com/UOR-Foundation/atlas-12288\nkeywords \nmsc \ndependencies \nstars stars=2\nupdated updated=2026-07-23T07:11:05Z",
+  "defs": [
+    "uor-ffi",
+    "UOR-Foundation/uor-ffi"
+  ]
+}

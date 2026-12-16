@@ -1,0 +1,14 @@
+{
+  "id": "msc:60-XX",
+  "name": "60-XX Probability theory and stochastic processes",
+  "code": "60-XX",
+  "level": "top",
+  "parent": "",
+  "top": "60",
+  "text": "Probability theory and stochastic processes",
+  "description": "Probability theory and stochastic processes \\{For additional applications, see 05Cxx, 11Kxx, 34-XX, 35-XX, 62-XX, 76-XX, 81-XX, 82-XX, 90-XX, 91-XX, 92-XX, 93-XX, 94-XX\\}",
+  "body": "60-XX\nProbability theory and stochastic processes\nProbability theory and stochastic processes \\{For additional applications, see 05Cxx, 11Kxx, 34-XX, 35-XX, 62-XX, 76-XX, 81-XX, 82-XX, 90-XX, 91-XX, 92-XX, 93-XX, 94-XX\\}",
+  "defs": [
+    "60-XX"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:92C60",
+  "name": "92C60 Medical epidemiology",
+  "code": "92C60",
+  "level": "five",
+  "parent": "92Cxx",
+  "top": "92",
+  "text": "Medical epidemiology",
+  "description": "Medical epidemiology \\{For theoretical aspects, see 92D30\\}",
+  "body": "92C60\nMedical epidemiology\nMedical epidemiology \\{For theoretical aspects, see 92D30\\}",
+  "defs": [
+    "92C60"
+  ]
+}

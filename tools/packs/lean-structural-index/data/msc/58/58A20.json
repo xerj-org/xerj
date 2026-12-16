@@ -1,0 +1,14 @@
+{
+  "id": "msc:58A20",
+  "name": "58A20 Jets in global analysis",
+  "code": "58A20",
+  "level": "five",
+  "parent": "58Axx",
+  "top": "58",
+  "text": "Jets in global analysis",
+  "description": "Jets in global analysis",
+  "body": "58A20\nJets in global analysis\nJets in global analysis",
+  "defs": [
+    "58A20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11S90",
+  "name": "11S90 Prehomogeneous vector spaces",
+  "code": "11S90",
+  "level": "five",
+  "parent": "11Sxx",
+  "top": "11",
+  "text": "Prehomogeneous vector spaces",
+  "description": "Prehomogeneous vector spaces",
+  "body": "11S90\nPrehomogeneous vector spaces\nPrehomogeneous vector spaces",
+  "defs": [
+    "11S90"
+  ]
+}

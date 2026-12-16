@@ -1,0 +1,14 @@
+{
+  "id": "msc:91B60",
+  "name": "91B60 Trade models",
+  "code": "91B60",
+  "level": "five",
+  "parent": "91Bxx",
+  "top": "91",
+  "text": "Trade models",
+  "description": "Trade models",
+  "body": "91B60\nTrade models\nTrade models",
+  "defs": [
+    "91B60"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:13Fxx",
+  "name": "13Fxx Arithmetic rings and other special commutative rings",
+  "code": "13Fxx",
+  "level": "three",
+  "parent": "13-XX",
+  "top": "13",
+  "text": "Arithmetic rings and other special commutative rings",
+  "description": "Arithmetic rings and other special commutative rings",
+  "body": "13Fxx\nArithmetic rings and other special commutative rings\nArithmetic rings and other special commutative rings",
+  "defs": [
+    "13Fxx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:47B39",
+  "name": "47B39 Linear difference operators",
+  "code": "47B39",
+  "level": "five",
+  "parent": "47Bxx",
+  "top": "47",
+  "text": "Linear difference operators",
+  "description": "Linear difference operators [See also 39A70]",
+  "body": "47B39\nLinear difference operators\nLinear difference operators [See also 39A70]",
+  "defs": [
+    "47B39"
+  ]
+}

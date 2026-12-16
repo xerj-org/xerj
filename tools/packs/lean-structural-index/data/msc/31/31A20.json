@@ -1,0 +1,14 @@
+{
+  "id": "msc:31A20",
+  "name": "31A20 Boundary behavior (theorems of Fatou type, etc.) of harmonic functions in two dimensions",
+  "code": "31A20",
+  "level": "five",
+  "parent": "31Axx",
+  "top": "31",
+  "text": "Boundary behavior (theorems of Fatou type, etc.) of harmonic functions in two dimensions",
+  "description": "Boundary behavior (theorems of Fatou type, etc.) of harmonic functions in two dimensions",
+  "body": "31A20\nBoundary behavior (theorems of Fatou type, etc.) of harmonic functions in two dimensions\nBoundary behavior (theorems of Fatou type, etc.) of harmonic functions in two dimensions",
+  "defs": [
+    "31A20"
+  ]
+}

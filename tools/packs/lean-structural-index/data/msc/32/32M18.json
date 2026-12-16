@@ -1,0 +1,14 @@
+{
+  "id": "msc:32M18",
+  "name": "32M18 Automorphism groups of other complex spaces",
+  "code": "32M18",
+  "level": "five",
+  "parent": "32Mxx",
+  "top": "32",
+  "text": "Automorphism groups of other complex spaces",
+  "description": "Automorphism groups of other complex spaces",
+  "body": "32M18\nAutomorphism groups of other complex spaces\nAutomorphism groups of other complex spaces",
+  "defs": [
+    "32M18"
+  ]
+}

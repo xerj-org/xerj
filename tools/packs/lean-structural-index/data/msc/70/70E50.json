@@ -1,0 +1,14 @@
+{
+  "id": "msc:70E50",
+  "name": "70E50 Stability problems in rigid body dynamics",
+  "code": "70E50",
+  "level": "five",
+  "parent": "70Exx",
+  "top": "70",
+  "text": "Stability problems in rigid body dynamics",
+  "description": "Stability problems in rigid body dynamics",
+  "body": "70E50\nStability problems in rigid body dynamics\nStability problems in rigid body dynamics",
+  "defs": [
+    "70E50"
+  ]
+}

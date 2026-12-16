@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q76",
+  "name": "35Q76 Einstein equations",
+  "code": "35Q76",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "Einstein equations",
+  "description": "Einstein equations \\{For several complex variables and analytic spaces, see 32Q40; for differential geometry, see 53C07; for relativity and gravitational theory, see 83C05, 83C25, 83D05\\}",
+  "body": "35Q76\nEinstein equations\nEinstein equations \\{For several complex variables and analytic spaces, see 32Q40; for differential geometry, see 53C07; for relativity and gravitational theory, see 83C05, 83C25, 83D05\\}",
+  "defs": [
+    "35Q76"
+  ]
+}

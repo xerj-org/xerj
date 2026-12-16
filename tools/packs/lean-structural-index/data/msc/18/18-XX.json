@@ -1,0 +1,14 @@
+{
+  "id": "msc:18-XX",
+  "name": "18-XX Category theory; homological algebra",
+  "code": "18-XX",
+  "level": "top",
+  "parent": "",
+  "top": "18",
+  "text": "Category theory; homological algebra",
+  "description": "Category theory; homological algebra \\{For commutative rings, see 13Dxx; for associative rings, see 16Exx; for groups, see 20Jxx; for topological groups and related structures, see 57Txx; for algebraic topology, see also 55Nxx, 55Uxx\\}",
+  "body": "18-XX\nCategory theory; homological algebra\nCategory theory; homological algebra \\{For commutative rings, see 13Dxx; for associative rings, see 16Exx; for groups, see 20Jxx; for topological groups and related structures, see 57Txx; for algebraic topology, see also 55Nxx, 55Uxx\\}",
+  "defs": [
+    "18-XX"
+  ]
+}

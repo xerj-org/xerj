@@ -1,0 +1,14 @@
+{
+  "id": "msc:15-03",
+  "name": "15-03 History of linear algebra",
+  "code": "15-03",
+  "level": "hyphen",
+  "parent": "15-XX",
+  "top": "15",
+  "text": "History of linear algebra",
+  "description": "History of linear algebra [Consider also classification numbers from Section 01-XX]",
+  "body": "15-03\nHistory of linear algebra\nHistory of linear algebra [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "15-03"
+  ]
+}

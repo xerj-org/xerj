@@ -1,0 +1,14 @@
+{
+  "id": "msc:34C10",
+  "name": "34C10 Oscillation theory, zeros, disconjugacy and comparison theory for ordinary differential equations",
+  "code": "34C10",
+  "level": "five",
+  "parent": "34Cxx",
+  "top": "34",
+  "text": "Oscillation theory, zeros, disconjugacy and comparison theory for ordinary differential equations",
+  "description": "Oscillation theory, zeros, disconjugacy and comparison theory for ordinary differential equations",
+  "body": "34C10\nOscillation theory, zeros, disconjugacy and comparison theory for ordinary differential equations\nOscillation theory, zeros, disconjugacy and comparison theory for ordinary differential equations",
+  "defs": [
+    "34C10"
+  ]
+}

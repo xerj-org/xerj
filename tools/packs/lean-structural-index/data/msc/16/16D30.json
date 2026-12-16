@@ -1,0 +1,14 @@
+{
+  "id": "msc:16D30",
+  "name": "16D30 Infinite-dimensional simple rings (except as in 16Kxx)",
+  "code": "16D30",
+  "level": "five",
+  "parent": "16Dxx",
+  "top": "16",
+  "text": "Infinite-dimensional simple rings (except as in 16Kxx)",
+  "description": "Infinite-dimensional simple rings (except as in 16Kxx)",
+  "body": "16D30\nInfinite-dimensional simple rings (except as in 16Kxx)\nInfinite-dimensional simple rings (except as in 16Kxx)",
+  "defs": [
+    "16D30"
+  ]
+}

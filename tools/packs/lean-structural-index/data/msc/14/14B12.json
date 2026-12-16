@@ -1,0 +1,14 @@
+{
+  "id": "msc:14B12",
+  "name": "14B12 Local deformation theory, Artin approximation, etc.",
+  "code": "14B12",
+  "level": "five",
+  "parent": "14Bxx",
+  "top": "14",
+  "text": "Local deformation theory, Artin approximation, etc.",
+  "description": "Local deformation theory, Artin approximation, etc. [See also 13B40, 13D10]",
+  "body": "14B12\nLocal deformation theory, Artin approximation, etc.\nLocal deformation theory, Artin approximation, etc. [See also 13B40, 13D10]",
+  "defs": [
+    "14B12"
+  ]
+}

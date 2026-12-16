@@ -1,0 +1,14 @@
+{
+  "id": "msc:17C90",
+  "name": "17C90 Applications of Jordan algebras to physics, etc.",
+  "code": "17C90",
+  "level": "five",
+  "parent": "17Cxx",
+  "top": "17",
+  "text": "Applications of Jordan algebras to physics, etc.",
+  "description": "Applications of Jordan algebras to physics, etc.",
+  "body": "17C90\nApplications of Jordan algebras to physics, etc.\nApplications of Jordan algebras to physics, etc.",
+  "defs": [
+    "17C90"
+  ]
+}

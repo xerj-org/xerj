@@ -1,0 +1,14 @@
+{
+  "id": "msc:70K30",
+  "name": "70K30 Nonlinear resonances for nonlinear problems in mechanics",
+  "code": "70K30",
+  "level": "five",
+  "parent": "70Kxx",
+  "top": "70",
+  "text": "Nonlinear resonances for nonlinear problems in mechanics",
+  "description": "Nonlinear resonances for nonlinear problems in mechanics",
+  "body": "70K30\nNonlinear resonances for nonlinear problems in mechanics\nNonlinear resonances for nonlinear problems in mechanics",
+  "defs": [
+    "70K30"
+  ]
+}

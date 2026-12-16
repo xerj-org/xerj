@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:pitmonticone/NewProject",
+  "name": "NewProject",
+  "owner": "pitmonticone",
+  "full_name": "pitmonticone/NewProject",
+  "repo_url": "https://github.com/pitmonticone/NewProject",
+  "git_url": "https://github.com/pitmonticone/NewProject",
+  "default_branch": "main",
+  "homepage": "https://pitmonticone.github.io/NewProject/",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=1",
+  "created_at_text": "created=2024-09-20T12:05:46Z",
+  "updated_at_text": "updated=2025-09-02T14:54:02Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.12.0-rc1",
+  "revision": "55eed856b0d7f199690a37933bd632db32aa6047",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "checkdecls@0.0.0",
+    "doc-gen4@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=10",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "NewProject\npitmonticone/NewProject\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.12.0-rc1\nrepo https://github.com/pitmonticone/NewProject\nkeywords \nmsc \ndependencies mathlib@0.0.0 checkdecls@0.0.0 doc-gen4@0.0.0\nstars stars=1\nupdated updated=2025-09-02T14:54:02Z",
+  "defs": [
+    "NewProject",
+    "pitmonticone/NewProject"
+  ]
+}

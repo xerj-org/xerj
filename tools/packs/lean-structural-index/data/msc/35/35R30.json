@@ -1,0 +1,14 @@
+{
+  "id": "msc:35R30",
+  "name": "35R30 Inverse problems for PDEs",
+  "code": "35R30",
+  "level": "five",
+  "parent": "35Rxx",
+  "top": "35",
+  "text": "Inverse problems for PDEs",
+  "description": "Inverse problems for PDEs",
+  "body": "35R30\nInverse problems for PDEs\nInverse problems for PDEs",
+  "defs": [
+    "35R30"
+  ]
+}

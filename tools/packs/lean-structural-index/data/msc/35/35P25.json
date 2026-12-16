@@ -1,0 +1,14 @@
+{
+  "id": "msc:35P25",
+  "name": "35P25 Scattering theory for PDEs",
+  "code": "35P25",
+  "level": "five",
+  "parent": "35Pxx",
+  "top": "35",
+  "text": "Scattering theory for PDEs",
+  "description": "Scattering theory for PDEs [See also 47A40]",
+  "body": "35P25\nScattering theory for PDEs\nScattering theory for PDEs [See also 47A40]",
+  "defs": [
+    "35P25"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:82C05",
+  "name": "82C05 Classical dynamic and nonequilibrium statistical mechanics (general)",
+  "code": "82C05",
+  "level": "five",
+  "parent": "82Cxx",
+  "top": "82",
+  "text": "Classical dynamic and nonequilibrium statistical mechanics (general)",
+  "description": "Classical dynamic and nonequilibrium statistical mechanics (general)",
+  "body": "82C05\nClassical dynamic and nonequilibrium statistical mechanics (general)\nClassical dynamic and nonequilibrium statistical mechanics (general)",
+  "defs": [
+    "82C05"
+  ]
+}

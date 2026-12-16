@@ -1,0 +1,14 @@
+{
+  "id": "msc:92C05",
+  "name": "92C05 Biophysics",
+  "code": "92C05",
+  "level": "five",
+  "parent": "92Cxx",
+  "top": "92",
+  "text": "Biophysics",
+  "description": "Biophysics",
+  "body": "92C05\nBiophysics\nBiophysics",
+  "defs": [
+    "92C05"
+  ]
+}

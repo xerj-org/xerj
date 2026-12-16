@@ -1,0 +1,14 @@
+{
+  "id": "msc:54-00",
+  "name": "54-00 General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to general topology",
+  "code": "54-00",
+  "level": "hyphen",
+  "parent": "54-XX",
+  "top": "54",
+  "text": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to general topology",
+  "description": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to general topology",
+  "body": "54-00\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to general topology\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to general topology",
+  "defs": [
+    "54-00"
+  ]
+}

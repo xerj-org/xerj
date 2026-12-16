@@ -1,0 +1,14 @@
+{
+  "id": "msc:62M40",
+  "name": "62M40 Random fields; image analysis",
+  "code": "62M40",
+  "level": "five",
+  "parent": "62Mxx",
+  "top": "62",
+  "text": "Random fields; image analysis",
+  "description": "Random fields; image analysis",
+  "body": "62M40\nRandom fields; image analysis\nRandom fields; image analysis",
+  "defs": [
+    "62M40"
+  ]
+}

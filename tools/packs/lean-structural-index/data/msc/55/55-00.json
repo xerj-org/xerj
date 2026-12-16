@@ -1,0 +1,14 @@
+{
+  "id": "msc:55-00",
+  "name": "55-00 General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to algebraic topology",
+  "code": "55-00",
+  "level": "hyphen",
+  "parent": "55-XX",
+  "top": "55",
+  "text": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to algebraic topology",
+  "description": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to algebraic topology",
+  "body": "55-00\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to algebraic topology\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to algebraic topology",
+  "defs": [
+    "55-00"
+  ]
+}

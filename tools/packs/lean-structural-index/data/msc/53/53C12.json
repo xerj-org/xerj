@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C12",
+  "name": "53C12 Foliations (differential geometric aspects)",
+  "code": "53C12",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Foliations (differential geometric aspects)",
+  "description": "Foliations (differential geometric aspects) [See also 57R30, 57R32]",
+  "body": "53C12\nFoliations (differential geometric aspects)\nFoliations (differential geometric aspects) [See also 57R30, 57R32]",
+  "defs": [
+    "53C12"
+  ]
+}

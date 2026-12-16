@@ -1,0 +1,14 @@
+{
+  "id": "msc:16K20",
+  "name": "16K20 Finite-dimensional division rings",
+  "code": "16K20",
+  "level": "five",
+  "parent": "16Kxx",
+  "top": "16",
+  "text": "Finite-dimensional division rings",
+  "description": "Finite-dimensional division rings \\{For crossed products, see 16S35\\}",
+  "body": "16K20\nFinite-dimensional division rings\nFinite-dimensional division rings \\{For crossed products, see 16S35\\}",
+  "defs": [
+    "16K20"
+  ]
+}

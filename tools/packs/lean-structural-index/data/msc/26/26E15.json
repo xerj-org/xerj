@@ -1,0 +1,14 @@
+{
+  "id": "msc:26E15",
+  "name": "26E15 Calculus of functions on infinite-dimensional spaces",
+  "code": "26E15",
+  "level": "five",
+  "parent": "26Exx",
+  "top": "26",
+  "text": "Calculus of functions on infinite-dimensional spaces",
+  "description": "Calculus of functions on infinite-dimensional spaces [See also 46G05, 58Cxx]",
+  "body": "26E15\nCalculus of functions on infinite-dimensional spaces\nCalculus of functions on infinite-dimensional spaces [See also 46G05, 58Cxx]",
+  "defs": [
+    "26E15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:93B36",
+  "name": "93B36 \\(H^\\infty\\)-control",
+  "code": "93B36",
+  "level": "five",
+  "parent": "93Bxx",
+  "top": "93",
+  "text": "\\(H^\\infty\\)-control",
+  "description": "\\(H^\\infty\\)-control",
+  "body": "93B36\n\\(H^\\infty\\)-control\n\\(H^\\infty\\)-control",
+  "defs": [
+    "93B36"
+  ]
+}

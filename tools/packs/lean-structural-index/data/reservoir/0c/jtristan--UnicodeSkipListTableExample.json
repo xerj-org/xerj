@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:jtristan/UnicodeSkipListTableExample",
+  "name": "UnicodeSkipListTableExample",
+  "owner": "jtristan",
+  "full_name": "jtristan/UnicodeSkipListTableExample",
+  "repo_url": "https://github.com/jtristan/UnicodeSkipListTableExample",
+  "git_url": "https://github.com/jtristan/UnicodeSkipListTableExample",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A library that shows how to use the Unicode skip list tables generation tool to create a table to test if a codepoint is numeric.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2024-07-26T14:40:34Z",
+  "updated_at_text": "updated=2024-07-29T20:47:05Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.10.0-rc2",
+  "revision": "868cf62c4f5988bdc6ba66584f31e0767cd940ca",
+  "dependencies": [
+    "UnicodeSkipListTable@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "UnicodeSkipListTableExample\njtristan/UnicodeSkipListTableExample\nA library that shows how to use the Unicode skip list tables generation tool to create a table to test if a codepoint is numeric.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.10.0-rc2\nrepo https://github.com/jtristan/UnicodeSkipListTableExample\nkeywords \nmsc \ndependencies UnicodeSkipListTable@0.0.0\nstars stars=6\nupdated updated=2024-07-29T20:47:05Z",
+  "defs": [
+    "UnicodeSkipListTableExample",
+    "jtristan/UnicodeSkipListTableExample"
+  ]
+}

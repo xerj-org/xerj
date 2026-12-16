@@ -1,0 +1,14 @@
+{
+  "id": "msc:57K33",
+  "name": "57K33 Contact structures in 3 dimensions",
+  "code": "57K33",
+  "level": "five",
+  "parent": "57Kxx",
+  "top": "57",
+  "text": "Contact structures in 3 dimensions",
+  "description": "Contact structures in 3 dimensions [See also 57R17]",
+  "body": "57K33\nContact structures in 3 dimensions\nContact structures in 3 dimensions [See also 57R17]",
+  "defs": [
+    "57K33"
+  ]
+}

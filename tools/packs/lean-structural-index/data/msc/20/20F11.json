@@ -1,0 +1,14 @@
+{
+  "id": "msc:20F11",
+  "name": "20F11 Groups of finite Morley rank",
+  "code": "20F11",
+  "level": "five",
+  "parent": "20Fxx",
+  "top": "20",
+  "text": "Groups of finite Morley rank",
+  "description": "Groups of finite Morley rank [See also 03C45, 03C60]",
+  "body": "20F11\nGroups of finite Morley rank\nGroups of finite Morley rank [See also 03C45, 03C60]",
+  "defs": [
+    "20F11"
+  ]
+}

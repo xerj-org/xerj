@@ -1,0 +1,14 @@
+{
+  "id": "msc:06F99",
+  "name": "06F99 Ordered structures",
+  "code": "06F99",
+  "level": "five",
+  "parent": "06Fxx",
+  "top": "06",
+  "text": "Ordered structures",
+  "description": "None of the above, but in this section",
+  "body": "06F99\nOrdered structures\nNone of the above, but in this section",
+  "defs": [
+    "06F99"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:14C34",
+  "name": "14C34 Torelli problem",
+  "code": "14C34",
+  "level": "five",
+  "parent": "14Cxx",
+  "top": "14",
+  "text": "Torelli problem",
+  "description": "Torelli problem [See also 32G20]",
+  "body": "14C34\nTorelli problem\nTorelli problem [See also 32G20]",
+  "defs": [
+    "14C34"
+  ]
+}

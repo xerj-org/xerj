@@ -1,0 +1,14 @@
+{
+  "id": "msc:81V55",
+  "name": "81V55 Molecular physics",
+  "code": "81V55",
+  "level": "five",
+  "parent": "81Vxx",
+  "top": "81",
+  "text": "Molecular physics",
+  "description": "Molecular physics [See also 92E10]",
+  "body": "81V55\nMolecular physics\nMolecular physics [See also 92E10]",
+  "defs": [
+    "81V55"
+  ]
+}

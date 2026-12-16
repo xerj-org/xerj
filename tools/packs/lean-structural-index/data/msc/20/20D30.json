@@ -1,0 +1,14 @@
+{
+  "id": "msc:20D30",
+  "name": "20D30 Series and lattices of subgroups",
+  "code": "20D30",
+  "level": "five",
+  "parent": "20Dxx",
+  "top": "20",
+  "text": "Series and lattices of subgroups",
+  "description": "Series and lattices of subgroups",
+  "body": "20D30\nSeries and lattices of subgroups\nSeries and lattices of subgroups",
+  "defs": [
+    "20D30"
+  ]
+}

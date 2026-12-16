@@ -1,0 +1,14 @@
+{
+  "id": "msc:06E30",
+  "name": "06E30 Boolean functions",
+  "code": "06E30",
+  "level": "five",
+  "parent": "06Exx",
+  "top": "06",
+  "text": "Boolean functions",
+  "description": "Boolean functions [See also 94D10]",
+  "body": "06E30\nBoolean functions\nBoolean functions [See also 94D10]",
+  "defs": [
+    "06E30"
+  ]
+}

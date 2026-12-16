@@ -1,0 +1,14 @@
+{
+  "id": "msc:19G12",
+  "name": "19G12 Witt groups of rings",
+  "code": "19G12",
+  "level": "five",
+  "parent": "19Gxx",
+  "top": "19",
+  "text": "Witt groups of rings",
+  "description": "Witt groups of rings [See also 11E81]",
+  "body": "19G12\nWitt groups of rings\nWitt groups of rings [See also 11E81]",
+  "defs": [
+    "19G12"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:51H99",
+  "name": "51H99 Topological geometry",
+  "code": "51H99",
+  "level": "five",
+  "parent": "51Hxx",
+  "top": "51",
+  "text": "Topological geometry",
+  "description": "None of the above, but in this section",
+  "body": "51H99\nTopological geometry\nNone of the above, but in this section",
+  "defs": [
+    "51H99"
+  ]
+}

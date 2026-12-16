@@ -1,0 +1,14 @@
+{
+  "id": "msc:17B20",
+  "name": "17B20 Simple, semisimple, reductive (super)algebras",
+  "code": "17B20",
+  "level": "five",
+  "parent": "17Bxx",
+  "top": "17",
+  "text": "Simple, semisimple, reductive (super)algebras",
+  "description": "Simple, semisimple, reductive (super)algebras",
+  "body": "17B20\nSimple, semisimple, reductive (super)algebras\nSimple, semisimple, reductive (super)algebras",
+  "defs": [
+    "17B20"
+  ]
+}

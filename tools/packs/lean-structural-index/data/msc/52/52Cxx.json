@@ -1,0 +1,14 @@
+{
+  "id": "msc:52Cxx",
+  "name": "52Cxx Discrete geometry",
+  "code": "52Cxx",
+  "level": "three",
+  "parent": "52-XX",
+  "top": "52",
+  "text": "Discrete geometry",
+  "description": "Discrete geometry",
+  "body": "52Cxx\nDiscrete geometry\nDiscrete geometry",
+  "defs": [
+    "52Cxx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C56",
+  "name": "53C56 Other complex differential geometry",
+  "code": "53C56",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Other complex differential geometry",
+  "description": "Other complex differential geometry [See also 32Qxx]",
+  "body": "53C56\nOther complex differential geometry\nOther complex differential geometry [See also 32Qxx]",
+  "defs": [
+    "53C56"
+  ]
+}

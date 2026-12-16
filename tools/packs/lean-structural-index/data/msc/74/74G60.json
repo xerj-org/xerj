@@ -1,0 +1,14 @@
+{
+  "id": "msc:74G60",
+  "name": "74G60 Bifurcation and buckling",
+  "code": "74G60",
+  "level": "five",
+  "parent": "74Gxx",
+  "top": "74",
+  "text": "Bifurcation and buckling",
+  "description": "Bifurcation and buckling",
+  "body": "74G60\nBifurcation and buckling\nBifurcation and buckling",
+  "defs": [
+    "74G60"
+  ]
+}

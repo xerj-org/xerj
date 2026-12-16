@@ -1,0 +1,14 @@
+{
+  "id": "msc:55M20",
+  "name": "55M20 Fixed points and coincidences in algebraic topology",
+  "code": "55M20",
+  "level": "five",
+  "parent": "55Mxx",
+  "top": "55",
+  "text": "Fixed points and coincidences in algebraic topology",
+  "description": "Fixed points and coincidences in algebraic topology [See also 54H25]",
+  "body": "55M20\nFixed points and coincidences in algebraic topology\nFixed points and coincidences in algebraic topology [See also 54H25]",
+  "defs": [
+    "55M20"
+  ]
+}

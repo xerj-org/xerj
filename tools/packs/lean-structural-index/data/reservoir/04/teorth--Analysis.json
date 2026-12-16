@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:teorth/Analysis",
+  "name": "Analysis",
+  "owner": "teorth",
+  "full_name": "teorth/Analysis",
+  "repo_url": "https://github.com/teorth/analysis",
+  "git_url": "https://github.com/teorth/analysis",
+  "default_branch": "main",
+  "homepage": "https://teorth.github.io/analysis/",
+  "description": "A Lean companion to Analysis I",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2004",
+  "created_at_text": "created=2025-05-31T18:49:43Z",
+  "updated_at_text": "updated=2026-11-30T13:50:23Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "revision": "554b68e71ada4b4af7d48e860179a67400fc4ec7",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "verso@0.0.0",
+    "doc-gen4@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=14",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Analysis\nteorth/Analysis\nA Lean companion to Analysis I\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.36.0\nrepo https://github.com/teorth/analysis\nkeywords \nmsc \ndependencies mathlib@0.0.0 verso@0.0.0 doc-gen4@0.0.0\nstars stars=2004\nupdated updated=2026-11-30T13:50:23Z",
+  "defs": [
+    "Analysis",
+    "teorth/Analysis"
+  ]
+}

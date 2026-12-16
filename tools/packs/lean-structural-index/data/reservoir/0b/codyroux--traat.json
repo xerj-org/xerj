@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:codyroux/traat",
+  "name": "traat",
+  "owner": "codyroux",
+  "full_name": "codyroux/traat",
+  "repo_url": "https://github.com/codyroux/traat-lean",
+  "git_url": "https://github.com/codyroux/traat-lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean formalization of selected lemmas from \"Term Rewriting and All That\"",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=18",
+  "created_at_text": "created=2023-12-18T16:18:19Z",
+  "updated_at_text": "updated=2026-04-20T13:44:39Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.30.0-rc1",
+  "revision": "b70ae966319e025775f94b1767995b8f4b58d197",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "traat\ncodyroux/traat\nLean formalization of selected lemmas from \"Term Rewriting and All That\"\nlicense MIT\ntoolchain leanprover/lean4:v4.30.0-rc1\nrepo https://github.com/codyroux/traat-lean\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=18\nupdated updated=2026-04-20T13:44:39Z",
+  "defs": [
+    "traat",
+    "codyroux/traat"
+  ]
+}

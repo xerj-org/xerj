@@ -1,0 +1,14 @@
+{
+  "id": "msc:74-03",
+  "name": "74-03 History of mechanics of deformable solids",
+  "code": "74-03",
+  "level": "hyphen",
+  "parent": "74-XX",
+  "top": "74",
+  "text": "History of mechanics of deformable solids",
+  "description": "History of mechanics of deformable solids [Consider also classification numbers from Section 01-XX]",
+  "body": "74-03\nHistory of mechanics of deformable solids\nHistory of mechanics of deformable solids [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "74-03"
+  ]
+}

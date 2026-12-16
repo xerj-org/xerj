@@ -1,0 +1,14 @@
+{
+  "id": "msc:32G20",
+  "name": "32G20 Period matrices, variation of Hodge structure; degenerations",
+  "code": "32G20",
+  "level": "five",
+  "parent": "32Gxx",
+  "top": "32",
+  "text": "Period matrices, variation of Hodge structure; degenerations",
+  "description": "Period matrices, variation of Hodge structure; degenerations [See also 14D05, 14D07, 14K30]",
+  "body": "32G20\nPeriod matrices, variation of Hodge structure; degenerations\nPeriod matrices, variation of Hodge structure; degenerations [See also 14D05, 14D07, 14K30]",
+  "defs": [
+    "32G20"
+  ]
+}

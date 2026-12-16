@@ -1,0 +1,14 @@
+{
+  "id": "msc:51D25",
+  "name": "51D25 Lattices of subspaces and geometric closure systems",
+  "code": "51D25",
+  "level": "five",
+  "parent": "51Dxx",
+  "top": "51",
+  "text": "Lattices of subspaces and geometric closure systems",
+  "description": "Lattices of subspaces and geometric closure systems [See also 05B35]",
+  "body": "51D25\nLattices of subspaces and geometric closure systems\nLattices of subspaces and geometric closure systems [See also 05B35]",
+  "defs": [
+    "51D25"
+  ]
+}

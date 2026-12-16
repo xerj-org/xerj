@@ -1,0 +1,14 @@
+{
+  "id": "msc:35-03",
+  "name": "35-03 History of partial differential equations",
+  "code": "35-03",
+  "level": "hyphen",
+  "parent": "35-XX",
+  "top": "35",
+  "text": "History of partial differential equations",
+  "description": "History of partial differential equations [Consider also classification numbers from Section 01-XX]",
+  "body": "35-03\nHistory of partial differential equations\nHistory of partial differential equations [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "35-03"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:39A50",
+  "name": "39A50 Stochastic difference equations",
+  "code": "39A50",
+  "level": "five",
+  "parent": "39Axx",
+  "top": "39",
+  "text": "Stochastic difference equations",
+  "description": "Stochastic difference equations",
+  "body": "39A50\nStochastic difference equations\nStochastic difference equations",
+  "defs": [
+    "39A50"
+  ]
+}

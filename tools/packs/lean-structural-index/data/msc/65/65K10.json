@@ -1,0 +1,14 @@
+{
+  "id": "msc:65K10",
+  "name": "65K10 Numerical optimization and variational techniques",
+  "code": "65K10",
+  "level": "five",
+  "parent": "65Kxx",
+  "top": "65",
+  "text": "Numerical optimization and variational techniques",
+  "description": "Numerical optimization and variational techniques [See also 49Mxx, 93-08]",
+  "body": "65K10\nNumerical optimization and variational techniques\nNumerical optimization and variational techniques [See also 49Mxx, 93-08]",
+  "defs": [
+    "65K10"
+  ]
+}

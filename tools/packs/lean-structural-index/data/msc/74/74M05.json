@@ -1,0 +1,14 @@
+{
+  "id": "msc:74M05",
+  "name": "74M05 Control, switches and devices (``smart materials'') in solid mechanics",
+  "code": "74M05",
+  "level": "five",
+  "parent": "74Mxx",
+  "top": "74",
+  "text": "Control, switches and devices (``smart materials'') in solid mechanics",
+  "description": "Control, switches and devices (``smart materials'') in solid mechanics [See also 93Cxx]",
+  "body": "74M05\nControl, switches and devices (``smart materials'') in solid mechanics\nControl, switches and devices (``smart materials'') in solid mechanics [See also 93Cxx]",
+  "defs": [
+    "74M05"
+  ]
+}

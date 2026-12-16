@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:leanprover/verso-manual",
+  "name": "verso-manual",
+  "owner": "leanprover",
+  "full_name": "leanprover/verso-manual",
+  "repo_url": "https://github.com/leanprover/reference-manual",
+  "git_url": "https://github.com/leanprover/reference-manual",
+  "default_branch": "main",
+  "homepage": "https://lean-lang.org/doc/reference/latest/",
+  "description": "The Lean reference manual",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=147",
+  "created_at_text": "created=2024-07-01T07:18:26Z",
+  "updated_at_text": "updated=2026-11-30T14:47:38Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "f6a3255268664a4ad63c75e3aa4f8bd22c22d547",
+  "dependencies": [
+    "verso@0.0.0",
+    "illuminate@0.0.0",
+    "versowebcomponents@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=4",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "verso-manual\nleanprover/verso-manual\nThe Lean reference manual\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/leanprover/reference-manual\nkeywords \nmsc \ndependencies verso@0.0.0 illuminate@0.0.0 versowebcomponents@0.0.0\nstars stars=147\nupdated updated=2026-11-30T14:47:38Z",
+  "defs": [
+    "verso-manual",
+    "leanprover/verso-manual"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:65-11",
+  "name": "65-11 Research data for problems pertaining to numerical analysis",
+  "code": "65-11",
+  "level": "hyphen",
+  "parent": "65-XX",
+  "top": "65",
+  "text": "Research data for problems pertaining to numerical analysis",
+  "description": "Research data for problems pertaining to numerical analysis",
+  "body": "65-11\nResearch data for problems pertaining to numerical analysis\nResearch data for problems pertaining to numerical analysis",
+  "defs": [
+    "65-11"
+  ]
+}

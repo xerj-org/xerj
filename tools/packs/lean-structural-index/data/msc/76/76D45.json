@@ -1,0 +1,14 @@
+{
+  "id": "msc:76D45",
+  "name": "76D45 Capillarity (surface tension) for incompressible viscous fluids",
+  "code": "76D45",
+  "level": "five",
+  "parent": "76Dxx",
+  "top": "76",
+  "text": "Capillarity (surface tension) for incompressible viscous fluids",
+  "description": "Capillarity (surface tension) for incompressible viscous fluids [See also 76B45]",
+  "body": "76D45\nCapillarity (surface tension) for incompressible viscous fluids\nCapillarity (surface tension) for incompressible viscous fluids [See also 76B45]",
+  "defs": [
+    "76D45"
+  ]
+}

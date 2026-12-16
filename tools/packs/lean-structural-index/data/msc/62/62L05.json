@@ -1,0 +1,14 @@
+{
+  "id": "msc:62L05",
+  "name": "62L05 Sequential statistical design",
+  "code": "62L05",
+  "level": "five",
+  "parent": "62Lxx",
+  "top": "62",
+  "text": "Sequential statistical design",
+  "description": "Sequential statistical design",
+  "body": "62L05\nSequential statistical design\nSequential statistical design",
+  "defs": [
+    "62L05"
+  ]
+}

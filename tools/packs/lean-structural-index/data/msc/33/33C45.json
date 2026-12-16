@@ -1,0 +1,14 @@
+{
+  "id": "msc:33C45",
+  "name": "33C45 Orthogonal polynomials and functions of hypergeometric type (Jacobi, Laguerre, Hermite, Askey scheme, etc.)",
+  "code": "33C45",
+  "level": "five",
+  "parent": "33Cxx",
+  "top": "33",
+  "text": "Orthogonal polynomials and functions of hypergeometric type (Jacobi, Laguerre, Hermite, Askey scheme, etc.)",
+  "description": "Orthogonal polynomials and functions of hypergeometric type (Jacobi, Laguerre, Hermite, Askey scheme, etc.) \\{For general orthogonal polynomials and functions, see also 42C05\\}",
+  "body": "33C45\nOrthogonal polynomials and functions of hypergeometric type (Jacobi, Laguerre, Hermite, Askey scheme, etc.)\nOrthogonal polynomials and functions of hypergeometric type (Jacobi, Laguerre, Hermite, Askey scheme, etc.) \\{For general orthogonal polynomials and functions, see also 42C05\\}",
+  "defs": [
+    "33C45"
+  ]
+}

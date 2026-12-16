@@ -1,0 +1,14 @@
+{
+  "id": "msc:68Q32",
+  "name": "68Q32 Computational learning theory",
+  "code": "68Q32",
+  "level": "five",
+  "parent": "68Qxx",
+  "top": "68",
+  "text": "Computational learning theory",
+  "description": "Computational learning theory [See also 68T05]",
+  "body": "68Q32\nComputational learning theory\nComputational learning theory [See also 68T05]",
+  "defs": [
+    "68Q32"
+  ]
+}

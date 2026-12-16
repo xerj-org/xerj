@@ -1,0 +1,14 @@
+{
+  "id": "msc:74H05",
+  "name": "74H05 Explicit solutions of dynamical problems in solid mechanics",
+  "code": "74H05",
+  "level": "five",
+  "parent": "74Hxx",
+  "top": "74",
+  "text": "Explicit solutions of dynamical problems in solid mechanics",
+  "description": "Explicit solutions of dynamical problems in solid mechanics",
+  "body": "74H05\nExplicit solutions of dynamical problems in solid mechanics\nExplicit solutions of dynamical problems in solid mechanics",
+  "defs": [
+    "74H05"
+  ]
+}

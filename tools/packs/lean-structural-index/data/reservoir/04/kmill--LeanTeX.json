@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:kmill/LeanTeX",
+  "name": "LeanTeX",
+  "owner": "kmill",
+  "full_name": "kmill/LeanTeX",
+  "repo_url": "https://github.com/kmill/LeanTeX",
+  "git_url": "https://github.com/kmill/LeanTeX",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean 4 library for pretty printing expressions as LaTeX",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=45",
+  "created_at_text": "created=2023-08-30T15:07:39Z",
+  "updated_at_text": "updated=2026-11-28T15:39:25Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.18.0-rc1",
+  "revision": "d66db4582b6cb4d9fa0b6309168103a248a5fd46",
+  "dependencies": [
+    "leanprover-community/proofwidgets@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=1",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanTeX\nkmill/LeanTeX\nLean 4 library for pretty printing expressions as LaTeX\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.18.0-rc1\nrepo https://github.com/kmill/LeanTeX\nkeywords \nmsc \ndependencies leanprover-community/proofwidgets@0.0.0\nstars stars=45\nupdated updated=2026-11-28T15:39:25Z",
+  "defs": [
+    "LeanTeX",
+    "kmill/LeanTeX"
+  ]
+}

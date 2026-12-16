@@ -1,0 +1,14 @@
+{
+  "id": "msc:81S22",
+  "name": "81S22 Open systems, reduced dynamics, master equations, decoherence",
+  "code": "81S22",
+  "level": "five",
+  "parent": "81Sxx",
+  "top": "81",
+  "text": "Open systems, reduced dynamics, master equations, decoherence",
+  "description": "Open systems, reduced dynamics, master equations, decoherence [See also 82C31]",
+  "body": "81S22\nOpen systems, reduced dynamics, master equations, decoherence\nOpen systems, reduced dynamics, master equations, decoherence [See also 82C31]",
+  "defs": [
+    "81S22"
+  ]
+}

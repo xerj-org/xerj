@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:JD-Jones-ASES/planarMidpoint",
+  "name": "planarMidpoint",
+  "owner": "JD-Jones-ASES",
+  "full_name": "JD-Jones-ASES/planarMidpoint",
+  "repo_url": "https://github.com/JD-Jones-ASES/PlanarMidpoint",
+  "git_url": "https://github.com/JD-Jones-ASES/PlanarMidpoint",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Planar Euclidean dual-geodesic midpoint rigidity",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-10-08T21:45:09Z",
+  "updated_at_text": "updated=2026-10-10T00:52:26Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.35.0-rc3",
+  "revision": "148b39618710caf576189cbdb75551cec1735201",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "planarMidpoint\nJD-Jones-ASES/planarMidpoint\nPlanar Euclidean dual-geodesic midpoint rigidity\nlicense MIT\ntoolchain leanprover/lean4:v4.35.0-rc3\nrepo https://github.com/JD-Jones-ASES/PlanarMidpoint\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=2\nupdated updated=2026-10-10T00:52:26Z",
+  "defs": [
+    "planarMidpoint",
+    "JD-Jones-ASES/planarMidpoint"
+  ]
+}

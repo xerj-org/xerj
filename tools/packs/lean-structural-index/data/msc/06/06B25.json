@@ -1,0 +1,14 @@
+{
+  "id": "msc:06B25",
+  "name": "06B25 Free lattices, projective lattices, word problems",
+  "code": "06B25",
+  "level": "five",
+  "parent": "06Bxx",
+  "top": "06",
+  "text": "Free lattices, projective lattices, word problems",
+  "description": "Free lattices, projective lattices, word problems [See also 03D40, 08A50, 20F10]",
+  "body": "06B25\nFree lattices, projective lattices, word problems\nFree lattices, projective lattices, word problems [See also 03D40, 08A50, 20F10]",
+  "defs": [
+    "06B25"
+  ]
+}

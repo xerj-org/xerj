@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:kkytola/VirasoroProject",
+  "name": "VirasoroProject",
+  "owner": "kkytola",
+  "full_name": "kkytola/VirasoroProject",
+  "repo_url": "https://github.com/kkytola/VirasoroProject",
+  "git_url": "https://github.com/kkytola/VirasoroProject",
+  "default_branch": "main",
+  "homepage": "https://kkytola.github.io/VirasoroProject",
+  "description": "Lean project on the Virasoro algebra (2-cohomology of the Witt algebra, definition of the Virasoro algebra, ...)",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2025-01-01T18:33:27Z",
+  "updated_at_text": "updated=2026-09-16T08:28:24Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.27.0-rc1",
+  "revision": "555a9096c259b1608016b10d1d7b5e3bbc8d2477",
+  "dependencies": [
+    "doc-gen4@0.0.0",
+    "checkdecls@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=11",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "VirasoroProject\nkkytola/VirasoroProject\nLean project on the Virasoro algebra (2-cohomology of the Witt algebra, definition of the Virasoro algebra, ...)\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.27.0-rc1\nrepo https://github.com/kkytola/VirasoroProject\nkeywords math\nmsc \ndependencies doc-gen4@0.0.0 checkdecls@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=6\nupdated updated=2026-09-16T08:28:24Z",
+  "defs": [
+    "VirasoroProject",
+    "kkytola/VirasoroProject"
+  ]
+}

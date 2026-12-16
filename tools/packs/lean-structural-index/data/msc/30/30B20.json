@@ -1,0 +1,14 @@
+{
+  "id": "msc:30B20",
+  "name": "30B20 Random power series in one complex variable",
+  "code": "30B20",
+  "level": "five",
+  "parent": "30Bxx",
+  "top": "30",
+  "text": "Random power series in one complex variable",
+  "description": "Random power series in one complex variable",
+  "body": "30B20\nRandom power series in one complex variable\nRandom power series in one complex variable",
+  "defs": [
+    "30B20"
+  ]
+}

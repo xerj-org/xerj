@@ -1,0 +1,14 @@
+{
+  "id": "msc:44A20",
+  "name": "44A20 Integral transforms of special functions",
+  "code": "44A20",
+  "level": "five",
+  "parent": "44Axx",
+  "top": "44",
+  "text": "Integral transforms of special functions",
+  "description": "Integral transforms of special functions",
+  "body": "44A20\nIntegral transforms of special functions\nIntegral transforms of special functions",
+  "defs": [
+    "44A20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:74B05",
+  "name": "74B05 Classical linear elasticity",
+  "code": "74B05",
+  "level": "five",
+  "parent": "74Bxx",
+  "top": "74",
+  "text": "Classical linear elasticity",
+  "description": "Classical linear elasticity",
+  "body": "74B05\nClassical linear elasticity\nClassical linear elasticity",
+  "defs": [
+    "74B05"
+  ]
+}

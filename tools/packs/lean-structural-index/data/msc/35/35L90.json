@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L90",
+  "name": "35L90 Abstract hyperbolic equations",
+  "code": "35L90",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "Abstract hyperbolic equations",
+  "description": "Abstract hyperbolic equations",
+  "body": "35L90\nAbstract hyperbolic equations\nAbstract hyperbolic equations",
+  "defs": [
+    "35L90"
+  ]
+}

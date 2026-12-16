@@ -1,0 +1,14 @@
+{
+  "id": "msc:53D18",
+  "name": "53D18 Generalized geometries (à la Hitchin)",
+  "code": "53D18",
+  "level": "five",
+  "parent": "53Dxx",
+  "top": "53",
+  "text": "Generalized geometries (à la Hitchin)",
+  "description": "Generalized geometries (à la Hitchin)",
+  "body": "53D18\nGeneralized geometries (à la Hitchin)\nGeneralized geometries (à la Hitchin)",
+  "defs": [
+    "53D18"
+  ]
+}

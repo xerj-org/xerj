@@ -1,0 +1,14 @@
+{
+  "id": "msc:03H99",
+  "name": "03H99 Nonstandard models",
+  "code": "03H99",
+  "level": "five",
+  "parent": "03Hxx",
+  "top": "03",
+  "text": "Nonstandard models",
+  "description": "None of the above, but in this section",
+  "body": "03H99\nNonstandard models\nNone of the above, but in this section",
+  "defs": [
+    "03H99"
+  ]
+}

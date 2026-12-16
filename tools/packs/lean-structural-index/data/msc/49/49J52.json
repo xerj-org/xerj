@@ -1,0 +1,14 @@
+{
+  "id": "msc:49J52",
+  "name": "49J52 Nonsmooth analysis",
+  "code": "49J52",
+  "level": "five",
+  "parent": "49Jxx",
+  "top": "49",
+  "text": "Nonsmooth analysis",
+  "description": "Nonsmooth analysis [See also 46G05, 58C50, 90C56]",
+  "body": "49J52\nNonsmooth analysis\nNonsmooth analysis [See also 46G05, 58C50, 90C56]",
+  "defs": [
+    "49J52"
+  ]
+}

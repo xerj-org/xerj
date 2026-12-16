@@ -1,0 +1,14 @@
+{
+  "id": "msc:74P20",
+  "name": "74P20 Geometrical methods for optimization problems in solid mechanics",
+  "code": "74P20",
+  "level": "five",
+  "parent": "74Pxx",
+  "top": "74",
+  "text": "Geometrical methods for optimization problems in solid mechanics",
+  "description": "Geometrical methods for optimization problems in solid mechanics",
+  "body": "74P20\nGeometrical methods for optimization problems in solid mechanics\nGeometrical methods for optimization problems in solid mechanics",
+  "defs": [
+    "74P20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:00A07",
+  "name": "00A07 Problem books",
+  "code": "00A07",
+  "level": "five",
+  "parent": "00Axx",
+  "top": "00",
+  "text": "Problem books",
+  "description": "Problem books \\{For open problems, see 00A27\\}",
+  "body": "00A07\nProblem books\nProblem books \\{For open problems, see 00A27\\}",
+  "defs": [
+    "00A07"
+  ]
+}

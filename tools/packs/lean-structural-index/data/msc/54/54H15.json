@@ -1,0 +1,14 @@
+{
+  "id": "msc:54H15",
+  "name": "54H15 Transformation groups and semigroups (topological aspects)",
+  "code": "54H15",
+  "level": "five",
+  "parent": "54Hxx",
+  "top": "54",
+  "text": "Transformation groups and semigroups (topological aspects)",
+  "description": "Transformation groups and semigroups (topological aspects) [See also 20M20, 22-XX, 57Sxx]",
+  "body": "54H15\nTransformation groups and semigroups (topological aspects)\nTransformation groups and semigroups (topological aspects) [See also 20M20, 22-XX, 57Sxx]",
+  "defs": [
+    "54H15"
+  ]
+}

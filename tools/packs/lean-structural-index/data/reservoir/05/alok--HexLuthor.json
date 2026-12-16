@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:alok/HexLuthor",
+  "name": "HexLuthor",
+  "owner": "alok",
+  "full_name": "alok/HexLuthor",
+  "repo_url": "https://github.com/alok/HexLuthor",
+  "git_url": "https://github.com/alok/HexLuthor",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean 4 hex color syntax with inline VS Code color preview",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2025-12-10T03:59:28Z",
+  "updated_at_text": "updated=2025-12-22T07:52:53Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.26.0-rc2",
+  "revision": "5ac51d2e481ade398b002b136e75a4d29992ec34",
+  "dependencies": [
+    "proofwidgets@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "HexLuthor\nalok/HexLuthor\nLean 4 hex color syntax with inline VS Code color preview\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.26.0-rc2\nrepo https://github.com/alok/HexLuthor\nkeywords \nmsc \ndependencies proofwidgets@0.0.0\nstars stars=2\nupdated updated=2025-12-22T07:52:53Z",
+  "defs": [
+    "HexLuthor",
+    "alok/HexLuthor"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:62M10",
+  "name": "62M10 Time series, auto-correlation, regression, etc. in statistics (GARCH)",
+  "code": "62M10",
+  "level": "five",
+  "parent": "62Mxx",
+  "top": "62",
+  "text": "Time series, auto-correlation, regression, etc. in statistics (GARCH)",
+  "description": "Time series, auto-correlation, regression, etc. in statistics (GARCH) [See also 91B84]",
+  "body": "62M10\nTime series, auto-correlation, regression, etc. in statistics (GARCH)\nTime series, auto-correlation, regression, etc. in statistics (GARCH) [See also 91B84]",
+  "defs": [
+    "62M10"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:Parcly-Taxel/Redhill",
+  "name": "Redhill",
+  "owner": "Parcly-Taxel",
+  "full_name": "Parcly-Taxel/Redhill",
+  "repo_url": "https://github.com/Parcly-Taxel/Redhill",
+  "git_url": "https://github.com/Parcly-Taxel/Redhill",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A formalisation of the disproof of Ramaekers's conjecture",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=5",
+  "created_at_text": "created=2026-02-16T16:47:07Z",
+  "updated_at_text": "updated=2026-09-18T10:42:24Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.35.0-rc2",
+  "revision": "680510ddc6d06cc55261b65042e82270e1cfeda6",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Redhill\nParcly-Taxel/Redhill\nA formalisation of the disproof of Ramaekers's conjecture\nlicense MIT\ntoolchain leanprover/lean4:v4.35.0-rc2\nrepo https://github.com/Parcly-Taxel/Redhill\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=5\nupdated updated=2026-09-18T10:42:24Z",
+  "defs": [
+    "Redhill",
+    "Parcly-Taxel/Redhill"
+  ]
+}

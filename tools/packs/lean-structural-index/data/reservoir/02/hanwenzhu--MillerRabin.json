@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:hanwenzhu/MillerRabin",
+  "name": "MillerRabin",
+  "owner": "hanwenzhu",
+  "full_name": "hanwenzhu/MillerRabin",
+  "repo_url": "https://github.com/hanwenzhu/miller-rabin",
+  "git_url": "https://github.com/hanwenzhu/miller-rabin",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Miller–Rabin primality test in Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=8",
+  "created_at_text": "created=2023-12-18T04:21:08Z",
+  "updated_at_text": "updated=2026-10-19T19:07:03Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.22.0",
+  "revision": "9042c23578732ec7a8609ea8a569f58d81614c8c",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "MillerRabin\nhanwenzhu/MillerRabin\nMiller–Rabin primality test in Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.22.0\nrepo https://github.com/hanwenzhu/miller-rabin\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=8\nupdated updated=2026-10-19T19:07:03Z",
+  "defs": [
+    "MillerRabin",
+    "hanwenzhu/MillerRabin"
+  ]
+}

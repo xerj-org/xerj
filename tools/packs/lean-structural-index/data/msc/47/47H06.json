@@ -1,0 +1,14 @@
+{
+  "id": "msc:47H06",
+  "name": "47H06 Nonlinear accretive operators, dissipative operators, etc.",
+  "code": "47H06",
+  "level": "five",
+  "parent": "47Hxx",
+  "top": "47",
+  "text": "Nonlinear accretive operators, dissipative operators, etc.",
+  "description": "Nonlinear accretive operators, dissipative operators, etc.",
+  "body": "47H06\nNonlinear accretive operators, dissipative operators, etc.\nNonlinear accretive operators, dissipative operators, etc.",
+  "defs": [
+    "47H06"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:46M05",
+  "name": "46M05 Tensor products in functional analysis",
+  "code": "46M05",
+  "level": "five",
+  "parent": "46Mxx",
+  "top": "46",
+  "text": "Tensor products in functional analysis",
+  "description": "Tensor products in functional analysis [See also 46A32, 46B28, 47A80]",
+  "body": "46M05\nTensor products in functional analysis\nTensor products in functional analysis [See also 46A32, 46B28, 47A80]",
+  "defs": [
+    "46M05"
+  ]
+}

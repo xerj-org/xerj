@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:mistralai/SafeVerify",
+  "name": "SafeVerify",
+  "owner": "mistralai",
+  "full_name": "mistralai/SafeVerify",
+  "repo_url": "https://github.com/mistralai/LeanstralSafeVerify",
+  "git_url": "https://github.com/mistralai/LeanstralSafeVerify",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Leanstral's fork of SafeVerify, which we use for code agent training and as part of our evaluation stack.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=41",
+  "created_at_text": "created=2026-07-01T20:31:06Z",
+  "updated_at_text": "updated=2026-10-29T01:59:57Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.29.1",
+  "revision": "fb9c583eb0ea96426d94625f89b7842c9dc1c313",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "SafeVerify\nmistralai/SafeVerify\nLeanstral's fork of SafeVerify, which we use for code agent training and as part of our evaluation stack.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.29.1\nrepo https://github.com/mistralai/LeanstralSafeVerify\nkeywords \nmsc \ndependencies \nstars stars=41\nupdated updated=2026-10-29T01:59:57Z",
+  "defs": [
+    "SafeVerify",
+    "mistralai/SafeVerify"
+  ]
+}

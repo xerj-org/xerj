@@ -1,0 +1,14 @@
+{
+  "id": "msc:15A23",
+  "name": "15A23 Factorization of matrices",
+  "code": "15A23",
+  "level": "five",
+  "parent": "15Axx",
+  "top": "15",
+  "text": "Factorization of matrices",
+  "description": "Factorization of matrices",
+  "body": "15A23\nFactorization of matrices\nFactorization of matrices",
+  "defs": [
+    "15A23"
+  ]
+}

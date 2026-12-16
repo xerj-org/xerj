@@ -1,0 +1,14 @@
+{
+  "id": "msc:03F45",
+  "name": "03F45 Provability logics and related algebras (e.g., diagonalizable algebras)",
+  "code": "03F45",
+  "level": "five",
+  "parent": "03Fxx",
+  "top": "03",
+  "text": "Provability logics and related algebras (e.g., diagonalizable algebras)",
+  "description": "Provability logics and related algebras (e.g., diagonalizable algebras) [See also 03B45, 03G25, 06E25]",
+  "body": "03F45\nProvability logics and related algebras (e.g., diagonalizable algebras)\nProvability logics and related algebras (e.g., diagonalizable algebras) [See also 03B45, 03G25, 06E25]",
+  "defs": [
+    "03F45"
+  ]
+}

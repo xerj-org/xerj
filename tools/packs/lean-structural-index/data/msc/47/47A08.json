@@ -1,0 +1,14 @@
+{
+  "id": "msc:47A08",
+  "name": "47A08 Operator matrices",
+  "code": "47A08",
+  "level": "five",
+  "parent": "47Axx",
+  "top": "47",
+  "text": "Operator matrices",
+  "description": "Operator matrices [See also 47A13]",
+  "body": "47A08\nOperator matrices\nOperator matrices [See also 47A13]",
+  "defs": [
+    "47A08"
+  ]
+}

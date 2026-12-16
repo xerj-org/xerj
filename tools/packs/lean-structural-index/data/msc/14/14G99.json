@@ -1,0 +1,14 @@
+{
+  "id": "msc:14G99",
+  "name": "14G99 Arithmetic problems in algebraic geometry; Diophantine geometry",
+  "code": "14G99",
+  "level": "five",
+  "parent": "14Gxx",
+  "top": "14",
+  "text": "Arithmetic problems in algebraic geometry; Diophantine geometry",
+  "description": "None of the above, but in this section",
+  "body": "14G99\nArithmetic problems in algebraic geometry; Diophantine geometry\nNone of the above, but in this section",
+  "defs": [
+    "14G99"
+  ]
+}

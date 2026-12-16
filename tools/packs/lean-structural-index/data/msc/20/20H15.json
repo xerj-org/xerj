@@ -1,0 +1,14 @@
+{
+  "id": "msc:20H15",
+  "name": "20H15 Other geometric groups, including crystallographic groups",
+  "code": "20H15",
+  "level": "five",
+  "parent": "20Hxx",
+  "top": "20",
+  "text": "Other geometric groups, including crystallographic groups",
+  "description": "Other geometric groups, including crystallographic groups [See also 51-XX, especially 51F15, and 82D25]",
+  "body": "20H15\nOther geometric groups, including crystallographic groups\nOther geometric groups, including crystallographic groups [See also 51-XX, especially 51F15, and 82D25]",
+  "defs": [
+    "20H15"
+  ]
+}

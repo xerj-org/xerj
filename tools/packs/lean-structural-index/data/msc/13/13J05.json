@@ -1,0 +1,14 @@
+{
+  "id": "msc:13J05",
+  "name": "13J05 Power series rings",
+  "code": "13J05",
+  "level": "five",
+  "parent": "13Jxx",
+  "top": "13",
+  "text": "Power series rings",
+  "description": "Power series rings [See also 13F25]",
+  "body": "13J05\nPower series rings\nPower series rings [See also 13F25]",
+  "defs": [
+    "13J05"
+  ]
+}

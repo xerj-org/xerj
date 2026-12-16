@@ -1,0 +1,14 @@
+{
+  "id": "msc:32M12",
+  "name": "32M12 Almost homogeneous manifolds and spaces",
+  "code": "32M12",
+  "level": "five",
+  "parent": "32Mxx",
+  "top": "32",
+  "text": "Almost homogeneous manifolds and spaces",
+  "description": "Almost homogeneous manifolds and spaces [See also 14M17]",
+  "body": "32M12\nAlmost homogeneous manifolds and spaces\nAlmost homogeneous manifolds and spaces [See also 14M17]",
+  "defs": [
+    "32M12"
+  ]
+}

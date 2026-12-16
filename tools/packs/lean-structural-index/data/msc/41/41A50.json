@@ -1,0 +1,14 @@
+{
+  "id": "msc:41A50",
+  "name": "41A50 Best approximation, Chebyshev systems",
+  "code": "41A50",
+  "level": "five",
+  "parent": "41Axx",
+  "top": "41",
+  "text": "Best approximation, Chebyshev systems",
+  "description": "Best approximation, Chebyshev systems",
+  "body": "41A50\nBest approximation, Chebyshev systems\nBest approximation, Chebyshev systems",
+  "defs": [
+    "41A50"
+  ]
+}

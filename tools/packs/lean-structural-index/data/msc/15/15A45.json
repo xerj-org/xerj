@@ -1,0 +1,14 @@
+{
+  "id": "msc:15A45",
+  "name": "15A45 Miscellaneous inequalities involving matrices",
+  "code": "15A45",
+  "level": "five",
+  "parent": "15Axx",
+  "top": "15",
+  "text": "Miscellaneous inequalities involving matrices",
+  "description": "Miscellaneous inequalities involving matrices",
+  "body": "15A45\nMiscellaneous inequalities involving matrices\nMiscellaneous inequalities involving matrices",
+  "defs": [
+    "15A45"
+  ]
+}

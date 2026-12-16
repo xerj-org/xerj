@@ -1,0 +1,14 @@
+{
+  "id": "msc:47S50",
+  "name": "47S50 Operator theory in probabilistic metric linear spaces",
+  "code": "47S50",
+  "level": "five",
+  "parent": "47Sxx",
+  "top": "47",
+  "text": "Operator theory in probabilistic metric linear spaces",
+  "description": "Operator theory in probabilistic metric linear spaces [See also 54E70]",
+  "body": "47S50\nOperator theory in probabilistic metric linear spaces\nOperator theory in probabilistic metric linear spaces [See also 54E70]",
+  "defs": [
+    "47S50"
+  ]
+}

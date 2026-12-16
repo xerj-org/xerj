@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:kummahiih/category_equations",
+  "name": "category_equations",
+  "owner": "kummahiih",
+  "full_name": "kummahiih/category_equations",
+  "repo_url": "https://github.com/kummahiih/python-category-equations",
+  "git_url": "https://github.com/kummahiih/python-category-equations",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Set+products reading of a pipe/branch identity related to python-category-equations",
+  "package_license": "MIT",
+  "version_license": "MIT",
+  "stars_text": "stars=9",
+  "created_at_text": "created=2018-02-01T19:24:45Z",
+  "updated_at_text": "updated=2026-09-19T16:53:08Z",
+  "keywords": [
+    "category",
+    "equations",
+    "pipe",
+    "lean"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.34.0",
+  "revision": "8e5d64cd6f68738aed76812e82e0a05af973a558",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "category_equations\nkummahiih/category_equations\nSet+products reading of a pipe/branch identity related to python-category-equations\nlicense MIT\ntoolchain leanprover/lean4:v4.34.0\nrepo https://github.com/kummahiih/python-category-equations\nkeywords category equations pipe lean\nmsc \ndependencies \nstars stars=9\nupdated updated=2026-09-19T16:53:08Z",
+  "defs": [
+    "category_equations",
+    "kummahiih/category_equations"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:92B99",
+  "name": "92B99 Mathematical biology in general",
+  "code": "92B99",
+  "level": "five",
+  "parent": "92Bxx",
+  "top": "92",
+  "text": "Mathematical biology in general",
+  "description": "None of the above, but in this section",
+  "body": "92B99\nMathematical biology in general\nNone of the above, but in this section",
+  "defs": [
+    "92B99"
+  ]
+}

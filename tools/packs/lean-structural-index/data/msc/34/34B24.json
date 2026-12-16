@@ -1,0 +1,14 @@
+{
+  "id": "msc:34B24",
+  "name": "34B24 Sturm-Liouville theory",
+  "code": "34B24",
+  "level": "five",
+  "parent": "34Bxx",
+  "top": "34",
+  "text": "Sturm-Liouville theory",
+  "description": "Sturm-Liouville theory [See also 34Lxx]",
+  "body": "34B24\nSturm-Liouville theory\nSturm-Liouville theory [See also 34Lxx]",
+  "defs": [
+    "34B24"
+  ]
+}

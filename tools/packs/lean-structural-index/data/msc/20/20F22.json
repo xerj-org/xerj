@@ -1,0 +1,14 @@
+{
+  "id": "msc:20F22",
+  "name": "20F22 Other classes of groups defined by subgroup chains",
+  "code": "20F22",
+  "level": "five",
+  "parent": "20Fxx",
+  "top": "20",
+  "text": "Other classes of groups defined by subgroup chains",
+  "description": "Other classes of groups defined by subgroup chains",
+  "body": "20F22\nOther classes of groups defined by subgroup chains\nOther classes of groups defined by subgroup chains",
+  "defs": [
+    "20F22"
+  ]
+}

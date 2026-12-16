@@ -1,0 +1,14 @@
+{
+  "id": "msc:11H50",
+  "name": "11H50 Minima of forms",
+  "code": "11H50",
+  "level": "five",
+  "parent": "11Hxx",
+  "top": "11",
+  "text": "Minima of forms",
+  "description": "Minima of forms",
+  "body": "11H50\nMinima of forms\nMinima of forms",
+  "defs": [
+    "11H50"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:13J25",
+  "name": "13J25 Ordered rings",
+  "code": "13J25",
+  "level": "five",
+  "parent": "13Jxx",
+  "top": "13",
+  "text": "Ordered rings",
+  "description": "Ordered rings [See also 06F25]",
+  "body": "13J25\nOrdered rings\nOrdered rings [See also 06F25]",
+  "defs": [
+    "13J25"
+  ]
+}

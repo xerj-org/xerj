@@ -1,0 +1,14 @@
+{
+  "id": "msc:32A25",
+  "name": "32A25 Integral representations; canonical kernels (Szeg?, Bergman, etc.)",
+  "code": "32A25",
+  "level": "five",
+  "parent": "32Axx",
+  "top": "32",
+  "text": "Integral representations; canonical kernels (Szeg?, Bergman, etc.)",
+  "description": "Integral representations; canonical kernels (Szeg?, Bergman, etc.)",
+  "body": "32A25\nIntegral representations; canonical kernels (Szeg?, Bergman, etc.)\nIntegral representations; canonical kernels (Szeg?, Bergman, etc.)",
+  "defs": [
+    "32A25"
+  ]
+}

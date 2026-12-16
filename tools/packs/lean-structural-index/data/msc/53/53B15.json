@@ -1,0 +1,14 @@
+{
+  "id": "msc:53B15",
+  "name": "53B15 Other connections",
+  "code": "53B15",
+  "level": "five",
+  "parent": "53Bxx",
+  "top": "53",
+  "text": "Other connections",
+  "description": "Other connections",
+  "body": "53B15\nOther connections\nOther connections",
+  "defs": [
+    "53B15"
+  ]
+}

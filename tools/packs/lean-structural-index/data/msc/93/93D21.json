@@ -1,0 +1,14 @@
+{
+  "id": "msc:93D21",
+  "name": "93D21 Adaptive or robust stabilization",
+  "code": "93D21",
+  "level": "five",
+  "parent": "93Dxx",
+  "top": "93",
+  "text": "Adaptive or robust stabilization",
+  "description": "Adaptive or robust stabilization",
+  "body": "93D21\nAdaptive or robust stabilization\nAdaptive or robust stabilization",
+  "defs": [
+    "93D21"
+  ]
+}

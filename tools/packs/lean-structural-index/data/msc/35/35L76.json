@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L76",
+  "name": "35L76 Higher-order semilinear hyperbolic equations",
+  "code": "35L76",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "Higher-order semilinear hyperbolic equations",
+  "description": "Higher-order semilinear hyperbolic equations",
+  "body": "35L76\nHigher-order semilinear hyperbolic equations\nHigher-order semilinear hyperbolic equations",
+  "defs": [
+    "35L76"
+  ]
+}

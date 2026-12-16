@@ -1,0 +1,14 @@
+{
+  "id": "msc:70J50",
+  "name": "70J50 Systems arising from the discretization of structural vibration problems",
+  "code": "70J50",
+  "level": "five",
+  "parent": "70Jxx",
+  "top": "70",
+  "text": "Systems arising from the discretization of structural vibration problems",
+  "description": "Systems arising from the discretization of structural vibration problems",
+  "body": "70J50\nSystems arising from the discretization of structural vibration problems\nSystems arising from the discretization of structural vibration problems",
+  "defs": [
+    "70J50"
+  ]
+}

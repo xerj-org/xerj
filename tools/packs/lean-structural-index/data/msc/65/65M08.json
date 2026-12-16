@@ -1,0 +1,14 @@
+{
+  "id": "msc:65M08",
+  "name": "65M08 Finite volume methods for initial value and initial-boundary value problems involving PDEs",
+  "code": "65M08",
+  "level": "five",
+  "parent": "65Mxx",
+  "top": "65",
+  "text": "Finite volume methods for initial value and initial-boundary value problems involving PDEs",
+  "description": "Finite volume methods for initial value and initial-boundary value problems involving PDEs",
+  "body": "65M08\nFinite volume methods for initial value and initial-boundary value problems involving PDEs\nFinite volume methods for initial value and initial-boundary value problems involving PDEs",
+  "defs": [
+    "65M08"
+  ]
+}

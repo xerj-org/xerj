@@ -1,0 +1,14 @@
+{
+  "id": "msc:15B30",
+  "name": "15B30 Matrix Lie algebras",
+  "code": "15B30",
+  "level": "five",
+  "parent": "15Bxx",
+  "top": "15",
+  "text": "Matrix Lie algebras",
+  "description": "Matrix Lie algebras",
+  "body": "15B30\nMatrix Lie algebras\nMatrix Lie algebras",
+  "defs": [
+    "15B30"
+  ]
+}

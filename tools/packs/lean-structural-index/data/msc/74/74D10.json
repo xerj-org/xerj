@@ -1,0 +1,14 @@
+{
+  "id": "msc:74D10",
+  "name": "74D10 Nonlinear constitutive equations for materials with memory",
+  "code": "74D10",
+  "level": "five",
+  "parent": "74Dxx",
+  "top": "74",
+  "text": "Nonlinear constitutive equations for materials with memory",
+  "description": "Nonlinear constitutive equations for materials with memory",
+  "body": "74D10\nNonlinear constitutive equations for materials with memory\nNonlinear constitutive equations for materials with memory",
+  "defs": [
+    "74D10"
+  ]
+}

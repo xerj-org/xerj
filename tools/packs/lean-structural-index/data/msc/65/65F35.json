@@ -1,0 +1,14 @@
+{
+  "id": "msc:65F35",
+  "name": "65F35 Numerical computation of matrix norms, conditioning, scaling",
+  "code": "65F35",
+  "level": "five",
+  "parent": "65Fxx",
+  "top": "65",
+  "text": "Numerical computation of matrix norms, conditioning, scaling",
+  "description": "Numerical computation of matrix norms, conditioning, scaling [See also 15A12, 15A60]",
+  "body": "65F35\nNumerical computation of matrix norms, conditioning, scaling\nNumerical computation of matrix norms, conditioning, scaling [See also 15A12, 15A60]",
+  "defs": [
+    "65F35"
+  ]
+}

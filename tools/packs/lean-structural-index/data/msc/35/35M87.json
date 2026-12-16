@@ -1,0 +1,14 @@
+{
+  "id": "msc:35M87",
+  "name": "35M87 Unilateral problems for mixed-type systems of PDEs and systems of variational inequalities with partial differential operators of mixed type",
+  "code": "35M87",
+  "level": "five",
+  "parent": "35Mxx",
+  "top": "35",
+  "text": "Unilateral problems for mixed-type systems of PDEs and systems of variational inequalities with partial differential operators of mixed type",
+  "description": "Unilateral problems for mixed-type systems of PDEs and systems of variational inequalities with partial differential operators of mixed type [See also 35R35, 49J40]",
+  "body": "35M87\nUnilateral problems for mixed-type systems of PDEs and systems of variational inequalities with partial differential operators of mixed type\nUnilateral problems for mixed-type systems of PDEs and systems of variational inequalities with partial differential operators of mixed type [See also 35R35, 49J40]",
+  "defs": [
+    "35M87"
+  ]
+}

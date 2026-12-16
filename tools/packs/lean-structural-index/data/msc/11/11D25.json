@@ -1,0 +1,14 @@
+{
+  "id": "msc:11D25",
+  "name": "11D25 Cubic and quartic Diophantine equations",
+  "code": "11D25",
+  "level": "five",
+  "parent": "11Dxx",
+  "top": "11",
+  "text": "Cubic and quartic Diophantine equations",
+  "description": "Cubic and quartic Diophantine equations",
+  "body": "11D25\nCubic and quartic Diophantine equations\nCubic and quartic Diophantine equations",
+  "defs": [
+    "11D25"
+  ]
+}

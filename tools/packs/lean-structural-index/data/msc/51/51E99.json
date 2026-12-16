@@ -1,0 +1,14 @@
+{
+  "id": "msc:51E99",
+  "name": "51E99 Finite geometry and special incidence structures",
+  "code": "51E99",
+  "level": "five",
+  "parent": "51Exx",
+  "top": "51",
+  "text": "Finite geometry and special incidence structures",
+  "description": "None of the above, but in this section",
+  "body": "51E99\nFinite geometry and special incidence structures\nNone of the above, but in this section",
+  "defs": [
+    "51E99"
+  ]
+}

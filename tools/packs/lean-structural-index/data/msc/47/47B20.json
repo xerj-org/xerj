@@ -1,0 +1,14 @@
+{
+  "id": "msc:47B20",
+  "name": "47B20 Subnormal operators, hyponormal operators, etc.",
+  "code": "47B20",
+  "level": "five",
+  "parent": "47Bxx",
+  "top": "47",
+  "text": "Subnormal operators, hyponormal operators, etc.",
+  "description": "Subnormal operators, hyponormal operators, etc.",
+  "body": "47B20\nSubnormal operators, hyponormal operators, etc.\nSubnormal operators, hyponormal operators, etc.",
+  "defs": [
+    "47B20"
+  ]
+}

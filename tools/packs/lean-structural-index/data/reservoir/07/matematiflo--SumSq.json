@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:matematiflo/SumSq",
+  "name": "SumSq",
+  "owner": "matematiflo",
+  "full_name": "matematiflo/SumSq",
+  "repo_url": "https://github.com/matematiflo/SumsOfSquares",
+  "git_url": "https://github.com/matematiflo/SumsOfSquares",
+  "default_branch": "main",
+  "homepage": "https://matematiflo.github.io/SumsOfSquares/",
+  "description": "Summing squares in Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2023-11-03T13:06:25Z",
+  "updated_at_text": "updated=2025-10-24T15:57:11Z",
+  "keywords": [
+    "real-algebra",
+    "type-theory"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.10.0-rc2",
+  "revision": "87d6c0a8ea1dbdb5a288504880d7bd3867d670bd",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "mdgen@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=6",
+  "math_related": "flag=no",
+  "msc_tag": "03",
+  "msc_tag_rule": "keyword:type-theory",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "SumSq\nmatematiflo/SumSq\nSumming squares in Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.10.0-rc2\nrepo https://github.com/matematiflo/SumsOfSquares\nkeywords real-algebra type-theory\nmsc 03\ndependencies mathlib@0.0.0 mdgen@0.0.0\nstars stars=3\nupdated updated=2025-10-24T15:57:11Z",
+  "defs": [
+    "SumSq",
+    "matematiflo/SumSq"
+  ]
+}

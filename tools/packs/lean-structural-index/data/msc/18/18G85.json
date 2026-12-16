@@ -1,0 +1,14 @@
+{
+  "id": "msc:18G85",
+  "name": "18G85 Graph complexes and graph homology",
+  "code": "18G85",
+  "level": "five",
+  "parent": "18Gxx",
+  "top": "18",
+  "text": "Graph complexes and graph homology",
+  "description": "Graph complexes and graph homology \\{For relations with deformation quantization, see 53D55\\}",
+  "body": "18G85\nGraph complexes and graph homology\nGraph complexes and graph homology \\{For relations with deformation quantization, see 53D55\\}",
+  "defs": [
+    "18G85"
+  ]
+}

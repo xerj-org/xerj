@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:predictable-machines/json-schema",
+  "name": "json-schema",
+  "owner": "predictable-machines",
+  "full_name": "predictable-machines/json-schema",
+  "repo_url": "https://github.com/predictable-machines/lean4-json-schema",
+  "git_url": "https://github.com/predictable-machines/lean4-json-schema",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean 4 JSON Schema library — types, validation, correctness proofs, and deriving handlers",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=32",
+  "created_at_text": "created=2026-03-03T14:42:06Z",
+  "updated_at_text": "updated=2026-11-20T08:23:28Z",
+  "keywords": [],
+  "version": "0.2.3",
+  "toolchain": "leanprover/lean4:v4.32.0",
+  "revision": "1e692da5de9872f48f43cb80d08f2488904cfdf5",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "json-schema\npredictable-machines/json-schema\nLean 4 JSON Schema library — types, validation, correctness proofs, and deriving handlers\nlicense MIT\ntoolchain leanprover/lean4:v4.32.0\nrepo https://github.com/predictable-machines/lean4-json-schema\nkeywords \nmsc \ndependencies \nstars stars=32\nupdated updated=2026-11-20T08:23:28Z",
+  "defs": [
+    "json-schema",
+    "predictable-machines/json-schema"
+  ]
+}

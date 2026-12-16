@@ -1,0 +1,14 @@
+{
+  "id": "msc:82-03",
+  "name": "82-03 History of statistical mechanics",
+  "code": "82-03",
+  "level": "hyphen",
+  "parent": "82-XX",
+  "top": "82",
+  "text": "History of statistical mechanics",
+  "description": "History of statistical mechanics [Consider also classification numbers from Section 01-XX]",
+  "body": "82-03\nHistory of statistical mechanics\nHistory of statistical mechanics [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "82-03"
+  ]
+}

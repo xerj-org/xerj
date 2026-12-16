@@ -1,0 +1,14 @@
+{
+  "id": "msc:47F99",
+  "name": "47F99 Partial differential operators",
+  "code": "47F99",
+  "level": "five",
+  "parent": "47Fxx",
+  "top": "47",
+  "text": "Partial differential operators",
+  "description": "None of the above, but in this section",
+  "body": "47F99\nPartial differential operators\nNone of the above, but in this section",
+  "defs": [
+    "47F99"
+  ]
+}

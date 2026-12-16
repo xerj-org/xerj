@@ -1,0 +1,14 @@
+{
+  "id": "msc:41A05",
+  "name": "41A05 Interpolation in approximation theory",
+  "code": "41A05",
+  "level": "five",
+  "parent": "41Axx",
+  "top": "41",
+  "text": "Interpolation in approximation theory",
+  "description": "Interpolation in approximation theory [See also 42A15, 65D05]",
+  "body": "41A05\nInterpolation in approximation theory\nInterpolation in approximation theory [See also 42A15, 65D05]",
+  "defs": [
+    "41A05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:15B57",
+  "name": "15B57 Hermitian, skew-Hermitian, and related matrices",
+  "code": "15B57",
+  "level": "five",
+  "parent": "15Bxx",
+  "top": "15",
+  "text": "Hermitian, skew-Hermitian, and related matrices",
+  "description": "Hermitian, skew-Hermitian, and related matrices",
+  "body": "15B57\nHermitian, skew-Hermitian, and related matrices\nHermitian, skew-Hermitian, and related matrices",
+  "defs": [
+    "15B57"
+  ]
+}

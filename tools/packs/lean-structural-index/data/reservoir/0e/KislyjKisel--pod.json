@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:KislyjKisel/pod",
+  "name": "pod",
+  "owner": "KislyjKisel",
+  "full_name": "KislyjKisel/pod",
+  "repo_url": "https://github.com/KislyjKisel/lean-pod",
+  "git_url": "https://github.com/KislyjKisel/lean-pod",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Low level utils (single precision float, byte spans, unboxed vector, finalization callbacks, fixnums, deque, slotmap etc; implemented via ffi)",
+  "package_license": "BSD-3-Clause",
+  "version_license": "",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2023-04-07T14:45:35Z",
+  "updated_at_text": "updated=2026-08-21T21:35:05Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.34.0-rc1",
+  "revision": "16399902c5cfd5b7ef79ee6d998be41929783df8",
+  "dependencies": [
+    "LSpec@0.0.0",
+    "alloy@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=1",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "pod\nKislyjKisel/pod\nLow level utils (single precision float, byte spans, unboxed vector, finalization callbacks, fixnums, deque, slotmap etc; implemented via ffi)\nlicense BSD-3-Clause\ntoolchain leanprover/lean4:v4.34.0-rc1\nrepo https://github.com/KislyjKisel/lean-pod\nkeywords \nmsc \ndependencies LSpec@0.0.0 alloy@0.0.0\nstars stars=6\nupdated updated=2026-08-21T21:35:05Z",
+  "defs": [
+    "pod",
+    "KislyjKisel/pod"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:65Jxx",
+  "name": "65Jxx Numerical analysis in abstract spaces",
+  "code": "65Jxx",
+  "level": "three",
+  "parent": "65-XX",
+  "top": "65",
+  "text": "Numerical analysis in abstract spaces",
+  "description": "Numerical analysis in abstract spaces",
+  "body": "65Jxx\nNumerical analysis in abstract spaces\nNumerical analysis in abstract spaces",
+  "defs": [
+    "65Jxx"
+  ]
+}

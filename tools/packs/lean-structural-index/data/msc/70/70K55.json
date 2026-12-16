@@ -1,0 +1,14 @@
+{
+  "id": "msc:70K55",
+  "name": "70K55 Transition to stochasticity (chaotic behavior) for nonlinear problems in mechanics",
+  "code": "70K55",
+  "level": "five",
+  "parent": "70Kxx",
+  "top": "70",
+  "text": "Transition to stochasticity (chaotic behavior) for nonlinear problems in mechanics",
+  "description": "Transition to stochasticity (chaotic behavior) for nonlinear problems in mechanics [See also 37D45]",
+  "body": "70K55\nTransition to stochasticity (chaotic behavior) for nonlinear problems in mechanics\nTransition to stochasticity (chaotic behavior) for nonlinear problems in mechanics [See also 37D45]",
+  "defs": [
+    "70K55"
+  ]
+}

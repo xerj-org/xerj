@@ -1,0 +1,14 @@
+{
+  "id": "msc:11-03",
+  "name": "11-03 History of number theory",
+  "code": "11-03",
+  "level": "hyphen",
+  "parent": "11-XX",
+  "top": "11",
+  "text": "History of number theory",
+  "description": "History of number theory [Consider also classification numbers from Section 01-XX]",
+  "body": "11-03\nHistory of number theory\nHistory of number theory [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "11-03"
+  ]
+}

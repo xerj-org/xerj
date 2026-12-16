@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C90",
+  "name": "05C90 Applications of graph theory",
+  "code": "05C90",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Applications of graph theory",
+  "description": "Applications of graph theory [See also 68R10, 81Q30, 82B20, 82C20, 90C35, 92E10, 94C15]",
+  "body": "05C90\nApplications of graph theory\nApplications of graph theory [See also 68R10, 81Q30, 82B20, 82C20, 90C35, 92E10, 94C15]",
+  "defs": [
+    "05C90"
+  ]
+}

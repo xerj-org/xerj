@@ -1,0 +1,14 @@
+{
+  "id": "msc:20D08",
+  "name": "20D08 Simple groups: sporadic groups",
+  "code": "20D08",
+  "level": "five",
+  "parent": "20Dxx",
+  "top": "20",
+  "text": "Simple groups: sporadic groups",
+  "description": "Simple groups: sporadic groups",
+  "body": "20D08\nSimple groups: sporadic groups\nSimple groups: sporadic groups",
+  "defs": [
+    "20D08"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:62Fxx",
+  "name": "62Fxx Parametric inference",
+  "code": "62Fxx",
+  "level": "three",
+  "parent": "62-XX",
+  "top": "62",
+  "text": "Parametric inference",
+  "description": "Parametric inference",
+  "body": "62Fxx\nParametric inference\nParametric inference",
+  "defs": [
+    "62Fxx"
+  ]
+}

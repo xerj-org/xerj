@@ -1,0 +1,14 @@
+{
+  "id": "msc:60H35",
+  "name": "60H35 Computational methods for stochastic equations (aspects of stochastic analysis)",
+  "code": "60H35",
+  "level": "five",
+  "parent": "60Hxx",
+  "top": "60",
+  "text": "Computational methods for stochastic equations (aspects of stochastic analysis)",
+  "description": "Computational methods for stochastic equations (aspects of stochastic analysis) [See also 65C30]",
+  "body": "60H35\nComputational methods for stochastic equations (aspects of stochastic analysis)\nComputational methods for stochastic equations (aspects of stochastic analysis) [See also 65C30]",
+  "defs": [
+    "60H35"
+  ]
+}

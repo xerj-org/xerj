@@ -1,0 +1,14 @@
+{
+  "id": "msc:11E12",
+  "name": "11E12 Quadratic forms over global rings and fields",
+  "code": "11E12",
+  "level": "five",
+  "parent": "11Exx",
+  "top": "11",
+  "text": "Quadratic forms over global rings and fields",
+  "description": "Quadratic forms over global rings and fields",
+  "body": "11E12\nQuadratic forms over global rings and fields\nQuadratic forms over global rings and fields",
+  "defs": [
+    "11E12"
+  ]
+}

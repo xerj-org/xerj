@@ -1,0 +1,14 @@
+{
+  "id": "msc:49N35",
+  "name": "49N35 Optimal feedback synthesis",
+  "code": "49N35",
+  "level": "five",
+  "parent": "49Nxx",
+  "top": "49",
+  "text": "Optimal feedback synthesis",
+  "description": "Optimal feedback synthesis [See also 93B52]",
+  "body": "49N35\nOptimal feedback synthesis\nOptimal feedback synthesis [See also 93B52]",
+  "defs": [
+    "49N35"
+  ]
+}

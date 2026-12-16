@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:lean-machines-central/lean-machines-examples",
+  "name": "lean-machines-examples",
+  "owner": "lean-machines-central",
+  "full_name": "lean-machines-central/lean-machines-examples",
+  "repo_url": "https://github.com/lean-machines-central/lean-machines-examples",
+  "git_url": "https://github.com/lean-machines-central/lean-machines-examples",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Example specifications for the Lean Machines modelling framework",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2024-08-07T13:16:48Z",
+  "updated_at_text": "updated=2026-06-04T06:50:24Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.30.0",
+  "revision": "83d24fe02c3f5e056e274dd8bca6f3eb4a39ef7c",
+  "dependencies": [
+    "lean-machines@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=9",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-machines-examples\nlean-machines-central/lean-machines-examples\nExample specifications for the Lean Machines modelling framework\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.30.0\nrepo https://github.com/lean-machines-central/lean-machines-examples\nkeywords \nmsc \ndependencies lean-machines@0.0.0\nstars stars=6\nupdated updated=2026-06-04T06:50:24Z",
+  "defs": [
+    "lean-machines-examples",
+    "lean-machines-central/lean-machines-examples"
+  ]
+}

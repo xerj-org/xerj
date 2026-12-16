@@ -1,0 +1,14 @@
+{
+  "id": "msc:44A55",
+  "name": "44A55 Discrete operational calculus",
+  "code": "44A55",
+  "level": "five",
+  "parent": "44Axx",
+  "top": "44",
+  "text": "Discrete operational calculus",
+  "description": "Discrete operational calculus",
+  "body": "44A55\nDiscrete operational calculus\nDiscrete operational calculus",
+  "defs": [
+    "44A55"
+  ]
+}

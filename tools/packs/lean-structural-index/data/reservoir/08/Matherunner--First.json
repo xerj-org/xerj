@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:Matherunner/First",
+  "name": "First",
+  "owner": "Matherunner",
+  "full_name": "Matherunner/First",
+  "repo_url": "https://github.com/Matherunner/formalproofs",
+  "git_url": "https://github.com/Matherunner/formalproofs",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Collection of formal proofs",
+  "package_license": "GPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=5",
+  "created_at_text": "created=2025-09-13T17:07:43Z",
+  "updated_at_text": "updated=2026-09-01T12:38:57Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "revision": "d8f3ec76b3746674984b0f73024645d28186ed42",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "First\nMatherunner/First\nCollection of formal proofs\nlicense GPL-3.0\ntoolchain leanprover/lean4:v4.34.0-rc2\nrepo https://github.com/Matherunner/formalproofs\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=5\nupdated updated=2026-09-01T12:38:57Z",
+  "defs": [
+    "First",
+    "Matherunner/First"
+  ]
+}

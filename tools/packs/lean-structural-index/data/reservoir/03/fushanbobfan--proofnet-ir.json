@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:fushanbobfan/proofnet-ir",
+  "name": "proofnet-ir",
+  "owner": "fushanbobfan",
+  "full_name": "fushanbobfan/proofnet-ir",
+  "repo_url": "https://github.com/fushanbobfan/proofnet-ir",
+  "git_url": "https://github.com/fushanbobfan/proofnet-ir",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Verified proof-geometry IR experiments for AI-guided theorem proving in Lean 4",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-07-22T04:13:00Z",
+  "updated_at_text": "updated=2026-07-29T11:08:27Z",
+  "keywords": [],
+  "version": "0.10.0-dev",
+  "toolchain": "leanprover/lean4:v4.32.0",
+  "revision": "f8a851a9982bdd31aa7183bcad3482f14f6e41e3",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "proofnet-ir\nfushanbobfan/proofnet-ir\nVerified proof-geometry IR experiments for AI-guided theorem proving in Lean 4\nlicense MIT\ntoolchain leanprover/lean4:v4.32.0\nrepo https://github.com/fushanbobfan/proofnet-ir\nkeywords \nmsc \ndependencies \nstars stars=2\nupdated updated=2026-07-29T11:08:27Z",
+  "defs": [
+    "proofnet-ir",
+    "fushanbobfan/proofnet-ir"
+  ]
+}

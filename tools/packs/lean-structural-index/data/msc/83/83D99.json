@@ -1,0 +1,14 @@
+{
+  "id": "msc:83D99",
+  "name": "83D99 Relativistic gravitational theories other than Einstein's, including asymmetric field theories",
+  "code": "83D99",
+  "level": "five",
+  "parent": "83Dxx",
+  "top": "83",
+  "text": "Relativistic gravitational theories other than Einstein's, including asymmetric field theories",
+  "description": "None of the above, but in this section",
+  "body": "83D99\nRelativistic gravitational theories other than Einstein's, including asymmetric field theories\nNone of the above, but in this section",
+  "defs": [
+    "83D99"
+  ]
+}

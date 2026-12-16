@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:arthurpaulino/LeanMySQL",
+  "name": "LeanMySQL",
+  "owner": "arthurpaulino",
+  "full_name": "arthurpaulino/LeanMySQL",
+  "repo_url": "https://github.com/arthurpaulino/LeanMySQL",
+  "git_url": "https://github.com/arthurpaulino/LeanMySQL",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "A MySQL API for Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=20",
+  "created_at_text": "created=2021-11-23T04:23:45Z",
+  "updated_at_text": "updated=2026-03-01T20:33:10Z",
+  "keywords": [
+    "mysql"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2022-03-09",
+  "revision": "803d171225406ca516d5d5f7709a3c9ced97f486",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanMySQL\narthurpaulino/LeanMySQL\nA MySQL API for Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:nightly-2022-03-09\nrepo https://github.com/arthurpaulino/LeanMySQL\nkeywords mysql\nmsc \ndependencies \nstars stars=20\nupdated updated=2026-03-01T20:33:10Z",
+  "defs": [
+    "LeanMySQL",
+    "arthurpaulino/LeanMySQL"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:54C20",
+  "name": "54C20 Extension of maps",
+  "code": "54C20",
+  "level": "five",
+  "parent": "54Cxx",
+  "top": "54",
+  "text": "Extension of maps",
+  "description": "Extension of maps",
+  "body": "54C20\nExtension of maps\nExtension of maps",
+  "defs": [
+    "54C20"
+  ]
+}

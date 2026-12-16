@@ -1,0 +1,14 @@
+{
+  "id": "msc:58J30",
+  "name": "58J30 Spectral flows",
+  "code": "58J30",
+  "level": "five",
+  "parent": "58Jxx",
+  "top": "58",
+  "text": "Spectral flows",
+  "description": "Spectral flows",
+  "body": "58J30\nSpectral flows\nSpectral flows",
+  "defs": [
+    "58J30"
+  ]
+}

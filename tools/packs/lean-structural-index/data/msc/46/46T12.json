@@ -1,0 +1,14 @@
+{
+  "id": "msc:46T12",
+  "name": "46T12 Measure (Gaussian, cylindrical, etc.) and integrals (Feynman, path, Fresnel, etc.) on manifolds",
+  "code": "46T12",
+  "level": "five",
+  "parent": "46Txx",
+  "top": "46",
+  "text": "Measure (Gaussian, cylindrical, etc.) and integrals (Feynman, path, Fresnel, etc.) on manifolds",
+  "description": "Measure (Gaussian, cylindrical, etc.) and integrals (Feynman, path, Fresnel, etc.) on manifolds [See also 28Cxx, 46G12, 60-XX]",
+  "body": "46T12\nMeasure (Gaussian, cylindrical, etc.) and integrals (Feynman, path, Fresnel, etc.) on manifolds\nMeasure (Gaussian, cylindrical, etc.) and integrals (Feynman, path, Fresnel, etc.) on manifolds [See also 28Cxx, 46G12, 60-XX]",
+  "defs": [
+    "46T12"
+  ]
+}

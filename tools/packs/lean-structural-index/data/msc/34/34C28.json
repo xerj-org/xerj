@@ -1,0 +1,14 @@
+{
+  "id": "msc:34C28",
+  "name": "34C28 Complex behavior and chaotic systems of ordinary differential equations",
+  "code": "34C28",
+  "level": "five",
+  "parent": "34Cxx",
+  "top": "34",
+  "text": "Complex behavior and chaotic systems of ordinary differential equations",
+  "description": "Complex behavior and chaotic systems of ordinary differential equations [See also 37Dxx]",
+  "body": "34C28\nComplex behavior and chaotic systems of ordinary differential equations\nComplex behavior and chaotic systems of ordinary differential equations [See also 37Dxx]",
+  "defs": [
+    "34C28"
+  ]
+}

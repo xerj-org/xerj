@@ -1,0 +1,14 @@
+{
+  "id": "msc:37M05",
+  "name": "37M05 Simulation of dynamical systems",
+  "code": "37M05",
+  "level": "five",
+  "parent": "37Mxx",
+  "top": "37",
+  "text": "Simulation of dynamical systems",
+  "description": "Simulation of dynamical systems",
+  "body": "37M05\nSimulation of dynamical systems\nSimulation of dynamical systems",
+  "defs": [
+    "37M05"
+  ]
+}

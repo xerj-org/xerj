@@ -1,0 +1,14 @@
+{
+  "id": "msc:34D06",
+  "name": "34D06 Synchronization of solutions to ordinary differential equations",
+  "code": "34D06",
+  "level": "five",
+  "parent": "34Dxx",
+  "top": "34",
+  "text": "Synchronization of solutions to ordinary differential equations",
+  "description": "Synchronization of solutions to ordinary differential equations",
+  "body": "34D06\nSynchronization of solutions to ordinary differential equations\nSynchronization of solutions to ordinary differential equations",
+  "defs": [
+    "34D06"
+  ]
+}

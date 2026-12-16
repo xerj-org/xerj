@@ -1,0 +1,14 @@
+{
+  "id": "msc:32S99",
+  "name": "32S99 Complex singularities",
+  "code": "32S99",
+  "level": "five",
+  "parent": "32Sxx",
+  "top": "32",
+  "text": "Complex singularities",
+  "description": "None of the above, but in this section",
+  "body": "32S99\nComplex singularities\nNone of the above, but in this section",
+  "defs": [
+    "32S99"
+  ]
+}

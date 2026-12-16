@@ -1,0 +1,14 @@
+{
+  "id": "msc:20H05",
+  "name": "20H05 Unimodular groups, congruence subgroups (group-theoretic aspects)",
+  "code": "20H05",
+  "level": "five",
+  "parent": "20Hxx",
+  "top": "20",
+  "text": "Unimodular groups, congruence subgroups (group-theoretic aspects)",
+  "description": "Unimodular groups, congruence subgroups (group-theoretic aspects) [See also 11F06, 19B37, 22E40, 51F20]",
+  "body": "20H05\nUnimodular groups, congruence subgroups (group-theoretic aspects)\nUnimodular groups, congruence subgroups (group-theoretic aspects) [See also 11F06, 19B37, 22E40, 51F20]",
+  "defs": [
+    "20H05"
+  ]
+}

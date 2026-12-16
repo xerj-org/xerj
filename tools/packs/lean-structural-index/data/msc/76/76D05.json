@@ -1,0 +1,14 @@
+{
+  "id": "msc:76D05",
+  "name": "76D05 Navier-Stokes equations for incompressible viscous fluids",
+  "code": "76D05",
+  "level": "five",
+  "parent": "76Dxx",
+  "top": "76",
+  "text": "Navier-Stokes equations for incompressible viscous fluids",
+  "description": "Navier-Stokes equations for incompressible viscous fluids [See also 35Q30]",
+  "body": "76D05\nNavier-Stokes equations for incompressible viscous fluids\nNavier-Stokes equations for incompressible viscous fluids [See also 35Q30]",
+  "defs": [
+    "76D05"
+  ]
+}

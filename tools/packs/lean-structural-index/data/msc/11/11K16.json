@@ -1,0 +1,14 @@
+{
+  "id": "msc:11K16",
+  "name": "11K16 Normal numbers, radix expansions, Pisot numbers, Salem numbers, good lattice points, etc.",
+  "code": "11K16",
+  "level": "five",
+  "parent": "11Kxx",
+  "top": "11",
+  "text": "Normal numbers, radix expansions, Pisot numbers, Salem numbers, good lattice points, etc.",
+  "description": "Normal numbers, radix expansions, Pisot numbers, Salem numbers, good lattice points, etc. [See also 11A63]",
+  "body": "11K16\nNormal numbers, radix expansions, Pisot numbers, Salem numbers, good lattice points, etc.\nNormal numbers, radix expansions, Pisot numbers, Salem numbers, good lattice points, etc. [See also 11A63]",
+  "defs": [
+    "11K16"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G22",
+  "name": "60G22 Fractional processes, including fractional Brownian motion",
+  "code": "60G22",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "Fractional processes, including fractional Brownian motion",
+  "description": "Fractional processes, including fractional Brownian motion",
+  "body": "60G22\nFractional processes, including fractional Brownian motion\nFractional processes, including fractional Brownian motion",
+  "defs": [
+    "60G22"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:65P40",
+  "name": "65P40 Numerical nonlinear stabilities in dynamical systems",
+  "code": "65P40",
+  "level": "five",
+  "parent": "65Pxx",
+  "top": "65",
+  "text": "Numerical nonlinear stabilities in dynamical systems",
+  "description": "Numerical nonlinear stabilities in dynamical systems",
+  "body": "65P40\nNumerical nonlinear stabilities in dynamical systems\nNumerical nonlinear stabilities in dynamical systems",
+  "defs": [
+    "65P40"
+  ]
+}

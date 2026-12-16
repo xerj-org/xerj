@@ -1,0 +1,14 @@
+{
+  "id": "msc:47Jxx",
+  "name": "47Jxx Equations and inequalities involving nonlinear operators",
+  "code": "47Jxx",
+  "level": "three",
+  "parent": "47-XX",
+  "top": "47",
+  "text": "Equations and inequalities involving nonlinear operators",
+  "description": "Equations and inequalities involving nonlinear operators [See also 46Txx] \\{For global and geometric aspects, see 58-XX\\}",
+  "body": "47Jxx\nEquations and inequalities involving nonlinear operators\nEquations and inequalities involving nonlinear operators [See also 46Txx] \\{For global and geometric aspects, see 58-XX\\}",
+  "defs": [
+    "47Jxx"
+  ]
+}

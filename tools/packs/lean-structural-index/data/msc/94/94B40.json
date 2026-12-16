@@ -1,0 +1,14 @@
+{
+  "id": "msc:94B40",
+  "name": "94B40 Arithmetic codes",
+  "code": "94B40",
+  "level": "five",
+  "parent": "94Bxx",
+  "top": "94",
+  "text": "Arithmetic codes",
+  "description": "Arithmetic codes [See also 11T71, 14G50]",
+  "body": "94B40\nArithmetic codes\nArithmetic codes [See also 11T71, 14G50]",
+  "defs": [
+    "94B40"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35R05",
+  "name": "35R05 PDEs with low regular coefficients and/or low regular data",
+  "code": "35R05",
+  "level": "five",
+  "parent": "35Rxx",
+  "top": "35",
+  "text": "PDEs with low regular coefficients and/or low regular data",
+  "description": "PDEs with low regular coefficients and/or low regular data",
+  "body": "35R05\nPDEs with low regular coefficients and/or low regular data\nPDEs with low regular coefficients and/or low regular data",
+  "defs": [
+    "35R05"
+  ]
+}

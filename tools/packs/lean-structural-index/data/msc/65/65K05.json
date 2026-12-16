@@ -1,0 +1,14 @@
+{
+  "id": "msc:65K05",
+  "name": "65K05 Numerical mathematical programming methods",
+  "code": "65K05",
+  "level": "five",
+  "parent": "65Kxx",
+  "top": "65",
+  "text": "Numerical mathematical programming methods",
+  "description": "Numerical mathematical programming methods [See also 90Cxx]",
+  "body": "65K05\nNumerical mathematical programming methods\nNumerical mathematical programming methods [See also 90Cxx]",
+  "defs": [
+    "65K05"
+  ]
+}

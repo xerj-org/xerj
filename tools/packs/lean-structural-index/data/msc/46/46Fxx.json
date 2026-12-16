@@ -1,0 +1,14 @@
+{
+  "id": "msc:46Fxx",
+  "name": "46Fxx Distributions, generalized functions, distribution spaces",
+  "code": "46Fxx",
+  "level": "three",
+  "parent": "46-XX",
+  "top": "46",
+  "text": "Distributions, generalized functions, distribution spaces",
+  "description": "Distributions, generalized functions, distribution spaces [See also 46T30]",
+  "body": "46Fxx\nDistributions, generalized functions, distribution spaces\nDistributions, generalized functions, distribution spaces [See also 46T30]",
+  "defs": [
+    "46Fxx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:78A10",
+  "name": "78A10 Physical optics",
+  "code": "78A10",
+  "level": "five",
+  "parent": "78Axx",
+  "top": "78",
+  "text": "Physical optics",
+  "description": "Physical optics",
+  "body": "78A10\nPhysical optics\nPhysical optics",
+  "defs": [
+    "78A10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C52",
+  "name": "90C52 Methods of reduced gradient type",
+  "code": "90C52",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Methods of reduced gradient type",
+  "description": "Methods of reduced gradient type",
+  "body": "90C52\nMethods of reduced gradient type\nMethods of reduced gradient type",
+  "defs": [
+    "90C52"
+  ]
+}

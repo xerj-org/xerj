@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J58",
+  "name": "35J58 Boundary value problems for higher-order elliptic systems",
+  "code": "35J58",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Boundary value problems for higher-order elliptic systems",
+  "description": "Boundary value problems for higher-order elliptic systems",
+  "body": "35J58\nBoundary value problems for higher-order elliptic systems\nBoundary value problems for higher-order elliptic systems",
+  "defs": [
+    "35J58"
+  ]
+}

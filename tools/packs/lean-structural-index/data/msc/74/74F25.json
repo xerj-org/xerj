@@ -1,0 +1,14 @@
+{
+  "id": "msc:74F25",
+  "name": "74F25 Chemical and reactive effects in solid mechanics",
+  "code": "74F25",
+  "level": "five",
+  "parent": "74Fxx",
+  "top": "74",
+  "text": "Chemical and reactive effects in solid mechanics",
+  "description": "Chemical and reactive effects in solid mechanics",
+  "body": "74F25\nChemical and reactive effects in solid mechanics\nChemical and reactive effects in solid mechanics",
+  "defs": [
+    "74F25"
+  ]
+}

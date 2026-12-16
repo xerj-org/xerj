@@ -1,0 +1,14 @@
+{
+  "id": "msc:00-02",
+  "name": "00-02 Research exposition (monographs, survey articles) pertaining to mathematics in general",
+  "code": "00-02",
+  "level": "hyphen",
+  "parent": "00-XX",
+  "top": "00",
+  "text": "Research exposition (monographs, survey articles) pertaining to mathematics in general",
+  "description": "Research exposition (monographs, survey articles) pertaining to mathematics in general",
+  "body": "00-02\nResearch exposition (monographs, survey articles) pertaining to mathematics in general\nResearch exposition (monographs, survey articles) pertaining to mathematics in general",
+  "defs": [
+    "00-02"
+  ]
+}

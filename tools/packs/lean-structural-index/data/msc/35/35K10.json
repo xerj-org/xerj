@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K10",
+  "name": "35K10 Second-order parabolic equations",
+  "code": "35K10",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Second-order parabolic equations",
+  "description": "Second-order parabolic equations",
+  "body": "35K10\nSecond-order parabolic equations\nSecond-order parabolic equations",
+  "defs": [
+    "35K10"
+  ]
+}

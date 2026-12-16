@@ -1,0 +1,14 @@
+{
+  "id": "msc:70-03",
+  "name": "70-03 History of mechanics of particles and systems",
+  "code": "70-03",
+  "level": "hyphen",
+  "parent": "70-XX",
+  "top": "70",
+  "text": "History of mechanics of particles and systems",
+  "description": "History of mechanics of particles and systems [Consider also classification numbers from Section 01-XX]",
+  "body": "70-03\nHistory of mechanics of particles and systems\nHistory of mechanics of particles and systems [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "70-03"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:32F99",
+  "name": "32F99 Geometric convexity in several complex variables",
+  "code": "32F99",
+  "level": "five",
+  "parent": "32Fxx",
+  "top": "32",
+  "text": "Geometric convexity in several complex variables",
+  "description": "None of the above, but in this section",
+  "body": "32F99\nGeometric convexity in several complex variables\nNone of the above, but in this section",
+  "defs": [
+    "32F99"
+  ]
+}

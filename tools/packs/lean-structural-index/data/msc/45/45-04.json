@@ -1,0 +1,14 @@
+{
+  "id": "msc:45-04",
+  "name": "45-04 Software, source code, etc. for problems pertaining to integral equations",
+  "code": "45-04",
+  "level": "hyphen",
+  "parent": "45-XX",
+  "top": "45",
+  "text": "Software, source code, etc. for problems pertaining to integral equations",
+  "description": "Software, source code, etc. for problems pertaining to integral equations",
+  "body": "45-04\nSoftware, source code, etc. for problems pertaining to integral equations\nSoftware, source code, etc. for problems pertaining to integral equations",
+  "defs": [
+    "45-04"
+  ]
+}

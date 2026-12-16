@@ -1,0 +1,14 @@
+{
+  "id": "msc:35C15",
+  "name": "35C15 Integral representations of solutions to PDEs",
+  "code": "35C15",
+  "level": "five",
+  "parent": "35Cxx",
+  "top": "35",
+  "text": "Integral representations of solutions to PDEs",
+  "description": "Integral representations of solutions to PDEs",
+  "body": "35C15\nIntegral representations of solutions to PDEs\nIntegral representations of solutions to PDEs",
+  "defs": [
+    "35C15"
+  ]
+}

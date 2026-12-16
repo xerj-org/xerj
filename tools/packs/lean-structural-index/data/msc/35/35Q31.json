@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q31",
+  "name": "35Q31 Euler equations",
+  "code": "35Q31",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "Euler equations",
+  "description": "Euler equations \\{For fluid mechanics, see 76D05, 76D07, 76N10\\}",
+  "body": "35Q31\nEuler equations\nEuler equations \\{For fluid mechanics, see 76D05, 76D07, 76N10\\}",
+  "defs": [
+    "35Q31"
+  ]
+}

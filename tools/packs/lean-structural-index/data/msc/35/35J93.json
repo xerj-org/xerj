@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J93",
+  "name": "35J93 Quasilinear elliptic equations with mean curvature operator",
+  "code": "35J93",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Quasilinear elliptic equations with mean curvature operator",
+  "description": "Quasilinear elliptic equations with mean curvature operator",
+  "body": "35J93\nQuasilinear elliptic equations with mean curvature operator\nQuasilinear elliptic equations with mean curvature operator",
+  "defs": [
+    "35J93"
+  ]
+}

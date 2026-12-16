@@ -1,0 +1,14 @@
+{
+  "id": "msc:03B16",
+  "name": "03B16 Higher-order logic",
+  "code": "03B16",
+  "level": "five",
+  "parent": "03Bxx",
+  "top": "03",
+  "text": "Higher-order logic",
+  "description": "Higher-order logic",
+  "body": "03B16\nHigher-order logic\nHigher-order logic",
+  "defs": [
+    "03B16"
+  ]
+}

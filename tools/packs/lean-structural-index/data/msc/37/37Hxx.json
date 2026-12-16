@@ -1,0 +1,14 @@
+{
+  "id": "msc:37Hxx",
+  "name": "37Hxx Random dynamical systems",
+  "code": "37Hxx",
+  "level": "three",
+  "parent": "37-XX",
+  "top": "37",
+  "text": "Random dynamical systems",
+  "description": "Random dynamical systems [See also 15B52, 34Fxx, 47B80, 70L05, 82C05, 93Exx]",
+  "body": "37Hxx\nRandom dynamical systems\nRandom dynamical systems [See also 15B52, 34Fxx, 47B80, 70L05, 82C05, 93Exx]",
+  "defs": [
+    "37Hxx"
+  ]
+}

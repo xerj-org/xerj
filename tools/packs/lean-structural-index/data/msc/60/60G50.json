@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G50",
+  "name": "60G50 Sums of independent random variables; random walks",
+  "code": "60G50",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "Sums of independent random variables; random walks",
+  "description": "Sums of independent random variables; random walks",
+  "body": "60G50\nSums of independent random variables; random walks\nSums of independent random variables; random walks",
+  "defs": [
+    "60G50"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:19C09",
+  "name": "19C09 Central extensions and Schur multipliers",
+  "code": "19C09",
+  "level": "five",
+  "parent": "19Cxx",
+  "top": "19",
+  "text": "Central extensions and Schur multipliers",
+  "description": "Central extensions and Schur multipliers",
+  "body": "19C09\nCentral extensions and Schur multipliers\nCentral extensions and Schur multipliers",
+  "defs": [
+    "19C09"
+  ]
+}

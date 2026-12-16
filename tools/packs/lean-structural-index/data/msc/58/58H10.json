@@ -1,0 +1,14 @@
+{
+  "id": "msc:58H10",
+  "name": "58H10 Cohomology of classifying spaces for pseudogroup structures (Spencer, Gelfand-Fuks, etc.)",
+  "code": "58H10",
+  "level": "five",
+  "parent": "58Hxx",
+  "top": "58",
+  "text": "Cohomology of classifying spaces for pseudogroup structures (Spencer, Gelfand-Fuks, etc.)",
+  "description": "Cohomology of classifying spaces for pseudogroup structures (Spencer, Gelfand-Fuks, etc.) [See also 57R32]",
+  "body": "58H10\nCohomology of classifying spaces for pseudogroup structures (Spencer, Gelfand-Fuks, etc.)\nCohomology of classifying spaces for pseudogroup structures (Spencer, Gelfand-Fuks, etc.) [See also 57R32]",
+  "defs": [
+    "58H10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:70E99",
+  "name": "70E99 Dynamics of a rigid body and of multibody systems",
+  "code": "70E99",
+  "level": "five",
+  "parent": "70Exx",
+  "top": "70",
+  "text": "Dynamics of a rigid body and of multibody systems",
+  "description": "None of the above, but in this section",
+  "body": "70E99\nDynamics of a rigid body and of multibody systems\nNone of the above, but in this section",
+  "defs": [
+    "70E99"
+  ]
+}

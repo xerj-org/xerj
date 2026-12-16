@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:wellecks/ntptutorial",
+  "name": "ntptutorial",
+  "owner": "wellecks",
+  "full_name": "wellecks/ntptutorial",
+  "repo_url": "https://github.com/wellecks/ntptutorial",
+  "git_url": "https://github.com/wellecks/ntptutorial",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Tutorial on neural theorem proving",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=180",
+  "created_at_text": "created=2023-08-17T23:19:21Z",
+  "updated_at_text": "updated=2026-11-15T13:31:16Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2023-06-10",
+  "revision": "80f56388c1e22004c8e63f6faa5c8d3b23b2e650",
+  "dependencies": [
+    "proofwidgets@0.0.0",
+    "mathlib@0.0.0",
+    "Qq@0.0.0",
+    "aesop@0.0.0",
+    "std@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ntptutorial\nwellecks/ntptutorial\nTutorial on neural theorem proving\nlicense MIT\ntoolchain leanprover/lean4:nightly-2023-06-10\nrepo https://github.com/wellecks/ntptutorial\nkeywords \nmsc \ndependencies proofwidgets@0.0.0 mathlib@0.0.0 Qq@0.0.0 aesop@0.0.0 std@0.0.0\nstars stars=180\nupdated updated=2026-11-15T13:31:16Z",
+  "defs": [
+    "ntptutorial",
+    "wellecks/ntptutorial"
+  ]
+}

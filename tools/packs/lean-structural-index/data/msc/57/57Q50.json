@@ -1,0 +1,14 @@
+{
+  "id": "msc:57Q50",
+  "name": "57Q50 Microbundles and block bundles",
+  "code": "57Q50",
+  "level": "five",
+  "parent": "57Qxx",
+  "top": "57",
+  "text": "Microbundles and block bundles",
+  "description": "Microbundles and block bundles [See also 55R60, 57N55]",
+  "body": "57Q50\nMicrobundles and block bundles\nMicrobundles and block bundles [See also 55R60, 57N55]",
+  "defs": [
+    "57Q50"
+  ]
+}

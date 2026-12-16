@@ -1,0 +1,40 @@
+{
+  "id": "reservoir:mrdouglasny/LGT",
+  "name": "LGT",
+  "owner": "mrdouglasny",
+  "full_name": "mrdouglasny/LGT",
+  "repo_url": "https://github.com/mrdouglasny/lgt",
+  "git_url": "https://github.com/mrdouglasny/lgt",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lattice Gauge Theory in Lean 4 — toward the 2D Yang-Mills mass gap",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=8",
+  "created_at_text": "created=2026-04-11T12:31:25Z",
+  "updated_at_text": "updated=2026-09-06T07:56:10Z",
+  "keywords": [
+    "math",
+    "gauge-theory",
+    "lattice"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.30.0",
+  "revision": "b8793ccf6a51e00e9e2b1685ba191b8626e37137",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "MarkovSemigroups@0.0.0",
+    "GaussianField@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=12",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LGT\nmrdouglasny/LGT\nLattice Gauge Theory in Lean 4 — toward the 2D Yang-Mills mass gap\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.30.0\nrepo https://github.com/mrdouglasny/lgt\nkeywords math gauge-theory lattice\nmsc \ndependencies leanprover-community/mathlib@0.0.0 MarkovSemigroups@0.0.0 GaussianField@0.0.0\nstars stars=8\nupdated updated=2026-09-06T07:56:10Z",
+  "defs": [
+    "LGT",
+    "mrdouglasny/LGT"
+  ]
+}

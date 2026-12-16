@@ -1,0 +1,14 @@
+{
+  "id": "msc:92C32",
+  "name": "92C32 Pathology, pathophysiology",
+  "code": "92C32",
+  "level": "five",
+  "parent": "92Cxx",
+  "top": "92",
+  "text": "Pathology, pathophysiology",
+  "description": "Pathology, pathophysiology",
+  "body": "92C32\nPathology, pathophysiology\nPathology, pathophysiology",
+  "defs": [
+    "92C32"
+  ]
+}

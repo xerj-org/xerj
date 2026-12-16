@@ -1,0 +1,14 @@
+{
+  "id": "msc:57N40",
+  "name": "57N40 Neighborhoods of submanifolds",
+  "code": "57N40",
+  "level": "five",
+  "parent": "57Nxx",
+  "top": "57",
+  "text": "Neighborhoods of submanifolds",
+  "description": "Neighborhoods of submanifolds",
+  "body": "57N40\nNeighborhoods of submanifolds\nNeighborhoods of submanifolds",
+  "defs": [
+    "57N40"
+  ]
+}

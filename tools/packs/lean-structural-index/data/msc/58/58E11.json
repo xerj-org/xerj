@@ -1,0 +1,14 @@
+{
+  "id": "msc:58E11",
+  "name": "58E11 Critical metrics",
+  "code": "58E11",
+  "level": "five",
+  "parent": "58Exx",
+  "top": "58",
+  "text": "Critical metrics",
+  "description": "Critical metrics",
+  "body": "58E11\nCritical metrics\nCritical metrics",
+  "defs": [
+    "58E11"
+  ]
+}

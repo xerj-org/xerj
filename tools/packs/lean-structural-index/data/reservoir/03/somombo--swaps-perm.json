@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:somombo/swaps-perm",
+  "name": "swaps-perm",
+  "owner": "somombo",
+  "full_name": "somombo/swaps-perm",
+  "repo_url": "https://github.com/somombo/swaps-perm",
+  "git_url": "https://github.com/somombo/swaps-perm",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Mathematically defines of permutations of arrays and proves related theorems",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2024-05-08T09:43:15Z",
+  "updated_at_text": "updated=2024-05-28T19:00:41Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.7.0",
+  "revision": "bd51359b6e432a09e3c04f17928455e7af2fe59d",
+  "dependencies": [
+    "std@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "swaps-perm\nsomombo/swaps-perm\nMathematically defines of permutations of arrays and proves related theorems\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.7.0\nrepo https://github.com/somombo/swaps-perm\nkeywords \nmsc \ndependencies std@0.0.0\nstars stars=3\nupdated updated=2024-05-28T19:00:41Z",
+  "defs": [
+    "swaps-perm",
+    "somombo/swaps-perm"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:92D30",
+  "name": "92D30 Epidemiology",
+  "code": "92D30",
+  "level": "five",
+  "parent": "92Dxx",
+  "top": "92",
+  "text": "Epidemiology",
+  "description": "Epidemiology \\{For medical applications, see 92C60\\}",
+  "body": "92D30\nEpidemiology\nEpidemiology \\{For medical applications, see 92C60\\}",
+  "defs": [
+    "92D30"
+  ]
+}

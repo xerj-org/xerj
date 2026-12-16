@@ -1,0 +1,14 @@
+{
+  "id": "msc:11E39",
+  "name": "11E39 Bilinear and Hermitian forms",
+  "code": "11E39",
+  "level": "five",
+  "parent": "11Exx",
+  "top": "11",
+  "text": "Bilinear and Hermitian forms",
+  "description": "Bilinear and Hermitian forms",
+  "body": "11E39\nBilinear and Hermitian forms\nBilinear and Hermitian forms",
+  "defs": [
+    "11E39"
+  ]
+}

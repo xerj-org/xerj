@@ -1,0 +1,14 @@
+{
+  "id": "msc:28A80",
+  "name": "28A80 Fractals",
+  "code": "28A80",
+  "level": "five",
+  "parent": "28Axx",
+  "top": "28",
+  "text": "Fractals",
+  "description": "Fractals [See also 37Fxx]",
+  "body": "28A80\nFractals\nFractals [See also 37Fxx]",
+  "defs": [
+    "28A80"
+  ]
+}

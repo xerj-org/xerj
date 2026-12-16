@@ -1,0 +1,14 @@
+{
+  "id": "msc:19B37",
+  "name": "19B37 Congruence subgroup problems",
+  "code": "19B37",
+  "level": "five",
+  "parent": "19Bxx",
+  "top": "19",
+  "text": "Congruence subgroup problems",
+  "description": "Congruence subgroup problems [See also 20H05]",
+  "body": "19B37\nCongruence subgroup problems\nCongruence subgroup problems [See also 20H05]",
+  "defs": [
+    "19B37"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:31-XX",
+  "name": "31-XX Potential theory",
+  "code": "31-XX",
+  "level": "top",
+  "parent": "",
+  "top": "31",
+  "text": "Potential theory",
+  "description": "Potential theory \\{For probabilistic potential theory, see 60J45\\}",
+  "body": "31-XX\nPotential theory\nPotential theory \\{For probabilistic potential theory, see 60J45\\}",
+  "defs": [
+    "31-XX"
+  ]
+}

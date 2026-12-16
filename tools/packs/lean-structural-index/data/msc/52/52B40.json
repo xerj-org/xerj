@@ -1,0 +1,14 @@
+{
+  "id": "msc:52B40",
+  "name": "52B40 Matroids in convex geometry (realizations in the context of convex polytopes, convexity in combinatorial structures, etc.)",
+  "code": "52B40",
+  "level": "five",
+  "parent": "52Bxx",
+  "top": "52",
+  "text": "Matroids in convex geometry (realizations in the context of convex polytopes, convexity in combinatorial structures, etc.)",
+  "description": "Matroids in convex geometry (realizations in the context of convex polytopes, convexity in combinatorial structures, etc.) [See also 05B35, 52Cxx]",
+  "body": "52B40\nMatroids in convex geometry (realizations in the context of convex polytopes, convexity in combinatorial structures, etc.)\nMatroids in convex geometry (realizations in the context of convex polytopes, convexity in combinatorial structures, etc.) [See also 05B35, 52Cxx]",
+  "defs": [
+    "52B40"
+  ]
+}

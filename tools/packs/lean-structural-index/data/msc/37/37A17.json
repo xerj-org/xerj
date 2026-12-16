@@ -1,0 +1,14 @@
+{
+  "id": "msc:37A17",
+  "name": "37A17 Homogeneous flows",
+  "code": "37A17",
+  "level": "five",
+  "parent": "37Axx",
+  "top": "37",
+  "text": "Homogeneous flows",
+  "description": "Homogeneous flows [See also 22Fxx]",
+  "body": "37A17\nHomogeneous flows\nHomogeneous flows [See also 22Fxx]",
+  "defs": [
+    "37A17"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:32Jxx",
+  "name": "32Jxx Compact analytic spaces",
+  "code": "32Jxx",
+  "level": "three",
+  "parent": "32-XX",
+  "top": "32",
+  "text": "Compact analytic spaces",
+  "description": "Compact analytic spaces \\{For Riemann surfaces, see 14Hxx, 30Fxx; for algebraic theory, see 14Jxx\\}",
+  "body": "32Jxx\nCompact analytic spaces\nCompact analytic spaces \\{For Riemann surfaces, see 14Hxx, 30Fxx; for algebraic theory, see 14Jxx\\}",
+  "defs": [
+    "32Jxx"
+  ]
+}

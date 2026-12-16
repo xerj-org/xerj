@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C78",
+  "name": "05C78 Graph labelling (graceful graphs, bandwidth, etc.)",
+  "code": "05C78",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Graph labelling (graceful graphs, bandwidth, etc.)",
+  "description": "Graph labelling (graceful graphs, bandwidth, etc.)",
+  "body": "05C78\nGraph labelling (graceful graphs, bandwidth, etc.)\nGraph labelling (graceful graphs, bandwidth, etc.)",
+  "defs": [
+    "05C78"
+  ]
+}

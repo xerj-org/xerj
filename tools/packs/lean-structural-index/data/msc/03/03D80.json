@@ -1,0 +1,14 @@
+{
+  "id": "msc:03D80",
+  "name": "03D80 Applications of computability and recursion theory",
+  "code": "03D80",
+  "level": "five",
+  "parent": "03Dxx",
+  "top": "03",
+  "text": "Applications of computability and recursion theory",
+  "description": "Applications of computability and recursion theory",
+  "body": "03D80\nApplications of computability and recursion theory\nApplications of computability and recursion theory",
+  "defs": [
+    "03D80"
+  ]
+}

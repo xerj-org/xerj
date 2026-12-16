@@ -1,0 +1,14 @@
+{
+  "id": "msc:82C10",
+  "name": "82C10 Quantum dynamics and nonequilibrium statistical mechanics (general)",
+  "code": "82C10",
+  "level": "five",
+  "parent": "82Cxx",
+  "top": "82",
+  "text": "Quantum dynamics and nonequilibrium statistical mechanics (general)",
+  "description": "Quantum dynamics and nonequilibrium statistical mechanics (general)",
+  "body": "82C10\nQuantum dynamics and nonequilibrium statistical mechanics (general)\nQuantum dynamics and nonequilibrium statistical mechanics (general)",
+  "defs": [
+    "82C10"
+  ]
+}

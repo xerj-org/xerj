@@ -1,0 +1,14 @@
+{
+  "id": "msc:85A20",
+  "name": "85A20 Planetary atmospheres",
+  "code": "85A20",
+  "level": "five",
+  "parent": "85Axx",
+  "top": "85",
+  "text": "Planetary atmospheres",
+  "description": "Planetary atmospheres",
+  "body": "85A20\nPlanetary atmospheres\nPlanetary atmospheres",
+  "defs": [
+    "85A20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:60J65",
+  "name": "60J65 Brownian motion",
+  "code": "60J65",
+  "level": "five",
+  "parent": "60Jxx",
+  "top": "60",
+  "text": "Brownian motion",
+  "description": "Brownian motion [See also 58J65]",
+  "body": "60J65\nBrownian motion\nBrownian motion [See also 58J65]",
+  "defs": [
+    "60J65"
+  ]
+}

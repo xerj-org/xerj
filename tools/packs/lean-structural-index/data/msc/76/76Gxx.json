@@ -1,0 +1,14 @@
+{
+  "id": "msc:76Gxx",
+  "name": "76Gxx General aerodynamics and subsonic flows",
+  "code": "76Gxx",
+  "level": "three",
+  "parent": "76-XX",
+  "top": "76",
+  "text": "General aerodynamics and subsonic flows",
+  "description": "General aerodynamics and subsonic flows",
+  "body": "76Gxx\nGeneral aerodynamics and subsonic flows\nGeneral aerodynamics and subsonic flows",
+  "defs": [
+    "76Gxx"
+  ]
+}

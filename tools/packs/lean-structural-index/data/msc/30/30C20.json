@@ -1,0 +1,14 @@
+{
+  "id": "msc:30C20",
+  "name": "30C20 Conformal mappings of special domains",
+  "code": "30C20",
+  "level": "five",
+  "parent": "30Cxx",
+  "top": "30",
+  "text": "Conformal mappings of special domains",
+  "description": "Conformal mappings of special domains",
+  "body": "30C20\nConformal mappings of special domains\nConformal mappings of special domains",
+  "defs": [
+    "30C20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:05B25",
+  "name": "05B25 Combinatorial aspects of finite geometries",
+  "code": "05B25",
+  "level": "five",
+  "parent": "05Bxx",
+  "top": "05",
+  "text": "Combinatorial aspects of finite geometries",
+  "description": "Combinatorial aspects of finite geometries [See also 51D20, 51Exx]",
+  "body": "05B25\nCombinatorial aspects of finite geometries\nCombinatorial aspects of finite geometries [See also 51D20, 51Exx]",
+  "defs": [
+    "05B25"
+  ]
+}

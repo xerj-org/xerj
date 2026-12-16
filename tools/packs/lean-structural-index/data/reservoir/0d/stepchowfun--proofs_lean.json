@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:stepchowfun/proofs_lean",
+  "name": "proofs_lean",
+  "owner": "stepchowfun",
+  "full_name": "stepchowfun/proofs_lean",
+  "repo_url": "https://github.com/stepchowfun/proofs",
+  "git_url": "https://github.com/stepchowfun/proofs",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "My personal repository of formally verified mathematics.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=315",
+  "created_at_text": "created=2017-07-04T08:35:13Z",
+  "updated_at_text": "updated=2026-11-19T20:32:11Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "revision": "7275b25f9adcd01891e92ca7648e09b04571e2b9",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "proofs_lean\nstepchowfun/proofs_lean\nMy personal repository of formally verified mathematics.\nlicense MIT\ntoolchain leanprover/lean4:v4.36.0\nrepo https://github.com/stepchowfun/proofs\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=315\nupdated updated=2026-11-19T20:32:11Z",
+  "defs": [
+    "proofs_lean",
+    "stepchowfun/proofs_lean"
+  ]
+}

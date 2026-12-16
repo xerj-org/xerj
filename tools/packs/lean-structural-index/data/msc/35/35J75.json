@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J75",
+  "name": "35J75 Singular elliptic equations",
+  "code": "35J75",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Singular elliptic equations",
+  "description": "Singular elliptic equations",
+  "body": "35J75\nSingular elliptic equations\nSingular elliptic equations",
+  "defs": [
+    "35J75"
+  ]
+}

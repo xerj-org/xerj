@@ -1,0 +1,14 @@
+{
+  "id": "msc:47H04",
+  "name": "47H04 Set-valued operators",
+  "code": "47H04",
+  "level": "five",
+  "parent": "47Hxx",
+  "top": "47",
+  "text": "Set-valued operators",
+  "description": "Set-valued operators [See also 28B20, 54C60, 58C06]",
+  "body": "47H04\nSet-valued operators\nSet-valued operators [See also 28B20, 54C60, 58C06]",
+  "defs": [
+    "47H04"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:57K12",
+  "name": "57K12 Generalized knots (virtual knots, welded knots, quandles, etc.)",
+  "code": "57K12",
+  "level": "five",
+  "parent": "57Kxx",
+  "top": "57",
+  "text": "Generalized knots (virtual knots, welded knots, quandles, etc.)",
+  "description": "Generalized knots (virtual knots, welded knots, quandles, etc.)",
+  "body": "57K12\nGeneralized knots (virtual knots, welded knots, quandles, etc.)\nGeneralized knots (virtual knots, welded knots, quandles, etc.)",
+  "defs": [
+    "57K12"
+  ]
+}

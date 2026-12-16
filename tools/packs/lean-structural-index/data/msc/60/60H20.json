@@ -1,0 +1,14 @@
+{
+  "id": "msc:60H20",
+  "name": "60H20 Stochastic integral equations",
+  "code": "60H20",
+  "level": "five",
+  "parent": "60Hxx",
+  "top": "60",
+  "text": "Stochastic integral equations",
+  "description": "Stochastic integral equations",
+  "body": "60H20\nStochastic integral equations\nStochastic integral equations",
+  "defs": [
+    "60H20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:34D05",
+  "name": "34D05 Asymptotic properties of solutions to ordinary differential equations",
+  "code": "34D05",
+  "level": "five",
+  "parent": "34Dxx",
+  "top": "34",
+  "text": "Asymptotic properties of solutions to ordinary differential equations",
+  "description": "Asymptotic properties of solutions to ordinary differential equations",
+  "body": "34D05\nAsymptotic properties of solutions to ordinary differential equations\nAsymptotic properties of solutions to ordinary differential equations",
+  "defs": [
+    "34D05"
+  ]
+}

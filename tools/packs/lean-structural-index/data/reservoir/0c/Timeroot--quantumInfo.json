@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:Timeroot/quantumInfo",
+  "name": "quantumInfo",
+  "owner": "Timeroot",
+  "full_name": "Timeroot/quantumInfo",
+  "repo_url": "https://github.com/Timeroot/Lean-QuantumInfo",
+  "git_url": "https://github.com/Timeroot/Lean-QuantumInfo",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Quantum information theory in Lean 4",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=152",
+  "created_at_text": "created=2024-04-18T16:13:43Z",
+  "updated_at_text": "updated=2026-11-23T19:18:59Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "56e83a9288a3c616285038748e273b3c0e1a36bf",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "quantumInfo\nTimeroot/quantumInfo\nQuantum information theory in Lean 4\nlicense MIT\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/Timeroot/Lean-QuantumInfo\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=152\nupdated updated=2026-11-23T19:18:59Z",
+  "defs": [
+    "quantumInfo",
+    "Timeroot/quantumInfo"
+  ]
+}

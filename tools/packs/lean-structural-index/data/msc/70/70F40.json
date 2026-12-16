@@ -1,0 +1,14 @@
+{
+  "id": "msc:70F40",
+  "name": "70F40 Problems involving a system of particles with friction",
+  "code": "70F40",
+  "level": "five",
+  "parent": "70Fxx",
+  "top": "70",
+  "text": "Problems involving a system of particles with friction",
+  "description": "Problems involving a system of particles with friction",
+  "body": "70F40\nProblems involving a system of particles with friction\nProblems involving a system of particles with friction",
+  "defs": [
+    "70F40"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:32Nxx",
+  "name": "32Nxx Automorphic functions",
+  "code": "32Nxx",
+  "level": "three",
+  "parent": "32-XX",
+  "top": "32",
+  "text": "Automorphic functions",
+  "description": "Automorphic functions [See also 11Fxx, 20H10, 22E40, 30F35]",
+  "body": "32Nxx\nAutomorphic functions\nAutomorphic functions [See also 11Fxx, 20H10, 22E40, 30F35]",
+  "defs": [
+    "32Nxx"
+  ]
+}

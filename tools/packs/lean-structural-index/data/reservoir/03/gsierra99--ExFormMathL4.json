@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:gsierra99/ExFormMathL4",
+  "name": "ExFormMathL4",
+  "owner": "gsierra99",
+  "full_name": "gsierra99/ExFormMathL4",
+  "repo_url": "https://github.com/gsierra99/ExFormMathL4",
+  "git_url": "https://github.com/gsierra99/ExFormMathL4",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "GPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2024-10-02T09:09:00Z",
+  "updated_at_text": "updated=2026-01-19T17:13:19Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.17.0-rc1",
+  "revision": "37bd7ff50124ca68969a17e5d00f0ad6bac783ef",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ExFormMathL4\ngsierra99/ExFormMathL4\n\nlicense GPL-3.0\ntoolchain leanprover/lean4:v4.17.0-rc1\nrepo https://github.com/gsierra99/ExFormMathL4\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=2\nupdated updated=2026-01-19T17:13:19Z",
+  "defs": [
+    "ExFormMathL4",
+    "gsierra99/ExFormMathL4"
+  ]
+}

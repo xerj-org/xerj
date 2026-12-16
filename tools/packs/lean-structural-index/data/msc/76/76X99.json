@@ -1,0 +1,14 @@
+{
+  "id": "msc:76X99",
+  "name": "76X99 Ionized gas flow in electromagnetic fields; plasmic flow",
+  "code": "76X99",
+  "level": "five",
+  "parent": "76Xxx",
+  "top": "76",
+  "text": "Ionized gas flow in electromagnetic fields; plasmic flow",
+  "description": "None of the above, but in this section",
+  "body": "76X99\nIonized gas flow in electromagnetic fields; plasmic flow\nNone of the above, but in this section",
+  "defs": [
+    "76X99"
+  ]
+}

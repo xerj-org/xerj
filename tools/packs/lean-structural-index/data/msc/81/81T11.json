@@ -1,0 +1,14 @@
+{
+  "id": "msc:81T11",
+  "name": "81T11 Higher spin theories",
+  "code": "81T11",
+  "level": "five",
+  "parent": "81Txx",
+  "top": "81",
+  "text": "Higher spin theories",
+  "description": "Higher spin theories",
+  "body": "81T11\nHigher spin theories\nHigher spin theories",
+  "defs": [
+    "81T11"
+  ]
+}

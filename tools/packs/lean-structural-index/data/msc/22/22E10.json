@@ -1,0 +1,14 @@
+{
+  "id": "msc:22E10",
+  "name": "22E10 General properties and structure of complex Lie groups",
+  "code": "22E10",
+  "level": "five",
+  "parent": "22Exx",
+  "top": "22",
+  "text": "General properties and structure of complex Lie groups",
+  "description": "General properties and structure of complex Lie groups [See also 32M05]",
+  "body": "22E10\nGeneral properties and structure of complex Lie groups\nGeneral properties and structure of complex Lie groups [See also 32M05]",
+  "defs": [
+    "22E10"
+  ]
+}

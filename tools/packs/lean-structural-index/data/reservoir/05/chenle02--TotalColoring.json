@@ -1,0 +1,40 @@
+{
+  "id": "reservoir:chenle02/TotalColoring",
+  "name": "TotalColoring",
+  "owner": "chenle02",
+  "full_name": "chenle02/TotalColoring",
+  "repo_url": "https://github.com/chenle02/total-coloring-lean",
+  "git_url": "https://github.com/chenle02/total-coloring-lean",
+  "default_branch": "main",
+  "homepage": "https://github.com/chenle02/total-coloring-lean",
+  "description": "Lean 4 formalization and certificate checking for total coloring and auxiliary rainbow edge-coloring reductions",
+  "package_license": "Apache-2.0",
+  "version_license": "Apache-2.0",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-07-14T19:28:58Z",
+  "updated_at_text": "updated=2026-11-10T07:14:06Z",
+  "keywords": [
+    "graph-theory",
+    "total-coloring",
+    "edge-coloring",
+    "combinatorics",
+    "formal-verification"
+  ],
+  "version": "0.2.0",
+  "toolchain": "leanprover/lean4:v4.32.0",
+  "revision": "271735fed9fc3baef1c049012f8ab4f2b9261913",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "05",
+  "msc_tag_rule": "keyword:graph-theory",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "TotalColoring\nchenle02/TotalColoring\nLean 4 formalization and certificate checking for total coloring and auxiliary rainbow edge-coloring reductions\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.32.0\nrepo https://github.com/chenle02/total-coloring-lean\nkeywords graph-theory total-coloring edge-coloring combinatorics formal-verification\nmsc 05\ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-11-10T07:14:06Z",
+  "defs": [
+    "TotalColoring",
+    "chenle02/TotalColoring"
+  ]
+}

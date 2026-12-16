@@ -1,0 +1,14 @@
+{
+  "id": "msc:60F25",
+  "name": "60F25 \\(L^p\\)-limit theorems",
+  "code": "60F25",
+  "level": "five",
+  "parent": "60Fxx",
+  "top": "60",
+  "text": "\\(L^p\\)-limit theorems",
+  "description": "\\(L^p\\)-limit theorems",
+  "body": "60F25\n\\(L^p\\)-limit theorems\n\\(L^p\\)-limit theorems",
+  "defs": [
+    "60F25"
+  ]
+}

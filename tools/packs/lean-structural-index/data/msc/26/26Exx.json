@@ -1,0 +1,14 @@
+{
+  "id": "msc:26Exx",
+  "name": "26Exx Miscellaneous topics in real functions",
+  "code": "26Exx",
+  "level": "three",
+  "parent": "26-XX",
+  "top": "26",
+  "text": "Miscellaneous topics in real functions",
+  "description": "Miscellaneous topics in real functions [See also 58Cxx]",
+  "body": "26Exx\nMiscellaneous topics in real functions\nMiscellaneous topics in real functions [See also 58Cxx]",
+  "defs": [
+    "26Exx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:60J22",
+  "name": "60J22 Computational methods in Markov chains",
+  "code": "60J22",
+  "level": "five",
+  "parent": "60Jxx",
+  "top": "60",
+  "text": "Computational methods in Markov chains",
+  "description": "Computational methods in Markov chains [See also 65C40]",
+  "body": "60J22\nComputational methods in Markov chains\nComputational methods in Markov chains [See also 65C40]",
+  "defs": [
+    "60J22"
+  ]
+}

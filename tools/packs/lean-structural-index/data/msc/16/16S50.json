@@ -1,0 +1,14 @@
+{
+  "id": "msc:16S50",
+  "name": "16S50 Endomorphism rings; matrix rings",
+  "code": "16S50",
+  "level": "five",
+  "parent": "16Sxx",
+  "top": "16",
+  "text": "Endomorphism rings; matrix rings",
+  "description": "Endomorphism rings; matrix rings [See also 15-XX]",
+  "body": "16S50\nEndomorphism rings; matrix rings\nEndomorphism rings; matrix rings [See also 15-XX]",
+  "defs": [
+    "16S50"
+  ]
+}

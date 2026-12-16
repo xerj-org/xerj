@@ -1,0 +1,14 @@
+{
+  "id": "msc:80A25",
+  "name": "80A25 Combustion",
+  "code": "80A25",
+  "level": "five",
+  "parent": "80Axx",
+  "top": "80",
+  "text": "Combustion",
+  "description": "Combustion",
+  "body": "80A25\nCombustion\nCombustion",
+  "defs": [
+    "80A25"
+  ]
+}

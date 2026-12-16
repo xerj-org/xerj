@@ -1,0 +1,14 @@
+{
+  "id": "msc:20F06",
+  "name": "20F06 Cancellation theory of groups; application of van Kampen diagrams",
+  "code": "20F06",
+  "level": "five",
+  "parent": "20Fxx",
+  "top": "20",
+  "text": "Cancellation theory of groups; application of van Kampen diagrams",
+  "description": "Cancellation theory of groups; application of van Kampen diagrams [See also 57M05]",
+  "body": "20F06\nCancellation theory of groups; application of van Kampen diagrams\nCancellation theory of groups; application of van Kampen diagrams [See also 57M05]",
+  "defs": [
+    "20F06"
+  ]
+}

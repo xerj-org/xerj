@@ -1,0 +1,14 @@
+{
+  "id": "msc:91B55",
+  "name": "91B55 Economic dynamics",
+  "code": "91B55",
+  "level": "five",
+  "parent": "91Bxx",
+  "top": "91",
+  "text": "Economic dynamics",
+  "description": "Economic dynamics",
+  "body": "91B55\nEconomic dynamics\nEconomic dynamics",
+  "defs": [
+    "91B55"
+  ]
+}

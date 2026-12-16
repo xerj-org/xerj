@@ -1,0 +1,14 @@
+{
+  "id": "msc:32S05",
+  "name": "32S05 Local complex singularities",
+  "code": "32S05",
+  "level": "five",
+  "parent": "32Sxx",
+  "top": "32",
+  "text": "Local complex singularities",
+  "description": "Local complex singularities [See also 14J17]",
+  "body": "32S05\nLocal complex singularities\nLocal complex singularities [See also 14J17]",
+  "defs": [
+    "32S05"
+  ]
+}

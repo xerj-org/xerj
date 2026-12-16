@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L65",
+  "name": "35L65 Hyperbolic conservation laws",
+  "code": "35L65",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "Hyperbolic conservation laws",
+  "description": "Hyperbolic conservation laws",
+  "body": "35L65\nHyperbolic conservation laws\nHyperbolic conservation laws",
+  "defs": [
+    "35L65"
+  ]
+}

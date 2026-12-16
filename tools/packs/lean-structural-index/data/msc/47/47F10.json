@@ -1,0 +1,14 @@
+{
+  "id": "msc:47F10",
+  "name": "47F10 Elliptic operators and their generalizations",
+  "code": "47F10",
+  "level": "five",
+  "parent": "47Fxx",
+  "top": "47",
+  "text": "Elliptic operators and their generalizations",
+  "description": "Elliptic operators and their generalizations \\{For elliptic complexes, see 58J10\\}",
+  "body": "47F10\nElliptic operators and their generalizations\nElliptic operators and their generalizations \\{For elliptic complexes, see 58J10\\}",
+  "defs": [
+    "47F10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:74K05",
+  "name": "74K05 Strings",
+  "code": "74K05",
+  "level": "five",
+  "parent": "74Kxx",
+  "top": "74",
+  "text": "Strings",
+  "description": "Strings",
+  "body": "74K05\nStrings\nStrings",
+  "defs": [
+    "74K05"
+  ]
+}

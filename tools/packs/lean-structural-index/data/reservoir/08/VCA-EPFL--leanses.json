@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:VCA-EPFL/leanses",
+  "name": "leanses",
+  "owner": "VCA-EPFL",
+  "full_name": "VCA-EPFL/leanses",
+  "repo_url": "https://github.com/VCA-EPFL/leanses",
+  "git_url": "https://github.com/VCA-EPFL/leanses",
+  "default_branch": "main",
+  "homepage": "https://vca-epfl.github.io/leanses/",
+  "description": "Lean lens implementation with custom notation.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=21",
+  "created_at_text": "created=2024-03-15T15:33:31Z",
+  "updated_at_text": "updated=2026-10-05T13:42:13Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2025-06-05",
+  "revision": "5573a1bb0353555e18c8987306e587705ed80452",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "leanses\nVCA-EPFL/leanses\nLean lens implementation with custom notation.\nlicense Apache-2.0\ntoolchain leanprover/lean4:nightly-2025-06-05\nrepo https://github.com/VCA-EPFL/leanses\nkeywords \nmsc \ndependencies \nstars stars=21\nupdated updated=2026-10-05T13:42:13Z",
+  "defs": [
+    "leanses",
+    "VCA-EPFL/leanses"
+  ]
+}

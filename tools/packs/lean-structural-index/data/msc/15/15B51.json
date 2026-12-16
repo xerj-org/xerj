@@ -1,0 +1,14 @@
+{
+  "id": "msc:15B51",
+  "name": "15B51 Stochastic matrices",
+  "code": "15B51",
+  "level": "five",
+  "parent": "15Bxx",
+  "top": "15",
+  "text": "Stochastic matrices",
+  "description": "Stochastic matrices",
+  "body": "15B51\nStochastic matrices\nStochastic matrices",
+  "defs": [
+    "15B51"
+  ]
+}

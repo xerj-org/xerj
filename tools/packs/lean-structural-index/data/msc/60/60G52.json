@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G52",
+  "name": "60G52 Stable stochastic processes",
+  "code": "60G52",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "Stable stochastic processes",
+  "description": "Stable stochastic processes",
+  "body": "60G52\nStable stochastic processes\nStable stochastic processes",
+  "defs": [
+    "60G52"
+  ]
+}

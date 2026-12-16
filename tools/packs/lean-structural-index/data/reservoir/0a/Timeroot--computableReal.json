@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:Timeroot/computableReal",
+  "name": "computableReal",
+  "owner": "Timeroot",
+  "full_name": "Timeroot/computableReal",
+  "repo_url": "https://github.com/Timeroot/ComputableReal",
+  "git_url": "https://github.com/Timeroot/ComputableReal",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "computable implementation of real numbers in Lean4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=55",
+  "created_at_text": "created=2024-04-06T17:08:22Z",
+  "updated_at_text": "updated=2026-10-28T00:55:13Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.17.0-rc1",
+  "revision": "61221e0d67648119919bc51b27e693766f48c791",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "computableReal\nTimeroot/computableReal\ncomputable implementation of real numbers in Lean4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.17.0-rc1\nrepo https://github.com/Timeroot/ComputableReal\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=55\nupdated updated=2026-10-28T00:55:13Z",
+  "defs": [
+    "computableReal",
+    "Timeroot/computableReal"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C27",
+  "name": "53C27 Spin and Spin\\({}^c\\) geometry",
+  "code": "53C27",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Spin and Spin\\({}^c\\) geometry",
+  "description": "Spin and Spin\\({}^c\\) geometry",
+  "body": "53C27\nSpin and Spin\\({}^c\\) geometry\nSpin and Spin\\({}^c\\) geometry",
+  "defs": [
+    "53C27"
+  ]
+}

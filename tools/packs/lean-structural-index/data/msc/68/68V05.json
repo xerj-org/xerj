@@ -1,0 +1,14 @@
+{
+  "id": "msc:68V05",
+  "name": "68V05 Computer assisted proofs of proofs-by-exhaustion type",
+  "code": "68V05",
+  "level": "five",
+  "parent": "68Vxx",
+  "top": "68",
+  "text": "Computer assisted proofs of proofs-by-exhaustion type",
+  "description": "Computer assisted proofs of proofs-by-exhaustion type \\{For rigorous numerics, see 65Gxx; for proofs employing automated or interactive theorem provers, see 68V15\\}",
+  "body": "68V05\nComputer assisted proofs of proofs-by-exhaustion type\nComputer assisted proofs of proofs-by-exhaustion type \\{For rigorous numerics, see 65Gxx; for proofs employing automated or interactive theorem provers, see 68V15\\}",
+  "defs": [
+    "68V05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35C09",
+  "name": "35C09 Trigonometric solutions to PDEs",
+  "code": "35C09",
+  "level": "five",
+  "parent": "35Cxx",
+  "top": "35",
+  "text": "Trigonometric solutions to PDEs",
+  "description": "Trigonometric solutions to PDEs",
+  "body": "35C09\nTrigonometric solutions to PDEs\nTrigonometric solutions to PDEs",
+  "defs": [
+    "35C09"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:81R30",
+  "name": "81R30 Coherent states",
+  "code": "81R30",
+  "level": "five",
+  "parent": "81Rxx",
+  "top": "81",
+  "text": "Coherent states",
+  "description": "Coherent states [See also 22E45]; squeezed states in quantum theory [See also 81V80]",
+  "body": "81R30\nCoherent states\nCoherent states [See also 22E45]; squeezed states in quantum theory [See also 81V80]",
+  "defs": [
+    "81R30"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:03G25",
+  "name": "03G25 Other algebras related to logic",
+  "code": "03G25",
+  "level": "five",
+  "parent": "03Gxx",
+  "top": "03",
+  "text": "Other algebras related to logic",
+  "description": "Other algebras related to logic [See also 03F45, 06D20, 06E25, 06F35]",
+  "body": "03G25\nOther algebras related to logic\nOther algebras related to logic [See also 03F45, 06D20, 06E25, 06F35]",
+  "defs": [
+    "03G25"
+  ]
+}

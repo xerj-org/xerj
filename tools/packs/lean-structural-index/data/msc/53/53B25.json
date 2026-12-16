@@ -1,0 +1,14 @@
+{
+  "id": "msc:53B25",
+  "name": "53B25 Local submanifolds",
+  "code": "53B25",
+  "level": "five",
+  "parent": "53Bxx",
+  "top": "53",
+  "text": "Local submanifolds",
+  "description": "Local submanifolds [See also 53C40]",
+  "body": "53B25\nLocal submanifolds\nLocal submanifolds [See also 53C40]",
+  "defs": [
+    "53B25"
+  ]
+}

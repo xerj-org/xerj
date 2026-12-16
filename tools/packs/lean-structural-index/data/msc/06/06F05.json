@@ -1,0 +1,14 @@
+{
+  "id": "msc:06F05",
+  "name": "06F05 Ordered semigroups and monoids",
+  "code": "06F05",
+  "level": "five",
+  "parent": "06Fxx",
+  "top": "06",
+  "text": "Ordered semigroups and monoids",
+  "description": "Ordered semigroups and monoids [See also 20Mxx]",
+  "body": "06F05\nOrdered semigroups and monoids\nOrdered semigroups and monoids [See also 20Mxx]",
+  "defs": [
+    "06F05"
+  ]
+}

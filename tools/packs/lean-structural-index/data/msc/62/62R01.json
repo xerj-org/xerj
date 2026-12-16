@@ -1,0 +1,14 @@
+{
+  "id": "msc:62R01",
+  "name": "62R01 Algebraic statistics",
+  "code": "62R01",
+  "level": "five",
+  "parent": "62Rxx",
+  "top": "62",
+  "text": "Algebraic statistics",
+  "description": "Algebraic statistics",
+  "body": "62R01\nAlgebraic statistics\nAlgebraic statistics",
+  "defs": [
+    "62R01"
+  ]
+}

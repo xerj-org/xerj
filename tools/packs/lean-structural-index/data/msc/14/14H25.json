@@ -1,0 +1,14 @@
+{
+  "id": "msc:14H25",
+  "name": "14H25 Arithmetic ground fields for curves",
+  "code": "14H25",
+  "level": "five",
+  "parent": "14Hxx",
+  "top": "14",
+  "text": "Arithmetic ground fields for curves",
+  "description": "Arithmetic ground fields for curves [See also 11Dxx, 11G05, 14Gxx]",
+  "body": "14H25\nArithmetic ground fields for curves\nArithmetic ground fields for curves [See also 11Dxx, 11G05, 14Gxx]",
+  "defs": [
+    "14H25"
+  ]
+}

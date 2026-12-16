@@ -1,0 +1,14 @@
+{
+  "id": "msc:20E32",
+  "name": "20E32 Simple groups",
+  "code": "20E32",
+  "level": "five",
+  "parent": "20Exx",
+  "top": "20",
+  "text": "Simple groups",
+  "description": "Simple groups [See also 20D05]",
+  "body": "20E32\nSimple groups\nSimple groups [See also 20D05]",
+  "defs": [
+    "20E32"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:74Cxx",
+  "name": "74Cxx Plastic materials, materials of stress-rate and internal-variable type",
+  "code": "74Cxx",
+  "level": "three",
+  "parent": "74-XX",
+  "top": "74",
+  "text": "Plastic materials, materials of stress-rate and internal-variable type",
+  "description": "Plastic materials, materials of stress-rate and internal-variable type",
+  "body": "74Cxx\nPlastic materials, materials of stress-rate and internal-variable type\nPlastic materials, materials of stress-rate and internal-variable type",
+  "defs": [
+    "74Cxx"
+  ]
+}

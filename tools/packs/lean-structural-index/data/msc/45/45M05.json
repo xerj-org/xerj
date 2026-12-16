@@ -1,0 +1,14 @@
+{
+  "id": "msc:45M05",
+  "name": "45M05 Asymptotics of solutions to integral equations",
+  "code": "45M05",
+  "level": "five",
+  "parent": "45Mxx",
+  "top": "45",
+  "text": "Asymptotics of solutions to integral equations",
+  "description": "Asymptotics of solutions to integral equations",
+  "body": "45M05\nAsymptotics of solutions to integral equations\nAsymptotics of solutions to integral equations",
+  "defs": [
+    "45M05"
+  ]
+}

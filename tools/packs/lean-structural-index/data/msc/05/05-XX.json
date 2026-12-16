@@ -1,0 +1,14 @@
+{
+  "id": "msc:05-XX",
+  "name": "05-XX Combinatorics",
+  "code": "05-XX",
+  "level": "top",
+  "parent": "",
+  "top": "05",
+  "text": "Combinatorics",
+  "description": "Combinatorics \\{For finite fields, see 11Txx\\}",
+  "body": "05-XX\nCombinatorics\nCombinatorics \\{For finite fields, see 11Txx\\}",
+  "defs": [
+    "05-XX"
+  ]
+}

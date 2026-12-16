@@ -1,0 +1,14 @@
+{
+  "id": "msc:60H07",
+  "name": "60H07 Stochastic calculus of variations and the Malliavin calculus",
+  "code": "60H07",
+  "level": "five",
+  "parent": "60Hxx",
+  "top": "60",
+  "text": "Stochastic calculus of variations and the Malliavin calculus",
+  "description": "Stochastic calculus of variations and the Malliavin calculus",
+  "body": "60H07\nStochastic calculus of variations and the Malliavin calculus\nStochastic calculus of variations and the Malliavin calculus",
+  "defs": [
+    "60H07"
+  ]
+}

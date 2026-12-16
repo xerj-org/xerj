@@ -1,0 +1,14 @@
+{
+  "id": "msc:58Axx",
+  "name": "58Axx General theory of differentiable manifolds",
+  "code": "58Axx",
+  "level": "three",
+  "parent": "58-XX",
+  "top": "58",
+  "text": "General theory of differentiable manifolds",
+  "description": "General theory of differentiable manifolds [See also 32Cxx]",
+  "body": "58Axx\nGeneral theory of differentiable manifolds\nGeneral theory of differentiable manifolds [See also 32Cxx]",
+  "defs": [
+    "58Axx"
+  ]
+}

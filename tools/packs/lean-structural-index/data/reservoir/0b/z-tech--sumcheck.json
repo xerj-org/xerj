@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:z-tech/sumcheck",
+  "name": "sumcheck",
+  "owner": "z-tech",
+  "full_name": "z-tech/sumcheck",
+  "repo_url": "https://github.com/z-tech/z-lean",
+  "git_url": "https://github.com/z-tech/z-lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=11",
+  "created_at_text": "created=2025-04-29T09:10:55Z",
+  "updated_at_text": "updated=2026-11-18T15:10:53Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "d6202f1fd5d51d001158313e20a66bc26a0be414",
+  "dependencies": [
+    "CompPoly@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "sumcheck\nz-tech/sumcheck\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/z-tech/z-lean\nkeywords \nmsc \ndependencies CompPoly@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=11\nupdated updated=2026-11-18T15:10:53Z",
+  "defs": [
+    "sumcheck",
+    "z-tech/sumcheck"
+  ]
+}

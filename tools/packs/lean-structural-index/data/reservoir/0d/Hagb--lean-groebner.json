@@ -1,0 +1,40 @@
+{
+  "id": "reservoir:Hagb/lean-groebner",
+  "name": "lean-groebner",
+  "owner": "Hagb",
+  "full_name": "Hagb/lean-groebner",
+  "repo_url": "https://github.com/Hagb/lean-groebner",
+  "git_url": "https://github.com/Hagb/lean-groebner",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Lean4 formalization of Gröbner basis (WIP)",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=9",
+  "created_at_text": "created=2023-04-03T14:20:08Z",
+  "updated_at_text": "updated=2025-07-28T19:46:50Z",
+  "keywords": [
+    "groebner-basis"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2023-06-10",
+  "revision": "3b9a7bfe8c009cbc5f9fcbfd55942be67e798a03",
+  "dependencies": [
+    "proofwidgets@0.0.0",
+    "mathlib@0.0.0",
+    "Qq@0.0.0",
+    "aesop@0.0.0",
+    "std@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-groebner\nHagb/lean-groebner\nLean4 formalization of Gröbner basis (WIP)\nlicense Apache-2.0\ntoolchain leanprover/lean4:nightly-2023-06-10\nrepo https://github.com/Hagb/lean-groebner\nkeywords groebner-basis\nmsc \ndependencies proofwidgets@0.0.0 mathlib@0.0.0 Qq@0.0.0 aesop@0.0.0 std@0.0.0\nstars stars=9\nupdated updated=2025-07-28T19:46:50Z",
+  "defs": [
+    "lean-groebner",
+    "Hagb/lean-groebner"
+  ]
+}

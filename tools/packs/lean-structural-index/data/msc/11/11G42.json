@@ -1,0 +1,14 @@
+{
+  "id": "msc:11G42",
+  "name": "11G42 Arithmetic mirror symmetry",
+  "code": "11G42",
+  "level": "five",
+  "parent": "11Gxx",
+  "top": "11",
+  "text": "Arithmetic mirror symmetry",
+  "description": "Arithmetic mirror symmetry [See also 14J33]",
+  "body": "11G42\nArithmetic mirror symmetry\nArithmetic mirror symmetry [See also 14J33]",
+  "defs": [
+    "11G42"
+  ]
+}

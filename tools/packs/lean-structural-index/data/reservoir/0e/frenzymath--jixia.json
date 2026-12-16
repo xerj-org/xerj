@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:frenzymath/jixia",
+  "name": "jixia",
+  "owner": "frenzymath",
+  "full_name": "frenzymath/jixia",
+  "repo_url": "https://github.com/frenzymath/jixia",
+  "git_url": "https://github.com/frenzymath/jixia",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A static analysis tool for Lean 4.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=132",
+  "created_at_text": "created=2024-06-20T12:01:43Z",
+  "updated_at_text": "updated=2026-11-23T19:22:38Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.29.0",
+  "revision": "3a950848e9b89b7be25803f936c6e68edf778851",
+  "dependencies": [
+    "Cli@0.0.0",
+    "metalib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "jixia\nfrenzymath/jixia\nA static analysis tool for Lean 4.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.29.0\nrepo https://github.com/frenzymath/jixia\nkeywords \nmsc \ndependencies Cli@0.0.0 metalib@0.0.0\nstars stars=132\nupdated updated=2026-11-23T19:22:38Z",
+  "defs": [
+    "jixia",
+    "frenzymath/jixia"
+  ]
+}

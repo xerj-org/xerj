@@ -1,0 +1,14 @@
+{
+  "id": "msc:46E22",
+  "name": "46E22 Hilbert spaces with reproducing kernels (= (proper) functional Hilbert spaces, including de Branges-Rovnyak and other structured spaces)",
+  "code": "46E22",
+  "level": "five",
+  "parent": "46Exx",
+  "top": "46",
+  "text": "Hilbert spaces with reproducing kernels (= (proper) functional Hilbert spaces, including de Branges-Rovnyak and other structured spaces)",
+  "description": "Hilbert spaces with reproducing kernels (= (proper) functional Hilbert spaces, including de Branges-Rovnyak and other structured spaces) [See also 47B32]",
+  "body": "46E22\nHilbert spaces with reproducing kernels (= (proper) functional Hilbert spaces, including de Branges-Rovnyak and other structured spaces)\nHilbert spaces with reproducing kernels (= (proper) functional Hilbert spaces, including de Branges-Rovnyak and other structured spaces) [See also 47B32]",
+  "defs": [
+    "46E22"
+  ]
+}

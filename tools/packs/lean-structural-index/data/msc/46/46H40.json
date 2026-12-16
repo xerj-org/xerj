@@ -1,0 +1,14 @@
+{
+  "id": "msc:46H40",
+  "name": "46H40 Automatic continuity",
+  "code": "46H40",
+  "level": "five",
+  "parent": "46Hxx",
+  "top": "46",
+  "text": "Automatic continuity",
+  "description": "Automatic continuity",
+  "body": "46H40\nAutomatic continuity\nAutomatic continuity",
+  "defs": [
+    "46H40"
+  ]
+}

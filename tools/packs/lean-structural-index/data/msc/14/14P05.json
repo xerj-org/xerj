@@ -1,0 +1,14 @@
+{
+  "id": "msc:14P05",
+  "name": "14P05 Real algebraic sets",
+  "code": "14P05",
+  "level": "five",
+  "parent": "14Pxx",
+  "top": "14",
+  "text": "Real algebraic sets",
+  "description": "Real algebraic sets [See also 12D15, 13J30]",
+  "body": "14P05\nReal algebraic sets\nReal algebraic sets [See also 12D15, 13J30]",
+  "defs": [
+    "14P05"
+  ]
+}

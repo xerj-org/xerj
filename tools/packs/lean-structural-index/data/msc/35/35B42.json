@@ -1,0 +1,14 @@
+{
+  "id": "msc:35B42",
+  "name": "35B42 Inertial manifolds",
+  "code": "35B42",
+  "level": "five",
+  "parent": "35Bxx",
+  "top": "35",
+  "text": "Inertial manifolds",
+  "description": "Inertial manifolds [See also 37L25]",
+  "body": "35B42\nInertial manifolds\nInertial manifolds [See also 37L25]",
+  "defs": [
+    "35B42"
+  ]
+}

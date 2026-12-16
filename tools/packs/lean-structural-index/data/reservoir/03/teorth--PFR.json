@@ -1,0 +1,40 @@
+{
+  "id": "reservoir:teorth/PFR",
+  "name": "PFR",
+  "owner": "teorth",
+  "full_name": "teorth/PFR",
+  "repo_url": "https://github.com/teorth/pfr",
+  "git_url": "https://github.com/teorth/pfr",
+  "default_branch": "master",
+  "homepage": "https://teorth.github.io/pfr/",
+  "description": "Repository for formalization of the Polynomial Freiman Ruzsa conjecture (and related results)",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=245",
+  "created_at_text": "created=2023-11-12T23:57:47Z",
+  "updated_at_text": "updated=2026-11-28T14:39:32Z",
+  "keywords": [
+    "math",
+    "additive-combinatorics",
+    "information-theory"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "AddCombi@0.0.0",
+    "checkdecls@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "05",
+  "msc_tag_rule": "keyword:additive-combinatorics",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "PFR\nteorth/PFR\nRepository for formalization of the Polynomial Freiman Ruzsa conjecture (and related results)\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/teorth/pfr\nkeywords math additive-combinatorics information-theory\nmsc 05\ndependencies mathlib@0.0.0 AddCombi@0.0.0 checkdecls@0.0.0\nstars stars=245\nupdated updated=2026-11-28T14:39:32Z",
+  "defs": [
+    "PFR",
+    "teorth/PFR"
+  ]
+}

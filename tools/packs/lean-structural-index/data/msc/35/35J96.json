@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J96",
+  "name": "35J96 Monge-Ampère equations",
+  "code": "35J96",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Monge-Ampère equations",
+  "description": "Monge-Ampère equations \\{For complex Monge-Ampère operators, see 32W20; for parabolic Monge-Ampère equations, see 35K96\\}",
+  "body": "35J96\nMonge-Ampère equations\nMonge-Ampère equations \\{For complex Monge-Ampère operators, see 32W20; for parabolic Monge-Ampère equations, see 35K96\\}",
+  "defs": [
+    "35J96"
+  ]
+}

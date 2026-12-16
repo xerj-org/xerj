@@ -1,0 +1,14 @@
+{
+  "id": "msc:15-04",
+  "name": "15-04 Software, source code, etc. for problems pertaining to linear algebra",
+  "code": "15-04",
+  "level": "hyphen",
+  "parent": "15-XX",
+  "top": "15",
+  "text": "Software, source code, etc. for problems pertaining to linear algebra",
+  "description": "Software, source code, etc. for problems pertaining to linear algebra",
+  "body": "15-04\nSoftware, source code, etc. for problems pertaining to linear algebra\nSoftware, source code, etc. for problems pertaining to linear algebra",
+  "defs": [
+    "15-04"
+  ]
+}

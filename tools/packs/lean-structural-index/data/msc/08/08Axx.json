@@ -1,0 +1,14 @@
+{
+  "id": "msc:08Axx",
+  "name": "08Axx Algebraic structures",
+  "code": "08Axx",
+  "level": "three",
+  "parent": "08-XX",
+  "top": "08",
+  "text": "Algebraic structures",
+  "description": "Algebraic structures [See also 03C05]",
+  "body": "08Axx\nAlgebraic structures\nAlgebraic structures [See also 03C05]",
+  "defs": [
+    "08Axx"
+  ]
+}

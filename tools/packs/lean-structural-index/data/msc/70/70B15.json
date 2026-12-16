@@ -1,0 +1,14 @@
+{
+  "id": "msc:70B15",
+  "name": "70B15 Kinematics of mechanisms and robots",
+  "code": "70B15",
+  "level": "five",
+  "parent": "70Bxx",
+  "top": "70",
+  "text": "Kinematics of mechanisms and robots",
+  "description": "Kinematics of mechanisms and robots [See also 68T40, 70Q05, 93C85]",
+  "body": "70B15\nKinematics of mechanisms and robots\nKinematics of mechanisms and robots [See also 68T40, 70Q05, 93C85]",
+  "defs": [
+    "70B15"
+  ]
+}

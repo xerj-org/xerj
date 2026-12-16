@@ -1,0 +1,14 @@
+{
+  "id": "msc:11J20",
+  "name": "11J20 Inhomogeneous linear forms",
+  "code": "11J20",
+  "level": "five",
+  "parent": "11Jxx",
+  "top": "11",
+  "text": "Inhomogeneous linear forms",
+  "description": "Inhomogeneous linear forms",
+  "body": "11J20\nInhomogeneous linear forms\nInhomogeneous linear forms",
+  "defs": [
+    "11J20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:34K18",
+  "name": "34K18 Bifurcation theory of functional-differential equations",
+  "code": "34K18",
+  "level": "five",
+  "parent": "34Kxx",
+  "top": "34",
+  "text": "Bifurcation theory of functional-differential equations",
+  "description": "Bifurcation theory of functional-differential equations [See also 37Gxx]",
+  "body": "34K18\nBifurcation theory of functional-differential equations\nBifurcation theory of functional-differential equations [See also 37Gxx]",
+  "defs": [
+    "34K18"
+  ]
+}

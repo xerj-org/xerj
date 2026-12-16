@@ -1,0 +1,14 @@
+{
+  "id": "msc:14Q25",
+  "name": "14Q25 Computational algebraic geometry over arithmetic ground fields",
+  "code": "14Q25",
+  "level": "five",
+  "parent": "14Qxx",
+  "top": "14",
+  "text": "Computational algebraic geometry over arithmetic ground fields",
+  "description": "Computational algebraic geometry over arithmetic ground fields [See also 14Gxx, 14H25, 14Kxx]",
+  "body": "14Q25\nComputational algebraic geometry over arithmetic ground fields\nComputational algebraic geometry over arithmetic ground fields [See also 14Gxx, 14H25, 14Kxx]",
+  "defs": [
+    "14Q25"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:leanprover/cslib",
+  "name": "cslib",
+  "owner": "leanprover",
+  "full_name": "leanprover/cslib",
+  "repo_url": "https://github.com/leanprover/cslib",
+  "git_url": "https://github.com/leanprover/cslib",
+  "default_branch": "main",
+  "homepage": "https://www.cslib.io/",
+  "description": "The Lean Computer Science Library (CSLib)",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=864",
+  "created_at_text": "created=2025-06-17T08:59:32Z",
+  "updated_at_text": "updated=2026-11-30T20:10:57Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "474b002d929efccc8256ace5a600d6955a7c8c9e",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "cslib\nleanprover/cslib\nThe Lean Computer Science Library (CSLib)\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/leanprover/cslib\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=864\nupdated updated=2026-11-30T20:10:57Z",
+  "defs": [
+    "cslib",
+    "leanprover/cslib"
+  ]
+}

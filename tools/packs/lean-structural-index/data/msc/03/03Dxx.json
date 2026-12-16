@@ -1,0 +1,14 @@
+{
+  "id": "msc:03Dxx",
+  "name": "03Dxx Computability and recursion theory",
+  "code": "03Dxx",
+  "level": "three",
+  "parent": "03-XX",
+  "top": "03",
+  "text": "Computability and recursion theory",
+  "description": "Computability and recursion theory",
+  "body": "03Dxx\nComputability and recursion theory\nComputability and recursion theory",
+  "defs": [
+    "03Dxx"
+  ]
+}

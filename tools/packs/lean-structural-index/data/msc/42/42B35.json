@@ -1,0 +1,14 @@
+{
+  "id": "msc:42B35",
+  "name": "42B35 Function spaces arising in harmonic analysis",
+  "code": "42B35",
+  "level": "five",
+  "parent": "42Bxx",
+  "top": "42",
+  "text": "Function spaces arising in harmonic analysis",
+  "description": "Function spaces arising in harmonic analysis",
+  "body": "42B35\nFunction spaces arising in harmonic analysis\nFunction spaces arising in harmonic analysis",
+  "defs": [
+    "42B35"
+  ]
+}

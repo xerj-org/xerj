@@ -1,0 +1,14 @@
+{
+  "id": "msc:33C90",
+  "name": "33C90 Applications of hypergeometric functions",
+  "code": "33C90",
+  "level": "five",
+  "parent": "33Cxx",
+  "top": "33",
+  "text": "Applications of hypergeometric functions",
+  "description": "Applications of hypergeometric functions",
+  "body": "33C90\nApplications of hypergeometric functions\nApplications of hypergeometric functions",
+  "defs": [
+    "33C90"
+  ]
+}

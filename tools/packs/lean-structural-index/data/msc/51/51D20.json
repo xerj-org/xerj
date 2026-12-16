@@ -1,0 +1,14 @@
+{
+  "id": "msc:51D20",
+  "name": "51D20 Combinatorial geometries and geometric closure systems",
+  "code": "51D20",
+  "level": "five",
+  "parent": "51Dxx",
+  "top": "51",
+  "text": "Combinatorial geometries and geometric closure systems",
+  "description": "Combinatorial geometries and geometric closure systems [See also 05B25, 05B35]",
+  "body": "51D20\nCombinatorial geometries and geometric closure systems\nCombinatorial geometries and geometric closure systems [See also 05B25, 05B35]",
+  "defs": [
+    "51D20"
+  ]
+}

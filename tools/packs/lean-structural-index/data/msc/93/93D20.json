@@ -1,0 +1,14 @@
+{
+  "id": "msc:93D20",
+  "name": "93D20 Asymptotic stability in control theory",
+  "code": "93D20",
+  "level": "five",
+  "parent": "93Dxx",
+  "top": "93",
+  "text": "Asymptotic stability in control theory",
+  "description": "Asymptotic stability in control theory",
+  "body": "93D20\nAsymptotic stability in control theory\nAsymptotic stability in control theory",
+  "defs": [
+    "93D20"
+  ]
+}

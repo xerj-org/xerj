@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:ImperialCollegeLondon/LAGinLean",
+  "name": "LAGinLean",
+  "owner": "ImperialCollegeLondon",
+  "full_name": "ImperialCollegeLondon/LAGinLean",
+  "repo_url": "https://github.com/ImperialCollegeLondon/LAGinLean2024",
+  "git_url": "https://github.com/ImperialCollegeLondon/LAGinLean2024",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Questions related to Imperial College's Linear Algebra and Groups course running in November and December 2024.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2024-04-13T17:52:30Z",
+  "updated_at_text": "updated=2025-05-29T16:41:12Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.7.0",
+  "revision": "231e568695c48f050bc1bc2d83406af8a982d2f0",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=6",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LAGinLean\nImperialCollegeLondon/LAGinLean\nQuestions related to Imperial College's Linear Algebra and Groups course running in November and December 2024.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.7.0\nrepo https://github.com/ImperialCollegeLondon/LAGinLean2024\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=2\nupdated updated=2025-05-29T16:41:12Z",
+  "defs": [
+    "LAGinLean",
+    "ImperialCollegeLondon/LAGinLean"
+  ]
+}

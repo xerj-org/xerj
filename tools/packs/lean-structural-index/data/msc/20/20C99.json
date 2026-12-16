@@ -1,0 +1,14 @@
+{
+  "id": "msc:20C99",
+  "name": "20C99 Representation theory of groups",
+  "code": "20C99",
+  "level": "five",
+  "parent": "20Cxx",
+  "top": "20",
+  "text": "Representation theory of groups",
+  "description": "None of the above, but in this section",
+  "body": "20C99\nRepresentation theory of groups\nNone of the above, but in this section",
+  "defs": [
+    "20C99"
+  ]
+}

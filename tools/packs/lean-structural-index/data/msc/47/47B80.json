@@ -1,0 +1,14 @@
+{
+  "id": "msc:47B80",
+  "name": "47B80 Random linear operators",
+  "code": "47B80",
+  "level": "five",
+  "parent": "47Bxx",
+  "top": "47",
+  "text": "Random linear operators",
+  "description": "Random linear operators [See also 47H40, 60H25]",
+  "body": "47B80\nRandom linear operators\nRandom linear operators [See also 47H40, 60H25]",
+  "defs": [
+    "47B80"
+  ]
+}

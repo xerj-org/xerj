@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J35",
+  "name": "35J35 Variational methods for higher-order elliptic equations",
+  "code": "35J35",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Variational methods for higher-order elliptic equations",
+  "description": "Variational methods for higher-order elliptic equations",
+  "body": "35J35\nVariational methods for higher-order elliptic equations\nVariational methods for higher-order elliptic equations",
+  "defs": [
+    "35J35"
+  ]
+}

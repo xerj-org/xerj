@@ -1,0 +1,14 @@
+{
+  "id": "msc:11B65",
+  "name": "11B65 Binomial coefficients; factorials; \\(q\\)-identities",
+  "code": "11B65",
+  "level": "five",
+  "parent": "11Bxx",
+  "top": "11",
+  "text": "Binomial coefficients; factorials; \\(q\\)-identities",
+  "description": "Binomial coefficients; factorials; \\(q\\)-identities [See also 05A10, 05A30]",
+  "body": "11B65\nBinomial coefficients; factorials; \\(q\\)-identities\nBinomial coefficients; factorials; \\(q\\)-identities [See also 05A10, 05A30]",
+  "defs": [
+    "11B65"
+  ]
+}

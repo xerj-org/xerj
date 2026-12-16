@@ -1,0 +1,14 @@
+{
+  "id": "msc:68T99",
+  "name": "68T99 Artificial intelligence",
+  "code": "68T99",
+  "level": "five",
+  "parent": "68Txx",
+  "top": "68",
+  "text": "Artificial intelligence",
+  "description": "None of the above, but in this section",
+  "body": "68T99\nArtificial intelligence\nNone of the above, but in this section",
+  "defs": [
+    "68T99"
+  ]
+}

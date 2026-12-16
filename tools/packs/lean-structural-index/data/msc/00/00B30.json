@@ -1,0 +1,14 @@
+{
+  "id": "msc:00B30",
+  "name": "00B30 Festschriften",
+  "code": "00B30",
+  "level": "five",
+  "parent": "00Bxx",
+  "top": "00",
+  "text": "Festschriften",
+  "description": "Festschriften",
+  "body": "00B30\nFestschriften\nFestschriften",
+  "defs": [
+    "00B30"
+  ]
+}

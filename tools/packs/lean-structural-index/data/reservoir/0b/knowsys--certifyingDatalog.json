@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:knowsys/certifyingDatalog",
+  "name": "certifyingDatalog",
+  "owner": "knowsys",
+  "full_name": "knowsys/certifyingDatalog",
+  "repo_url": "https://github.com/knowsys/CertifyingDatalog",
+  "git_url": "https://github.com/knowsys/CertifyingDatalog",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A certified checker for Datalog entailments, written in Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=16",
+  "created_at_text": "created=2023-10-02T21:53:39Z",
+  "updated_at_text": "updated=2026-11-27T09:12:01Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "8828feeb2a55f012eb7bdb89f755b3f341a7a472",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "certifyingDatalog\nknowsys/certifyingDatalog\nA certified checker for Datalog entailments, written in Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/knowsys/CertifyingDatalog\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=16\nupdated updated=2026-11-27T09:12:01Z",
+  "defs": [
+    "certifyingDatalog",
+    "knowsys/certifyingDatalog"
+  ]
+}

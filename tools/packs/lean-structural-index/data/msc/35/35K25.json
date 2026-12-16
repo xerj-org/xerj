@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K25",
+  "name": "35K25 Higher-order parabolic equations",
+  "code": "35K25",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Higher-order parabolic equations",
+  "description": "Higher-order parabolic equations",
+  "body": "35K25\nHigher-order parabolic equations\nHigher-order parabolic equations",
+  "defs": [
+    "35K25"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C92",
+  "name": "05C92 Chemical graph theory",
+  "code": "05C92",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Chemical graph theory",
+  "description": "Chemical graph theory [See also 92E10]",
+  "body": "05C92\nChemical graph theory\nChemical graph theory [See also 92E10]",
+  "defs": [
+    "05C92"
+  ]
+}

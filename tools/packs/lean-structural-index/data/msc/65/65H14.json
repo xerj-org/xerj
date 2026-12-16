@@ -1,0 +1,14 @@
+{
+  "id": "msc:65H14",
+  "name": "65H14 Numerical algebraic geometry",
+  "code": "65H14",
+  "level": "five",
+  "parent": "65Hxx",
+  "top": "65",
+  "text": "Numerical algebraic geometry",
+  "description": "Numerical algebraic geometry",
+  "body": "65H14\nNumerical algebraic geometry\nNumerical algebraic geometry",
+  "defs": [
+    "65H14"
+  ]
+}

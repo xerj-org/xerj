@@ -1,0 +1,14 @@
+{
+  "id": "msc:40E20",
+  "name": "40E20 Tauberian constants",
+  "code": "40E20",
+  "level": "five",
+  "parent": "40Exx",
+  "top": "40",
+  "text": "Tauberian constants",
+  "description": "Tauberian constants",
+  "body": "40E20\nTauberian constants\nTauberian constants",
+  "defs": [
+    "40E20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:51N20",
+  "name": "51N20 Euclidean analytic geometry",
+  "code": "51N20",
+  "level": "five",
+  "parent": "51Nxx",
+  "top": "51",
+  "text": "Euclidean analytic geometry",
+  "description": "Euclidean analytic geometry",
+  "body": "51N20\nEuclidean analytic geometry\nEuclidean analytic geometry",
+  "defs": [
+    "51N20"
+  ]
+}

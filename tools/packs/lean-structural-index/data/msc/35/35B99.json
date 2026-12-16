@@ -1,0 +1,14 @@
+{
+  "id": "msc:35B99",
+  "name": "35B99 Qualitative properties of solutions to partial differential equations",
+  "code": "35B99",
+  "level": "five",
+  "parent": "35Bxx",
+  "top": "35",
+  "text": "Qualitative properties of solutions to partial differential equations",
+  "description": "None of the above, but in this section",
+  "body": "35B99\nQualitative properties of solutions to partial differential equations\nNone of the above, but in this section",
+  "defs": [
+    "35B99"
+  ]
+}

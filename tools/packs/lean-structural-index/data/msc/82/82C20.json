@@ -1,0 +1,14 @@
+{
+  "id": "msc:82C20",
+  "name": "82C20 Dynamic lattice systems (kinetic Ising, etc.) and systems on graphs in time-dependent statistical mechanics",
+  "code": "82C20",
+  "level": "five",
+  "parent": "82Cxx",
+  "top": "82",
+  "text": "Dynamic lattice systems (kinetic Ising, etc.) and systems on graphs in time-dependent statistical mechanics",
+  "description": "Dynamic lattice systems (kinetic Ising, etc.) and systems on graphs in time-dependent statistical mechanics [See also 05Cxx]",
+  "body": "82C20\nDynamic lattice systems (kinetic Ising, etc.) and systems on graphs in time-dependent statistical mechanics\nDynamic lattice systems (kinetic Ising, etc.) and systems on graphs in time-dependent statistical mechanics [See also 05Cxx]",
+  "defs": [
+    "82C20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:74G99",
+  "name": "74G99 Equilibrium (steady-state) problems in solid mechanics",
+  "code": "74G99",
+  "level": "five",
+  "parent": "74Gxx",
+  "top": "74",
+  "text": "Equilibrium (steady-state) problems in solid mechanics",
+  "description": "None of the above, but in this section",
+  "body": "74G99\nEquilibrium (steady-state) problems in solid mechanics\nNone of the above, but in this section",
+  "defs": [
+    "74G99"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:74R05",
+  "name": "74R05 Brittle damage",
+  "code": "74R05",
+  "level": "five",
+  "parent": "74Rxx",
+  "top": "74",
+  "text": "Brittle damage",
+  "description": "Brittle damage",
+  "body": "74R05\nBrittle damage\nBrittle damage",
+  "defs": [
+    "74R05"
+  ]
+}

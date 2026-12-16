@@ -1,0 +1,14 @@
+{
+  "id": "msc:65D18",
+  "name": "65D18 Numerical aspects of computer graphics, image analysis, and computational geometry",
+  "code": "65D18",
+  "level": "five",
+  "parent": "65Dxx",
+  "top": "65",
+  "text": "Numerical aspects of computer graphics, image analysis, and computational geometry",
+  "description": "Numerical aspects of computer graphics, image analysis, and computational geometry [See also 51N05, 68U05]",
+  "body": "65D18\nNumerical aspects of computer graphics, image analysis, and computational geometry\nNumerical aspects of computer graphics, image analysis, and computational geometry [See also 51N05, 68U05]",
+  "defs": [
+    "65D18"
+  ]
+}

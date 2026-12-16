@@ -1,0 +1,14 @@
+{
+  "id": "msc:05A16",
+  "name": "05A16 Asymptotic enumeration",
+  "code": "05A16",
+  "level": "five",
+  "parent": "05Axx",
+  "top": "05",
+  "text": "Asymptotic enumeration",
+  "description": "Asymptotic enumeration",
+  "body": "05A16\nAsymptotic enumeration\nAsymptotic enumeration",
+  "defs": [
+    "05A16"
+  ]
+}

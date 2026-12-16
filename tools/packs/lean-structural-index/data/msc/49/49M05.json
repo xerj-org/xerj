@@ -1,0 +1,14 @@
+{
+  "id": "msc:49M05",
+  "name": "49M05 Numerical methods based on necessary conditions",
+  "code": "49M05",
+  "level": "five",
+  "parent": "49Mxx",
+  "top": "49",
+  "text": "Numerical methods based on necessary conditions",
+  "description": "Numerical methods based on necessary conditions",
+  "body": "49M05\nNumerical methods based on necessary conditions\nNumerical methods based on necessary conditions",
+  "defs": [
+    "49M05"
+  ]
+}

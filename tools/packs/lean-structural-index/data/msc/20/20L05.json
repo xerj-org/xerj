@@ -1,0 +1,14 @@
+{
+  "id": "msc:20L05",
+  "name": "20L05 Groupoids (i.e. small categories in which all morphisms are isomorphisms)",
+  "code": "20L05",
+  "level": "five",
+  "parent": "20Lxx",
+  "top": "20",
+  "text": "Groupoids (i.e. small categories in which all morphisms are isomorphisms)",
+  "description": "Groupoids (i.e. small categories in which all morphisms are isomorphisms) \\{For sets with a single binary operation, see 20N02; for topological groupoids, see 22A22, 58H05\\}",
+  "body": "20L05\nGroupoids (i.e. small categories in which all morphisms are isomorphisms)\nGroupoids (i.e. small categories in which all morphisms are isomorphisms) \\{For sets with a single binary operation, see 20N02; for topological groupoids, see 22A22, 58H05\\}",
+  "defs": [
+    "20L05"
+  ]
+}

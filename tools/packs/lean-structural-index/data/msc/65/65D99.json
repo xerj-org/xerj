@@ -1,0 +1,14 @@
+{
+  "id": "msc:65D99",
+  "name": "65D99 Numerical approximation and computational geometry (primarily algorithms)",
+  "code": "65D99",
+  "level": "five",
+  "parent": "65Dxx",
+  "top": "65",
+  "text": "Numerical approximation and computational geometry (primarily algorithms)",
+  "description": "None of the above, but in this section",
+  "body": "65D99\nNumerical approximation and computational geometry (primarily algorithms)\nNone of the above, but in this section",
+  "defs": [
+    "65D99"
+  ]
+}

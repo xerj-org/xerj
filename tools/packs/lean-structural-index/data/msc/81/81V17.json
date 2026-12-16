@@ -1,0 +1,14 @@
+{
+  "id": "msc:81V17",
+  "name": "81V17 Gravitational interaction in quantum theory",
+  "code": "81V17",
+  "level": "five",
+  "parent": "81Vxx",
+  "top": "81",
+  "text": "Gravitational interaction in quantum theory",
+  "description": "Gravitational interaction in quantum theory [See also 83Cxx, 83Exx]",
+  "body": "81V17\nGravitational interaction in quantum theory\nGravitational interaction in quantum theory [See also 83Cxx, 83Exx]",
+  "defs": [
+    "81V17"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35C20",
+  "name": "35C20 Asymptotic expansions of solutions to PDEs",
+  "code": "35C20",
+  "level": "five",
+  "parent": "35Cxx",
+  "top": "35",
+  "text": "Asymptotic expansions of solutions to PDEs",
+  "description": "Asymptotic expansions of solutions to PDEs",
+  "body": "35C20\nAsymptotic expansions of solutions to PDEs\nAsymptotic expansions of solutions to PDEs",
+  "defs": [
+    "35C20"
+  ]
+}

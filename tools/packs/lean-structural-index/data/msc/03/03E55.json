@@ -1,0 +1,14 @@
+{
+  "id": "msc:03E55",
+  "name": "03E55 Large cardinals",
+  "code": "03E55",
+  "level": "five",
+  "parent": "03Exx",
+  "top": "03",
+  "text": "Large cardinals",
+  "description": "Large cardinals",
+  "body": "03E55\nLarge cardinals\nLarge cardinals",
+  "defs": [
+    "03E55"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:46G20",
+  "name": "46G20 Infinite-dimensional holomorphy",
+  "code": "46G20",
+  "level": "five",
+  "parent": "46Gxx",
+  "top": "46",
+  "text": "Infinite-dimensional holomorphy",
+  "description": "Infinite-dimensional holomorphy [See also 32-XX, 46E50, 46T25, 58B12, 58C10]",
+  "body": "46G20\nInfinite-dimensional holomorphy\nInfinite-dimensional holomorphy [See also 32-XX, 46E50, 46T25, 58B12, 58C10]",
+  "defs": [
+    "46G20"
+  ]
+}

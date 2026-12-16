@@ -1,0 +1,14 @@
+{
+  "id": "msc:14K22",
+  "name": "14K22 Complex multiplication and abelian varieties",
+  "code": "14K22",
+  "level": "five",
+  "parent": "14Kxx",
+  "top": "14",
+  "text": "Complex multiplication and abelian varieties",
+  "description": "Complex multiplication and abelian varieties [See also 11G15]",
+  "body": "14K22\nComplex multiplication and abelian varieties\nComplex multiplication and abelian varieties [See also 11G15]",
+  "defs": [
+    "14K22"
+  ]
+}

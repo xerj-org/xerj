@@ -1,0 +1,14 @@
+{
+  "id": "msc:11R16",
+  "name": "11R16 Cubic and quartic extensions",
+  "code": "11R16",
+  "level": "five",
+  "parent": "11Rxx",
+  "top": "11",
+  "text": "Cubic and quartic extensions",
+  "description": "Cubic and quartic extensions",
+  "body": "11R16\nCubic and quartic extensions\nCubic and quartic extensions",
+  "defs": [
+    "11R16"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:47Axx",
+  "name": "47Axx General theory of linear operators",
+  "code": "47Axx",
+  "level": "three",
+  "parent": "47-XX",
+  "top": "47",
+  "text": "General theory of linear operators",
+  "description": "General theory of linear operators",
+  "body": "47Axx\nGeneral theory of linear operators\nGeneral theory of linear operators",
+  "defs": [
+    "47Axx"
+  ]
+}

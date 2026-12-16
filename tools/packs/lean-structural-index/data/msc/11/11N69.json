@@ -1,0 +1,14 @@
+{
+  "id": "msc:11N69",
+  "name": "11N69 Distribution of integers in special residue classes",
+  "code": "11N69",
+  "level": "five",
+  "parent": "11Nxx",
+  "top": "11",
+  "text": "Distribution of integers in special residue classes",
+  "description": "Distribution of integers in special residue classes",
+  "body": "11N69\nDistribution of integers in special residue classes\nDistribution of integers in special residue classes",
+  "defs": [
+    "11N69"
+  ]
+}

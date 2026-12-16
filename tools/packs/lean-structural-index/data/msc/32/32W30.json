@@ -1,0 +1,14 @@
+{
+  "id": "msc:32W30",
+  "name": "32W30 Heat kernels in several complex variables",
+  "code": "32W30",
+  "level": "five",
+  "parent": "32Wxx",
+  "top": "32",
+  "text": "Heat kernels in several complex variables",
+  "description": "Heat kernels in several complex variables",
+  "body": "32W30\nHeat kernels in several complex variables\nHeat kernels in several complex variables",
+  "defs": [
+    "32W30"
+  ]
+}

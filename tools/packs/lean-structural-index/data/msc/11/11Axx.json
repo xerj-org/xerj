@@ -1,0 +1,14 @@
+{
+  "id": "msc:11Axx",
+  "name": "11Axx Elementary number theory",
+  "code": "11Axx",
+  "level": "three",
+  "parent": "11-XX",
+  "top": "11",
+  "text": "Elementary number theory",
+  "description": "Elementary number theory \\{For analogues in number fields, see 11R04\\}",
+  "body": "11Axx\nElementary number theory\nElementary number theory \\{For analogues in number fields, see 11R04\\}",
+  "defs": [
+    "11Axx"
+  ]
+}

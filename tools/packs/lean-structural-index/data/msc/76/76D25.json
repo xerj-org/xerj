@@ -1,0 +1,14 @@
+{
+  "id": "msc:76D25",
+  "name": "76D25 Wakes and jets",
+  "code": "76D25",
+  "level": "five",
+  "parent": "76Dxx",
+  "top": "76",
+  "text": "Wakes and jets",
+  "description": "Wakes and jets",
+  "body": "76D25\nWakes and jets\nWakes and jets",
+  "defs": [
+    "76D25"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Kxx",
+  "name": "35Kxx Parabolic equations and parabolic systems",
+  "code": "35Kxx",
+  "level": "three",
+  "parent": "35-XX",
+  "top": "35",
+  "text": "Parabolic equations and parabolic systems",
+  "description": "Parabolic equations and parabolic systems \\{For global analysis, analysis on manifolds, see 58J35\\}",
+  "body": "35Kxx\nParabolic equations and parabolic systems\nParabolic equations and parabolic systems \\{For global analysis, analysis on manifolds, see 58J35\\}",
+  "defs": [
+    "35Kxx"
+  ]
+}

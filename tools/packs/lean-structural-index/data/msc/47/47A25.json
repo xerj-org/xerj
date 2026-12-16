@@ -1,0 +1,14 @@
+{
+  "id": "msc:47A25",
+  "name": "47A25 Spectral sets of linear operators",
+  "code": "47A25",
+  "level": "five",
+  "parent": "47Axx",
+  "top": "47",
+  "text": "Spectral sets of linear operators",
+  "description": "Spectral sets of linear operators",
+  "body": "47A25\nSpectral sets of linear operators\nSpectral sets of linear operators",
+  "defs": [
+    "47A25"
+  ]
+}

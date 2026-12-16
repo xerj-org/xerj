@@ -1,0 +1,14 @@
+{
+  "id": "msc:54F45",
+  "name": "54F45 Dimension theory in general topology",
+  "code": "54F45",
+  "level": "five",
+  "parent": "54Fxx",
+  "top": "54",
+  "text": "Dimension theory in general topology",
+  "description": "Dimension theory in general topology [See also 55M10]",
+  "body": "54F45\nDimension theory in general topology\nDimension theory in general topology [See also 55M10]",
+  "defs": [
+    "54F45"
+  ]
+}

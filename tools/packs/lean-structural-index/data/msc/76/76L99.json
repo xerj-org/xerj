@@ -1,0 +1,14 @@
+{
+  "id": "msc:76L99",
+  "name": "76L99 Shock waves and blast waves in fluid mechanics",
+  "code": "76L99",
+  "level": "five",
+  "parent": "76Lxx",
+  "top": "76",
+  "text": "Shock waves and blast waves in fluid mechanics",
+  "description": "None of the above, but in this section",
+  "body": "76L99\nShock waves and blast waves in fluid mechanics\nNone of the above, but in this section",
+  "defs": [
+    "76L99"
+  ]
+}

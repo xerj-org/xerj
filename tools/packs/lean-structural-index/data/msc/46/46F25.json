@@ -1,0 +1,14 @@
+{
+  "id": "msc:46F25",
+  "name": "46F25 Distributions on infinite-dimensional spaces",
+  "code": "46F25",
+  "level": "five",
+  "parent": "46Fxx",
+  "top": "46",
+  "text": "Distributions on infinite-dimensional spaces",
+  "description": "Distributions on infinite-dimensional spaces [See also 58C35]",
+  "body": "46F25\nDistributions on infinite-dimensional spaces\nDistributions on infinite-dimensional spaces [See also 58C35]",
+  "defs": [
+    "46F25"
+  ]
+}

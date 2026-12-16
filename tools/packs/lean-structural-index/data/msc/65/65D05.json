@@ -1,0 +1,14 @@
+{
+  "id": "msc:65D05",
+  "name": "65D05 Numerical interpolation",
+  "code": "65D05",
+  "level": "five",
+  "parent": "65Dxx",
+  "top": "65",
+  "text": "Numerical interpolation",
+  "description": "Numerical interpolation",
+  "body": "65D05\nNumerical interpolation\nNumerical interpolation",
+  "defs": [
+    "65D05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:28A60",
+  "name": "28A60 Measures on Boolean rings, measure algebras",
+  "code": "28A60",
+  "level": "five",
+  "parent": "28Axx",
+  "top": "28",
+  "text": "Measures on Boolean rings, measure algebras",
+  "description": "Measures on Boolean rings, measure algebras [See also 54H10]",
+  "body": "28A60\nMeasures on Boolean rings, measure algebras\nMeasures on Boolean rings, measure algebras [See also 54H10]",
+  "defs": [
+    "28A60"
+  ]
+}

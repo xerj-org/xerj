@@ -1,0 +1,14 @@
+{
+  "id": "msc:20G43",
+  "name": "20G43 Schur and \\(q\\)-Schur algebras",
+  "code": "20G43",
+  "level": "five",
+  "parent": "20Gxx",
+  "top": "20",
+  "text": "Schur and \\(q\\)-Schur algebras",
+  "description": "Schur and \\(q\\)-Schur algebras",
+  "body": "20G43\nSchur and \\(q\\)-Schur algebras\nSchur and \\(q\\)-Schur algebras",
+  "defs": [
+    "20G43"
+  ]
+}

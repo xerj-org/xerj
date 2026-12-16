@@ -1,0 +1,14 @@
+{
+  "id": "msc:13P10",
+  "name": "13P10 Gröbner bases; other bases for ideals and modules (e.g., Janet and border bases)",
+  "code": "13P10",
+  "level": "five",
+  "parent": "13Pxx",
+  "top": "13",
+  "text": "Gröbner bases; other bases for ideals and modules (e.g., Janet and border bases)",
+  "description": "Gröbner bases; other bases for ideals and modules (e.g., Janet and border bases)",
+  "body": "13P10\nGröbner bases; other bases for ideals and modules (e.g., Janet and border bases)\nGröbner bases; other bases for ideals and modules (e.g., Janet and border bases)",
+  "defs": [
+    "13P10"
+  ]
+}

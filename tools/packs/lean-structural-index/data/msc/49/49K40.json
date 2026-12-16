@@ -1,0 +1,14 @@
+{
+  "id": "msc:49K40",
+  "name": "49K40 Sensitivity, stability, well-posedness",
+  "code": "49K40",
+  "level": "five",
+  "parent": "49Kxx",
+  "top": "49",
+  "text": "Sensitivity, stability, well-posedness",
+  "description": "Sensitivity, stability, well-posedness [See also 90C31]",
+  "body": "49K40\nSensitivity, stability, well-posedness\nSensitivity, stability, well-posedness [See also 90C31]",
+  "defs": [
+    "49K40"
+  ]
+}

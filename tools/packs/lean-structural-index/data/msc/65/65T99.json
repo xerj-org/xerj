@@ -1,0 +1,14 @@
+{
+  "id": "msc:65T99",
+  "name": "65T99 Numerical methods in Fourier analysis",
+  "code": "65T99",
+  "level": "five",
+  "parent": "65Txx",
+  "top": "65",
+  "text": "Numerical methods in Fourier analysis",
+  "description": "None of the above, but in this section",
+  "body": "65T99\nNumerical methods in Fourier analysis\nNone of the above, but in this section",
+  "defs": [
+    "65T99"
+  ]
+}

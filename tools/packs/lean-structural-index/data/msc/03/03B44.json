@@ -1,0 +1,14 @@
+{
+  "id": "msc:03B44",
+  "name": "03B44 Temporal logic",
+  "code": "03B44",
+  "level": "five",
+  "parent": "03Bxx",
+  "top": "03",
+  "text": "Temporal logic",
+  "description": "Temporal logic",
+  "body": "03B44\nTemporal logic\nTemporal logic",
+  "defs": [
+    "03B44"
+  ]
+}

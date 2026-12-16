@@ -1,0 +1,14 @@
+{
+  "id": "msc:68W35",
+  "name": "68W35 Hardware implementations of nonnumerical algorithms (VLSI algorithms, etc.)",
+  "code": "68W35",
+  "level": "five",
+  "parent": "68Wxx",
+  "top": "68",
+  "text": "Hardware implementations of nonnumerical algorithms (VLSI algorithms, etc.)",
+  "description": "Hardware implementations of nonnumerical algorithms (VLSI algorithms, etc.) [See also 68M07]",
+  "body": "68W35\nHardware implementations of nonnumerical algorithms (VLSI algorithms, etc.)\nHardware implementations of nonnumerical algorithms (VLSI algorithms, etc.) [See also 68M07]",
+  "defs": [
+    "68W35"
+  ]
+}

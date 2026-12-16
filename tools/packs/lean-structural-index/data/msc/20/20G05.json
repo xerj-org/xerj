@@ -1,0 +1,14 @@
+{
+  "id": "msc:20G05",
+  "name": "20G05 Representation theory for linear algebraic groups",
+  "code": "20G05",
+  "level": "five",
+  "parent": "20Gxx",
+  "top": "20",
+  "text": "Representation theory for linear algebraic groups",
+  "description": "Representation theory for linear algebraic groups",
+  "body": "20G05\nRepresentation theory for linear algebraic groups\nRepresentation theory for linear algebraic groups",
+  "defs": [
+    "20G05"
+  ]
+}

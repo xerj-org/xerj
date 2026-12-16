@@ -1,0 +1,14 @@
+{
+  "id": "msc:70F10",
+  "name": "70F10 \\(n\\)-body problems",
+  "code": "70F10",
+  "level": "five",
+  "parent": "70Fxx",
+  "top": "70",
+  "text": "\\(n\\)-body problems",
+  "description": "\\(n\\)-body problems",
+  "body": "70F10\n\\(n\\)-body problems\n\\(n\\)-body problems",
+  "defs": [
+    "70F10"
+  ]
+}

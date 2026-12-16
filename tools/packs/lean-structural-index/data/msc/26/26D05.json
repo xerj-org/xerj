@@ -1,0 +1,14 @@
+{
+  "id": "msc:26D05",
+  "name": "26D05 Inequalities for trigonometric functions and polynomials",
+  "code": "26D05",
+  "level": "five",
+  "parent": "26Dxx",
+  "top": "26",
+  "text": "Inequalities for trigonometric functions and polynomials",
+  "description": "Inequalities for trigonometric functions and polynomials",
+  "body": "26D05\nInequalities for trigonometric functions and polynomials\nInequalities for trigonometric functions and polynomials",
+  "defs": [
+    "26D05"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:kebekus/VD",
+  "name": "VD",
+  "owner": "kebekus",
+  "full_name": "kebekus/VD",
+  "repo_url": "https://github.com/kebekus/ProjectVD",
+  "git_url": "https://github.com/kebekus/ProjectVD",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Formalizing Value Distribution Theory",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=11",
+  "created_at_text": "created=2025-01-08T14:29:47Z",
+  "updated_at_text": "updated=2026-11-30T15:11:19Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "256d74cbb08269bb7122fbd08784b6932ae51205",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "VD\nkebekus/VD\nFormalizing Value Distribution Theory\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/kebekus/ProjectVD\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=11\nupdated updated=2026-11-30T15:11:19Z",
+  "defs": [
+    "VD",
+    "kebekus/VD"
+  ]
+}

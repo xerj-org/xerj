@@ -1,0 +1,14 @@
+{
+  "id": "msc:58J53",
+  "name": "58J53 Isospectrality",
+  "code": "58J53",
+  "level": "five",
+  "parent": "58Jxx",
+  "top": "58",
+  "text": "Isospectrality",
+  "description": "Isospectrality",
+  "body": "58J53\nIsospectrality\nIsospectrality",
+  "defs": [
+    "58J53"
+  ]
+}

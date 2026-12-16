@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:argumentcomputer/OpenSSL.lean",
+  "name": "OpenSSL.lean",
+  "owner": "argumentcomputer",
+  "full_name": "argumentcomputer/OpenSSL.lean",
+  "repo_url": "https://github.com/argumentcomputer/OpenSSL.lean",
+  "git_url": "https://github.com/argumentcomputer/OpenSSL.lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "OpenSSL bindings for Lean",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2021-11-29T16:21:28Z",
+  "updated_at_text": "updated=2023-05-19T22:56:09Z",
+  "keywords": [
+    "openssl",
+    "openssl-bindings"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2022-09-11",
+  "revision": "7187dab2f60097194167dbfa5afd862c276f4cd7",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "OpenSSL.lean\nargumentcomputer/OpenSSL.lean\nOpenSSL bindings for Lean\nlicense MIT\ntoolchain leanprover/lean4:nightly-2022-09-11\nrepo https://github.com/argumentcomputer/OpenSSL.lean\nkeywords openssl openssl-bindings\nmsc \ndependencies \nstars stars=4\nupdated updated=2023-05-19T22:56:09Z",
+  "defs": [
+    "OpenSSL.lean",
+    "argumentcomputer/OpenSSL.lean"
+  ]
+}

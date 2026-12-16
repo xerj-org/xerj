@@ -1,0 +1,14 @@
+{
+  "id": "msc:68U05",
+  "name": "68U05 Computer graphics; computational geometry (digital and algorithmic aspects)",
+  "code": "68U05",
+  "level": "five",
+  "parent": "68Uxx",
+  "top": "68",
+  "text": "Computer graphics; computational geometry (digital and algorithmic aspects)",
+  "description": "Computer graphics; computational geometry (digital and algorithmic aspects) \\{For methods of numerical mathematics, see 65D18\\}",
+  "body": "68U05\nComputer graphics; computational geometry (digital and algorithmic aspects)\nComputer graphics; computational geometry (digital and algorithmic aspects) \\{For methods of numerical mathematics, see 65D18\\}",
+  "defs": [
+    "68U05"
+  ]
+}

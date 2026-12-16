@@ -1,0 +1,14 @@
+{
+  "id": "msc:35B60",
+  "name": "35B60 Continuation and prolongation of solutions to PDEs",
+  "code": "35B60",
+  "level": "five",
+  "parent": "35Bxx",
+  "top": "35",
+  "text": "Continuation and prolongation of solutions to PDEs",
+  "description": "Continuation and prolongation of solutions to PDEs [See also 58A15, 58A17, 58Hxx]",
+  "body": "35B60\nContinuation and prolongation of solutions to PDEs\nContinuation and prolongation of solutions to PDEs [See also 58A15, 58A17, 58Hxx]",
+  "defs": [
+    "35B60"
+  ]
+}

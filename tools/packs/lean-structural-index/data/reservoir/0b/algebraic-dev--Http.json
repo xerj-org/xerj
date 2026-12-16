@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:algebraic-dev/Http",
+  "name": "Http",
+  "owner": "algebraic-dev",
+  "full_name": "algebraic-dev/Http",
+  "repo_url": "https://github.com/algebraic-dev/http",
+  "git_url": "https://github.com/algebraic-dev/http",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "🌐 | HTTP primitives for Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=57",
+  "created_at_text": "created=2023-12-13T16:45:25Z",
+  "updated_at_text": "updated=2026-10-29T09:14:22Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.8.0",
+  "revision": "49de3c39d2161cafeb90266fc9f7cd9e132c7278",
+  "dependencies": [
+    "CaseInsensitive@0.0.0",
+    "alloy@0.0.0",
+    "LibUV@0.0.0",
+    "Parse@0.0.0",
+    "Time@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Http\nalgebraic-dev/Http\n🌐 | HTTP primitives for Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.8.0\nrepo https://github.com/algebraic-dev/http\nkeywords \nmsc \ndependencies CaseInsensitive@0.0.0 alloy@0.0.0 LibUV@0.0.0 Parse@0.0.0 Time@0.0.0\nstars stars=57\nupdated updated=2026-10-29T09:14:22Z",
+  "defs": [
+    "Http",
+    "algebraic-dev/Http"
+  ]
+}

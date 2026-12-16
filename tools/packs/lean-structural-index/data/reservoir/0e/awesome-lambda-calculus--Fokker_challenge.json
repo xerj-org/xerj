@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:awesome-lambda-calculus/Fokker_challenge",
+  "name": "Fokker_challenge",
+  "owner": "awesome-lambda-calculus",
+  "full_name": "awesome-lambda-calculus/Fokker_challenge",
+  "repo_url": "https://github.com/awesome-lambda-calculus/smallest-one-point-basis",
+  "git_url": "https://github.com/awesome-lambda-calculus/smallest-one-point-basis",
+  "default_branch": "main",
+  "homepage": "https://awesome-lambda-calculus.github.io/smallest-one-point-basis",
+  "description": "Verify the smallest one-point basis for untyped lambda calculus",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-06-11T01:07:56Z",
+  "updated_at_text": "updated=2026-11-20T04:45:28Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "revision": "12cd18ed9850227e8d9e004cae87a1e38925cd83",
+  "dependencies": [
+    "cslib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=9",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Fokker_challenge\nawesome-lambda-calculus/Fokker_challenge\nVerify the smallest one-point basis for untyped lambda calculus\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.36.0\nrepo https://github.com/awesome-lambda-calculus/smallest-one-point-basis\nkeywords \nmsc \ndependencies cslib@0.0.0\nstars stars=2\nupdated updated=2026-11-20T04:45:28Z",
+  "defs": [
+    "Fokker_challenge",
+    "awesome-lambda-calculus/Fokker_challenge"
+  ]
+}

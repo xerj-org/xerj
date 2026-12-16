@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:proofs-and-programs/PfsProgs25",
+  "name": "PfsProgs25",
+  "owner": "proofs-and-programs",
+  "full_name": "proofs-and-programs/PfsProgs25",
+  "repo_url": "https://github.com/proofs-and-programs/proofs-and-programs-25",
+  "git_url": "https://github.com/proofs-and-programs/proofs-and-programs-25",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Code for the course \"Proofs and Programs\", January 2025, IISc",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=12",
+  "created_at_text": "created=2024-12-31T00:48:55Z",
+  "updated_at_text": "updated=2026-03-18T09:49:41Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.19.0-rc3",
+  "revision": "81d349ce35a4e521cced5855e9ba0e710dff6895",
+  "dependencies": [
+    "LeanAideTools@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "PfsProgs25\nproofs-and-programs/PfsProgs25\nCode for the course \"Proofs and Programs\", January 2025, IISc\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.19.0-rc3\nrepo https://github.com/proofs-and-programs/proofs-and-programs-25\nkeywords \nmsc \ndependencies LeanAideTools@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=12\nupdated updated=2026-03-18T09:49:41Z",
+  "defs": [
+    "PfsProgs25",
+    "proofs-and-programs/PfsProgs25"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C20",
+  "name": "53C20 Global Riemannian geometry, including pinching",
+  "code": "53C20",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Global Riemannian geometry, including pinching",
+  "description": "Global Riemannian geometry, including pinching [See also 31C12, 58B20]",
+  "body": "53C20\nGlobal Riemannian geometry, including pinching\nGlobal Riemannian geometry, including pinching [See also 31C12, 58B20]",
+  "defs": [
+    "53C20"
+  ]
+}

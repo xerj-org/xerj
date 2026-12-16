@@ -1,0 +1,14 @@
+{
+  "id": "msc:34G10",
+  "name": "34G10 Linear differential equations in abstract spaces",
+  "code": "34G10",
+  "level": "five",
+  "parent": "34Gxx",
+  "top": "34",
+  "text": "Linear differential equations in abstract spaces",
+  "description": "Linear differential equations in abstract spaces [See also 47D06, 47D09]",
+  "body": "34G10\nLinear differential equations in abstract spaces\nLinear differential equations in abstract spaces [See also 47D06, 47D09]",
+  "defs": [
+    "34G10"
+  ]
+}

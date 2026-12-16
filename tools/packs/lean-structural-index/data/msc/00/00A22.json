@@ -1,0 +1,14 @@
+{
+  "id": "msc:00A22",
+  "name": "00A22 Formularies",
+  "code": "00A22",
+  "level": "five",
+  "parent": "00Axx",
+  "top": "00",
+  "text": "Formularies",
+  "description": "Formularies",
+  "body": "00A22\nFormularies\nFormularies",
+  "defs": [
+    "00A22"
+  ]
+}

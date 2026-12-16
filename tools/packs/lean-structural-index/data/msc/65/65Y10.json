@@ -1,0 +1,14 @@
+{
+  "id": "msc:65Y10",
+  "name": "65Y10 Numerical algorithms for specific classes of architectures",
+  "code": "65Y10",
+  "level": "five",
+  "parent": "65Yxx",
+  "top": "65",
+  "text": "Numerical algorithms for specific classes of architectures",
+  "description": "Numerical algorithms for specific classes of architectures",
+  "body": "65Y10\nNumerical algorithms for specific classes of architectures\nNumerical algorithms for specific classes of architectures",
+  "defs": [
+    "65Y10"
+  ]
+}

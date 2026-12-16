@@ -1,0 +1,14 @@
+{
+  "id": "msc:11F20",
+  "name": "11F20 Dedekind eta function, Dedekind sums",
+  "code": "11F20",
+  "level": "five",
+  "parent": "11Fxx",
+  "top": "11",
+  "text": "Dedekind eta function, Dedekind sums",
+  "description": "Dedekind eta function, Dedekind sums",
+  "body": "11F20\nDedekind eta function, Dedekind sums\nDedekind eta function, Dedekind sums",
+  "defs": [
+    "11F20"
+  ]
+}

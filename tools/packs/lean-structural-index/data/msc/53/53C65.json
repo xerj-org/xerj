@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C65",
+  "name": "53C65 Integral geometry",
+  "code": "53C65",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Integral geometry",
+  "description": "Integral geometry [See also 52A22, 60D05]; differential forms, currents, etc. [See mainly 58Axx]",
+  "body": "53C65\nIntegral geometry\nIntegral geometry [See also 52A22, 60D05]; differential forms, currents, etc. [See mainly 58Axx]",
+  "defs": [
+    "53C65"
+  ]
+}

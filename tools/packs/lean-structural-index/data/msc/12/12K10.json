@@ -1,0 +1,14 @@
+{
+  "id": "msc:12K10",
+  "name": "12K10 Semifields",
+  "code": "12K10",
+  "level": "five",
+  "parent": "12Kxx",
+  "top": "12",
+  "text": "Semifields",
+  "description": "Semifields [See also 16Y60]",
+  "body": "12K10\nSemifields\nSemifields [See also 16Y60]",
+  "defs": [
+    "12K10"
+  ]
+}

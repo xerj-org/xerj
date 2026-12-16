@@ -1,0 +1,14 @@
+{
+  "id": "msc:35C11",
+  "name": "35C11 Polynomial solutions to PDEs",
+  "code": "35C11",
+  "level": "five",
+  "parent": "35Cxx",
+  "top": "35",
+  "text": "Polynomial solutions to PDEs",
+  "description": "Polynomial solutions to PDEs",
+  "body": "35C11\nPolynomial solutions to PDEs\nPolynomial solutions to PDEs",
+  "defs": [
+    "35C11"
+  ]
+}

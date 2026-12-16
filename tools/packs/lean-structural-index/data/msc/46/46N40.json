@@ -1,0 +1,14 @@
+{
+  "id": "msc:46N40",
+  "name": "46N40 Applications of functional analysis in numerical analysis",
+  "code": "46N40",
+  "level": "five",
+  "parent": "46Nxx",
+  "top": "46",
+  "text": "Applications of functional analysis in numerical analysis",
+  "description": "Applications of functional analysis in numerical analysis [See also 65Jxx]",
+  "body": "46N40\nApplications of functional analysis in numerical analysis\nApplications of functional analysis in numerical analysis [See also 65Jxx]",
+  "defs": [
+    "46N40"
+  ]
+}

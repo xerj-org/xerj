@@ -1,0 +1,14 @@
+{
+  "id": "msc:62B11",
+  "name": "62B11 Information geometry (statistical aspects)",
+  "code": "62B11",
+  "level": "five",
+  "parent": "62Bxx",
+  "top": "62",
+  "text": "Information geometry (statistical aspects)",
+  "description": "Information geometry (statistical aspects) \\{For differential geometric aspects, see 53B12\\}",
+  "body": "62B11\nInformation geometry (statistical aspects)\nInformation geometry (statistical aspects) \\{For differential geometric aspects, see 53B12\\}",
+  "defs": [
+    "62B11"
+  ]
+}

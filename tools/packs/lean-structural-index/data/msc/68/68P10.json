@@ -1,0 +1,14 @@
+{
+  "id": "msc:68P10",
+  "name": "68P10 Searching and sorting",
+  "code": "68P10",
+  "level": "five",
+  "parent": "68Pxx",
+  "top": "68",
+  "text": "Searching and sorting",
+  "description": "Searching and sorting",
+  "body": "68P10\nSearching and sorting\nSearching and sorting",
+  "defs": [
+    "68P10"
+  ]
+}

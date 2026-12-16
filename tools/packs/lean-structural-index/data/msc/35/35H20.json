@@ -1,0 +1,14 @@
+{
+  "id": "msc:35H20",
+  "name": "35H20 Subelliptic equations",
+  "code": "35H20",
+  "level": "five",
+  "parent": "35Hxx",
+  "top": "35",
+  "text": "Subelliptic equations",
+  "description": "Subelliptic equations",
+  "body": "35H20\nSubelliptic equations\nSubelliptic equations",
+  "defs": [
+    "35H20"
+  ]
+}

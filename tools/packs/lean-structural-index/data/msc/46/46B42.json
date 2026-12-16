@@ -1,0 +1,14 @@
+{
+  "id": "msc:46B42",
+  "name": "46B42 Banach lattices",
+  "code": "46B42",
+  "level": "five",
+  "parent": "46Bxx",
+  "top": "46",
+  "text": "Banach lattices",
+  "description": "Banach lattices [See also 46A40, 46B40]",
+  "body": "46B42\nBanach lattices\nBanach lattices [See also 46A40, 46B40]",
+  "defs": [
+    "46B42"
+  ]
+}

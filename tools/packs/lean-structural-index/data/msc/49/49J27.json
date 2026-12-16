@@ -1,0 +1,14 @@
+{
+  "id": "msc:49J27",
+  "name": "49J27 Existence theories for problems in abstract spaces",
+  "code": "49J27",
+  "level": "five",
+  "parent": "49Jxx",
+  "top": "49",
+  "text": "Existence theories for problems in abstract spaces",
+  "description": "Existence theories for problems in abstract spaces [See also 90C48, 93C25]",
+  "body": "49J27\nExistence theories for problems in abstract spaces\nExistence theories for problems in abstract spaces [See also 90C48, 93C25]",
+  "defs": [
+    "49J27"
+  ]
+}

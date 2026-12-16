@@ -1,0 +1,14 @@
+{
+  "id": "msc:40-01",
+  "name": "40-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to sequences, series, summability",
+  "code": "40-01",
+  "level": "hyphen",
+  "parent": "40-XX",
+  "top": "40",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to sequences, series, summability",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to sequences, series, summability",
+  "body": "40-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to sequences, series, summability\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to sequences, series, summability",
+  "defs": [
+    "40-01"
+  ]
+}

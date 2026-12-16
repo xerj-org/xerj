@@ -1,0 +1,14 @@
+{
+  "id": "msc:65F05",
+  "name": "65F05 Direct numerical methods for linear systems and matrix inversion",
+  "code": "65F05",
+  "level": "five",
+  "parent": "65Fxx",
+  "top": "65",
+  "text": "Direct numerical methods for linear systems and matrix inversion",
+  "description": "Direct numerical methods for linear systems and matrix inversion",
+  "body": "65F05\nDirect numerical methods for linear systems and matrix inversion\nDirect numerical methods for linear systems and matrix inversion",
+  "defs": [
+    "65F05"
+  ]
+}

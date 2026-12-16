@@ -1,0 +1,14 @@
+{
+  "id": "msc:82B35",
+  "name": "82B35 Irreversible thermodynamics, including Onsager-Machlup theory",
+  "code": "82B35",
+  "level": "five",
+  "parent": "82Bxx",
+  "top": "82",
+  "text": "Irreversible thermodynamics, including Onsager-Machlup theory",
+  "description": "Irreversible thermodynamics, including Onsager-Machlup theory [See also 92E20]",
+  "body": "82B35\nIrreversible thermodynamics, including Onsager-Machlup theory\nIrreversible thermodynamics, including Onsager-Machlup theory [See also 92E20]",
+  "defs": [
+    "82B35"
+  ]
+}

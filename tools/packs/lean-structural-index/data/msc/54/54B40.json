@@ -1,0 +1,14 @@
+{
+  "id": "msc:54B40",
+  "name": "54B40 Presheaves and sheaves in general topology",
+  "code": "54B40",
+  "level": "five",
+  "parent": "54Bxx",
+  "top": "54",
+  "text": "Presheaves and sheaves in general topology",
+  "description": "Presheaves and sheaves in general topology [See also 18F20]",
+  "body": "54B40\nPresheaves and sheaves in general topology\nPresheaves and sheaves in general topology [See also 18F20]",
+  "defs": [
+    "54B40"
+  ]
+}

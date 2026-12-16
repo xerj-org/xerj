@@ -1,0 +1,14 @@
+{
+  "id": "msc:11P99",
+  "name": "11P99 Additive number theory; partitions",
+  "code": "11P99",
+  "level": "five",
+  "parent": "11Pxx",
+  "top": "11",
+  "text": "Additive number theory; partitions",
+  "description": "None of the above, but in this section",
+  "body": "11P99\nAdditive number theory; partitions\nNone of the above, but in this section",
+  "defs": [
+    "11P99"
+  ]
+}

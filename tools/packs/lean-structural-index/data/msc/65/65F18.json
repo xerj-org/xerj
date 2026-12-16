@@ -1,0 +1,14 @@
+{
+  "id": "msc:65F18",
+  "name": "65F18 Numerical solutions to inverse eigenvalue problems",
+  "code": "65F18",
+  "level": "five",
+  "parent": "65Fxx",
+  "top": "65",
+  "text": "Numerical solutions to inverse eigenvalue problems",
+  "description": "Numerical solutions to inverse eigenvalue problems",
+  "body": "65F18\nNumerical solutions to inverse eigenvalue problems\nNumerical solutions to inverse eigenvalue problems",
+  "defs": [
+    "65F18"
+  ]
+}

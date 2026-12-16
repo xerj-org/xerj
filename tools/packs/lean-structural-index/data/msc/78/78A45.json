@@ -1,0 +1,14 @@
+{
+  "id": "msc:78A45",
+  "name": "78A45 Diffraction, scattering",
+  "code": "78A45",
+  "level": "five",
+  "parent": "78Axx",
+  "top": "78",
+  "text": "Diffraction, scattering",
+  "description": "Diffraction, scattering \\{For WKB methods, see also 34E20\\}",
+  "body": "78A45\nDiffraction, scattering\nDiffraction, scattering \\{For WKB methods, see also 34E20\\}",
+  "defs": [
+    "78A45"
+  ]
+}

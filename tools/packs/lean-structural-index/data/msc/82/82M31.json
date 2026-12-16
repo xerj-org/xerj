@@ -1,0 +1,14 @@
+{
+  "id": "msc:82M31",
+  "name": "82M31 Monte Carlo methods applied to problems in statistical mechanics",
+  "code": "82M31",
+  "level": "five",
+  "parent": "82Mxx",
+  "top": "82",
+  "text": "Monte Carlo methods applied to problems in statistical mechanics",
+  "description": "Monte Carlo methods applied to problems in statistical mechanics [See also 65C05]",
+  "body": "82M31\nMonte Carlo methods applied to problems in statistical mechanics\nMonte Carlo methods applied to problems in statistical mechanics [See also 65C05]",
+  "defs": [
+    "82M31"
+  ]
+}

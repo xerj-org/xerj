@@ -1,0 +1,14 @@
+{
+  "id": "msc:49J50",
+  "name": "49J50 Fréchet and Gateaux differentiability in optimization",
+  "code": "49J50",
+  "level": "five",
+  "parent": "49Jxx",
+  "top": "49",
+  "text": "Fréchet and Gateaux differentiability in optimization",
+  "description": "Fréchet and Gateaux differentiability in optimization [See also 46G05, 58C20]",
+  "body": "49J50\nFréchet and Gateaux differentiability in optimization\nFréchet and Gateaux differentiability in optimization [See also 46G05, 58C20]",
+  "defs": [
+    "49J50"
+  ]
+}

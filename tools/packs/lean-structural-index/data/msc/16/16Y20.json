@@ -1,0 +1,14 @@
+{
+  "id": "msc:16Y20",
+  "name": "16Y20 Hyperrings",
+  "code": "16Y20",
+  "level": "five",
+  "parent": "16Yxx",
+  "top": "16",
+  "text": "Hyperrings",
+  "description": "Hyperrings",
+  "body": "16Y20\nHyperrings\nHyperrings",
+  "defs": [
+    "16Y20"
+  ]
+}

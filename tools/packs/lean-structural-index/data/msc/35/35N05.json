@@ -1,0 +1,14 @@
+{
+  "id": "msc:35N05",
+  "name": "35N05 Overdetermined systems of PDEs with constant coefficients",
+  "code": "35N05",
+  "level": "five",
+  "parent": "35Nxx",
+  "top": "35",
+  "text": "Overdetermined systems of PDEs with constant coefficients",
+  "description": "Overdetermined systems of PDEs with constant coefficients",
+  "body": "35N05\nOverdetermined systems of PDEs with constant coefficients\nOverdetermined systems of PDEs with constant coefficients",
+  "defs": [
+    "35N05"
+  ]
+}

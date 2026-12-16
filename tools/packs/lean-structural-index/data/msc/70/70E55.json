@@ -1,0 +1,14 @@
+{
+  "id": "msc:70E55",
+  "name": "70E55 Dynamics of multibody systems",
+  "code": "70E55",
+  "level": "five",
+  "parent": "70Exx",
+  "top": "70",
+  "text": "Dynamics of multibody systems",
+  "description": "Dynamics of multibody systems",
+  "body": "70E55\nDynamics of multibody systems\nDynamics of multibody systems",
+  "defs": [
+    "70E55"
+  ]
+}

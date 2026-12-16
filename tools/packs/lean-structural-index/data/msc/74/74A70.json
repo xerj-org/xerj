@@ -1,0 +1,14 @@
+{
+  "id": "msc:74A70",
+  "name": "74A70 Peridynamics",
+  "code": "74A70",
+  "level": "five",
+  "parent": "74Axx",
+  "top": "74",
+  "text": "Peridynamics",
+  "description": "Peridynamics",
+  "body": "74A70\nPeridynamics\nPeridynamics",
+  "defs": [
+    "74A70"
+  ]
+}

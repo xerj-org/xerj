@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J92",
+  "name": "35J92 Quasilinear elliptic equations with \\(p\\)-Laplacian",
+  "code": "35J92",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Quasilinear elliptic equations with \\(p\\)-Laplacian",
+  "description": "Quasilinear elliptic equations with \\(p\\)-Laplacian",
+  "body": "35J92\nQuasilinear elliptic equations with \\(p\\)-Laplacian\nQuasilinear elliptic equations with \\(p\\)-Laplacian",
+  "defs": [
+    "35J92"
+  ]
+}

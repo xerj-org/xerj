@@ -1,0 +1,14 @@
+{
+  "id": "msc:46Hxx",
+  "name": "46Hxx Topological algebras, normed rings and algebras, Banach algebras",
+  "code": "46Hxx",
+  "level": "three",
+  "parent": "46-XX",
+  "top": "46",
+  "text": "Topological algebras, normed rings and algebras, Banach algebras",
+  "description": "Topological algebras, normed rings and algebras, Banach algebras \\{For group algebras, convolution algebras and measure algebras, see 43A10, 43A20\\}",
+  "body": "46Hxx\nTopological algebras, normed rings and algebras, Banach algebras\nTopological algebras, normed rings and algebras, Banach algebras \\{For group algebras, convolution algebras and measure algebras, see 43A10, 43A20\\}",
+  "defs": [
+    "46Hxx"
+  ]
+}

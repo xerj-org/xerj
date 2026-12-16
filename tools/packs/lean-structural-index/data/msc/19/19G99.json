@@ -1,0 +1,14 @@
+{
+  "id": "msc:19G99",
+  "name": "19G99 \\(K\\)-theory of forms",
+  "code": "19G99",
+  "level": "five",
+  "parent": "19Gxx",
+  "top": "19",
+  "text": "\\(K\\)-theory of forms",
+  "description": "None of the above, but in this section",
+  "body": "19G99\n\\(K\\)-theory of forms\nNone of the above, but in this section",
+  "defs": [
+    "19G99"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:57S20",
+  "name": "57S20 Noncompact Lie groups of transformations",
+  "code": "57S20",
+  "level": "five",
+  "parent": "57Sxx",
+  "top": "57",
+  "text": "Noncompact Lie groups of transformations",
+  "description": "Noncompact Lie groups of transformations",
+  "body": "57S20\nNoncompact Lie groups of transformations\nNoncompact Lie groups of transformations",
+  "defs": [
+    "57S20"
+  ]
+}

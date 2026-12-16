@@ -1,0 +1,14 @@
+{
+  "id": "msc:03-01",
+  "name": "03-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to mathematical logic and foundations",
+  "code": "03-01",
+  "level": "hyphen",
+  "parent": "03-XX",
+  "top": "03",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to mathematical logic and foundations",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to mathematical logic and foundations",
+  "body": "03-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to mathematical logic and foundations\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to mathematical logic and foundations",
+  "defs": [
+    "03-01"
+  ]
+}

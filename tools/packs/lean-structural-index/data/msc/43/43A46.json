@@ -1,0 +1,14 @@
+{
+  "id": "msc:43A46",
+  "name": "43A46 Special sets (thin sets, Kronecker sets, Helson sets, Ditkin sets, Sidon sets, etc.)",
+  "code": "43A46",
+  "level": "five",
+  "parent": "43Axx",
+  "top": "43",
+  "text": "Special sets (thin sets, Kronecker sets, Helson sets, Ditkin sets, Sidon sets, etc.)",
+  "description": "Special sets (thin sets, Kronecker sets, Helson sets, Ditkin sets, Sidon sets, etc.)",
+  "body": "43A46\nSpecial sets (thin sets, Kronecker sets, Helson sets, Ditkin sets, Sidon sets, etc.)\nSpecial sets (thin sets, Kronecker sets, Helson sets, Ditkin sets, Sidon sets, etc.)",
+  "defs": [
+    "43A46"
+  ]
+}

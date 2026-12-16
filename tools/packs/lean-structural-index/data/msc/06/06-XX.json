@@ -1,0 +1,14 @@
+{
+  "id": "msc:06-XX",
+  "name": "06-XX Order, lattices, ordered algebraic structures",
+  "code": "06-XX",
+  "level": "top",
+  "parent": "",
+  "top": "06",
+  "text": "Order, lattices, ordered algebraic structures",
+  "description": "Order, lattices, ordered algebraic structures [See also 18B35]",
+  "body": "06-XX\nOrder, lattices, ordered algebraic structures\nOrder, lattices, ordered algebraic structures [See also 18B35]",
+  "defs": [
+    "06-XX"
+  ]
+}

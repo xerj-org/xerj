@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:lindy-labs/corelib_verification",
+  "name": "corelib_verification",
+  "owner": "lindy-labs",
+  "full_name": "lindy-labs/corelib_verification",
+  "repo_url": "https://github.com/lindy-labs/corelib_verification",
+  "git_url": "https://github.com/lindy-labs/corelib_verification",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "GPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2023-09-15T12:25:35Z",
+  "updated_at_text": "updated=2025-06-11T13:25:50Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.20.0-rc5",
+  "revision": "ed024bf7f4db86efce450eba7a0639c44bc4e12f",
+  "dependencies": [
+    "aegis@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=9",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "corelib_verification\nlindy-labs/corelib_verification\n\nlicense GPL-3.0\ntoolchain leanprover/lean4:v4.20.0-rc5\nrepo https://github.com/lindy-labs/corelib_verification\nkeywords \nmsc \ndependencies aegis@0.0.0\nstars stars=4\nupdated updated=2025-06-11T13:25:50Z",
+  "defs": [
+    "corelib_verification",
+    "lindy-labs/corelib_verification"
+  ]
+}

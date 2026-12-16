@@ -1,0 +1,14 @@
+{
+  "id": "msc:51F10",
+  "name": "51F10 Absolute spaces in metric geometry",
+  "code": "51F10",
+  "level": "five",
+  "parent": "51Fxx",
+  "top": "51",
+  "text": "Absolute spaces in metric geometry",
+  "description": "Absolute spaces in metric geometry",
+  "body": "51F10\nAbsolute spaces in metric geometry\nAbsolute spaces in metric geometry",
+  "defs": [
+    "51F10"
+  ]
+}

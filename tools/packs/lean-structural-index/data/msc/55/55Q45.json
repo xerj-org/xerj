@@ -1,0 +1,14 @@
+{
+  "id": "msc:55Q45",
+  "name": "55Q45 Stable homotopy of spheres",
+  "code": "55Q45",
+  "level": "five",
+  "parent": "55Qxx",
+  "top": "55",
+  "text": "Stable homotopy of spheres",
+  "description": "Stable homotopy of spheres",
+  "body": "55Q45\nStable homotopy of spheres\nStable homotopy of spheres",
+  "defs": [
+    "55Q45"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:03G30",
+  "name": "03G30 Categorical logic, topoi",
+  "code": "03G30",
+  "level": "five",
+  "parent": "03Gxx",
+  "top": "03",
+  "text": "Categorical logic, topoi",
+  "description": "Categorical logic, topoi [See also 18B25, 18C05, 18C10]",
+  "body": "03G30\nCategorical logic, topoi\nCategorical logic, topoi [See also 18B25, 18C05, 18C10]",
+  "defs": [
+    "03G30"
+  ]
+}

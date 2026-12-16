@@ -1,0 +1,14 @@
+{
+  "id": "msc:93D10",
+  "name": "93D10 Popov-type stability of feedback systems",
+  "code": "93D10",
+  "level": "five",
+  "parent": "93Dxx",
+  "top": "93",
+  "text": "Popov-type stability of feedback systems",
+  "description": "Popov-type stability of feedback systems",
+  "body": "93D10\nPopov-type stability of feedback systems\nPopov-type stability of feedback systems",
+  "defs": [
+    "93D10"
+  ]
+}

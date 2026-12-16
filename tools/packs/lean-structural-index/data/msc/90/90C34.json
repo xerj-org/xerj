@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C34",
+  "name": "90C34 Semi-infinite programming",
+  "code": "90C34",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Semi-infinite programming",
+  "description": "Semi-infinite programming",
+  "body": "90C34\nSemi-infinite programming\nSemi-infinite programming",
+  "defs": [
+    "90C34"
+  ]
+}

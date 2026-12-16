@@ -1,0 +1,14 @@
+{
+  "id": "msc:82M60",
+  "name": "82M60 Stochastic analysis in statistical mechanics",
+  "code": "82M60",
+  "level": "five",
+  "parent": "82Mxx",
+  "top": "82",
+  "text": "Stochastic analysis in statistical mechanics",
+  "description": "Stochastic analysis in statistical mechanics [See also 65C35]",
+  "body": "82M60\nStochastic analysis in statistical mechanics\nStochastic analysis in statistical mechanics [See also 65C35]",
+  "defs": [
+    "82M60"
+  ]
+}

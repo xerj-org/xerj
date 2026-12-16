@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:madvorak/readLean",
+  "name": "readLean",
+  "owner": "madvorak",
+  "full_name": "madvorak/readLean",
+  "repo_url": "https://github.com/madvorak/read-lean",
+  "git_url": "https://github.com/madvorak/read-lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "How to read Lean",
+  "package_license": "Unlicense",
+  "version_license": "",
+  "stars_text": "stars=28",
+  "created_at_text": "created=2024-09-16T12:17:07Z",
+  "updated_at_text": "updated=2026-05-19T09:11:48Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.12.0-rc1",
+  "revision": "ad424b95eba1c815823f295df8eec963d4c57acb",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=7",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "readLean\nmadvorak/readLean\nHow to read Lean\nlicense Unlicense\ntoolchain leanprover/lean4:v4.12.0-rc1\nrepo https://github.com/madvorak/read-lean\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=28\nupdated updated=2026-05-19T09:11:48Z",
+  "defs": [
+    "readLean",
+    "madvorak/readLean"
+  ]
+}

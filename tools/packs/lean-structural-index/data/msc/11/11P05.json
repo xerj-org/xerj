@@ -1,0 +1,14 @@
+{
+  "id": "msc:11P05",
+  "name": "11P05 Waring's problem and variants",
+  "code": "11P05",
+  "level": "five",
+  "parent": "11Pxx",
+  "top": "11",
+  "text": "Waring's problem and variants",
+  "description": "Waring's problem and variants",
+  "body": "11P05\nWaring's problem and variants\nWaring's problem and variants",
+  "defs": [
+    "11P05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:01-XX",
+  "name": "01-XX History and biography",
+  "code": "01-XX",
+  "level": "top",
+  "parent": "",
+  "top": "01",
+  "text": "History and biography",
+  "description": "History and biography [See also the classification number --03 in the other sections]",
+  "body": "01-XX\nHistory and biography\nHistory and biography [See also the classification number --03 in the other sections]",
+  "defs": [
+    "01-XX"
+  ]
+}

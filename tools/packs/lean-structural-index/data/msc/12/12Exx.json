@@ -1,0 +1,14 @@
+{
+  "id": "msc:12Exx",
+  "name": "12Exx General field theory",
+  "code": "12Exx",
+  "level": "three",
+  "parent": "12-XX",
+  "top": "12",
+  "text": "General field theory",
+  "description": "General field theory",
+  "body": "12Exx\nGeneral field theory\nGeneral field theory",
+  "defs": [
+    "12Exx"
+  ]
+}

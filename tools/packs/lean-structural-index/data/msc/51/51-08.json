@@ -1,0 +1,14 @@
+{
+  "id": "msc:51-08",
+  "name": "51-08 Computational methods for problems pertaining to geometry",
+  "code": "51-08",
+  "level": "hyphen",
+  "parent": "51-XX",
+  "top": "51",
+  "text": "Computational methods for problems pertaining to geometry",
+  "description": "Computational methods for problems pertaining to geometry",
+  "body": "51-08\nComputational methods for problems pertaining to geometry\nComputational methods for problems pertaining to geometry",
+  "defs": [
+    "51-08"
+  ]
+}

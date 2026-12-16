@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A65",
+  "name": "91A65 Hierarchical games (including Stackelberg games)",
+  "code": "91A65",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "Hierarchical games (including Stackelberg games)",
+  "description": "Hierarchical games (including Stackelberg games)",
+  "body": "91A65\nHierarchical games (including Stackelberg games)\nHierarchical games (including Stackelberg games)",
+  "defs": [
+    "91A65"
+  ]
+}

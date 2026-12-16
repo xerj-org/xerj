@@ -1,0 +1,14 @@
+{
+  "id": "msc:11B75",
+  "name": "11B75 Other combinatorial number theory",
+  "code": "11B75",
+  "level": "five",
+  "parent": "11Bxx",
+  "top": "11",
+  "text": "Other combinatorial number theory",
+  "description": "Other combinatorial number theory",
+  "body": "11B75\nOther combinatorial number theory\nOther combinatorial number theory",
+  "defs": [
+    "11B75"
+  ]
+}

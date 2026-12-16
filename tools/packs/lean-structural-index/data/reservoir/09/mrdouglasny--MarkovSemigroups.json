@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:mrdouglasny/MarkovSemigroups",
+  "name": "MarkovSemigroups",
+  "owner": "mrdouglasny",
+  "full_name": "mrdouglasny/MarkovSemigroups",
+  "repo_url": "https://github.com/mrdouglasny/markov-semigroups",
+  "git_url": "https://github.com/mrdouglasny/markov-semigroups",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Markov semigroups, functional inequalities, and convergence to equilibrium in Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2026-03-29T15:54:03Z",
+  "updated_at_text": "updated=2026-06-05T22:40:56Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.30.0",
+  "revision": "0b5dd80ad918f7e8ab23bb2fac5eb9c7d373a795",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "SpectralPositivity@0.0.0",
+    "HilleYosida@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=10",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "MarkovSemigroups\nmrdouglasny/MarkovSemigroups\nMarkov semigroups, functional inequalities, and convergence to equilibrium in Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.30.0\nrepo https://github.com/mrdouglasny/markov-semigroups\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0 SpectralPositivity@0.0.0 HilleYosida@0.0.0\nstars stars=3\nupdated updated=2026-06-05T22:40:56Z",
+  "defs": [
+    "MarkovSemigroups",
+    "mrdouglasny/MarkovSemigroups"
+  ]
+}

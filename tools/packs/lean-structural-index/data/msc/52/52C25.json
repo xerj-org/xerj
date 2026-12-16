@@ -1,0 +1,14 @@
+{
+  "id": "msc:52C25",
+  "name": "52C25 Rigidity and flexibility of structures (aspects of discrete geometry)",
+  "code": "52C25",
+  "level": "five",
+  "parent": "52Cxx",
+  "top": "52",
+  "text": "Rigidity and flexibility of structures (aspects of discrete geometry)",
+  "description": "Rigidity and flexibility of structures (aspects of discrete geometry) [See also 70B15]",
+  "body": "52C25\nRigidity and flexibility of structures (aspects of discrete geometry)\nRigidity and flexibility of structures (aspects of discrete geometry) [See also 70B15]",
+  "defs": [
+    "52C25"
+  ]
+}

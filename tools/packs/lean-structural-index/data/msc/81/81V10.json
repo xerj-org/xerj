@@ -1,0 +1,14 @@
+{
+  "id": "msc:81V10",
+  "name": "81V10 Electromagnetic interaction; quantum electrodynamics",
+  "code": "81V10",
+  "level": "five",
+  "parent": "81Vxx",
+  "top": "81",
+  "text": "Electromagnetic interaction; quantum electrodynamics",
+  "description": "Electromagnetic interaction; quantum electrodynamics",
+  "body": "81V10\nElectromagnetic interaction; quantum electrodynamics\nElectromagnetic interaction; quantum electrodynamics",
+  "defs": [
+    "81V10"
+  ]
+}

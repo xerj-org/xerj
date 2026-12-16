@@ -1,0 +1,14 @@
+{
+  "id": "msc:70E17",
+  "name": "70E17 Motion of a rigid body with a fixed point",
+  "code": "70E17",
+  "level": "five",
+  "parent": "70Exx",
+  "top": "70",
+  "text": "Motion of a rigid body with a fixed point",
+  "description": "Motion of a rigid body with a fixed point",
+  "body": "70E17\nMotion of a rigid body with a fixed point\nMotion of a rigid body with a fixed point",
+  "defs": [
+    "70E17"
+  ]
+}

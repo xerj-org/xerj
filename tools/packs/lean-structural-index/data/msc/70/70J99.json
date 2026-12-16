@@ -1,0 +1,14 @@
+{
+  "id": "msc:70J99",
+  "name": "70J99 Linear vibration theory",
+  "code": "70J99",
+  "level": "five",
+  "parent": "70Jxx",
+  "top": "70",
+  "text": "Linear vibration theory",
+  "description": "None of the above, but in this section",
+  "body": "70J99\nLinear vibration theory\nNone of the above, but in this section",
+  "defs": [
+    "70J99"
+  ]
+}

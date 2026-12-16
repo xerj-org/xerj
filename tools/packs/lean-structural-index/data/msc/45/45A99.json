@@ -1,0 +1,14 @@
+{
+  "id": "msc:45A99",
+  "name": "45A99 Linear integral equations",
+  "code": "45A99",
+  "level": "five",
+  "parent": "45Axx",
+  "top": "45",
+  "text": "Linear integral equations",
+  "description": "None of the above, but in this section",
+  "body": "45A99\nLinear integral equations\nNone of the above, but in this section",
+  "defs": [
+    "45A99"
+  ]
+}

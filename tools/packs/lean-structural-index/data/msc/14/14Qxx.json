@@ -1,0 +1,14 @@
+{
+  "id": "msc:14Qxx",
+  "name": "14Qxx Computational aspects in algebraic geometry",
+  "code": "14Qxx",
+  "level": "three",
+  "parent": "14-XX",
+  "top": "14",
+  "text": "Computational aspects in algebraic geometry",
+  "description": "Computational aspects in algebraic geometry \\{For software etc., see 14-04\\} [See also 12-08, 13Pxx, 68W30]",
+  "body": "14Qxx\nComputational aspects in algebraic geometry\nComputational aspects in algebraic geometry \\{For software etc., see 14-04\\} [See also 12-08, 13Pxx, 68W30]",
+  "defs": [
+    "14Qxx"
+  ]
+}

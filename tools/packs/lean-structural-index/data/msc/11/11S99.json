@@ -1,0 +1,14 @@
+{
+  "id": "msc:11S99",
+  "name": "11S99 Algebraic number theory: local fields",
+  "code": "11S99",
+  "level": "five",
+  "parent": "11Sxx",
+  "top": "11",
+  "text": "Algebraic number theory: local fields",
+  "description": "None of the above, but in this section",
+  "body": "11S99\nAlgebraic number theory: local fields\nNone of the above, but in this section",
+  "defs": [
+    "11S99"
+  ]
+}

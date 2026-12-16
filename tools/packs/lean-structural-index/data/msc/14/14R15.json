@@ -1,0 +1,14 @@
+{
+  "id": "msc:14R15",
+  "name": "14R15 Jacobian problem",
+  "code": "14R15",
+  "level": "five",
+  "parent": "14Rxx",
+  "top": "14",
+  "text": "Jacobian problem",
+  "description": "Jacobian problem [See also 13F20]",
+  "body": "14R15\nJacobian problem\nJacobian problem [See also 13F20]",
+  "defs": [
+    "14R15"
+  ]
+}

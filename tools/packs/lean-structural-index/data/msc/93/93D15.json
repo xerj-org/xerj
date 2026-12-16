@@ -1,0 +1,14 @@
+{
+  "id": "msc:93D15",
+  "name": "93D15 Stabilization of systems by feedback",
+  "code": "93D15",
+  "level": "five",
+  "parent": "93Dxx",
+  "top": "93",
+  "text": "Stabilization of systems by feedback",
+  "description": "Stabilization of systems by feedback",
+  "body": "93D15\nStabilization of systems by feedback\nStabilization of systems by feedback",
+  "defs": [
+    "93D15"
+  ]
+}

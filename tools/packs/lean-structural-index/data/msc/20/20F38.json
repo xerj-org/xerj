@@ -1,0 +1,14 @@
+{
+  "id": "msc:20F38",
+  "name": "20F38 Other groups related to topology or analysis",
+  "code": "20F38",
+  "level": "five",
+  "parent": "20Fxx",
+  "top": "20",
+  "text": "Other groups related to topology or analysis",
+  "description": "Other groups related to topology or analysis",
+  "body": "20F38\nOther groups related to topology or analysis\nOther groups related to topology or analysis",
+  "defs": [
+    "20F38"
+  ]
+}

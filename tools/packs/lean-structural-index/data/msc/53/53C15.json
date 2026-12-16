@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C15",
+  "name": "53C15 General geometric structures on manifolds (almost complex, almost product structures, etc.)",
+  "code": "53C15",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "General geometric structures on manifolds (almost complex, almost product structures, etc.)",
+  "description": "General geometric structures on manifolds (almost complex, almost product structures, etc.)",
+  "body": "53C15\nGeneral geometric structures on manifolds (almost complex, almost product structures, etc.)\nGeneral geometric structures on manifolds (almost complex, almost product structures, etc.)",
+  "defs": [
+    "53C15"
+  ]
+}

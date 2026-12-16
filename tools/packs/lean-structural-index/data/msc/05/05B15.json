@@ -1,0 +1,14 @@
+{
+  "id": "msc:05B15",
+  "name": "05B15 Orthogonal arrays, Latin squares, Room squares",
+  "code": "05B15",
+  "level": "five",
+  "parent": "05Bxx",
+  "top": "05",
+  "text": "Orthogonal arrays, Latin squares, Room squares",
+  "description": "Orthogonal arrays, Latin squares, Room squares",
+  "body": "05B15\nOrthogonal arrays, Latin squares, Room squares\nOrthogonal arrays, Latin squares, Room squares",
+  "defs": [
+    "05B15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11U05",
+  "name": "11U05 Decidability (number-theoretic aspects)",
+  "code": "11U05",
+  "level": "five",
+  "parent": "11Uxx",
+  "top": "11",
+  "text": "Decidability (number-theoretic aspects)",
+  "description": "Decidability (number-theoretic aspects) [See also 03B25]",
+  "body": "11U05\nDecidability (number-theoretic aspects)\nDecidability (number-theoretic aspects) [See also 03B25]",
+  "defs": [
+    "11U05"
+  ]
+}

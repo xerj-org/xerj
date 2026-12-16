@@ -1,0 +1,14 @@
+{
+  "id": "msc:03D05",
+  "name": "03D05 Automata and formal grammars in connection with logical questions",
+  "code": "03D05",
+  "level": "five",
+  "parent": "03Dxx",
+  "top": "03",
+  "text": "Automata and formal grammars in connection with logical questions",
+  "description": "Automata and formal grammars in connection with logical questions [See also 68Q45, 68Q70, 68R15]",
+  "body": "03D05\nAutomata and formal grammars in connection with logical questions\nAutomata and formal grammars in connection with logical questions [See also 68Q45, 68Q70, 68R15]",
+  "defs": [
+    "03D05"
+  ]
+}

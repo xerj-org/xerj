@@ -1,0 +1,14 @@
+{
+  "id": "msc:35N10",
+  "name": "35N10 Overdetermined systems of PDEs with variable coefficients",
+  "code": "35N10",
+  "level": "five",
+  "parent": "35Nxx",
+  "top": "35",
+  "text": "Overdetermined systems of PDEs with variable coefficients",
+  "description": "Overdetermined systems of PDEs with variable coefficients",
+  "body": "35N10\nOverdetermined systems of PDEs with variable coefficients\nOverdetermined systems of PDEs with variable coefficients",
+  "defs": [
+    "35N10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:54C05",
+  "name": "54C05 Continuous maps",
+  "code": "54C05",
+  "level": "five",
+  "parent": "54Cxx",
+  "top": "54",
+  "text": "Continuous maps",
+  "description": "Continuous maps",
+  "body": "54C05\nContinuous maps\nContinuous maps",
+  "defs": [
+    "54C05"
+  ]
+}

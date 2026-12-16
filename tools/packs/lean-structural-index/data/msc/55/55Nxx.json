@@ -1,0 +1,14 @@
+{
+  "id": "msc:55Nxx",
+  "name": "55Nxx Homology and cohomology theories in algebraic topology",
+  "code": "55Nxx",
+  "level": "three",
+  "parent": "55-XX",
+  "top": "55",
+  "text": "Homology and cohomology theories in algebraic topology",
+  "description": "Homology and cohomology theories in algebraic topology \\{For homology and cohomology of topological groups and related structures, see 57Txx\\}",
+  "body": "55Nxx\nHomology and cohomology theories in algebraic topology\nHomology and cohomology theories in algebraic topology \\{For homology and cohomology of topological groups and related structures, see 57Txx\\}",
+  "defs": [
+    "55Nxx"
+  ]
+}

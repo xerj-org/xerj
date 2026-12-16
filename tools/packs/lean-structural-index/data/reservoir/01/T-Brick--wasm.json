@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:T-Brick/wasm",
+  "name": "wasm",
+  "owner": "T-Brick",
+  "full_name": "T-Brick/wasm",
+  "repo_url": "https://github.com/T-Brick/lean-wasm",
+  "git_url": "https://github.com/T-Brick/lean-wasm",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Formalising the WASM spec in Lean",
+  "package_license": "GPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=35",
+  "created_at_text": "created=2023-07-28T14:13:33Z",
+  "updated_at_text": "updated=2026-11-14T21:22:35Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "c4606a39059256ae1281971cd24180f3e3abef80",
+  "dependencies": [
+    "numbers@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "wasm\nT-Brick/wasm\nFormalising the WASM spec in Lean\nlicense GPL-3.0\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/T-Brick/lean-wasm\nkeywords \nmsc \ndependencies numbers@0.0.0 mathlib@0.0.0\nstars stars=35\nupdated updated=2026-11-14T21:22:35Z",
+  "defs": [
+    "wasm",
+    "T-Brick/wasm"
+  ]
+}

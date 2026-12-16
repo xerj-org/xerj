@@ -1,0 +1,14 @@
+{
+  "id": "msc:20K21",
+  "name": "20K21 Mixed groups",
+  "code": "20K21",
+  "level": "five",
+  "parent": "20Kxx",
+  "top": "20",
+  "text": "Mixed groups",
+  "description": "Mixed groups",
+  "body": "20K21\nMixed groups\nMixed groups",
+  "defs": [
+    "20K21"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:14B15",
+  "name": "14B15 Local cohomology and algebraic geometry",
+  "code": "14B15",
+  "level": "five",
+  "parent": "14Bxx",
+  "top": "14",
+  "text": "Local cohomology and algebraic geometry",
+  "description": "Local cohomology and algebraic geometry [See also 13D45, 32C36]",
+  "body": "14B15\nLocal cohomology and algebraic geometry\nLocal cohomology and algebraic geometry [See also 13D45, 32C36]",
+  "defs": [
+    "14B15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:76Q05",
+  "name": "76Q05 Hydro- and aero-acoustics",
+  "code": "76Q05",
+  "level": "five",
+  "parent": "76Qxx",
+  "top": "76",
+  "text": "Hydro- and aero-acoustics",
+  "description": "Hydro- and aero-acoustics",
+  "body": "76Q05\nHydro- and aero-acoustics\nHydro- and aero-acoustics",
+  "defs": [
+    "76Q05"
+  ]
+}

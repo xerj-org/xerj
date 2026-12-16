@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K67",
+  "name": "35K67 Singular parabolic equations",
+  "code": "35K67",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Singular parabolic equations",
+  "description": "Singular parabolic equations",
+  "body": "35K67\nSingular parabolic equations\nSingular parabolic equations",
+  "defs": [
+    "35K67"
+  ]
+}

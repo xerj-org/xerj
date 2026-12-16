@@ -1,0 +1,14 @@
+{
+  "id": "msc:19K33",
+  "name": "19K33 Ext and \\(K\\)-homology",
+  "code": "19K33",
+  "level": "five",
+  "parent": "19Kxx",
+  "top": "19",
+  "text": "Ext and \\(K\\)-homology",
+  "description": "Ext and \\(K\\)-homology [See also 55N22]",
+  "body": "19K33\nExt and \\(K\\)-homology\nExt and \\(K\\)-homology [See also 55N22]",
+  "defs": [
+    "19K33"
+  ]
+}

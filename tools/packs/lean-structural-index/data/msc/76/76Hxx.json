@@ -1,0 +1,14 @@
+{
+  "id": "msc:76Hxx",
+  "name": "76Hxx Transonic flows",
+  "code": "76Hxx",
+  "level": "three",
+  "parent": "76-XX",
+  "top": "76",
+  "text": "Transonic flows",
+  "description": "Transonic flows",
+  "body": "76Hxx\nTransonic flows\nTransonic flows",
+  "defs": [
+    "76Hxx"
+  ]
+}

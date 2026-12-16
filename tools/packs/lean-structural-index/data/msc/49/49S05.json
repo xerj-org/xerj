@@ -1,0 +1,14 @@
+{
+  "id": "msc:49S05",
+  "name": "49S05 Variational principles of physics",
+  "code": "49S05",
+  "level": "five",
+  "parent": "49Sxx",
+  "top": "49",
+  "text": "Variational principles of physics",
+  "description": "Variational principles of physics [Should also be assigned at least one other classification number in Section 49-XX]",
+  "body": "49S05\nVariational principles of physics\nVariational principles of physics [Should also be assigned at least one other classification number in Section 49-XX]",
+  "defs": [
+    "49S05"
+  ]
+}

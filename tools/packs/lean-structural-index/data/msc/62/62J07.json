@@ -1,0 +1,14 @@
+{
+  "id": "msc:62J07",
+  "name": "62J07 Ridge regression; shrinkage estimators (Lasso)",
+  "code": "62J07",
+  "level": "five",
+  "parent": "62Jxx",
+  "top": "62",
+  "text": "Ridge regression; shrinkage estimators (Lasso)",
+  "description": "Ridge regression; shrinkage estimators (Lasso)",
+  "body": "62J07\nRidge regression; shrinkage estimators (Lasso)\nRidge regression; shrinkage estimators (Lasso)",
+  "defs": [
+    "62J07"
+  ]
+}

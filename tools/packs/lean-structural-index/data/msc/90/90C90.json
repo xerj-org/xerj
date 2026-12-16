@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C90",
+  "name": "90C90 Applications of mathematical programming",
+  "code": "90C90",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Applications of mathematical programming",
+  "description": "Applications of mathematical programming",
+  "body": "90C90\nApplications of mathematical programming\nApplications of mathematical programming",
+  "defs": [
+    "90C90"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:94B27",
+  "name": "94B27 Geometric methods (including applications of algebraic geometry) applied to coding theory",
+  "code": "94B27",
+  "level": "five",
+  "parent": "94Bxx",
+  "top": "94",
+  "text": "Geometric methods (including applications of algebraic geometry) applied to coding theory",
+  "description": "Geometric methods (including applications of algebraic geometry) applied to coding theory [See also 11T71, 14G50]",
+  "body": "94B27\nGeometric methods (including applications of algebraic geometry) applied to coding theory\nGeometric methods (including applications of algebraic geometry) applied to coding theory [See also 11T71, 14G50]",
+  "defs": [
+    "94B27"
+  ]
+}

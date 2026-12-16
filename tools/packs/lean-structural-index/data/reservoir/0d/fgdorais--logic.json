@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:fgdorais/logic",
+  "name": "logic",
+  "owner": "fgdorais",
+  "full_name": "fgdorais/logic",
+  "repo_url": "https://github.com/fgdorais/logic4",
+  "git_url": "https://github.com/fgdorais/logic4",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Logic Library for Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2023-08-03T20:34:46Z",
+  "updated_at_text": "updated=2026-06-18T08:05:22Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.29.0-rc3",
+  "revision": "2e7020e15dd92d4925ec2db48ecc7f998b37d7f4",
+  "dependencies": [
+    "extra@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=1",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "logic\nfgdorais/logic\nLogic Library for Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.29.0-rc3\nrepo https://github.com/fgdorais/logic4\nkeywords \nmsc \ndependencies extra@0.0.0\nstars stars=2\nupdated updated=2026-06-18T08:05:22Z",
+  "defs": [
+    "logic",
+    "fgdorais/logic"
+  ]
+}

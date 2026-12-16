@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:LeanMachineLearning/LeanMachineLearning",
+  "name": "LeanMachineLearning",
+  "owner": "LeanMachineLearning",
+  "full_name": "LeanMachineLearning/LeanMachineLearning",
+  "repo_url": "https://github.com/LeanMachineLearning/LML",
+  "git_url": "https://github.com/LeanMachineLearning/LML",
+  "default_branch": "main",
+  "homepage": "https://leanmachinelearning.org/",
+  "description": "The Lean Machine Learning Library",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=53",
+  "created_at_text": "created=2025-03-30T12:54:54Z",
+  "updated_at_text": "updated=2026-11-23T19:41:09Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "859f9b0659861e7a9b66227c6a1a7dade324d6a8",
+  "dependencies": [
+    "verso@0.0.0",
+    "Statlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=12",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanMachineLearning\nLeanMachineLearning/LeanMachineLearning\nThe Lean Machine Learning Library\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/LeanMachineLearning/LML\nkeywords \nmsc \ndependencies verso@0.0.0 Statlib@0.0.0\nstars stars=53\nupdated updated=2026-11-23T19:41:09Z",
+  "defs": [
+    "LeanMachineLearning",
+    "LeanMachineLearning/LeanMachineLearning"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:55-01",
+  "name": "55-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to algebraic topology",
+  "code": "55-01",
+  "level": "hyphen",
+  "parent": "55-XX",
+  "top": "55",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to algebraic topology",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to algebraic topology",
+  "body": "55-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to algebraic topology\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to algebraic topology",
+  "defs": [
+    "55-01"
+  ]
+}

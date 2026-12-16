@@ -1,0 +1,14 @@
+{
+  "id": "msc:70H20",
+  "name": "70H20 Hamilton-Jacobi equations in mechanics",
+  "code": "70H20",
+  "level": "five",
+  "parent": "70Hxx",
+  "top": "70",
+  "text": "Hamilton-Jacobi equations in mechanics",
+  "description": "Hamilton-Jacobi equations in mechanics",
+  "body": "70H20\nHamilton-Jacobi equations in mechanics\nHamilton-Jacobi equations in mechanics",
+  "defs": [
+    "70H20"
+  ]
+}

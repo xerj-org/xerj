@@ -1,0 +1,14 @@
+{
+  "id": "msc:11T60",
+  "name": "11T60 Finite upper half-planes",
+  "code": "11T60",
+  "level": "five",
+  "parent": "11Txx",
+  "top": "11",
+  "text": "Finite upper half-planes",
+  "description": "Finite upper half-planes",
+  "body": "11T60\nFinite upper half-planes\nFinite upper half-planes",
+  "defs": [
+    "11T60"
+  ]
+}

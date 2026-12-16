@@ -1,0 +1,14 @@
+{
+  "id": "msc:65N20",
+  "name": "65N20 Numerical methods for ill-posed problems for boundary value problems involving PDEs",
+  "code": "65N20",
+  "level": "five",
+  "parent": "65Nxx",
+  "top": "65",
+  "text": "Numerical methods for ill-posed problems for boundary value problems involving PDEs",
+  "description": "Numerical methods for ill-posed problems for boundary value problems involving PDEs",
+  "body": "65N20\nNumerical methods for ill-posed problems for boundary value problems involving PDEs\nNumerical methods for ill-posed problems for boundary value problems involving PDEs",
+  "defs": [
+    "65N20"
+  ]
+}

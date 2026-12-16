@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:solana-foundation/solanalib",
+  "name": "solanalib",
+  "owner": "solana-foundation",
+  "full_name": "solana-foundation/solanalib",
+  "repo_url": "https://github.com/solana-foundation/leanprover-solanalib",
+  "git_url": "https://github.com/solana-foundation/leanprover-solanalib",
+  "default_branch": "main",
+  "homepage": "https://solana-foundation.github.io/leanprover-solanalib/",
+  "description": "⚠️ Experimental | Prototype",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=1",
+  "created_at_text": "created=2026-06-02T15:00:43Z",
+  "updated_at_text": "updated=2026-11-15T16:51:19Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.31.0",
+  "revision": "6c115ef1ef6a0cde8dbd6fd875b7dc87d60939ec",
+  "dependencies": [
+    "doc-gen4@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=12",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "solanalib\nsolana-foundation/solanalib\n⚠️ Experimental | Prototype\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.31.0\nrepo https://github.com/solana-foundation/leanprover-solanalib\nkeywords \nmsc \ndependencies doc-gen4@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=1\nupdated updated=2026-11-15T16:51:19Z",
+  "defs": [
+    "solanalib",
+    "solana-foundation/solanalib"
+  ]
+}

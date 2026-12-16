@@ -1,0 +1,14 @@
+{
+  "id": "msc:32L15",
+  "name": "32L15 Bundle convexity",
+  "code": "32L15",
+  "level": "five",
+  "parent": "32Lxx",
+  "top": "32",
+  "text": "Bundle convexity",
+  "description": "Bundle convexity [See also 32F10]",
+  "body": "32L15\nBundle convexity\nBundle convexity [See also 32F10]",
+  "defs": [
+    "32L15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:65G20",
+  "name": "65G20 Algorithms with automatic result verification",
+  "code": "65G20",
+  "level": "five",
+  "parent": "65Gxx",
+  "top": "65",
+  "text": "Algorithms with automatic result verification",
+  "description": "Algorithms with automatic result verification",
+  "body": "65G20\nAlgorithms with automatic result verification\nAlgorithms with automatic result verification",
+  "defs": [
+    "65G20"
+  ]
+}

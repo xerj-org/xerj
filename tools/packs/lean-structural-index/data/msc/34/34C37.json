@@ -1,0 +1,14 @@
+{
+  "id": "msc:34C37",
+  "name": "34C37 Homoclinic and heteroclinic solutions to ordinary differential equations",
+  "code": "34C37",
+  "level": "five",
+  "parent": "34Cxx",
+  "top": "34",
+  "text": "Homoclinic and heteroclinic solutions to ordinary differential equations",
+  "description": "Homoclinic and heteroclinic solutions to ordinary differential equations",
+  "body": "34C37\nHomoclinic and heteroclinic solutions to ordinary differential equations\nHomoclinic and heteroclinic solutions to ordinary differential equations",
+  "defs": [
+    "34C37"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:12D10",
+  "name": "12D10 Polynomials in real and complex fields: location of zeros (algebraic theorems)",
+  "code": "12D10",
+  "level": "five",
+  "parent": "12Dxx",
+  "top": "12",
+  "text": "Polynomials in real and complex fields: location of zeros (algebraic theorems)",
+  "description": "Polynomials in real and complex fields: location of zeros (algebraic theorems) \\{For the analytic theory, see 26C10, 30C15\\}",
+  "body": "12D10\nPolynomials in real and complex fields: location of zeros (algebraic theorems)\nPolynomials in real and complex fields: location of zeros (algebraic theorems) \\{For the analytic theory, see 26C10, 30C15\\}",
+  "defs": [
+    "12D10"
+  ]
+}

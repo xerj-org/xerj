@@ -1,0 +1,14 @@
+{
+  "id": "msc:32A65",
+  "name": "32A65 Banach algebra techniques applied to functions of several complex variables",
+  "code": "32A65",
+  "level": "five",
+  "parent": "32Axx",
+  "top": "32",
+  "text": "Banach algebra techniques applied to functions of several complex variables",
+  "description": "Banach algebra techniques applied to functions of several complex variables [See also 46Jxx]",
+  "body": "32A65\nBanach algebra techniques applied to functions of several complex variables\nBanach algebra techniques applied to functions of several complex variables [See also 46Jxx]",
+  "defs": [
+    "32A65"
+  ]
+}

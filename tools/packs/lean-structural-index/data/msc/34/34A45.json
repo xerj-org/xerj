@@ -1,0 +1,14 @@
+{
+  "id": "msc:34A45",
+  "name": "34A45 Theoretical approximation of solutions to ordinary differential equations",
+  "code": "34A45",
+  "level": "five",
+  "parent": "34Axx",
+  "top": "34",
+  "text": "Theoretical approximation of solutions to ordinary differential equations",
+  "description": "Theoretical approximation of solutions to ordinary differential equations \\{For numerical analysis, see 65Lxx\\}",
+  "body": "34A45\nTheoretical approximation of solutions to ordinary differential equations\nTheoretical approximation of solutions to ordinary differential equations \\{For numerical analysis, see 65Lxx\\}",
+  "defs": [
+    "34A45"
+  ]
+}

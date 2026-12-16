@@ -1,0 +1,14 @@
+{
+  "id": "msc:45F15",
+  "name": "45F15 Systems of singular linear integral equations",
+  "code": "45F15",
+  "level": "five",
+  "parent": "45Fxx",
+  "top": "45",
+  "text": "Systems of singular linear integral equations",
+  "description": "Systems of singular linear integral equations",
+  "body": "45F15\nSystems of singular linear integral equations\nSystems of singular linear integral equations",
+  "defs": [
+    "45F15"
+  ]
+}

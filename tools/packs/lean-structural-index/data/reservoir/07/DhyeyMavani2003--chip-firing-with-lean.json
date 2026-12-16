@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:DhyeyMavani2003/chip-firing-with-lean",
+  "name": "chip-firing-with-lean",
+  "owner": "DhyeyMavani2003",
+  "full_name": "DhyeyMavani2003/chip-firing-with-lean",
+  "repo_url": "https://github.com/DhyeyMavani2003/chip-firing-with-lean",
+  "git_url": "https://github.com/DhyeyMavani2003/chip-firing-with-lean",
+  "default_branch": "master",
+  "homepage": "https://dhyeymavani.com/chip-firing-with-lean/docs/ChipFiringWithLean/RiemannRoch.html",
+  "description": "A formalization of chip-firing games and the Riemann-Roch theorem for graphs using the Lean 4 theorem prover.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2024-09-06T15:46:02Z",
+  "updated_at_text": "updated=2026-09-02T23:47:52Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "1.1.1",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "revision": "5b422d855c02af60591121ba7c11b5e8242542b8",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "chip-firing-with-lean\nDhyeyMavani2003/chip-firing-with-lean\nA formalization of chip-firing games and the Riemann-Roch theorem for graphs using the Lean 4 theorem prover.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.0-rc2\nrepo https://github.com/DhyeyMavani2003/chip-firing-with-lean\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=7\nupdated updated=2026-09-02T23:47:52Z",
+  "defs": [
+    "chip-firing-with-lean",
+    "DhyeyMavani2003/chip-firing-with-lean"
+  ]
+}

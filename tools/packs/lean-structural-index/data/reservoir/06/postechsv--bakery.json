@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:postechsv/bakery",
+  "name": "bakery",
+  "owner": "postechsv",
+  "full_name": "postechsv/bakery",
+  "repo_url": "https://github.com/postechsv/DMC-Logic",
+  "git_url": "https://github.com/postechsv/DMC-Logic",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "",
+  "package_license": "GPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2025-11-27T03:17:51Z",
+  "updated_at_text": "updated=2026-09-11T09:31:02Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.25.0-rc2",
+  "revision": "9eb6ecac17877f342a81a40dde5e4735494c4e34",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "bakery\npostechsv/bakery\n\nlicense GPL-3.0\ntoolchain leanprover/lean4:v4.25.0-rc2\nrepo https://github.com/postechsv/DMC-Logic\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=3\nupdated updated=2026-09-11T09:31:02Z",
+  "defs": [
+    "bakery",
+    "postechsv/bakery"
+  ]
+}

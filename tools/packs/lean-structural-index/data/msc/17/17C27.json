@@ -1,0 +1,14 @@
+{
+  "id": "msc:17C27",
+  "name": "17C27 Idempotents, Peirce decompositions",
+  "code": "17C27",
+  "level": "five",
+  "parent": "17Cxx",
+  "top": "17",
+  "text": "Idempotents, Peirce decompositions",
+  "description": "Idempotents, Peirce decompositions",
+  "body": "17C27\nIdempotents, Peirce decompositions\nIdempotents, Peirce decompositions",
+  "defs": [
+    "17C27"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:60F20",
+  "name": "60F20 Zero-one laws",
+  "code": "60F20",
+  "level": "five",
+  "parent": "60Fxx",
+  "top": "60",
+  "text": "Zero-one laws",
+  "description": "Zero-one laws",
+  "body": "60F20\nZero-one laws\nZero-one laws",
+  "defs": [
+    "60F20"
+  ]
+}

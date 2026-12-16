@@ -1,0 +1,14 @@
+{
+  "id": "msc:35F99",
+  "name": "35F99 General first-order partial differential equations and systems of first-order partial differential equations",
+  "code": "35F99",
+  "level": "five",
+  "parent": "35Fxx",
+  "top": "35",
+  "text": "General first-order partial differential equations and systems of first-order partial differential equations",
+  "description": "None of the above, but in this section",
+  "body": "35F99\nGeneral first-order partial differential equations and systems of first-order partial differential equations\nNone of the above, but in this section",
+  "defs": [
+    "35F99"
+  ]
+}

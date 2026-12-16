@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:sdiehl/KittyCats",
+  "name": "KittyCats",
+  "owner": "sdiehl",
+  "full_name": "sdiehl/KittyCats",
+  "repo_url": "https://github.com/sdiehl/kitty-cats",
+  "git_url": "https://github.com/sdiehl/kitty-cats",
+  "default_branch": "main",
+  "homepage": "https://www.stephendiehl.com/posts/lean-opus-blog/",
+  "description": "Category theory but for kitty cats, meow 🐱🐈",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=42",
+  "created_at_text": "created=2026-02-15T11:34:26Z",
+  "updated_at_text": "updated=2026-10-07T08:15:45Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.27.0",
+  "revision": "81d93fa60002e115c6866d93e96490739237c524",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "KittyCats\nsdiehl/KittyCats\nCategory theory but for kitty cats, meow 🐱🐈\nlicense MIT\ntoolchain leanprover/lean4:v4.27.0\nrepo https://github.com/sdiehl/kitty-cats\nkeywords \nmsc \ndependencies \nstars stars=42\nupdated updated=2026-10-07T08:15:45Z",
+  "defs": [
+    "KittyCats",
+    "sdiehl/KittyCats"
+  ]
+}

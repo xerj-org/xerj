@@ -1,0 +1,14 @@
+{
+  "id": "msc:68V25",
+  "name": "68V25 Presentation and content markup for mathematics",
+  "code": "68V25",
+  "level": "five",
+  "parent": "68Vxx",
+  "top": "68",
+  "text": "Presentation and content markup for mathematics",
+  "description": "Presentation and content markup for mathematics",
+  "body": "68V25\nPresentation and content markup for mathematics\nPresentation and content markup for mathematics",
+  "defs": [
+    "68V25"
+  ]
+}

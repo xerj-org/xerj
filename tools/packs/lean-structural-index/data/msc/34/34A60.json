@@ -1,0 +1,14 @@
+{
+  "id": "msc:34A60",
+  "name": "34A60 Ordinary differential inclusions",
+  "code": "34A60",
+  "level": "five",
+  "parent": "34Axx",
+  "top": "34",
+  "text": "Ordinary differential inclusions",
+  "description": "Ordinary differential inclusions [See also 49J21, 49K21]",
+  "body": "34A60\nOrdinary differential inclusions\nOrdinary differential inclusions [See also 49J21, 49K21]",
+  "defs": [
+    "34A60"
+  ]
+}

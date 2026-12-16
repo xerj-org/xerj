@@ -1,0 +1,14 @@
+{
+  "id": "msc:53D20",
+  "name": "53D20 Momentum maps; symplectic reduction",
+  "code": "53D20",
+  "level": "five",
+  "parent": "53Dxx",
+  "top": "53",
+  "text": "Momentum maps; symplectic reduction",
+  "description": "Momentum maps; symplectic reduction",
+  "body": "53D20\nMomentum maps; symplectic reduction\nMomentum maps; symplectic reduction",
+  "defs": [
+    "53D20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:60B10",
+  "name": "60B10 Convergence of probability measures",
+  "code": "60B10",
+  "level": "five",
+  "parent": "60Bxx",
+  "top": "60",
+  "text": "Convergence of probability measures",
+  "description": "Convergence of probability measures",
+  "body": "60B10\nConvergence of probability measures\nConvergence of probability measures",
+  "defs": [
+    "60B10"
+  ]
+}

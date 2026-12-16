@@ -1,0 +1,14 @@
+{
+  "id": "msc:46-01",
+  "name": "46-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to functional analysis",
+  "code": "46-01",
+  "level": "hyphen",
+  "parent": "46-XX",
+  "top": "46",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to functional analysis",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to functional analysis",
+  "body": "46-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to functional analysis\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to functional analysis",
+  "defs": [
+    "46-01"
+  ]
+}

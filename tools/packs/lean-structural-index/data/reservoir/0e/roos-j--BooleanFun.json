@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:roos-j/BooleanFun",
+  "name": "BooleanFun",
+  "owner": "roos-j",
+  "full_name": "roos-j/BooleanFun",
+  "repo_url": "https://github.com/roos-j/lean-booleanfun",
+  "git_url": "https://github.com/roos-j/lean-booleanfun",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Formalization project on analysis of Boolean functions in Lean 4, including a proof of Arrow's theorem via Fourier analysis.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2024-11-05T12:12:59Z",
+  "updated_at_text": "updated=2026-09-11T15:00:19Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "revision": "3a75a656104e18dec6169c3f06f340ed9da43370",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "BooleanFun\nroos-j/BooleanFun\nFormalization project on analysis of Boolean functions in Lean 4, including a proof of Arrow's theorem via Fourier analysis.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.0-rc2\nrepo https://github.com/roos-j/lean-booleanfun\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=6\nupdated updated=2026-09-11T15:00:19Z",
+  "defs": [
+    "BooleanFun",
+    "roos-j/BooleanFun"
+  ]
+}

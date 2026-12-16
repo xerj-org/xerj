@@ -1,0 +1,14 @@
+{
+  "id": "msc:45J99",
+  "name": "45J99 Integro-ordinary differential equations",
+  "code": "45J99",
+  "level": "five",
+  "parent": "45Jxx",
+  "top": "45",
+  "text": "Integro-ordinary differential equations",
+  "description": "None of the above, but in this section",
+  "body": "45J99\nIntegro-ordinary differential equations\nNone of the above, but in this section",
+  "defs": [
+    "45J99"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:60J95",
+  "name": "60J95 Applications of coalescent processes",
+  "code": "60J95",
+  "level": "five",
+  "parent": "60Jxx",
+  "top": "60",
+  "text": "Applications of coalescent processes",
+  "description": "Applications of coalescent processes [See also 92Dxx]",
+  "body": "60J95\nApplications of coalescent processes\nApplications of coalescent processes [See also 92Dxx]",
+  "defs": [
+    "60J95"
+  ]
+}

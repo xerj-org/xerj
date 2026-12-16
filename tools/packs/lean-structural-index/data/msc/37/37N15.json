@@ -1,0 +1,14 @@
+{
+  "id": "msc:37N15",
+  "name": "37N15 Dynamical systems in solid mechanics",
+  "code": "37N15",
+  "level": "five",
+  "parent": "37Nxx",
+  "top": "37",
+  "text": "Dynamical systems in solid mechanics",
+  "description": "Dynamical systems in solid mechanics [See mainly 74Hxx]",
+  "body": "37N15\nDynamical systems in solid mechanics\nDynamical systems in solid mechanics [See mainly 74Hxx]",
+  "defs": [
+    "37N15"
+  ]
+}

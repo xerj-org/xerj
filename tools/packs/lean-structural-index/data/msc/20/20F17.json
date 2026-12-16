@@ -1,0 +1,14 @@
+{
+  "id": "msc:20F17",
+  "name": "20F17 Formations of groups, Fitting classes",
+  "code": "20F17",
+  "level": "five",
+  "parent": "20Fxx",
+  "top": "20",
+  "text": "Formations of groups, Fitting classes",
+  "description": "Formations of groups, Fitting classes [See also 20D10]",
+  "body": "20F17\nFormations of groups, Fitting classes\nFormations of groups, Fitting classes [See also 20D10]",
+  "defs": [
+    "20F17"
+  ]
+}

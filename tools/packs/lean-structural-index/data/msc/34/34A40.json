@@ -1,0 +1,14 @@
+{
+  "id": "msc:34A40",
+  "name": "34A40 Differential inequalities involving functions of a single real variable",
+  "code": "34A40",
+  "level": "five",
+  "parent": "34Axx",
+  "top": "34",
+  "text": "Differential inequalities involving functions of a single real variable",
+  "description": "Differential inequalities involving functions of a single real variable [See also 26D20]",
+  "body": "34A40\nDifferential inequalities involving functions of a single real variable\nDifferential inequalities involving functions of a single real variable [See also 26D20]",
+  "defs": [
+    "34A40"
+  ]
+}

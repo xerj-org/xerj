@@ -1,0 +1,14 @@
+{
+  "id": "msc:47B07",
+  "name": "47B07 Linear operators defined by compactness properties",
+  "code": "47B07",
+  "level": "five",
+  "parent": "47Bxx",
+  "top": "47",
+  "text": "Linear operators defined by compactness properties",
+  "description": "Linear operators defined by compactness properties",
+  "body": "47B07\nLinear operators defined by compactness properties\nLinear operators defined by compactness properties",
+  "defs": [
+    "47B07"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:93B12",
+  "name": "93B12 Variable structure systems",
+  "code": "93B12",
+  "level": "five",
+  "parent": "93Bxx",
+  "top": "93",
+  "text": "Variable structure systems",
+  "description": "Variable structure systems",
+  "body": "93B12\nVariable structure systems\nVariable structure systems",
+  "defs": [
+    "93B12"
+  ]
+}

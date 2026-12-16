@@ -1,0 +1,14 @@
+{
+  "id": "msc:91B18",
+  "name": "91B18 Public goods",
+  "code": "91B18",
+  "level": "five",
+  "parent": "91Bxx",
+  "top": "91",
+  "text": "Public goods",
+  "description": "Public goods",
+  "body": "91B18\nPublic goods\nPublic goods",
+  "defs": [
+    "91B18"
+  ]
+}

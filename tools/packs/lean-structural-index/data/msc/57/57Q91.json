@@ -1,0 +1,14 @@
+{
+  "id": "msc:57Q91",
+  "name": "57Q91 Equivariant PL-topology",
+  "code": "57Q91",
+  "level": "five",
+  "parent": "57Qxx",
+  "top": "57",
+  "text": "Equivariant PL-topology",
+  "description": "Equivariant PL-topology",
+  "body": "57Q91\nEquivariant PL-topology\nEquivariant PL-topology",
+  "defs": [
+    "57Q91"
+  ]
+}

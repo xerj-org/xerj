@@ -1,0 +1,14 @@
+{
+  "id": "msc:06B30",
+  "name": "06B30 Topological lattices",
+  "code": "06B30",
+  "level": "five",
+  "parent": "06Bxx",
+  "top": "06",
+  "text": "Topological lattices",
+  "description": "Topological lattices [See also 06F30, 22A26, 54F05, 54H12]",
+  "body": "06B30\nTopological lattices\nTopological lattices [See also 06F30, 22A26, 54F05, 54H12]",
+  "defs": [
+    "06B30"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:60E99",
+  "name": "60E99 Distribution theory",
+  "code": "60E99",
+  "level": "five",
+  "parent": "60Exx",
+  "top": "60",
+  "text": "Distribution theory",
+  "description": "None of the above, but in this section",
+  "body": "60E99\nDistribution theory\nNone of the above, but in this section",
+  "defs": [
+    "60E99"
+  ]
+}

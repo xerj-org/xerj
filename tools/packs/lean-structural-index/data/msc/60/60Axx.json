@@ -1,0 +1,14 @@
+{
+  "id": "msc:60Axx",
+  "name": "60Axx Foundations of probability theory",
+  "code": "60Axx",
+  "level": "three",
+  "parent": "60-XX",
+  "top": "60",
+  "text": "Foundations of probability theory",
+  "description": "Foundations of probability theory",
+  "body": "60Axx\nFoundations of probability theory\nFoundations of probability theory",
+  "defs": [
+    "60Axx"
+  ]
+}

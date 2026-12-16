@@ -1,0 +1,14 @@
+{
+  "id": "msc:34K10",
+  "name": "34K10 Boundary value problems for functional-differential equations",
+  "code": "34K10",
+  "level": "five",
+  "parent": "34Kxx",
+  "top": "34",
+  "text": "Boundary value problems for functional-differential equations",
+  "description": "Boundary value problems for functional-differential equations",
+  "body": "34K10\nBoundary value problems for functional-differential equations\nBoundary value problems for functional-differential equations",
+  "defs": [
+    "34K10"
+  ]
+}

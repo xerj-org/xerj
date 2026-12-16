@@ -1,0 +1,14 @@
+{
+  "id": "msc:42Axx",
+  "name": "42Axx Harmonic analysis in one variable",
+  "code": "42Axx",
+  "level": "three",
+  "parent": "42-XX",
+  "top": "42",
+  "text": "Harmonic analysis in one variable",
+  "description": "Harmonic analysis in one variable",
+  "body": "42Axx\nHarmonic analysis in one variable\nHarmonic analysis in one variable",
+  "defs": [
+    "42Axx"
+  ]
+}

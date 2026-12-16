@@ -1,0 +1,14 @@
+{
+  "id": "msc:14Nxx",
+  "name": "14Nxx Projective and enumerative algebraic geometry",
+  "code": "14Nxx",
+  "level": "three",
+  "parent": "14-XX",
+  "top": "14",
+  "text": "Projective and enumerative algebraic geometry",
+  "description": "Projective and enumerative algebraic geometry [See also 51-XX]",
+  "body": "14Nxx\nProjective and enumerative algebraic geometry\nProjective and enumerative algebraic geometry [See also 51-XX]",
+  "defs": [
+    "14Nxx"
+  ]
+}

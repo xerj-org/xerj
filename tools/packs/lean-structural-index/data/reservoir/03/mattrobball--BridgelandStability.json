@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:mattrobball/BridgelandStability",
+  "name": "BridgelandStability",
+  "owner": "mattrobball",
+  "full_name": "mattrobball/BridgelandStability",
+  "repo_url": "https://github.com/mattrobball/BridgelandStability",
+  "git_url": "https://github.com/mattrobball/BridgelandStability",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=8",
+  "created_at_text": "created=2026-03-31T15:27:24Z",
+  "updated_at_text": "updated=2026-09-11T08:24:44Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.33.0",
+  "revision": "b858822408838e40cf5077aea233dc1dc660c461",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "informal@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=13",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "BridgelandStability\nmattrobball/BridgelandStability\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.33.0\nrepo https://github.com/mattrobball/BridgelandStability\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0 informal@0.0.0\nstars stars=8\nupdated updated=2026-09-11T08:24:44Z",
+  "defs": [
+    "BridgelandStability",
+    "mattrobball/BridgelandStability"
+  ]
+}

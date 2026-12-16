@@ -1,0 +1,14 @@
+{
+  "id": "msc:46S10",
+  "name": "46S10 Functional analysis over fields other than \\(\\mathbb{R}\\) or \\(\\mathbb{C}\\) or the quaternions; non-Archimedean functional analysis",
+  "code": "46S10",
+  "level": "five",
+  "parent": "46Sxx",
+  "top": "46",
+  "text": "Functional analysis over fields other than \\(\\mathbb{R}\\) or \\(\\mathbb{C}\\) or the quaternions; non-Archimedean functional analysis",
+  "description": "Functional analysis over fields other than \\(\\mathbb{R}\\) or \\(\\mathbb{C}\\) or the quaternions; non-Archimedean functional analysis [See also 12J25, 32P05]",
+  "body": "46S10\nFunctional analysis over fields other than \\(\\mathbb{R}\\) or \\(\\mathbb{C}\\) or the quaternions; non-Archimedean functional analysis\nFunctional analysis over fields other than \\(\\mathbb{R}\\) or \\(\\mathbb{C}\\) or the quaternions; non-Archimedean functional analysis [See also 12J25, 32P05]",
+  "defs": [
+    "46S10"
+  ]
+}

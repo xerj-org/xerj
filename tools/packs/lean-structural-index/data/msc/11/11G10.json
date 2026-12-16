@@ -1,0 +1,14 @@
+{
+  "id": "msc:11G10",
+  "name": "11G10 Abelian varieties of dimension \\(> 1\\)",
+  "code": "11G10",
+  "level": "five",
+  "parent": "11Gxx",
+  "top": "11",
+  "text": "Abelian varieties of dimension \\(> 1\\)",
+  "description": "Abelian varieties of dimension \\(> 1\\) [See also 14Kxx]",
+  "body": "11G10\nAbelian varieties of dimension \\(> 1\\)\nAbelian varieties of dimension \\(> 1\\) [See also 14Kxx]",
+  "defs": [
+    "11G10"
+  ]
+}

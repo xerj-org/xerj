@@ -1,0 +1,14 @@
+{
+  "id": "msc:58J40",
+  "name": "58J40 Pseudodifferential and Fourier integral operators on manifolds",
+  "code": "58J40",
+  "level": "five",
+  "parent": "58Jxx",
+  "top": "58",
+  "text": "Pseudodifferential and Fourier integral operators on manifolds",
+  "description": "Pseudodifferential and Fourier integral operators on manifolds [See also 35Sxx]",
+  "body": "58J40\nPseudodifferential and Fourier integral operators on manifolds\nPseudodifferential and Fourier integral operators on manifolds [See also 35Sxx]",
+  "defs": [
+    "58J40"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:46C20",
+  "name": "46C20 Spaces with indefinite inner product (Kre?n spaces, Pontryagin spaces, etc.)",
+  "code": "46C20",
+  "level": "five",
+  "parent": "46Cxx",
+  "top": "46",
+  "text": "Spaces with indefinite inner product (Kre?n spaces, Pontryagin spaces, etc.)",
+  "description": "Spaces with indefinite inner product (Kre?n spaces, Pontryagin spaces, etc.) [See also 47B50]",
+  "body": "46C20\nSpaces with indefinite inner product (Kre?n spaces, Pontryagin spaces, etc.)\nSpaces with indefinite inner product (Kre?n spaces, Pontryagin spaces, etc.) [See also 47B50]",
+  "defs": [
+    "46C20"
+  ]
+}

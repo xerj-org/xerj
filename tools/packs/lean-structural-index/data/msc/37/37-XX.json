@@ -1,0 +1,14 @@
+{
+  "id": "msc:37-XX",
+  "name": "37-XX Dynamical systems and ergodic theory",
+  "code": "37-XX",
+  "level": "top",
+  "parent": "",
+  "top": "37",
+  "text": "Dynamical systems and ergodic theory",
+  "description": "Dynamical systems and ergodic theory [See also 26A18, 28Dxx, 34Cxx, 34Dxx, 35Bxx, 46Lxx, 58Jxx, 70-XX]",
+  "body": "37-XX\nDynamical systems and ergodic theory\nDynamical systems and ergodic theory [See also 26A18, 28Dxx, 34Cxx, 34Dxx, 35Bxx, 46Lxx, 58Jxx, 70-XX]",
+  "defs": [
+    "37-XX"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:okcontract/oksolcSemantics",
+  "name": "oksolcSemantics",
+  "owner": "okcontract",
+  "full_name": "okcontract/oksolcSemantics",
+  "repo_url": "https://github.com/okcontract/solidity-spec",
+  "git_url": "https://github.com/okcontract/solidity-spec",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Solidity Spec is an executable formal model of Solidity in Lean",
+  "package_license": "GPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=5",
+  "created_at_text": "created=2026-11-12T03:31:49Z",
+  "updated_at_text": "updated=2026-11-20T19:09:17Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.29.0",
+  "revision": "613989615e5dce616543ae2d654e03d7f2a4a81f",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "oksolcSemantics\nokcontract/oksolcSemantics\nSolidity Spec is an executable formal model of Solidity in Lean\nlicense GPL-3.0\ntoolchain leanprover/lean4:v4.29.0\nrepo https://github.com/okcontract/solidity-spec\nkeywords \nmsc \ndependencies \nstars stars=5\nupdated updated=2026-11-20T19:09:17Z",
+  "defs": [
+    "oksolcSemantics",
+    "okcontract/oksolcSemantics"
+  ]
+}

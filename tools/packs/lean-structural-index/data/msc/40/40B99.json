@@ -1,0 +1,14 @@
+{
+  "id": "msc:40B99",
+  "name": "40B99 Multiple sequences and series",
+  "code": "40B99",
+  "level": "five",
+  "parent": "40Bxx",
+  "top": "40",
+  "text": "Multiple sequences and series",
+  "description": "None of the above, but in this section",
+  "body": "40B99\nMultiple sequences and series\nNone of the above, but in this section",
+  "defs": [
+    "40B99"
+  ]
+}

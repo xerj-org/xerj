@@ -1,0 +1,14 @@
+{
+  "id": "msc:55N31",
+  "name": "55N31 Persistent homology and applications, topological data analysis",
+  "code": "55N31",
+  "level": "five",
+  "parent": "55Nxx",
+  "top": "55",
+  "text": "Persistent homology and applications, topological data analysis",
+  "description": "Persistent homology and applications, topological data analysis [See also 62R40, 68T09]",
+  "body": "55N31\nPersistent homology and applications, topological data analysis\nPersistent homology and applications, topological data analysis [See also 62R40, 68T09]",
+  "defs": [
+    "55N31"
+  ]
+}

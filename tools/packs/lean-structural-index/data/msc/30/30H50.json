@@ -1,0 +1,14 @@
+{
+  "id": "msc:30H50",
+  "name": "30H50 Algebras of analytic functions of one complex variable",
+  "code": "30H50",
+  "level": "five",
+  "parent": "30Hxx",
+  "top": "30",
+  "text": "Algebras of analytic functions of one complex variable",
+  "description": "Algebras of analytic functions of one complex variable",
+  "body": "30H50\nAlgebras of analytic functions of one complex variable\nAlgebras of analytic functions of one complex variable",
+  "defs": [
+    "30H50"
+  ]
+}

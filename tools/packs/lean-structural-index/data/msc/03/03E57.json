@@ -1,0 +1,14 @@
+{
+  "id": "msc:03E57",
+  "name": "03E57 Generic absoluteness and forcing axioms",
+  "code": "03E57",
+  "level": "five",
+  "parent": "03Exx",
+  "top": "03",
+  "text": "Generic absoluteness and forcing axioms",
+  "description": "Generic absoluteness and forcing axioms [See also 03E50]",
+  "body": "03E57\nGeneric absoluteness and forcing axioms\nGeneric absoluteness and forcing axioms [See also 03E50]",
+  "defs": [
+    "03E57"
+  ]
+}

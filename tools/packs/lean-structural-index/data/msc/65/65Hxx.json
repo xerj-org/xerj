@@ -1,0 +1,14 @@
+{
+  "id": "msc:65Hxx",
+  "name": "65Hxx Nonlinear algebraic or transcendental equations",
+  "code": "65Hxx",
+  "level": "three",
+  "parent": "65-XX",
+  "top": "65",
+  "text": "Nonlinear algebraic or transcendental equations",
+  "description": "Nonlinear algebraic or transcendental equations",
+  "body": "65Hxx\nNonlinear algebraic or transcendental equations\nNonlinear algebraic or transcendental equations",
+  "defs": [
+    "65Hxx"
+  ]
+}

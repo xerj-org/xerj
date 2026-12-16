@@ -1,0 +1,14 @@
+{
+  "id": "msc:00B60",
+  "name": "00B60 Collections of reprinted articles",
+  "code": "00B60",
+  "level": "five",
+  "parent": "00Bxx",
+  "top": "00",
+  "text": "Collections of reprinted articles",
+  "description": "Collections of reprinted articles [See also 01A75]",
+  "body": "00B60\nCollections of reprinted articles\nCollections of reprinted articles [See also 01A75]",
+  "defs": [
+    "00B60"
+  ]
+}

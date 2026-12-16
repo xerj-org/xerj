@@ -1,0 +1,14 @@
+{
+  "id": "msc:26A06",
+  "name": "26A06 One-variable calculus",
+  "code": "26A06",
+  "level": "five",
+  "parent": "26Axx",
+  "top": "26",
+  "text": "One-variable calculus",
+  "description": "One-variable calculus",
+  "body": "26A06\nOne-variable calculus\nOne-variable calculus",
+  "defs": [
+    "26A06"
+  ]
+}

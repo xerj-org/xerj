@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:xiyin137/PhysicsLogic",
+  "name": "PhysicsLogic",
+  "owner": "xiyin137",
+  "full_name": "xiyin137/PhysicsLogic",
+  "repo_url": "https://github.com/xiyin137/PhysicsLogic",
+  "git_url": "https://github.com/xiyin137/PhysicsLogic",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2026-02-18T22:35:32Z",
+  "updated_at_text": "updated=2026-11-11T13:22:49Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.29.0-rc1",
+  "revision": "dc28b068ae07034466638d2910aff3bb85611385",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "PhysicsLogic\nxiyin137/PhysicsLogic\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.29.0-rc1\nrepo https://github.com/xiyin137/PhysicsLogic\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=3\nupdated updated=2026-11-11T13:22:49Z",
+  "defs": [
+    "PhysicsLogic",
+    "xiyin137/PhysicsLogic"
+  ]
+}

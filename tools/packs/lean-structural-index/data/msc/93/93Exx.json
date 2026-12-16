@@ -1,0 +1,14 @@
+{
+  "id": "msc:93Exx",
+  "name": "93Exx Stochastic systems and control",
+  "code": "93Exx",
+  "level": "three",
+  "parent": "93-XX",
+  "top": "93",
+  "text": "Stochastic systems and control",
+  "description": "Stochastic systems and control",
+  "body": "93Exx\nStochastic systems and control\nStochastic systems and control",
+  "defs": [
+    "93Exx"
+  ]
+}

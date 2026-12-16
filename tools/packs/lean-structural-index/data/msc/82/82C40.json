@@ -1,0 +1,14 @@
+{
+  "id": "msc:82C40",
+  "name": "82C40 Kinetic theory of gases in time-dependent statistical mechanics",
+  "code": "82C40",
+  "level": "five",
+  "parent": "82Cxx",
+  "top": "82",
+  "text": "Kinetic theory of gases in time-dependent statistical mechanics",
+  "description": "Kinetic theory of gases in time-dependent statistical mechanics",
+  "body": "82C40\nKinetic theory of gases in time-dependent statistical mechanics\nKinetic theory of gases in time-dependent statistical mechanics",
+  "defs": [
+    "82C40"
+  ]
+}

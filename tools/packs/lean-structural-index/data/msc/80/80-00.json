@@ -1,0 +1,14 @@
+{
+  "id": "msc:80-00",
+  "name": "80-00 General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to classical thermodynamics",
+  "code": "80-00",
+  "level": "hyphen",
+  "parent": "80-XX",
+  "top": "80",
+  "text": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to classical thermodynamics",
+  "description": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to classical thermodynamics",
+  "body": "80-00\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to classical thermodynamics\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to classical thermodynamics",
+  "defs": [
+    "80-00"
+  ]
+}

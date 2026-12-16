@@ -1,0 +1,14 @@
+{
+  "id": "msc:32-08",
+  "name": "32-08 Computational methods for problems pertaining to several complex variables and analytic spaces",
+  "code": "32-08",
+  "level": "hyphen",
+  "parent": "32-XX",
+  "top": "32",
+  "text": "Computational methods for problems pertaining to several complex variables and analytic spaces",
+  "description": "Computational methods for problems pertaining to several complex variables and analytic spaces [See also 65Exx]",
+  "body": "32-08\nComputational methods for problems pertaining to several complex variables and analytic spaces\nComputational methods for problems pertaining to several complex variables and analytic spaces [See also 65Exx]",
+  "defs": [
+    "32-08"
+  ]
+}

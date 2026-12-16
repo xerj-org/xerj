@@ -1,0 +1,14 @@
+{
+  "id": "msc:80A19",
+  "name": "80A19 Diffusive and convective heat and mass transfer, heat flow",
+  "code": "80A19",
+  "level": "five",
+  "parent": "80Axx",
+  "top": "80",
+  "text": "Diffusive and convective heat and mass transfer, heat flow",
+  "description": "Diffusive and convective heat and mass transfer, heat flow",
+  "body": "80A19\nDiffusive and convective heat and mass transfer, heat flow\nDiffusive and convective heat and mass transfer, heat flow",
+  "defs": [
+    "80A19"
+  ]
+}

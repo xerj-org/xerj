@@ -1,0 +1,14 @@
+{
+  "id": "msc:60J10",
+  "name": "60J10 Markov chains (discrete-time Markov processes on discrete state spaces)",
+  "code": "60J10",
+  "level": "five",
+  "parent": "60Jxx",
+  "top": "60",
+  "text": "Markov chains (discrete-time Markov processes on discrete state spaces)",
+  "description": "Markov chains (discrete-time Markov processes on discrete state spaces)",
+  "body": "60J10\nMarkov chains (discrete-time Markov processes on discrete state spaces)\nMarkov chains (discrete-time Markov processes on discrete state spaces)",
+  "defs": [
+    "60J10"
+  ]
+}

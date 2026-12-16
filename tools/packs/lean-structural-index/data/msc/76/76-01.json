@@ -1,0 +1,14 @@
+{
+  "id": "msc:76-01",
+  "name": "76-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to fluid mechanics",
+  "code": "76-01",
+  "level": "hyphen",
+  "parent": "76-XX",
+  "top": "76",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to fluid mechanics",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to fluid mechanics",
+  "body": "76-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to fluid mechanics\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to fluid mechanics",
+  "defs": [
+    "76-01"
+  ]
+}

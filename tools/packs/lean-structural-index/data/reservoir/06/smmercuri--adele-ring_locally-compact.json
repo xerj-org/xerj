@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:smmercuri/adele-ring_locally-compact",
+  "name": "adele-ring_locally-compact",
+  "owner": "smmercuri",
+  "full_name": "smmercuri/adele-ring_locally-compact",
+  "repo_url": "https://github.com/smmercuri/adele-ring_locally-compact",
+  "git_url": "https://github.com/smmercuri/adele-ring_locally-compact",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "The proof that the adele ring of a number field is locally compact, formalised in Lean 4.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2024-03-18T18:27:24Z",
+  "updated_at_text": "updated=2026-04-24T13:34:35Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.10.0-rc2",
+  "revision": "e8e34608c139ee95a1e21d9d24f138524196a2e1",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "doc-gen4@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "adele-ring_locally-compact\nsmmercuri/adele-ring_locally-compact\nThe proof that the adele ring of a number field is locally compact, formalised in Lean 4.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.10.0-rc2\nrepo https://github.com/smmercuri/adele-ring_locally-compact\nkeywords \nmsc \ndependencies mathlib@0.0.0 doc-gen4@0.0.0\nstars stars=2\nupdated updated=2026-04-24T13:34:35Z",
+  "defs": [
+    "adele-ring_locally-compact",
+    "smmercuri/adele-ring_locally-compact"
+  ]
+}

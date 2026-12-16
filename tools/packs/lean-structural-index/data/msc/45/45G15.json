@@ -1,0 +1,14 @@
+{
+  "id": "msc:45G15",
+  "name": "45G15 Systems of nonlinear integral equations",
+  "code": "45G15",
+  "level": "five",
+  "parent": "45Gxx",
+  "top": "45",
+  "text": "Systems of nonlinear integral equations",
+  "description": "Systems of nonlinear integral equations",
+  "body": "45G15\nSystems of nonlinear integral equations\nSystems of nonlinear integral equations",
+  "defs": [
+    "45G15"
+  ]
+}

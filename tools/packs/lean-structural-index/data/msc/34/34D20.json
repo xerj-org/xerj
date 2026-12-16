@@ -1,0 +1,14 @@
+{
+  "id": "msc:34D20",
+  "name": "34D20 Stability of solutions to ordinary differential equations",
+  "code": "34D20",
+  "level": "five",
+  "parent": "34Dxx",
+  "top": "34",
+  "text": "Stability of solutions to ordinary differential equations",
+  "description": "Stability of solutions to ordinary differential equations",
+  "body": "34D20\nStability of solutions to ordinary differential equations\nStability of solutions to ordinary differential equations",
+  "defs": [
+    "34D20"
+  ]
+}

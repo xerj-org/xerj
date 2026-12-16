@@ -1,0 +1,14 @@
+{
+  "id": "msc:62L15",
+  "name": "62L15 Optimal stopping in statistics",
+  "code": "62L15",
+  "level": "five",
+  "parent": "62Lxx",
+  "top": "62",
+  "text": "Optimal stopping in statistics",
+  "description": "Optimal stopping in statistics [See also 60G40, 91A60]",
+  "body": "62L15\nOptimal stopping in statistics\nOptimal stopping in statistics [See also 60G40, 91A60]",
+  "defs": [
+    "62L15"
+  ]
+}

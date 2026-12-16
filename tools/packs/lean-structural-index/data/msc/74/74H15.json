@@ -1,0 +1,14 @@
+{
+  "id": "msc:74H15",
+  "name": "74H15 Numerical approximation of solutions of dynamical problems in solid mechanics",
+  "code": "74H15",
+  "level": "five",
+  "parent": "74Hxx",
+  "top": "74",
+  "text": "Numerical approximation of solutions of dynamical problems in solid mechanics",
+  "description": "Numerical approximation of solutions of dynamical problems in solid mechanics",
+  "body": "74H15\nNumerical approximation of solutions of dynamical problems in solid mechanics\nNumerical approximation of solutions of dynamical problems in solid mechanics",
+  "defs": [
+    "74H15"
+  ]
+}

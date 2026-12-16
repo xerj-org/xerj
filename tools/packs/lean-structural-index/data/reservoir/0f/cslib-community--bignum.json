@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:cslib-community/bignum",
+  "name": "bignum",
+  "owner": "cslib-community",
+  "full_name": "cslib-community/bignum",
+  "repo_url": "https://github.com/cslib-community/bignum",
+  "git_url": "https://github.com/cslib-community/bignum",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "port of s2n-bignum to Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2025-12-01T22:43:19Z",
+  "updated_at_text": "updated=2026-09-17T16:26:49Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.30.0-rc2",
+  "revision": "73484809af60ad40622aa6ed05bc39a4462f6d23",
+  "dependencies": [
+    "leanprover/cslib@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "bignum\ncslib-community/bignum\nport of s2n-bignum to Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.30.0-rc2\nrepo https://github.com/cslib-community/bignum\nkeywords math\nmsc \ndependencies leanprover/cslib@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=7\nupdated updated=2026-09-17T16:26:49Z",
+  "defs": [
+    "bignum",
+    "cslib-community/bignum"
+  ]
+}

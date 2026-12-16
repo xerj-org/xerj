@@ -1,0 +1,14 @@
+{
+  "id": "msc:14C30",
+  "name": "14C30 Transcendental methods, Hodge theory (algebro-geometric aspects)",
+  "code": "14C30",
+  "level": "five",
+  "parent": "14Cxx",
+  "top": "14",
+  "text": "Transcendental methods, Hodge theory (algebro-geometric aspects)",
+  "description": "Transcendental methods, Hodge theory (algebro-geometric aspects) [See also 14D07, 32G20, 32J25, 32S35, 58A14], Hodge conjecture",
+  "body": "14C30\nTranscendental methods, Hodge theory (algebro-geometric aspects)\nTranscendental methods, Hodge theory (algebro-geometric aspects) [See also 14D07, 32G20, 32J25, 32S35, 58A14], Hodge conjecture",
+  "defs": [
+    "14C30"
+  ]
+}

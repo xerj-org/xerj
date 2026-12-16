@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:Project-Navi/CdFormal",
+  "name": "CdFormal",
+  "owner": "Project-Navi",
+  "full_name": "Project-Navi/CdFormal",
+  "repo_url": "https://github.com/Project-Navi/cd-formalization",
+  "git_url": "https://github.com/Project-Navi/cd-formalization",
+  "default_branch": "main",
+  "homepage": "https://project-navi.github.io/cd-formalization/",
+  "description": "Lean 4 + Mathlib formalization of the Creative Determinant framework — 15 theorems proved with zero sorry, CI-enforced via lake build --wfail",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-03-05T03:48:49Z",
+  "updated_at_text": "updated=2026-05-19T21:44:46Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.2.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "eb9364ad2154c1dbc823c0ccbf37517eb5b65d23",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "CdFormal\nProject-Navi/CdFormal\nLean 4 + Mathlib formalization of the Creative Determinant framework — 15 theorems proved with zero sorry, CI-enforced via lake build --wfail\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/Project-Navi/cd-formalization\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-05-19T21:44:46Z",
+  "defs": [
+    "CdFormal",
+    "Project-Navi/CdFormal"
+  ]
+}

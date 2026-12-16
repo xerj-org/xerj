@@ -1,0 +1,14 @@
+{
+  "id": "msc:51N25",
+  "name": "51N25 Analytic geometry with other transformation groups",
+  "code": "51N25",
+  "level": "five",
+  "parent": "51Nxx",
+  "top": "51",
+  "text": "Analytic geometry with other transformation groups",
+  "description": "Analytic geometry with other transformation groups",
+  "body": "51N25\nAnalytic geometry with other transformation groups\nAnalytic geometry with other transformation groups",
+  "defs": [
+    "51N25"
+  ]
+}

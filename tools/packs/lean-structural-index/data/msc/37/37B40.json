@@ -1,0 +1,14 @@
+{
+  "id": "msc:37B40",
+  "name": "37B40 Topological entropy",
+  "code": "37B40",
+  "level": "five",
+  "parent": "37Bxx",
+  "top": "37",
+  "text": "Topological entropy",
+  "description": "Topological entropy",
+  "body": "37B40\nTopological entropy\nTopological entropy",
+  "defs": [
+    "37B40"
+  ]
+}

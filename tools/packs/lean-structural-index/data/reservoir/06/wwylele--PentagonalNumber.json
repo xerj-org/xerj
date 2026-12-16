@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:wwylele/PentagonalNumber",
+  "name": "PentagonalNumber",
+  "owner": "wwylele",
+  "full_name": "wwylele/PentagonalNumber",
+  "repo_url": "https://github.com/wwylele/PentagonalNumberTheorem",
+  "git_url": "https://github.com/wwylele/PentagonalNumberTheorem",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2025-08-19T23:44:28Z",
+  "updated_at_text": "updated=2026-07-29T01:00:05Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.26.0-rc2",
+  "revision": "07ed8a020453aa406d73801182c7ce85c7c9d4cc",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "PentagonalNumber\nwwylele/PentagonalNumber\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.26.0-rc2\nrepo https://github.com/wwylele/PentagonalNumberTheorem\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=6\nupdated updated=2026-07-29T01:00:05Z",
+  "defs": [
+    "PentagonalNumber",
+    "wwylele/PentagonalNumber"
+  ]
+}

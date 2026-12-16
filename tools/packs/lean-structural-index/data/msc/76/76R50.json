@@ -1,0 +1,14 @@
+{
+  "id": "msc:76R50",
+  "name": "76R50 Diffusion",
+  "code": "76R50",
+  "level": "five",
+  "parent": "76Rxx",
+  "top": "76",
+  "text": "Diffusion",
+  "description": "Diffusion [See also 60J60]",
+  "body": "76R50\nDiffusion\nDiffusion [See also 60J60]",
+  "defs": [
+    "76R50"
+  ]
+}

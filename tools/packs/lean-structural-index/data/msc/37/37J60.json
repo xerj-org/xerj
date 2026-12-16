@@ -1,0 +1,14 @@
+{
+  "id": "msc:37J60",
+  "name": "37J60 Nonholonomic dynamical systems",
+  "code": "37J60",
+  "level": "five",
+  "parent": "37Jxx",
+  "top": "37",
+  "text": "Nonholonomic dynamical systems",
+  "description": "Nonholonomic dynamical systems [See also 70F25]",
+  "body": "37J60\nNonholonomic dynamical systems\nNonholonomic dynamical systems [See also 70F25]",
+  "defs": [
+    "37J60"
+  ]
+}

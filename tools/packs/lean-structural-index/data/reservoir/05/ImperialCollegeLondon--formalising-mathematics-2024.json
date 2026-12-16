@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:ImperialCollegeLondon/formalising-mathematics-2024",
+  "name": "formalising-mathematics-2024",
+  "owner": "ImperialCollegeLondon",
+  "full_name": "ImperialCollegeLondon/formalising-mathematics-2024",
+  "repo_url": "https://github.com/ImperialCollegeLondon/formalising-mathematics-2024",
+  "git_url": "https://github.com/ImperialCollegeLondon/formalising-mathematics-2024",
+  "default_branch": "main",
+  "homepage": "https://www.ma.imperial.ac.uk/~buzzard/xena/formalising-mathematics-2024/",
+  "description": "Formalising Mathematics; a course for undergraduate mathematicians. Ran between January and March 2024.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=266",
+  "created_at_text": "created=2023-11-17T19:39:37Z",
+  "updated_at_text": "updated=2026-11-29T01:10:03Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.5.0-rc1",
+  "revision": "c4cfdc64d59c12e07e0c88d702bfe654d518c0bd",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=5",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "formalising-mathematics-2024\nImperialCollegeLondon/formalising-mathematics-2024\nFormalising Mathematics; a course for undergraduate mathematicians. Ran between January and March 2024.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.5.0-rc1\nrepo https://github.com/ImperialCollegeLondon/formalising-mathematics-2024\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=266\nupdated updated=2026-11-29T01:10:03Z",
+  "defs": [
+    "formalising-mathematics-2024",
+    "ImperialCollegeLondon/formalising-mathematics-2024"
+  ]
+}

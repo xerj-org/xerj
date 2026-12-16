@@ -1,0 +1,14 @@
+{
+  "id": "msc:65C99",
+  "name": "65C99 Probabilistic methods, stochastic differential equations",
+  "code": "65C99",
+  "level": "five",
+  "parent": "65Cxx",
+  "top": "65",
+  "text": "Probabilistic methods, stochastic differential equations",
+  "description": "None of the above, but in this section",
+  "body": "65C99\nProbabilistic methods, stochastic differential equations\nNone of the above, but in this section",
+  "defs": [
+    "65C99"
+  ]
+}

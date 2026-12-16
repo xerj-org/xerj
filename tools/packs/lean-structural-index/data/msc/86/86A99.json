@@ -1,0 +1,14 @@
+{
+  "id": "msc:86A99",
+  "name": "86A99 Geophysics",
+  "code": "86A99",
+  "level": "five",
+  "parent": "86Axx",
+  "top": "86",
+  "text": "Geophysics",
+  "description": "None of the above, but in this section",
+  "body": "86A99\nGeophysics\nNone of the above, but in this section",
+  "defs": [
+    "86A99"
+  ]
+}

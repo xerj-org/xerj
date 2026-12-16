@@ -1,0 +1,14 @@
+{
+  "id": "msc:14-00",
+  "name": "14-00 General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to algebraic geometry",
+  "code": "14-00",
+  "level": "hyphen",
+  "parent": "14-XX",
+  "top": "14",
+  "text": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to algebraic geometry",
+  "description": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to algebraic geometry",
+  "body": "14-00\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to algebraic geometry\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to algebraic geometry",
+  "defs": [
+    "14-00"
+  ]
+}

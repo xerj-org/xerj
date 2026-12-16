@@ -1,0 +1,14 @@
+{
+  "id": "msc:70H45",
+  "name": "70H45 Constrained dynamics, Dirac's theory of constraints",
+  "code": "70H45",
+  "level": "five",
+  "parent": "70Hxx",
+  "top": "70",
+  "text": "Constrained dynamics, Dirac's theory of constraints",
+  "description": "Constrained dynamics, Dirac's theory of constraints [See also 70F20, 70F25, 70Gxx]",
+  "body": "70H45\nConstrained dynamics, Dirac's theory of constraints\nConstrained dynamics, Dirac's theory of constraints [See also 70F20, 70F25, 70Gxx]",
+  "defs": [
+    "70H45"
+  ]
+}

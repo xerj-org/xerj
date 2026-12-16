@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:siddhartha-gadgil/leanaide",
+  "name": "leanaide",
+  "owner": "siddhartha-gadgil",
+  "full_name": "siddhartha-gadgil/leanaide",
+  "repo_url": "https://github.com/siddhartha-gadgil/LeanAide",
+  "git_url": "https://github.com/siddhartha-gadgil/LeanAide",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Tools based on AI for helping with Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=125",
+  "created_at_text": "created=2022-09-05T08:49:47Z",
+  "updated_at_text": "updated=2026-10-19T12:22:39Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "856babc4344587e3d1b5ebb4eee04a75d67086db",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "Hammer@0.0.0",
+    "leanaidecore@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=11",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "leanaide\nsiddhartha-gadgil/leanaide\nTools based on AI for helping with Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/siddhartha-gadgil/LeanAide\nkeywords \nmsc \ndependencies mathlib@0.0.0 Hammer@0.0.0 leanaidecore@0.0.0\nstars stars=125\nupdated updated=2026-10-19T12:22:39Z",
+  "defs": [
+    "leanaide",
+    "siddhartha-gadgil/leanaide"
+  ]
+}

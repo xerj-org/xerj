@@ -1,0 +1,14 @@
+{
+  "id": "msc:17B35",
+  "name": "17B35 Universal enveloping (super)algebras",
+  "code": "17B35",
+  "level": "five",
+  "parent": "17Bxx",
+  "top": "17",
+  "text": "Universal enveloping (super)algebras",
+  "description": "Universal enveloping (super)algebras [See also 16S30]",
+  "body": "17B35\nUniversal enveloping (super)algebras\nUniversal enveloping (super)algebras [See also 16S30]",
+  "defs": [
+    "17B35"
+  ]
+}

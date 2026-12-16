@@ -1,0 +1,14 @@
+{
+  "id": "msc:30B99",
+  "name": "30B99 Series expansions of functions of one complex variable",
+  "code": "30B99",
+  "level": "five",
+  "parent": "30Bxx",
+  "top": "30",
+  "text": "Series expansions of functions of one complex variable",
+  "description": "None of the above, but in this section",
+  "body": "30B99\nSeries expansions of functions of one complex variable\nNone of the above, but in this section",
+  "defs": [
+    "30B99"
+  ]
+}

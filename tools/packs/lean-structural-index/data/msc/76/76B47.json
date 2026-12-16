@@ -1,0 +1,14 @@
+{
+  "id": "msc:76B47",
+  "name": "76B47 Vortex flows for incompressible inviscid fluids",
+  "code": "76B47",
+  "level": "five",
+  "parent": "76Bxx",
+  "top": "76",
+  "text": "Vortex flows for incompressible inviscid fluids",
+  "description": "Vortex flows for incompressible inviscid fluids",
+  "body": "76B47\nVortex flows for incompressible inviscid fluids\nVortex flows for incompressible inviscid fluids",
+  "defs": [
+    "76B47"
+  ]
+}

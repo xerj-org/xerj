@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:pitmonticone/CHANGE",
+  "name": "CHANGE",
+  "owner": "pitmonticone",
+  "full_name": "pitmonticone/CHANGE",
+  "repo_url": "https://github.com/pitmonticone/LeanCHANGE",
+  "git_url": "https://github.com/pitmonticone/LeanCHANGE",
+  "default_branch": "main",
+  "homepage": "https://pitmonticone.github.io/Talks/2025/CHANGE/index.html",
+  "description": "Repository hosting the resources for the Lean demo session of my talk presented at the weekly research seminar on CHallenges in ANalysis and GEometry (CHANGE) at the University of Trento on February 11, 2025.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=5",
+  "created_at_text": "created=2025-02-09T19:03:06Z",
+  "updated_at_text": "updated=2026-07-02T04:20:11Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.24.0",
+  "revision": "c1957bb4a6a7f54ed73e2ea00e30f9c1d4e015de",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "CHANGE\npitmonticone/CHANGE\nRepository hosting the resources for the Lean demo session of my talk presented at the weekly research seminar on CHallenges in ANalysis and GEometry (CHANGE) at the University of Trento on February 11, 2025.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.24.0\nrepo https://github.com/pitmonticone/LeanCHANGE\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=5\nupdated updated=2026-07-02T04:20:11Z",
+  "defs": [
+    "CHANGE",
+    "pitmonticone/CHANGE"
+  ]
+}

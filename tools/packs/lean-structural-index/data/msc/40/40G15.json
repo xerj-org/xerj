@@ -1,0 +1,14 @@
+{
+  "id": "msc:40G15",
+  "name": "40G15 Summability methods using statistical convergence",
+  "code": "40G15",
+  "level": "five",
+  "parent": "40Gxx",
+  "top": "40",
+  "text": "Summability methods using statistical convergence",
+  "description": "Summability methods using statistical convergence [See also 40A35]",
+  "body": "40G15\nSummability methods using statistical convergence\nSummability methods using statistical convergence [See also 40A35]",
+  "defs": [
+    "40G15"
+  ]
+}

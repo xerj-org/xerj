@@ -1,0 +1,14 @@
+{
+  "id": "msc:93D50",
+  "name": "93D50 Consensus",
+  "code": "93D50",
+  "level": "five",
+  "parent": "93Dxx",
+  "top": "93",
+  "text": "Consensus",
+  "description": "Consensus",
+  "body": "93D50\nConsensus\nConsensus",
+  "defs": [
+    "93D50"
+  ]
+}

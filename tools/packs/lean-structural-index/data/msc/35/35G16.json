@@ -1,0 +1,14 @@
+{
+  "id": "msc:35G16",
+  "name": "35G16 Initial-boundary value problems for linear higher-order PDEs",
+  "code": "35G16",
+  "level": "five",
+  "parent": "35Gxx",
+  "top": "35",
+  "text": "Initial-boundary value problems for linear higher-order PDEs",
+  "description": "Initial-boundary value problems for linear higher-order PDEs",
+  "body": "35G16\nInitial-boundary value problems for linear higher-order PDEs\nInitial-boundary value problems for linear higher-order PDEs",
+  "defs": [
+    "35G16"
+  ]
+}

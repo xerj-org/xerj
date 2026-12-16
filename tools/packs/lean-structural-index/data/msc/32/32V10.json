@@ -1,0 +1,14 @@
+{
+  "id": "msc:32V10",
+  "name": "32V10 CR functions",
+  "code": "32V10",
+  "level": "five",
+  "parent": "32Vxx",
+  "top": "32",
+  "text": "CR functions",
+  "description": "CR functions",
+  "body": "32V10\nCR functions\nCR functions",
+  "defs": [
+    "32V10"
+  ]
+}

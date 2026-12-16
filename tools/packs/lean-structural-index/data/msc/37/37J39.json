@@ -1,0 +1,14 @@
+{
+  "id": "msc:37J39",
+  "name": "37J39 Relations of finite-dimensional Hamiltonian and Lagrangian systems with topology, geometry and differential geometry (symplectic geometry, Poisson geometry, etc.)",
+  "code": "37J39",
+  "level": "five",
+  "parent": "37Jxx",
+  "top": "37",
+  "text": "Relations of finite-dimensional Hamiltonian and Lagrangian systems with topology, geometry and differential geometry (symplectic geometry, Poisson geometry, etc.)",
+  "description": "Relations of finite-dimensional Hamiltonian and Lagrangian systems with topology, geometry and differential geometry (symplectic geometry, Poisson geometry, etc.) [See also 53D20]",
+  "body": "37J39\nRelations of finite-dimensional Hamiltonian and Lagrangian systems with topology, geometry and differential geometry (symplectic geometry, Poisson geometry, etc.)\nRelations of finite-dimensional Hamiltonian and Lagrangian systems with topology, geometry and differential geometry (symplectic geometry, Poisson geometry, etc.) [See also 53D20]",
+  "defs": [
+    "37J39"
+  ]
+}

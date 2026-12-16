@@ -1,0 +1,14 @@
+{
+  "id": "msc:93B03",
+  "name": "93B03 Attainable sets, reachability",
+  "code": "93B03",
+  "level": "five",
+  "parent": "93Bxx",
+  "top": "93",
+  "text": "Attainable sets, reachability",
+  "description": "Attainable sets, reachability",
+  "body": "93B03\nAttainable sets, reachability\nAttainable sets, reachability",
+  "defs": [
+    "93B03"
+  ]
+}

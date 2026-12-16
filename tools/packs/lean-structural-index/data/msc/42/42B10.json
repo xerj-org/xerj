@@ -1,0 +1,14 @@
+{
+  "id": "msc:42B10",
+  "name": "42B10 Fourier and Fourier-Stieltjes transforms and other transforms of Fourier type",
+  "code": "42B10",
+  "level": "five",
+  "parent": "42Bxx",
+  "top": "42",
+  "text": "Fourier and Fourier-Stieltjes transforms and other transforms of Fourier type",
+  "description": "Fourier and Fourier-Stieltjes transforms and other transforms of Fourier type",
+  "body": "42B10\nFourier and Fourier-Stieltjes transforms and other transforms of Fourier type\nFourier and Fourier-Stieltjes transforms and other transforms of Fourier type",
+  "defs": [
+    "42B10"
+  ]
+}

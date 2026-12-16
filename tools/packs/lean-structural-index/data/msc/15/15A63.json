@@ -1,0 +1,14 @@
+{
+  "id": "msc:15A63",
+  "name": "15A63 Quadratic and bilinear forms, inner products",
+  "code": "15A63",
+  "level": "five",
+  "parent": "15Axx",
+  "top": "15",
+  "text": "Quadratic and bilinear forms, inner products",
+  "description": "Quadratic and bilinear forms, inner products [See mainly 11Exx]",
+  "body": "15A63\nQuadratic and bilinear forms, inner products\nQuadratic and bilinear forms, inner products [See mainly 11Exx]",
+  "defs": [
+    "15A63"
+  ]
+}

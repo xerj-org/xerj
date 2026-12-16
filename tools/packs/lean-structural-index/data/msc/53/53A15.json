@@ -1,0 +1,14 @@
+{
+  "id": "msc:53A15",
+  "name": "53A15 Affine differential geometry",
+  "code": "53A15",
+  "level": "five",
+  "parent": "53Axx",
+  "top": "53",
+  "text": "Affine differential geometry",
+  "description": "Affine differential geometry",
+  "body": "53A15\nAffine differential geometry\nAffine differential geometry",
+  "defs": [
+    "53A15"
+  ]
+}

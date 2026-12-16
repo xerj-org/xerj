@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L80",
+  "name": "35L80 Degenerate hyperbolic equations",
+  "code": "35L80",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "Degenerate hyperbolic equations",
+  "description": "Degenerate hyperbolic equations",
+  "body": "35L80\nDegenerate hyperbolic equations\nDegenerate hyperbolic equations",
+  "defs": [
+    "35L80"
+  ]
+}

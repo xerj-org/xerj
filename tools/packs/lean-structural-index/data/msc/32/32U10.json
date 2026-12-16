@@ -1,0 +1,14 @@
+{
+  "id": "msc:32U10",
+  "name": "32U10 Plurisubharmonic exhaustion functions",
+  "code": "32U10",
+  "level": "five",
+  "parent": "32Uxx",
+  "top": "32",
+  "text": "Plurisubharmonic exhaustion functions",
+  "description": "Plurisubharmonic exhaustion functions",
+  "body": "32U10\nPlurisubharmonic exhaustion functions\nPlurisubharmonic exhaustion functions",
+  "defs": [
+    "32U10"
+  ]
+}

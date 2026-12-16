@@ -1,0 +1,14 @@
+{
+  "id": "msc:45M20",
+  "name": "45M20 Positive solutions of integral equations",
+  "code": "45M20",
+  "level": "five",
+  "parent": "45Mxx",
+  "top": "45",
+  "text": "Positive solutions of integral equations",
+  "description": "Positive solutions of integral equations",
+  "body": "45M20\nPositive solutions of integral equations\nPositive solutions of integral equations",
+  "defs": [
+    "45M20"
+  ]
+}

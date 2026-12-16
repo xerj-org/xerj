@@ -1,0 +1,14 @@
+{
+  "id": "msc:68T40",
+  "name": "68T40 Artificial intelligence for robotics",
+  "code": "68T40",
+  "level": "five",
+  "parent": "68Txx",
+  "top": "68",
+  "text": "Artificial intelligence for robotics",
+  "description": "Artificial intelligence for robotics [See also 93C85]",
+  "body": "68T40\nArtificial intelligence for robotics\nArtificial intelligence for robotics [See also 93C85]",
+  "defs": [
+    "68T40"
+  ]
+}

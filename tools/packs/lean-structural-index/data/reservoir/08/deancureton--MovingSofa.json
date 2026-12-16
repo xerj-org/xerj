@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:deancureton/MovingSofa",
+  "name": "MovingSofa",
+  "owner": "deancureton",
+  "full_name": "deancureton/MovingSofa",
+  "repo_url": "https://github.com/deancureton/MovingSofa",
+  "git_url": "https://github.com/deancureton/MovingSofa",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Autoformalization of Baek's solution to the moving sofa problem: the Gerver sofa is optimal",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=13",
+  "created_at_text": "created=2026-09-20T08:28:22Z",
+  "updated_at_text": "updated=2026-11-22T10:13:09Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0-rc1",
+  "revision": "4d5569131940815f47a9ccf3e90a4c5043c56127",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "leancert@0.0.0",
+    "jordan_pick@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "MovingSofa\ndeancureton/MovingSofa\nAutoformalization of Baek's solution to the moving sofa problem: the Gerver sofa is optimal\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0-rc1\nrepo https://github.com/deancureton/MovingSofa\nkeywords \nmsc \ndependencies mathlib@0.0.0 leancert@0.0.0 jordan_pick@0.0.0\nstars stars=13\nupdated updated=2026-11-22T10:13:09Z",
+  "defs": [
+    "MovingSofa",
+    "deancureton/MovingSofa"
+  ]
+}

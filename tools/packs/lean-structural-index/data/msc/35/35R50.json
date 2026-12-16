@@ -1,0 +1,14 @@
+{
+  "id": "msc:35R50",
+  "name": "35R50 PDEs of infinite order",
+  "code": "35R50",
+  "level": "five",
+  "parent": "35Rxx",
+  "top": "35",
+  "text": "PDEs of infinite order",
+  "description": "PDEs of infinite order",
+  "body": "35R50\nPDEs of infinite order\nPDEs of infinite order",
+  "defs": [
+    "35R50"
+  ]
+}

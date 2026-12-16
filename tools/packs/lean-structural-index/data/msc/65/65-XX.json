@@ -1,0 +1,14 @@
+{
+  "id": "msc:65-XX",
+  "name": "65-XX Numerical analysis",
+  "code": "65-XX",
+  "level": "top",
+  "parent": "",
+  "top": "65",
+  "text": "Numerical analysis",
+  "description": "Numerical analysis",
+  "body": "65-XX\nNumerical analysis\nNumerical analysis",
+  "defs": [
+    "65-XX"
+  ]
+}

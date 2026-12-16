@@ -1,0 +1,14 @@
+{
+  "id": "msc:68U07",
+  "name": "68U07 Computer science aspects of computer-aided design",
+  "code": "68U07",
+  "level": "five",
+  "parent": "68Uxx",
+  "top": "68",
+  "text": "Computer science aspects of computer-aided design",
+  "description": "Computer science aspects of computer-aided design \\{For methods of numerical mathematics, see 65D17\\}",
+  "body": "68U07\nComputer science aspects of computer-aided design\nComputer science aspects of computer-aided design \\{For methods of numerical mathematics, see 65D17\\}",
+  "defs": [
+    "68U07"
+  ]
+}

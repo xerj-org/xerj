@@ -1,0 +1,14 @@
+{
+  "id": "msc:82B43",
+  "name": "82B43 Percolation",
+  "code": "82B43",
+  "level": "five",
+  "parent": "82Bxx",
+  "top": "82",
+  "text": "Percolation",
+  "description": "Percolation [See also 60K35]",
+  "body": "82B43\nPercolation\nPercolation [See also 60K35]",
+  "defs": [
+    "82B43"
+  ]
+}

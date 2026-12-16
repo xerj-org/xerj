@@ -1,0 +1,14 @@
+{
+  "id": "msc:80M15",
+  "name": "80M15 Boundary element methods applied to problems in thermodynamics and heat transfer",
+  "code": "80M15",
+  "level": "five",
+  "parent": "80Mxx",
+  "top": "80",
+  "text": "Boundary element methods applied to problems in thermodynamics and heat transfer",
+  "description": "Boundary element methods applied to problems in thermodynamics and heat transfer",
+  "body": "80M15\nBoundary element methods applied to problems in thermodynamics and heat transfer\nBoundary element methods applied to problems in thermodynamics and heat transfer",
+  "defs": [
+    "80M15"
+  ]
+}

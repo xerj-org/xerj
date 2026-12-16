@@ -1,0 +1,14 @@
+{
+  "id": "msc:40C05",
+  "name": "40C05 Matrix methods for summability",
+  "code": "40C05",
+  "level": "five",
+  "parent": "40Cxx",
+  "top": "40",
+  "text": "Matrix methods for summability",
+  "description": "Matrix methods for summability",
+  "body": "40C05\nMatrix methods for summability\nMatrix methods for summability",
+  "defs": [
+    "40C05"
+  ]
+}

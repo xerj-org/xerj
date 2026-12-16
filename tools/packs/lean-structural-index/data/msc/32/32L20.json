@@ -1,0 +1,14 @@
+{
+  "id": "msc:32L20",
+  "name": "32L20 Vanishing theorems",
+  "code": "32L20",
+  "level": "five",
+  "parent": "32Lxx",
+  "top": "32",
+  "text": "Vanishing theorems",
+  "description": "Vanishing theorems",
+  "body": "32L20\nVanishing theorems\nVanishing theorems",
+  "defs": [
+    "32L20"
+  ]
+}

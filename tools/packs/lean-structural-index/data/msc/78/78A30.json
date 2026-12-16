@@ -1,0 +1,14 @@
+{
+  "id": "msc:78A30",
+  "name": "78A30 Electro- and magnetostatics",
+  "code": "78A30",
+  "level": "five",
+  "parent": "78Axx",
+  "top": "78",
+  "text": "Electro- and magnetostatics",
+  "description": "Electro- and magnetostatics",
+  "body": "78A30\nElectro- and magnetostatics\nElectro- and magnetostatics",
+  "defs": [
+    "78A30"
+  ]
+}

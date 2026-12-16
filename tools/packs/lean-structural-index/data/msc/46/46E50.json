@@ -1,0 +1,14 @@
+{
+  "id": "msc:46E50",
+  "name": "46E50 Spaces of differentiable or holomorphic functions on infinite-dimensional spaces",
+  "code": "46E50",
+  "level": "five",
+  "parent": "46Exx",
+  "top": "46",
+  "text": "Spaces of differentiable or holomorphic functions on infinite-dimensional spaces",
+  "description": "Spaces of differentiable or holomorphic functions on infinite-dimensional spaces [See also 46G20, 46G25, 47H60]",
+  "body": "46E50\nSpaces of differentiable or holomorphic functions on infinite-dimensional spaces\nSpaces of differentiable or holomorphic functions on infinite-dimensional spaces [See also 46G20, 46G25, 47H60]",
+  "defs": [
+    "46E50"
+  ]
+}

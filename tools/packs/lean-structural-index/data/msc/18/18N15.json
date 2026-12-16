@@ -1,0 +1,14 @@
+{
+  "id": "msc:18N15",
+  "name": "18N15 2-dimensional monad theory",
+  "code": "18N15",
+  "level": "five",
+  "parent": "18Nxx",
+  "top": "18",
+  "text": "2-dimensional monad theory",
+  "description": "2-dimensional monad theory [See also 18C15]",
+  "body": "18N15\n2-dimensional monad theory\n2-dimensional monad theory [See also 18C15]",
+  "defs": [
+    "18N15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35M12",
+  "name": "35M12 Boundary value problems for PDEs of mixed type",
+  "code": "35M12",
+  "level": "five",
+  "parent": "35Mxx",
+  "top": "35",
+  "text": "Boundary value problems for PDEs of mixed type",
+  "description": "Boundary value problems for PDEs of mixed type",
+  "body": "35M12\nBoundary value problems for PDEs of mixed type\nBoundary value problems for PDEs of mixed type",
+  "defs": [
+    "35M12"
+  ]
+}

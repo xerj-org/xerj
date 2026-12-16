@@ -1,0 +1,14 @@
+{
+  "id": "msc:91B06",
+  "name": "91B06 Decision theory",
+  "code": "91B06",
+  "level": "five",
+  "parent": "91Bxx",
+  "top": "91",
+  "text": "Decision theory",
+  "description": "Decision theory [See also 62Cxx, 90B50, 91A35]",
+  "body": "91B06\nDecision theory\nDecision theory [See also 62Cxx, 90B50, 91A35]",
+  "defs": [
+    "91B06"
+  ]
+}

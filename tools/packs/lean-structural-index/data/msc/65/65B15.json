@@ -1,0 +1,14 @@
+{
+  "id": "msc:65B15",
+  "name": "65B15 Euler-Maclaurin formula in numerical analysis",
+  "code": "65B15",
+  "level": "five",
+  "parent": "65Bxx",
+  "top": "65",
+  "text": "Euler-Maclaurin formula in numerical analysis",
+  "description": "Euler-Maclaurin formula in numerical analysis",
+  "body": "65B15\nEuler-Maclaurin formula in numerical analysis\nEuler-Maclaurin formula in numerical analysis",
+  "defs": [
+    "65B15"
+  ]
+}

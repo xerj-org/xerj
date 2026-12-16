@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:tadamcz/Erdos548",
+  "name": "Erdos548",
+  "owner": "tadamcz",
+  "full_name": "tadamcz/Erdos548",
+  "repo_url": "https://github.com/tadamcz/erdos548",
+  "git_url": "https://github.com/tadamcz/erdos548",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean 4 Erdős problem #548 (Erdős–Sós conjecture): proof, found by GPT-6 Astra in the FrontierMath Erdős benchmark",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=5",
+  "created_at_text": "created=2026-09-03T21:48:53Z",
+  "updated_at_text": "updated=2026-09-17T14:45:35Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "c02708a6956d7b953c2e889c8bc24a0c97796313",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Erdos548\ntadamcz/Erdos548\nLean 4 Erdős problem #548 (Erdős–Sós conjecture): proof, found by GPT-6 Astra in the FrontierMath Erdős benchmark\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/tadamcz/erdos548\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=5\nupdated updated=2026-09-17T14:45:35Z",
+  "defs": [
+    "Erdos548",
+    "tadamcz/Erdos548"
+  ]
+}

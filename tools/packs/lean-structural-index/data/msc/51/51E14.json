@@ -1,0 +1,14 @@
+{
+  "id": "msc:51E14",
+  "name": "51E14 Finite partial geometries (general), nets, partial spreads",
+  "code": "51E14",
+  "level": "five",
+  "parent": "51Exx",
+  "top": "51",
+  "text": "Finite partial geometries (general), nets, partial spreads",
+  "description": "Finite partial geometries (general), nets, partial spreads",
+  "body": "51E14\nFinite partial geometries (general), nets, partial spreads\nFinite partial geometries (general), nets, partial spreads",
+  "defs": [
+    "51E14"
+  ]
+}

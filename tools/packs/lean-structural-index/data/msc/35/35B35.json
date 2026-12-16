@@ -1,0 +1,14 @@
+{
+  "id": "msc:35B35",
+  "name": "35B35 Stability in context of PDEs",
+  "code": "35B35",
+  "level": "five",
+  "parent": "35Bxx",
+  "top": "35",
+  "text": "Stability in context of PDEs",
+  "description": "Stability in context of PDEs [See also 34Dxx, 37B25, 37C20, 37C75, 37F15, 37J25, 37K45, 37L15, 49K40, 58K25, 93Dxx]",
+  "body": "35B35\nStability in context of PDEs\nStability in context of PDEs [See also 34Dxx, 37B25, 37C20, 37C75, 37F15, 37J25, 37K45, 37L15, 49K40, 58K25, 93Dxx]",
+  "defs": [
+    "35B35"
+  ]
+}

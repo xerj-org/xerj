@@ -1,0 +1,14 @@
+{
+  "id": "msc:06F10",
+  "name": "06F10 Noether lattices",
+  "code": "06F10",
+  "level": "five",
+  "parent": "06Fxx",
+  "top": "06",
+  "text": "Noether lattices",
+  "description": "Noether lattices",
+  "body": "06F10\nNoether lattices\nNoether lattices",
+  "defs": [
+    "06F10"
+  ]
+}

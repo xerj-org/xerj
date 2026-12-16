@@ -1,0 +1,14 @@
+{
+  "id": "msc:14N05",
+  "name": "14N05 Projective techniques in algebraic geometry",
+  "code": "14N05",
+  "level": "five",
+  "parent": "14Nxx",
+  "top": "14",
+  "text": "Projective techniques in algebraic geometry",
+  "description": "Projective techniques in algebraic geometry [See also 51N35]",
+  "body": "14N05\nProjective techniques in algebraic geometry\nProjective techniques in algebraic geometry [See also 51N35]",
+  "defs": [
+    "14N05"
+  ]
+}

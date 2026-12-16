@@ -1,0 +1,14 @@
+{
+  "id": "msc:76L05",
+  "name": "76L05 Shock waves and blast waves in fluid mechanics",
+  "code": "76L05",
+  "level": "five",
+  "parent": "76Lxx",
+  "top": "76",
+  "text": "Shock waves and blast waves in fluid mechanics",
+  "description": "Shock waves and blast waves in fluid mechanics [See also 35L67]",
+  "body": "76L05\nShock waves and blast waves in fluid mechanics\nShock waves and blast waves in fluid mechanics [See also 35L67]",
+  "defs": [
+    "76L05"
+  ]
+}

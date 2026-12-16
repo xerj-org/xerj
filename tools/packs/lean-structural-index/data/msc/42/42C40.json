@@ -1,0 +1,14 @@
+{
+  "id": "msc:42C40",
+  "name": "42C40 Nontrigonometric harmonic analysis involving wavelets and other special systems",
+  "code": "42C40",
+  "level": "five",
+  "parent": "42Cxx",
+  "top": "42",
+  "text": "Nontrigonometric harmonic analysis involving wavelets and other special systems",
+  "description": "Nontrigonometric harmonic analysis involving wavelets and other special systems",
+  "body": "42C40\nNontrigonometric harmonic analysis involving wavelets and other special systems\nNontrigonometric harmonic analysis involving wavelets and other special systems",
+  "defs": [
+    "42C40"
+  ]
+}

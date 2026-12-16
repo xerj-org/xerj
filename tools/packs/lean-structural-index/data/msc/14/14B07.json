@@ -1,0 +1,14 @@
+{
+  "id": "msc:14B07",
+  "name": "14B07 Deformations of singularities",
+  "code": "14B07",
+  "level": "five",
+  "parent": "14Bxx",
+  "top": "14",
+  "text": "Deformations of singularities",
+  "description": "Deformations of singularities [See also 14D15, 32S30]",
+  "body": "14B07\nDeformations of singularities\nDeformations of singularities [See also 14D15, 32S30]",
+  "defs": [
+    "14B07"
+  ]
+}

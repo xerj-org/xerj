@@ -1,0 +1,14 @@
+{
+  "id": "msc:20-01",
+  "name": "20-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to group theory",
+  "code": "20-01",
+  "level": "hyphen",
+  "parent": "20-XX",
+  "top": "20",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to group theory",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to group theory",
+  "body": "20-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to group theory\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to group theory",
+  "defs": [
+    "20-01"
+  ]
+}

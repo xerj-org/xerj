@@ -1,0 +1,14 @@
+{
+  "id": "msc:34K13",
+  "name": "34K13 Periodic solutions to functional-differential equations",
+  "code": "34K13",
+  "level": "five",
+  "parent": "34Kxx",
+  "top": "34",
+  "text": "Periodic solutions to functional-differential equations",
+  "description": "Periodic solutions to functional-differential equations [See also 37C27]",
+  "body": "34K13\nPeriodic solutions to functional-differential equations\nPeriodic solutions to functional-differential equations [See also 37C27]",
+  "defs": [
+    "34K13"
+  ]
+}

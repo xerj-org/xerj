@@ -1,0 +1,14 @@
+{
+  "id": "msc:18M90",
+  "name": "18M90 Globular operads",
+  "code": "18M90",
+  "level": "five",
+  "parent": "18Mxx",
+  "top": "18",
+  "text": "Globular operads",
+  "description": "Globular operads",
+  "body": "18M90\nGlobular operads\nGlobular operads",
+  "defs": [
+    "18M90"
+  ]
+}

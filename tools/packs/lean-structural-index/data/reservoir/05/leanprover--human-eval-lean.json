@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:leanprover/human-eval-lean",
+  "name": "human-eval-lean",
+  "owner": "leanprover",
+  "full_name": "leanprover/human-eval-lean",
+  "repo_url": "https://github.com/leanprover/human-eval-lean",
+  "git_url": "https://github.com/leanprover/human-eval-lean",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Hand-written verified Lean solutions for the HumanEval benchmark",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=34",
+  "created_at_text": "created=2025-04-30T08:58:06Z",
+  "updated_at_text": "updated=2026-11-14T16:49:56Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:nightly-2026-03-27",
+  "revision": "ebb161b8692fdf5059424f73d9d7389f389dd1a6",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "human-eval-lean\nleanprover/human-eval-lean\nHand-written verified Lean solutions for the HumanEval benchmark\nlicense MIT\ntoolchain leanprover/lean4:nightly-2026-03-27\nrepo https://github.com/leanprover/human-eval-lean\nkeywords \nmsc \ndependencies \nstars stars=34\nupdated updated=2026-11-14T16:49:56Z",
+  "defs": [
+    "human-eval-lean",
+    "leanprover/human-eval-lean"
+  ]
+}

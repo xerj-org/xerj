@@ -1,0 +1,14 @@
+{
+  "id": "msc:37P40",
+  "name": "37P40 Non-Archimedean Fatou and Julia sets",
+  "code": "37P40",
+  "level": "five",
+  "parent": "37Pxx",
+  "top": "37",
+  "text": "Non-Archimedean Fatou and Julia sets",
+  "description": "Non-Archimedean Fatou and Julia sets",
+  "body": "37P40\nNon-Archimedean Fatou and Julia sets\nNon-Archimedean Fatou and Julia sets",
+  "defs": [
+    "37P40"
+  ]
+}

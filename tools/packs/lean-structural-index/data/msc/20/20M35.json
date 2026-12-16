@@ -1,0 +1,14 @@
+{
+  "id": "msc:20M35",
+  "name": "20M35 Semigroups in automata theory, linguistics, etc.",
+  "code": "20M35",
+  "level": "five",
+  "parent": "20Mxx",
+  "top": "20",
+  "text": "Semigroups in automata theory, linguistics, etc.",
+  "description": "Semigroups in automata theory, linguistics, etc. [See also 03D05, 68Q70, 68T50]",
+  "body": "20M35\nSemigroups in automata theory, linguistics, etc.\nSemigroups in automata theory, linguistics, etc. [See also 03D05, 68Q70, 68T50]",
+  "defs": [
+    "20M35"
+  ]
+}

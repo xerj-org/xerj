@@ -1,0 +1,14 @@
+{
+  "id": "msc:91G20",
+  "name": "91G20 Derivative securities (option pricing, hedging, etc.)",
+  "code": "91G20",
+  "level": "five",
+  "parent": "91Gxx",
+  "top": "91",
+  "text": "Derivative securities (option pricing, hedging, etc.)",
+  "description": "Derivative securities (option pricing, hedging, etc.)",
+  "body": "91G20\nDerivative securities (option pricing, hedging, etc.)\nDerivative securities (option pricing, hedging, etc.)",
+  "defs": [
+    "91G20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K99",
+  "name": "35K99 Parabolic equations and parabolic systems",
+  "code": "35K99",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Parabolic equations and parabolic systems",
+  "description": "None of the above, but in this section",
+  "body": "35K99\nParabolic equations and parabolic systems\nNone of the above, but in this section",
+  "defs": [
+    "35K99"
+  ]
+}

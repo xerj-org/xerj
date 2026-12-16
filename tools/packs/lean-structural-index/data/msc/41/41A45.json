@@ -1,0 +1,14 @@
+{
+  "id": "msc:41A45",
+  "name": "41A45 Approximation by arbitrary linear expressions",
+  "code": "41A45",
+  "level": "five",
+  "parent": "41Axx",
+  "top": "41",
+  "text": "Approximation by arbitrary linear expressions",
+  "description": "Approximation by arbitrary linear expressions",
+  "body": "41A45\nApproximation by arbitrary linear expressions\nApproximation by arbitrary linear expressions",
+  "defs": [
+    "41A45"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:68Q09",
+  "name": "68Q09 Other nonclassical models of computation",
+  "code": "68Q09",
+  "level": "five",
+  "parent": "68Qxx",
+  "top": "68",
+  "text": "Other nonclassical models of computation",
+  "description": "Other nonclassical models of computation \\{For quantum computing, see mainly 68Q12, 81P68\\}",
+  "body": "68Q09\nOther nonclassical models of computation\nOther nonclassical models of computation \\{For quantum computing, see mainly 68Q12, 81P68\\}",
+  "defs": [
+    "68Q09"
+  ]
+}

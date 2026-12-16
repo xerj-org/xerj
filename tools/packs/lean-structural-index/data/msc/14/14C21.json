@@ -1,0 +1,14 @@
+{
+  "id": "msc:14C21",
+  "name": "14C21 Pencils, nets, webs in algebraic geometry",
+  "code": "14C21",
+  "level": "five",
+  "parent": "14Cxx",
+  "top": "14",
+  "text": "Pencils, nets, webs in algebraic geometry",
+  "description": "Pencils, nets, webs in algebraic geometry [See also 53A60]",
+  "body": "14C21\nPencils, nets, webs in algebraic geometry\nPencils, nets, webs in algebraic geometry [See also 53A60]",
+  "defs": [
+    "14C21"
+  ]
+}

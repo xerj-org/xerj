@@ -1,0 +1,14 @@
+{
+  "id": "msc:52C10",
+  "name": "52C10 Erd?s problems and related topics of discrete geometry",
+  "code": "52C10",
+  "level": "five",
+  "parent": "52Cxx",
+  "top": "52",
+  "text": "Erd?s problems and related topics of discrete geometry",
+  "description": "Erd?s problems and related topics of discrete geometry [See also 11Hxx]",
+  "body": "52C10\nErd?s problems and related topics of discrete geometry\nErd?s problems and related topics of discrete geometry [See also 11Hxx]",
+  "defs": [
+    "52C10"
+  ]
+}

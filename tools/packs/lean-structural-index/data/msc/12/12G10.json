@@ -1,0 +1,14 @@
+{
+  "id": "msc:12G10",
+  "name": "12G10 Cohomological dimension of fields",
+  "code": "12G10",
+  "level": "five",
+  "parent": "12Gxx",
+  "top": "12",
+  "text": "Cohomological dimension of fields",
+  "description": "Cohomological dimension of fields",
+  "body": "12G10\nCohomological dimension of fields\nCohomological dimension of fields",
+  "defs": [
+    "12G10"
+  ]
+}

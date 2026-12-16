@@ -1,0 +1,14 @@
+{
+  "id": "msc:45G10",
+  "name": "45G10 Other nonlinear integral equations",
+  "code": "45G10",
+  "level": "five",
+  "parent": "45Gxx",
+  "top": "45",
+  "text": "Other nonlinear integral equations",
+  "description": "Other nonlinear integral equations",
+  "body": "45G10\nOther nonlinear integral equations\nOther nonlinear integral equations",
+  "defs": [
+    "45G10"
+  ]
+}

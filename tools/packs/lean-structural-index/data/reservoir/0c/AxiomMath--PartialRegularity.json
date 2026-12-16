@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:AxiomMath/PartialRegularity",
+  "name": "PartialRegularity",
+  "owner": "AxiomMath",
+  "full_name": "AxiomMath/PartialRegularity",
+  "repo_url": "https://github.com/AxiomMath/partial-regularity",
+  "git_url": "https://github.com/AxiomMath/partial-regularity",
+  "default_branch": "main",
+  "homepage": "https://arxiv.org/abs/2602.05090",
+  "description": "Lean formalizations for the paper \"Almost all primes are partially regular\"",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2026-01-31T03:55:38Z",
+  "updated_at_text": "updated=2026-09-11T10:54:28Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "revision": "90e9fef30ec4deaab84034917424b011f4341ec7",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "PartialRegularity\nAxiomMath/PartialRegularity\nLean formalizations for the paper \"Almost all primes are partially regular\"\nlicense MIT\ntoolchain leanprover/lean4:v4.34.0-rc2\nrepo https://github.com/AxiomMath/partial-regularity\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=6\nupdated updated=2026-09-11T10:54:28Z",
+  "defs": [
+    "PartialRegularity",
+    "AxiomMath/PartialRegularity"
+  ]
+}

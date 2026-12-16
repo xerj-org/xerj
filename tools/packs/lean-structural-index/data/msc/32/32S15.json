@@ -1,0 +1,14 @@
+{
+  "id": "msc:32S15",
+  "name": "32S15 Equisingularity (topological and analytic)",
+  "code": "32S15",
+  "level": "five",
+  "parent": "32Sxx",
+  "top": "32",
+  "text": "Equisingularity (topological and analytic)",
+  "description": "Equisingularity (topological and analytic) [See also 14E15]",
+  "body": "32S15\nEquisingularity (topological and analytic)\nEquisingularity (topological and analytic) [See also 14E15]",
+  "defs": [
+    "32S15"
+  ]
+}

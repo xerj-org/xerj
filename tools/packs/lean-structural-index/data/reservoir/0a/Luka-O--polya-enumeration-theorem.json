@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:Luka-O/polya-enumeration-theorem",
+  "name": "polya-enumeration-theorem",
+  "owner": "Luka-O",
+  "full_name": "Luka-O/polya-enumeration-theorem",
+  "repo_url": "https://github.com/Luka-O/polya-enumeration-theorem",
+  "git_url": "https://github.com/Luka-O/polya-enumeration-theorem",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A Lean 4 formalization of Pólya enumeration theorem.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=21",
+  "created_at_text": "created=2024-11-15T19:00:03Z",
+  "updated_at_text": "updated=2025-09-11T11:23:07Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.14.0-rc2",
+  "revision": "027611ac628679716ac1fbd6135dd8d59e63be40",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "checkdecls@0.0.0",
+    "doc-gen4@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=11",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "polya-enumeration-theorem\nLuka-O/polya-enumeration-theorem\nA Lean 4 formalization of Pólya enumeration theorem.\nlicense MIT\ntoolchain leanprover/lean4:v4.14.0-rc2\nrepo https://github.com/Luka-O/polya-enumeration-theorem\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0 checkdecls@0.0.0 doc-gen4@0.0.0\nstars stars=21\nupdated updated=2025-09-11T11:23:07Z",
+  "defs": [
+    "polya-enumeration-theorem",
+    "Luka-O/polya-enumeration-theorem"
+  ]
+}

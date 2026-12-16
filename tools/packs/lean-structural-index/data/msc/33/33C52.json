@@ -1,0 +1,14 @@
+{
+  "id": "msc:33C52",
+  "name": "33C52 Orthogonal polynomials and functions associated with root systems",
+  "code": "33C52",
+  "level": "five",
+  "parent": "33Cxx",
+  "top": "33",
+  "text": "Orthogonal polynomials and functions associated with root systems",
+  "description": "Orthogonal polynomials and functions associated with root systems",
+  "body": "33C52\nOrthogonal polynomials and functions associated with root systems\nOrthogonal polynomials and functions associated with root systems",
+  "defs": [
+    "33C52"
+  ]
+}

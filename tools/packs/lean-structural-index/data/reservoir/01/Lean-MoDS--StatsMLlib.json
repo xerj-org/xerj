@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:Lean-MoDS/StatsMLlib",
+  "name": "StatsMLlib",
+  "owner": "Lean-MoDS",
+  "full_name": "Lean-MoDS/StatsMLlib",
+  "repo_url": "https://github.com/Lean-MoDS/StatsMLlib",
+  "git_url": "https://github.com/Lean-MoDS/StatsMLlib",
+  "default_branch": "main",
+  "homepage": "https://statsmllib.github.io/",
+  "description": "Verified probability, statistics, and learning theory in Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=34",
+  "created_at_text": "created=2026-07-28T19:28:30Z",
+  "updated_at_text": "updated=2026-11-27T11:31:17Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "edcd3104f1eaf6b2eba9d2fc7ecb0f09aa7f606f",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "StatsMLlib\nLean-MoDS/StatsMLlib\nVerified probability, statistics, and learning theory in Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/Lean-MoDS/StatsMLlib\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=34\nupdated updated=2026-11-27T11:31:17Z",
+  "defs": [
+    "StatsMLlib",
+    "Lean-MoDS/StatsMLlib"
+  ]
+}

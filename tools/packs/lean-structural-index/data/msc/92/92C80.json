@@ -1,0 +1,14 @@
+{
+  "id": "msc:92C80",
+  "name": "92C80 Plant biology",
+  "code": "92C80",
+  "level": "five",
+  "parent": "92Cxx",
+  "top": "92",
+  "text": "Plant biology",
+  "description": "Plant biology",
+  "body": "92C80\nPlant biology\nPlant biology",
+  "defs": [
+    "92C80"
+  ]
+}

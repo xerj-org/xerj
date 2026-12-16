@@ -1,0 +1,14 @@
+{
+  "id": "msc:35C99",
+  "name": "35C99 Representations of solutions to partial differential equations",
+  "code": "35C99",
+  "level": "five",
+  "parent": "35Cxx",
+  "top": "35",
+  "text": "Representations of solutions to partial differential equations",
+  "description": "None of the above, but in this section",
+  "body": "35C99\nRepresentations of solutions to partial differential equations\nNone of the above, but in this section",
+  "defs": [
+    "35C99"
+  ]
+}

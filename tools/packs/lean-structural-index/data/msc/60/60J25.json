@@ -1,0 +1,14 @@
+{
+  "id": "msc:60J25",
+  "name": "60J25 Continuous-time Markov processes on general state spaces",
+  "code": "60J25",
+  "level": "five",
+  "parent": "60Jxx",
+  "top": "60",
+  "text": "Continuous-time Markov processes on general state spaces",
+  "description": "Continuous-time Markov processes on general state spaces",
+  "body": "60J25\nContinuous-time Markov processes on general state spaces\nContinuous-time Markov processes on general state spaces",
+  "defs": [
+    "60J25"
+  ]
+}

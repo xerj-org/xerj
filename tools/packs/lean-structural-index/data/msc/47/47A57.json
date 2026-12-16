@@ -1,0 +1,14 @@
+{
+  "id": "msc:47A57",
+  "name": "47A57 Linear operator methods in interpolation, moment and extension problems",
+  "code": "47A57",
+  "level": "five",
+  "parent": "47Axx",
+  "top": "47",
+  "text": "Linear operator methods in interpolation, moment and extension problems",
+  "description": "Linear operator methods in interpolation, moment and extension problems [See also 30E05, 42A70, 42A82, 44A60]",
+  "body": "47A57\nLinear operator methods in interpolation, moment and extension problems\nLinear operator methods in interpolation, moment and extension problems [See also 30E05, 42A70, 42A82, 44A60]",
+  "defs": [
+    "47A57"
+  ]
+}

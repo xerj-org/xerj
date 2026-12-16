@@ -1,0 +1,14 @@
+{
+  "id": "msc:17A50",
+  "name": "17A50 Free nonassociative algebras",
+  "code": "17A50",
+  "level": "five",
+  "parent": "17Axx",
+  "top": "17",
+  "text": "Free nonassociative algebras",
+  "description": "Free nonassociative algebras",
+  "body": "17A50\nFree nonassociative algebras\nFree nonassociative algebras",
+  "defs": [
+    "17A50"
+  ]
+}

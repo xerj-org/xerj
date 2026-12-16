@@ -1,0 +1,14 @@
+{
+  "id": "msc:30H45",
+  "name": "30H45 de Branges-Rovnyak spaces",
+  "code": "30H45",
+  "level": "five",
+  "parent": "30Hxx",
+  "top": "30",
+  "text": "de Branges-Rovnyak spaces",
+  "description": "de Branges-Rovnyak spaces",
+  "body": "30H45\nde Branges-Rovnyak spaces\nde Branges-Rovnyak spaces",
+  "defs": [
+    "30H45"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K92",
+  "name": "35K92 Quasilinear parabolic equations with \\(p\\)-Laplacian",
+  "code": "35K92",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Quasilinear parabolic equations with \\(p\\)-Laplacian",
+  "description": "Quasilinear parabolic equations with \\(p\\)-Laplacian",
+  "body": "35K92\nQuasilinear parabolic equations with \\(p\\)-Laplacian\nQuasilinear parabolic equations with \\(p\\)-Laplacian",
+  "defs": [
+    "35K92"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:60H10",
+  "name": "60H10 Stochastic ordinary differential equations (aspects of stochastic analysis)",
+  "code": "60H10",
+  "level": "five",
+  "parent": "60Hxx",
+  "top": "60",
+  "text": "Stochastic ordinary differential equations (aspects of stochastic analysis)",
+  "description": "Stochastic ordinary differential equations (aspects of stochastic analysis) [See also 34F05]",
+  "body": "60H10\nStochastic ordinary differential equations (aspects of stochastic analysis)\nStochastic ordinary differential equations (aspects of stochastic analysis) [See also 34F05]",
+  "defs": [
+    "60H10"
+  ]
+}

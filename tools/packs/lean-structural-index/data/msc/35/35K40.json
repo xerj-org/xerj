@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K40",
+  "name": "35K40 Second-order parabolic systems",
+  "code": "35K40",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Second-order parabolic systems",
+  "description": "Second-order parabolic systems",
+  "body": "35K40\nSecond-order parabolic systems\nSecond-order parabolic systems",
+  "defs": [
+    "35K40"
+  ]
+}

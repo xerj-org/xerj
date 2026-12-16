@@ -1,0 +1,14 @@
+{
+  "id": "msc:90B85",
+  "name": "90B85 Continuous location",
+  "code": "90B85",
+  "level": "five",
+  "parent": "90Bxx",
+  "top": "90",
+  "text": "Continuous location",
+  "description": "Continuous location",
+  "body": "90B85\nContinuous location\nContinuous location",
+  "defs": [
+    "90B85"
+  ]
+}

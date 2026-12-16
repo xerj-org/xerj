@@ -1,0 +1,14 @@
+{
+  "id": "msc:34A37",
+  "name": "34A37 Ordinary differential equations with impulses",
+  "code": "34A37",
+  "level": "five",
+  "parent": "34Axx",
+  "top": "34",
+  "text": "Ordinary differential equations with impulses",
+  "description": "Ordinary differential equations with impulses",
+  "body": "34A37\nOrdinary differential equations with impulses\nOrdinary differential equations with impulses",
+  "defs": [
+    "34A37"
+  ]
+}

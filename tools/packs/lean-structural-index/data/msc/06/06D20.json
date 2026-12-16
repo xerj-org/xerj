@@ -1,0 +1,14 @@
+{
+  "id": "msc:06D20",
+  "name": "06D20 Heyting algebras (lattice-theoretic aspects)",
+  "code": "06D20",
+  "level": "five",
+  "parent": "06Dxx",
+  "top": "06",
+  "text": "Heyting algebras (lattice-theoretic aspects)",
+  "description": "Heyting algebras (lattice-theoretic aspects) [See also 03G25]",
+  "body": "06D20\nHeyting algebras (lattice-theoretic aspects)\nHeyting algebras (lattice-theoretic aspects) [See also 03G25]",
+  "defs": [
+    "06D20"
+  ]
+}

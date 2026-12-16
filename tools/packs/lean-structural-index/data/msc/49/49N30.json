@@ -1,0 +1,14 @@
+{
+  "id": "msc:49N30",
+  "name": "49N30 Problems with incomplete information (optimization)",
+  "code": "49N30",
+  "level": "five",
+  "parent": "49Nxx",
+  "top": "49",
+  "text": "Problems with incomplete information (optimization)",
+  "description": "Problems with incomplete information (optimization) [See also 93C41]",
+  "body": "49N30\nProblems with incomplete information (optimization)\nProblems with incomplete information (optimization) [See also 93C41]",
+  "defs": [
+    "49N30"
+  ]
+}

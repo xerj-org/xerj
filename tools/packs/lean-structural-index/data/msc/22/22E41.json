@@ -1,0 +1,14 @@
+{
+  "id": "msc:22E41",
+  "name": "22E41 Continuous cohomology of Lie groups",
+  "code": "22E41",
+  "level": "five",
+  "parent": "22Exx",
+  "top": "22",
+  "text": "Continuous cohomology of Lie groups",
+  "description": "Continuous cohomology of Lie groups [See also 57R32, 57Txx, 58H10]",
+  "body": "22E41\nContinuous cohomology of Lie groups\nContinuous cohomology of Lie groups [See also 57R32, 57Txx, 58H10]",
+  "defs": [
+    "22E41"
+  ]
+}

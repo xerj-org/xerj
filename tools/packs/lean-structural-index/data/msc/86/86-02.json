@@ -1,0 +1,14 @@
+{
+  "id": "msc:86-02",
+  "name": "86-02 Research exposition (monographs, survey articles) pertaining to geophysics",
+  "code": "86-02",
+  "level": "hyphen",
+  "parent": "86-XX",
+  "top": "86",
+  "text": "Research exposition (monographs, survey articles) pertaining to geophysics",
+  "description": "Research exposition (monographs, survey articles) pertaining to geophysics",
+  "body": "86-02\nResearch exposition (monographs, survey articles) pertaining to geophysics\nResearch exposition (monographs, survey articles) pertaining to geophysics",
+  "defs": [
+    "86-02"
+  ]
+}

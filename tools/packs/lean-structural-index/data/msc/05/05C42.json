@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C42",
+  "name": "05C42 Density (toughness, etc.)",
+  "code": "05C42",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Density (toughness, etc.)",
+  "description": "Density (toughness, etc.)",
+  "body": "05C42\nDensity (toughness, etc.)\nDensity (toughness, etc.)",
+  "defs": [
+    "05C42"
+  ]
+}

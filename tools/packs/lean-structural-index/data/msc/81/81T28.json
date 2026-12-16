@@ -1,0 +1,14 @@
+{
+  "id": "msc:81T28",
+  "name": "81T28 Thermal quantum field theory",
+  "code": "81T28",
+  "level": "five",
+  "parent": "81Txx",
+  "top": "81",
+  "text": "Thermal quantum field theory",
+  "description": "Thermal quantum field theory [See also 82B30]",
+  "body": "81T28\nThermal quantum field theory\nThermal quantum field theory [See also 82B30]",
+  "defs": [
+    "81T28"
+  ]
+}

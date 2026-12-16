@@ -1,0 +1,14 @@
+{
+  "id": "msc:30H20",
+  "name": "30H20 Bergman spaces and Fock spaces",
+  "code": "30H20",
+  "level": "five",
+  "parent": "30Hxx",
+  "top": "30",
+  "text": "Bergman spaces and Fock spaces",
+  "description": "Bergman spaces and Fock spaces [See also 46E30, 46E35]",
+  "body": "30H20\nBergman spaces and Fock spaces\nBergman spaces and Fock spaces [See also 46E30, 46E35]",
+  "defs": [
+    "30H20"
+  ]
+}

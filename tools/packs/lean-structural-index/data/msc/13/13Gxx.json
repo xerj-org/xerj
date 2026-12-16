@@ -1,0 +1,14 @@
+{
+  "id": "msc:13Gxx",
+  "name": "13Gxx Integral domains",
+  "code": "13Gxx",
+  "level": "three",
+  "parent": "13-XX",
+  "top": "13",
+  "text": "Integral domains",
+  "description": "Integral domains",
+  "body": "13Gxx\nIntegral domains\nIntegral domains",
+  "defs": [
+    "13Gxx"
+  ]
+}

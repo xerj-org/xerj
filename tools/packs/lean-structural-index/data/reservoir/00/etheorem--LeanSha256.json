@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:etheorem/LeanSha256",
+  "name": "LeanSha256",
+  "owner": "etheorem",
+  "full_name": "etheorem/LeanSha256",
+  "repo_url": "https://github.com/etheorem/LeanSha256",
+  "git_url": "https://github.com/etheorem/LeanSha256",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Pure-Lean SHA-256 reference implementation: NIST CAVP-validated, kernel-reducible, no FFI.",
+  "package_license": "LGPL-3.0",
+  "version_license": "LGPL-3.0-only",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2026-05-26T14:20:47Z",
+  "updated_at_text": "updated=2026-09-11T12:38:42Z",
+  "keywords": [
+    "sha256",
+    "cryptography",
+    "lean4",
+    "fips-180-4",
+    "nist-cavp"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.29.1",
+  "revision": "4310886800df03d5850ae5aed170c5611548f921",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "94",
+  "msc_tag_rule": "keyword:cryptography",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanSha256\netheorem/LeanSha256\nPure-Lean SHA-256 reference implementation: NIST CAVP-validated, kernel-reducible, no FFI.\nlicense LGPL-3.0\ntoolchain leanprover/lean4:v4.29.1\nrepo https://github.com/etheorem/LeanSha256\nkeywords sha256 cryptography lean4 fips-180-4 nist-cavp\nmsc 94\ndependencies \nstars stars=4\nupdated updated=2026-09-11T12:38:42Z",
+  "defs": [
+    "LeanSha256",
+    "etheorem/LeanSha256"
+  ]
+}

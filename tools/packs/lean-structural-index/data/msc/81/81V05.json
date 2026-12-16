@@ -1,0 +1,14 @@
+{
+  "id": "msc:81V05",
+  "name": "81V05 Strong interaction, including quantum chromodynamics",
+  "code": "81V05",
+  "level": "five",
+  "parent": "81Vxx",
+  "top": "81",
+  "text": "Strong interaction, including quantum chromodynamics",
+  "description": "Strong interaction, including quantum chromodynamics",
+  "body": "81V05\nStrong interaction, including quantum chromodynamics\nStrong interaction, including quantum chromodynamics",
+  "defs": [
+    "81V05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:32S20",
+  "name": "32S20 Global theory of complex singularities; cohomological properties",
+  "code": "32S20",
+  "level": "five",
+  "parent": "32Sxx",
+  "top": "32",
+  "text": "Global theory of complex singularities; cohomological properties",
+  "description": "Global theory of complex singularities; cohomological properties [See also 14E15]",
+  "body": "32S20\nGlobal theory of complex singularities; cohomological properties\nGlobal theory of complex singularities; cohomological properties [See also 14E15]",
+  "defs": [
+    "32S20"
+  ]
+}

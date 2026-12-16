@@ -1,0 +1,14 @@
+{
+  "id": "msc:91G40",
+  "name": "91G40 Credit risk",
+  "code": "91G40",
+  "level": "five",
+  "parent": "91Gxx",
+  "top": "91",
+  "text": "Credit risk",
+  "description": "Credit risk",
+  "body": "91G40\nCredit risk\nCredit risk",
+  "defs": [
+    "91G40"
+  ]
+}

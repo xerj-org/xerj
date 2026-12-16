@@ -1,0 +1,14 @@
+{
+  "id": "msc:05Exx",
+  "name": "05Exx Algebraic combinatorics",
+  "code": "05Exx",
+  "level": "three",
+  "parent": "05-XX",
+  "top": "05",
+  "text": "Algebraic combinatorics",
+  "description": "Algebraic combinatorics",
+  "body": "05Exx\nAlgebraic combinatorics\nAlgebraic combinatorics",
+  "defs": [
+    "05Exx"
+  ]
+}

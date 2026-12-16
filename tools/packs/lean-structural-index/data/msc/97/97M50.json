@@ -1,0 +1,14 @@
+{
+  "id": "msc:97M50",
+  "name": "97M50 Physics, astronomy, technology, engineering (aspects of mathematics education)",
+  "code": "97M50",
+  "level": "five",
+  "parent": "97Mxx",
+  "top": "97",
+  "text": "Physics, astronomy, technology, engineering (aspects of mathematics education)",
+  "description": "Physics, astronomy, technology, engineering (aspects of mathematics education)",
+  "body": "97M50\nPhysics, astronomy, technology, engineering (aspects of mathematics education)\nPhysics, astronomy, technology, engineering (aspects of mathematics education)",
+  "defs": [
+    "97M50"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J56",
+  "name": "35J56 Boundary value problems for first-order elliptic systems",
+  "code": "35J56",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Boundary value problems for first-order elliptic systems",
+  "description": "Boundary value problems for first-order elliptic systems",
+  "body": "35J56\nBoundary value problems for first-order elliptic systems\nBoundary value problems for first-order elliptic systems",
+  "defs": [
+    "35J56"
+  ]
+}

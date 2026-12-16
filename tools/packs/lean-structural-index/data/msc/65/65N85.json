@@ -1,0 +1,14 @@
+{
+  "id": "msc:65N85",
+  "name": "65N85 Fictitious domain methods for boundary value problems involving PDEs",
+  "code": "65N85",
+  "level": "five",
+  "parent": "65Nxx",
+  "top": "65",
+  "text": "Fictitious domain methods for boundary value problems involving PDEs",
+  "description": "Fictitious domain methods for boundary value problems involving PDEs",
+  "body": "65N85\nFictitious domain methods for boundary value problems involving PDEs\nFictitious domain methods for boundary value problems involving PDEs",
+  "defs": [
+    "65N85"
+  ]
+}

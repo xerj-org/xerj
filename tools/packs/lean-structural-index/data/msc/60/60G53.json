@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G53",
+  "name": "60G53 Feller processes",
+  "code": "60G53",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "Feller processes",
+  "description": "Feller processes",
+  "body": "60G53\nFeller processes\nFeller processes",
+  "defs": [
+    "60G53"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:06F30",
+  "name": "06F30 Ordered topological structures",
+  "code": "06F30",
+  "level": "five",
+  "parent": "06Fxx",
+  "top": "06",
+  "text": "Ordered topological structures",
+  "description": "Ordered topological structures [See also 06B30, 22A26, 54F05, 54H12]",
+  "body": "06F30\nOrdered topological structures\nOrdered topological structures [See also 06B30, 22A26, 54F05, 54H12]",
+  "defs": [
+    "06F30"
+  ]
+}

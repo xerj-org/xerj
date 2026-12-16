@@ -1,0 +1,14 @@
+{
+  "id": "msc:03C30",
+  "name": "03C30 Other model constructions",
+  "code": "03C30",
+  "level": "five",
+  "parent": "03Cxx",
+  "top": "03",
+  "text": "Other model constructions",
+  "description": "Other model constructions",
+  "body": "03C30\nOther model constructions\nOther model constructions",
+  "defs": [
+    "03C30"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:93B45",
+  "name": "93B45 Model predictive control",
+  "code": "93B45",
+  "level": "five",
+  "parent": "93Bxx",
+  "top": "93",
+  "text": "Model predictive control",
+  "description": "Model predictive control",
+  "body": "93B45\nModel predictive control\nModel predictive control",
+  "defs": [
+    "93B45"
+  ]
+}

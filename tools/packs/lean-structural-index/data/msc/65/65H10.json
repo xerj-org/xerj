@@ -1,0 +1,14 @@
+{
+  "id": "msc:65H10",
+  "name": "65H10 Numerical computation of solutions to systems of equations",
+  "code": "65H10",
+  "level": "five",
+  "parent": "65Hxx",
+  "top": "65",
+  "text": "Numerical computation of solutions to systems of equations",
+  "description": "Numerical computation of solutions to systems of equations",
+  "body": "65H10\nNumerical computation of solutions to systems of equations\nNumerical computation of solutions to systems of equations",
+  "defs": [
+    "65H10"
+  ]
+}

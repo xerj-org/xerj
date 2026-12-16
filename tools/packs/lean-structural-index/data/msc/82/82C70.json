@@ -1,0 +1,14 @@
+{
+  "id": "msc:82C70",
+  "name": "82C70 Transport processes in time-dependent statistical mechanics",
+  "code": "82C70",
+  "level": "five",
+  "parent": "82Cxx",
+  "top": "82",
+  "text": "Transport processes in time-dependent statistical mechanics",
+  "description": "Transport processes in time-dependent statistical mechanics",
+  "body": "82C70\nTransport processes in time-dependent statistical mechanics\nTransport processes in time-dependent statistical mechanics",
+  "defs": [
+    "82C70"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:58E25",
+  "name": "58E25 Applications of variational problems to control theory",
+  "code": "58E25",
+  "level": "five",
+  "parent": "58Exx",
+  "top": "58",
+  "text": "Applications of variational problems to control theory",
+  "description": "Applications of variational problems to control theory [See also 49-XX, 93-XX]",
+  "body": "58E25\nApplications of variational problems to control theory\nApplications of variational problems to control theory [See also 49-XX, 93-XX]",
+  "defs": [
+    "58E25"
+  ]
+}

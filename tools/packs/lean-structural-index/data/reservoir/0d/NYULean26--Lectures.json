@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:NYULean26/Lectures",
+  "name": "Lectures",
+  "owner": "NYULean26",
+  "full_name": "NYULean26/Lectures",
+  "repo_url": "https://github.com/NYULean26/Lectures",
+  "git_url": "https://github.com/NYULean26/Lectures",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean files used for Computer Assisted Formalization of Mathematics at NYU.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-09-02T12:11:57Z",
+  "updated_at_text": "updated=2026-11-11T15:08:35Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "revision": "8b6b39912ef9d328fbe7ec453d35b9ff9a0acec8",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Lectures\nNYULean26/Lectures\nLean files used for Computer Assisted Formalization of Mathematics at NYU.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.0-rc2\nrepo https://github.com/NYULean26/Lectures\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-11-11T15:08:35Z",
+  "defs": [
+    "Lectures",
+    "NYULean26/Lectures"
+  ]
+}

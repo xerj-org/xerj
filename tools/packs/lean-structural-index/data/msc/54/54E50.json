@@ -1,0 +1,14 @@
+{
+  "id": "msc:54E50",
+  "name": "54E50 Complete metric spaces",
+  "code": "54E50",
+  "level": "five",
+  "parent": "54Exx",
+  "top": "54",
+  "text": "Complete metric spaces",
+  "description": "Complete metric spaces",
+  "body": "54E50\nComplete metric spaces\nComplete metric spaces",
+  "defs": [
+    "54E50"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11D59",
+  "name": "11D59 Thue-Mahler equations",
+  "code": "11D59",
+  "level": "five",
+  "parent": "11Dxx",
+  "top": "11",
+  "text": "Thue-Mahler equations",
+  "description": "Thue-Mahler equations",
+  "body": "11D59\nThue-Mahler equations\nThue-Mahler equations",
+  "defs": [
+    "11D59"
+  ]
+}

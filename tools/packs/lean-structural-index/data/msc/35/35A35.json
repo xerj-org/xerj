@@ -1,0 +1,14 @@
+{
+  "id": "msc:35A35",
+  "name": "35A35 Theoretical approximation in context of PDEs",
+  "code": "35A35",
+  "level": "five",
+  "parent": "35Axx",
+  "top": "35",
+  "text": "Theoretical approximation in context of PDEs",
+  "description": "Theoretical approximation in context of PDEs \\{For numerical analysis, see 65Mxx, 65Nxx\\}",
+  "body": "35A35\nTheoretical approximation in context of PDEs\nTheoretical approximation in context of PDEs \\{For numerical analysis, see 65Mxx, 65Nxx\\}",
+  "defs": [
+    "35A35"
+  ]
+}

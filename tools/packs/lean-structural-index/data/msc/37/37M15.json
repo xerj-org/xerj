@@ -1,0 +1,14 @@
+{
+  "id": "msc:37M15",
+  "name": "37M15 Discretization methods and integrators (symplectic, variational, geometric, etc.) for dynamical systems",
+  "code": "37M15",
+  "level": "five",
+  "parent": "37Mxx",
+  "top": "37",
+  "text": "Discretization methods and integrators (symplectic, variational, geometric, etc.) for dynamical systems",
+  "description": "Discretization methods and integrators (symplectic, variational, geometric, etc.) for dynamical systems",
+  "body": "37M15\nDiscretization methods and integrators (symplectic, variational, geometric, etc.) for dynamical systems\nDiscretization methods and integrators (symplectic, variational, geometric, etc.) for dynamical systems",
+  "defs": [
+    "37M15"
+  ]
+}

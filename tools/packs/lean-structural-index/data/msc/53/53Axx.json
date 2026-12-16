@@ -1,0 +1,14 @@
+{
+  "id": "msc:53Axx",
+  "name": "53Axx Classical differential geometry",
+  "code": "53Axx",
+  "level": "three",
+  "parent": "53-XX",
+  "top": "53",
+  "text": "Classical differential geometry",
+  "description": "Classical differential geometry",
+  "body": "53Axx\nClassical differential geometry\nClassical differential geometry",
+  "defs": [
+    "53Axx"
+  ]
+}

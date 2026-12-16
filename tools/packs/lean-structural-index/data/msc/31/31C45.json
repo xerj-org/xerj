@@ -1,0 +1,14 @@
+{
+  "id": "msc:31C45",
+  "name": "31C45 Other generalizations (nonlinear potential theory, etc.)",
+  "code": "31C45",
+  "level": "five",
+  "parent": "31Cxx",
+  "top": "31",
+  "text": "Other generalizations (nonlinear potential theory, etc.)",
+  "description": "Other generalizations (nonlinear potential theory, etc.)",
+  "body": "31C45\nOther generalizations (nonlinear potential theory, etc.)\nOther generalizations (nonlinear potential theory, etc.)",
+  "defs": [
+    "31C45"
+  ]
+}

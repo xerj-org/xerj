@@ -1,0 +1,14 @@
+{
+  "id": "msc:18F75",
+  "name": "18F75 Quantales",
+  "code": "18F75",
+  "level": "five",
+  "parent": "18Fxx",
+  "top": "18",
+  "text": "Quantales",
+  "description": "Quantales [See also 06F07, 18B35]",
+  "body": "18F75\nQuantales\nQuantales [See also 06F07, 18B35]",
+  "defs": [
+    "18F75"
+  ]
+}

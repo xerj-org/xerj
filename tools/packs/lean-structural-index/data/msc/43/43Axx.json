@@ -1,0 +1,14 @@
+{
+  "id": "msc:43Axx",
+  "name": "43Axx Abstract harmonic analysis",
+  "code": "43Axx",
+  "level": "three",
+  "parent": "43-XX",
+  "top": "43",
+  "text": "Abstract harmonic analysis",
+  "description": "Abstract harmonic analysis \\{For other analysis on topological and Lie groups, see 22Exx\\}",
+  "body": "43Axx\nAbstract harmonic analysis\nAbstract harmonic analysis \\{For other analysis on topological and Lie groups, see 22Exx\\}",
+  "defs": [
+    "43Axx"
+  ]
+}

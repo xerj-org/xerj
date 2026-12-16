@@ -1,0 +1,14 @@
+{
+  "id": "msc:47D07",
+  "name": "47D07 Markov semigroups and applications to diffusion processes",
+  "code": "47D07",
+  "level": "five",
+  "parent": "47Dxx",
+  "top": "47",
+  "text": "Markov semigroups and applications to diffusion processes",
+  "description": "Markov semigroups and applications to diffusion processes \\{For Markov processes, see 60Jxx\\}",
+  "body": "47D07\nMarkov semigroups and applications to diffusion processes\nMarkov semigroups and applications to diffusion processes \\{For Markov processes, see 60Jxx\\}",
+  "defs": [
+    "47D07"
+  ]
+}

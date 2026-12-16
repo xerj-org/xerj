@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:cmu-l3/llmlean",
+  "name": "llmlean",
+  "owner": "cmu-l3",
+  "full_name": "cmu-l3/llmlean",
+  "repo_url": "https://github.com/cmu-l3/llmlean",
+  "git_url": "https://github.com/cmu-l3/llmlean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "LLMs + Lean, on your laptop or in the cloud",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=225",
+  "created_at_text": "created=2024-03-31T17:07:56Z",
+  "updated_at_text": "updated=2026-11-28T02:52:23Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "dd16b8c85eff4bb59f89741fb2d25893614f67ed",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "llmlean\ncmu-l3/llmlean\nLLMs + Lean, on your laptop or in the cloud\nlicense MIT\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/cmu-l3/llmlean\nkeywords \nmsc \ndependencies \nstars stars=225\nupdated updated=2026-11-28T02:52:23Z",
+  "defs": [
+    "llmlean",
+    "cmu-l3/llmlean"
+  ]
+}

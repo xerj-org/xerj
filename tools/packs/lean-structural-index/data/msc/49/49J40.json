@@ -1,0 +1,14 @@
+{
+  "id": "msc:49J40",
+  "name": "49J40 Variational inequalities",
+  "code": "49J40",
+  "level": "five",
+  "parent": "49Jxx",
+  "top": "49",
+  "text": "Variational inequalities",
+  "description": "Variational inequalities [See also 47J20]",
+  "body": "49J40\nVariational inequalities\nVariational inequalities [See also 47J20]",
+  "defs": [
+    "49J40"
+  ]
+}

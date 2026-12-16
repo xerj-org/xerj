@@ -1,0 +1,14 @@
+{
+  "id": "msc:33B30",
+  "name": "33B30 Higher logarithm functions",
+  "code": "33B30",
+  "level": "five",
+  "parent": "33Bxx",
+  "top": "33",
+  "text": "Higher logarithm functions",
+  "description": "Higher logarithm functions",
+  "body": "33B30\nHigher logarithm functions\nHigher logarithm functions",
+  "defs": [
+    "33B30"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:70B10",
+  "name": "70B10 Kinematics of a rigid body",
+  "code": "70B10",
+  "level": "five",
+  "parent": "70Bxx",
+  "top": "70",
+  "text": "Kinematics of a rigid body",
+  "description": "Kinematics of a rigid body",
+  "body": "70B10\nKinematics of a rigid body\nKinematics of a rigid body",
+  "defs": [
+    "70B10"
+  ]
+}

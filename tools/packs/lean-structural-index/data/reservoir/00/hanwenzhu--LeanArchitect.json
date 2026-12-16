@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:hanwenzhu/LeanArchitect",
+  "name": "LeanArchitect",
+  "owner": "hanwenzhu",
+  "full_name": "hanwenzhu/LeanArchitect",
+  "repo_url": "https://github.com/hanwenzhu/LeanArchitect",
+  "git_url": "https://github.com/hanwenzhu/LeanArchitect",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "LeanArchitect extracts a blueprint directly from Lean source.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=96",
+  "created_at_text": "created=2025-09-04T21:40:40Z",
+  "updated_at_text": "updated=2026-11-26T00:00:47Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "6ab4e3f45b51913bf3ce60dd5f7eaea5a8e809a8",
+  "dependencies": [
+    "Cli@0.0.0",
+    "batteries@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanArchitect\nhanwenzhu/LeanArchitect\nLeanArchitect extracts a blueprint directly from Lean source.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/hanwenzhu/LeanArchitect\nkeywords \nmsc \ndependencies Cli@0.0.0 batteries@0.0.0\nstars stars=96\nupdated updated=2026-11-26T00:00:47Z",
+  "defs": [
+    "LeanArchitect",
+    "hanwenzhu/LeanArchitect"
+  ]
+}

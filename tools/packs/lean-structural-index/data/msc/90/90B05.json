@@ -1,0 +1,14 @@
+{
+  "id": "msc:90B05",
+  "name": "90B05 Inventory, storage, reservoirs",
+  "code": "90B05",
+  "level": "five",
+  "parent": "90Bxx",
+  "top": "90",
+  "text": "Inventory, storage, reservoirs",
+  "description": "Inventory, storage, reservoirs",
+  "body": "90B05\nInventory, storage, reservoirs\nInventory, storage, reservoirs",
+  "defs": [
+    "90B05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:53A05",
+  "name": "53A05 Surfaces in Euclidean and related spaces",
+  "code": "53A05",
+  "level": "five",
+  "parent": "53Axx",
+  "top": "53",
+  "text": "Surfaces in Euclidean and related spaces",
+  "description": "Surfaces in Euclidean and related spaces",
+  "body": "53A05\nSurfaces in Euclidean and related spaces\nSurfaces in Euclidean and related spaces",
+  "defs": [
+    "53A05"
+  ]
+}

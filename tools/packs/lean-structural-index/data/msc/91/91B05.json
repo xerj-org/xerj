@@ -1,0 +1,14 @@
+{
+  "id": "msc:91B05",
+  "name": "91B05 Risk models (general)",
+  "code": "91B05",
+  "level": "five",
+  "parent": "91Bxx",
+  "top": "91",
+  "text": "Risk models (general)",
+  "description": "Risk models (general) \\{For actuarial and financial risk, see 91Gxx\\}",
+  "body": "91B05\nRisk models (general)\nRisk models (general) \\{For actuarial and financial risk, see 91Gxx\\}",
+  "defs": [
+    "91B05"
+  ]
+}

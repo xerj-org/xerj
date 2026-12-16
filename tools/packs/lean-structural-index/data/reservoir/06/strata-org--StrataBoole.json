@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:strata-org/StrataBoole",
+  "name": "StrataBoole",
+  "owner": "strata-org",
+  "full_name": "strata-org/StrataBoole",
+  "repo_url": "https://github.com/strata-org/Strata-Boole",
+  "git_url": "https://github.com/strata-org/Strata-Boole",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-06-01T20:26:06Z",
+  "updated_at_text": "updated=2026-09-24T15:33:42Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.29.1",
+  "revision": "93bbd199cec8033a22859ec91406bd91a7d57a06",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "smt@0.0.0",
+    "Strata@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=11",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "StrataBoole\nstrata-org/StrataBoole\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.29.1\nrepo https://github.com/strata-org/Strata-Boole\nkeywords \nmsc \ndependencies mathlib@0.0.0 smt@0.0.0 Strata@0.0.0\nstars stars=2\nupdated updated=2026-09-24T15:33:42Z",
+  "defs": [
+    "StrataBoole",
+    "strata-org/StrataBoole"
+  ]
+}

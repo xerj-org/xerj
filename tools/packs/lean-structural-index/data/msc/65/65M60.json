@@ -1,0 +1,14 @@
+{
+  "id": "msc:65M60",
+  "name": "65M60 Finite element, Rayleigh-Ritz and Galerkin methods for initial value and initial-boundary value problems involving PDEs",
+  "code": "65M60",
+  "level": "five",
+  "parent": "65Mxx",
+  "top": "65",
+  "text": "Finite element, Rayleigh-Ritz and Galerkin methods for initial value and initial-boundary value problems involving PDEs",
+  "description": "Finite element, Rayleigh-Ritz and Galerkin methods for initial value and initial-boundary value problems involving PDEs",
+  "body": "65M60\nFinite element, Rayleigh-Ritz and Galerkin methods for initial value and initial-boundary value problems involving PDEs\nFinite element, Rayleigh-Ritz and Galerkin methods for initial value and initial-boundary value problems involving PDEs",
+  "defs": [
+    "65M60"
+  ]
+}

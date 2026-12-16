@@ -1,0 +1,14 @@
+{
+  "id": "msc:11E76",
+  "name": "11E76 Forms of degree higher than two",
+  "code": "11E76",
+  "level": "five",
+  "parent": "11Exx",
+  "top": "11",
+  "text": "Forms of degree higher than two",
+  "description": "Forms of degree higher than two",
+  "body": "11E76\nForms of degree higher than two\nForms of degree higher than two",
+  "defs": [
+    "11E76"
+  ]
+}

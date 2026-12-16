@@ -1,0 +1,14 @@
+{
+  "id": "msc:22E65",
+  "name": "22E65 Infinite-dimensional Lie groups and their Lie algebras: general properties",
+  "code": "22E65",
+  "level": "five",
+  "parent": "22Exx",
+  "top": "22",
+  "text": "Infinite-dimensional Lie groups and their Lie algebras: general properties",
+  "description": "Infinite-dimensional Lie groups and their Lie algebras: general properties [See also 17B65, 58B25, 58D05 58H05]",
+  "body": "22E65\nInfinite-dimensional Lie groups and their Lie algebras: general properties\nInfinite-dimensional Lie groups and their Lie algebras: general properties [See also 17B65, 58B25, 58D05 58H05]",
+  "defs": [
+    "22E65"
+  ]
+}

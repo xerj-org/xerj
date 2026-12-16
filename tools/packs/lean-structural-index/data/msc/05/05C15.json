@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C15",
+  "name": "05C15 Coloring of graphs and hypergraphs",
+  "code": "05C15",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Coloring of graphs and hypergraphs",
+  "description": "Coloring of graphs and hypergraphs",
+  "body": "05C15\nColoring of graphs and hypergraphs\nColoring of graphs and hypergraphs",
+  "defs": [
+    "05C15"
+  ]
+}

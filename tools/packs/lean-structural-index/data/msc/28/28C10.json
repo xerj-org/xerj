@@ -1,0 +1,14 @@
+{
+  "id": "msc:28C10",
+  "name": "28C10 Set functions and measures on topological groups or semigroups, Haar measures, invariant measures",
+  "code": "28C10",
+  "level": "five",
+  "parent": "28Cxx",
+  "top": "28",
+  "text": "Set functions and measures on topological groups or semigroups, Haar measures, invariant measures",
+  "description": "Set functions and measures on topological groups or semigroups, Haar measures, invariant measures [See also 22Axx, 43A05]",
+  "body": "28C10\nSet functions and measures on topological groups or semigroups, Haar measures, invariant measures\nSet functions and measures on topological groups or semigroups, Haar measures, invariant measures [See also 22Axx, 43A05]",
+  "defs": [
+    "28C10"
+  ]
+}

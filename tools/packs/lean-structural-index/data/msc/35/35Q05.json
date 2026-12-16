@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q05",
+  "name": "35Q05 Euler-Poisson-Darboux equations",
+  "code": "35Q05",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "Euler-Poisson-Darboux equations",
+  "description": "Euler-Poisson-Darboux equations",
+  "body": "35Q05\nEuler-Poisson-Darboux equations\nEuler-Poisson-Darboux equations",
+  "defs": [
+    "35Q05"
+  ]
+}

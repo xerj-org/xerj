@@ -1,0 +1,14 @@
+{
+  "id": "msc:18M15",
+  "name": "18M15 Braided monoidal categories and ribbon categories",
+  "code": "18M15",
+  "level": "five",
+  "parent": "18Mxx",
+  "top": "18",
+  "text": "Braided monoidal categories and ribbon categories",
+  "description": "Braided monoidal categories and ribbon categories \\{For applications to knot theory, see also 57Kxx; for applications to quantum groups, see also 16T20, 17B37, 81R50\\}",
+  "body": "18M15\nBraided monoidal categories and ribbon categories\nBraided monoidal categories and ribbon categories \\{For applications to knot theory, see also 57Kxx; for applications to quantum groups, see also 16T20, 17B37, 81R50\\}",
+  "defs": [
+    "18M15"
+  ]
+}

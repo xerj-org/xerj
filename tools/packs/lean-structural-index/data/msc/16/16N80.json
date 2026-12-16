@@ -1,0 +1,14 @@
+{
+  "id": "msc:16N80",
+  "name": "16N80 General radicals and associative rings",
+  "code": "16N80",
+  "level": "five",
+  "parent": "16Nxx",
+  "top": "16",
+  "text": "General radicals and associative rings",
+  "description": "General radicals and associative rings \\{For radicals in module categories, see 16S90\\}",
+  "body": "16N80\nGeneral radicals and associative rings\nGeneral radicals and associative rings \\{For radicals in module categories, see 16S90\\}",
+  "defs": [
+    "16N80"
+  ]
+}

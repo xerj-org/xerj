@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C38",
+  "name": "05C38 Paths and cycles",
+  "code": "05C38",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Paths and cycles",
+  "description": "Paths and cycles [See also 90B10]",
+  "body": "05C38\nPaths and cycles\nPaths and cycles [See also 90B10]",
+  "defs": [
+    "05C38"
+  ]
+}

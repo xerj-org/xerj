@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G07",
+  "name": "60G07 General theory of stochastic processes",
+  "code": "60G07",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "General theory of stochastic processes",
+  "description": "General theory of stochastic processes",
+  "body": "60G07\nGeneral theory of stochastic processes\nGeneral theory of stochastic processes",
+  "defs": [
+    "60G07"
+  ]
+}

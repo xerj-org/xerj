@@ -1,0 +1,14 @@
+{
+  "id": "msc:03G10",
+  "name": "03G10 Logical aspects of lattices and related structures",
+  "code": "03G10",
+  "level": "five",
+  "parent": "03Gxx",
+  "top": "03",
+  "text": "Logical aspects of lattices and related structures",
+  "description": "Logical aspects of lattices and related structures [See also 06Bxx]",
+  "body": "03G10\nLogical aspects of lattices and related structures\nLogical aspects of lattices and related structures [See also 06Bxx]",
+  "defs": [
+    "03G10"
+  ]
+}

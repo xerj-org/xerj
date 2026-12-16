@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:mhuisi/Uniq",
+  "name": "Uniq",
+  "owner": "mhuisi",
+  "full_name": "mhuisi/Uniq",
+  "repo_url": "https://github.com/mhuisi/Uniq",
+  "git_url": "https://github.com/mhuisi/Uniq",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Static Uniqueness Analysis for the Lean 4 Theorem Prover",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=11",
+  "created_at_text": "created=2023-01-29T12:19:56Z",
+  "updated_at_text": "updated=2026-01-09T11:54:02Z",
+  "keywords": [
+    "linear-types",
+    "uniqueness-types"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2023-01-14",
+  "revision": "e622cfd23bed7a0b29bdbe358529ae76e4968919",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Uniq\nmhuisi/Uniq\nStatic Uniqueness Analysis for the Lean 4 Theorem Prover\nlicense MIT\ntoolchain leanprover/lean4:nightly-2023-01-14\nrepo https://github.com/mhuisi/Uniq\nkeywords linear-types uniqueness-types\nmsc \ndependencies \nstars stars=11\nupdated updated=2026-01-09T11:54:02Z",
+  "defs": [
+    "Uniq",
+    "mhuisi/Uniq"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35P99",
+  "name": "35P99 Spectral theory and eigenvalue problems for partial differential equations",
+  "code": "35P99",
+  "level": "five",
+  "parent": "35Pxx",
+  "top": "35",
+  "text": "Spectral theory and eigenvalue problems for partial differential equations",
+  "description": "None of the above, but in this section",
+  "body": "35P99\nSpectral theory and eigenvalue problems for partial differential equations\nNone of the above, but in this section",
+  "defs": [
+    "35P99"
+  ]
+}

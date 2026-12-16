@@ -1,0 +1,14 @@
+{
+  "id": "msc:90B36",
+  "name": "90B36 Stochastic scheduling theory in operations research",
+  "code": "90B36",
+  "level": "five",
+  "parent": "90Bxx",
+  "top": "90",
+  "text": "Stochastic scheduling theory in operations research",
+  "description": "Stochastic scheduling theory in operations research [See also 68M20]",
+  "body": "90B36\nStochastic scheduling theory in operations research\nStochastic scheduling theory in operations research [See also 68M20]",
+  "defs": [
+    "90B36"
+  ]
+}

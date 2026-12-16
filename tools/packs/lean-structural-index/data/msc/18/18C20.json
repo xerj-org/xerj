@@ -1,0 +1,14 @@
+{
+  "id": "msc:18C20",
+  "name": "18C20 Eilenberg-Moore and Kleisli constructions for monads",
+  "code": "18C20",
+  "level": "five",
+  "parent": "18Cxx",
+  "top": "18",
+  "text": "Eilenberg-Moore and Kleisli constructions for monads",
+  "description": "Eilenberg-Moore and Kleisli constructions for monads",
+  "body": "18C20\nEilenberg-Moore and Kleisli constructions for monads\nEilenberg-Moore and Kleisli constructions for monads",
+  "defs": [
+    "18C20"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:pitmonticone/ItaLean",
+  "name": "ItaLean",
+  "owner": "pitmonticone",
+  "full_name": "pitmonticone/ItaLean",
+  "repo_url": "https://github.com/pitmonticone/ItaLean2025",
+  "git_url": "https://github.com/pitmonticone/ItaLean2025",
+  "default_branch": "main",
+  "homepage": "https://pitmonticone.github.io/ItaLean2025/",
+  "description": "Repository hosting the resources for the conference \"ItaLean 2025\", held in Bologna, Italy, December 9–12, 2025.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=25",
+  "created_at_text": "created=2025-09-22T14:39:40Z",
+  "updated_at_text": "updated=2026-07-27T15:00:44Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.26.0-rc2",
+  "revision": "f517e2f5f5d0e99635a8a1654becfa1e171565f6",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ItaLean\npitmonticone/ItaLean\nRepository hosting the resources for the conference \"ItaLean 2025\", held in Bologna, Italy, December 9–12, 2025.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.26.0-rc2\nrepo https://github.com/pitmonticone/ItaLean2025\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=25\nupdated updated=2026-07-27T15:00:44Z",
+  "defs": [
+    "ItaLean",
+    "pitmonticone/ItaLean"
+  ]
+}

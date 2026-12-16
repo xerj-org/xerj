@@ -1,0 +1,14 @@
+{
+  "id": "msc:80-03",
+  "name": "80-03 History of classical thermodynamics",
+  "code": "80-03",
+  "level": "hyphen",
+  "parent": "80-XX",
+  "top": "80",
+  "text": "History of classical thermodynamics",
+  "description": "History of classical thermodynamics [Consider also classification numbers from Section 01-XX]",
+  "body": "80-03\nHistory of classical thermodynamics\nHistory of classical thermodynamics [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "80-03"
+  ]
+}

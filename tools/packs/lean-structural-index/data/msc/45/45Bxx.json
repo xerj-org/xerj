@@ -1,0 +1,14 @@
+{
+  "id": "msc:45Bxx",
+  "name": "45Bxx Fredholm integral equations",
+  "code": "45Bxx",
+  "level": "three",
+  "parent": "45-XX",
+  "top": "45",
+  "text": "Fredholm integral equations",
+  "description": "Fredholm integral equations",
+  "body": "45Bxx\nFredholm integral equations\nFredholm integral equations",
+  "defs": [
+    "45Bxx"
+  ]
+}

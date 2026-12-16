@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C10",
+  "name": "05C10 Planar graphs; geometric and topological aspects of graph theory",
+  "code": "05C10",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Planar graphs; geometric and topological aspects of graph theory",
+  "description": "Planar graphs; geometric and topological aspects of graph theory [See also 57K10, 57M15]",
+  "body": "05C10\nPlanar graphs; geometric and topological aspects of graph theory\nPlanar graphs; geometric and topological aspects of graph theory [See also 57K10, 57M15]",
+  "defs": [
+    "05C10"
+  ]
+}

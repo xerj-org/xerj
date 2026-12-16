@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:lenianiva/Prismriver",
+  "name": "Prismriver",
+  "owner": "lenianiva",
+  "full_name": "lenianiva/Prismriver",
+  "repo_url": "https://github.com/lenianiva/Prismriver",
+  "git_url": "https://github.com/lenianiva/Prismriver",
+  "default_branch": "main",
+  "homepage": "https://codeberg.org/aniva/Prismriver",
+  "description": "(Mirror) A Music formalization library and DSL in Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=29",
+  "created_at_text": "created=2025-08-01T18:21:33Z",
+  "updated_at_text": "updated=2026-11-30T09:20:43Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "b54efbfaf259e9cf4d6186c8fb7998456821d568",
+  "dependencies": [
+    "LSpec@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Prismriver\nlenianiva/Prismriver\n(Mirror) A Music formalization library and DSL in Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/lenianiva/Prismriver\nkeywords \nmsc \ndependencies LSpec@0.0.0 mathlib@0.0.0\nstars stars=29\nupdated updated=2026-11-30T09:20:43Z",
+  "defs": [
+    "Prismriver",
+    "lenianiva/Prismriver"
+  ]
+}

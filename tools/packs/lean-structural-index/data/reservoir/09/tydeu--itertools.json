@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:tydeu/itertools",
+  "name": "itertools",
+  "owner": "tydeu",
+  "full_name": "tydeu/itertools",
+  "repo_url": "https://github.com/tydeu/lean4-itertools",
+  "git_url": "https://github.com/tydeu/lean4-itertools",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "A Lean 4 library for iterators.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=15",
+  "created_at_text": "created=2021-12-20T20:29:01Z",
+  "updated_at_text": "updated=2026-04-01T08:42:46Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.3.0",
+  "revision": "d4275eb4ddc5d9756b8dd0172e5d20d121e46113",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "itertools\ntydeu/itertools\nA Lean 4 library for iterators.\nlicense MIT\ntoolchain leanprover/lean4:v4.3.0\nrepo https://github.com/tydeu/lean4-itertools\nkeywords \nmsc \ndependencies \nstars stars=15\nupdated updated=2026-04-01T08:42:46Z",
+  "defs": [
+    "itertools",
+    "tydeu/itertools"
+  ]
+}

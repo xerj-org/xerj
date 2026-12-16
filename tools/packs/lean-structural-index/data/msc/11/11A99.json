@@ -1,0 +1,14 @@
+{
+  "id": "msc:11A99",
+  "name": "11A99 Elementary number theory",
+  "code": "11A99",
+  "level": "five",
+  "parent": "11Axx",
+  "top": "11",
+  "text": "Elementary number theory",
+  "description": "None of the above, but in this section",
+  "body": "11A99\nElementary number theory\nNone of the above, but in this section",
+  "defs": [
+    "11A99"
+  ]
+}

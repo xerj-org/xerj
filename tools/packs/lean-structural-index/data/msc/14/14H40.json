@@ -1,0 +1,14 @@
+{
+  "id": "msc:14H40",
+  "name": "14H40 Jacobians, Prym varieties",
+  "code": "14H40",
+  "level": "five",
+  "parent": "14Hxx",
+  "top": "14",
+  "text": "Jacobians, Prym varieties",
+  "description": "Jacobians, Prym varieties [See also 32G20]",
+  "body": "14H40\nJacobians, Prym varieties\nJacobians, Prym varieties [See also 32G20]",
+  "defs": [
+    "14H40"
+  ]
+}

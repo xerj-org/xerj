@@ -1,0 +1,14 @@
+{
+  "id": "msc:81S10",
+  "name": "81S10 Geometry and quantization, symplectic methods",
+  "code": "81S10",
+  "level": "five",
+  "parent": "81Sxx",
+  "top": "81",
+  "text": "Geometry and quantization, symplectic methods",
+  "description": "Geometry and quantization, symplectic methods [See also 53D50]",
+  "body": "81S10\nGeometry and quantization, symplectic methods\nGeometry and quantization, symplectic methods [See also 53D50]",
+  "defs": [
+    "81S10"
+  ]
+}

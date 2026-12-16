@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:sysghent/riddle-proofs",
+  "name": "riddle-proofs",
+  "owner": "sysghent",
+  "full_name": "sysghent/riddle-proofs",
+  "repo_url": "https://github.com/sysghent/learn-lean-riddles",
+  "git_url": "https://github.com/sysghent/learn-lean-riddles",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Riddles solved in Lean4 for educational purposes",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2025-06-19T10:25:14Z",
+  "updated_at_text": "updated=2025-12-21T09:20:15Z",
+  "keywords": [],
+  "version": "0.0.2",
+  "toolchain": "leanprover/lean4:v4.22.0-rc3",
+  "revision": "1dc4cb184c221e53079a3973f72fb8ef30921c16",
+  "dependencies": [
+    "proofwidgets@0.0.0",
+    "ennreal-arith@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=7",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "riddle-proofs\nsysghent/riddle-proofs\nRiddles solved in Lean4 for educational purposes\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.22.0-rc3\nrepo https://github.com/sysghent/learn-lean-riddles\nkeywords \nmsc \ndependencies proofwidgets@0.0.0 ennreal-arith@0.0.0 mathlib@0.0.0\nstars stars=7\nupdated updated=2025-12-21T09:20:15Z",
+  "defs": [
+    "riddle-proofs",
+    "sysghent/riddle-proofs"
+  ]
+}

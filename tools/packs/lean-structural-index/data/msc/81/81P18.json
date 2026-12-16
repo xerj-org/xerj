@@ -1,0 +1,14 @@
+{
+  "id": "msc:81P18",
+  "name": "81P18 Quantum state tomography, quantum state discrimination",
+  "code": "81P18",
+  "level": "five",
+  "parent": "81Pxx",
+  "top": "81",
+  "text": "Quantum state tomography, quantum state discrimination",
+  "description": "Quantum state tomography, quantum state discrimination",
+  "body": "81P18\nQuantum state tomography, quantum state discrimination\nQuantum state tomography, quantum state discrimination",
+  "defs": [
+    "81P18"
+  ]
+}

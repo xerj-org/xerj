@@ -1,0 +1,14 @@
+{
+  "id": "msc:93E20",
+  "name": "93E20 Optimal stochastic control",
+  "code": "93E20",
+  "level": "five",
+  "parent": "93Exx",
+  "top": "93",
+  "text": "Optimal stochastic control",
+  "description": "Optimal stochastic control [See also 49J55, 49K45]",
+  "body": "93E20\nOptimal stochastic control\nOptimal stochastic control [See also 49J55, 49K45]",
+  "defs": [
+    "93E20"
+  ]
+}

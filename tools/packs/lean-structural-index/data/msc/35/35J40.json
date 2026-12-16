@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J40",
+  "name": "35J40 Boundary value problems for higher-order elliptic equations",
+  "code": "35J40",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Boundary value problems for higher-order elliptic equations",
+  "description": "Boundary value problems for higher-order elliptic equations",
+  "body": "35J40\nBoundary value problems for higher-order elliptic equations\nBoundary value problems for higher-order elliptic equations",
+  "defs": [
+    "35J40"
+  ]
+}

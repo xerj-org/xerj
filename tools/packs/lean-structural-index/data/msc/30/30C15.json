@@ -1,0 +1,14 @@
+{
+  "id": "msc:30C15",
+  "name": "30C15 Zeros of polynomials, rational functions, and other analytic functions of one complex variable (e.g., zeros of functions with bounded Dirichlet integral)",
+  "code": "30C15",
+  "level": "five",
+  "parent": "30Cxx",
+  "top": "30",
+  "text": "Zeros of polynomials, rational functions, and other analytic functions of one complex variable (e.g., zeros of functions with bounded Dirichlet integral)",
+  "description": "Zeros of polynomials, rational functions, and other analytic functions of one complex variable (e.g., zeros of functions with bounded Dirichlet integral) \\{For algebraic theory, see 12D10; for real methods, see 26C10\\}",
+  "body": "30C15\nZeros of polynomials, rational functions, and other analytic functions of one complex variable (e.g., zeros of functions with bounded Dirichlet integral)\nZeros of polynomials, rational functions, and other analytic functions of one complex variable (e.g., zeros of functions with bounded Dirichlet integral) \\{For algebraic theory, see 12D10; for real methods, see 26C10\\}",
+  "defs": [
+    "30C15"
+  ]
+}

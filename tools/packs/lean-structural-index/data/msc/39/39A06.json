@@ -1,0 +1,14 @@
+{
+  "id": "msc:39A06",
+  "name": "39A06 Linear difference equations",
+  "code": "39A06",
+  "level": "five",
+  "parent": "39Axx",
+  "top": "39",
+  "text": "Linear difference equations",
+  "description": "Linear difference equations",
+  "body": "39A06\nLinear difference equations\nLinear difference equations",
+  "defs": [
+    "39A06"
+  ]
+}

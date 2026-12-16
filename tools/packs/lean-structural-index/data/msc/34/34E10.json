@@ -1,0 +1,14 @@
+{
+  "id": "msc:34E10",
+  "name": "34E10 Perturbations, asymptotics of solutions to ordinary differential equations",
+  "code": "34E10",
+  "level": "five",
+  "parent": "34Exx",
+  "top": "34",
+  "text": "Perturbations, asymptotics of solutions to ordinary differential equations",
+  "description": "Perturbations, asymptotics of solutions to ordinary differential equations",
+  "body": "34E10\nPerturbations, asymptotics of solutions to ordinary differential equations\nPerturbations, asymptotics of solutions to ordinary differential equations",
+  "defs": [
+    "34E10"
+  ]
+}

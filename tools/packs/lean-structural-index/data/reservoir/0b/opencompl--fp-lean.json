@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:opencompl/fp-lean",
+  "name": "fp-lean",
+  "owner": "opencompl",
+  "full_name": "opencompl/fp-lean",
+  "repo_url": "https://github.com/opencompl/fp-lean",
+  "git_url": "https://github.com/opencompl/fp-lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Floating Point Semantics Mechanization for Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=30",
+  "created_at_text": "created=2025-01-30T16:21:04Z",
+  "updated_at_text": "updated=2026-11-14T21:27:48Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:nightly-2026-06-30",
+  "revision": "bf6fa4c4e981e9a18052517370f66699f2261cf4",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "fp-lean\nopencompl/fp-lean\nFloating Point Semantics Mechanization for Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:nightly-2026-06-30\nrepo https://github.com/opencompl/fp-lean\nkeywords \nmsc \ndependencies \nstars stars=30\nupdated updated=2026-11-14T21:27:48Z",
+  "defs": [
+    "fp-lean",
+    "opencompl/fp-lean"
+  ]
+}

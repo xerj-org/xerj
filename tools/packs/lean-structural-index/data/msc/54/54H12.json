@@ -1,0 +1,14 @@
+{
+  "id": "msc:54H12",
+  "name": "54H12 Topological lattices, etc. (topological aspects)",
+  "code": "54H12",
+  "level": "five",
+  "parent": "54Hxx",
+  "top": "54",
+  "text": "Topological lattices, etc. (topological aspects)",
+  "description": "Topological lattices, etc. (topological aspects) [See also 06B30, 06F30]",
+  "body": "54H12\nTopological lattices, etc. (topological aspects)\nTopological lattices, etc. (topological aspects) [See also 06B30, 06F30]",
+  "defs": [
+    "54H12"
+  ]
+}

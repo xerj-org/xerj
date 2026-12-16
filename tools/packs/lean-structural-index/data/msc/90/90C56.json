@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C56",
+  "name": "90C56 Derivative-free methods and methods using generalized derivatives",
+  "code": "90C56",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Derivative-free methods and methods using generalized derivatives",
+  "description": "Derivative-free methods and methods using generalized derivatives [See also 49J52]",
+  "body": "90C56\nDerivative-free methods and methods using generalized derivatives\nDerivative-free methods and methods using generalized derivatives [See also 49J52]",
+  "defs": [
+    "90C56"
+  ]
+}

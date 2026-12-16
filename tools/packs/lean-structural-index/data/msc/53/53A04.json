@@ -1,0 +1,14 @@
+{
+  "id": "msc:53A04",
+  "name": "53A04 Curves in Euclidean and related spaces",
+  "code": "53A04",
+  "level": "five",
+  "parent": "53Axx",
+  "top": "53",
+  "text": "Curves in Euclidean and related spaces",
+  "description": "Curves in Euclidean and related spaces",
+  "body": "53A04\nCurves in Euclidean and related spaces\nCurves in Euclidean and related spaces",
+  "defs": [
+    "53A04"
+  ]
+}

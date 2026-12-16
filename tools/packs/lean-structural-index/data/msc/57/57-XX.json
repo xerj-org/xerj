@@ -1,0 +1,14 @@
+{
+  "id": "msc:57-XX",
+  "name": "57-XX Manifolds and cell complexes",
+  "code": "57-XX",
+  "level": "top",
+  "parent": "",
+  "top": "57",
+  "text": "Manifolds and cell complexes",
+  "description": "Manifolds and cell complexes \\{For complex manifolds, see 32Qxx\\}",
+  "body": "57-XX\nManifolds and cell complexes\nManifolds and cell complexes \\{For complex manifolds, see 32Qxx\\}",
+  "defs": [
+    "57-XX"
+  ]
+}

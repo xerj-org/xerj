@@ -1,0 +1,14 @@
+{
+  "id": "msc:14A05",
+  "name": "14A05 Relevant commutative algebra",
+  "code": "14A05",
+  "level": "five",
+  "parent": "14Axx",
+  "top": "14",
+  "text": "Relevant commutative algebra",
+  "description": "Relevant commutative algebra [See also 13-XX]",
+  "body": "14A05\nRelevant commutative algebra\nRelevant commutative algebra [See also 13-XX]",
+  "defs": [
+    "14A05"
+  ]
+}

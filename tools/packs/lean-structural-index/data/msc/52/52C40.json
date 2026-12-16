@@ -1,0 +1,14 @@
+{
+  "id": "msc:52C40",
+  "name": "52C40 Oriented matroids in discrete geometry",
+  "code": "52C40",
+  "level": "five",
+  "parent": "52Cxx",
+  "top": "52",
+  "text": "Oriented matroids in discrete geometry",
+  "description": "Oriented matroids in discrete geometry",
+  "body": "52C40\nOriented matroids in discrete geometry\nOriented matroids in discrete geometry",
+  "defs": [
+    "52C40"
+  ]
+}

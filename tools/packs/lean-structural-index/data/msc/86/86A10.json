@@ -1,0 +1,14 @@
+{
+  "id": "msc:86A10",
+  "name": "86A10 Meteorology and atmospheric physics",
+  "code": "86A10",
+  "level": "five",
+  "parent": "86Axx",
+  "top": "86",
+  "text": "Meteorology and atmospheric physics",
+  "description": "Meteorology and atmospheric physics [See also 76Bxx, 76E20, 76N15, 76Q05, 76Rxx, 76Uxx]",
+  "body": "86A10\nMeteorology and atmospheric physics\nMeteorology and atmospheric physics [See also 76Bxx, 76E20, 76N15, 76Q05, 76Rxx, 76Uxx]",
+  "defs": [
+    "86A10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:26A15",
+  "name": "26A15 Continuity and related questions (modulus of continuity, semicontinuity, discontinuities, etc.) for real functions in one variable",
+  "code": "26A15",
+  "level": "five",
+  "parent": "26Axx",
+  "top": "26",
+  "text": "Continuity and related questions (modulus of continuity, semicontinuity, discontinuities, etc.) for real functions in one variable",
+  "description": "Continuity and related questions (modulus of continuity, semicontinuity, discontinuities, etc.) for real functions in one variable \\{For properties determined by Fourier coefficients, see 42A16; for those determined by approximation properties, see 41A25, 41A27\\}",
+  "body": "26A15\nContinuity and related questions (modulus of continuity, semicontinuity, discontinuities, etc.) for real functions in one variable\nContinuity and related questions (modulus of continuity, semicontinuity, discontinuities, etc.) for real functions in one variable \\{For properties determined by Fourier coefficients, see 42A16; for those determined by approximation properties, see 41A25, 41A27\\}",
+  "defs": [
+    "26A15"
+  ]
+}

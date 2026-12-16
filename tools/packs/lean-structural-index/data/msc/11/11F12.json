@@ -1,0 +1,14 @@
+{
+  "id": "msc:11F12",
+  "name": "11F12 Automorphic forms, one variable",
+  "code": "11F12",
+  "level": "five",
+  "parent": "11Fxx",
+  "top": "11",
+  "text": "Automorphic forms, one variable",
+  "description": "Automorphic forms, one variable",
+  "body": "11F12\nAutomorphic forms, one variable\nAutomorphic forms, one variable",
+  "defs": [
+    "11F12"
+  ]
+}

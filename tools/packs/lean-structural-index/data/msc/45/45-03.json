@@ -1,0 +1,14 @@
+{
+  "id": "msc:45-03",
+  "name": "45-03 History of integral equations",
+  "code": "45-03",
+  "level": "hyphen",
+  "parent": "45-XX",
+  "top": "45",
+  "text": "History of integral equations",
+  "description": "History of integral equations [Consider also classification numbers from Section 01-XX]",
+  "body": "45-03\nHistory of integral equations\nHistory of integral equations [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "45-03"
+  ]
+}

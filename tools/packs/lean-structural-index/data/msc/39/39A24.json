@@ -1,0 +1,14 @@
+{
+  "id": "msc:39A24",
+  "name": "39A24 Almost periodic solutions of difference equations",
+  "code": "39A24",
+  "level": "five",
+  "parent": "39Axx",
+  "top": "39",
+  "text": "Almost periodic solutions of difference equations",
+  "description": "Almost periodic solutions of difference equations",
+  "body": "39A24\nAlmost periodic solutions of difference equations\nAlmost periodic solutions of difference equations",
+  "defs": [
+    "39A24"
+  ]
+}

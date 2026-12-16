@@ -1,0 +1,14 @@
+{
+  "id": "msc:17D20",
+  "name": "17D20 \\((\\gamma, \\delta)\\)-rings, including \\((1,-1)\\)-rings",
+  "code": "17D20",
+  "level": "five",
+  "parent": "17Dxx",
+  "top": "17",
+  "text": "\\((\\gamma, \\delta)\\)-rings, including \\((1,-1)\\)-rings",
+  "description": "\\((\\gamma, \\delta)\\)-rings, including \\((1,-1)\\)-rings",
+  "body": "17D20\n\\((\\gamma, \\delta)\\)-rings, including \\((1,-1)\\)-rings\n\\((\\gamma, \\delta)\\)-rings, including \\((1,-1)\\)-rings",
+  "defs": [
+    "17D20"
+  ]
+}

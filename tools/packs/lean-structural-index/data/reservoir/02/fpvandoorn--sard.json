@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:fpvandoorn/sard",
+  "name": "sard",
+  "owner": "fpvandoorn",
+  "full_name": "fpvandoorn/sard",
+  "repo_url": "https://github.com/fpvandoorn/sard",
+  "git_url": "https://github.com/fpvandoorn/sard",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Work towards a general version of Sard's theorem in Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2023-09-04T15:16:37Z",
+  "updated_at_text": "updated=2024-10-07T13:51:37Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.12.0",
+  "revision": "77da83ff581fc9bf8af67e18ba8949cf555cc41c",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=7",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "sard\nfpvandoorn/sard\nWork towards a general version of Sard's theorem in Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.12.0\nrepo https://github.com/fpvandoorn/sard\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=2\nupdated updated=2024-10-07T13:51:37Z",
+  "defs": [
+    "sard",
+    "fpvandoorn/sard"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:lecopivo/leanblas",
+  "name": "leanblas",
+  "owner": "lecopivo",
+  "full_name": "lecopivo/leanblas",
+  "repo_url": "https://github.com/lecopivo/LeanBLAS",
+  "git_url": "https://github.com/lecopivo/LeanBLAS",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Bindings and specification for BLAS",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=11",
+  "created_at_text": "created=2024-12-15T12:50:26Z",
+  "updated_at_text": "updated=2026-08-13T14:56:20Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.28.0-rc1",
+  "revision": "926cd897a7d2f403d6a0e2c5600adcf573e22b42",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "leanblas\nlecopivo/leanblas\nBindings and specification for BLAS\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.28.0-rc1\nrepo https://github.com/lecopivo/LeanBLAS\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=11\nupdated updated=2026-08-13T14:56:20Z",
+  "defs": [
+    "leanblas",
+    "lecopivo/leanblas"
+  ]
+}

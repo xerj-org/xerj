@@ -1,0 +1,14 @@
+{
+  "id": "msc:13M99",
+  "name": "13M99 Finite commutative rings",
+  "code": "13M99",
+  "level": "five",
+  "parent": "13Mxx",
+  "top": "13",
+  "text": "Finite commutative rings",
+  "description": "None of the above, but in this section",
+  "body": "13M99\nFinite commutative rings\nNone of the above, but in this section",
+  "defs": [
+    "13M99"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:14R25",
+  "name": "14R25 Affine fibrations",
+  "code": "14R25",
+  "level": "five",
+  "parent": "14Rxx",
+  "top": "14",
+  "text": "Affine fibrations",
+  "description": "Affine fibrations [See also 14D06]",
+  "body": "14R25\nAffine fibrations\nAffine fibrations [See also 14D06]",
+  "defs": [
+    "14R25"
+  ]
+}

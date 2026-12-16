@@ -1,0 +1,14 @@
+{
+  "id": "msc:86A20",
+  "name": "86A20 Potentials, prospecting",
+  "code": "86A20",
+  "level": "five",
+  "parent": "86Axx",
+  "top": "86",
+  "text": "Potentials, prospecting",
+  "description": "Potentials, prospecting",
+  "body": "86A20\nPotentials, prospecting\nPotentials, prospecting",
+  "defs": [
+    "86A20"
+  ]
+}

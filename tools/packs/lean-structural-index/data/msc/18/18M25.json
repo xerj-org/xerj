@@ -1,0 +1,14 @@
+{
+  "id": "msc:18M25",
+  "name": "18M25 Tannakian categories",
+  "code": "18M25",
+  "level": "five",
+  "parent": "18Mxx",
+  "top": "18",
+  "text": "Tannakian categories",
+  "description": "Tannakian categories \\{For applications to motives, see also 14C15, 19E15\\}",
+  "body": "18M25\nTannakian categories\nTannakian categories \\{For applications to motives, see also 14C15, 19E15\\}",
+  "defs": [
+    "18M25"
+  ]
+}

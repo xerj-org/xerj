@@ -1,0 +1,14 @@
+{
+  "id": "msc:11J68",
+  "name": "11J68 Approximation to algebraic numbers",
+  "code": "11J68",
+  "level": "five",
+  "parent": "11Jxx",
+  "top": "11",
+  "text": "Approximation to algebraic numbers",
+  "description": "Approximation to algebraic numbers",
+  "body": "11J68\nApproximation to algebraic numbers\nApproximation to algebraic numbers",
+  "defs": [
+    "11J68"
+  ]
+}

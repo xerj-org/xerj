@@ -1,0 +1,14 @@
+{
+  "id": "msc:15-06",
+  "name": "15-06 Proceedings, conferences, collections, etc. pertaining to linear algebra",
+  "code": "15-06",
+  "level": "hyphen",
+  "parent": "15-XX",
+  "top": "15",
+  "text": "Proceedings, conferences, collections, etc. pertaining to linear algebra",
+  "description": "Proceedings, conferences, collections, etc. pertaining to linear algebra",
+  "body": "15-06\nProceedings, conferences, collections, etc. pertaining to linear algebra\nProceedings, conferences, collections, etc. pertaining to linear algebra",
+  "defs": [
+    "15-06"
+  ]
+}

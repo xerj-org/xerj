@@ -1,0 +1,14 @@
+{
+  "id": "msc:45M10",
+  "name": "45M10 Stability theory for integral equations",
+  "code": "45M10",
+  "level": "five",
+  "parent": "45Mxx",
+  "top": "45",
+  "text": "Stability theory for integral equations",
+  "description": "Stability theory for integral equations",
+  "body": "45M10\nStability theory for integral equations\nStability theory for integral equations",
+  "defs": [
+    "45M10"
+  ]
+}

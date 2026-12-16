@@ -1,0 +1,14 @@
+{
+  "id": "msc:94D10",
+  "name": "94D10 Boolean functions",
+  "code": "94D10",
+  "level": "five",
+  "parent": "94Dxx",
+  "top": "94",
+  "text": "Boolean functions",
+  "description": "Boolean functions [See also 06E30] \\{For connections with circuits and networks, see 94C11\\}",
+  "body": "94D10\nBoolean functions\nBoolean functions [See also 06E30] \\{For connections with circuits and networks, see 94C11\\}",
+  "defs": [
+    "94D10"
+  ]
+}

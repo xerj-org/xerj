@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:argumentcomputer/Spark.lean",
+  "name": "Spark.lean",
+  "owner": "argumentcomputer",
+  "full_name": "argumentcomputer/Spark.lean",
+  "repo_url": "https://github.com/argumentcomputer/Spark.lean",
+  "git_url": "https://github.com/argumentcomputer/Spark.lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2022-06-06T14:07:03Z",
+  "updated_at_text": "updated=2024-03-03T15:30:48Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2022-05-29",
+  "revision": "8180cf3779566a5ccabfbe3679ac12cfda13e926",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Spark.lean\nargumentcomputer/Spark.lean\n\nlicense MIT\ntoolchain leanprover/lean4:nightly-2022-05-29\nrepo https://github.com/argumentcomputer/Spark.lean\nkeywords \nmsc \ndependencies \nstars stars=3\nupdated updated=2024-03-03T15:30:48Z",
+  "defs": [
+    "Spark.lean",
+    "argumentcomputer/Spark.lean"
+  ]
+}

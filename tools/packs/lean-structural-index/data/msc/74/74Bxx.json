@@ -1,0 +1,14 @@
+{
+  "id": "msc:74Bxx",
+  "name": "74Bxx Elastic materials",
+  "code": "74Bxx",
+  "level": "three",
+  "parent": "74-XX",
+  "top": "74",
+  "text": "Elastic materials",
+  "description": "Elastic materials",
+  "body": "74Bxx\nElastic materials\nElastic materials",
+  "defs": [
+    "74Bxx"
+  ]
+}

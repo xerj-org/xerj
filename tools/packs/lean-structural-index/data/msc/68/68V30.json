@@ -1,0 +1,14 @@
+{
+  "id": "msc:68V30",
+  "name": "68V30 Mathematical knowledge management",
+  "code": "68V30",
+  "level": "five",
+  "parent": "68Vxx",
+  "top": "68",
+  "text": "Mathematical knowledge management",
+  "description": "Mathematical knowledge management",
+  "body": "68V30\nMathematical knowledge management\nMathematical knowledge management",
+  "defs": [
+    "68V30"
+  ]
+}

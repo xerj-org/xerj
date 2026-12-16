@@ -1,0 +1,14 @@
+{
+  "id": "msc:47Fxx",
+  "name": "47Fxx Partial differential operators",
+  "code": "47Fxx",
+  "level": "three",
+  "parent": "47-XX",
+  "top": "47",
+  "text": "Partial differential operators",
+  "description": "Partial differential operators [See also 35Pxx, 58Jxx]",
+  "body": "47Fxx\nPartial differential operators\nPartial differential operators [See also 35Pxx, 58Jxx]",
+  "defs": [
+    "47Fxx"
+  ]
+}

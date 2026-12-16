@@ -1,0 +1,14 @@
+{
+  "id": "msc:13C99",
+  "name": "13C99 Theory of modules and ideals in commutative rings",
+  "code": "13C99",
+  "level": "five",
+  "parent": "13Cxx",
+  "top": "13",
+  "text": "Theory of modules and ideals in commutative rings",
+  "description": "None of the above, but in this section",
+  "body": "13C99\nTheory of modules and ideals in commutative rings\nNone of the above, but in this section",
+  "defs": [
+    "13C99"
+  ]
+}

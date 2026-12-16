@@ -1,0 +1,14 @@
+{
+  "id": "msc:42Cxx",
+  "name": "42Cxx Nontrigonometric harmonic analysis",
+  "code": "42Cxx",
+  "level": "three",
+  "parent": "42-XX",
+  "top": "42",
+  "text": "Nontrigonometric harmonic analysis",
+  "description": "Nontrigonometric harmonic analysis",
+  "body": "42Cxx\nNontrigonometric harmonic analysis\nNontrigonometric harmonic analysis",
+  "defs": [
+    "42Cxx"
+  ]
+}

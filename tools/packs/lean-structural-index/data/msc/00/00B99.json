@@ -1,0 +1,14 @@
+{
+  "id": "msc:00B99",
+  "name": "00B99 Conference proceedings and collections of articles",
+  "code": "00B99",
+  "level": "five",
+  "parent": "00Bxx",
+  "top": "00",
+  "text": "Conference proceedings and collections of articles",
+  "description": "None of the above, but in this section",
+  "body": "00B99\nConference proceedings and collections of articles\nNone of the above, but in this section",
+  "defs": [
+    "00B99"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:93E10",
+  "name": "93E10 Estimation and detection in stochastic control theory",
+  "code": "93E10",
+  "level": "five",
+  "parent": "93Exx",
+  "top": "93",
+  "text": "Estimation and detection in stochastic control theory",
+  "description": "Estimation and detection in stochastic control theory [See also 60G35]",
+  "body": "93E10\nEstimation and detection in stochastic control theory\nEstimation and detection in stochastic control theory [See also 60G35]",
+  "defs": [
+    "93E10"
+  ]
+}

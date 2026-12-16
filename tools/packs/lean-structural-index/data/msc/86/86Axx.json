@@ -1,0 +1,14 @@
+{
+  "id": "msc:86Axx",
+  "name": "86Axx Geophysics",
+  "code": "86Axx",
+  "level": "three",
+  "parent": "86-XX",
+  "top": "86",
+  "text": "Geophysics",
+  "description": "Geophysics [See also 76U05, 76V05]",
+  "body": "86Axx\nGeophysics\nGeophysics [See also 76U05, 76V05]",
+  "defs": [
+    "86Axx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35E20",
+  "name": "35E20 General theory of PDEs and systems of PDEs with constant coefficients",
+  "code": "35E20",
+  "level": "five",
+  "parent": "35Exx",
+  "top": "35",
+  "text": "General theory of PDEs and systems of PDEs with constant coefficients",
+  "description": "General theory of PDEs and systems of PDEs with constant coefficients",
+  "body": "35E20\nGeneral theory of PDEs and systems of PDEs with constant coefficients\nGeneral theory of PDEs and systems of PDEs with constant coefficients",
+  "defs": [
+    "35E20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:62R07",
+  "name": "62R07 Statistical aspects of big data and data science",
+  "code": "62R07",
+  "level": "five",
+  "parent": "62Rxx",
+  "top": "62",
+  "text": "Statistical aspects of big data and data science",
+  "description": "Statistical aspects of big data and data science \\{For computer science aspects, see 68T09; for information-theoretic aspects, see 94A16\\}",
+  "body": "62R07\nStatistical aspects of big data and data science\nStatistical aspects of big data and data science \\{For computer science aspects, see 68T09; for information-theoretic aspects, see 94A16\\}",
+  "defs": [
+    "62R07"
+  ]
+}

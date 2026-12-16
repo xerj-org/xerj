@@ -1,0 +1,14 @@
+{
+  "id": "msc:58Jxx",
+  "name": "58Jxx Partial differential equations on manifolds; differential operators",
+  "code": "58Jxx",
+  "level": "three",
+  "parent": "58-XX",
+  "top": "58",
+  "text": "Partial differential equations on manifolds; differential operators",
+  "description": "Partial differential equations on manifolds; differential operators [See also 32Wxx, 35-XX, 53Cxx]",
+  "body": "58Jxx\nPartial differential equations on manifolds; differential operators\nPartial differential equations on manifolds; differential operators [See also 32Wxx, 35-XX, 53Cxx]",
+  "defs": [
+    "58Jxx"
+  ]
+}

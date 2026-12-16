@@ -1,0 +1,14 @@
+{
+  "id": "msc:76A10",
+  "name": "76A10 Viscoelastic fluids",
+  "code": "76A10",
+  "level": "five",
+  "parent": "76Axx",
+  "top": "76",
+  "text": "Viscoelastic fluids",
+  "description": "Viscoelastic fluids",
+  "body": "76A10\nViscoelastic fluids\nViscoelastic fluids",
+  "defs": [
+    "76A10"
+  ]
+}

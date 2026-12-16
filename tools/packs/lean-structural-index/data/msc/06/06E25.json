@@ -1,0 +1,14 @@
+{
+  "id": "msc:06E25",
+  "name": "06E25 Boolean algebras with additional operations (diagonalizable algebras, etc.)",
+  "code": "06E25",
+  "level": "five",
+  "parent": "06Exx",
+  "top": "06",
+  "text": "Boolean algebras with additional operations (diagonalizable algebras, etc.)",
+  "description": "Boolean algebras with additional operations (diagonalizable algebras, etc.) [See also 03G25, 03F45]",
+  "body": "06E25\nBoolean algebras with additional operations (diagonalizable algebras, etc.)\nBoolean algebras with additional operations (diagonalizable algebras, etc.) [See also 03G25, 03F45]",
+  "defs": [
+    "06E25"
+  ]
+}

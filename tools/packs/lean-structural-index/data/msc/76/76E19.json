@@ -1,0 +1,14 @@
+{
+  "id": "msc:76E19",
+  "name": "76E19 Compressibility effects in hydrodynamic stability",
+  "code": "76E19",
+  "level": "five",
+  "parent": "76Exx",
+  "top": "76",
+  "text": "Compressibility effects in hydrodynamic stability",
+  "description": "Compressibility effects in hydrodynamic stability",
+  "body": "76E19\nCompressibility effects in hydrodynamic stability\nCompressibility effects in hydrodynamic stability",
+  "defs": [
+    "76E19"
+  ]
+}

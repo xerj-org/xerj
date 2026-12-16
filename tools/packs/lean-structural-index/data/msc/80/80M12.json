@@ -1,0 +1,14 @@
+{
+  "id": "msc:80M12",
+  "name": "80M12 Finite volume methods applied to problems in thermodynamics and heat transfer",
+  "code": "80M12",
+  "level": "five",
+  "parent": "80Mxx",
+  "top": "80",
+  "text": "Finite volume methods applied to problems in thermodynamics and heat transfer",
+  "description": "Finite volume methods applied to problems in thermodynamics and heat transfer",
+  "body": "80M12\nFinite volume methods applied to problems in thermodynamics and heat transfer\nFinite volume methods applied to problems in thermodynamics and heat transfer",
+  "defs": [
+    "80M12"
+  ]
+}

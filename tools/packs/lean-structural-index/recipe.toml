@@ -1,0 +1,867 @@
+# lean-structural-index — MSC 2020, Reservoir, and compact Mathlib signatures.
+# Declaration shards (sc-NN) hold at most 2000 compact records per file,
+# grouped by MSC branch. Full 8GB JSONL is not in git.
+
+[recipe]
+format = 1
+name = "lean-structural-index"
+description = "MSC 2020, Lean Reservoir, and compact Mathlib elaborated-signature records"
+
+[envelope]
+id_from = ["id"]
+title_from = ["name", "id"]
+body_join = ["body"]
+defs_from = ["defs"]
+
+[[sources]]
+slug = "msc-00"
+kind = "dir"
+path = "data/msc/00"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-01"
+kind = "dir"
+path = "data/msc/01"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-03"
+kind = "dir"
+path = "data/msc/03"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-05"
+kind = "dir"
+path = "data/msc/05"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-06"
+kind = "dir"
+path = "data/msc/06"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-08"
+kind = "dir"
+path = "data/msc/08"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-11"
+kind = "dir"
+path = "data/msc/11"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-12"
+kind = "dir"
+path = "data/msc/12"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-13"
+kind = "dir"
+path = "data/msc/13"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-14"
+kind = "dir"
+path = "data/msc/14"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-15"
+kind = "dir"
+path = "data/msc/15"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-16"
+kind = "dir"
+path = "data/msc/16"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-17"
+kind = "dir"
+path = "data/msc/17"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-18"
+kind = "dir"
+path = "data/msc/18"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-19"
+kind = "dir"
+path = "data/msc/19"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-20"
+kind = "dir"
+path = "data/msc/20"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-22"
+kind = "dir"
+path = "data/msc/22"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-26"
+kind = "dir"
+path = "data/msc/26"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-28"
+kind = "dir"
+path = "data/msc/28"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-30"
+kind = "dir"
+path = "data/msc/30"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-31"
+kind = "dir"
+path = "data/msc/31"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-32"
+kind = "dir"
+path = "data/msc/32"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-33"
+kind = "dir"
+path = "data/msc/33"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-34"
+kind = "dir"
+path = "data/msc/34"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-35"
+kind = "dir"
+path = "data/msc/35"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-37"
+kind = "dir"
+path = "data/msc/37"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-39"
+kind = "dir"
+path = "data/msc/39"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-40"
+kind = "dir"
+path = "data/msc/40"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-41"
+kind = "dir"
+path = "data/msc/41"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-42"
+kind = "dir"
+path = "data/msc/42"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-43"
+kind = "dir"
+path = "data/msc/43"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-44"
+kind = "dir"
+path = "data/msc/44"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-45"
+kind = "dir"
+path = "data/msc/45"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-46"
+kind = "dir"
+path = "data/msc/46"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-47"
+kind = "dir"
+path = "data/msc/47"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-49"
+kind = "dir"
+path = "data/msc/49"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-51"
+kind = "dir"
+path = "data/msc/51"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-52"
+kind = "dir"
+path = "data/msc/52"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-53"
+kind = "dir"
+path = "data/msc/53"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-54"
+kind = "dir"
+path = "data/msc/54"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-55"
+kind = "dir"
+path = "data/msc/55"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-57"
+kind = "dir"
+path = "data/msc/57"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-58"
+kind = "dir"
+path = "data/msc/58"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-60"
+kind = "dir"
+path = "data/msc/60"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-62"
+kind = "dir"
+path = "data/msc/62"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-65"
+kind = "dir"
+path = "data/msc/65"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-68"
+kind = "dir"
+path = "data/msc/68"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-70"
+kind = "dir"
+path = "data/msc/70"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-74"
+kind = "dir"
+path = "data/msc/74"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-76"
+kind = "dir"
+path = "data/msc/76"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-78"
+kind = "dir"
+path = "data/msc/78"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-80"
+kind = "dir"
+path = "data/msc/80"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-81"
+kind = "dir"
+path = "data/msc/81"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-82"
+kind = "dir"
+path = "data/msc/82"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-83"
+kind = "dir"
+path = "data/msc/83"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-85"
+kind = "dir"
+path = "data/msc/85"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-86"
+kind = "dir"
+path = "data/msc/86"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-90"
+kind = "dir"
+path = "data/msc/90"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-91"
+kind = "dir"
+path = "data/msc/91"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-92"
+kind = "dir"
+path = "data/msc/92"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-93"
+kind = "dir"
+path = "data/msc/93"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-94"
+kind = "dir"
+path = "data/msc/94"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "msc-97"
+kind = "dir"
+path = "data/msc/97"
+glob = "**/*.json"
+format = "flat"
+licence = "CC-BY-NC-SA-4.0"
+
+[[sources]]
+slug = "res-00"
+kind = "dir"
+path = "data/reservoir/00"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "res-01"
+kind = "dir"
+path = "data/reservoir/01"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "res-02"
+kind = "dir"
+path = "data/reservoir/02"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "res-03"
+kind = "dir"
+path = "data/reservoir/03"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "res-04"
+kind = "dir"
+path = "data/reservoir/04"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "res-05"
+kind = "dir"
+path = "data/reservoir/05"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "res-06"
+kind = "dir"
+path = "data/reservoir/06"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "res-07"
+kind = "dir"
+path = "data/reservoir/07"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "res-08"
+kind = "dir"
+path = "data/reservoir/08"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "res-09"
+kind = "dir"
+path = "data/reservoir/09"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "res-0a"
+kind = "dir"
+path = "data/reservoir/0a"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "res-0b"
+kind = "dir"
+path = "data/reservoir/0b"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "res-0c"
+kind = "dir"
+path = "data/reservoir/0c"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "res-0d"
+kind = "dir"
+path = "data/reservoir/0d"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "res-0e"
+kind = "dir"
+path = "data/reservoir/0e"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "res-0f"
+kind = "dir"
+path = "data/reservoir/0f"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-03"
+kind = "dir"
+path = "data/scale/03"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-05"
+kind = "dir"
+path = "data/scale/05"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-06"
+kind = "dir"
+path = "data/scale/06"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-11"
+kind = "dir"
+path = "data/scale/11"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-12"
+kind = "dir"
+path = "data/scale/12"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-13"
+kind = "dir"
+path = "data/scale/13"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-14"
+kind = "dir"
+path = "data/scale/14"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-15"
+kind = "dir"
+path = "data/scale/15"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-16"
+kind = "dir"
+path = "data/scale/16"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-17"
+kind = "dir"
+path = "data/scale/17"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-18"
+kind = "dir"
+path = "data/scale/18"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-20"
+kind = "dir"
+path = "data/scale/20"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-26"
+kind = "dir"
+path = "data/scale/26"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-28"
+kind = "dir"
+path = "data/scale/28"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-30"
+kind = "dir"
+path = "data/scale/30"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-33"
+kind = "dir"
+path = "data/scale/33"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-37"
+kind = "dir"
+path = "data/scale/37"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-42"
+kind = "dir"
+path = "data/scale/42"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-46"
+kind = "dir"
+path = "data/scale/46"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-51"
+kind = "dir"
+path = "data/scale/51"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-53"
+kind = "dir"
+path = "data/scale/53"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-54"
+kind = "dir"
+path = "data/scale/54"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-55"
+kind = "dir"
+path = "data/scale/55"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-60"
+kind = "dir"
+path = "data/scale/60"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-68"
+kind = "dir"
+path = "data/scale/68"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "sc-unmapped"
+kind = "dir"
+path = "data/scale/unmapped"
+glob = "**/*.json"
+format = "flat"
+licence = "Apache-2.0"
+
+[identity]
+edges = [{ field = "id" }]
+
+[merge]
+precedence = []
+
+[emit]
+shards = 64
+
+[suggest]
+sample = 64
+

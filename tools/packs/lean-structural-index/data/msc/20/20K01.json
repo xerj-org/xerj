@@ -1,0 +1,14 @@
+{
+  "id": "msc:20K01",
+  "name": "20K01 Finite abelian groups",
+  "code": "20K01",
+  "level": "five",
+  "parent": "20Kxx",
+  "top": "20",
+  "text": "Finite abelian groups",
+  "description": "Finite abelian groups \\{For sumsets, see 11B13, 11P70\\}",
+  "body": "20K01\nFinite abelian groups\nFinite abelian groups \\{For sumsets, see 11B13, 11P70\\}",
+  "defs": [
+    "20K01"
+  ]
+}

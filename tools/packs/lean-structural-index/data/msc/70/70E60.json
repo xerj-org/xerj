@@ -1,0 +1,14 @@
+{
+  "id": "msc:70E60",
+  "name": "70E60 Robot dynamics and control of rigid bodies",
+  "code": "70E60",
+  "level": "five",
+  "parent": "70Exx",
+  "top": "70",
+  "text": "Robot dynamics and control of rigid bodies",
+  "description": "Robot dynamics and control of rigid bodies [See also 68T40, 70Q05, 93C85]",
+  "body": "70E60\nRobot dynamics and control of rigid bodies\nRobot dynamics and control of rigid bodies [See also 68T40, 70Q05, 93C85]",
+  "defs": [
+    "70E60"
+  ]
+}

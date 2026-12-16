@@ -1,0 +1,14 @@
+{
+  "id": "msc:26C10",
+  "name": "26C10 Real polynomials: location of zeros",
+  "code": "26C10",
+  "level": "five",
+  "parent": "26Cxx",
+  "top": "26",
+  "text": "Real polynomials: location of zeros",
+  "description": "Real polynomials: location of zeros \\{For algebraic theory, see 12D10; for complex methods, see 30C15; for numerical methods, see 65H05\\}",
+  "body": "26C10\nReal polynomials: location of zeros\nReal polynomials: location of zeros \\{For algebraic theory, see 12D10; for complex methods, see 30C15; for numerical methods, see 65H05\\}",
+  "defs": [
+    "26C10"
+  ]
+}

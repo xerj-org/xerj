@@ -1,0 +1,14 @@
+{
+  "id": "msc:16S30",
+  "name": "16S30 Universal enveloping algebras of Lie algebras",
+  "code": "16S30",
+  "level": "five",
+  "parent": "16Sxx",
+  "top": "16",
+  "text": "Universal enveloping algebras of Lie algebras",
+  "description": "Universal enveloping algebras of Lie algebras [See mainly 17B35]",
+  "body": "16S30\nUniversal enveloping algebras of Lie algebras\nUniversal enveloping algebras of Lie algebras [See mainly 17B35]",
+  "defs": [
+    "16S30"
+  ]
+}

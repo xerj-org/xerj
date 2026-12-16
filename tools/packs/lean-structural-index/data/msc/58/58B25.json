@@ -1,0 +1,14 @@
+{
+  "id": "msc:58B25",
+  "name": "58B25 Group structures and generalizations on infinite-dimensional manifolds",
+  "code": "58B25",
+  "level": "five",
+  "parent": "58Bxx",
+  "top": "58",
+  "text": "Group structures and generalizations on infinite-dimensional manifolds",
+  "description": "Group structures and generalizations on infinite-dimensional manifolds [See also 22E65, 58D05]",
+  "body": "58B25\nGroup structures and generalizations on infinite-dimensional manifolds\nGroup structures and generalizations on infinite-dimensional manifolds [See also 22E65, 58D05]",
+  "defs": [
+    "58B25"
+  ]
+}

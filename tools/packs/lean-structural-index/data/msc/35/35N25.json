@@ -1,0 +1,14 @@
+{
+  "id": "msc:35N25",
+  "name": "35N25 Overdetermined boundary value problems for PDEs and systems of PDEs",
+  "code": "35N25",
+  "level": "five",
+  "parent": "35Nxx",
+  "top": "35",
+  "text": "Overdetermined boundary value problems for PDEs and systems of PDEs",
+  "description": "Overdetermined boundary value problems for PDEs and systems of PDEs",
+  "body": "35N25\nOverdetermined boundary value problems for PDEs and systems of PDEs\nOverdetermined boundary value problems for PDEs and systems of PDEs",
+  "defs": [
+    "35N25"
+  ]
+}

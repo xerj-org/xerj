@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A46",
+  "name": "91A46 Combinatorial games",
+  "code": "91A46",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "Combinatorial games",
+  "description": "Combinatorial games",
+  "body": "91A46\nCombinatorial games\nCombinatorial games",
+  "defs": [
+    "91A46"
+  ]
+}

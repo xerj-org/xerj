@@ -1,0 +1,14 @@
+{
+  "id": "msc:33C55",
+  "name": "33C55 Spherical harmonics",
+  "code": "33C55",
+  "level": "five",
+  "parent": "33Cxx",
+  "top": "33",
+  "text": "Spherical harmonics",
+  "description": "Spherical harmonics",
+  "body": "33C55\nSpherical harmonics\nSpherical harmonics",
+  "defs": [
+    "33C55"
+  ]
+}

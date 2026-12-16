@@ -1,0 +1,14 @@
+{
+  "id": "msc:74J15",
+  "name": "74J15 Surface waves in solid mechanics",
+  "code": "74J15",
+  "level": "five",
+  "parent": "74Jxx",
+  "top": "74",
+  "text": "Surface waves in solid mechanics",
+  "description": "Surface waves in solid mechanics",
+  "body": "74J15\nSurface waves in solid mechanics\nSurface waves in solid mechanics",
+  "defs": [
+    "74J15"
+  ]
+}

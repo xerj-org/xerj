@@ -1,0 +1,14 @@
+{
+  "id": "msc:68W40",
+  "name": "68W40 Analysis of algorithms",
+  "code": "68W40",
+  "level": "five",
+  "parent": "68Wxx",
+  "top": "68",
+  "text": "Analysis of algorithms",
+  "description": "Analysis of algorithms [See also 68Q25]",
+  "body": "68W40\nAnalysis of algorithms\nAnalysis of algorithms [See also 68Q25]",
+  "defs": [
+    "68W40"
+  ]
+}

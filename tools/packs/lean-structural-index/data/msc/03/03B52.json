@@ -1,0 +1,14 @@
+{
+  "id": "msc:03B52",
+  "name": "03B52 Fuzzy logic; logic of vagueness",
+  "code": "03B52",
+  "level": "five",
+  "parent": "03Bxx",
+  "top": "03",
+  "text": "Fuzzy logic; logic of vagueness",
+  "description": "Fuzzy logic; logic of vagueness [See also 68T27, 68T37, 94D05]",
+  "body": "03B52\nFuzzy logic; logic of vagueness\nFuzzy logic; logic of vagueness [See also 68T27, 68T37, 94D05]",
+  "defs": [
+    "03B52"
+  ]
+}

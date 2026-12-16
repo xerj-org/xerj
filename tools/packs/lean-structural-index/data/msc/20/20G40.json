@@ -1,0 +1,14 @@
+{
+  "id": "msc:20G40",
+  "name": "20G40 Linear algebraic groups over finite fields",
+  "code": "20G40",
+  "level": "five",
+  "parent": "20Gxx",
+  "top": "20",
+  "text": "Linear algebraic groups over finite fields",
+  "description": "Linear algebraic groups over finite fields",
+  "body": "20G40\nLinear algebraic groups over finite fields\nLinear algebraic groups over finite fields",
+  "defs": [
+    "20G40"
+  ]
+}

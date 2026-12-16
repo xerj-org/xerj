@@ -1,0 +1,14 @@
+{
+  "id": "msc:60F10",
+  "name": "60F10 Large deviations",
+  "code": "60F10",
+  "level": "five",
+  "parent": "60Fxx",
+  "top": "60",
+  "text": "Large deviations",
+  "description": "Large deviations",
+  "body": "60F10\nLarge deviations\nLarge deviations",
+  "defs": [
+    "60F10"
+  ]
+}

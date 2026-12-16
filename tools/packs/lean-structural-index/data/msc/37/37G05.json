@@ -1,0 +1,14 @@
+{
+  "id": "msc:37G05",
+  "name": "37G05 Normal forms for dynamical systems",
+  "code": "37G05",
+  "level": "five",
+  "parent": "37Gxx",
+  "top": "37",
+  "text": "Normal forms for dynamical systems",
+  "description": "Normal forms for dynamical systems",
+  "body": "37G05\nNormal forms for dynamical systems\nNormal forms for dynamical systems",
+  "defs": [
+    "37G05"
+  ]
+}

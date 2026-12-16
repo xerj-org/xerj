@@ -1,0 +1,14 @@
+{
+  "id": "msc:13A50",
+  "name": "13A50 Actions of groups on commutative rings; invariant theory",
+  "code": "13A50",
+  "level": "five",
+  "parent": "13Axx",
+  "top": "13",
+  "text": "Actions of groups on commutative rings; invariant theory",
+  "description": "Actions of groups on commutative rings; invariant theory [See also 14L24]",
+  "body": "13A50\nActions of groups on commutative rings; invariant theory\nActions of groups on commutative rings; invariant theory [See also 14L24]",
+  "defs": [
+    "13A50"
+  ]
+}

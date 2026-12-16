@@ -1,0 +1,14 @@
+{
+  "id": "msc:11M06",
+  "name": "11M06 \\(\\zeta (s)\\) and \\(L(s, \\chi)\\)",
+  "code": "11M06",
+  "level": "five",
+  "parent": "11Mxx",
+  "top": "11",
+  "text": "\\(\\zeta (s)\\) and \\(L(s, \\chi)\\)",
+  "description": "\\(\\zeta (s)\\) and \\(L(s, \\chi)\\)",
+  "body": "11M06\n\\(\\zeta (s)\\) and \\(L(s, \\chi)\\)\n\\(\\zeta (s)\\) and \\(L(s, \\chi)\\)",
+  "defs": [
+    "11M06"
+  ]
+}

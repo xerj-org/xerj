@@ -1,0 +1,14 @@
+{
+  "id": "msc:03B48",
+  "name": "03B48 Probability and inductive logic",
+  "code": "03B48",
+  "level": "five",
+  "parent": "03Bxx",
+  "top": "03",
+  "text": "Probability and inductive logic",
+  "description": "Probability and inductive logic [See also 60A05]",
+  "body": "03B48\nProbability and inductive logic\nProbability and inductive logic [See also 60A05]",
+  "defs": [
+    "03B48"
+  ]
+}

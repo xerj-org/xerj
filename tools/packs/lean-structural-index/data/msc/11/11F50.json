@@ -1,0 +1,14 @@
+{
+  "id": "msc:11F50",
+  "name": "11F50 Jacobi forms",
+  "code": "11F50",
+  "level": "five",
+  "parent": "11Fxx",
+  "top": "11",
+  "text": "Jacobi forms",
+  "description": "Jacobi forms",
+  "body": "11F50\nJacobi forms\nJacobi forms",
+  "defs": [
+    "11F50"
+  ]
+}

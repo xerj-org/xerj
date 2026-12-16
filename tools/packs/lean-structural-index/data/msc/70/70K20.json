@@ -1,0 +1,14 @@
+{
+  "id": "msc:70K20",
+  "name": "70K20 Stability for nonlinear problems in mechanics",
+  "code": "70K20",
+  "level": "five",
+  "parent": "70Kxx",
+  "top": "70",
+  "text": "Stability for nonlinear problems in mechanics",
+  "description": "Stability for nonlinear problems in mechanics",
+  "body": "70K20\nStability for nonlinear problems in mechanics\nStability for nonlinear problems in mechanics",
+  "defs": [
+    "70K20"
+  ]
+}

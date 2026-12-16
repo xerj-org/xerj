@@ -1,0 +1,14 @@
+{
+  "id": "msc:57T30",
+  "name": "57T30 Bar and cobar constructions",
+  "code": "57T30",
+  "level": "five",
+  "parent": "57Txx",
+  "top": "57",
+  "text": "Bar and cobar constructions",
+  "description": "Bar and cobar constructions [See also 18N40, 55Uxx]",
+  "body": "57T30\nBar and cobar constructions\nBar and cobar constructions [See also 18N40, 55Uxx]",
+  "defs": [
+    "57T30"
+  ]
+}

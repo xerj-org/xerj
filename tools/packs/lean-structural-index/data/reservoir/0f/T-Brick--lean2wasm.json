@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:T-Brick/lean2wasm",
+  "name": "lean2wasm",
+  "owner": "T-Brick",
+  "full_name": "T-Brick/lean2wasm",
+  "repo_url": "https://github.com/T-Brick/lean2wasm",
+  "git_url": "https://github.com/T-Brick/lean2wasm",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Tool for compiling Lean to WASM",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=29",
+  "created_at_text": "created=2023-12-12T22:03:48Z",
+  "updated_at_text": "updated=2026-09-22T16:04:06Z",
+  "keywords": [
+    "wasm"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.6.1",
+  "revision": "28620e1f33e0772e90b036db12ed099a734b4b19",
+  "dependencies": [
+    "importGraph@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=2",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean2wasm\nT-Brick/lean2wasm\nTool for compiling Lean to WASM\nlicense MIT\ntoolchain leanprover/lean4:v4.6.1\nrepo https://github.com/T-Brick/lean2wasm\nkeywords wasm\nmsc \ndependencies importGraph@0.0.0\nstars stars=29\nupdated updated=2026-09-22T16:04:06Z",
+  "defs": [
+    "lean2wasm",
+    "T-Brick/lean2wasm"
+  ]
+}

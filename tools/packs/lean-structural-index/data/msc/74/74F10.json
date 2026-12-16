@@ -1,0 +1,14 @@
+{
+  "id": "msc:74F10",
+  "name": "74F10 Fluid-solid interactions (including aero- and hydro-elasticity, porosity, etc.)",
+  "code": "74F10",
+  "level": "five",
+  "parent": "74Fxx",
+  "top": "74",
+  "text": "Fluid-solid interactions (including aero- and hydro-elasticity, porosity, etc.)",
+  "description": "Fluid-solid interactions (including aero- and hydro-elasticity, porosity, etc.)",
+  "body": "74F10\nFluid-solid interactions (including aero- and hydro-elasticity, porosity, etc.)\nFluid-solid interactions (including aero- and hydro-elasticity, porosity, etc.)",
+  "defs": [
+    "74F10"
+  ]
+}

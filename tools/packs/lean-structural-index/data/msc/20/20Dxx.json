@@ -1,0 +1,14 @@
+{
+  "id": "msc:20Dxx",
+  "name": "20Dxx Abstract finite groups",
+  "code": "20Dxx",
+  "level": "three",
+  "parent": "20-XX",
+  "top": "20",
+  "text": "Abstract finite groups",
+  "description": "Abstract finite groups",
+  "body": "20Dxx\nAbstract finite groups\nAbstract finite groups",
+  "defs": [
+    "20Dxx"
+  ]
+}

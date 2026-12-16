@@ -1,0 +1,14 @@
+{
+  "id": "msc:93C95",
+  "name": "93C95 Application models in control theory",
+  "code": "93C95",
+  "level": "five",
+  "parent": "93Cxx",
+  "top": "93",
+  "text": "Application models in control theory",
+  "description": "Application models in control theory",
+  "body": "93C95\nApplication models in control theory\nApplication models in control theory",
+  "defs": [
+    "93C95"
+  ]
+}

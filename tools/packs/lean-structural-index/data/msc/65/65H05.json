@@ -1,0 +1,14 @@
+{
+  "id": "msc:65H05",
+  "name": "65H05 Numerical computation of solutions to single equations",
+  "code": "65H05",
+  "level": "five",
+  "parent": "65Hxx",
+  "top": "65",
+  "text": "Numerical computation of solutions to single equations",
+  "description": "Numerical computation of solutions to single equations",
+  "body": "65H05\nNumerical computation of solutions to single equations\nNumerical computation of solutions to single equations",
+  "defs": [
+    "65H05"
+  ]
+}

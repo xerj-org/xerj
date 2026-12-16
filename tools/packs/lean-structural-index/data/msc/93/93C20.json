@@ -1,0 +1,14 @@
+{
+  "id": "msc:93C20",
+  "name": "93C20 Control/observation systems governed by partial differential equations",
+  "code": "93C20",
+  "level": "five",
+  "parent": "93Cxx",
+  "top": "93",
+  "text": "Control/observation systems governed by partial differential equations",
+  "description": "Control/observation systems governed by partial differential equations",
+  "body": "93C20\nControl/observation systems governed by partial differential equations\nControl/observation systems governed by partial differential equations",
+  "defs": [
+    "93C20"
+  ]
+}

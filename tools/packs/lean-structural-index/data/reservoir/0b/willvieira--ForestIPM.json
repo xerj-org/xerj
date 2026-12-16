@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:willvieira/ForestIPM",
+  "name": "ForestIPM",
+  "owner": "willvieira",
+  "full_name": "willvieira/ForestIPM",
+  "repo_url": "https://github.com/willvieira/forestIPM",
+  "git_url": "https://github.com/willvieira/forestIPM",
+  "default_branch": "master",
+  "homepage": "https://willvieira.github.io/forestIPM/",
+  "description": "📦 R package - Bayesian hierarchical Integral Projection Model (IPM) for forest trees in eastern North America",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2019-11-21T17:18:33Z",
+  "updated_at_text": "updated=2026-04-02T22:36:32Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.29.0-rc8",
+  "revision": "927d5c1a9c3d78b14976a4d58bdebfc48ec6608e",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ForestIPM\nwillvieira/ForestIPM\n📦 R package - Bayesian hierarchical Integral Projection Model (IPM) for forest trees in eastern North America\nlicense MIT\ntoolchain leanprover/lean4:v4.29.0-rc8\nrepo https://github.com/willvieira/forestIPM\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=3\nupdated updated=2026-04-02T22:36:32Z",
+  "defs": [
+    "ForestIPM",
+    "willvieira/ForestIPM"
+  ]
+}

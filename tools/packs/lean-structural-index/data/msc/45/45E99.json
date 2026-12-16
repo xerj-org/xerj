@@ -1,0 +1,14 @@
+{
+  "id": "msc:45E99",
+  "name": "45E99 Singular integral equations",
+  "code": "45E99",
+  "level": "five",
+  "parent": "45Exx",
+  "top": "45",
+  "text": "Singular integral equations",
+  "description": "None of the above, but in this section",
+  "body": "45E99\nSingular integral equations\nNone of the above, but in this section",
+  "defs": [
+    "45E99"
+  ]
+}

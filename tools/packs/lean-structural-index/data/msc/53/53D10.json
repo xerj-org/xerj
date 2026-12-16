@@ -1,0 +1,14 @@
+{
+  "id": "msc:53D10",
+  "name": "53D10 Contact manifolds (general theory)",
+  "code": "53D10",
+  "level": "five",
+  "parent": "53Dxx",
+  "top": "53",
+  "text": "Contact manifolds (general theory)",
+  "description": "Contact manifolds (general theory)",
+  "body": "53D10\nContact manifolds (general theory)\nContact manifolds (general theory)",
+  "defs": [
+    "53D10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:18D40",
+  "name": "18D40 Internal categories and groupoids",
+  "code": "18D40",
+  "level": "five",
+  "parent": "18Dxx",
+  "top": "18",
+  "text": "Internal categories and groupoids",
+  "description": "Internal categories and groupoids \\{For double categories, see 18N10; for topological groupoids, see 22A22; for Lie groupoids, see 58H05\\}",
+  "body": "18D40\nInternal categories and groupoids\nInternal categories and groupoids \\{For double categories, see 18N10; for topological groupoids, see 22A22; for Lie groupoids, see 58H05\\}",
+  "defs": [
+    "18D40"
+  ]
+}

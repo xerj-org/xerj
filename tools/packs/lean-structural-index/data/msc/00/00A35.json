@@ -1,0 +1,14 @@
+{
+  "id": "msc:00A35",
+  "name": "00A35 Methodology of mathematics",
+  "code": "00A35",
+  "level": "five",
+  "parent": "00Axx",
+  "top": "00",
+  "text": "Methodology of mathematics",
+  "description": "Methodology of mathematics \\{For mathematics education, see 97-XX\\}",
+  "body": "00A35\nMethodology of mathematics\nMethodology of mathematics \\{For mathematics education, see 97-XX\\}",
+  "defs": [
+    "00A35"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:58C50",
+  "name": "58C50 Analysis on supermanifolds or graded manifolds",
+  "code": "58C50",
+  "level": "five",
+  "parent": "58Cxx",
+  "top": "58",
+  "text": "Analysis on supermanifolds or graded manifolds",
+  "description": "Analysis on supermanifolds or graded manifolds",
+  "body": "58C50\nAnalysis on supermanifolds or graded manifolds\nAnalysis on supermanifolds or graded manifolds",
+  "defs": [
+    "58C50"
+  ]
+}

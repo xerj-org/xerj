@@ -1,0 +1,14 @@
+{
+  "id": "msc:11F30",
+  "name": "11F30 Fourier coefficients of automorphic forms",
+  "code": "11F30",
+  "level": "five",
+  "parent": "11Fxx",
+  "top": "11",
+  "text": "Fourier coefficients of automorphic forms",
+  "description": "Fourier coefficients of automorphic forms",
+  "body": "11F30\nFourier coefficients of automorphic forms\nFourier coefficients of automorphic forms",
+  "defs": [
+    "11F30"
+  ]
+}

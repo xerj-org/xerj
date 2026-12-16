@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:optimisticexquisite/lean-rsa-project",
+  "name": "lean-rsa-project",
+  "owner": "optimisticexquisite",
+  "full_name": "optimisticexquisite/lean-rsa-project",
+  "repo_url": "https://github.com/optimisticexquisite/lean-rsa-project",
+  "git_url": "https://github.com/optimisticexquisite/lean-rsa-project",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A lean project on RSA encryption",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2023-02-08T16:58:20Z",
+  "updated_at_text": "updated=2024-05-16T03:42:47Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2023-04-11",
+  "revision": "90bbe814568802ed4b5bcfc04516de36a1a1e50f",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "Qq@0.0.0",
+    "aesop@0.0.0",
+    "std@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-rsa-project\noptimisticexquisite/lean-rsa-project\nA lean project on RSA encryption\nlicense MIT\ntoolchain leanprover/lean4:nightly-2023-04-11\nrepo https://github.com/optimisticexquisite/lean-rsa-project\nkeywords \nmsc \ndependencies mathlib@0.0.0 Qq@0.0.0 aesop@0.0.0 std@0.0.0\nstars stars=3\nupdated updated=2024-05-16T03:42:47Z",
+  "defs": [
+    "lean-rsa-project",
+    "optimisticexquisite/lean-rsa-project"
+  ]
+}

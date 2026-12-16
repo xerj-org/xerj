@@ -1,0 +1,14 @@
+{
+  "id": "msc:74B15",
+  "name": "74B15 Equations linearized about a deformed state (small deformations superposed on large)",
+  "code": "74B15",
+  "level": "five",
+  "parent": "74Bxx",
+  "top": "74",
+  "text": "Equations linearized about a deformed state (small deformations superposed on large)",
+  "description": "Equations linearized about a deformed state (small deformations superposed on large)",
+  "body": "74B15\nEquations linearized about a deformed state (small deformations superposed on large)\nEquations linearized about a deformed state (small deformations superposed on large)",
+  "defs": [
+    "74B15"
+  ]
+}

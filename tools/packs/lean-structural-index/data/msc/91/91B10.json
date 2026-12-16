@@ -1,0 +1,14 @@
+{
+  "id": "msc:91B10",
+  "name": "91B10 Group preferences",
+  "code": "91B10",
+  "level": "five",
+  "parent": "91Bxx",
+  "top": "91",
+  "text": "Group preferences",
+  "description": "Group preferences",
+  "body": "91B10\nGroup preferences\nGroup preferences",
+  "defs": [
+    "91B10"
+  ]
+}

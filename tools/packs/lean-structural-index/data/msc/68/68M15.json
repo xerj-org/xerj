@@ -1,0 +1,14 @@
+{
+  "id": "msc:68M15",
+  "name": "68M15 Reliability, testing and fault tolerance of networks and computer systems",
+  "code": "68M15",
+  "level": "five",
+  "parent": "68Mxx",
+  "top": "68",
+  "text": "Reliability, testing and fault tolerance of networks and computer systems",
+  "description": "Reliability, testing and fault tolerance of networks and computer systems",
+  "body": "68M15\nReliability, testing and fault tolerance of networks and computer systems\nReliability, testing and fault tolerance of networks and computer systems",
+  "defs": [
+    "68M15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:14H42",
+  "name": "14H42 Theta functions and curves; Schottky problem",
+  "code": "14H42",
+  "level": "five",
+  "parent": "14Hxx",
+  "top": "14",
+  "text": "Theta functions and curves; Schottky problem",
+  "description": "Theta functions and curves; Schottky problem [See also 14K25, 32G20]",
+  "body": "14H42\nTheta functions and curves; Schottky problem\nTheta functions and curves; Schottky problem [See also 14K25, 32G20]",
+  "defs": [
+    "14H42"
+  ]
+}

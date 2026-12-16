@@ -1,0 +1,14 @@
+{
+  "id": "msc:35R45",
+  "name": "35R45 Partial differential inequalities and systems of partial differential inequalities",
+  "code": "35R45",
+  "level": "five",
+  "parent": "35Rxx",
+  "top": "35",
+  "text": "Partial differential inequalities and systems of partial differential inequalities",
+  "description": "Partial differential inequalities and systems of partial differential inequalities",
+  "body": "35R45\nPartial differential inequalities and systems of partial differential inequalities\nPartial differential inequalities and systems of partial differential inequalities",
+  "defs": [
+    "35R45"
+  ]
+}

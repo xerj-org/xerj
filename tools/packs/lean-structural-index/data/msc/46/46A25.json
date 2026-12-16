@@ -1,0 +1,14 @@
+{
+  "id": "msc:46A25",
+  "name": "46A25 Reflexivity and semi-reflexivity",
+  "code": "46A25",
+  "level": "five",
+  "parent": "46Axx",
+  "top": "46",
+  "text": "Reflexivity and semi-reflexivity",
+  "description": "Reflexivity and semi-reflexivity [See also 46B10]",
+  "body": "46A25\nReflexivity and semi-reflexivity\nReflexivity and semi-reflexivity [See also 46B10]",
+  "defs": [
+    "46A25"
+  ]
+}

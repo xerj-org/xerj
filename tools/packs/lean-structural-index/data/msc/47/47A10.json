@@ -1,0 +1,14 @@
+{
+  "id": "msc:47A10",
+  "name": "47A10 Spectrum, resolvent",
+  "code": "47A10",
+  "level": "five",
+  "parent": "47Axx",
+  "top": "47",
+  "text": "Spectrum, resolvent",
+  "description": "Spectrum, resolvent",
+  "body": "47A10\nSpectrum, resolvent\nSpectrum, resolvent",
+  "defs": [
+    "47A10"
+  ]
+}

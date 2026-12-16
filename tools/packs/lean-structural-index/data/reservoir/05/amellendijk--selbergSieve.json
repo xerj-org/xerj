@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:amellendijk/selbergSieve",
+  "name": "selbergSieve",
+  "owner": "amellendijk",
+  "full_name": "amellendijk/selbergSieve",
+  "repo_url": "https://github.com/amellendijk/selberg-sieve4",
+  "git_url": "https://github.com/amellendijk/selberg-sieve4",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A formalisation of the Selberg sieve in Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2023-06-20T20:27:48Z",
+  "updated_at_text": "updated=2026-04-08T13:45:15Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.7.0-rc2",
+  "revision": "64530a38a1e7e32357e1be8462dbfce5e445919a",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=6",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "selbergSieve\namellendijk/selbergSieve\nA formalisation of the Selberg sieve in Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.7.0-rc2\nrepo https://github.com/amellendijk/selberg-sieve4\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=4\nupdated updated=2026-04-08T13:45:15Z",
+  "defs": [
+    "selbergSieve",
+    "amellendijk/selbergSieve"
+  ]
+}

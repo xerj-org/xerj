@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:ecyrbe/lean-units",
+  "name": "lean-units",
+  "owner": "ecyrbe",
+  "full_name": "ecyrbe/lean-units",
+  "repo_url": "https://github.com/ecyrbe/lean-units",
+  "git_url": "https://github.com/ecyrbe/lean-units",
+  "default_branch": "main",
+  "homepage": "https://ecyrbe.github.io/lean-units/docs",
+  "description": "lean physical unit system, SI international",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=11",
+  "created_at_text": "created=2025-08-26T22:16:07Z",
+  "updated_at_text": "updated=2026-10-13T03:09:38Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "4.24.0",
+  "toolchain": "leanprover/lean4:v4.24.0",
+  "revision": "5322fc77dd4e3ec8d31af2c757a47abbeb94d500",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-units\necyrbe/lean-units\nlean physical unit system, SI international\nlicense MIT\ntoolchain leanprover/lean4:v4.24.0\nrepo https://github.com/ecyrbe/lean-units\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=11\nupdated updated=2026-10-13T03:09:38Z",
+  "defs": [
+    "lean-units",
+    "ecyrbe/lean-units"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:76Fxx",
+  "name": "76Fxx Turbulence",
+  "code": "76Fxx",
+  "level": "three",
+  "parent": "76-XX",
+  "top": "76",
+  "text": "Turbulence",
+  "description": "Turbulence [See also 37-XX, 60Gxx, 60Jxx]",
+  "body": "76Fxx\nTurbulence\nTurbulence [See also 37-XX, 60Gxx, 60Jxx]",
+  "defs": [
+    "76Fxx"
+  ]
+}

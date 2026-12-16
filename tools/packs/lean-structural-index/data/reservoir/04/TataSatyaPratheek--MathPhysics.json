@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:TataSatyaPratheek/MathPhysics",
+  "name": "MathPhysics",
+  "owner": "TataSatyaPratheek",
+  "full_name": "TataSatyaPratheek/MathPhysics",
+  "repo_url": "https://github.com/TataSatyaPratheek/mathematical-physics-lean",
+  "git_url": "https://github.com/TataSatyaPratheek/mathematical-physics-lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "From Groups to Gravitational Waves: a pure-Lean-4 (no Mathlib), dimension-parametric formalization of mathematical physics through general relativity. 0 sorry; the n>=4 gravitational-wave threshold formalized.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-07-07T06:13:20Z",
+  "updated_at_text": "updated=2026-10-27T17:48:33Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.26.0",
+  "revision": "f897b7f42c6ce9681692c9e7f9160e91bfd9028a",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "MathPhysics\nTataSatyaPratheek/MathPhysics\nFrom Groups to Gravitational Waves: a pure-Lean-4 (no Mathlib), dimension-parametric formalization of mathematical physics through general relativity. 0 sorry; the n>=4 gravitational-wave threshold formalized.\nlicense MIT\ntoolchain leanprover/lean4:v4.26.0\nrepo https://github.com/TataSatyaPratheek/mathematical-physics-lean\nkeywords \nmsc \ndependencies \nstars stars=2\nupdated updated=2026-10-27T17:48:33Z",
+  "defs": [
+    "MathPhysics",
+    "TataSatyaPratheek/MathPhysics"
+  ]
+}

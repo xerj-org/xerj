@@ -1,0 +1,14 @@
+{
+  "id": "msc:58B12",
+  "name": "58B12 Questions of holomorphy and infinite-dimensional manifolds",
+  "code": "58B12",
+  "level": "five",
+  "parent": "58Bxx",
+  "top": "58",
+  "text": "Questions of holomorphy and infinite-dimensional manifolds",
+  "description": "Questions of holomorphy and infinite-dimensional manifolds [See also 32-XX, 46G20]",
+  "body": "58B12\nQuestions of holomorphy and infinite-dimensional manifolds\nQuestions of holomorphy and infinite-dimensional manifolds [See also 32-XX, 46G20]",
+  "defs": [
+    "58B12"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:QDU-Math-in-lean/mathmatic_in_elementary_number_th",
+  "name": "mathmatic_in_elementary_number_th",
+  "owner": "QDU-Math-in-lean",
+  "full_name": "QDU-Math-in-lean/mathmatic_in_elementary_number_th",
+  "repo_url": "https://github.com/QDU-Math-in-lean/elementary-number-theory",
+  "git_url": "https://github.com/QDU-Math-in-lean/elementary-number-theory",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "elementary number theory",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2025-11-10T13:28:27Z",
+  "updated_at_text": "updated=2026-05-13T06:25:10Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.24.0-rc1",
+  "revision": "c1f8ebc8e6fb8b54a69379e37a27651916debe94",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "mathmatic_in_elementary_number_th\nQDU-Math-in-lean/mathmatic_in_elementary_number_th\nelementary number theory\nlicense MIT\ntoolchain leanprover/lean4:v4.24.0-rc1\nrepo https://github.com/QDU-Math-in-lean/elementary-number-theory\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-05-13T06:25:10Z",
+  "defs": [
+    "mathmatic_in_elementary_number_th",
+    "QDU-Math-in-lean/mathmatic_in_elementary_number_th"
+  ]
+}

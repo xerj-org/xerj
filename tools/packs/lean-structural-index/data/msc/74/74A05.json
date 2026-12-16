@@ -1,0 +1,14 @@
+{
+  "id": "msc:74A05",
+  "name": "74A05 Kinematics of deformation",
+  "code": "74A05",
+  "level": "five",
+  "parent": "74Axx",
+  "top": "74",
+  "text": "Kinematics of deformation",
+  "description": "Kinematics of deformation",
+  "body": "74A05\nKinematics of deformation\nKinematics of deformation",
+  "defs": [
+    "74A05"
+  ]
+}

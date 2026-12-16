@@ -1,0 +1,14 @@
+{
+  "id": "msc:13Dxx",
+  "name": "13Dxx Homological methods in commutative ring theory",
+  "code": "13Dxx",
+  "level": "three",
+  "parent": "13-XX",
+  "top": "13",
+  "text": "Homological methods in commutative ring theory",
+  "description": "Homological methods in commutative ring theory \\{For noncommutative rings, see 16Exx; for general categories, see 18Gxx\\}",
+  "body": "13Dxx\nHomological methods in commutative ring theory\nHomological methods in commutative ring theory \\{For noncommutative rings, see 16Exx; for general categories, see 18Gxx\\}",
+  "defs": [
+    "13Dxx"
+  ]
+}

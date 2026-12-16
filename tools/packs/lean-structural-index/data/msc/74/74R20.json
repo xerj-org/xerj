@@ -1,0 +1,14 @@
+{
+  "id": "msc:74R20",
+  "name": "74R20 Anelastic fracture and damage",
+  "code": "74R20",
+  "level": "five",
+  "parent": "74Rxx",
+  "top": "74",
+  "text": "Anelastic fracture and damage",
+  "description": "Anelastic fracture and damage",
+  "body": "74R20\nAnelastic fracture and damage\nAnelastic fracture and damage",
+  "defs": [
+    "74R20"
+  ]
+}

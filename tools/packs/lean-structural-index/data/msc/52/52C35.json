@@ -1,0 +1,14 @@
+{
+  "id": "msc:52C35",
+  "name": "52C35 Arrangements of points, flats, hyperplanes (aspects of discrete geometry)",
+  "code": "52C35",
+  "level": "five",
+  "parent": "52Cxx",
+  "top": "52",
+  "text": "Arrangements of points, flats, hyperplanes (aspects of discrete geometry)",
+  "description": "Arrangements of points, flats, hyperplanes (aspects of discrete geometry) [See also 14N20, 32S22]",
+  "body": "52C35\nArrangements of points, flats, hyperplanes (aspects of discrete geometry)\nArrangements of points, flats, hyperplanes (aspects of discrete geometry) [See also 14N20, 32S22]",
+  "defs": [
+    "52C35"
+  ]
+}

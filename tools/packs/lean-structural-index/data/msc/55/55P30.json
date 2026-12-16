@@ -1,0 +1,14 @@
+{
+  "id": "msc:55P30",
+  "name": "55P30 Eckmann-Hilton duality",
+  "code": "55P30",
+  "level": "five",
+  "parent": "55Pxx",
+  "top": "55",
+  "text": "Eckmann-Hilton duality",
+  "description": "Eckmann-Hilton duality",
+  "body": "55P30\nEckmann-Hilton duality\nEckmann-Hilton duality",
+  "defs": [
+    "55P30"
+  ]
+}

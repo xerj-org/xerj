@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A81",
+  "name": "91A81 Quantum games",
+  "code": "91A81",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "Quantum games",
+  "description": "Quantum games",
+  "body": "91A81\nQuantum games\nQuantum games",
+  "defs": [
+    "91A81"
+  ]
+}

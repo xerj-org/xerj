@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:shosonoda/lean-ridgelet",
+  "name": "lean-ridgelet",
+  "owner": "shosonoda",
+  "full_name": "shosonoda/lean-ridgelet",
+  "repo_url": "https://github.com/shosonoda/lean-ridgelet",
+  "git_url": "https://github.com/shosonoda/lean-ridgelet",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean formalization and Blueprint for integral-representation neural networks and ridgelet transforms",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2026-07-16T09:50:08Z",
+  "updated_at_text": "updated=2026-09-08T00:50:31Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.32.0",
+  "revision": "e9af79a1042c19891a9991addb92b75947886343",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "VersoBlueprint@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=13",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-ridgelet\nshosonoda/lean-ridgelet\nLean formalization and Blueprint for integral-representation neural networks and ridgelet transforms\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.32.0\nrepo https://github.com/shosonoda/lean-ridgelet\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0 VersoBlueprint@0.0.0\nstars stars=3\nupdated updated=2026-09-08T00:50:31Z",
+  "defs": [
+    "lean-ridgelet",
+    "shosonoda/lean-ridgelet"
+  ]
+}

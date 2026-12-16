@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J48",
+  "name": "35J48 Higher-order elliptic systems",
+  "code": "35J48",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Higher-order elliptic systems",
+  "description": "Higher-order elliptic systems",
+  "body": "35J48\nHigher-order elliptic systems\nHigher-order elliptic systems",
+  "defs": [
+    "35J48"
+  ]
+}

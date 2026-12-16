@@ -1,0 +1,14 @@
+{
+  "id": "msc:65-01",
+  "name": "65-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to numerical analysis",
+  "code": "65-01",
+  "level": "hyphen",
+  "parent": "65-XX",
+  "top": "65",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to numerical analysis",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to numerical analysis",
+  "body": "65-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to numerical analysis\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to numerical analysis",
+  "defs": [
+    "65-01"
+  ]
+}

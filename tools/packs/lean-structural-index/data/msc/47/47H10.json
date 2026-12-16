@@ -1,0 +1,14 @@
+{
+  "id": "msc:47H10",
+  "name": "47H10 Fixed-point theorems",
+  "code": "47H10",
+  "level": "five",
+  "parent": "47Hxx",
+  "top": "47",
+  "text": "Fixed-point theorems",
+  "description": "Fixed-point theorems [See also 37C25, 54H25, 55M20, 58C30]",
+  "body": "47H10\nFixed-point theorems\nFixed-point theorems [See also 37C25, 54H25, 55M20, 58C30]",
+  "defs": [
+    "47H10"
+  ]
+}

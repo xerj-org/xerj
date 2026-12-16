@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:artie2000/real-closed-field",
+  "name": "real-closed-field",
+  "owner": "artie2000",
+  "full_name": "artie2000/real-closed-field",
+  "repo_url": "https://github.com/artie2000/real_closed_field",
+  "git_url": "https://github.com/artie2000/real_closed_field",
+  "default_branch": "master",
+  "homepage": "https://artie2000.github.io/real_closed_field/",
+  "description": "Formalisation of the theory of real closed fields in Lean 4.",
+  "package_license": "Apache-2.0",
+  "version_license": "Apache-2.0",
+  "stars_text": "stars=15",
+  "created_at_text": "created=2024-08-23T13:22:34Z",
+  "updated_at_text": "updated=2026-11-26T01:10:43Z",
+  "keywords": [
+    "math",
+    "algebra"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.36.0-rc2",
+  "revision": "24ec7b819140a17848e88e7d6decde198a140918",
+  "dependencies": [
+    "checkdecls@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "real-closed-field\nartie2000/real-closed-field\nFormalisation of the theory of real closed fields in Lean 4.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.36.0-rc2\nrepo https://github.com/artie2000/real_closed_field\nkeywords math algebra\nmsc \ndependencies checkdecls@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=15\nupdated updated=2026-11-26T01:10:43Z",
+  "defs": [
+    "real-closed-field",
+    "artie2000/real-closed-field"
+  ]
+}

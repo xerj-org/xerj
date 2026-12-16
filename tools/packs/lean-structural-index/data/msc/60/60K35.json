@@ -1,0 +1,14 @@
+{
+  "id": "msc:60K35",
+  "name": "60K35 Interacting random processes; statistical mechanics type models; percolation theory",
+  "code": "60K35",
+  "level": "five",
+  "parent": "60Kxx",
+  "top": "60",
+  "text": "Interacting random processes; statistical mechanics type models; percolation theory",
+  "description": "Interacting random processes; statistical mechanics type models; percolation theory [See also 82B43, 82C43]",
+  "body": "60K35\nInteracting random processes; statistical mechanics type models; percolation theory\nInteracting random processes; statistical mechanics type models; percolation theory [See also 82B43, 82C43]",
+  "defs": [
+    "60K35"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:16H05",
+  "name": "16H05 Separable algebras (e.g., quaternion algebras, Azumaya algebras, etc.)",
+  "code": "16H05",
+  "level": "five",
+  "parent": "16Hxx",
+  "top": "16",
+  "text": "Separable algebras (e.g., quaternion algebras, Azumaya algebras, etc.)",
+  "description": "Separable algebras (e.g., quaternion algebras, Azumaya algebras, etc.)",
+  "body": "16H05\nSeparable algebras (e.g., quaternion algebras, Azumaya algebras, etc.)\nSeparable algebras (e.g., quaternion algebras, Azumaya algebras, etc.)",
+  "defs": [
+    "16H05"
+  ]
+}

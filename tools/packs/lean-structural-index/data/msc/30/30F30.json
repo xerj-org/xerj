@@ -1,0 +1,14 @@
+{
+  "id": "msc:30F30",
+  "name": "30F30 Differentials on Riemann surfaces",
+  "code": "30F30",
+  "level": "five",
+  "parent": "30Fxx",
+  "top": "30",
+  "text": "Differentials on Riemann surfaces",
+  "description": "Differentials on Riemann surfaces",
+  "body": "30F30\nDifferentials on Riemann surfaces\nDifferentials on Riemann surfaces",
+  "defs": [
+    "30F30"
+  ]
+}

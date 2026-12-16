@@ -1,0 +1,14 @@
+{
+  "id": "msc:47B02",
+  "name": "47B02 Operators on Hilbert spaces (general)",
+  "code": "47B02",
+  "level": "five",
+  "parent": "47Bxx",
+  "top": "47",
+  "text": "Operators on Hilbert spaces (general)",
+  "description": "Operators on Hilbert spaces (general)",
+  "body": "47B02\nOperators on Hilbert spaces (general)\nOperators on Hilbert spaces (general)",
+  "defs": [
+    "47B02"
+  ]
+}

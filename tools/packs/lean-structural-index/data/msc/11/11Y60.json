@@ -1,0 +1,14 @@
+{
+  "id": "msc:11Y60",
+  "name": "11Y60 Evaluation of number-theoretic constants",
+  "code": "11Y60",
+  "level": "five",
+  "parent": "11Yxx",
+  "top": "11",
+  "text": "Evaluation of number-theoretic constants",
+  "description": "Evaluation of number-theoretic constants",
+  "body": "11Y60\nEvaluation of number-theoretic constants\nEvaluation of number-theoretic constants",
+  "defs": [
+    "11Y60"
+  ]
+}

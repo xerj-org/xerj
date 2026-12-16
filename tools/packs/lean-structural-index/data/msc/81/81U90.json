@@ -1,0 +1,14 @@
+{
+  "id": "msc:81U90",
+  "name": "81U90 Particle decays",
+  "code": "81U90",
+  "level": "five",
+  "parent": "81Uxx",
+  "top": "81",
+  "text": "Particle decays",
+  "description": "Particle decays",
+  "body": "81U90\nParticle decays\nParticle decays",
+  "defs": [
+    "81U90"
+  ]
+}

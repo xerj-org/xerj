@@ -1,0 +1,14 @@
+{
+  "id": "msc:52B55",
+  "name": "52B55 Computational aspects related to convexity",
+  "code": "52B55",
+  "level": "five",
+  "parent": "52Bxx",
+  "top": "52",
+  "text": "Computational aspects related to convexity",
+  "description": "Computational aspects related to convexity \\{For computational methods, see 52-08; for computational geometry and algorithms, see 68Q25, 68U05; for numerical algorithms, see 65Yxx\\} [See also 68Uxx]",
+  "body": "52B55\nComputational aspects related to convexity\nComputational aspects related to convexity \\{For computational methods, see 52-08; for computational geometry and algorithms, see 68Q25, 68U05; for numerical algorithms, see 65Yxx\\} [See also 68Uxx]",
+  "defs": [
+    "52B55"
+  ]
+}

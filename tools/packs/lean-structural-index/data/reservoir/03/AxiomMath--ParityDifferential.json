@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:AxiomMath/ParityDifferential",
+  "name": "ParityDifferential",
+  "owner": "AxiomMath",
+  "full_name": "AxiomMath/ParityDifferential",
+  "repo_url": "https://github.com/AxiomMath/parity-differential",
+  "git_url": "https://github.com/AxiomMath/parity-differential",
+  "default_branch": "main",
+  "homepage": "https://arxiv.org/abs/2602.03722",
+  "description": "Lean formalizations for the paper \"Parity of k-differentials in genus zero and one\"",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=27",
+  "created_at_text": "created=2026-01-26T23:33:34Z",
+  "updated_at_text": "updated=2026-11-30T12:48:31Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "revision": "2b7f353175cfded199801b845041b663ff67bad1",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ParityDifferential\nAxiomMath/ParityDifferential\nLean formalizations for the paper \"Parity of k-differentials in genus zero and one\"\nlicense MIT\ntoolchain leanprover/lean4:v4.34.0-rc2\nrepo https://github.com/AxiomMath/parity-differential\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=27\nupdated updated=2026-11-30T12:48:31Z",
+  "defs": [
+    "ParityDifferential",
+    "AxiomMath/ParityDifferential"
+  ]
+}

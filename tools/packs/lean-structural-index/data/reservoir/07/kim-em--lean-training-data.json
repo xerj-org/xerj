@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:kim-em/lean-training-data",
+  "name": "lean-training-data",
+  "owner": "kim-em",
+  "full_name": "kim-em/lean-training-data",
+  "repo_url": "https://github.com/kim-em/lean-training-data",
+  "git_url": "https://github.com/kim-em/lean-training-data",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=66",
+  "created_at_text": "created=2023-08-21T09:42:23Z",
+  "updated_at_text": "updated=2026-11-27T01:02:23Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.16.0",
+  "revision": "d5d682a6c5b47c544815c37be9aa4017c88a056f",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-training-data\nkim-em/lean-training-data\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.16.0\nrepo https://github.com/kim-em/lean-training-data\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=66\nupdated updated=2026-11-27T01:02:23Z",
+  "defs": [
+    "lean-training-data",
+    "kim-em/lean-training-data"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:74G50",
+  "name": "74G50 Saint-Venant's principle",
+  "code": "74G50",
+  "level": "five",
+  "parent": "74Gxx",
+  "top": "74",
+  "text": "Saint-Venant's principle",
+  "description": "Saint-Venant's principle",
+  "body": "74G50\nSaint-Venant's principle\nSaint-Venant's principle",
+  "defs": [
+    "74G50"
+  ]
+}

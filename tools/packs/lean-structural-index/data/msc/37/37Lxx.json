@@ -1,0 +1,14 @@
+{
+  "id": "msc:37Lxx",
+  "name": "37Lxx Infinite-dimensional dissipative dynamical systems",
+  "code": "37Lxx",
+  "level": "three",
+  "parent": "37-XX",
+  "top": "37",
+  "text": "Infinite-dimensional dissipative dynamical systems",
+  "description": "Infinite-dimensional dissipative dynamical systems [See also 35Bxx, 35Qxx]",
+  "body": "37Lxx\nInfinite-dimensional dissipative dynamical systems\nInfinite-dimensional dissipative dynamical systems [See also 35Bxx, 35Qxx]",
+  "defs": [
+    "37Lxx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:47D06",
+  "name": "47D06 One-parameter semigroups and linear evolution equations",
+  "code": "47D06",
+  "level": "five",
+  "parent": "47Dxx",
+  "top": "47",
+  "text": "One-parameter semigroups and linear evolution equations",
+  "description": "One-parameter semigroups and linear evolution equations [See also 34G10, 34K30]",
+  "body": "47D06\nOne-parameter semigroups and linear evolution equations\nOne-parameter semigroups and linear evolution equations [See also 34G10, 34K30]",
+  "defs": [
+    "47D06"
+  ]
+}

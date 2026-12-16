@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C50",
+  "name": "05C50 Graphs and linear algebra (matrices, eigenvalues, etc.)",
+  "code": "05C50",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Graphs and linear algebra (matrices, eigenvalues, etc.)",
+  "description": "Graphs and linear algebra (matrices, eigenvalues, etc.)",
+  "body": "05C50\nGraphs and linear algebra (matrices, eigenvalues, etc.)\nGraphs and linear algebra (matrices, eigenvalues, etc.)",
+  "defs": [
+    "05C50"
+  ]
+}

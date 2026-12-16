@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C22",
+  "name": "05C22 Signed and weighted graphs",
+  "code": "05C22",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Signed and weighted graphs",
+  "description": "Signed and weighted graphs",
+  "body": "05C22\nSigned and weighted graphs\nSigned and weighted graphs",
+  "defs": [
+    "05C22"
+  ]
+}

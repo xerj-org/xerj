@@ -1,0 +1,14 @@
+{
+  "id": "msc:57R85",
+  "name": "57R85 Equivariant cobordism",
+  "code": "57R85",
+  "level": "five",
+  "parent": "57Rxx",
+  "top": "57",
+  "text": "Equivariant cobordism",
+  "description": "Equivariant cobordism",
+  "body": "57R85\nEquivariant cobordism\nEquivariant cobordism",
+  "defs": [
+    "57R85"
+  ]
+}

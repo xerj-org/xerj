@@ -1,0 +1,14 @@
+{
+  "id": "msc:20B27",
+  "name": "20B27 Infinite automorphism groups",
+  "code": "20B27",
+  "level": "five",
+  "parent": "20Bxx",
+  "top": "20",
+  "text": "Infinite automorphism groups",
+  "description": "Infinite automorphism groups [See also 12F10]",
+  "body": "20B27\nInfinite automorphism groups\nInfinite automorphism groups [See also 12F10]",
+  "defs": [
+    "20B27"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:20F65",
+  "name": "20F65 Geometric group theory",
+  "code": "20F65",
+  "level": "five",
+  "parent": "20Fxx",
+  "top": "20",
+  "text": "Geometric group theory",
+  "description": "Geometric group theory [See also 05C25, 20E08, 57Mxx]",
+  "body": "20F65\nGeometric group theory\nGeometric group theory [See also 05C25, 20E08, 57Mxx]",
+  "defs": [
+    "20F65"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:81U35",
+  "name": "81U35 Inelastic and multichannel quantum scattering",
+  "code": "81U35",
+  "level": "five",
+  "parent": "81Uxx",
+  "top": "81",
+  "text": "Inelastic and multichannel quantum scattering",
+  "description": "Inelastic and multichannel quantum scattering",
+  "body": "81U35\nInelastic and multichannel quantum scattering\nInelastic and multichannel quantum scattering",
+  "defs": [
+    "81U35"
+  ]
+}

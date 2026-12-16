@@ -1,0 +1,14 @@
+{
+  "id": "msc:92D10",
+  "name": "92D10 Genetics and epigenetics",
+  "code": "92D10",
+  "level": "five",
+  "parent": "92Dxx",
+  "top": "92",
+  "text": "Genetics and epigenetics",
+  "description": "Genetics and epigenetics \\{For genetic algebras, see 17D92\\}",
+  "body": "92D10\nGenetics and epigenetics\nGenetics and epigenetics \\{For genetic algebras, see 17D92\\}",
+  "defs": [
+    "92D10"
+  ]
+}

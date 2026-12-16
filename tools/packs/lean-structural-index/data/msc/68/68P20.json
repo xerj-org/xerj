@@ -1,0 +1,14 @@
+{
+  "id": "msc:68P20",
+  "name": "68P20 Information storage and retrieval of data",
+  "code": "68P20",
+  "level": "five",
+  "parent": "68Pxx",
+  "top": "68",
+  "text": "Information storage and retrieval of data",
+  "description": "Information storage and retrieval of data",
+  "body": "68P20\nInformation storage and retrieval of data\nInformation storage and retrieval of data",
+  "defs": [
+    "68P20"
+  ]
+}

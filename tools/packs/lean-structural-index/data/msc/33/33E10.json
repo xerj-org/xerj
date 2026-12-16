@@ -1,0 +1,14 @@
+{
+  "id": "msc:33E10",
+  "name": "33E10 Lamé, Mathieu, and spheroidal wave functions",
+  "code": "33E10",
+  "level": "five",
+  "parent": "33Exx",
+  "top": "33",
+  "text": "Lamé, Mathieu, and spheroidal wave functions",
+  "description": "Lamé, Mathieu, and spheroidal wave functions",
+  "body": "33E10\nLamé, Mathieu, and spheroidal wave functions\nLamé, Mathieu, and spheroidal wave functions",
+  "defs": [
+    "33E10"
+  ]
+}

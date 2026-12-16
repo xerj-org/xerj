@@ -1,0 +1,14 @@
+{
+  "id": "msc:16K99",
+  "name": "16K99 Division rings and semisimple Artin rings",
+  "code": "16K99",
+  "level": "five",
+  "parent": "16Kxx",
+  "top": "16",
+  "text": "Division rings and semisimple Artin rings",
+  "description": "None of the above, but in this section",
+  "body": "16K99\nDivision rings and semisimple Artin rings\nNone of the above, but in this section",
+  "defs": [
+    "16K99"
+  ]
+}

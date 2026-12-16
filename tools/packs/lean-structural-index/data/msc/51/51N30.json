@@ -1,0 +1,14 @@
+{
+  "id": "msc:51N30",
+  "name": "51N30 Geometry of classical groups",
+  "code": "51N30",
+  "level": "five",
+  "parent": "51Nxx",
+  "top": "51",
+  "text": "Geometry of classical groups",
+  "description": "Geometry of classical groups [See also 14L35, 20Gxx]",
+  "body": "51N30\nGeometry of classical groups\nGeometry of classical groups [See also 14L35, 20Gxx]",
+  "defs": [
+    "51N30"
+  ]
+}

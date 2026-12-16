@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:arthur-adjedj/Leanduction",
+  "name": "Leanduction",
+  "owner": "arthur-adjedj",
+  "full_name": "arthur-adjedj/Leanduction",
+  "repo_url": "https://github.com/arthur-adjedj/Leanduction",
+  "git_url": "https://github.com/arthur-adjedj/Leanduction",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Generate good induction principles on nested inductive types",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=18",
+  "created_at_text": "created=2025-11-10T15:26:37Z",
+  "updated_at_text": "updated=2026-11-30T06:49:40Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.33.0-rc1",
+  "revision": "78c591064b5e0e55277a5f67cab20acc45d9c1bb",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Leanduction\narthur-adjedj/Leanduction\nGenerate good induction principles on nested inductive types\nlicense MIT\ntoolchain leanprover/lean4:v4.33.0-rc1\nrepo https://github.com/arthur-adjedj/Leanduction\nkeywords \nmsc \ndependencies \nstars stars=18\nupdated updated=2026-11-30T06:49:40Z",
+  "defs": [
+    "Leanduction",
+    "arthur-adjedj/Leanduction"
+  ]
+}

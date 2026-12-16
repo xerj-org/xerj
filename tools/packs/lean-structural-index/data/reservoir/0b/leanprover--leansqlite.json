@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:leanprover/leansqlite",
+  "name": "leansqlite",
+  "owner": "leanprover",
+  "full_name": "leanprover/leansqlite",
+  "repo_url": "https://github.com/leanprover/leansqlite",
+  "git_url": "https://github.com/leanprover/leansqlite",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "SQLite bindings for Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "Apache-2.0",
+  "stars_text": "stars=57",
+  "created_at_text": "created=2026-01-09T16:19:24Z",
+  "updated_at_text": "updated=2026-11-27T20:00:01Z",
+  "keywords": [
+    "sqlite",
+    "database",
+    "ffi"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "f70f98332fcc304da5f19ad6097a0f25d0ea18fb",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "leansqlite\nleanprover/leansqlite\nSQLite bindings for Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/leanprover/leansqlite\nkeywords sqlite database ffi\nmsc \ndependencies \nstars stars=57\nupdated updated=2026-11-27T20:00:01Z",
+  "defs": [
+    "leansqlite",
+    "leanprover/leansqlite"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:teorth/expdb",
+  "name": "expdb",
+  "owner": "teorth",
+  "full_name": "teorth/expdb",
+  "repo_url": "https://github.com/teorth/expdb",
+  "git_url": "https://github.com/teorth/expdb",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Exponent pair database",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=85",
+  "created_at_text": "created=2024-08-05T16:09:56Z",
+  "updated_at_text": "updated=2026-11-29T02:47:05Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.32.0",
+  "revision": "e5010ca118ad2402771327354fff9ffb4c1e4d74",
+  "dependencies": [
+    "checkdecls@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "expdb\nteorth/expdb\nExponent pair database\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.32.0\nrepo https://github.com/teorth/expdb\nkeywords \nmsc \ndependencies checkdecls@0.0.0 mathlib@0.0.0\nstars stars=85\nupdated updated=2026-11-29T02:47:05Z",
+  "defs": [
+    "expdb",
+    "teorth/expdb"
+  ]
+}

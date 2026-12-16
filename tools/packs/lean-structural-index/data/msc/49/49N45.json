@@ -1,0 +1,14 @@
+{
+  "id": "msc:49N45",
+  "name": "49N45 Inverse problems in optimal control",
+  "code": "49N45",
+  "level": "five",
+  "parent": "49Nxx",
+  "top": "49",
+  "text": "Inverse problems in optimal control",
+  "description": "Inverse problems in optimal control",
+  "body": "49N45\nInverse problems in optimal control\nInverse problems in optimal control",
+  "defs": [
+    "49N45"
+  ]
+}

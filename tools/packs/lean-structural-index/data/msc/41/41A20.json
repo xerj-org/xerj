@@ -1,0 +1,14 @@
+{
+  "id": "msc:41A20",
+  "name": "41A20 Approximation by rational functions",
+  "code": "41A20",
+  "level": "five",
+  "parent": "41Axx",
+  "top": "41",
+  "text": "Approximation by rational functions",
+  "description": "Approximation by rational functions",
+  "body": "41A20\nApproximation by rational functions\nApproximation by rational functions",
+  "defs": [
+    "41A20"
+  ]
+}

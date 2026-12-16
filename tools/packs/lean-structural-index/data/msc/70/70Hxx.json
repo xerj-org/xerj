@@ -1,0 +1,14 @@
+{
+  "id": "msc:70Hxx",
+  "name": "70Hxx Hamiltonian and Lagrangian mechanics",
+  "code": "70Hxx",
+  "level": "three",
+  "parent": "70-XX",
+  "top": "70",
+  "text": "Hamiltonian and Lagrangian mechanics",
+  "description": "Hamiltonian and Lagrangian mechanics [See also 37Jxx]",
+  "body": "70Hxx\nHamiltonian and Lagrangian mechanics\nHamiltonian and Lagrangian mechanics [See also 37Jxx]",
+  "defs": [
+    "70Hxx"
+  ]
+}

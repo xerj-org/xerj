@@ -1,0 +1,14 @@
+{
+  "id": "msc:16T25",
+  "name": "16T25 Yang-Baxter equations",
+  "code": "16T25",
+  "level": "five",
+  "parent": "16Txx",
+  "top": "16",
+  "text": "Yang-Baxter equations",
+  "description": "Yang-Baxter equations",
+  "body": "16T25\nYang-Baxter equations\nYang-Baxter equations",
+  "defs": [
+    "16T25"
+  ]
+}

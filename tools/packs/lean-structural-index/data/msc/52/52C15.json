@@ -1,0 +1,14 @@
+{
+  "id": "msc:52C15",
+  "name": "52C15 Packing and covering in \\(2\\) dimensions (aspects of discrete geometry)",
+  "code": "52C15",
+  "level": "five",
+  "parent": "52Cxx",
+  "top": "52",
+  "text": "Packing and covering in \\(2\\) dimensions (aspects of discrete geometry)",
+  "description": "Packing and covering in \\(2\\) dimensions (aspects of discrete geometry) [See also 05B40, 11H31]",
+  "body": "52C15\nPacking and covering in \\(2\\) dimensions (aspects of discrete geometry)\nPacking and covering in \\(2\\) dimensions (aspects of discrete geometry) [See also 05B40, 11H31]",
+  "defs": [
+    "52C15"
+  ]
+}

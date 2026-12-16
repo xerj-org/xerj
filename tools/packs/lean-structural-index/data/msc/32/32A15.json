@@ -1,0 +1,14 @@
+{
+  "id": "msc:32A15",
+  "name": "32A15 Entire functions of several complex variables",
+  "code": "32A15",
+  "level": "five",
+  "parent": "32Axx",
+  "top": "32",
+  "text": "Entire functions of several complex variables",
+  "description": "Entire functions of several complex variables",
+  "body": "32A15\nEntire functions of several complex variables\nEntire functions of several complex variables",
+  "defs": [
+    "32A15"
+  ]
+}

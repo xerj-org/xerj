@@ -1,0 +1,14 @@
+{
+  "id": "msc:37C05",
+  "name": "37C05 Dynamical systems involving smooth mappings and diffeomorphisms",
+  "code": "37C05",
+  "level": "five",
+  "parent": "37Cxx",
+  "top": "37",
+  "text": "Dynamical systems involving smooth mappings and diffeomorphisms",
+  "description": "Dynamical systems involving smooth mappings and diffeomorphisms",
+  "body": "37C05\nDynamical systems involving smooth mappings and diffeomorphisms\nDynamical systems involving smooth mappings and diffeomorphisms",
+  "defs": [
+    "37C05"
+  ]
+}

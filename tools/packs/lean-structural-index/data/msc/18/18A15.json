@@ -1,0 +1,14 @@
+{
+  "id": "msc:18A15",
+  "name": "18A15 Foundations, relations to logic and deductive systems",
+  "code": "18A15",
+  "level": "five",
+  "parent": "18Axx",
+  "top": "18",
+  "text": "Foundations, relations to logic and deductive systems",
+  "description": "Foundations, relations to logic and deductive systems [See also 03-XX]",
+  "body": "18A15\nFoundations, relations to logic and deductive systems\nFoundations, relations to logic and deductive systems [See also 03-XX]",
+  "defs": [
+    "18A15"
+  ]
+}

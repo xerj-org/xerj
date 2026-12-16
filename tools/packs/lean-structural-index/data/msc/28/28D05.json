@@ -1,0 +1,14 @@
+{
+  "id": "msc:28D05",
+  "name": "28D05 Measure-preserving transformations",
+  "code": "28D05",
+  "level": "five",
+  "parent": "28Dxx",
+  "top": "28",
+  "text": "Measure-preserving transformations",
+  "description": "Measure-preserving transformations \\{For measure-preserving transformations and dynamical systems, see 37A05\\}",
+  "body": "28D05\nMeasure-preserving transformations\nMeasure-preserving transformations \\{For measure-preserving transformations and dynamical systems, see 37A05\\}",
+  "defs": [
+    "28D05"
+  ]
+}

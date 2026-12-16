@@ -1,0 +1,14 @@
+{
+  "id": "msc:76B15",
+  "name": "76B15 Water waves, gravity waves; dispersion and scattering, nonlinear interaction",
+  "code": "76B15",
+  "level": "five",
+  "parent": "76Bxx",
+  "top": "76",
+  "text": "Water waves, gravity waves; dispersion and scattering, nonlinear interaction",
+  "description": "Water waves, gravity waves; dispersion and scattering, nonlinear interaction [See also 35Q30]",
+  "body": "76B15\nWater waves, gravity waves; dispersion and scattering, nonlinear interaction\nWater waves, gravity waves; dispersion and scattering, nonlinear interaction [See also 35Q30]",
+  "defs": [
+    "76B15"
+  ]
+}

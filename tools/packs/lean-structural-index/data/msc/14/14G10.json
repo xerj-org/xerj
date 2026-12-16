@@ -1,0 +1,14 @@
+{
+  "id": "msc:14G10",
+  "name": "14G10 Zeta functions and related questions in algebraic geometry (e.g., Birch-Swinnerton-Dyer conjecture)",
+  "code": "14G10",
+  "level": "five",
+  "parent": "14Gxx",
+  "top": "14",
+  "text": "Zeta functions and related questions in algebraic geometry (e.g., Birch-Swinnerton-Dyer conjecture)",
+  "description": "Zeta functions and related questions in algebraic geometry (e.g., Birch-Swinnerton-Dyer conjecture) [See also 11G40]",
+  "body": "14G10\nZeta functions and related questions in algebraic geometry (e.g., Birch-Swinnerton-Dyer conjecture)\nZeta functions and related questions in algebraic geometry (e.g., Birch-Swinnerton-Dyer conjecture) [See also 11G40]",
+  "defs": [
+    "14G10"
+  ]
+}

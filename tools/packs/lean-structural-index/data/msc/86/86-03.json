@@ -1,0 +1,14 @@
+{
+  "id": "msc:86-03",
+  "name": "86-03 History of geophysics",
+  "code": "86-03",
+  "level": "hyphen",
+  "parent": "86-XX",
+  "top": "86",
+  "text": "History of geophysics",
+  "description": "History of geophysics [Consider also classification numbers from Section 01-XX]",
+  "body": "86-03\nHistory of geophysics\nHistory of geophysics [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "86-03"
+  ]
+}

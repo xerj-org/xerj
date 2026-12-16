@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:mrdouglasny/SpectralPositivity",
+  "name": "SpectralPositivity",
+  "owner": "mrdouglasny",
+  "full_name": "mrdouglasny/SpectralPositivity",
+  "repo_url": "https://github.com/mrdouglasny/spectral-positivity",
+  "git_url": "https://github.com/mrdouglasny/spectral-positivity",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Perron-Frobenius, Jentzsch theorem, and matrix/operator positivity in Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2026-04-01T12:09:36Z",
+  "updated_at_text": "updated=2026-06-05T22:26:52Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.30.0",
+  "revision": "9af3c3a7d9146c92a0ecae5ad269848bd4c25fca",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "SpectralPositivity\nmrdouglasny/SpectralPositivity\nPerron-Frobenius, Jentzsch theorem, and matrix/operator positivity in Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.30.0\nrepo https://github.com/mrdouglasny/spectral-positivity\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=4\nupdated updated=2026-06-05T22:26:52Z",
+  "defs": [
+    "SpectralPositivity",
+    "mrdouglasny/SpectralPositivity"
+  ]
+}

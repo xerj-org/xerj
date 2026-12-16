@@ -1,0 +1,14 @@
+{
+  "id": "msc:82C32",
+  "name": "82C32 Neural nets applied to problems in time-dependent statistical mechanics",
+  "code": "82C32",
+  "level": "five",
+  "parent": "82Cxx",
+  "top": "82",
+  "text": "Neural nets applied to problems in time-dependent statistical mechanics",
+  "description": "Neural nets applied to problems in time-dependent statistical mechanics [See also 68T05, 91E40, 92B20]",
+  "body": "82C32\nNeural nets applied to problems in time-dependent statistical mechanics\nNeural nets applied to problems in time-dependent statistical mechanics [See also 68T05, 91E40, 92B20]",
+  "defs": [
+    "82C32"
+  ]
+}

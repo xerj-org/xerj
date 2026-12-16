@@ -1,0 +1,14 @@
+{
+  "id": "msc:47S40",
+  "name": "47S40 Fuzzy operator theory",
+  "code": "47S40",
+  "level": "five",
+  "parent": "47Sxx",
+  "top": "47",
+  "text": "Fuzzy operator theory",
+  "description": "Fuzzy operator theory [See also 03E72]",
+  "body": "47S40\nFuzzy operator theory\nFuzzy operator theory [See also 03E72]",
+  "defs": [
+    "47S40"
+  ]
+}

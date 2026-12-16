@@ -1,0 +1,14 @@
+{
+  "id": "msc:18N10",
+  "name": "18N10 2-categories, bicategories, double categories",
+  "code": "18N10",
+  "level": "five",
+  "parent": "18Nxx",
+  "top": "18",
+  "text": "2-categories, bicategories, double categories",
+  "description": "2-categories, bicategories, double categories",
+  "body": "18N10\n2-categories, bicategories, double categories\n2-categories, bicategories, double categories",
+  "defs": [
+    "18N10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:47B01",
+  "name": "47B01 Operators on Banach spaces",
+  "code": "47B01",
+  "level": "five",
+  "parent": "47Bxx",
+  "top": "47",
+  "text": "Operators on Banach spaces",
+  "description": "Operators on Banach spaces",
+  "body": "47B01\nOperators on Banach spaces\nOperators on Banach spaces",
+  "defs": [
+    "47B01"
+  ]
+}

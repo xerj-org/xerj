@@ -1,0 +1,14 @@
+{
+  "id": "msc:92D50",
+  "name": "92D50 Animal behavior",
+  "code": "92D50",
+  "level": "five",
+  "parent": "92Dxx",
+  "top": "92",
+  "text": "Animal behavior",
+  "description": "Animal behavior",
+  "body": "92D50\nAnimal behavior\nAnimal behavior",
+  "defs": [
+    "92D50"
+  ]
+}

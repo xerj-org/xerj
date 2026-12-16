@@ -1,0 +1,14 @@
+{
+  "id": "msc:03-00",
+  "name": "03-00 General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to mathematical logic and foundations",
+  "code": "03-00",
+  "level": "hyphen",
+  "parent": "03-XX",
+  "top": "03",
+  "text": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to mathematical logic and foundations",
+  "description": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to mathematical logic and foundations",
+  "body": "03-00\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to mathematical logic and foundations\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to mathematical logic and foundations",
+  "defs": [
+    "03-00"
+  ]
+}

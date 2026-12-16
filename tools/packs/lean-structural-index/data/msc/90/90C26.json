@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C26",
+  "name": "90C26 Nonconvex programming, global optimization",
+  "code": "90C26",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Nonconvex programming, global optimization",
+  "description": "Nonconvex programming, global optimization",
+  "body": "90C26\nNonconvex programming, global optimization\nNonconvex programming, global optimization",
+  "defs": [
+    "90C26"
+  ]
+}

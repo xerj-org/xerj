@@ -1,0 +1,14 @@
+{
+  "id": "msc:32S25",
+  "name": "32S25 Complex surface and hypersurface singularities",
+  "code": "32S25",
+  "level": "five",
+  "parent": "32Sxx",
+  "top": "32",
+  "text": "Complex surface and hypersurface singularities",
+  "description": "Complex surface and hypersurface singularities [See also 14J17]",
+  "body": "32S25\nComplex surface and hypersurface singularities\nComplex surface and hypersurface singularities [See also 14J17]",
+  "defs": [
+    "32S25"
+  ]
+}

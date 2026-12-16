@@ -1,0 +1,14 @@
+{
+  "id": "msc:93D40",
+  "name": "93D40 Finite-time stability",
+  "code": "93D40",
+  "level": "five",
+  "parent": "93Dxx",
+  "top": "93",
+  "text": "Finite-time stability",
+  "description": "Finite-time stability",
+  "body": "93D40\nFinite-time stability\nFinite-time stability",
+  "defs": [
+    "93D40"
+  ]
+}

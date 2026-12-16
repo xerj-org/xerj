@@ -1,0 +1,14 @@
+{
+  "id": "msc:55U25",
+  "name": "55U25 Homology of a product, Künneth formula",
+  "code": "55U25",
+  "level": "five",
+  "parent": "55Uxx",
+  "top": "55",
+  "text": "Homology of a product, Künneth formula",
+  "description": "Homology of a product, Künneth formula",
+  "body": "55U25\nHomology of a product, Künneth formula\nHomology of a product, Künneth formula",
+  "defs": [
+    "55U25"
+  ]
+}

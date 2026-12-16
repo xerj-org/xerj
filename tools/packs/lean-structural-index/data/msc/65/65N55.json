@@ -1,0 +1,14 @@
+{
+  "id": "msc:65N55",
+  "name": "65N55 Multigrid methods; domain decomposition for boundary value problems involving PDEs",
+  "code": "65N55",
+  "level": "five",
+  "parent": "65Nxx",
+  "top": "65",
+  "text": "Multigrid methods; domain decomposition for boundary value problems involving PDEs",
+  "description": "Multigrid methods; domain decomposition for boundary value problems involving PDEs",
+  "body": "65N55\nMultigrid methods; domain decomposition for boundary value problems involving PDEs\nMultigrid methods; domain decomposition for boundary value problems involving PDEs",
+  "defs": [
+    "65N55"
+  ]
+}

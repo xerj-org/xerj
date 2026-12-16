@@ -1,0 +1,14 @@
+{
+  "id": "msc:92C45",
+  "name": "92C45 Kinetics in biochemical problems (pharmacokinetics, enzyme kinetics, etc.)",
+  "code": "92C45",
+  "level": "five",
+  "parent": "92Cxx",
+  "top": "92",
+  "text": "Kinetics in biochemical problems (pharmacokinetics, enzyme kinetics, etc.)",
+  "description": "Kinetics in biochemical problems (pharmacokinetics, enzyme kinetics, etc.) [See also 80A30]",
+  "body": "92C45\nKinetics in biochemical problems (pharmacokinetics, enzyme kinetics, etc.)\nKinetics in biochemical problems (pharmacokinetics, enzyme kinetics, etc.) [See also 80A30]",
+  "defs": [
+    "92C45"
+  ]
+}

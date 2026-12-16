@@ -1,0 +1,14 @@
+{
+  "id": "msc:08B10",
+  "name": "08B10 Congruence modularity, congruence distributivity",
+  "code": "08B10",
+  "level": "five",
+  "parent": "08Bxx",
+  "top": "08",
+  "text": "Congruence modularity, congruence distributivity",
+  "description": "Congruence modularity, congruence distributivity",
+  "body": "08B10\nCongruence modularity, congruence distributivity\nCongruence modularity, congruence distributivity",
+  "defs": [
+    "08B10"
+  ]
+}

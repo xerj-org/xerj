@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:arthurpaulino/FxyLang",
+  "name": "FxyLang",
+  "owner": "arthurpaulino",
+  "full_name": "arthurpaulino/FxyLang",
+  "repo_url": "https://github.com/arthurpaulino/FxyLang",
+  "git_url": "https://github.com/arthurpaulino/FxyLang",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=16",
+  "created_at_text": "created=2022-04-04T15:34:40Z",
+  "updated_at_text": "updated=2025-10-05T14:52:07Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2022-06-19",
+  "revision": "fe1c1df2af522bb3f5c7f4e5b895715e27671df0",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "FxyLang\narthurpaulino/FxyLang\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:nightly-2022-06-19\nrepo https://github.com/arthurpaulino/FxyLang\nkeywords \nmsc \ndependencies \nstars stars=16\nupdated updated=2025-10-05T14:52:07Z",
+  "defs": [
+    "FxyLang",
+    "arthurpaulino/FxyLang"
+  ]
+}

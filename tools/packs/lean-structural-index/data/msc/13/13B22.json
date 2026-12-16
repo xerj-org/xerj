@@ -1,0 +1,14 @@
+{
+  "id": "msc:13B22",
+  "name": "13B22 Integral closure of commutative rings and ideals",
+  "code": "13B22",
+  "level": "five",
+  "parent": "13Bxx",
+  "top": "13",
+  "text": "Integral closure of commutative rings and ideals",
+  "description": "Integral closure of commutative rings and ideals [See also 13A35]; integrally closed rings, related rings (Japanese, etc.)",
+  "body": "13B22\nIntegral closure of commutative rings and ideals\nIntegral closure of commutative rings and ideals [See also 13A35]; integrally closed rings, related rings (Japanese, etc.)",
+  "defs": [
+    "13B22"
+  ]
+}

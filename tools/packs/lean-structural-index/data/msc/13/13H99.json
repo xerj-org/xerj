@@ -1,0 +1,14 @@
+{
+  "id": "msc:13H99",
+  "name": "13H99 Local rings and semilocal rings",
+  "code": "13H99",
+  "level": "five",
+  "parent": "13Hxx",
+  "top": "13",
+  "text": "Local rings and semilocal rings",
+  "description": "None of the above, but in this section",
+  "body": "13H99\nLocal rings and semilocal rings\nNone of the above, but in this section",
+  "defs": [
+    "13H99"
+  ]
+}

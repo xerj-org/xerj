@@ -1,0 +1,14 @@
+{
+  "id": "msc:78A15",
+  "name": "78A15 Electron optics",
+  "code": "78A15",
+  "level": "five",
+  "parent": "78Axx",
+  "top": "78",
+  "text": "Electron optics",
+  "description": "Electron optics",
+  "body": "78A15\nElectron optics\nElectron optics",
+  "defs": [
+    "78A15"
+  ]
+}

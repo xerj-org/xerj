@@ -1,0 +1,14 @@
+{
+  "id": "msc:52A15",
+  "name": "52A15 Convex sets in \\(3\\) dimensions (including convex surfaces)",
+  "code": "52A15",
+  "level": "five",
+  "parent": "52Axx",
+  "top": "52",
+  "text": "Convex sets in \\(3\\) dimensions (including convex surfaces)",
+  "description": "Convex sets in \\(3\\) dimensions (including convex surfaces) [See also 53A05, 53C45]",
+  "body": "52A15\nConvex sets in \\(3\\) dimensions (including convex surfaces)\nConvex sets in \\(3\\) dimensions (including convex surfaces) [See also 53A05, 53C45]",
+  "defs": [
+    "52A15"
+  ]
+}

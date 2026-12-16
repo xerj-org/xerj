@@ -1,0 +1,14 @@
+{
+  "id": "msc:32V35",
+  "name": "32V35 Finite-type conditions on CR manifolds",
+  "code": "32V35",
+  "level": "five",
+  "parent": "32Vxx",
+  "top": "32",
+  "text": "Finite-type conditions on CR manifolds",
+  "description": "Finite-type conditions on CR manifolds",
+  "body": "32V35\nFinite-type conditions on CR manifolds\nFinite-type conditions on CR manifolds",
+  "defs": [
+    "32V35"
+  ]
+}

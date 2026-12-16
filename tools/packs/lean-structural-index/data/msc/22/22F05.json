@@ -1,0 +1,14 @@
+{
+  "id": "msc:22F05",
+  "name": "22F05 General theory of group and pseudogroup actions",
+  "code": "22F05",
+  "level": "five",
+  "parent": "22Fxx",
+  "top": "22",
+  "text": "General theory of group and pseudogroup actions",
+  "description": "General theory of group and pseudogroup actions \\{For topological properties of spaces with an action, see 57S20\\}",
+  "body": "22F05\nGeneral theory of group and pseudogroup actions\nGeneral theory of group and pseudogroup actions \\{For topological properties of spaces with an action, see 57S20\\}",
+  "defs": [
+    "22F05"
+  ]
+}

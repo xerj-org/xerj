@@ -1,0 +1,14 @@
+{
+  "id": "msc:51Lxx",
+  "name": "51Lxx Geometric order structures",
+  "code": "51Lxx",
+  "level": "three",
+  "parent": "51-XX",
+  "top": "51",
+  "text": "Geometric order structures",
+  "description": "Geometric order structures [See also 53C75]",
+  "body": "51Lxx\nGeometric order structures\nGeometric order structures [See also 53C75]",
+  "defs": [
+    "51Lxx"
+  ]
+}

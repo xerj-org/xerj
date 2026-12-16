@@ -1,0 +1,14 @@
+{
+  "id": "msc:17C40",
+  "name": "17C40 Exceptional Jordan structures",
+  "code": "17C40",
+  "level": "five",
+  "parent": "17Cxx",
+  "top": "17",
+  "text": "Exceptional Jordan structures",
+  "description": "Exceptional Jordan structures",
+  "body": "17C40\nExceptional Jordan structures\nExceptional Jordan structures",
+  "defs": [
+    "17C40"
+  ]
+}

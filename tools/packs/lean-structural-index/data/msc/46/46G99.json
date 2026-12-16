@@ -1,0 +1,14 @@
+{
+  "id": "msc:46G99",
+  "name": "46G99 Measures, integration, derivative, holomorphy (all involving infinite-dimensional spaces)",
+  "code": "46G99",
+  "level": "five",
+  "parent": "46Gxx",
+  "top": "46",
+  "text": "Measures, integration, derivative, holomorphy (all involving infinite-dimensional spaces)",
+  "description": "None of the above, but in this section",
+  "body": "46G99\nMeasures, integration, derivative, holomorphy (all involving infinite-dimensional spaces)\nNone of the above, but in this section",
+  "defs": [
+    "46G99"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:08C05",
+  "name": "08C05 Categories of algebras",
+  "code": "08C05",
+  "level": "five",
+  "parent": "08Cxx",
+  "top": "08",
+  "text": "Categories of algebras",
+  "description": "Categories of algebras [See also 18C05]",
+  "body": "08C05\nCategories of algebras\nCategories of algebras [See also 18C05]",
+  "defs": [
+    "08C05"
+  ]
+}

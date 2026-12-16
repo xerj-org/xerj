@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:or4nge19/MCMC",
+  "name": "MCMC",
+  "owner": "or4nge19",
+  "full_name": "or4nge19/MCMC",
+  "repo_url": "https://github.com/or4nge19/MCMC",
+  "git_url": "https://github.com/or4nge19/MCMC",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Formalization of Markov Chain Monte Carlo in Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2025-09-16T13:10:53Z",
+  "updated_at_text": "updated=2026-09-18T17:00:36Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.29.0",
+  "revision": "5a93c41b1842d8a48adb78575370f893b6cf3894",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "MCMC\nor4nge19/MCMC\nFormalization of Markov Chain Monte Carlo in Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.29.0\nrepo https://github.com/or4nge19/MCMC\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=6\nupdated updated=2026-09-18T17:00:36Z",
+  "defs": [
+    "MCMC",
+    "or4nge19/MCMC"
+  ]
+}

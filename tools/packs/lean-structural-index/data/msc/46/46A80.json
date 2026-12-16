@@ -1,0 +1,14 @@
+{
+  "id": "msc:46A80",
+  "name": "46A80 Modular spaces",
+  "code": "46A80",
+  "level": "five",
+  "parent": "46Axx",
+  "top": "46",
+  "text": "Modular spaces",
+  "description": "Modular spaces",
+  "body": "46A80\nModular spaces\nModular spaces",
+  "defs": [
+    "46A80"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:16Yxx",
+  "name": "16Yxx Generalizations",
+  "code": "16Yxx",
+  "level": "three",
+  "parent": "16-XX",
+  "top": "16",
+  "text": "Generalizations",
+  "description": "Generalizations \\{For nonassociative rings, see 17-XX\\}",
+  "body": "16Yxx\nGeneralizations\nGeneralizations \\{For nonassociative rings, see 17-XX\\}",
+  "defs": [
+    "16Yxx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:03Gxx",
+  "name": "03Gxx Algebraic logic",
+  "code": "03Gxx",
+  "level": "three",
+  "parent": "03-XX",
+  "top": "03",
+  "text": "Algebraic logic",
+  "description": "Algebraic logic",
+  "body": "03Gxx\nAlgebraic logic\nAlgebraic logic",
+  "defs": [
+    "03Gxx"
+  ]
+}

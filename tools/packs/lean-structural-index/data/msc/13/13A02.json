@@ -1,0 +1,14 @@
+{
+  "id": "msc:13A02",
+  "name": "13A02 Graded rings",
+  "code": "13A02",
+  "level": "five",
+  "parent": "13Axx",
+  "top": "13",
+  "text": "Graded rings",
+  "description": "Graded rings [See also 16W50]",
+  "body": "13A02\nGraded rings\nGraded rings [See also 16W50]",
+  "defs": [
+    "13A02"
+  ]
+}

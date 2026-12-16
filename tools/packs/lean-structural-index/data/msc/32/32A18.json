@@ -1,0 +1,14 @@
+{
+  "id": "msc:32A18",
+  "name": "32A18 Bloch functions, normal functions of several complex variables",
+  "code": "32A18",
+  "level": "five",
+  "parent": "32Axx",
+  "top": "32",
+  "text": "Bloch functions, normal functions of several complex variables",
+  "description": "Bloch functions, normal functions of several complex variables",
+  "body": "32A18\nBloch functions, normal functions of several complex variables\nBloch functions, normal functions of several complex variables",
+  "defs": [
+    "32A18"
+  ]
+}

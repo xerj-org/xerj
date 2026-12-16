@@ -1,0 +1,14 @@
+{
+  "id": "msc:22-XX",
+  "name": "22-XX Topological groups, Lie groups",
+  "code": "22-XX",
+  "level": "top",
+  "parent": "",
+  "top": "22",
+  "text": "Topological groups, Lie groups",
+  "description": "Topological groups, Lie groups \\{For transformation groups, see 54H15, 57Sxx, 58-XX; for abstract harmonic analysis, see 43-XX\\}",
+  "body": "22-XX\nTopological groups, Lie groups\nTopological groups, Lie groups \\{For transformation groups, see 54H15, 57Sxx, 58-XX; for abstract harmonic analysis, see 43-XX\\}",
+  "defs": [
+    "22-XX"
+  ]
+}

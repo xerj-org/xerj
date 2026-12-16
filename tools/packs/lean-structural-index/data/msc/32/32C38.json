@@ -1,0 +1,14 @@
+{
+  "id": "msc:32C38",
+  "name": "32C38 Sheaves of differential operators and their modules, \\(D\\)-modules",
+  "code": "32C38",
+  "level": "five",
+  "parent": "32Cxx",
+  "top": "32",
+  "text": "Sheaves of differential operators and their modules, \\(D\\)-modules",
+  "description": "Sheaves of differential operators and their modules, \\(D\\)-modules [See also 13N10, 14F10, 16S32, 35A27, 35S35, 58J15]",
+  "body": "32C38\nSheaves of differential operators and their modules, \\(D\\)-modules\nSheaves of differential operators and their modules, \\(D\\)-modules [See also 13N10, 14F10, 16S32, 35A27, 35S35, 58J15]",
+  "defs": [
+    "32C38"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:32C11",
+  "name": "32C11 Complex supergeometry",
+  "code": "32C11",
+  "level": "five",
+  "parent": "32Cxx",
+  "top": "32",
+  "text": "Complex supergeometry",
+  "description": "Complex supergeometry [See also 14A22, 14M30, 58A50]",
+  "body": "32C11\nComplex supergeometry\nComplex supergeometry [See also 14A22, 14M30, 58A50]",
+  "defs": [
+    "32C11"
+  ]
+}

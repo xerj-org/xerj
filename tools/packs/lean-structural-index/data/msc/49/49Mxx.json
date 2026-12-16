@@ -1,0 +1,14 @@
+{
+  "id": "msc:49Mxx",
+  "name": "49Mxx Numerical methods in optimal control",
+  "code": "49Mxx",
+  "level": "three",
+  "parent": "49-XX",
+  "top": "49",
+  "text": "Numerical methods in optimal control",
+  "description": "Numerical methods in optimal control [See also 65Kxx, 90-08, 90Cxx]",
+  "body": "49Mxx\nNumerical methods in optimal control\nNumerical methods in optimal control [See also 65Kxx, 90-08, 90Cxx]",
+  "defs": [
+    "49Mxx"
+  ]
+}

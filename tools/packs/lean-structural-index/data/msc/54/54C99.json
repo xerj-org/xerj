@@ -1,0 +1,14 @@
+{
+  "id": "msc:54C99",
+  "name": "54C99 Maps and general types of topological spaces defined by maps",
+  "code": "54C99",
+  "level": "five",
+  "parent": "54Cxx",
+  "top": "54",
+  "text": "Maps and general types of topological spaces defined by maps",
+  "description": "None of the above, but in this section",
+  "body": "54C99\nMaps and general types of topological spaces defined by maps\nNone of the above, but in this section",
+  "defs": [
+    "54C99"
+  ]
+}

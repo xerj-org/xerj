@@ -1,0 +1,14 @@
+{
+  "id": "msc:39A27",
+  "name": "39A27 Boundary value problems for difference equations",
+  "code": "39A27",
+  "level": "five",
+  "parent": "39Axx",
+  "top": "39",
+  "text": "Boundary value problems for difference equations",
+  "description": "Boundary value problems for difference equations",
+  "body": "39A27\nBoundary value problems for difference equations\nBoundary value problems for difference equations",
+  "defs": [
+    "39A27"
+  ]
+}

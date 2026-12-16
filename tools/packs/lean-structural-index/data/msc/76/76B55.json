@@ -1,0 +1,14 @@
+{
+  "id": "msc:76B55",
+  "name": "76B55 Internal waves for incompressible inviscid fluids",
+  "code": "76B55",
+  "level": "five",
+  "parent": "76Bxx",
+  "top": "76",
+  "text": "Internal waves for incompressible inviscid fluids",
+  "description": "Internal waves for incompressible inviscid fluids",
+  "body": "76B55\nInternal waves for incompressible inviscid fluids\nInternal waves for incompressible inviscid fluids",
+  "defs": [
+    "76B55"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:74S40",
+  "name": "74S40 Applications of fractional calculus in solid mechanics",
+  "code": "74S40",
+  "level": "five",
+  "parent": "74Sxx",
+  "top": "74",
+  "text": "Applications of fractional calculus in solid mechanics",
+  "description": "Applications of fractional calculus in solid mechanics",
+  "body": "74S40\nApplications of fractional calculus in solid mechanics\nApplications of fractional calculus in solid mechanics",
+  "defs": [
+    "74S40"
+  ]
+}

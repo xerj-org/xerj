@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:glams-lean-2024/Formal2024",
+  "name": "Formal2024",
+  "owner": "glams-lean-2024",
+  "full_name": "glams-lean-2024/Formal2024",
+  "repo_url": "https://github.com/glams-lean-2024/formal-2024",
+  "git_url": "https://github.com/glams-lean-2024/formal-2024",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Course repository for GlaMS - Formalising Mathematics in Lean (2024)",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=9",
+  "created_at_text": "created=2024-01-26T21:49:55Z",
+  "updated_at_text": "updated=2024-10-03T19:54:19Z",
+  "keywords": [
+    "formalisation-mathematics"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.7.0",
+  "revision": "99725f3ebd3c60859033e61f164af74e71e10f23",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=6",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Formal2024\nglams-lean-2024/Formal2024\nCourse repository for GlaMS - Formalising Mathematics in Lean (2024)\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.7.0\nrepo https://github.com/glams-lean-2024/formal-2024\nkeywords formalisation-mathematics\nmsc \ndependencies mathlib@0.0.0\nstars stars=9\nupdated updated=2024-10-03T19:54:19Z",
+  "defs": [
+    "Formal2024",
+    "glams-lean-2024/Formal2024"
+  ]
+}

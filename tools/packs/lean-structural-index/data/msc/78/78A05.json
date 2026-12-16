@@ -1,0 +1,14 @@
+{
+  "id": "msc:78A05",
+  "name": "78A05 Geometric optics",
+  "code": "78A05",
+  "level": "five",
+  "parent": "78Axx",
+  "top": "78",
+  "text": "Geometric optics",
+  "description": "Geometric optics",
+  "body": "78A05\nGeometric optics\nGeometric optics",
+  "defs": [
+    "78A05"
+  ]
+}

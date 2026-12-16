@@ -1,0 +1,14 @@
+{
+  "id": "msc:16S20",
+  "name": "16S20 Centralizing and normalizing extensions",
+  "code": "16S20",
+  "level": "five",
+  "parent": "16Sxx",
+  "top": "16",
+  "text": "Centralizing and normalizing extensions",
+  "description": "Centralizing and normalizing extensions",
+  "body": "16S20\nCentralizing and normalizing extensions\nCentralizing and normalizing extensions",
+  "defs": [
+    "16S20"
+  ]
+}

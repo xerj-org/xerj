@@ -1,0 +1,14 @@
+{
+  "id": "msc:49N25",
+  "name": "49N25 Impulsive optimal control problems",
+  "code": "49N25",
+  "level": "five",
+  "parent": "49Nxx",
+  "top": "49",
+  "text": "Impulsive optimal control problems",
+  "description": "Impulsive optimal control problems",
+  "body": "49N25\nImpulsive optimal control problems\nImpulsive optimal control problems",
+  "defs": [
+    "49N25"
+  ]
+}

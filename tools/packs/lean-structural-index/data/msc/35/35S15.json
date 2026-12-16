@@ -1,0 +1,14 @@
+{
+  "id": "msc:35S15",
+  "name": "35S15 Boundary value problems for PDEs with pseudodifferential operators",
+  "code": "35S15",
+  "level": "five",
+  "parent": "35Sxx",
+  "top": "35",
+  "text": "Boundary value problems for PDEs with pseudodifferential operators",
+  "description": "Boundary value problems for PDEs with pseudodifferential operators",
+  "body": "35S15\nBoundary value problems for PDEs with pseudodifferential operators\nBoundary value problems for PDEs with pseudodifferential operators",
+  "defs": [
+    "35S15"
+  ]
+}

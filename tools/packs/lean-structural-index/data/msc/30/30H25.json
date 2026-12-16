@@ -1,0 +1,14 @@
+{
+  "id": "msc:30H25",
+  "name": "30H25 Besov spaces and \\(Q_p\\)-spaces",
+  "code": "30H25",
+  "level": "five",
+  "parent": "30Hxx",
+  "top": "30",
+  "text": "Besov spaces and \\(Q_p\\)-spaces",
+  "description": "Besov spaces and \\(Q_p\\)-spaces",
+  "body": "30H25\nBesov spaces and \\(Q_p\\)-spaces\nBesov spaces and \\(Q_p\\)-spaces",
+  "defs": [
+    "30H25"
+  ]
+}

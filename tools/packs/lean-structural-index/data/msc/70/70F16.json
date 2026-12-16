@@ -1,0 +1,14 @@
+{
+  "id": "msc:70F16",
+  "name": "70F16 Collisions in celestial mechanics, regularization",
+  "code": "70F16",
+  "level": "five",
+  "parent": "70Fxx",
+  "top": "70",
+  "text": "Collisions in celestial mechanics, regularization",
+  "description": "Collisions in celestial mechanics, regularization",
+  "body": "70F16\nCollisions in celestial mechanics, regularization\nCollisions in celestial mechanics, regularization",
+  "defs": [
+    "70F16"
+  ]
+}

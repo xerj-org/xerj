@@ -1,0 +1,14 @@
+{
+  "id": "msc:03D45",
+  "name": "03D45 Theory of numerations, effectively presented structures",
+  "code": "03D45",
+  "level": "five",
+  "parent": "03Dxx",
+  "top": "03",
+  "text": "Theory of numerations, effectively presented structures",
+  "description": "Theory of numerations, effectively presented structures [See also 03C57] \\{For intuitionistic and similar approaches, see 03F55\\}",
+  "body": "03D45\nTheory of numerations, effectively presented structures\nTheory of numerations, effectively presented structures [See also 03C57] \\{For intuitionistic and similar approaches, see 03F55\\}",
+  "defs": [
+    "03D45"
+  ]
+}

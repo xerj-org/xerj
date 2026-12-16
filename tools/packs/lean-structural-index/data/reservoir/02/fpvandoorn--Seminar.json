@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:fpvandoorn/Seminar",
+  "name": "Seminar",
+  "owner": "fpvandoorn",
+  "full_name": "fpvandoorn/Seminar",
+  "repo_url": "https://github.com/fpvandoorn/BonnLeanSeminar",
+  "git_url": "https://github.com/fpvandoorn/BonnLeanSeminar",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Past contents of Lean Seminars in Bonn",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2024-10-23T21:14:58Z",
+  "updated_at_text": "updated=2025-07-21T15:45:13Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.13.0-rc3",
+  "revision": "04dad1ee150ca38d3008583767742264ef59e7b2",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=7",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Seminar\nfpvandoorn/Seminar\nPast contents of Lean Seminars in Bonn\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.13.0-rc3\nrepo https://github.com/fpvandoorn/BonnLeanSeminar\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=4\nupdated updated=2025-07-21T15:45:13Z",
+  "defs": [
+    "Seminar",
+    "fpvandoorn/Seminar"
+  ]
+}

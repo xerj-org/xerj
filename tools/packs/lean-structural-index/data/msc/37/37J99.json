@@ -1,0 +1,14 @@
+{
+  "id": "msc:37J99",
+  "name": "37J99 Dynamical aspects of finite-dimensional Hamiltonian and Lagrangian systems",
+  "code": "37J99",
+  "level": "five",
+  "parent": "37Jxx",
+  "top": "37",
+  "text": "Dynamical aspects of finite-dimensional Hamiltonian and Lagrangian systems",
+  "description": "None of the above, but in this section",
+  "body": "37J99\nDynamical aspects of finite-dimensional Hamiltonian and Lagrangian systems\nNone of the above, but in this section",
+  "defs": [
+    "37J99"
+  ]
+}

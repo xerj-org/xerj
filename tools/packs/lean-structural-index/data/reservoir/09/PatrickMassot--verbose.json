@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:PatrickMassot/verbose",
+  "name": "verbose",
+  "owner": "PatrickMassot",
+  "full_name": "PatrickMassot/verbose",
+  "repo_url": "https://github.com/PatrickMassot/verbose-lean4",
+  "git_url": "https://github.com/PatrickMassot/verbose-lean4",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Natural language tactics to teach mathematics using Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=182",
+  "created_at_text": "created=2022-07-21T02:55:14Z",
+  "updated_at_text": "updated=2026-11-29T20:53:20Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.31.0",
+  "revision": "ea52f4bf6c60d986cb3fa2a5b7d7a8429b886eed",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "verbose\nPatrickMassot/verbose\nNatural language tactics to teach mathematics using Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.31.0\nrepo https://github.com/PatrickMassot/verbose-lean4\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=182\nupdated updated=2026-11-29T20:53:20Z",
+  "defs": [
+    "verbose",
+    "PatrickMassot/verbose"
+  ]
+}

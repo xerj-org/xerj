@@ -1,0 +1,14 @@
+{
+  "id": "msc:30H35",
+  "name": "30H35 BMO-spaces",
+  "code": "30H35",
+  "level": "five",
+  "parent": "30Hxx",
+  "top": "30",
+  "text": "BMO-spaces",
+  "description": "BMO-spaces",
+  "body": "30H35\nBMO-spaces\nBMO-spaces",
+  "defs": [
+    "30H35"
+  ]
+}

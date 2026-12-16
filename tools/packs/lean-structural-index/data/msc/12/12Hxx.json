@@ -1,0 +1,14 @@
+{
+  "id": "msc:12Hxx",
+  "name": "12Hxx Differential and difference algebra",
+  "code": "12Hxx",
+  "level": "three",
+  "parent": "12-XX",
+  "top": "12",
+  "text": "Differential and difference algebra",
+  "description": "Differential and difference algebra",
+  "body": "12Hxx\nDifferential and difference algebra\nDifferential and difference algebra",
+  "defs": [
+    "12Hxx"
+  ]
+}

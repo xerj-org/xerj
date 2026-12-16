@@ -1,0 +1,14 @@
+{
+  "id": "msc:32S22",
+  "name": "32S22 Relations with arrangements of hyperplanes",
+  "code": "32S22",
+  "level": "five",
+  "parent": "32Sxx",
+  "top": "32",
+  "text": "Relations with arrangements of hyperplanes",
+  "description": "Relations with arrangements of hyperplanes [See also 52C35]",
+  "body": "32S22\nRelations with arrangements of hyperplanes\nRelations with arrangements of hyperplanes [See also 52C35]",
+  "defs": [
+    "32S22"
+  ]
+}

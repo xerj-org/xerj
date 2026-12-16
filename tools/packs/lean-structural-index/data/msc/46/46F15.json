@@ -1,0 +1,14 @@
+{
+  "id": "msc:46F15",
+  "name": "46F15 Hyperfunctions, analytic functionals",
+  "code": "46F15",
+  "level": "five",
+  "parent": "46Fxx",
+  "top": "46",
+  "text": "Hyperfunctions, analytic functionals",
+  "description": "Hyperfunctions, analytic functionals [See also 32A25, 32A45, 32C35, 58J15]",
+  "body": "46F15\nHyperfunctions, analytic functionals\nHyperfunctions, analytic functionals [See also 32A25, 32A45, 32C35, 58J15]",
+  "defs": [
+    "46F15"
+  ]
+}

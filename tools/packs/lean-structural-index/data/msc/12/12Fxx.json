@@ -1,0 +1,14 @@
+{
+  "id": "msc:12Fxx",
+  "name": "12Fxx Field extensions",
+  "code": "12Fxx",
+  "level": "three",
+  "parent": "12-XX",
+  "top": "12",
+  "text": "Field extensions",
+  "description": "Field extensions",
+  "body": "12Fxx\nField extensions\nField extensions",
+  "defs": [
+    "12Fxx"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:logical-intelligence/Putnam",
+  "name": "Putnam",
+  "owner": "logical-intelligence",
+  "full_name": "logical-intelligence/Putnam",
+  "repo_url": "https://github.com/logical-intelligence/proofs",
+  "git_url": "https://github.com/logical-intelligence/proofs",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=23",
+  "created_at_text": "created=2025-12-03T03:38:00Z",
+  "updated_at_text": "updated=2026-06-22T22:24:35Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.26.0-rc2",
+  "revision": "0dbb9215f472c532ca8af1376ed58a7ebca6dec2",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Putnam\nlogical-intelligence/Putnam\n\nlicense MIT\ntoolchain leanprover/lean4:v4.26.0-rc2\nrepo https://github.com/logical-intelligence/proofs\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=23\nupdated updated=2026-06-22T22:24:35Z",
+  "defs": [
+    "Putnam",
+    "logical-intelligence/Putnam"
+  ]
+}

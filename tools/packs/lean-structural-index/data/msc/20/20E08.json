@@ -1,0 +1,14 @@
+{
+  "id": "msc:20E08",
+  "name": "20E08 Groups acting on trees",
+  "code": "20E08",
+  "level": "five",
+  "parent": "20Exx",
+  "top": "20",
+  "text": "Groups acting on trees",
+  "description": "Groups acting on trees [See also 20F65]",
+  "body": "20E08\nGroups acting on trees\nGroups acting on trees [See also 20F65]",
+  "defs": [
+    "20E08"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:47A52",
+  "name": "47A52 Linear operators and ill-posed problems, regularization",
+  "code": "47A52",
+  "level": "five",
+  "parent": "47Axx",
+  "top": "47",
+  "text": "Linear operators and ill-posed problems, regularization",
+  "description": "Linear operators and ill-posed problems, regularization [See also 35R25, 47J06, 65F22, 65J20, 65L08, 65M30, 65R30]",
+  "body": "47A52\nLinear operators and ill-posed problems, regularization\nLinear operators and ill-posed problems, regularization [See also 35R25, 47J06, 65F22, 65J20, 65L08, 65M30, 65R30]",
+  "defs": [
+    "47A52"
+  ]
+}

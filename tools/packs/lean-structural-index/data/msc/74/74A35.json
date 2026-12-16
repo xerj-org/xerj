@@ -1,0 +1,14 @@
+{
+  "id": "msc:74A35",
+  "name": "74A35 Polar materials",
+  "code": "74A35",
+  "level": "five",
+  "parent": "74Axx",
+  "top": "74",
+  "text": "Polar materials",
+  "description": "Polar materials",
+  "body": "74A35\nPolar materials\nPolar materials",
+  "defs": [
+    "74A35"
+  ]
+}

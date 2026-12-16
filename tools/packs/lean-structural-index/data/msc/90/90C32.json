@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C32",
+  "name": "90C32 Fractional programming",
+  "code": "90C32",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Fractional programming",
+  "description": "Fractional programming",
+  "body": "90C32\nFractional programming\nFractional programming",
+  "defs": [
+    "90C32"
+  ]
+}

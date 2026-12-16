@@ -1,0 +1,14 @@
+{
+  "id": "msc:91E10",
+  "name": "91E10 Cognitive psychology",
+  "code": "91E10",
+  "level": "five",
+  "parent": "91Exx",
+  "top": "91",
+  "text": "Cognitive psychology",
+  "description": "Cognitive psychology",
+  "body": "91E10\nCognitive psychology\nCognitive psychology",
+  "defs": [
+    "91E10"
+  ]
+}

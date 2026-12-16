@@ -1,0 +1,14 @@
+{
+  "id": "msc:58E20",
+  "name": "58E20 Harmonic maps, etc.",
+  "code": "58E20",
+  "level": "five",
+  "parent": "58Exx",
+  "top": "58",
+  "text": "Harmonic maps, etc.",
+  "description": "Harmonic maps, etc. [See also 53C43]",
+  "body": "58E20\nHarmonic maps, etc.\nHarmonic maps, etc. [See also 53C43]",
+  "defs": [
+    "58E20"
+  ]
+}

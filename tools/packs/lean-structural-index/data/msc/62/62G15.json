@@ -1,0 +1,14 @@
+{
+  "id": "msc:62G15",
+  "name": "62G15 Nonparametric tolerance and confidence regions",
+  "code": "62G15",
+  "level": "five",
+  "parent": "62Gxx",
+  "top": "62",
+  "text": "Nonparametric tolerance and confidence regions",
+  "description": "Nonparametric tolerance and confidence regions",
+  "body": "62G15\nNonparametric tolerance and confidence regions\nNonparametric tolerance and confidence regions",
+  "defs": [
+    "62G15"
+  ]
+}

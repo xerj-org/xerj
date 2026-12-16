@@ -1,0 +1,14 @@
+{
+  "id": "msc:14Gxx",
+  "name": "14Gxx Arithmetic problems in algebraic geometry; Diophantine geometry",
+  "code": "14Gxx",
+  "level": "three",
+  "parent": "14-XX",
+  "top": "14",
+  "text": "Arithmetic problems in algebraic geometry; Diophantine geometry",
+  "description": "Arithmetic problems in algebraic geometry; Diophantine geometry [See also 11Dxx, 11Gxx]",
+  "body": "14Gxx\nArithmetic problems in algebraic geometry; Diophantine geometry\nArithmetic problems in algebraic geometry; Diophantine geometry [See also 11Dxx, 11Gxx]",
+  "defs": [
+    "14Gxx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:47G40",
+  "name": "47G40 Potential operators",
+  "code": "47G40",
+  "level": "five",
+  "parent": "47Gxx",
+  "top": "47",
+  "text": "Potential operators",
+  "description": "Potential operators [See also 31-XX]",
+  "body": "47G40\nPotential operators\nPotential operators [See also 31-XX]",
+  "defs": [
+    "47G40"
+  ]
+}

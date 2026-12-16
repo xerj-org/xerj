@@ -1,0 +1,14 @@
+{
+  "id": "msc:74N25",
+  "name": "74N25 Transformations involving diffusion in solids",
+  "code": "74N25",
+  "level": "five",
+  "parent": "74Nxx",
+  "top": "74",
+  "text": "Transformations involving diffusion in solids",
+  "description": "Transformations involving diffusion in solids",
+  "body": "74N25\nTransformations involving diffusion in solids\nTransformations involving diffusion in solids",
+  "defs": [
+    "74N25"
+  ]
+}

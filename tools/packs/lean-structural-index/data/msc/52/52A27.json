@@ -1,0 +1,14 @@
+{
+  "id": "msc:52A27",
+  "name": "52A27 Approximation by convex sets",
+  "code": "52A27",
+  "level": "five",
+  "parent": "52Axx",
+  "top": "52",
+  "text": "Approximation by convex sets",
+  "description": "Approximation by convex sets",
+  "body": "52A27\nApproximation by convex sets\nApproximation by convex sets",
+  "defs": [
+    "52A27"
+  ]
+}

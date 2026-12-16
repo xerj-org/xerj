@@ -1,0 +1,14 @@
+{
+  "id": "msc:11S23",
+  "name": "11S23 Integral representations",
+  "code": "11S23",
+  "level": "five",
+  "parent": "11Sxx",
+  "top": "11",
+  "text": "Integral representations",
+  "description": "Integral representations",
+  "body": "11S23\nIntegral representations\nIntegral representations",
+  "defs": [
+    "11S23"
+  ]
+}

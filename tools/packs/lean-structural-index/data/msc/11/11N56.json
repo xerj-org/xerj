@@ -1,0 +1,14 @@
+{
+  "id": "msc:11N56",
+  "name": "11N56 Rate of growth of arithmetic functions",
+  "code": "11N56",
+  "level": "five",
+  "parent": "11Nxx",
+  "top": "11",
+  "text": "Rate of growth of arithmetic functions",
+  "description": "Rate of growth of arithmetic functions",
+  "body": "11N56\nRate of growth of arithmetic functions\nRate of growth of arithmetic functions",
+  "defs": [
+    "11N56"
+  ]
+}

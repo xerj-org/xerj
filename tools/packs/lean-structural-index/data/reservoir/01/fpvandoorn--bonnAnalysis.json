@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:fpvandoorn/bonnAnalysis",
+  "name": "bonnAnalysis",
+  "owner": "fpvandoorn",
+  "full_name": "fpvandoorn/bonnAnalysis",
+  "repo_url": "https://github.com/fpvandoorn/BonnAnalysis",
+  "git_url": "https://github.com/fpvandoorn/BonnAnalysis",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "repository for the collaborative formalization seminar in Analysis in Bonn",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=10",
+  "created_at_text": "created=2024-04-11T11:45:40Z",
+  "updated_at_text": "updated=2026-11-06T04:44:06Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.10.0-rc1",
+  "revision": "af8a23e0fae8fb206a7f3e48dc6728397106e246",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "checkdecls@0.0.0",
+    "doc-gen4@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "bonnAnalysis\nfpvandoorn/bonnAnalysis\nrepository for the collaborative formalization seminar in Analysis in Bonn\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.10.0-rc1\nrepo https://github.com/fpvandoorn/BonnAnalysis\nkeywords \nmsc \ndependencies mathlib@0.0.0 checkdecls@0.0.0 doc-gen4@0.0.0\nstars stars=10\nupdated updated=2026-11-06T04:44:06Z",
+  "defs": [
+    "bonnAnalysis",
+    "fpvandoorn/bonnAnalysis"
+  ]
+}

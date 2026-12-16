@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q30",
+  "name": "35Q30 Navier-Stokes equations",
+  "code": "35Q30",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "Navier-Stokes equations",
+  "description": "Navier-Stokes equations \\{For fluid mechanics, see 76D05, 76D07, 76N10\\}",
+  "body": "35Q30\nNavier-Stokes equations\nNavier-Stokes equations \\{For fluid mechanics, see 76D05, 76D07, 76N10\\}",
+  "defs": [
+    "35Q30"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:16Y30",
+  "name": "16Y30 Near-rings",
+  "code": "16Y30",
+  "level": "five",
+  "parent": "16Yxx",
+  "top": "16",
+  "text": "Near-rings",
+  "description": "Near-rings [See also 12K05]",
+  "body": "16Y30\nNear-rings\nNear-rings [See also 12K05]",
+  "defs": [
+    "16Y30"
+  ]
+}

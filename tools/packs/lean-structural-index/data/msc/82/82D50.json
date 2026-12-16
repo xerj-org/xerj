@@ -1,0 +1,14 @@
+{
+  "id": "msc:82D50",
+  "name": "82D50 Statistical mechanics of superfluids",
+  "code": "82D50",
+  "level": "five",
+  "parent": "82Dxx",
+  "top": "82",
+  "text": "Statistical mechanics of superfluids",
+  "description": "Statistical mechanics of superfluids",
+  "body": "82D50\nStatistical mechanics of superfluids\nStatistical mechanics of superfluids",
+  "defs": [
+    "82D50"
+  ]
+}

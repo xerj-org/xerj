@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C45",
+  "name": "53C45 Global surface theory (convex surfaces à la A. D. Aleksandrov)",
+  "code": "53C45",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Global surface theory (convex surfaces à la A. D. Aleksandrov)",
+  "description": "Global surface theory (convex surfaces à la A. D. Aleksandrov)",
+  "body": "53C45\nGlobal surface theory (convex surfaces à la A. D. Aleksandrov)\nGlobal surface theory (convex surfaces à la A. D. Aleksandrov)",
+  "defs": [
+    "53C45"
+  ]
+}

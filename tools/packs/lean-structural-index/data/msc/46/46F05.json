@@ -1,0 +1,14 @@
+{
+  "id": "msc:46F05",
+  "name": "46F05 Topological linear spaces of test functions, distributions and ultradistributions",
+  "code": "46F05",
+  "level": "five",
+  "parent": "46Fxx",
+  "top": "46",
+  "text": "Topological linear spaces of test functions, distributions and ultradistributions",
+  "description": "Topological linear spaces of test functions, distributions and ultradistributions [See also 46E10, 46E35]",
+  "body": "46F05\nTopological linear spaces of test functions, distributions and ultradistributions\nTopological linear spaces of test functions, distributions and ultradistributions [See also 46E10, 46E35]",
+  "defs": [
+    "46F05"
+  ]
+}

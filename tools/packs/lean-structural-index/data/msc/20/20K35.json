@@ -1,0 +1,14 @@
+{
+  "id": "msc:20K35",
+  "name": "20K35 Extensions of abelian groups",
+  "code": "20K35",
+  "level": "five",
+  "parent": "20Kxx",
+  "top": "20",
+  "text": "Extensions of abelian groups",
+  "description": "Extensions of abelian groups",
+  "body": "20K35\nExtensions of abelian groups\nExtensions of abelian groups",
+  "defs": [
+    "20K35"
+  ]
+}

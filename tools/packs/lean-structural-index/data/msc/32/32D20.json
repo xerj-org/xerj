@@ -1,0 +1,14 @@
+{
+  "id": "msc:32D20",
+  "name": "32D20 Removable singularities in several complex variables",
+  "code": "32D20",
+  "level": "five",
+  "parent": "32Dxx",
+  "top": "32",
+  "text": "Removable singularities in several complex variables",
+  "description": "Removable singularities in several complex variables",
+  "body": "32D20\nRemovable singularities in several complex variables\nRemovable singularities in several complex variables",
+  "defs": [
+    "32D20"
+  ]
+}

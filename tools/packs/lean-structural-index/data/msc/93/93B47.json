@@ -1,0 +1,14 @@
+{
+  "id": "msc:93B47",
+  "name": "93B47 Iterative learning control",
+  "code": "93B47",
+  "level": "five",
+  "parent": "93Bxx",
+  "top": "93",
+  "text": "Iterative learning control",
+  "description": "Iterative learning control",
+  "body": "93B47\nIterative learning control\nIterative learning control",
+  "defs": [
+    "93B47"
+  ]
+}

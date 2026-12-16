@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K58",
+  "name": "35K58 Semilinear parabolic equations",
+  "code": "35K58",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Semilinear parabolic equations",
+  "description": "Semilinear parabolic equations",
+  "body": "35K58\nSemilinear parabolic equations\nSemilinear parabolic equations",
+  "defs": [
+    "35K58"
+  ]
+}

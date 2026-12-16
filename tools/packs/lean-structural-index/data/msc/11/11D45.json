@@ -1,0 +1,14 @@
+{
+  "id": "msc:11D45",
+  "name": "11D45 Counting solutions of Diophantine equations",
+  "code": "11D45",
+  "level": "five",
+  "parent": "11Dxx",
+  "top": "11",
+  "text": "Counting solutions of Diophantine equations",
+  "description": "Counting solutions of Diophantine equations",
+  "body": "11D45\nCounting solutions of Diophantine equations\nCounting solutions of Diophantine equations",
+  "defs": [
+    "11D45"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:57R27",
+  "name": "57R27 Controllability of vector fields on \\(C^\\infty\\) and real-analytic manifolds",
+  "code": "57R27",
+  "level": "five",
+  "parent": "57Rxx",
+  "top": "57",
+  "text": "Controllability of vector fields on \\(C^\\infty\\) and real-analytic manifolds",
+  "description": "Controllability of vector fields on \\(C^\\infty\\) and real-analytic manifolds [See also 49Qxx, 37C10, 93B05]",
+  "body": "57R27\nControllability of vector fields on \\(C^\\infty\\) and real-analytic manifolds\nControllability of vector fields on \\(C^\\infty\\) and real-analytic manifolds [See also 49Qxx, 37C10, 93B05]",
+  "defs": [
+    "57R27"
+  ]
+}

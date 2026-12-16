@@ -1,0 +1,14 @@
+{
+  "id": "msc:06Axx",
+  "name": "06Axx Ordered sets",
+  "code": "06Axx",
+  "level": "three",
+  "parent": "06-XX",
+  "top": "06",
+  "text": "Ordered sets",
+  "description": "Ordered sets",
+  "body": "06Axx\nOrdered sets\nOrdered sets",
+  "defs": [
+    "06Axx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Lxx",
+  "name": "35Lxx Hyperbolic equations and hyperbolic systems",
+  "code": "35Lxx",
+  "level": "three",
+  "parent": "35-XX",
+  "top": "35",
+  "text": "Hyperbolic equations and hyperbolic systems",
+  "description": "Hyperbolic equations and hyperbolic systems \\{For global analysis, see 58J45\\}",
+  "body": "35Lxx\nHyperbolic equations and hyperbolic systems\nHyperbolic equations and hyperbolic systems \\{For global analysis, see 58J45\\}",
+  "defs": [
+    "35Lxx"
+  ]
+}

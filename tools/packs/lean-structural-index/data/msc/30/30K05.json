@@ -1,0 +1,14 @@
+{
+  "id": "msc:30K05",
+  "name": "30K05 Universal Taylor series in one complex variable",
+  "code": "30K05",
+  "level": "five",
+  "parent": "30Kxx",
+  "top": "30",
+  "text": "Universal Taylor series in one complex variable",
+  "description": "Universal Taylor series in one complex variable",
+  "body": "30K05\nUniversal Taylor series in one complex variable\nUniversal Taylor series in one complex variable",
+  "defs": [
+    "30K05"
+  ]
+}

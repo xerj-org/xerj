@@ -1,0 +1,14 @@
+{
+  "id": "msc:32A37",
+  "name": "32A37 Other spaces of holomorphic functions of several complex variables (e.g., bounded mean oscillation (BMOA), vanishing mean oscillation (VMOA))",
+  "code": "32A37",
+  "level": "five",
+  "parent": "32Axx",
+  "top": "32",
+  "text": "Other spaces of holomorphic functions of several complex variables (e.g., bounded mean oscillation (BMOA), vanishing mean oscillation (VMOA))",
+  "description": "Other spaces of holomorphic functions of several complex variables (e.g., bounded mean oscillation (BMOA), vanishing mean oscillation (VMOA)) [See also 46Exx]",
+  "body": "32A37\nOther spaces of holomorphic functions of several complex variables (e.g., bounded mean oscillation (BMOA), vanishing mean oscillation (VMOA))\nOther spaces of holomorphic functions of several complex variables (e.g., bounded mean oscillation (BMOA), vanishing mean oscillation (VMOA)) [See also 46Exx]",
+  "defs": [
+    "32A37"
+  ]
+}

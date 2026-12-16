@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:zblore/jacpoisson",
+  "name": "jacpoisson",
+  "owner": "zblore",
+  "full_name": "zblore/jacpoisson",
+  "repo_url": "https://github.com/zblore/fc-jacobian-poisson",
+  "git_url": "https://github.com/zblore/fc-jacobian-poisson",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean 4 proof that the Jacobian conjecture in dimension 2n implies the Poisson conjecture in dimension n, Formal Conjectures' math/0608009 statement (Adjamagbo and van den Essen, Theorem 7)",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-11-02T08:50:02Z",
+  "updated_at_text": "updated=2026-11-03T22:16:35Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.35.0-rc3",
+  "revision": "e395ab52d16b1c26b354daecf0c62b361f01c7a8",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "jacpoisson\nzblore/jacpoisson\nLean 4 proof that the Jacobian conjecture in dimension 2n implies the Poisson conjecture in dimension n, Formal Conjectures' math/0608009 statement (Adjamagbo and van den Essen, Theorem 7)\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0-rc3\nrepo https://github.com/zblore/fc-jacobian-poisson\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=2\nupdated updated=2026-11-03T22:16:35Z",
+  "defs": [
+    "jacpoisson",
+    "zblore/jacpoisson"
+  ]
+}

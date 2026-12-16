@@ -1,0 +1,14 @@
+{
+  "id": "msc:37J55",
+  "name": "37J55 Contact systems",
+  "code": "37J55",
+  "level": "five",
+  "parent": "37Jxx",
+  "top": "37",
+  "text": "Contact systems",
+  "description": "Contact systems [See also 53D10]",
+  "body": "37J55\nContact systems\nContact systems [See also 53D10]",
+  "defs": [
+    "37J55"
+  ]
+}

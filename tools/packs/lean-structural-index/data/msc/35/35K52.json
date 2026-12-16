@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K52",
+  "name": "35K52 Initial-boundary value problems for higher-order parabolic systems",
+  "code": "35K52",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Initial-boundary value problems for higher-order parabolic systems",
+  "description": "Initial-boundary value problems for higher-order parabolic systems",
+  "body": "35K52\nInitial-boundary value problems for higher-order parabolic systems\nInitial-boundary value problems for higher-order parabolic systems",
+  "defs": [
+    "35K52"
+  ]
+}

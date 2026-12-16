@@ -1,0 +1,14 @@
+{
+  "id": "msc:55M99",
+  "name": "55M99 Classical topics in algebraic topology",
+  "code": "55M99",
+  "level": "five",
+  "parent": "55Mxx",
+  "top": "55",
+  "text": "Classical topics in algebraic topology",
+  "description": "None of the above, but in this section",
+  "body": "55M99\nClassical topics in algebraic topology\nNone of the above, but in this section",
+  "defs": [
+    "55M99"
+  ]
+}

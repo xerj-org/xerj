@@ -1,0 +1,14 @@
+{
+  "id": "msc:47B32",
+  "name": "47B32 Linear operators in reproducing-kernel Hilbert spaces (including de Branges, de Branges-Rovnyak, and other structured spaces)",
+  "code": "47B32",
+  "level": "five",
+  "parent": "47Bxx",
+  "top": "47",
+  "text": "Linear operators in reproducing-kernel Hilbert spaces (including de Branges, de Branges-Rovnyak, and other structured spaces)",
+  "description": "Linear operators in reproducing-kernel Hilbert spaces (including de Branges, de Branges-Rovnyak, and other structured spaces) [See also 46E22]",
+  "body": "47B32\nLinear operators in reproducing-kernel Hilbert spaces (including de Branges, de Branges-Rovnyak, and other structured spaces)\nLinear operators in reproducing-kernel Hilbert spaces (including de Branges, de Branges-Rovnyak, and other structured spaces) [See also 46E22]",
+  "defs": [
+    "47B32"
+  ]
+}

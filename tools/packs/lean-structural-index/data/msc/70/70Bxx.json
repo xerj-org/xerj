@@ -1,0 +1,14 @@
+{
+  "id": "msc:70Bxx",
+  "name": "70Bxx Kinematics",
+  "code": "70Bxx",
+  "level": "three",
+  "parent": "70-XX",
+  "top": "70",
+  "text": "Kinematics",
+  "description": "Kinematics [See also 53A17]",
+  "body": "70Bxx\nKinematics\nKinematics [See also 53A17]",
+  "defs": [
+    "70Bxx"
+  ]
+}

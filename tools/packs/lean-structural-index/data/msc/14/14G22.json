@@ -1,0 +1,14 @@
+{
+  "id": "msc:14G22",
+  "name": "14G22 Rigid analytic geometry",
+  "code": "14G22",
+  "level": "five",
+  "parent": "14Gxx",
+  "top": "14",
+  "text": "Rigid analytic geometry",
+  "description": "Rigid analytic geometry",
+  "body": "14G22\nRigid analytic geometry\nRigid analytic geometry",
+  "defs": [
+    "14G22"
+  ]
+}

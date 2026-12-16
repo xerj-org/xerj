@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:google-deepmind/debate",
+  "name": "debate",
+  "owner": "google-deepmind",
+  "full_name": "google-deepmind/debate",
+  "repo_url": "https://github.com/google-deepmind/debate",
+  "git_url": "https://github.com/google-deepmind/debate",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Formalizing stochastic doubly-efficient debate",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=120",
+  "created_at_text": "created=2023-11-24T16:14:28Z",
+  "updated_at_text": "updated=2026-10-18T17:11:50Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.8.0",
+  "revision": "de3a6e500ae1a65dfeea2f91ef519ebad9704be0",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=6",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "debate\ngoogle-deepmind/debate\nFormalizing stochastic doubly-efficient debate\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.8.0\nrepo https://github.com/google-deepmind/debate\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=120\nupdated updated=2026-10-18T17:11:50Z",
+  "defs": [
+    "debate",
+    "google-deepmind/debate"
+  ]
+}

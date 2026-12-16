@@ -1,0 +1,14 @@
+{
+  "id": "msc:57N75",
+  "name": "57N75 General position and transversality",
+  "code": "57N75",
+  "level": "five",
+  "parent": "57Nxx",
+  "top": "57",
+  "text": "General position and transversality",
+  "description": "General position and transversality",
+  "body": "57N75\nGeneral position and transversality\nGeneral position and transversality",
+  "defs": [
+    "57N75"
+  ]
+}

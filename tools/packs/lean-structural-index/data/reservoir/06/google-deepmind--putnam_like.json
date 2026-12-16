@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:google-deepmind/putnam_like",
+  "name": "putnam_like",
+  "owner": "google-deepmind",
+  "full_name": "google-deepmind/putnam_like",
+  "repo_url": "https://github.com/google-deepmind/formal-putnam-like",
+  "git_url": "https://github.com/google-deepmind/formal-putnam-like",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Lean formalizations of Putnam-like problems",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=22",
+  "created_at_text": "created=2025-09-23T10:57:35Z",
+  "updated_at_text": "updated=2026-10-26T21:51:53Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.27.0",
+  "revision": "636c2d46b3a7d7e77a9f58209b0c17816f8d172b",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "putnam_like\ngoogle-deepmind/putnam_like\nLean formalizations of Putnam-like problems\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.27.0\nrepo https://github.com/google-deepmind/formal-putnam-like\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=22\nupdated updated=2026-10-26T21:51:53Z",
+  "defs": [
+    "putnam_like",
+    "google-deepmind/putnam_like"
+  ]
+}

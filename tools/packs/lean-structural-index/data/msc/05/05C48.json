@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C48",
+  "name": "05C48 Expander graphs",
+  "code": "05C48",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Expander graphs",
+  "description": "Expander graphs",
+  "body": "05C48\nExpander graphs\nExpander graphs",
+  "defs": [
+    "05C48"
+  ]
+}

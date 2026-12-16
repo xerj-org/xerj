@@ -1,0 +1,14 @@
+{
+  "id": "msc:53Z05",
+  "name": "53Z05 Applications of differential geometry to physics",
+  "code": "53Z05",
+  "level": "five",
+  "parent": "53Zxx",
+  "top": "53",
+  "text": "Applications of differential geometry to physics",
+  "description": "Applications of differential geometry to physics",
+  "body": "53Z05\nApplications of differential geometry to physics\nApplications of differential geometry to physics",
+  "defs": [
+    "53Z05"
+  ]
+}

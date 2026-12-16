@@ -1,0 +1,14 @@
+{
+  "id": "msc:94C05",
+  "name": "94C05 Analytic circuit theory",
+  "code": "94C05",
+  "level": "five",
+  "parent": "94Cxx",
+  "top": "94",
+  "text": "Analytic circuit theory",
+  "description": "Analytic circuit theory",
+  "body": "94C05\nAnalytic circuit theory\nAnalytic circuit theory",
+  "defs": [
+    "94C05"
+  ]
+}

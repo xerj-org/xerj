@@ -1,0 +1,14 @@
+{
+  "id": "msc:55N32",
+  "name": "55N32 Orbifold cohomology",
+  "code": "55N32",
+  "level": "five",
+  "parent": "55Nxx",
+  "top": "55",
+  "text": "Orbifold cohomology",
+  "description": "Orbifold cohomology",
+  "body": "55N32\nOrbifold cohomology\nOrbifold cohomology",
+  "defs": [
+    "55N32"
+  ]
+}

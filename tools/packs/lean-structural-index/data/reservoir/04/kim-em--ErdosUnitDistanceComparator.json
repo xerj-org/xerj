@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:kim-em/ErdosUnitDistanceComparator",
+  "name": "ErdosUnitDistanceComparator",
+  "owner": "kim-em",
+  "full_name": "kim-em/ErdosUnitDistanceComparator",
+  "repo_url": "https://github.com/kim-em/erdos-unit-distance-comparator",
+  "git_url": "https://github.com/kim-em/erdos-unit-distance-comparator",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Independent comparator verification: the uniform-constant Erdős unit-distance conjecture is false (Alpöge 2026, formalized)",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2026-06-11T15:50:56Z",
+  "updated_at_text": "updated=2026-08-27T10:45:47Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.32.2",
+  "revision": "ea90703b93418edea2cdc7a631b0b4287e47bac4",
+  "dependencies": [
+    "ErdosUnitDistance@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=15",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ErdosUnitDistanceComparator\nkim-em/ErdosUnitDistanceComparator\nIndependent comparator verification: the uniform-constant Erdős unit-distance conjecture is false (Alpöge 2026, formalized)\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.32.2\nrepo https://github.com/kim-em/erdos-unit-distance-comparator\nkeywords \nmsc \ndependencies ErdosUnitDistance@0.0.0\nstars stars=3\nupdated updated=2026-08-27T10:45:47Z",
+  "defs": [
+    "ErdosUnitDistanceComparator",
+    "kim-em/ErdosUnitDistanceComparator"
+  ]
+}

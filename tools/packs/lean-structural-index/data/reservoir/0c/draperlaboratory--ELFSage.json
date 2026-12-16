@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:draperlaboratory/ELFSage",
+  "name": "ELFSage",
+  "owner": "draperlaboratory",
+  "full_name": "draperlaboratory/ELFSage",
+  "repo_url": "https://github.com/draperlaboratory/ELFSage",
+  "git_url": "https://github.com/draperlaboratory/ELFSage",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A toy ELF parser/validator",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=19",
+  "created_at_text": "created=2024-03-06T18:43:32Z",
+  "updated_at_text": "updated=2026-11-19T17:21:54Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2024-10-07",
+  "revision": "8f3d6e753febf602a07a4495504738b968719520",
+  "dependencies": [
+    "Cli@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ELFSage\ndraperlaboratory/ELFSage\nA toy ELF parser/validator\nlicense MIT\ntoolchain leanprover/lean4:nightly-2024-10-07\nrepo https://github.com/draperlaboratory/ELFSage\nkeywords \nmsc \ndependencies Cli@0.0.0\nstars stars=19\nupdated updated=2026-11-19T17:21:54Z",
+  "defs": [
+    "ELFSage",
+    "draperlaboratory/ELFSage"
+  ]
+}

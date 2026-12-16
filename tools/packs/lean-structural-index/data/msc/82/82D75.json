@@ -1,0 +1,14 @@
+{
+  "id": "msc:82D75",
+  "name": "82D75 Nuclear reactor theory; neutron transport",
+  "code": "82D75",
+  "level": "five",
+  "parent": "82Dxx",
+  "top": "82",
+  "text": "Nuclear reactor theory; neutron transport",
+  "description": "Nuclear reactor theory; neutron transport",
+  "body": "82D75\nNuclear reactor theory; neutron transport\nNuclear reactor theory; neutron transport",
+  "defs": [
+    "82D75"
+  ]
+}

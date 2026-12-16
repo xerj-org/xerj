@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L05",
+  "name": "35L05 Wave equation",
+  "code": "35L05",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "Wave equation",
+  "description": "Wave equation",
+  "body": "35L05\nWave equation\nWave equation",
+  "defs": [
+    "35L05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:62F25",
+  "name": "62F25 Parametric tolerance and confidence regions",
+  "code": "62F25",
+  "level": "five",
+  "parent": "62Fxx",
+  "top": "62",
+  "text": "Parametric tolerance and confidence regions",
+  "description": "Parametric tolerance and confidence regions",
+  "body": "62F25\nParametric tolerance and confidence regions\nParametric tolerance and confidence regions",
+  "defs": [
+    "62F25"
+  ]
+}

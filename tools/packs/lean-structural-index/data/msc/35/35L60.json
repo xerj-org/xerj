@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L60",
+  "name": "35L60 First-order nonlinear hyperbolic equations",
+  "code": "35L60",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "First-order nonlinear hyperbolic equations",
+  "description": "First-order nonlinear hyperbolic equations",
+  "body": "35L60\nFirst-order nonlinear hyperbolic equations\nFirst-order nonlinear hyperbolic equations",
+  "defs": [
+    "35L60"
+  ]
+}

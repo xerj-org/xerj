@@ -1,0 +1,14 @@
+{
+  "id": "msc:58C25",
+  "name": "58C25 Differentiable maps on manifolds",
+  "code": "58C25",
+  "level": "five",
+  "parent": "58Cxx",
+  "top": "58",
+  "text": "Differentiable maps on manifolds",
+  "description": "Differentiable maps on manifolds",
+  "body": "58C25\nDifferentiable maps on manifolds\nDifferentiable maps on manifolds",
+  "defs": [
+    "58C25"
+  ]
+}

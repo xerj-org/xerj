@@ -1,0 +1,14 @@
+{
+  "id": "msc:81V60",
+  "name": "81V60 Mono-, di- and multipole moments (EM and other), gyromagnetic relations",
+  "code": "81V60",
+  "level": "five",
+  "parent": "81Vxx",
+  "top": "81",
+  "text": "Mono-, di- and multipole moments (EM and other), gyromagnetic relations",
+  "description": "Mono-, di- and multipole moments (EM and other), gyromagnetic relations",
+  "body": "81V60\nMono-, di- and multipole moments (EM and other), gyromagnetic relations\nMono-, di- and multipole moments (EM and other), gyromagnetic relations",
+  "defs": [
+    "81V60"
+  ]
+}

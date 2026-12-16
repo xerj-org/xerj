@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:incremental-computing/autoinc",
+  "name": "autoinc",
+  "owner": "incremental-computing",
+  "full_name": "incremental-computing/autoinc",
+  "repo_url": "https://github.com/incremental-computing/autoinc-lean",
+  "git_url": "https://github.com/incremental-computing/autoinc-lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2026-02-06T11:19:12Z",
+  "updated_at_text": "updated=2026-05-29T19:22:28Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.27.0-rc1",
+  "revision": "8ee977326d1b7ce7d39d5c1ac60713f66818c4f1",
+  "dependencies": [
+    "assertCmd@0.0.0",
+    "leanprover-community/mathlib@0.0.0",
+    "batteries@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=7",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "autoinc\nincremental-computing/autoinc\n\nlicense MIT\ntoolchain leanprover/lean4:v4.27.0-rc1\nrepo https://github.com/incremental-computing/autoinc-lean\nkeywords \nmsc \ndependencies assertCmd@0.0.0 leanprover-community/mathlib@0.0.0 batteries@0.0.0\nstars stars=3\nupdated updated=2026-05-29T19:22:28Z",
+  "defs": [
+    "autoinc",
+    "incremental-computing/autoinc"
+  ]
+}

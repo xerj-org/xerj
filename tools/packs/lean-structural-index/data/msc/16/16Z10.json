@@ -1,0 +1,14 @@
+{
+  "id": "msc:16Z10",
+  "name": "16Z10 Gröbner-Shirshov bases",
+  "code": "16Z10",
+  "level": "five",
+  "parent": "16Zxx",
+  "top": "16",
+  "text": "Gröbner-Shirshov bases",
+  "description": "Gröbner-Shirshov bases",
+  "body": "16Z10\nGröbner-Shirshov bases\nGröbner-Shirshov bases",
+  "defs": [
+    "16Z10"
+  ]
+}

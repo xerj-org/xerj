@@ -1,0 +1,14 @@
+{
+  "id": "msc:33B20",
+  "name": "33B20 Incomplete beta and gamma functions (error functions, probability integral, Fresnel integrals)",
+  "code": "33B20",
+  "level": "five",
+  "parent": "33Bxx",
+  "top": "33",
+  "text": "Incomplete beta and gamma functions (error functions, probability integral, Fresnel integrals)",
+  "description": "Incomplete beta and gamma functions (error functions, probability integral, Fresnel integrals)",
+  "body": "33B20\nIncomplete beta and gamma functions (error functions, probability integral, Fresnel integrals)\nIncomplete beta and gamma functions (error functions, probability integral, Fresnel integrals)",
+  "defs": [
+    "33B20"
+  ]
+}

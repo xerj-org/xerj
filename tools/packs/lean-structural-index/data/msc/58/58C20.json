@@ -1,0 +1,14 @@
+{
+  "id": "msc:58C20",
+  "name": "58C20 Differentiation theory (Gateaux, Fréchet, etc.) on manifolds",
+  "code": "58C20",
+  "level": "five",
+  "parent": "58Cxx",
+  "top": "58",
+  "text": "Differentiation theory (Gateaux, Fréchet, etc.) on manifolds",
+  "description": "Differentiation theory (Gateaux, Fréchet, etc.) on manifolds [See also 26Exx, 46G05]",
+  "body": "58C20\nDifferentiation theory (Gateaux, Fréchet, etc.) on manifolds\nDifferentiation theory (Gateaux, Fréchet, etc.) on manifolds [See also 26Exx, 46G05]",
+  "defs": [
+    "58C20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:33C05",
+  "name": "33C05 Classical hypergeometric functions, \\({}_2F_1\\)",
+  "code": "33C05",
+  "level": "five",
+  "parent": "33Cxx",
+  "top": "33",
+  "text": "Classical hypergeometric functions, \\({}_2F_1\\)",
+  "description": "Classical hypergeometric functions, \\({}_2F_1\\)",
+  "body": "33C05\nClassical hypergeometric functions, \\({}_2F_1\\)\nClassical hypergeometric functions, \\({}_2F_1\\)",
+  "defs": [
+    "33C05"
+  ]
+}

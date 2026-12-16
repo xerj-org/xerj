@@ -1,0 +1,14 @@
+{
+  "id": "msc:22D50",
+  "name": "22D50 Rigidity in locally compact groups",
+  "code": "22D50",
+  "level": "five",
+  "parent": "22Dxx",
+  "top": "22",
+  "text": "Rigidity in locally compact groups",
+  "description": "Rigidity in locally compact groups",
+  "body": "22D50\nRigidity in locally compact groups\nRigidity in locally compact groups",
+  "defs": [
+    "22D50"
+  ]
+}

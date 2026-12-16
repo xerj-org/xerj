@@ -1,0 +1,14 @@
+{
+  "id": "msc:60J67",
+  "name": "60J67 Stochastic (Schramm-)Loewner evolution (SLE)",
+  "code": "60J67",
+  "level": "five",
+  "parent": "60Jxx",
+  "top": "60",
+  "text": "Stochastic (Schramm-)Loewner evolution (SLE)",
+  "description": "Stochastic (Schramm-)Loewner evolution (SLE)",
+  "body": "60J67\nStochastic (Schramm-)Loewner evolution (SLE)\nStochastic (Schramm-)Loewner evolution (SLE)",
+  "defs": [
+    "60J67"
+  ]
+}

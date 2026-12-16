@@ -1,0 +1,14 @@
+{
+  "id": "msc:46G10",
+  "name": "46G10 Vector-valued measures and integration",
+  "code": "46G10",
+  "level": "five",
+  "parent": "46Gxx",
+  "top": "46",
+  "text": "Vector-valued measures and integration",
+  "description": "Vector-valued measures and integration [See also 26E20, 28B05, 46B22]",
+  "body": "46G10\nVector-valued measures and integration\nVector-valued measures and integration [See also 26E20, 28B05, 46B22]",
+  "defs": [
+    "46G10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:65R32",
+  "name": "65R32 Numerical methods for inverse problems for integral equations",
+  "code": "65R32",
+  "level": "five",
+  "parent": "65Rxx",
+  "top": "65",
+  "text": "Numerical methods for inverse problems for integral equations",
+  "description": "Numerical methods for inverse problems for integral equations",
+  "body": "65R32\nNumerical methods for inverse problems for integral equations\nNumerical methods for inverse problems for integral equations",
+  "defs": [
+    "65R32"
+  ]
+}

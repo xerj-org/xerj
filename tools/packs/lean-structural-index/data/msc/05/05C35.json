@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C35",
+  "name": "05C35 Extremal problems in graph theory",
+  "code": "05C35",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Extremal problems in graph theory",
+  "description": "Extremal problems in graph theory [See also 90C35]",
+  "body": "05C35\nExtremal problems in graph theory\nExtremal problems in graph theory [See also 90C35]",
+  "defs": [
+    "05C35"
+  ]
+}

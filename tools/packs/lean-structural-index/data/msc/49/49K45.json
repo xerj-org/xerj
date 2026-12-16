@@ -1,0 +1,14 @@
+{
+  "id": "msc:49K45",
+  "name": "49K45 Optimality conditions for problems involving randomness",
+  "code": "49K45",
+  "level": "five",
+  "parent": "49Kxx",
+  "top": "49",
+  "text": "Optimality conditions for problems involving randomness",
+  "description": "Optimality conditions for problems involving randomness [See also 93E20]",
+  "body": "49K45\nOptimality conditions for problems involving randomness\nOptimality conditions for problems involving randomness [See also 93E20]",
+  "defs": [
+    "49K45"
+  ]
+}

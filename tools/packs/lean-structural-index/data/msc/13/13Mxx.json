@@ -1,0 +1,14 @@
+{
+  "id": "msc:13Mxx",
+  "name": "13Mxx Finite commutative rings",
+  "code": "13Mxx",
+  "level": "three",
+  "parent": "13-XX",
+  "top": "13",
+  "text": "Finite commutative rings",
+  "description": "Finite commutative rings \\{For number-theoretic aspects, see 11Txx\\}",
+  "body": "13Mxx\nFinite commutative rings\nFinite commutative rings \\{For number-theoretic aspects, see 11Txx\\}",
+  "defs": [
+    "13Mxx"
+  ]
+}

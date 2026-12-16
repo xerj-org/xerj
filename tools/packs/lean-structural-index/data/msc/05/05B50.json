@@ -1,0 +1,14 @@
+{
+  "id": "msc:05B50",
+  "name": "05B50 Polyominoes",
+  "code": "05B50",
+  "level": "five",
+  "parent": "05Bxx",
+  "top": "05",
+  "text": "Polyominoes",
+  "description": "Polyominoes",
+  "body": "05B50\nPolyominoes\nPolyominoes",
+  "defs": [
+    "05B50"
+  ]
+}

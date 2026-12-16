@@ -1,0 +1,14 @@
+{
+  "id": "msc:81U99",
+  "name": "81U99 Quantum scattering theory",
+  "code": "81U99",
+  "level": "five",
+  "parent": "81Uxx",
+  "top": "81",
+  "text": "Quantum scattering theory",
+  "description": "None of the above, but in this section",
+  "body": "81U99\nQuantum scattering theory\nNone of the above, but in this section",
+  "defs": [
+    "81U99"
+  ]
+}

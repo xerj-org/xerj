@@ -1,0 +1,14 @@
+{
+  "id": "msc:58H15",
+  "name": "58H15 Deformations of general structures on manifolds",
+  "code": "58H15",
+  "level": "five",
+  "parent": "58Hxx",
+  "top": "58",
+  "text": "Deformations of general structures on manifolds",
+  "description": "Deformations of general structures on manifolds [See also 32Gxx, 58J10]",
+  "body": "58H15\nDeformations of general structures on manifolds\nDeformations of general structures on manifolds [See also 32Gxx, 58J10]",
+  "defs": [
+    "58H15"
+  ]
+}

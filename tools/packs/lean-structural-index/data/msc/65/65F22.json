@@ -1,0 +1,14 @@
+{
+  "id": "msc:65F22",
+  "name": "65F22 Ill-posedness and regularization problems in numerical linear algebra",
+  "code": "65F22",
+  "level": "five",
+  "parent": "65Fxx",
+  "top": "65",
+  "text": "Ill-posedness and regularization problems in numerical linear algebra",
+  "description": "Ill-posedness and regularization problems in numerical linear algebra",
+  "body": "65F22\nIll-posedness and regularization problems in numerical linear algebra\nIll-posedness and regularization problems in numerical linear algebra",
+  "defs": [
+    "65F22"
+  ]
+}

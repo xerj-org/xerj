@@ -1,0 +1,14 @@
+{
+  "id": "msc:65C40",
+  "name": "65C40 Numerical analysis or methods applied to Markov chains",
+  "code": "65C40",
+  "level": "five",
+  "parent": "65Cxx",
+  "top": "65",
+  "text": "Numerical analysis or methods applied to Markov chains",
+  "description": "Numerical analysis or methods applied to Markov chains [See also 60J22]",
+  "body": "65C40\nNumerical analysis or methods applied to Markov chains\nNumerical analysis or methods applied to Markov chains [See also 60J22]",
+  "defs": [
+    "65C40"
+  ]
+}

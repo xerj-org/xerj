@@ -1,0 +1,14 @@
+{
+  "id": "msc:39Axx",
+  "name": "39Axx Difference equations",
+  "code": "39Axx",
+  "level": "three",
+  "parent": "39-XX",
+  "top": "39",
+  "text": "Difference equations",
+  "description": "Difference equations \\{For dynamic equations on time scales, see 34N05; for dynamical systems, see 37-XX\\}",
+  "body": "39Axx\nDifference equations\nDifference equations \\{For dynamic equations on time scales, see 34N05; for dynamical systems, see 37-XX\\}",
+  "defs": [
+    "39Axx"
+  ]
+}

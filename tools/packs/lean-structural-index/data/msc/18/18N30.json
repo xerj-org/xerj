@@ -1,0 +1,14 @@
+{
+  "id": "msc:18N30",
+  "name": "18N30 Strict omega-categories, computads, polygraphs",
+  "code": "18N30",
+  "level": "five",
+  "parent": "18Nxx",
+  "top": "18",
+  "text": "Strict omega-categories, computads, polygraphs",
+  "description": "Strict omega-categories, computads, polygraphs",
+  "body": "18N30\nStrict omega-categories, computads, polygraphs\nStrict omega-categories, computads, polygraphs",
+  "defs": [
+    "18N30"
+  ]
+}

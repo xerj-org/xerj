@@ -1,0 +1,14 @@
+{
+  "id": "msc:85A40",
+  "name": "85A40 Astrophysical cosmology",
+  "code": "85A40",
+  "level": "five",
+  "parent": "85Axx",
+  "top": "85",
+  "text": "Astrophysical cosmology",
+  "description": "Astrophysical cosmology \\{For relativistic cosmology, see 83F05\\}",
+  "body": "85A40\nAstrophysical cosmology\nAstrophysical cosmology \\{For relativistic cosmology, see 83F05\\}",
+  "defs": [
+    "85A40"
+  ]
+}

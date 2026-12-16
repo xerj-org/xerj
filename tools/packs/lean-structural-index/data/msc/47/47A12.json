@@ -1,0 +1,14 @@
+{
+  "id": "msc:47A12",
+  "name": "47A12 Numerical range, numerical radius",
+  "code": "47A12",
+  "level": "five",
+  "parent": "47Axx",
+  "top": "47",
+  "text": "Numerical range, numerical radius",
+  "description": "Numerical range, numerical radius",
+  "body": "47A12\nNumerical range, numerical radius\nNumerical range, numerical radius",
+  "defs": [
+    "47A12"
+  ]
+}

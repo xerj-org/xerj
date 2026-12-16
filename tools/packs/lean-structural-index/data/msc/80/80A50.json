@@ -1,0 +1,14 @@
+{
+  "id": "msc:80A50",
+  "name": "80A50 Chemistry (general) in thermodynamics and heat transfer",
+  "code": "80A50",
+  "level": "five",
+  "parent": "80Axx",
+  "top": "80",
+  "text": "Chemistry (general) in thermodynamics and heat transfer",
+  "description": "Chemistry (general) in thermodynamics and heat transfer [See mainly 92Exx]",
+  "body": "80A50\nChemistry (general) in thermodynamics and heat transfer\nChemistry (general) in thermodynamics and heat transfer [See mainly 92Exx]",
+  "defs": [
+    "80A50"
+  ]
+}

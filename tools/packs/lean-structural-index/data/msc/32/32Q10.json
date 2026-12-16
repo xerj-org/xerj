@@ -1,0 +1,14 @@
+{
+  "id": "msc:32Q10",
+  "name": "32Q10 Positive curvature complex manifolds",
+  "code": "32Q10",
+  "level": "five",
+  "parent": "32Qxx",
+  "top": "32",
+  "text": "Positive curvature complex manifolds",
+  "description": "Positive curvature complex manifolds",
+  "body": "32Q10\nPositive curvature complex manifolds\nPositive curvature complex manifolds",
+  "defs": [
+    "32Q10"
+  ]
+}

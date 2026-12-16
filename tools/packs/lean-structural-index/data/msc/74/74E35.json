@@ -1,0 +1,14 @@
+{
+  "id": "msc:74E35",
+  "name": "74E35 Random structure in solid mechanics",
+  "code": "74E35",
+  "level": "five",
+  "parent": "74Exx",
+  "top": "74",
+  "text": "Random structure in solid mechanics",
+  "description": "Random structure in solid mechanics",
+  "body": "74E35\nRandom structure in solid mechanics\nRandom structure in solid mechanics",
+  "defs": [
+    "74E35"
+  ]
+}

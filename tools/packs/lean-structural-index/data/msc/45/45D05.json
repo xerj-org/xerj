@@ -1,0 +1,14 @@
+{
+  "id": "msc:45D05",
+  "name": "45D05 Volterra integral equations",
+  "code": "45D05",
+  "level": "five",
+  "parent": "45Dxx",
+  "top": "45",
+  "text": "Volterra integral equations",
+  "description": "Volterra integral equations [See also 34A12]",
+  "body": "45D05\nVolterra integral equations\nVolterra integral equations [See also 34A12]",
+  "defs": [
+    "45D05"
+  ]
+}

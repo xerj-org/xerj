@@ -1,0 +1,14 @@
+{
+  "id": "msc:37N35",
+  "name": "37N35 Dynamical systems in control",
+  "code": "37N35",
+  "level": "five",
+  "parent": "37Nxx",
+  "top": "37",
+  "text": "Dynamical systems in control",
+  "description": "Dynamical systems in control [See also 93-XX]",
+  "body": "37N35\nDynamical systems in control\nDynamical systems in control [See also 93-XX]",
+  "defs": [
+    "37N35"
+  ]
+}

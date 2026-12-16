@@ -1,0 +1,14 @@
+{
+  "id": "msc:31A25",
+  "name": "31A25 Boundary value and inverse problems for harmonic functions in two dimensions",
+  "code": "31A25",
+  "level": "five",
+  "parent": "31Axx",
+  "top": "31",
+  "text": "Boundary value and inverse problems for harmonic functions in two dimensions",
+  "description": "Boundary value and inverse problems for harmonic functions in two dimensions",
+  "body": "31A25\nBoundary value and inverse problems for harmonic functions in two dimensions\nBoundary value and inverse problems for harmonic functions in two dimensions",
+  "defs": [
+    "31A25"
+  ]
+}

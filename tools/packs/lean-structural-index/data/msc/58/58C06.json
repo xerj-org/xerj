@@ -1,0 +1,14 @@
+{
+  "id": "msc:58C06",
+  "name": "58C06 Set-valued and function-space-valued mappings on manifolds",
+  "code": "58C06",
+  "level": "five",
+  "parent": "58Cxx",
+  "top": "58",
+  "text": "Set-valued and function-space-valued mappings on manifolds",
+  "description": "Set-valued and function-space-valued mappings on manifolds [See also 47H04, 54C60]",
+  "body": "58C06\nSet-valued and function-space-valued mappings on manifolds\nSet-valued and function-space-valued mappings on manifolds [See also 47H04, 54C60]",
+  "defs": [
+    "58C06"
+  ]
+}

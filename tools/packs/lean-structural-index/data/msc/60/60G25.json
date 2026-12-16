@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G25",
+  "name": "60G25 Prediction theory (aspects of stochastic processes)",
+  "code": "60G25",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "Prediction theory (aspects of stochastic processes)",
+  "description": "Prediction theory (aspects of stochastic processes) [See also 62M20]",
+  "body": "60G25\nPrediction theory (aspects of stochastic processes)\nPrediction theory (aspects of stochastic processes) [See also 62M20]",
+  "defs": [
+    "60G25"
+  ]
+}

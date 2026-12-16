@@ -1,0 +1,52 @@
+{
+  "id": "reservoir:risc0/risc0-lean4",
+  "name": "risc0-lean4",
+  "owner": "risc0",
+  "full_name": "risc0/risc0-lean4",
+  "repo_url": "https://github.com/risc0/risc0-lean4",
+  "git_url": "https://github.com/risc0/risc0-lean4",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A model of the RISC Zero zkVM and ecosystem in the Lean 4 Theorem Prover",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=83",
+  "created_at_text": "created=2022-11-26T18:38:07Z",
+  "updated_at_text": "updated=2026-08-25T06:32:33Z",
+  "keywords": [
+    "risc0",
+    "zero-knowledge",
+    "zk-stark",
+    "zkvm",
+    "risc-v",
+    "riscv",
+    "riscv32",
+    "riscv32im"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2022-12-23",
+  "revision": "31c956fc9246bbfc84359021d66ed94972afd86b",
+  "dependencies": [
+    "CMark@0.0.0",
+    "lake@0.0.0",
+    "doc-gen4@0.0.0",
+    "Cli@0.0.0",
+    "mathlib@0.0.0",
+    "Qq@0.0.0",
+    "aesop@0.0.0",
+    "leanInk@0.0.0",
+    "Unicode@0.0.0",
+    "std@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "risc0-lean4\nrisc0/risc0-lean4\nA model of the RISC Zero zkVM and ecosystem in the Lean 4 Theorem Prover\nlicense Apache-2.0\ntoolchain leanprover/lean4:nightly-2022-12-23\nrepo https://github.com/risc0/risc0-lean4\nkeywords risc0 zero-knowledge zk-stark zkvm risc-v riscv riscv32 riscv32im\nmsc \ndependencies CMark@0.0.0 lake@0.0.0 doc-gen4@0.0.0 Cli@0.0.0 mathlib@0.0.0 Qq@0.0.0 aesop@0.0.0 leanInk@0.0.0 Unicode@0.0.0 std@0.0.0\nstars stars=83\nupdated updated=2026-08-25T06:32:33Z",
+  "defs": [
+    "risc0-lean4",
+    "risc0/risc0-lean4"
+  ]
+}

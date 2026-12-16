@@ -1,0 +1,14 @@
+{
+  "id": "msc:53A20",
+  "name": "53A20 Projective differential geometry",
+  "code": "53A20",
+  "level": "five",
+  "parent": "53Axx",
+  "top": "53",
+  "text": "Projective differential geometry",
+  "description": "Projective differential geometry",
+  "body": "53A20\nProjective differential geometry\nProjective differential geometry",
+  "defs": [
+    "53A20"
+  ]
+}

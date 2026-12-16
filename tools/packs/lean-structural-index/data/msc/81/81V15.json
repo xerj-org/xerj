@@ -1,0 +1,14 @@
+{
+  "id": "msc:81V15",
+  "name": "81V15 Weak interaction in quantum theory",
+  "code": "81V15",
+  "level": "five",
+  "parent": "81Vxx",
+  "top": "81",
+  "text": "Weak interaction in quantum theory",
+  "description": "Weak interaction in quantum theory",
+  "body": "81V15\nWeak interaction in quantum theory\nWeak interaction in quantum theory",
+  "defs": [
+    "81V15"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "reservoir:asnelt/Flashlight",
+  "name": "Flashlight",
+  "owner": "asnelt",
+  "full_name": "asnelt/Flashlight",
+  "repo_url": "https://github.com/asnelt/flashlight",
+  "git_url": "https://github.com/asnelt/flashlight",
+  "default_branch": "master",
+  "homepage": "https://asnelt.github.io/flashlight/docs",
+  "description": "Lean 4 formalization of the flashlight transformation of copulas (Onken et al., PLoS Comput Biol 2009)",
+  "package_license": "Apache-2.0",
+  "version_license": "Apache-2.0",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-10-08T16:12:19Z",
+  "updated_at_text": "updated=2026-10-29T11:02:14Z",
+  "keywords": [
+    "math",
+    "copula",
+    "probability",
+    "measure-theory"
+  ],
+  "version": "0.3.0",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "revision": "fa4f14b015754d56e2957b858c90b926ab0a8475",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [
+    "28",
+    "60"
+  ],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Flashlight\nasnelt/Flashlight\nLean 4 formalization of the flashlight transformation of copulas (Onken et al., PLoS Comput Biol 2009)\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.1\nrepo https://github.com/asnelt/flashlight\nkeywords math copula probability measure-theory\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-10-29T11:02:14Z",
+  "defs": [
+    "Flashlight",
+    "asnelt/Flashlight"
+  ]
+}

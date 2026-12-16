@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:nomeata/loogle",
+  "name": "loogle",
+  "owner": "nomeata",
+  "full_name": "nomeata/loogle",
+  "repo_url": "https://github.com/nomeata/loogle",
+  "git_url": "https://github.com/nomeata/loogle",
+  "default_branch": "master",
+  "homepage": "https://loogle.lean-lang.org/",
+  "description": "Mathlib search tool",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=163",
+  "created_at_text": "created=2023-08-19T09:38:12Z",
+  "updated_at_text": "updated=2026-11-26T18:57:33Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.30.0-rc1",
+  "revision": "9f11169aaebf1ed1e7dcc4077f2aafe0fcf66fd0",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "loogle\nnomeata/loogle\nMathlib search tool\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.30.0-rc1\nrepo https://github.com/nomeata/loogle\nkeywords \nmsc \ndependencies \nstars stars=163\nupdated updated=2026-11-26T18:57:33Z",
+  "defs": [
+    "loogle",
+    "nomeata/loogle"
+  ]
+}

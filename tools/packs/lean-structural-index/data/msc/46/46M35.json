@@ -1,0 +1,14 @@
+{
+  "id": "msc:46M35",
+  "name": "46M35 Abstract interpolation of topological vector spaces",
+  "code": "46M35",
+  "level": "five",
+  "parent": "46Mxx",
+  "top": "46",
+  "text": "Abstract interpolation of topological vector spaces",
+  "description": "Abstract interpolation of topological vector spaces [See also 46B70]",
+  "body": "46M35\nAbstract interpolation of topological vector spaces\nAbstract interpolation of topological vector spaces [See also 46B70]",
+  "defs": [
+    "46M35"
+  ]
+}

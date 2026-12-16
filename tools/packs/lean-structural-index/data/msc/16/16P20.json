@@ -1,0 +1,14 @@
+{
+  "id": "msc:16P20",
+  "name": "16P20 Artinian rings and modules (associative rings and algebras)",
+  "code": "16P20",
+  "level": "five",
+  "parent": "16Pxx",
+  "top": "16",
+  "text": "Artinian rings and modules (associative rings and algebras)",
+  "description": "Artinian rings and modules (associative rings and algebras)",
+  "body": "16P20\nArtinian rings and modules (associative rings and algebras)\nArtinian rings and modules (associative rings and algebras)",
+  "defs": [
+    "16P20"
+  ]
+}

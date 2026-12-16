@@ -1,0 +1,14 @@
+{
+  "id": "msc:03G12",
+  "name": "03G12 Quantum logic",
+  "code": "03G12",
+  "level": "five",
+  "parent": "03Gxx",
+  "top": "03",
+  "text": "Quantum logic",
+  "description": "Quantum logic [See also 06C15, 81P10]",
+  "body": "03G12\nQuantum logic\nQuantum logic [See also 06C15, 81P10]",
+  "defs": [
+    "03G12"
+  ]
+}

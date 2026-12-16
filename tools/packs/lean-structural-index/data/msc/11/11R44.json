@@ -1,0 +1,14 @@
+{
+  "id": "msc:11R44",
+  "name": "11R44 Distribution of prime ideals",
+  "code": "11R44",
+  "level": "five",
+  "parent": "11Rxx",
+  "top": "11",
+  "text": "Distribution of prime ideals",
+  "description": "Distribution of prime ideals [See also 11N05]",
+  "body": "11R44\nDistribution of prime ideals\nDistribution of prime ideals [See also 11N05]",
+  "defs": [
+    "11R44"
+  ]
+}

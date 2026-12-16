@@ -1,0 +1,14 @@
+{
+  "id": "msc:46A55",
+  "name": "46A55 Convex sets in topological linear spaces; Choquet theory",
+  "code": "46A55",
+  "level": "five",
+  "parent": "46Axx",
+  "top": "46",
+  "text": "Convex sets in topological linear spaces; Choquet theory",
+  "description": "Convex sets in topological linear spaces; Choquet theory [See also 52A07]",
+  "body": "46A55\nConvex sets in topological linear spaces; Choquet theory\nConvex sets in topological linear spaces; Choquet theory [See also 52A07]",
+  "defs": [
+    "46A55"
+  ]
+}

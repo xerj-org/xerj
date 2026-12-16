@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K20",
+  "name": "35K20 Initial-boundary value problems for second-order parabolic equations",
+  "code": "35K20",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Initial-boundary value problems for second-order parabolic equations",
+  "description": "Initial-boundary value problems for second-order parabolic equations",
+  "body": "35K20\nInitial-boundary value problems for second-order parabolic equations\nInitial-boundary value problems for second-order parabolic equations",
+  "defs": [
+    "35K20"
+  ]
+}

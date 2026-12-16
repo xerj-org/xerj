@@ -1,0 +1,14 @@
+{
+  "id": "msc:81S40",
+  "name": "81S40 Path integrals in quantum mechanics",
+  "code": "81S40",
+  "level": "five",
+  "parent": "81Sxx",
+  "top": "81",
+  "text": "Path integrals in quantum mechanics",
+  "description": "Path integrals in quantum mechanics [See also 58D30, 81Q30, 81T18]",
+  "body": "81S40\nPath integrals in quantum mechanics\nPath integrals in quantum mechanics [See also 58D30, 81Q30, 81T18]",
+  "defs": [
+    "81S40"
+  ]
+}

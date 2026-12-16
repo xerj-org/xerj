@@ -1,0 +1,14 @@
+{
+  "id": "msc:35E05",
+  "name": "35E05 Fundamental solutions to PDEs and systems of PDEs with constant coefficients",
+  "code": "35E05",
+  "level": "five",
+  "parent": "35Exx",
+  "top": "35",
+  "text": "Fundamental solutions to PDEs and systems of PDEs with constant coefficients",
+  "description": "Fundamental solutions to PDEs and systems of PDEs with constant coefficients",
+  "body": "35E05\nFundamental solutions to PDEs and systems of PDEs with constant coefficients\nFundamental solutions to PDEs and systems of PDEs with constant coefficients",
+  "defs": [
+    "35E05"
+  ]
+}

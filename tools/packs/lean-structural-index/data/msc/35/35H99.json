@@ -1,0 +1,14 @@
+{
+  "id": "msc:35H99",
+  "name": "35H99 Close-to-elliptic equations",
+  "code": "35H99",
+  "level": "five",
+  "parent": "35Hxx",
+  "top": "35",
+  "text": "Close-to-elliptic equations",
+  "description": "None of the above, but in this section",
+  "body": "35H99\nClose-to-elliptic equations\nNone of the above, but in this section",
+  "defs": [
+    "35H99"
+  ]
+}

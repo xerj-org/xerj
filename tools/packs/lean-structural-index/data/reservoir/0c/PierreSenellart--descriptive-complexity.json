@@ -1,0 +1,40 @@
+{
+  "id": "reservoir:PierreSenellart/descriptive-complexity",
+  "name": "descriptive-complexity",
+  "owner": "PierreSenellart",
+  "full_name": "PierreSenellart/descriptive-complexity",
+  "repo_url": "https://github.com/PierreSenellart/descriptive-complexity",
+  "git_url": "https://github.com/PierreSenellart/descriptive-complexity",
+  "default_branch": "master",
+  "homepage": "https://pierresenellart.github.io/descriptive-complexity/DescriptiveComplexity.html",
+  "description": "Descriptive complexity in Lean 4: machine-model-free NP-completeness via first-order reductions, and the polynomial hierarchy via second-order alternation",
+  "package_license": "Apache-2.0",
+  "version_license": "Apache-2.0",
+  "stars_text": "stars=18",
+  "created_at_text": "created=2026-07-22T00:04:30Z",
+  "updated_at_text": "updated=2026-11-30T15:56:34Z",
+  "keywords": [
+    "complexity",
+    "descriptive complexity",
+    "model theory",
+    "NP-completeness",
+    "reductions"
+  ],
+  "version": "1.5.0",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "revision": "3cbc4d64e97365a86aa2d3d40a30433c05b67c17",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "descriptive-complexity\nPierreSenellart/descriptive-complexity\nDescriptive complexity in Lean 4: machine-model-free NP-completeness via first-order reductions, and the polynomial hierarchy via second-order alternation\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.36.0\nrepo https://github.com/PierreSenellart/descriptive-complexity\nkeywords complexity descriptive complexity model theory NP-completeness reductions\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=18\nupdated updated=2026-11-30T15:56:34Z",
+  "defs": [
+    "descriptive-complexity",
+    "PierreSenellart/descriptive-complexity"
+  ]
+}

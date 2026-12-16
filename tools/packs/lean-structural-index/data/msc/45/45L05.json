@@ -1,0 +1,14 @@
+{
+  "id": "msc:45L05",
+  "name": "45L05 Theoretical approximation of solutions to integral equations",
+  "code": "45L05",
+  "level": "five",
+  "parent": "45Lxx",
+  "top": "45",
+  "text": "Theoretical approximation of solutions to integral equations",
+  "description": "Theoretical approximation of solutions to integral equations \\{For numerical analysis, see 65Rxx\\}",
+  "body": "45L05\nTheoretical approximation of solutions to integral equations\nTheoretical approximation of solutions to integral equations \\{For numerical analysis, see 65Rxx\\}",
+  "defs": [
+    "45L05"
+  ]
+}

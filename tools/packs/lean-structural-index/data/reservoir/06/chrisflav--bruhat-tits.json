@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:chrisflav/bruhat-tits",
+  "name": "bruhat-tits",
+  "owner": "chrisflav",
+  "full_name": "chrisflav/bruhat-tits",
+  "repo_url": "https://github.com/chrisflav/bruhat-tits",
+  "git_url": "https://github.com/chrisflav/bruhat-tits",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "A formalisation of the Bruhat-Tits tree in Lean4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=8",
+  "created_at_text": "created=2025-05-02T12:57:27Z",
+  "updated_at_text": "updated=2026-06-05T05:54:15Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.19.0",
+  "revision": "1d61dd553feb2d1ed35c249298304b818765779c",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "bruhat-tits\nchrisflav/bruhat-tits\nA formalisation of the Bruhat-Tits tree in Lean4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.19.0\nrepo https://github.com/chrisflav/bruhat-tits\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=8\nupdated updated=2026-06-05T05:54:15Z",
+  "defs": [
+    "bruhat-tits",
+    "chrisflav/bruhat-tits"
+  ]
+}

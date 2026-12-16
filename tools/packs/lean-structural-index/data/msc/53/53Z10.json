@@ -1,0 +1,14 @@
+{
+  "id": "msc:53Z10",
+  "name": "53Z10 Applications of differential geometry to biology",
+  "code": "53Z10",
+  "level": "five",
+  "parent": "53Zxx",
+  "top": "53",
+  "text": "Applications of differential geometry to biology",
+  "description": "Applications of differential geometry to biology",
+  "body": "53Z10\nApplications of differential geometry to biology\nApplications of differential geometry to biology",
+  "defs": [
+    "53Z10"
+  ]
+}

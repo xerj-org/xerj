@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:schergen-org/leansi",
+  "name": "leansi",
+  "owner": "schergen-org",
+  "full_name": "schergen-org/leansi",
+  "repo_url": "https://github.com/schergen-org/Leansi",
+  "git_url": "https://github.com/schergen-org/Leansi",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Leansi is a Lean Library for terminal formatting.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=12",
+  "created_at_text": "created=2025-12-12T10:49:20Z",
+  "updated_at_text": "updated=2026-07-14T18:47:38Z",
+  "keywords": [],
+  "version": "1.2.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "a4524cea6cf5a56d6433cdbfaa04bca98fa8b1d0",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "leansi\nschergen-org/leansi\nLeansi is a Lean Library for terminal formatting.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/schergen-org/Leansi\nkeywords \nmsc \ndependencies \nstars stars=12\nupdated updated=2026-07-14T18:47:38Z",
+  "defs": [
+    "leansi",
+    "schergen-org/leansi"
+  ]
+}

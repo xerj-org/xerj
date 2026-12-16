@@ -1,0 +1,14 @@
+{
+  "id": "msc:65Gxx",
+  "name": "65Gxx Error analysis and interval analysis",
+  "code": "65Gxx",
+  "level": "three",
+  "parent": "65-XX",
+  "top": "65",
+  "text": "Error analysis and interval analysis",
+  "description": "Error analysis and interval analysis",
+  "body": "65Gxx\nError analysis and interval analysis\nError analysis and interval analysis",
+  "defs": [
+    "65Gxx"
+  ]
+}

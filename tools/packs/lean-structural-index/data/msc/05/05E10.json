@@ -1,0 +1,14 @@
+{
+  "id": "msc:05E10",
+  "name": "05E10 Combinatorial aspects of representation theory",
+  "code": "05E10",
+  "level": "five",
+  "parent": "05Exx",
+  "top": "05",
+  "text": "Combinatorial aspects of representation theory",
+  "description": "Combinatorial aspects of representation theory [See also 20C30]",
+  "body": "05E10\nCombinatorial aspects of representation theory\nCombinatorial aspects of representation theory [See also 20C30]",
+  "defs": [
+    "05E10"
+  ]
+}

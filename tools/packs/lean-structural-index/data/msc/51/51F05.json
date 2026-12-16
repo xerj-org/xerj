@@ -1,0 +1,14 @@
+{
+  "id": "msc:51F05",
+  "name": "51F05 Absolute planes in metric geometry",
+  "code": "51F05",
+  "level": "five",
+  "parent": "51Fxx",
+  "top": "51",
+  "text": "Absolute planes in metric geometry",
+  "description": "Absolute planes in metric geometry",
+  "body": "51F05\nAbsolute planes in metric geometry\nAbsolute planes in metric geometry",
+  "defs": [
+    "51F05"
+  ]
+}

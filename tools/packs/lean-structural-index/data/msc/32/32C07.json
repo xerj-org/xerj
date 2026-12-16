@@ -1,0 +1,14 @@
+{
+  "id": "msc:32C07",
+  "name": "32C07 Real-analytic sets, complex Nash functions",
+  "code": "32C07",
+  "level": "five",
+  "parent": "32Cxx",
+  "top": "32",
+  "text": "Real-analytic sets, complex Nash functions",
+  "description": "Real-analytic sets, complex Nash functions [See also 14P15, 14P20]",
+  "body": "32C07\nReal-analytic sets, complex Nash functions\nReal-analytic sets, complex Nash functions [See also 14P15, 14P20]",
+  "defs": [
+    "32C07"
+  ]
+}

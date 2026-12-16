@@ -1,0 +1,14 @@
+{
+  "id": "msc:03C57",
+  "name": "03C57 Computable structure theory, computable model theory",
+  "code": "03C57",
+  "level": "five",
+  "parent": "03Cxx",
+  "top": "03",
+  "text": "Computable structure theory, computable model theory",
+  "description": "Computable structure theory, computable model theory [See also 03D45]",
+  "body": "03C57\nComputable structure theory, computable model theory\nComputable structure theory, computable model theory [See also 03D45]",
+  "defs": [
+    "03C57"
+  ]
+}

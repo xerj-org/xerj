@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:alok/tetraGray",
+  "name": "tetraGray",
+  "owner": "alok",
+  "full_name": "alok/tetraGray",
+  "repo_url": "https://github.com/alok/TetraGray",
+  "git_url": "https://github.com/alok/TetraGray",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "General-relativistic raytracer in Lean 4 with geometric algebra for black hole visualization",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2024-10-23T05:20:15Z",
+  "updated_at_text": "updated=2026-01-02T18:10:59Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly",
+  "revision": "573f83420aa0f19cb2230c27ca019943ced9541f",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "tetraGray\nalok/tetraGray\nGeneral-relativistic raytracer in Lean 4 with geometric algebra for black hole visualization\nlicense Apache-2.0\ntoolchain leanprover/lean4:nightly\nrepo https://github.com/alok/TetraGray\nkeywords \nmsc \ndependencies \nstars stars=2\nupdated updated=2026-01-02T18:10:59Z",
+  "defs": [
+    "tetraGray",
+    "alok/tetraGray"
+  ]
+}

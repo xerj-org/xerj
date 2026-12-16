@@ -1,0 +1,14 @@
+{
+  "id": "msc:58C40",
+  "name": "58C40 Spectral theory; eigenvalue problems on manifolds",
+  "code": "58C40",
+  "level": "five",
+  "parent": "58Cxx",
+  "top": "58",
+  "text": "Spectral theory; eigenvalue problems on manifolds",
+  "description": "Spectral theory; eigenvalue problems on manifolds [See also 47J10, 58E07]",
+  "body": "58C40\nSpectral theory; eigenvalue problems on manifolds\nSpectral theory; eigenvalue problems on manifolds [See also 47J10, 58E07]",
+  "defs": [
+    "58C40"
+  ]
+}

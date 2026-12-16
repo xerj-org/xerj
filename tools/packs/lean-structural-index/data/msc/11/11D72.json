@@ -1,0 +1,14 @@
+{
+  "id": "msc:11D72",
+  "name": "11D72 Diophantine equations in many variables",
+  "code": "11D72",
+  "level": "five",
+  "parent": "11Dxx",
+  "top": "11",
+  "text": "Diophantine equations in many variables",
+  "description": "Diophantine equations in many variables [See also 11P55]",
+  "body": "11D72\nDiophantine equations in many variables\nDiophantine equations in many variables [See also 11P55]",
+  "defs": [
+    "11D72"
+  ]
+}

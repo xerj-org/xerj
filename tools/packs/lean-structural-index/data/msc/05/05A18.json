@@ -1,0 +1,14 @@
+{
+  "id": "msc:05A18",
+  "name": "05A18 Partitions of sets",
+  "code": "05A18",
+  "level": "five",
+  "parent": "05Axx",
+  "top": "05",
+  "text": "Partitions of sets",
+  "description": "Partitions of sets",
+  "body": "05A18\nPartitions of sets\nPartitions of sets",
+  "defs": [
+    "05A18"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:adamtopaz/NodeGraph",
+  "name": "NodeGraph",
+  "owner": "adamtopaz",
+  "full_name": "adamtopaz/NodeGraph",
+  "repo_url": "https://github.com/adamtopaz/NodeGraph",
+  "git_url": "https://github.com/adamtopaz/NodeGraph",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=10",
+  "created_at_text": "created=2024-12-10T01:43:34Z",
+  "updated_at_text": "updated=2026-07-28T07:16:53Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.20.0-rc5",
+  "revision": "8e9db4e669a1adf594d79c7740df0e567a899c56",
+  "dependencies": [
+    "leanprover-community/proofwidgets@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=1",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "NodeGraph\nadamtopaz/NodeGraph\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.20.0-rc5\nrepo https://github.com/adamtopaz/NodeGraph\nkeywords \nmsc \ndependencies leanprover-community/proofwidgets@0.0.0\nstars stars=10\nupdated updated=2026-07-28T07:16:53Z",
+  "defs": [
+    "NodeGraph",
+    "adamtopaz/NodeGraph"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:76Zxx",
+  "name": "76Zxx Biological fluid mechanics",
+  "code": "76Zxx",
+  "level": "three",
+  "parent": "76-XX",
+  "top": "76",
+  "text": "Biological fluid mechanics",
+  "description": "Biological fluid mechanics [See also 74F10, 74L15, 92Cxx]",
+  "body": "76Zxx\nBiological fluid mechanics\nBiological fluid mechanics [See also 74F10, 74L15, 92Cxx]",
+  "defs": [
+    "76Zxx"
+  ]
+}

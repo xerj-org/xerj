@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:vihdzp/CombinatorialGames",
+  "name": "CombinatorialGames",
+  "owner": "vihdzp",
+  "full_name": "vihdzp/CombinatorialGames",
+  "repo_url": "https://github.com/vihdzp/combinatorial-games",
+  "git_url": "https://github.com/vihdzp/combinatorial-games",
+  "default_branch": "master",
+  "homepage": "https://vihdzp.github.io/combinatorial-games/",
+  "description": "Combinatorial game library in Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=115",
+  "created_at_text": "created=2025-02-25T05:02:10Z",
+  "updated_at_text": "updated=2026-11-29T22:31:25Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "2e1ece35cbdbbfc1ccda372d164c9ab634754876",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "CombinatorialGames\nvihdzp/CombinatorialGames\nCombinatorial game library in Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/vihdzp/combinatorial-games\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=115\nupdated updated=2026-11-29T22:31:25Z",
+  "defs": [
+    "CombinatorialGames",
+    "vihdzp/CombinatorialGames"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q85",
+  "name": "35Q85 PDEs in connection with astronomy and astrophysics",
+  "code": "35Q85",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "PDEs in connection with astronomy and astrophysics",
+  "description": "PDEs in connection with astronomy and astrophysics",
+  "body": "35Q85\nPDEs in connection with astronomy and astrophysics\nPDEs in connection with astronomy and astrophysics",
+  "defs": [
+    "35Q85"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:65E05",
+  "name": "65E05 General theory of numerical methods in complex analysis (potential theory, etc.)",
+  "code": "65E05",
+  "level": "five",
+  "parent": "65Exx",
+  "top": "65",
+  "text": "General theory of numerical methods in complex analysis (potential theory, etc.)",
+  "description": "General theory of numerical methods in complex analysis (potential theory, etc.) [See also 30-08, 31-08, 32-08]",
+  "body": "65E05\nGeneral theory of numerical methods in complex analysis (potential theory, etc.)\nGeneral theory of numerical methods in complex analysis (potential theory, etc.) [See also 30-08, 31-08, 32-08]",
+  "defs": [
+    "65E05"
+  ]
+}

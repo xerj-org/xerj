@@ -1,0 +1,14 @@
+{
+  "id": "msc:18M05",
+  "name": "18M05 Monoidal categories, symmetric monoidal categories",
+  "code": "18M05",
+  "level": "five",
+  "parent": "18Mxx",
+  "top": "18",
+  "text": "Monoidal categories, symmetric monoidal categories",
+  "description": "Monoidal categories, symmetric monoidal categories [See also 19D23]",
+  "body": "18M05\nMonoidal categories, symmetric monoidal categories\nMonoidal categories, symmetric monoidal categories [See also 19D23]",
+  "defs": [
+    "18M05"
+  ]
+}

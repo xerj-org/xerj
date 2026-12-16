@@ -1,0 +1,14 @@
+{
+  "id": "msc:83E50",
+  "name": "83E50 Supergravity",
+  "code": "83E50",
+  "level": "five",
+  "parent": "83Exx",
+  "top": "83",
+  "text": "Supergravity",
+  "description": "Supergravity",
+  "body": "83E50\nSupergravity\nSupergravity",
+  "defs": [
+    "83E50"
+  ]
+}

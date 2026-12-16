@@ -1,0 +1,14 @@
+{
+  "id": "msc:01A20",
+  "name": "01A20 History of Greek and Roman mathematics",
+  "code": "01A20",
+  "level": "five",
+  "parent": "01Axx",
+  "top": "01",
+  "text": "History of Greek and Roman mathematics",
+  "description": "History of Greek and Roman mathematics",
+  "body": "01A20\nHistory of Greek and Roman mathematics\nHistory of Greek and Roman mathematics",
+  "defs": [
+    "01A20"
+  ]
+}

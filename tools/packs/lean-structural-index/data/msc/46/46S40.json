@@ -1,0 +1,14 @@
+{
+  "id": "msc:46S40",
+  "name": "46S40 Fuzzy functional analysis",
+  "code": "46S40",
+  "level": "five",
+  "parent": "46Sxx",
+  "top": "46",
+  "text": "Fuzzy functional analysis",
+  "description": "Fuzzy functional analysis [See also 03E72]",
+  "body": "46S40\nFuzzy functional analysis\nFuzzy functional analysis [See also 03E72]",
+  "defs": [
+    "46S40"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:93C43",
+  "name": "93C43 Delay control/observation systems",
+  "code": "93C43",
+  "level": "five",
+  "parent": "93Cxx",
+  "top": "93",
+  "text": "Delay control/observation systems",
+  "description": "Delay control/observation systems",
+  "body": "93C43\nDelay control/observation systems\nDelay control/observation systems",
+  "defs": [
+    "93C43"
+  ]
+}

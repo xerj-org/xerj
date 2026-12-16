@@ -1,0 +1,14 @@
+{
+  "id": "msc:45F10",
+  "name": "45F10 Dual, triple, etc., integral and series equations",
+  "code": "45F10",
+  "level": "five",
+  "parent": "45Fxx",
+  "top": "45",
+  "text": "Dual, triple, etc., integral and series equations",
+  "description": "Dual, triple, etc., integral and series equations",
+  "body": "45F10\nDual, triple, etc., integral and series equations\nDual, triple, etc., integral and series equations",
+  "defs": [
+    "45F10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:16B50",
+  "name": "16B50 Category-theoretic methods and results in associative algebras (except as in 16D90)",
+  "code": "16B50",
+  "level": "five",
+  "parent": "16Bxx",
+  "top": "16",
+  "text": "Category-theoretic methods and results in associative algebras (except as in 16D90)",
+  "description": "Category-theoretic methods and results in associative algebras (except as in 16D90) [See also 18-XX]",
+  "body": "16B50\nCategory-theoretic methods and results in associative algebras (except as in 16D90)\nCategory-theoretic methods and results in associative algebras (except as in 16D90) [See also 18-XX]",
+  "defs": [
+    "16B50"
+  ]
+}

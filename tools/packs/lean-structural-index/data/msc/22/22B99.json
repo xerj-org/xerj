@@ -1,0 +1,14 @@
+{
+  "id": "msc:22B99",
+  "name": "22B99 Locally compact abelian groups (LCA groups)",
+  "code": "22B99",
+  "level": "five",
+  "parent": "22Bxx",
+  "top": "22",
+  "text": "Locally compact abelian groups (LCA groups)",
+  "description": "None of the above, but in this section",
+  "body": "22B99\nLocally compact abelian groups (LCA groups)\nNone of the above, but in this section",
+  "defs": [
+    "22B99"
+  ]
+}

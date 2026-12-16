@@ -1,0 +1,14 @@
+{
+  "id": "msc:74A10",
+  "name": "74A10 Stress",
+  "code": "74A10",
+  "level": "five",
+  "parent": "74Axx",
+  "top": "74",
+  "text": "Stress",
+  "description": "Stress",
+  "body": "74A10\nStress\nStress",
+  "defs": [
+    "74A10"
+  ]
+}

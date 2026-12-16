@@ -1,0 +1,14 @@
+{
+  "id": "msc:45N99",
+  "name": "45N99 Abstract integral equations, integral equations in abstract spaces",
+  "code": "45N99",
+  "level": "five",
+  "parent": "45Nxx",
+  "top": "45",
+  "text": "Abstract integral equations, integral equations in abstract spaces",
+  "description": "None of the above, but in this section",
+  "body": "45N99\nAbstract integral equations, integral equations in abstract spaces\nNone of the above, but in this section",
+  "defs": [
+    "45N99"
+  ]
+}

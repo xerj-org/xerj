@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:SamuelSchlesinger/shannon-entropy",
+  "name": "shannon-entropy",
+  "owner": "SamuelSchlesinger",
+  "full_name": "SamuelSchlesinger/shannon-entropy",
+  "repo_url": "https://github.com/SamuelSchlesinger/shannon-1948-formalization",
+  "git_url": "https://github.com/SamuelSchlesinger/shannon-1948-formalization",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A formalization of Shannon's seminal 1948 paper defining entropy.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=17",
+  "created_at_text": "created=2026-02-27T05:55:37Z",
+  "updated_at_text": "updated=2026-10-02T16:34:32Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "6886b919961342376d2d427704eaa6b8a104241e",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "shannon-entropy\nSamuelSchlesinger/shannon-entropy\nA formalization of Shannon's seminal 1948 paper defining entropy.\nlicense MIT\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/SamuelSchlesinger/shannon-1948-formalization\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=17\nupdated updated=2026-10-02T16:34:32Z",
+  "defs": [
+    "shannon-entropy",
+    "SamuelSchlesinger/shannon-entropy"
+  ]
+}

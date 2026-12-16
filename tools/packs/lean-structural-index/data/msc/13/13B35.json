@@ -1,0 +1,14 @@
+{
+  "id": "msc:13B35",
+  "name": "13B35 Completion of commutative rings",
+  "code": "13B35",
+  "level": "five",
+  "parent": "13Bxx",
+  "top": "13",
+  "text": "Completion of commutative rings",
+  "description": "Completion of commutative rings [See also 13J10]",
+  "body": "13B35\nCompletion of commutative rings\nCompletion of commutative rings [See also 13J10]",
+  "defs": [
+    "13B35"
+  ]
+}

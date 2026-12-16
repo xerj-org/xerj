@@ -1,0 +1,14 @@
+{
+  "id": "msc:62N99",
+  "name": "62N99 Survival analysis and censored data",
+  "code": "62N99",
+  "level": "five",
+  "parent": "62Nxx",
+  "top": "62",
+  "text": "Survival analysis and censored data",
+  "description": "None of the above, but in this section",
+  "body": "62N99\nSurvival analysis and censored data\nNone of the above, but in this section",
+  "defs": [
+    "62N99"
+  ]
+}

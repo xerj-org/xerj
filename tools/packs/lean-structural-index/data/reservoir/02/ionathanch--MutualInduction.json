@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:ionathanch/MutualInduction",
+  "name": "MutualInduction",
+  "owner": "ionathanch",
+  "full_name": "ionathanch/MutualInduction",
+  "repo_url": "https://github.com/ionathanch/MutualInduction",
+  "git_url": "https://github.com/ionathanch/MutualInduction",
+  "default_branch": "main",
+  "homepage": "https://leanprover.zulipchat.com/#narrow/channel/239415-metaprogramming-.2F-tactics/topic/mutual.20induction.20tactic",
+  "description": "A mutual induction tactic for Lean 4.",
+  "package_license": "Zlib",
+  "version_license": "Zlib",
+  "stars_text": "stars=33",
+  "created_at_text": "created=2025-03-08T20:58:05Z",
+  "updated_at_text": "updated=2026-11-17T20:49:54Z",
+  "keywords": [],
+  "version": "0.3.0",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "revision": "a4a2f5e938f8e22f4dde83f3bc93e7c3be2d51d0",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "MutualInduction\nionathanch/MutualInduction\nA mutual induction tactic for Lean 4.\nlicense Zlib\ntoolchain leanprover/lean4:v4.36.0\nrepo https://github.com/ionathanch/MutualInduction\nkeywords \nmsc \ndependencies \nstars stars=33\nupdated updated=2026-11-17T20:49:54Z",
+  "defs": [
+    "MutualInduction",
+    "ionathanch/MutualInduction"
+  ]
+}

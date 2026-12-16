@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:hhu-adam/Game",
+  "name": "Game",
+  "owner": "hhu-adam",
+  "full_name": "hhu-adam/Game",
+  "repo_url": "https://github.com/hhu-adam/Robo",
+  "git_url": "https://github.com/hhu-adam/Robo",
+  "default_branch": "main",
+  "homepage": "https://adam.math.hhu.de",
+  "description": "A game for learning Lean 4 where a cute little smart-elf joins you on your exploration of the Leaniverse.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=47",
+  "created_at_text": "created=2023-04-25T22:14:35Z",
+  "updated_at_text": "updated=2026-11-30T12:18:34Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "revision": "553fdcd7ac355420b2ae918cb7db2da194b62181",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "hhu-adam/GameServer@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=9",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Game\nhhu-adam/Game\nA game for learning Lean 4 where a cute little smart-elf joins you on your exploration of the Leaniverse.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.36.0\nrepo https://github.com/hhu-adam/Robo\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0 hhu-adam/GameServer@0.0.0\nstars stars=47\nupdated updated=2026-11-30T12:18:34Z",
+  "defs": [
+    "Game",
+    "hhu-adam/Game"
+  ]
+}

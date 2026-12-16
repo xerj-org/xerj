@@ -1,0 +1,14 @@
+{
+  "id": "msc:26E50",
+  "name": "26E50 Fuzzy real analysis",
+  "code": "26E50",
+  "level": "five",
+  "parent": "26Exx",
+  "top": "26",
+  "text": "Fuzzy real analysis",
+  "description": "Fuzzy real analysis [See also 03E72, 28E10]",
+  "body": "26E50\nFuzzy real analysis\nFuzzy real analysis [See also 03E72, 28E10]",
+  "defs": [
+    "26E50"
+  ]
+}

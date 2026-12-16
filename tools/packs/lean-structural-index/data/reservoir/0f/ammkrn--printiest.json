@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:ammkrn/printiest",
+  "name": "printiest",
+  "owner": "ammkrn",
+  "full_name": "ammkrn/printiest",
+  "repo_url": "https://github.com/ammkrn/printiest",
+  "git_url": "https://github.com/ammkrn/printiest",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A pretty printer for Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=10",
+  "created_at_text": "created=2021-07-14T06:40:21Z",
+  "updated_at_text": "updated=2026-10-04T07:54:02Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "",
+  "revision": "8598cb44caeb0e560cd41636e554ca93c9324edd",
+  "dependencies": [
+    "std@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "printiest\nammkrn/printiest\nA pretty printer for Lean 4\nlicense Apache-2.0\ntoolchain \nrepo https://github.com/ammkrn/printiest\nkeywords \nmsc \ndependencies std@0.0.0\nstars stars=10\nupdated updated=2026-10-04T07:54:02Z",
+  "defs": [
+    "printiest",
+    "ammkrn/printiest"
+  ]
+}

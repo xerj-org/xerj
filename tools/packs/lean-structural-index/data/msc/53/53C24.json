@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C24",
+  "name": "53C24 Rigidity results",
+  "code": "53C24",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Rigidity results",
+  "description": "Rigidity results",
+  "body": "53C24\nRigidity results\nRigidity results",
+  "defs": [
+    "53C24"
+  ]
+}

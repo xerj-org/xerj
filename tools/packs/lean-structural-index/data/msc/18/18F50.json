@@ -1,0 +1,14 @@
+{
+  "id": "msc:18F50",
+  "name": "18F50 Goodwillie calculus and functor calculus",
+  "code": "18F50",
+  "level": "five",
+  "parent": "18Fxx",
+  "top": "18",
+  "text": "Goodwillie calculus and functor calculus",
+  "description": "Goodwillie calculus and functor calculus",
+  "body": "18F50\nGoodwillie calculus and functor calculus\nGoodwillie calculus and functor calculus",
+  "defs": [
+    "18F50"
+  ]
+}

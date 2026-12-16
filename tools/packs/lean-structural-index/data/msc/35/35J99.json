@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J99",
+  "name": "35J99 Elliptic equations and elliptic systems",
+  "code": "35J99",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Elliptic equations and elliptic systems",
+  "description": "None of the above, but in this section",
+  "body": "35J99\nElliptic equations and elliptic systems\nNone of the above, but in this section",
+  "defs": [
+    "35J99"
+  ]
+}

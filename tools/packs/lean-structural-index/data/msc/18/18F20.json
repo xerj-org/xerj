@@ -1,0 +1,14 @@
+{
+  "id": "msc:18F20",
+  "name": "18F20 Presheaves and sheaves, stacks, descent conditions (category-theoretic aspects)",
+  "code": "18F20",
+  "level": "five",
+  "parent": "18Fxx",
+  "top": "18",
+  "text": "Presheaves and sheaves, stacks, descent conditions (category-theoretic aspects)",
+  "description": "Presheaves and sheaves, stacks, descent conditions (category-theoretic aspects) [See also 14F06, 14F08, 32C35, 32L10, 54B40, 55N30]",
+  "body": "18F20\nPresheaves and sheaves, stacks, descent conditions (category-theoretic aspects)\nPresheaves and sheaves, stacks, descent conditions (category-theoretic aspects) [See also 14F06, 14F08, 32C35, 32L10, 54B40, 55N30]",
+  "defs": [
+    "18F20"
+  ]
+}

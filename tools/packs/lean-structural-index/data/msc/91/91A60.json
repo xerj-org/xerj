@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A60",
+  "name": "91A60 Probabilistic games; gambling",
+  "code": "91A60",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "Probabilistic games; gambling",
+  "description": "Probabilistic games; gambling [See also 60G40]",
+  "body": "91A60\nProbabilistic games; gambling\nProbabilistic games; gambling [See also 60G40]",
+  "defs": [
+    "91A60"
+  ]
+}

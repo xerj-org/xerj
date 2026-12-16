@@ -1,0 +1,14 @@
+{
+  "id": "msc:68Q04",
+  "name": "68Q04 Classical models of computation (Turing machines, etc.)",
+  "code": "68Q04",
+  "level": "five",
+  "parent": "68Qxx",
+  "top": "68",
+  "text": "Classical models of computation (Turing machines, etc.)",
+  "description": "Classical models of computation (Turing machines, etc.) [See also 03D10]",
+  "body": "68Q04\nClassical models of computation (Turing machines, etc.)\nClassical models of computation (Turing machines, etc.) [See also 03D10]",
+  "defs": [
+    "68Q04"
+  ]
+}

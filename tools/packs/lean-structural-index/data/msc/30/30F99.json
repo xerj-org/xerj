@@ -1,0 +1,14 @@
+{
+  "id": "msc:30F99",
+  "name": "30F99 Riemann surfaces",
+  "code": "30F99",
+  "level": "five",
+  "parent": "30Fxx",
+  "top": "30",
+  "text": "Riemann surfaces",
+  "description": "None of the above, but in this section",
+  "body": "30F99\nRiemann surfaces\nNone of the above, but in this section",
+  "defs": [
+    "30F99"
+  ]
+}

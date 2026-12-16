@@ -1,0 +1,14 @@
+{
+  "id": "msc:60F99",
+  "name": "60F99 Limit theorems in probability theory",
+  "code": "60F99",
+  "level": "five",
+  "parent": "60Fxx",
+  "top": "60",
+  "text": "Limit theorems in probability theory",
+  "description": "None of the above, but in this section",
+  "body": "60F99\nLimit theorems in probability theory\nNone of the above, but in this section",
+  "defs": [
+    "60F99"
+  ]
+}

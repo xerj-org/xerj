@@ -1,0 +1,14 @@
+{
+  "id": "msc:91B32",
+  "name": "91B32 Resource and cost allocation (including fair division, apportionment, etc.)",
+  "code": "91B32",
+  "level": "five",
+  "parent": "91Bxx",
+  "top": "91",
+  "text": "Resource and cost allocation (including fair division, apportionment, etc.)",
+  "description": "Resource and cost allocation (including fair division, apportionment, etc.)",
+  "body": "91B32\nResource and cost allocation (including fair division, apportionment, etc.)\nResource and cost allocation (including fair division, apportionment, etc.)",
+  "defs": [
+    "91B32"
+  ]
+}

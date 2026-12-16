@@ -1,0 +1,14 @@
+{
+  "id": "msc:65Mxx",
+  "name": "65Mxx Numerical methods for partial differential equations, initial value and time-dependent initial-boundary value problems",
+  "code": "65Mxx",
+  "level": "three",
+  "parent": "65-XX",
+  "top": "65",
+  "text": "Numerical methods for partial differential equations, initial value and time-dependent initial-boundary value problems",
+  "description": "Numerical methods for partial differential equations, initial value and time-dependent initial-boundary value problems",
+  "body": "65Mxx\nNumerical methods for partial differential equations, initial value and time-dependent initial-boundary value problems\nNumerical methods for partial differential equations, initial value and time-dependent initial-boundary value problems",
+  "defs": [
+    "65Mxx"
+  ]
+}

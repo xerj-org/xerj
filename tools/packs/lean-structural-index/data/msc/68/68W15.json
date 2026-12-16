@@ -1,0 +1,14 @@
+{
+  "id": "msc:68W15",
+  "name": "68W15 Distributed algorithms",
+  "code": "68W15",
+  "level": "five",
+  "parent": "68Wxx",
+  "top": "68",
+  "text": "Distributed algorithms",
+  "description": "Distributed algorithms",
+  "body": "68W15\nDistributed algorithms\nDistributed algorithms",
+  "defs": [
+    "68W15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11R09",
+  "name": "11R09 Polynomials (irreducibility, etc.)",
+  "code": "11R09",
+  "level": "five",
+  "parent": "11Rxx",
+  "top": "11",
+  "text": "Polynomials (irreducibility, etc.)",
+  "description": "Polynomials (irreducibility, etc.)",
+  "body": "11R09\nPolynomials (irreducibility, etc.)\nPolynomials (irreducibility, etc.)",
+  "defs": [
+    "11R09"
+  ]
+}

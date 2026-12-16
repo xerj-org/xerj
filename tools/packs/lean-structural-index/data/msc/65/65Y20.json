@@ -1,0 +1,14 @@
+{
+  "id": "msc:65Y20",
+  "name": "65Y20 Complexity and performance of numerical algorithms",
+  "code": "65Y20",
+  "level": "five",
+  "parent": "65Yxx",
+  "top": "65",
+  "text": "Complexity and performance of numerical algorithms",
+  "description": "Complexity and performance of numerical algorithms [See also 68Q25]",
+  "body": "65Y20\nComplexity and performance of numerical algorithms\nComplexity and performance of numerical algorithms [See also 68Q25]",
+  "defs": [
+    "65Y20"
+  ]
+}

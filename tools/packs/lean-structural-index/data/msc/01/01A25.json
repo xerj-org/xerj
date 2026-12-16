@@ -1,0 +1,14 @@
+{
+  "id": "msc:01A25",
+  "name": "01A25 History of Chinese mathematics",
+  "code": "01A25",
+  "level": "five",
+  "parent": "01Axx",
+  "top": "01",
+  "text": "History of Chinese mathematics",
+  "description": "History of Chinese mathematics",
+  "body": "01A25\nHistory of Chinese mathematics\nHistory of Chinese mathematics",
+  "defs": [
+    "01A25"
+  ]
+}

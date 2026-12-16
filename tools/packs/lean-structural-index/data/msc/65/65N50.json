@@ -1,0 +1,14 @@
+{
+  "id": "msc:65N50",
+  "name": "65N50 Mesh generation, refinement, and adaptive methods for boundary value problems involving PDEs",
+  "code": "65N50",
+  "level": "five",
+  "parent": "65Nxx",
+  "top": "65",
+  "text": "Mesh generation, refinement, and adaptive methods for boundary value problems involving PDEs",
+  "description": "Mesh generation, refinement, and adaptive methods for boundary value problems involving PDEs",
+  "body": "65N50\nMesh generation, refinement, and adaptive methods for boundary value problems involving PDEs\nMesh generation, refinement, and adaptive methods for boundary value problems involving PDEs",
+  "defs": [
+    "65N50"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:WuProver/groebner",
+  "name": "groebner",
+  "owner": "WuProver",
+  "full_name": "WuProver/groebner",
+  "repo_url": "https://github.com/WuProver/groebner_proj",
+  "git_url": "https://github.com/WuProver/groebner_proj",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Formalization of Gröbner basis theory in Lean4 (WIP)",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=36",
+  "created_at_text": "created=2025-04-15T09:43:20Z",
+  "updated_at_text": "updated=2026-10-22T02:33:38Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "revision": "5ae0d42ebd6d9abd129c19c1e3720418eb590246",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "doc-gen4@0.0.0",
+    "checkdecls@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=12",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "groebner\nWuProver/groebner\nFormalization of Gröbner basis theory in Lean4 (WIP)\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.1\nrepo https://github.com/WuProver/groebner_proj\nkeywords math\nmsc \ndependencies mathlib@0.0.0 doc-gen4@0.0.0 checkdecls@0.0.0\nstars stars=36\nupdated updated=2026-10-22T02:33:38Z",
+  "defs": [
+    "groebner",
+    "WuProver/groebner"
+  ]
+}

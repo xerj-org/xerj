@@ -1,0 +1,14 @@
+{
+  "id": "msc:35P15",
+  "name": "35P15 Estimates of eigenvalues in context of PDEs",
+  "code": "35P15",
+  "level": "five",
+  "parent": "35Pxx",
+  "top": "35",
+  "text": "Estimates of eigenvalues in context of PDEs",
+  "description": "Estimates of eigenvalues in context of PDEs",
+  "body": "35P15\nEstimates of eigenvalues in context of PDEs\nEstimates of eigenvalues in context of PDEs",
+  "defs": [
+    "35P15"
+  ]
+}

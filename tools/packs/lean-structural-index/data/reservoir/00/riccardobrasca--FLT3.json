@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:riccardobrasca/FLT3",
+  "name": "FLT3",
+  "owner": "riccardobrasca",
+  "full_name": "riccardobrasca/FLT3",
+  "repo_url": "https://github.com/riccardobrasca/flt3",
+  "git_url": "https://github.com/riccardobrasca/flt3",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Proof in Lean of Fermat Last Theorem for exponent 3",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=40",
+  "created_at_text": "created=2024-03-22T09:16:44Z",
+  "updated_at_text": "updated=2026-09-15T16:01:43Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.9.0-rc3",
+  "revision": "e7f8239dc11ee1734bdc597131d76fb780bcf3ba",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=6",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "FLT3\nriccardobrasca/FLT3\nProof in Lean of Fermat Last Theorem for exponent 3\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.9.0-rc3\nrepo https://github.com/riccardobrasca/flt3\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=40\nupdated updated=2026-09-15T16:01:43Z",
+  "defs": [
+    "FLT3",
+    "riccardobrasca/FLT3"
+  ]
+}

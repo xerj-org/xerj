@@ -1,0 +1,14 @@
+{
+  "id": "msc:51M15",
+  "name": "51M15 Geometric constructions in real or complex geometry",
+  "code": "51M15",
+  "level": "five",
+  "parent": "51Mxx",
+  "top": "51",
+  "text": "Geometric constructions in real or complex geometry",
+  "description": "Geometric constructions in real or complex geometry",
+  "body": "51M15\nGeometric constructions in real or complex geometry\nGeometric constructions in real or complex geometry",
+  "defs": [
+    "51M15"
+  ]
+}

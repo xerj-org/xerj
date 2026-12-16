@@ -1,0 +1,14 @@
+{
+  "id": "msc:16W10",
+  "name": "16W10 Rings with involution; Lie, Jordan and other nonassociative structures",
+  "code": "16W10",
+  "level": "five",
+  "parent": "16Wxx",
+  "top": "16",
+  "text": "Rings with involution; Lie, Jordan and other nonassociative structures",
+  "description": "Rings with involution; Lie, Jordan and other nonassociative structures [See also 17B60, 17C50, 46Kxx]",
+  "body": "16W10\nRings with involution; Lie, Jordan and other nonassociative structures\nRings with involution; Lie, Jordan and other nonassociative structures [See also 17B60, 17C50, 46Kxx]",
+  "defs": [
+    "16W10"
+  ]
+}

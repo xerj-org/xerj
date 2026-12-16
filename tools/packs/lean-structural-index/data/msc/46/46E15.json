@@ -1,0 +1,14 @@
+{
+  "id": "msc:46E15",
+  "name": "46E15 Banach spaces of continuous, differentiable or analytic functions",
+  "code": "46E15",
+  "level": "five",
+  "parent": "46Exx",
+  "top": "46",
+  "text": "Banach spaces of continuous, differentiable or analytic functions",
+  "description": "Banach spaces of continuous, differentiable or analytic functions",
+  "body": "46E15\nBanach spaces of continuous, differentiable or analytic functions\nBanach spaces of continuous, differentiable or analytic functions",
+  "defs": [
+    "46E15"
+  ]
+}

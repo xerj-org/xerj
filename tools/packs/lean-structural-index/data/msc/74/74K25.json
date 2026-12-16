@@ -1,0 +1,14 @@
+{
+  "id": "msc:74K25",
+  "name": "74K25 Shells",
+  "code": "74K25",
+  "level": "five",
+  "parent": "74Kxx",
+  "top": "74",
+  "text": "Shells",
+  "description": "Shells",
+  "body": "74K25\nShells\nShells",
+  "defs": [
+    "74K25"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11F72",
+  "name": "11F72 Spectral theory; trace formulas (e.g., that of Selberg)",
+  "code": "11F72",
+  "level": "five",
+  "parent": "11Fxx",
+  "top": "11",
+  "text": "Spectral theory; trace formulas (e.g., that of Selberg)",
+  "description": "Spectral theory; trace formulas (e.g., that of Selberg)",
+  "body": "11F72\nSpectral theory; trace formulas (e.g., that of Selberg)\nSpectral theory; trace formulas (e.g., that of Selberg)",
+  "defs": [
+    "11F72"
+  ]
+}

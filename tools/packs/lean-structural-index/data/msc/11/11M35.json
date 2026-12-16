@@ -1,0 +1,14 @@
+{
+  "id": "msc:11M35",
+  "name": "11M35 Hurwitz and Lerch zeta functions",
+  "code": "11M35",
+  "level": "five",
+  "parent": "11Mxx",
+  "top": "11",
+  "text": "Hurwitz and Lerch zeta functions",
+  "description": "Hurwitz and Lerch zeta functions",
+  "body": "11M35\nHurwitz and Lerch zeta functions\nHurwitz and Lerch zeta functions",
+  "defs": [
+    "11M35"
+  ]
+}

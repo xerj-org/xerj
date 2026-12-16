@@ -1,0 +1,14 @@
+{
+  "id": "msc:20E42",
+  "name": "20E42 Groups with a \\(BN\\)-pair; buildings",
+  "code": "20E42",
+  "level": "five",
+  "parent": "20Exx",
+  "top": "20",
+  "text": "Groups with a \\(BN\\)-pair; buildings",
+  "description": "Groups with a \\(BN\\)-pair; buildings [See also 51E24]",
+  "body": "20E42\nGroups with a \\(BN\\)-pair; buildings\nGroups with a \\(BN\\)-pair; buildings [See also 51E24]",
+  "defs": [
+    "20E42"
+  ]
+}

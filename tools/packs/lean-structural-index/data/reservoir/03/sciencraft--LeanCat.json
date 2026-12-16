@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:sciencraft/LeanCat",
+  "name": "LeanCat",
+  "owner": "sciencraft",
+  "full_name": "sciencraft/LeanCat",
+  "repo_url": "https://github.com/sciencraft/LeanCat",
+  "git_url": "https://github.com/sciencraft/LeanCat",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean4 benchmark on 1 category.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=30",
+  "created_at_text": "created=2025-12-30T16:43:37Z",
+  "updated_at_text": "updated=2026-10-26T03:49:54Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.19.0",
+  "revision": "4e136a13e5d0b94829c813e6f612fd991e670096",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanCat\nsciencraft/LeanCat\nLean4 benchmark on 1 category.\nlicense MIT\ntoolchain leanprover/lean4:v4.19.0\nrepo https://github.com/sciencraft/LeanCat\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=30\nupdated updated=2026-10-26T03:49:54Z",
+  "defs": [
+    "LeanCat",
+    "sciencraft/LeanCat"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:00A99",
+  "name": "00A99 General and miscellaneous specific topics",
+  "code": "00A99",
+  "level": "five",
+  "parent": "00Axx",
+  "top": "00",
+  "text": "General and miscellaneous specific topics",
+  "description": "None of the above, but in this section",
+  "body": "00A99\nGeneral and miscellaneous specific topics\nNone of the above, but in this section",
+  "defs": [
+    "00A99"
+  ]
+}

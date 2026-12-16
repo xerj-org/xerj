@@ -1,0 +1,14 @@
+{
+  "id": "msc:35M99",
+  "name": "35M99 Partial differential equations of mixed type and mixed-type systems of partial differential equations",
+  "code": "35M99",
+  "level": "five",
+  "parent": "35Mxx",
+  "top": "35",
+  "text": "Partial differential equations of mixed type and mixed-type systems of partial differential equations",
+  "description": "None of the above, but in this section",
+  "body": "35M99\nPartial differential equations of mixed type and mixed-type systems of partial differential equations\nNone of the above, but in this section",
+  "defs": [
+    "35M99"
+  ]
+}

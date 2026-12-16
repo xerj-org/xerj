@@ -1,0 +1,14 @@
+{
+  "id": "msc:49J30",
+  "name": "49J30 Existence of optimal solutions belonging to restricted classes (Lipschitz controls, bang-bang controls, etc.)",
+  "code": "49J30",
+  "level": "five",
+  "parent": "49Jxx",
+  "top": "49",
+  "text": "Existence of optimal solutions belonging to restricted classes (Lipschitz controls, bang-bang controls, etc.)",
+  "description": "Existence of optimal solutions belonging to restricted classes (Lipschitz controls, bang-bang controls, etc.)",
+  "body": "49J30\nExistence of optimal solutions belonging to restricted classes (Lipschitz controls, bang-bang controls, etc.)\nExistence of optimal solutions belonging to restricted classes (Lipschitz controls, bang-bang controls, etc.)",
+  "defs": [
+    "49J30"
+  ]
+}

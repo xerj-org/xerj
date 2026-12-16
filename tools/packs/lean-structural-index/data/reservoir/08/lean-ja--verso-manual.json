@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:lean-ja/verso-manual",
+  "name": "verso-manual",
+  "owner": "lean-ja",
+  "full_name": "lean-ja/verso-manual",
+  "repo_url": "https://github.com/lean-ja/reference-manual-ja",
+  "git_url": "https://github.com/lean-ja/reference-manual-ja",
+  "default_branch": "main",
+  "homepage": "https://lean-ja.github.io/reference-manual-ja/",
+  "description": "「The Lean Language Reference」の日本語訳（作業中）",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2024-10-24T20:18:13Z",
+  "updated_at_text": "updated=2025-01-05T04:45:37Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.15.0-rc1",
+  "revision": "571ea7ac8ef57d1738fe3569dee713dcebf1b4da",
+  "dependencies": [
+    "subverso@0.0.0",
+    "verso@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=1",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "verso-manual\nlean-ja/verso-manual\n「The Lean Language Reference」の日本語訳（作業中）\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.15.0-rc1\nrepo https://github.com/lean-ja/reference-manual-ja\nkeywords \nmsc \ndependencies subverso@0.0.0 verso@0.0.0\nstars stars=2\nupdated updated=2025-01-05T04:45:37Z",
+  "defs": [
+    "verso-manual",
+    "lean-ja/verso-manual"
+  ]
+}

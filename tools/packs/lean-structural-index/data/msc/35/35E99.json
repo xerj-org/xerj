@@ -1,0 +1,14 @@
+{
+  "id": "msc:35E99",
+  "name": "35E99 Partial differential equations and systems of partial differential equations with constant coefficients",
+  "code": "35E99",
+  "level": "five",
+  "parent": "35Exx",
+  "top": "35",
+  "text": "Partial differential equations and systems of partial differential equations with constant coefficients",
+  "description": "None of the above, but in this section",
+  "body": "35E99\nPartial differential equations and systems of partial differential equations with constant coefficients\nNone of the above, but in this section",
+  "defs": [
+    "35E99"
+  ]
+}

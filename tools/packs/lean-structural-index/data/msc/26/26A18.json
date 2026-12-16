@@ -1,0 +1,14 @@
+{
+  "id": "msc:26A18",
+  "name": "26A18 Iteration of real functions in one variable",
+  "code": "26A18",
+  "level": "five",
+  "parent": "26Axx",
+  "top": "26",
+  "text": "Iteration of real functions in one variable",
+  "description": "Iteration of real functions in one variable [See also 37Bxx, 37Cxx, 37Exx, 39B12, 47H10, 54H25]",
+  "body": "26A18\nIteration of real functions in one variable\nIteration of real functions in one variable [See also 37Bxx, 37Cxx, 37Exx, 39B12, 47H10, 54H25]",
+  "defs": [
+    "26A18"
+  ]
+}

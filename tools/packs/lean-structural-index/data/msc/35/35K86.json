@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K86",
+  "name": "35K86 Unilateral problems for nonlinear parabolic equations and variational inequalities with nonlinear parabolic operators",
+  "code": "35K86",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Unilateral problems for nonlinear parabolic equations and variational inequalities with nonlinear parabolic operators",
+  "description": "Unilateral problems for nonlinear parabolic equations and variational inequalities with nonlinear parabolic operators [See also 35R35, 49J40]",
+  "body": "35K86\nUnilateral problems for nonlinear parabolic equations and variational inequalities with nonlinear parabolic operators\nUnilateral problems for nonlinear parabolic equations and variational inequalities with nonlinear parabolic operators [See also 35R35, 49J40]",
+  "defs": [
+    "35K86"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C05",
+  "name": "53C05 Connections (general theory)",
+  "code": "53C05",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Connections (general theory)",
+  "description": "Connections (general theory)",
+  "body": "53C05\nConnections (general theory)\nConnections (general theory)",
+  "defs": [
+    "53C05"
+  ]
+}

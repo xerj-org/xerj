@@ -1,0 +1,14 @@
+{
+  "id": "msc:51H20",
+  "name": "51H20 Topological geometries on manifolds",
+  "code": "51H20",
+  "level": "five",
+  "parent": "51Hxx",
+  "top": "51",
+  "text": "Topological geometries on manifolds",
+  "description": "Topological geometries on manifolds [See also 57-XX]",
+  "body": "51H20\nTopological geometries on manifolds\nTopological geometries on manifolds [See also 57-XX]",
+  "defs": [
+    "51H20"
+  ]
+}

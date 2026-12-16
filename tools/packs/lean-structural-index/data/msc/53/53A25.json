@@ -1,0 +1,14 @@
+{
+  "id": "msc:53A25",
+  "name": "53A25 Differential line geometry",
+  "code": "53A25",
+  "level": "five",
+  "parent": "53Axx",
+  "top": "53",
+  "text": "Differential line geometry",
+  "description": "Differential line geometry",
+  "body": "53A25\nDifferential line geometry\nDifferential line geometry",
+  "defs": [
+    "53A25"
+  ]
+}

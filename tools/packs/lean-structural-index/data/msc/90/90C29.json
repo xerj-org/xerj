@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C29",
+  "name": "90C29 Multi-objective and goal programming",
+  "code": "90C29",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Multi-objective and goal programming",
+  "description": "Multi-objective and goal programming",
+  "body": "90C29\nMulti-objective and goal programming\nMulti-objective and goal programming",
+  "defs": [
+    "90C29"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:13D45",
+  "name": "13D45 Local cohomology and commutative rings",
+  "code": "13D45",
+  "level": "five",
+  "parent": "13Dxx",
+  "top": "13",
+  "text": "Local cohomology and commutative rings",
+  "description": "Local cohomology and commutative rings [See also 14B15]",
+  "body": "13D45\nLocal cohomology and commutative rings\nLocal cohomology and commutative rings [See also 14B15]",
+  "defs": [
+    "13D45"
+  ]
+}

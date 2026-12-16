@@ -1,0 +1,14 @@
+{
+  "id": "msc:32H12",
+  "name": "32H12 Boundary uniqueness of mappings in several complex variables",
+  "code": "32H12",
+  "level": "five",
+  "parent": "32Hxx",
+  "top": "32",
+  "text": "Boundary uniqueness of mappings in several complex variables",
+  "description": "Boundary uniqueness of mappings in several complex variables",
+  "body": "32H12\nBoundary uniqueness of mappings in several complex variables\nBoundary uniqueness of mappings in several complex variables",
+  "defs": [
+    "32H12"
+  ]
+}

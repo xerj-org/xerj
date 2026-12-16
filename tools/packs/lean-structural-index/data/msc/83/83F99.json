@@ -1,0 +1,14 @@
+{
+  "id": "msc:83F99",
+  "name": "83F99 Relativistic cosmology",
+  "code": "83F99",
+  "level": "five",
+  "parent": "83Fxx",
+  "top": "83",
+  "text": "Relativistic cosmology",
+  "description": "None of the above, but in this section",
+  "body": "83F99\nRelativistic cosmology\nNone of the above, but in this section",
+  "defs": [
+    "83F99"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:16G60",
+  "name": "16G60 Representation type (finite, tame, wild, etc.) of associative algebras",
+  "code": "16G60",
+  "level": "five",
+  "parent": "16Gxx",
+  "top": "16",
+  "text": "Representation type (finite, tame, wild, etc.) of associative algebras",
+  "description": "Representation type (finite, tame, wild, etc.) of associative algebras",
+  "body": "16G60\nRepresentation type (finite, tame, wild, etc.) of associative algebras\nRepresentation type (finite, tame, wild, etc.) of associative algebras",
+  "defs": [
+    "16G60"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:74L05",
+  "name": "74L05 Geophysical solid mechanics",
+  "code": "74L05",
+  "level": "five",
+  "parent": "74Lxx",
+  "top": "74",
+  "text": "Geophysical solid mechanics",
+  "description": "Geophysical solid mechanics [See also 86-XX]",
+  "body": "74L05\nGeophysical solid mechanics\nGeophysical solid mechanics [See also 86-XX]",
+  "defs": [
+    "74L05"
+  ]
+}

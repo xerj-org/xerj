@@ -1,0 +1,14 @@
+{
+  "id": "msc:45Exx",
+  "name": "45Exx Singular integral equations",
+  "code": "45Exx",
+  "level": "three",
+  "parent": "45-XX",
+  "top": "45",
+  "text": "Singular integral equations",
+  "description": "Singular integral equations [See also 30E20, 30E25, 44A15, 44A35]",
+  "body": "45Exx\nSingular integral equations\nSingular integral equations [See also 30E20, 30E25, 44A15, 44A35]",
+  "defs": [
+    "45Exx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:78A57",
+  "name": "78A57 Electrochemistry",
+  "code": "78A57",
+  "level": "five",
+  "parent": "78Axx",
+  "top": "78",
+  "text": "Electrochemistry",
+  "description": "Electrochemistry",
+  "body": "78A57\nElectrochemistry\nElectrochemistry",
+  "defs": [
+    "78A57"
+  ]
+}

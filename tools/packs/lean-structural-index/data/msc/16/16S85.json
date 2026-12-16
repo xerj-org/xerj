@@ -1,0 +1,14 @@
+{
+  "id": "msc:16S85",
+  "name": "16S85 Associative rings of fractions and localizations",
+  "code": "16S85",
+  "level": "five",
+  "parent": "16Sxx",
+  "top": "16",
+  "text": "Associative rings of fractions and localizations",
+  "description": "Associative rings of fractions and localizations [See also 13B30]",
+  "body": "16S85\nAssociative rings of fractions and localizations\nAssociative rings of fractions and localizations [See also 13B30]",
+  "defs": [
+    "16S85"
+  ]
+}

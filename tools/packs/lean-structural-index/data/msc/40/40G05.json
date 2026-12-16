@@ -1,0 +1,14 @@
+{
+  "id": "msc:40G05",
+  "name": "40G05 Cesàro, Euler, Nörlund and Hausdorff methods",
+  "code": "40G05",
+  "level": "five",
+  "parent": "40Gxx",
+  "top": "40",
+  "text": "Cesàro, Euler, Nörlund and Hausdorff methods",
+  "description": "Cesàro, Euler, Nörlund and Hausdorff methods",
+  "body": "40G05\nCesàro, Euler, Nörlund and Hausdorff methods\nCesàro, Euler, Nörlund and Hausdorff methods",
+  "defs": [
+    "40G05"
+  ]
+}

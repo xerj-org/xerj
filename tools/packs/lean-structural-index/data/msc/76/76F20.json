@@ -1,0 +1,14 @@
+{
+  "id": "msc:76F20",
+  "name": "76F20 Dynamical systems approach to turbulence",
+  "code": "76F20",
+  "level": "five",
+  "parent": "76Fxx",
+  "top": "76",
+  "text": "Dynamical systems approach to turbulence",
+  "description": "Dynamical systems approach to turbulence [See also 37-XX]",
+  "body": "76F20\nDynamical systems approach to turbulence\nDynamical systems approach to turbulence [See also 37-XX]",
+  "defs": [
+    "76F20"
+  ]
+}

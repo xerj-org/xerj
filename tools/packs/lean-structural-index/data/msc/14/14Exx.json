@@ -1,0 +1,14 @@
+{
+  "id": "msc:14Exx",
+  "name": "14Exx Birational geometry",
+  "code": "14Exx",
+  "level": "three",
+  "parent": "14-XX",
+  "top": "14",
+  "text": "Birational geometry",
+  "description": "Birational geometry",
+  "body": "14Exx\nBirational geometry\nBirational geometry",
+  "defs": [
+    "14Exx"
+  ]
+}

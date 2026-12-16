@@ -1,0 +1,14 @@
+{
+  "id": "msc:35A02",
+  "name": "35A02 Uniqueness problems for PDEs: global uniqueness, local uniqueness, non-uniqueness",
+  "code": "35A02",
+  "level": "five",
+  "parent": "35Axx",
+  "top": "35",
+  "text": "Uniqueness problems for PDEs: global uniqueness, local uniqueness, non-uniqueness",
+  "description": "Uniqueness problems for PDEs: global uniqueness, local uniqueness, non-uniqueness",
+  "body": "35A02\nUniqueness problems for PDEs: global uniqueness, local uniqueness, non-uniqueness\nUniqueness problems for PDEs: global uniqueness, local uniqueness, non-uniqueness",
+  "defs": [
+    "35A02"
+  ]
+}

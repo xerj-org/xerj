@@ -1,0 +1,14 @@
+{
+  "id": "msc:20F40",
+  "name": "20F40 Associated Lie structures for groups",
+  "code": "20F40",
+  "level": "five",
+  "parent": "20Fxx",
+  "top": "20",
+  "text": "Associated Lie structures for groups",
+  "description": "Associated Lie structures for groups",
+  "body": "20F40\nAssociated Lie structures for groups\nAssociated Lie structures for groups",
+  "defs": [
+    "20F40"
+  ]
+}

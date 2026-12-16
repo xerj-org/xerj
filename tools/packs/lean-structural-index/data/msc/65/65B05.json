@@ -1,0 +1,14 @@
+{
+  "id": "msc:65B05",
+  "name": "65B05 Extrapolation to the limit, deferred corrections",
+  "code": "65B05",
+  "level": "five",
+  "parent": "65Bxx",
+  "top": "65",
+  "text": "Extrapolation to the limit, deferred corrections",
+  "description": "Extrapolation to the limit, deferred corrections",
+  "body": "65B05\nExtrapolation to the limit, deferred corrections\nExtrapolation to the limit, deferred corrections",
+  "defs": [
+    "65B05"
+  ]
+}
