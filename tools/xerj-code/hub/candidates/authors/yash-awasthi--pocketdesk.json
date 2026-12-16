@@ -8,15 +8,15 @@
   {
    "repo": "PocketDesk",
    "url": "https://github.com/Yash-Awasthi/PocketDesk",
-   "sha": "520fa7aec4759260aef6a4c34cb28e269028361f",
-   "licence": "GPL-3.0 (LICENSE file at pin 520fa7aec475, GitHub licence API 2026-12-15)",
+   "sha": "a4fe3a4fe97290818b837fbd8d658dc2c5e6f4b6",
+   "licence": "GPL-3.0 (LICENSE file at pin a4fe3a4fe972, GitHub licence API 2026-12-16)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-28T22:25Z",
     "consent_receipt": "45d2edc11ef5",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:25Z (receipt 45d2edc11ef5); pinned to the default-branch head. LICENSE file at pin 520fa7aec475 detected as GPL-3.0 by the GitHub licence API on 2026-12-15; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:25Z (receipt 45d2edc11ef5); pinned to the default-branch head. LICENSE file at pin a4fe3a4fe972 detected as GPL-3.0 by the GitHub licence API on 2026-12-16; used under that licence with attribution."
    }
   }
  ]

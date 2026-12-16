@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Jupyter Notebook queries this for how Mateuszzx/LTSpice-python-automation implements it: Python tooling to improve LTspice simulation data analysis in the Python programming language (selected work: src/ltspice_automation, notebooks, tests)",
+ "domain": "an agent working on jupyter-notebook, ltspice, python queries this for how Mateuszzx/LTSpice-python-automation implements it: Python tooling to improve LTspice simulation data analysis in the Python programming language (selected work: src/ltspice_automation, notebooks, tests)",
  "repos": [
   {
    "repo": "LTSpice-python-automation",

@@ -2,8 +2,8 @@
  "corpus": "byte-od--mixture-of-scars",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on apple-silicon, artificial-intelligence, deep-learning queries this for how byte-od/mixture-of-scars implements it: Breaking the barrier between LLMs and hardware. Mixture of Scars (MoS) static weight compression & SCache O(1) constant KV-cache replacement (selected work: scar_cache, examples, tests)",
+ "shelf": "DB",
+ "domain": "an agent working on apple-silicon, artificial-intelligence, edge-ai queries this for how byte-od/mixture-of-scars implements it: Self-contained C11/SIMD, Apple Metal Zero-Copy & NVIDIA CUDA 80GB stack: Scientific ScarCodec (2D/3D/Zarr v3), strictly O(1) streaming SCach (selected work: scar_cache, examples, tests)",
  "repos": [
   {
    "repo": "mixture-of-scars",

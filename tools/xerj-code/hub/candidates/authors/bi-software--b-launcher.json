@@ -1,9 +1,9 @@
 {
- "corpus": "cubk1--b-launcher",
+ "corpus": "bi-software--b-launcher",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C++ queries this for how cubk1/b-launcher implements it: \u8f7b\u91cf Minecraft \u542f\u52a8\u5668 (selected work: src/ui, src/app, the project root)",
+ "domain": "an agent working on C++ queries this for how bi-software/b-launcher implements it: \u8f7b\u91cf Minecraft \u542f\u52a8\u5668 (selected work: src/ui, src/app, the project root)",
  "repos": [
   {
    "repo": "b-launcher",

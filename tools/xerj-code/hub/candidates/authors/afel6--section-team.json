@@ -8,15 +8,15 @@
   {
    "repo": "section-team",
    "url": "https://github.com/afel6/section-team",
-   "sha": "0aa82f961f30f57bbb7f91bdb5a541277cbeec7c",
-   "licence": "MIT (LICENSE file at pin 0aa82f961f30, GitHub licence API 2026-12-15)",
+   "sha": "b4e80a9d96ef123e9c37b1e181f8d4524b81dec0",
+   "licence": "MIT (LICENSE file at pin b4e80a9d96ef, GitHub licence API 2026-12-16)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T19:40Z",
     "consent_receipt": "4f683d811b15",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:40Z (receipt 4f683d811b15); pinned to the default-branch head. LICENSE file at pin 0aa82f961f30 detected as MIT by the GitHub licence API on 2026-12-15; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:40Z (receipt 4f683d811b15); pinned to the default-branch head. LICENSE file at pin b4e80a9d96ef detected as MIT by the GitHub licence API on 2026-12-16; used under that licence with attribution."
    }
   }
  ]

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Python queries this for how lucasmkrx/scara-arm-calibration implements it: A step-by-step calibration algorithm for a SCARA arm using a math solver in Python",
+ "domain": "an agent working on cli, forward-kinematics, inverse-kinematics queries this for how lucasmkrx/scara-arm-calibration implements it: SCARA arm calibration in Python. Fit link lengths, joint reference angles and base position from measured and target XY pairs using bounded ",
  "repos": [
   {
    "repo": "scara-arm-calibration",
