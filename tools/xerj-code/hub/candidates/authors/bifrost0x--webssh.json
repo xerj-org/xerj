@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on docker, homelab, self-hosted queries this for how bifrost0x/webssh implements it: Security-focused, self-hosted SSH and SFTP workspace for homelabs and teams - multi-user, passkeys, OIDC, encrypted keys, backups, and offli (selected work: static, tests, templates)",
+ "domain": "an agent working on docker, homelab, self-hosted queries this for how bifrost0x/webssh implements it: The self-hosted web SSH and SFTP client that puts security first. Your servers, your keys, one browser tab - with passkeys, OIDC, audit log  (selected work: static, tests, templates)",
  "repos": [
   {
    "repo": "webssh",
    "url": "https://github.com/bifrost0x/webssh",
-   "sha": "7ac1af64325c07cda491cccf3852277bd65bb8ef",
-   "licence": "Apache-2.0 (LICENSE file at pin 7ac1af64325c, GitHub licence API 2026-12-15)",
+   "sha": "0834b0fc4a603f1b7c3cdeb7d144067f3062dd2a",
+   "licence": "Apache-2.0 (LICENSE file at pin 0834b0fc4a60, GitHub licence API 2026-12-16)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-18T08:31Z",
     "consent_receipt": "a9c25984f872",
-    "note": "Inclusion consented by the commit author by email at 2026-10-18T08:31Z (receipt a9c25984f872); selected commit 7ac1af64325c: \"Redesign the complete frontend workspace (#271)\". LICENSE file at pin 7ac1af64325c detected as Apache-2.0 by the GitHub licence API on 2026-12-15; used under that licence with attribution. Pinned to head 7ac1af64325c (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-18T08:31Z (receipt a9c25984f872); selected commit 0834b0fc4a60: \"Redesign the complete frontend workspace (#271)\". LICENSE file at pin 0834b0fc4a60 detected as Apache-2.0 by the GitHub licence API on 2026-12-16; used under that licence with attribution. Pinned to head 0834b0fc4a60 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]
