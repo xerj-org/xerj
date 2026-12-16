@@ -1,9 +1,9 @@
 {
- "corpus": "chakra3301--orionterminal",
+ "corpus": "nokiademonn--orionterminal",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, claude, code-editor queries this for how chakra3301/OrionTerminal implements it: Orion Studio is an open-source Mac workspace for notes, code and design. Explore the integrated desktop and the standalone apps Orion, Archi (selected work: src/identity, src/shell, src/features)",
+ "domain": "an agent working on ai, claude, code-editor queries this for how NokiaDemonn/OrionTerminal implements it: Orion Studio is an open-source Mac workspace for notes, code and design. Explore the integrated desktop and the standalone apps Orion, Archi (selected work: src/identity, src/shell, src/features)",
  "repos": [
   {
    "repo": "OrionTerminal",

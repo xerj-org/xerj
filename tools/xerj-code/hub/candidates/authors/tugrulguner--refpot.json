@@ -8,15 +8,15 @@
   {
    "repo": "refpot",
    "url": "https://github.com/tugrulguner/refpot",
-   "sha": "2569ecc032d543ad7fd9f011436c710ead5307ed",
-   "licence": "MIT (LICENSE file at pin 2569ecc032d5, GitHub licence API 2026-12-14)",
+   "sha": "bd2553b38ede4731b3c9b94c6920b3d14c094e51",
+   "licence": "MIT (LICENSE file at pin bd2553b38ede, GitHub licence API 2026-12-16)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:45Z",
     "consent_receipt": "a742ecf95765",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:45Z (receipt a742ecf95765); pinned to the default-branch head. LICENSE file at pin 2569ecc032d5 detected as MIT by the GitHub licence API on 2026-12-14; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:45Z (receipt a742ecf95765); pinned to the default-branch head. LICENSE file at pin bd2553b38ede detected as MIT by the GitHub licence API on 2026-12-16; used under that licence with attribution."
    }
   }
  ]

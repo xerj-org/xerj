@@ -8,15 +8,15 @@
   {
    "repo": "my-browser-home",
    "url": "https://github.com/almasumdev/my-browser-home",
-   "sha": "860e62211e9a1dea455b6c2a90fb86df6b3f7264",
-   "licence": "author's permission (LICENSE at pin 860e62211e9a: NONE; repository: none)",
+   "sha": "fa95124f7ba89a70e0811327402831d4ed98e999",
+   "licence": "author's permission (LICENSE at pin fa95124f7ba8: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T21:30Z",
     "consent_receipt": "2055ea413047",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T21:30Z (receipt 2055ea413047); pinned to the default-branch head. LICENSE at pin 860e62211e9a: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T21:30Z (receipt 2055ea413047); pinned to the default-branch head. LICENSE at pin fa95124f7ba8: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]
