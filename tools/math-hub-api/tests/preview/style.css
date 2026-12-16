@@ -1,0 +1,27 @@
+:root[data-theme="night"] {
+  --z-bg: #0b0b0d;
+  --z-ink: #f4f2ec;
+  --z-line: #3a3836;
+  --z-accent: #ffc400;
+}
+:root[data-theme="day"] {
+  --z-bg: #fafaf7;
+  --z-ink: #1a1a1a;
+  --z-line: #d4d1c7;
+  --z-accent: #6b4400;
+}
+body {
+  margin: 0;
+  background: var(--z-bg);
+  color: var(--z-ink);
+  font-family: sans-serif;
+}
+.mh { padding: 16px 20px 0; }
+.mh h1 { margin: 0 0 8px; font-size: 32px; }
+.mh-lead { margin: 0 0 8px; max-width: 78ch; }
+#mh-graph { width: 100%; height: 560px; display: block; background: var(--z-bg); }
+#mh-hits { list-style: none; margin: 8px 0; padding: 0; }
+#mh-hits button { display: block; width: 100%; text-align: left; padding: 8px; }
+#mh-panel { border-top: 1px solid var(--z-accent); padding: 12px 0 24px; }
+.theme button { background: transparent; color: inherit; border: 1px solid var(--z-line); }
+.theme button.active { border-color: var(--z-accent); }

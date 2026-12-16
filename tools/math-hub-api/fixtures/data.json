@@ -1,0 +1,176 @@
+{
+  "counts": {
+    "entries": 11,
+    "by_status": {
+      "formalized": 7,
+      "missing": 1,
+      "partly": 1,
+      "statement-only": 2
+    },
+    "by_kind": {
+      "conjecture": 1,
+      "theorem": 8,
+      "topic": 2
+    },
+    "by_kind_status": {
+      "conjecture": { "formalized": 0, "missing": 0, "partly": 0, "statement-only": 1 },
+      "theorem": { "formalized": 6, "missing": 1, "partly": 0, "statement-only": 1 },
+      "topic": { "formalized": 1, "missing": 0, "partly": 1, "statement-only": 0 }
+    }
+  },
+  "entries": [
+    {
+      "id": "Q11518",
+      "title": "Pythagorean theorem",
+      "kind": "theorem",
+      "formalization_status": "formalized",
+      "freek_number": "4",
+      "wikidata": "Q11518",
+      "wikidata_key": "Q11518",
+      "names": ["Pythagorean Theorem"],
+      "wikipedia": [{ "label": "Pythagorean theorem", "page": "Pythagorean theorem" }],
+      "msc": ["51"],
+      "authors": ["Joseph Myers"],
+      "summary": "",
+      "lean_declarations": [
+        "EuclideanGeometry.dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two"
+      ],
+      "statement_declarations": [],
+      "links": [
+        {
+          "kind": "wikidata",
+          "label": "Wikidata Q11518",
+          "url": "https://www.wikidata.org/wiki/Q11518"
+        }
+      ],
+      "sources": [
+        {
+          "commit": "02a839bc624a28155c9f37ede1e7945c955633f4",
+          "licence": "Apache-2.0",
+          "path": "docs/1000.yaml",
+          "repo": "leanprover-community/mathlib4"
+        }
+      ]
+    },
+    {
+      "id": "freek-23",
+      "title": "Formula for Pythagorean Triples",
+      "kind": "theorem",
+      "formalization_status": "formalized",
+      "names": [],
+      "wikipedia": [],
+      "msc": ["11"],
+      "summary": "",
+      "lean_declarations": ["PythagoreanTriple.formula"],
+      "statement_declarations": []
+    },
+    {
+      "id": "note-pythag",
+      "title": "Area remark",
+      "kind": "topic",
+      "formalization_status": "formalized",
+      "names": [],
+      "wikipedia": [],
+      "msc": ["51"],
+      "summary": "A passing remark about the Pythagorean idea in a survey.",
+      "lean_declarations": ["Area.remark"],
+      "statement_declarations": []
+    },
+    {
+      "id": "gap-parallel",
+      "title": "Parallel postulate",
+      "kind": "theorem",
+      "formalization_status": "statement-only",
+      "names": ["Playfair's axiom"],
+      "wikipedia": [],
+      "msc": ["51"],
+      "summary": "A statement with no Lean proof in this slice.",
+      "lean_declarations": [],
+      "statement_declarations": ["Parallel.unresolved"]
+    },
+    {
+      "id": "gap-implied",
+      "title": "Implied missing lemma",
+      "kind": "conjecture",
+      "formalization_status": "statement-only",
+      "names": [],
+      "wikipedia": [],
+      "msc": ["12"],
+      "summary": "",
+      "lean_declarations": [],
+      "statement_declarations": ["Implied.missing"]
+    },
+    {
+      "id": "gap-lonely",
+      "title": "Odd perfect numbers",
+      "kind": "theorem",
+      "formalization_status": "missing",
+      "names": [],
+      "wikipedia": [],
+      "msc": ["11"],
+      "summary": "Named in the literature and absent from Lean in this slice.",
+      "lean_declarations": [],
+      "statement_declarations": []
+    },
+    {
+      "id": "partly-class",
+      "title": "Partial classification",
+      "kind": "topic",
+      "formalization_status": "partly",
+      "names": [],
+      "wikipedia": [],
+      "msc": ["20"],
+      "summary": "",
+      "lean_declarations": [],
+      "statement_declarations": ["Partial.classification"]
+    },
+    {
+      "id": "thm-a",
+      "title": "Right triangle consequence",
+      "kind": "theorem",
+      "formalization_status": "formalized",
+      "names": [],
+      "wikipedia": [],
+      "msc": ["51"],
+      "summary": "",
+      "lean_declarations": ["Geom.thmA"],
+      "statement_declarations": []
+    },
+    {
+      "id": "thm-b",
+      "title": "Second geometry consequence",
+      "kind": "theorem",
+      "formalization_status": "formalized",
+      "names": [],
+      "wikipedia": [],
+      "msc": ["51"],
+      "summary": "",
+      "lean_declarations": ["Geom.thmB"],
+      "statement_declarations": []
+    },
+    {
+      "id": "thm-c",
+      "title": "Field consequence",
+      "kind": "theorem",
+      "formalization_status": "formalized",
+      "names": [],
+      "wikipedia": [],
+      "msc": ["12"],
+      "summary": "",
+      "lean_declarations": ["Field.thmC"],
+      "statement_declarations": []
+    },
+    {
+      "id": "thm-d",
+      "title": "Lemma waiting on a statement",
+      "kind": "theorem",
+      "formalization_status": "formalized",
+      "names": [],
+      "wikipedia": [],
+      "msc": ["12"],
+      "summary": "",
+      "lean_declarations": ["Field.thmD"],
+      "statement_declarations": []
+    }
+  ]
+}
