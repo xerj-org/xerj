@@ -1,0 +1,83 @@
+{
+  "proofwiki": {
+    "zim_file": "proofwiki_en_all_nopic_2026-01.zim",
+    "zim_url": "https://download.kiwix.org/zim/other/proofwiki_en_all_nopic_2026-01.zim",
+    "sha256": "b0b6960c43ef109fdec786cf1da77bc912bc8bbcc9102849fb1952a9ed953047",
+    "bytes": 55401868,
+    "entry_count": 47140,
+    "scanned_paths": 47140,
+    "classified": 3592,
+    "licence_rejected": 3,
+    "records": 3589,
+    "metadata": {
+      "Title": "ProofWiki",
+      "Creator": "Proofwiki",
+      "Date": "2026-01-21",
+      "Language": "eng",
+      "Publisher": "openZIM",
+      "Scraper": "mwoffliner 1.17.4",
+      "Source": "proofwiki.org",
+      "Name": "proofwiki_en_all"
+    }
+  },
+  "eom": {
+    "ingested_records": 0,
+    "article_text_stored": false,
+    "reasons": [
+      "encyclopediaofmath.org api status 502",
+      "encyclopediaofmath.org main status 502",
+      "no Encyclopedia of Mathematics ZIM in the Kiwix /zim/other listing that was fetched",
+      "Internet Archive item wiki-encyclopediaofmath.org-20240113 subject includes unknowncopyright",
+      "wayback copy of the site distinguishes Springer-copyrighted original articles from later CC BY-SA edits",
+      "article text was not stored"
+    ]
+  },
+  "eom_observations": {
+    "api_status": 502,
+    "main_status": 502,
+    "ia_identifier": "wiki-encyclopediaofmath.org-20240113",
+    "ia_subject": "wiki; wikiteam; wikiteam3; MediaWiki; encyclopediaofmath.org; Encyclopedia of Mathematics; unknowncopyright",
+    "springer_notice": "ics reference work. The original articles from the Encyclopaedia of Mathematics remain copyrighted to Springer but any new articles added and any changes made to existing articles within encyclopediaofmath.org will come under the Creative Commons Attribution Share-Alike License . An editorial board , under the manage",
+    "wayback_license_excerpt": "ors and is formally licensed to the public under one or several liberal licenses. Unless otherwise indicated, newly contributed texts are co-licensed under the Creative Commons Attribution-Sharealike 3.0 Unported License (CC-BY-SA) and the GNU Free Documentation License (GFDL) (unversioned, with no invariant sections, front-cover texts, or back-cover texts). The licenses the Encyclopedia of Ma",
+    "wayback_license_url": "https://web.archive.org/web/20200526061558id_/https://encyclopediaofmath.org/wiki/Encyclopedia_of_Mathematics:License_Notice",
+    "openzim_no_archive_quote": "> Has Zimit been keeping all the ZIM files created since day 1",
+    "kiwix_eom_zims": [],
+    "hf_mathpile": {
+      "status": 200,
+      "gated": "manual",
+      "license": null,
+      "id": "vilm/MathPile-ProofWiki"
+    }
+  },
+  "openalex_cc0_sentence": "\"Free, open data on the world's research: hundreds of millions of scholarly works, and the authors, sources, institutions, topics and funders connected to them (CC0).",
+  "arxiv_policy_text": "Metadata harvesting from arXiv.org is permitted through the OAI-PMH interface . Metadata for arXiv articles may be reused in non-commercial and commercial systems. Links to download full-text should point back to arXiv.org. We gratefully acknowledge support from our ",
+  "proofwiki_copyrights_excerpt": "tent, except for that on Discusson pages and user home pages, is subject to the CC-by-SA 3.0 licence and the GNU Free Documentation Licence . Discussion (Talk) Pages Discussion pages are those pages which exist f",
+  "proofwiki_api_status": 403,
+  "kiwix_proofwiki_zims_listed": [
+    "proofwiki.org_en_all_maxi_2026-07f.zim",
+    "proofwiki.org_en_all_maxi_2026-09.zim",
+    "proofwiki_en_all_nopic_2026-01.zim"
+  ],
+  "github_proofwiki_repos_not_ingested": [
+    {
+      "full_name": "YRMYJASKA/ProofWiki",
+      "license": null
+    },
+    {
+      "full_name": "h3inkr/proofwiki_scraper",
+      "license": null
+    },
+    {
+      "full_name": "tamnd/proofwiki-cli",
+      "license": "Apache-2.0"
+    },
+    {
+      "full_name": "andyreagan/proofwiki-node-prediction",
+      "license": null
+    },
+    {
+      "full_name": "EsotericSquishyy/ProofWikiScraper",
+      "license": null
+    }
+  ]
+}
