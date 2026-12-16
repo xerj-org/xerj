@@ -1,9 +1,9 @@
 {
- "corpus": "ecnivslabs--olive",
+ "corpus": "ecnivs--olive-lang",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on programming-language, olive, aot queries this for how ecnivslabs/olive implements it: The Dream Programming Language (selected work: std_lib)",
+ "domain": "an agent working on programming-language, olive, aot queries this for how ecnivs/olive-lang implements it: The Dream Programming Language (selected work: std_lib)",
  "repos": [
   {
    "repo": "olive",

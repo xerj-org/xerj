@@ -8,15 +8,15 @@
   {
    "repo": "sdd-flow",
    "url": "https://github.com/nushey/sdd-flow",
-   "sha": "67b38cd515fb9c47fafed7fcabc3c220d39508ca",
-   "licence": "author's permission (LICENSE at pin 67b38cd515fb: NONE; repository: none)",
+   "sha": "806744e5b2b077075a1ffc7e9b740e34d0fbfe50",
+   "licence": "author's permission (LICENSE at pin 806744e5b2b0: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-31T22:52Z",
     "consent_receipt": "e2ef0f8be664",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T22:52Z (receipt e2ef0f8be664); pinned to the default-branch head. LICENSE at pin 67b38cd515fb: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T22:52Z (receipt e2ef0f8be664); pinned to the default-branch head. LICENSE at pin 806744e5b2b0: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]

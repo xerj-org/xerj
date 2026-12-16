@@ -1,9 +1,9 @@
 {
- "corpus": "irfanadwifangga--yt-to-mp3",
+ "corpus": "irfanadwifangga--kaseto",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Go queries this for how irfanadwifangga/yt-to-mp3 implements it: irfanadwifangga/yt-to-mp3 (Go) (selected work: web, internal/api)",
+ "shelf": "WEB",
+ "domain": "an agent working on desktop-app, ffmpeg, golang queries this for how irfanadwifangga/kaseto implements it: Kaseto: a free, local desktop app that saves YouTube videos as tagged MP3 or MP4. No cloud, no accounts (selected work: web, internal/api)",
  "repos": [
   {
    "repo": "yt-to-mp3",
