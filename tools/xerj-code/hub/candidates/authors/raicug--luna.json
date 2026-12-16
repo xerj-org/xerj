@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C++ queries this for how raicug/luna implements it: Luna is a C++20 binding library for embedding Luau without exposing the Luau C API to application code. Its public API owns the VM, register (selected work: src, tests, include)",
+ "domain": "an agent working on binding-library, lua, luau queries this for how raicug/luna implements it: Luna is a C++20 binding library for embedding Luau without exposing the Luau C API to application code. Its public API owns the VM, register (selected work: src, tests, include)",
  "repos": [
   {
    "repo": "luna",

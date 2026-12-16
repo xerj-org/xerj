@@ -8,15 +8,15 @@
   {
    "repo": "Pneuma",
    "url": "https://github.com/jchristn/Pneuma",
-   "sha": "9564d821aa43dc3f639ee9c7ffafab7ec12ac3b2",
-   "licence": "MIT (LICENSE file at pin 9564d821aa43, GitHub licence API 2026-11-18)",
+   "sha": "a95008d3d6ccf602d0e27cedb4366e093f8070d3",
+   "licence": "MIT (LICENSE file at pin a95008d3d6cc, GitHub licence API 2026-12-16)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:23Z",
     "consent_receipt": "f89189111a05",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:23Z (receipt f89189111a05); pinned to the default-branch head. LICENSE file at pin 9564d821aa43 detected as MIT by the GitHub licence API on 2026-11-18; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:23Z (receipt f89189111a05); pinned to the default-branch head. LICENSE file at pin a95008d3d6cc detected as MIT by the GitHub licence API on 2026-12-16; used under that licence with attribution."
    }
   }
  ]
