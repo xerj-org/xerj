@@ -2,8 +2,8 @@
  "corpus": "niteshben--resume-jd-matcher",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how NiteshBen/resume-jd-matcher implements it: Score how well a resume answers a job description: TF-IDF cosine + weighted required-skill coverage, with an actionable missing-skills repor (selected work: the project root, matcher, tests)",
+ "shelf": "AI",
+ "domain": "an agent working on nlp, python, resume queries this for how NiteshBen/resume-jd-matcher implements it: Score how well a resume answers a job description: TF-IDF cosine + weighted required-skill coverage, with an actionable missing-skills repor (selected work: the project root, matcher, tests)",
  "repos": [
   {
    "repo": "resume-jd-matcher",

@@ -8,15 +8,15 @@
   {
    "repo": "tylix",
    "url": "https://github.com/Mbiyrukzz/tylix",
-   "sha": "2f8f3505bbaaaf85ace06ad42c1e1e38a1f496d6",
-   "licence": "MIT (LICENSE file at pin 2f8f3505bbaa, GitHub licence API 2026-12-16)",
+   "sha": "1c73f8fec6920fefe01fff8b81622aefc3fa821e",
+   "licence": "MIT (LICENSE file at pin 1c73f8fec692, GitHub licence API 2026-12-16)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-02T16:12Z",
     "consent_receipt": "e077b6301121",
-    "note": "Inclusion consented by the commit author by email at 2026-12-02T16:12Z (receipt e077b6301121); selected commit 2f8f3505bbaa: \"Refactor code structure and optimize performance across multiple modules\". LICENSE file at pin 2f8f3505bbaa detected as MIT by the GitHub licence API on 2026-12-16; used under that licence with attribution. Pinned to head 2f8f3505bbaa (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-12-02T16:12Z (receipt e077b6301121); selected commit 1c73f8fec692: \"Refactor code structure and optimize performance across multiple modules\". LICENSE file at pin 1c73f8fec692 detected as MIT by the GitHub licence API on 2026-12-16; used under that licence with attribution. Pinned to head 1c73f8fec692 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
