@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Swift queries this for how PriNova/pi-os implements it: An OS-level AI layer for Windows & MacOS powered by pi (selected work: host-macos, node-harness, the project root)",
+ "domain": "an agent working on TypeScript queries this for how PriNova/pi-os implements it: An OS-level AI layer for Windows & MacOS powered by pi (selected work: host-macos, node-harness, the project root)",
  "repos": [
   {
    "repo": "pi-os",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on adas, autonomous-driving, computer-vision queries this for how thippeswammy/ADAS-for-Indian-Road-Vehicle implements it: ADAS system for Indian road scenarios using YOLOv8-Seg for road segmentation, object detection, and instance segmentation, trained on divers (selected work: the project root, training, utils)",
+ "domain": "an agent working on adas, autonomous-driving, computer-vision queries this for how thippeswammy/ADAS-for-Indian-Road-Vehicle implements it: Drivable road segmentation for Indian roads with a fine-tuned YOLOv8l-Seg model in Python: SAM2-labelled dashcam dataset tools, IDD conversi (selected work: the project root, training, utils)",
  "repos": [
   {
    "repo": "ADAS-for-Indian-Road-Vehicle",

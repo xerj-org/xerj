@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Kotlin queries this for how qvostedev/QTalk implements it: qvostedev/QTalk (Kotlin) (selected work: shared, scripts, desktopApp)",
+ "domain": "an agent working on compose-multiplatform, desktop, kotlin queries this for how qvostedev/QTalk implements it: Clean, open-source SIP client powered by Kotlin Multiplatform and liblinphone (selected work: shared, scripts, desktopApp)",
  "repos": [
   {
    "repo": "QTalk",
