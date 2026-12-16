@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on C++ queries this for how caos-obliquo/tboi-recomp implements it: Clean-room C++17 engine for The Binding of Isaac: Rebirth/Repentance. Reads your own Steam install at runtime; ships no game assets. Mobile- (selected work: src/api, tests, include)",
+ "domain": "an agent working on C++ queries this for how caos-obliquo/tboi-recomp implements it: Clean-room C++17 engine for The Binding of Isaac: Rebirth/Repentance. Reads your own Steam install at runtime; ships no game assets. Linux-x (selected work: src/api, tests, include)",
  "repos": [
   {
    "repo": "tboi-recomp",

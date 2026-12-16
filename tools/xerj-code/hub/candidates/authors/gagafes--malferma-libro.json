@@ -2,7 +2,7 @@
  "corpus": "gagafes--malferma-libro",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
+ "shelf": "WRITE",
  "domain": "an agent working on debian, epub, epub-reader queries this for how gagafes/malferma-libro implements it: Free and open-source desktop ebook reader with a local library and support for OPDS catalogs (selected work: src/malferma_libro, tests)",
  "repos": [
   {
