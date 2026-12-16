@@ -8,15 +8,15 @@
   {
    "repo": "llm-shared",
    "url": "https://github.com/VonC/llm-shared",
-   "sha": "7dfdb43453ef0df35635af58c049311253434592",
-   "licence": "MIT (LICENSE file at pin 7dfdb43453ef, GitHub licence API 2026-12-16)",
+   "sha": "ba485a92f141637cc986c30911ba033460cb9dfe",
+   "licence": "MIT (LICENSE file at pin ba485a92f141, GitHub licence API 2026-12-16)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-26T13:51Z",
     "consent_receipt": "76a8e4e12def",
-    "note": "Inclusion consented by the commit author by email at 2026-10-26T13:51Z (receipt 76a8e4e12def); selected commit 7dfdb43453ef: \"docs(resume): recap the previous session\". LICENSE file at pin 7dfdb43453ef detected as MIT by the GitHub licence API on 2026-12-16; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-26T13:51Z (receipt 76a8e4e12def); selected commit ba485a92f141: \"fix(questions): keep explanations with choices\". LICENSE file at pin ba485a92f141 detected as MIT by the GitHub licence API on 2026-12-16; used under that licence with attribution."
    }
   }
  ]

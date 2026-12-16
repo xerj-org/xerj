@@ -8,15 +8,15 @@
   {
    "repo": "def-controller-auto",
    "url": "https://github.com/PieroFra/def-controller-auto",
-   "sha": "f2c770dba9aafd04eda7de188098048824adb915",
-   "licence": "GPL-3.0 (LICENSE file at pin f2c770dba9aa, GitHub licence API 2026-12-15)",
+   "sha": "edc180a236d4f4636c5bb5ea1a019f50d06b3ac9",
+   "licence": "GPL-3.0 (LICENSE file at pin edc180a236d4, GitHub licence API 2026-12-16)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-29T09:25Z",
     "consent_receipt": "2ef429ef0500",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T09:25Z (receipt 2ef429ef0500); pinned to the default-branch head. LICENSE file at pin f2c770dba9aa detected as GPL-3.0 by the GitHub licence API on 2026-12-15; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T09:25Z (receipt 2ef429ef0500); pinned to the default-branch head. LICENSE file at pin edc180a236d4 detected as GPL-3.0 by the GitHub licence API on 2026-12-16; used under that licence with attribution."
    }
   }
  ]
