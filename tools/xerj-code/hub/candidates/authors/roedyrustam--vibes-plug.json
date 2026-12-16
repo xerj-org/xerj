@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on antigravity, ai-agents, developer-tools queries this for how roedyrustam/vibes-plug implements it: Universal AI Agent Swarm & MCP plugin with 183 executable skills & 9 subagents for Antigravity, Claude Code, Cursor, Windsurf & Codex. Anti- (selected work: scripts, the project root, bin)",
+ "domain": "an agent working on antigravity, ai-agents, developer-tools queries this for how roedyrustam/vibes-plug implements it: Deterministic AI engineering guardrails, 30 executable verifiers, structural AST checks, and lazy-loaded MCP server for Antigravity, Cursor, (selected work: scripts, the project root, bin)",
  "repos": [
   {
    "repo": "vibes-plug",

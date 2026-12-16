@@ -1,9 +1,9 @@
 {
- "corpus": "itzhunggisagoner--gdsaveeditor",
+ "corpus": "hunggisagoner--gdsaveeditor",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on gd, geometry-dash, html-css-javascript queries this for how itzhunggisagoner/GDSaveEditor implements it: A Geometry Dash save editor (selected work: the project root)",
+ "domain": "an agent working on gd, geometry-dash, html-css-javascript queries this for how hunggisagoner/GDSaveEditor implements it: A Geometry Dash save editor (selected work: the project root)",
  "repos": [
   {
    "repo": "GDSaveEditor",
