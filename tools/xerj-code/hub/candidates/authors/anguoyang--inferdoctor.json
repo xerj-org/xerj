@@ -8,15 +8,15 @@
   {
    "repo": "inferdoctor",
    "url": "https://github.com/anguoyang/inferdoctor",
-   "sha": "aa417fc953f6c16c4b0af62683fd33505f47fbfe",
-   "licence": "Apache-2.0 (LICENSE file at pin aa417fc953f6, GitHub licence API 2026-12-16)",
+   "sha": "411c898475acdbf903f4e4c912fe00c5b52a5015",
+   "licence": "Apache-2.0 (LICENSE file at pin 411c898475ac, GitHub licence API 2026-12-16)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T23:23Z",
     "consent_receipt": "8362e22a9886",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T23:23Z (receipt 8362e22a9886); pinned to the default-branch head. LICENSE file at pin aa417fc953f6 detected as Apache-2.0 by the GitHub licence API on 2026-12-16; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T23:23Z (receipt 8362e22a9886); pinned to the default-branch head. LICENSE file at pin 411c898475ac detected as Apache-2.0 by the GitHub licence API on 2026-12-16; used under that licence with attribution."
    }
   }
  ]

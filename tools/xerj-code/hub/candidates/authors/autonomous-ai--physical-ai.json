@@ -1,9 +1,9 @@
 {
- "corpus": "autonomous-ai--lampos",
+ "corpus": "autonomous-ai--physical-ai",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, openclaw, physical-ai queries this for how autonomous-ai/lampOS implements it: What is it like to be alive? (selected work: hal, robots)",
+ "domain": "an agent working on ai-agents, openclaw, physical-ai queries this for how autonomous-ai/physical-ai implements it: The \"Android\" for physical AI agents. An open-source OS that gives Claude Code, Codex, Hermes and other AI agents eyes, ears, a voice and a  (selected work: hal, robots)",
  "repos": [
   {
    "repo": "lampOS",
