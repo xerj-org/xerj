@@ -8,15 +8,15 @@
   {
    "repo": "spunto",
    "url": "https://github.com/vitofico/spunto",
-   "sha": "9e4129e51306b29a8c6a2742460bb8ed209a8497",
-   "licence": "AGPL-3.0 (LICENSE file at pin 9e4129e51306, GitHub licence API 2026-12-16)",
+   "sha": "0cd47ff06a1c4c6e1cc4e9167aa5c90dbe5ea15f",
+   "licence": "AGPL-3.0 (LICENSE file at pin 0cd47ff06a1c, GitHub licence API 2026-12-16)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-24T10:44Z",
     "consent_receipt": "5e895bdd3d56",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-24T10:44Z (receipt 5e895bdd3d56); pinned to the default-branch head. LICENSE file at pin 9e4129e51306 detected as AGPL-3.0 by the GitHub licence API on 2026-12-16; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-24T10:44Z (receipt 5e895bdd3d56); pinned to the default-branch head. LICENSE file at pin 0cd47ff06a1c detected as AGPL-3.0 by the GitHub licence API on 2026-12-16; used under that licence with attribution."
    }
   }
  ]

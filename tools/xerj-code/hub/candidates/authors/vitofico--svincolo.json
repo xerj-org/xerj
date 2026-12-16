@@ -8,15 +8,15 @@
   {
    "repo": "svincolo",
    "url": "https://github.com/vitofico/svincolo",
-   "sha": "9bbea383c81a9e3beb66f68ab699d4ff253051c6",
-   "licence": "Apache-2.0 (LICENSE file at pin 9bbea383c81a, GitHub licence API 2026-12-12)",
+   "sha": "8d9cd0ab730c16a024340d5401f1558f1aac6a72",
+   "licence": "Apache-2.0 (LICENSE file at pin 8d9cd0ab730c, GitHub licence API 2026-12-16)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-24T10:44Z",
     "consent_receipt": "519e68e229f9",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-24T10:44Z (receipt 519e68e229f9); pinned to the default-branch head. LICENSE file at pin 9bbea383c81a detected as Apache-2.0 by the GitHub licence API on 2026-12-12; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-24T10:44Z (receipt 519e68e229f9); pinned to the default-branch head. LICENSE file at pin 8d9cd0ab730c detected as Apache-2.0 by the GitHub licence API on 2026-12-16; used under that licence with attribution."
    }
   }
  ]

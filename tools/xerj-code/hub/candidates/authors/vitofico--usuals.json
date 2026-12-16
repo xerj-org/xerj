@@ -8,15 +8,15 @@
   {
    "repo": "usuals",
    "url": "https://github.com/vitofico/usuals",
-   "sha": "b9c1545abfbff5a8e578ff73aaae238cafadb9a6",
-   "licence": "Apache-2.0 (LICENSE file at pin b9c1545abfbf, GitHub licence API 2026-12-14)",
+   "sha": "bac585f9fb041d92e715be352655c3047d4facbf",
+   "licence": "Apache-2.0 (LICENSE file at pin bac585f9fb04, GitHub licence API 2026-12-16)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-24T10:44Z",
     "consent_receipt": "24a4af9b60db",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-24T10:44Z (receipt 24a4af9b60db); pinned to the default-branch head. LICENSE file at pin b9c1545abfbf detected as Apache-2.0 by the GitHub licence API on 2026-12-14; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-24T10:44Z (receipt 24a4af9b60db); pinned to the default-branch head. LICENSE file at pin bac585f9fb04 detected as Apache-2.0 by the GitHub licence API on 2026-12-16; used under that licence with attribution."
    }
   }
  ]
