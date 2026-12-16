@@ -1,9 +1,9 @@
 {
- "corpus": "dinger-jc--deubaso-composifity",
+ "corpus": "vakkydex-jc--deubaso-composifity",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on beautifulsoup4, curl-cffi, desktop-app queries this for how Dinger-JC/Deubaso-Composifity implements it: Modern app for downloading videos from 18+ websites. Downloads videos and previews in the best quality (selected work: main)",
+ "domain": "an agent working on beautifulsoup4, curl-cffi, desktop-app queries this for how Vakkydex-JC/Deubaso-Composifity implements it: Modern app for downloading videos from 18+ websites. Downloads videos and previews in the best quality (selected work: main)",
  "repos": [
   {
    "repo": "Deubaso-Composifity",

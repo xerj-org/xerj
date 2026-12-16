@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on telegram, aiogram, docker queries this for how antlis/tg-media-bot implements it: Telegram media downloader bot \u2014 yt-dlp powered, 1000+ sites plus a headless-browser fallback for JS-only players, tagged MP3 / inline-playab (selected work: packaging, the project root)",
+ "domain": "an agent working on telegram, docker, ffmpeg queries this for how antlis/tg-media-bot implements it: Self-hosted Rust Telegram media downloader bot \u2014 yt-dlp + ffmpeg, 1000+ sites, quality picker, smart cache, and uploads up to 2 GB per messa (selected work: packaging, the project root)",
  "repos": [
   {
    "repo": "tg-media-bot",

@@ -8,15 +8,15 @@
   {
    "repo": "GLD.SerializerBenchmark",
    "url": "https://github.com/leo-gan/GLD.SerializerBenchmark",
-   "sha": "079db8f6c80aa09eff13b899bb4565a24a2701d1",
-   "licence": "MIT (LICENSE file at pin 079db8f6c80a, GitHub licence API 2026-12-12)",
+   "sha": "f4ed56aff9eeee7e926672c903d53d63498a9a87",
+   "licence": "MIT (LICENSE file at pin f4ed56aff9ee, GitHub licence API 2026-12-16)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-05T23:52Z",
     "consent_receipt": "5a5386deb175",
-    "note": "Inclusion consented by the commit author by email at 2026-10-05T23:52Z (receipt 5a5386deb175); selected commit 079db8f6c80a: \"Rename the Mojo Arrow and Parquet rows to gld- names (#343)\". LICENSE file at pin 079db8f6c80a detected as MIT by the GitHub licence API on 2026-12-12; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-05T23:52Z (receipt 5a5386deb175); selected commit f4ed56aff9ee: \"Add a msgspec-object row for default Struct JSON (#346)\". LICENSE file at pin f4ed56aff9ee detected as MIT by the GitHub licence API on 2026-12-16; used under that licence with attribution."
    }
   }
  ]
