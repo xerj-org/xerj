@@ -8,15 +8,15 @@
   {
    "repo": "Chess_analyzer",
    "url": "https://github.com/imutkarsht/Chess_analyzer",
-   "sha": "febfc71da928057074df9cbd9562e148e035488a",
-   "licence": "GPL-3.0 (LICENSE file at pin febfc71da928, GitHub licence API 2026-12-15)",
+   "sha": "76ed1f2d0f4ceb1e172fc44798183f476cf279fc",
+   "licence": "GPL-3.0 (LICENSE file at pin 76ed1f2d0f4c, GitHub licence API 2026-12-16)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-07T01:20Z",
     "consent_receipt": "d68582defba9",
-    "note": "Inclusion consented by the commit author by email at 2026-11-07T01:20Z (receipt d68582defba9); selected commit febfc71da928: \"refactor(accuracy): rewrite accuracy maths as an original implementation\". LICENSE file at pin febfc71da928 detected as GPL-3.0 by the GitHub licence API on 2026-12-15; used under that licence with attribution. Pinned to head febfc71da928 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
+    "note": "Inclusion consented by the commit author by email at 2026-11-07T01:20Z (receipt d68582defba9); selected commit 76ed1f2d0f4c: \"refactor(accuracy): rewrite accuracy maths as an original implementation\". LICENSE file at pin 76ed1f2d0f4c detected as GPL-3.0 by the GitHub licence API on 2026-12-16; used under that licence with attribution. Pinned to head 76ed1f2d0f4c (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
    }
   }
  ]
