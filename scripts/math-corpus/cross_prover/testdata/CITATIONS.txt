@@ -1,0 +1,32 @@
+Verbatim excerpts used by parser tests. Not a catalog.
+
+Additive_Sharing.excerpt.thy
+  lines 1-120 of thys/ABY3_Protocols/Additive_Sharing.thy
+  https://github.com/isabelle-prover/mirror-afp-devel
+  commit e2e37a66b8c2ca03e7e21f5ffe4977b99d6789c7
+
+poly.excerpt.v
+  lines 141-190 of algebra/poly.v
+  https://github.com/math-comp/math-comp
+  commit b0a4d18183f8f828628b8eafe51a6cf5be7ba024
+
+sqrt.ml
+  100/sqrt.ml
+  https://github.com/jrh13/hol-light
+  commit 1cd947168aa4164279ad6df366f02501686c557d
+
+series_4.abs
+tarski.abs
+  https://mizar.uwb.edu.pl/version/current/abstr/
+  fetched 2026-12-01 with the MML 5.106.1517 abstract set
+
+algebra.Make.excerpt
+  the poly.v line, the algebraic_hierarchy/ssralg.v line, and the -R line
+  from algebra/Make at the math-comp commit above
+
+sqrt2irr.excerpt.mm
+  comment and statement copied from set.mm
+  commit 375406b6c859e43c08cb631d3c1e53d9ba4dbc77
+  blob 3ec4e16fd01f08f8cb1f60306eb702e6f1e2f4cf
+  The proof after $= is not the original proof; it is closed with "xx $."
+  so the fixture only exercises label, comment, and statement extraction.

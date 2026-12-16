@@ -1,0 +1,61 @@
+{
+  "fetched_on": "2026-12-01",
+  "isabelle_afp": {
+    "upstream": "https://foss.heptapod.net/isa-afp/afp-devel",
+    "fetched_from": "https://github.com/isabelle-prover/mirror-afp-devel",
+    "git_ref": "master",
+    "commit": "e2e37a66b8c2ca03e7e21f5ffe4977b99d6789c7",
+    "commit_date": "2026-11-30T21:50:10Z",
+    "codeload_tarball_sha256": "f53e440ad07e661c80b37f7a594f11ec08e956db5975ebfc174f11d2738e1097",
+    "heptapod_commit_same_instant": {
+      "id": "43ef7780c3f9fec04ce43a4f17735261da097130",
+      "committed_date": "2026-11-30T22:50:10.000+01:00",
+      "title": "merged",
+      "note": "Same title and same UTC instant as the GitHub mirror commit. The parsed bytes are the GitHub codeload tarball. The Heptapod tree was not byte-compared to that tarball."
+    }
+  },
+  "metamath": {
+    "fetched_from": "https://github.com/metamath/set.mm",
+    "git_ref": "develop",
+    "commit": "375406b6c859e43c08cb631d3c1e53d9ba4dbc77",
+    "commit_date": "2026-12-01T02:07:10Z",
+    "set_mm_git_blob": "3ec4e16fd01f08f8cb1f60306eb702e6f1e2f4cf",
+    "set_mm_sha256": "149886288a6675a26e82012d4f786473e4e55a28284d918c3ac2dd35f434e24c",
+    "set_mm_bytes": 52110849
+  },
+  "mathcomp": {
+    "fetched_from": "https://github.com/math-comp/math-comp",
+    "git_ref": "master",
+    "commit": "b0a4d18183f8f828628b8eafe51a6cf5be7ba024",
+    "commit_date": "2026-11-27T10:37:14Z"
+  },
+  "hol_light": {
+    "fetched_from": "https://github.com/jrh13/hol-light",
+    "git_ref": "master",
+    "commit": "1cd947168aa4164279ad6df366f02501686c557d",
+    "commit_date": "2026-11-26T18:17:10Z"
+  },
+  "coq_100": {
+    "fetched_from": "https://github.com/rocq-community/coq-100-theorems",
+    "also_known_as": "https://github.com/coq-community/coq-100-theorems",
+    "git_ref": "master",
+    "commit": "dc10c8802b853ebc9c15a0b4bf2effe94ffff9b6",
+    "commit_date": "2025-11-26T10:34:36Z",
+    "note": "The coq-community/coq-100-theorems URL currently resolves to rocq-community/coq-100-theorems."
+  },
+  "wiedijk": {
+    "url": "https://www.cs.ru.nl/~freek/100/",
+    "hol_url": "https://www.cs.ru.nl/~freek/100/hol.html"
+  },
+  "mizar": {
+    "abstracts": "https://mizar.uwb.edu.pl/version/current/abstr/",
+    "article_list": "https://mizar.uwb.edu.pl/version/current/mml.lar",
+    "home": "https://mizar.uwb.edu.pl/"
+  },
+  "lean_100": {
+    "url": "https://leanprover-community.github.io/100.html"
+  },
+  "rocq_100_page": {
+    "url": "https://madiot.fr/rocq100/"
+  }
+}
