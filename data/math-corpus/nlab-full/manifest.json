@@ -1,0 +1,111 @@
+{
+  "cross_link_count": 493793,
+  "cross_link_count_before_cap": 499766,
+  "duplicate_ids_disambiguated": 0,
+  "excerpt_chars": 420,
+  "extracted_named_result_count": 17485,
+  "files_seen": 20821,
+  "licence": "none-stated",
+  "licence_note": "ncatlab/nlab-content publishes no LICENSE file (GitHub license field is null). The nLab home page says there is no consensus on a formal licence. Each record stores a capped plain-text lead from that mirror, not the full page.",
+  "link_cap_per_page": 400,
+  "msc_catalog_sha256": "f7c889354c202551fe01f89bad2ae95ccadec4c57ac1f6f9de38bbd658d3c78c",
+  "msc_catalog_url": "https://msc2020.org/MSC_2020.csv",
+  "msc_guess_count": 266,
+  "page_count": 20821,
+  "pages_with_theorem_or_prop": 2972,
+  "shards": [
+    {
+      "bytes": 607424,
+      "cross_links": 45835,
+      "file": "shards/nlab-000.jsonl.gz",
+      "named_results": 1441,
+      "pages": 2000,
+      "sha256": "b381d775a3cee54a427c5fb782f1b966d1ddefc5fba6c9322c321f8802c08552"
+    },
+    {
+      "bytes": 539878,
+      "cross_links": 33227,
+      "file": "shards/nlab-001.jsonl.gz",
+      "named_results": 818,
+      "pages": 2000,
+      "sha256": "90d65772312e46b60834fe18df745c11a871f5bf4f559ec219727fef568027af"
+    },
+    {
+      "bytes": 551887,
+      "cross_links": 34531,
+      "file": "shards/nlab-002.jsonl.gz",
+      "named_results": 1215,
+      "pages": 2000,
+      "sha256": "b6b4aca9a63addaa3f14503c3888472256a7ae94c0881869ea6310a304d45f9c"
+    },
+    {
+      "bytes": 518018,
+      "cross_links": 29456,
+      "file": "shards/nlab-003.jsonl.gz",
+      "named_results": 678,
+      "pages": 2000,
+      "sha256": "c221297e595535c56eec3845ca101d6248e324f54ba0e8508880f2a1e4c7d31c"
+    },
+    {
+      "bytes": 526296,
+      "cross_links": 29886,
+      "file": "shards/nlab-004.jsonl.gz",
+      "named_results": 763,
+      "pages": 2000,
+      "sha256": "be5d8df48cba307494c5d42a550136634abb1b1e03a7dde6625369cab895c277"
+    },
+    {
+      "bytes": 635607,
+      "cross_links": 51328,
+      "file": "shards/nlab-005.jsonl.gz",
+      "named_results": 1962,
+      "pages": 2000,
+      "sha256": "072aa874d3b53128c88b4fd697dfce5d9ff46329523ca3f82b9fe5d0f29b370d"
+    },
+    {
+      "bytes": 598740,
+      "cross_links": 51492,
+      "file": "shards/nlab-006.jsonl.gz",
+      "named_results": 1920,
+      "pages": 2000,
+      "sha256": "6834a851c827859833607924d71075c22aa74f5142052caf19b5681730b2b555"
+    },
+    {
+      "bytes": 743149,
+      "cross_links": 70866,
+      "file": "shards/nlab-007.jsonl.gz",
+      "named_results": 3044,
+      "pages": 2000,
+      "sha256": "7c10ba3f30adf0068c19a8c5e514d8f5b069ed0b9c7dbf4340305de7aff0020a"
+    },
+    {
+      "bytes": 668942,
+      "cross_links": 58462,
+      "file": "shards/nlab-008.jsonl.gz",
+      "named_results": 2361,
+      "pages": 2000,
+      "sha256": "3af83bc45fdffd212e52c17e094abb56e2ea7afc707c4279a6834a1d98fcc9fb"
+    },
+    {
+      "bytes": 701238,
+      "cross_links": 62791,
+      "file": "shards/nlab-009.jsonl.gz",
+      "named_results": 2386,
+      "pages": 2000,
+      "sha256": "d6913a69561d99678158e7bba942141d0932d015978680e0a477a7b75394d043"
+    },
+    {
+      "bytes": 295264,
+      "cross_links": 25919,
+      "file": "shards/nlab-010.jsonl.gz",
+      "named_results": 897,
+      "pages": 821,
+      "sha256": "de2d8ab23b805026b443dc73f1d920eb91b6d2f2a1b00e70fb5e4d388617348e"
+    }
+  ],
+  "skipped_empty_title": [],
+  "source_commit": "f7cdb64eafdabc8fa38ea6d2224492e1c0aa4ea7",
+  "source_commit_date": "2026-12-01T01:05:44+00:00",
+  "source_commit_message": "Revision ID: 237089\nUpdate date: 2026-11-30 19:53:28+00:00\nPage name: Yang-Mills mass gap",
+  "source_repo": "https://github.com/ncatlab/nlab-content"
+}

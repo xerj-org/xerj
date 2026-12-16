@@ -1,0 +1,65 @@
+{
+  "candidate_links": 41367,
+  "candidate_records": 11187,
+  "citation_features": "off",
+  "decl_count": 248877,
+  "formalized_records": 681,
+  "ground_truth_names_missing_from_index": 81,
+  "ground_truth_relevant_names": 946,
+  "mathlib_commit": "02a839bc624a28155c9f37ede1e7945c955633f4",
+  "mathlib_indexed": true,
+  "metrics": {
+    "full_primary": {
+      "pairs": 299,
+      "precision_at_1": 0.4080267558528428,
+      "precision_at_5": 0.13979933110367893,
+      "recall_at_5": 0.584113712374582,
+      "relevant_in_top1": 122,
+      "relevant_in_top5": 209
+    },
+    "full_stacks": {
+      "pairs": 382,
+      "precision_at_1": 0.18324607329842932,
+      "precision_at_5": 0.07696335078534032,
+      "recall_at_5": 0.2862939416604338,
+      "relevant_in_top1": 70,
+      "relevant_in_top5": 147
+    },
+    "held_out_primary": {
+      "pairs": 153,
+      "precision_at_1": 0.4117647058823529,
+      "precision_at_5": 0.1411764705882353,
+      "recall_at_5": 0.5826797385620915,
+      "relevant_in_top1": 63,
+      "relevant_in_top5": 108
+    },
+    "held_out_stacks": {
+      "pairs": 192,
+      "precision_at_1": 0.19270833333333334,
+      "precision_at_5": 0.07604166666666666,
+      "recall_at_5": 0.2894097222222222,
+      "relevant_in_top1": 37,
+      "relevant_in_top5": 73
+    }
+  },
+  "precision_at_1": 0.4117647058823529,
+  "precision_at_5": 0.1411764705882353,
+  "primary_catalogs": [
+    "100-theorems",
+    "wikidata"
+  ],
+  "primary_definition": "Held-out half of formalized 100-theorems and Wikidata exact-ID pairs. Held out when sha256(literature_id)[0] is odd. Precision@k = |relevant \u2229 top k| / k. Recall@5 = |relevant \u2229 top 5| / |relevant|. Macro-averaged. Citation and exact-id attributes are not features.",
+  "recall_at_5": 0.5826797385620915,
+  "sqlite": "3.45.1",
+  "threshold": 22.0,
+  "weights": {
+    "alias_exact": 80.0,
+    "bm25_doc": 8.0,
+    "bm25_name": 8.0,
+    "citation": 30.0,
+    "doc_coverage": 12.0,
+    "name_coverage": 25.0,
+    "name_exact": 100.0,
+    "title_phrase": 40.0
+  }
+}

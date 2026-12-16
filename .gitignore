@@ -190,6 +190,10 @@ __pycache__/
 # would silently drop this file and nothing would say so.
 !scripts/seo/README.md
 
+# Re-include: the math-corpus ingest and informal-to-Lean matcher notes.
+# The blanket *.md rule above would drop scripts/math-corpus/README.md.
+!scripts/math-corpus/**/*.md
+
 # sitemap.xml is a deploy artifact, not a source file: `Deploy site (Cloudflare
 # Pages)` runs `gen_sitemap.py --write` on a full checkout and uploads it with
 # the rest of landing/. Keeping it in git meant every landing edit that forgot
