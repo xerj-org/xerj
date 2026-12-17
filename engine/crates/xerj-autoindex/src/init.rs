@@ -1524,6 +1524,18 @@ pub(crate) fn run_init_for_platforms(
     run_init_with_platforms(cwd, url, dry, true, platforms, &Notes::default())
 }
 
+/// Qwen Code marks a freshly registered MCP server "pending approval"
+/// (`qwen mcp list`), and holds this folder's project hooks to the same
+/// approval ("Project hooks in .qwen/settings.json were not loaded: they are
+/// not approved for this folder"). From a shell that only costs one command,
+/// but a **headless** run (`qwen -p …`) silently drops both — the model then
+/// reports "No tools found matching 'xerj_def xerj_search'" and nothing says
+/// why (#4001). The approve steps are Qwen's, not ours; the one thing init can
+/// do is name them where the registration is printed.
+const QWEN_APPROVE_HINT: &str = "  qwen     run `qwen mcp approve xerj` once, and open a qwen \
+     session in this folder to approve its hooks — headless Qwen drops an unapproved server and \
+     unapproved folder hooks without a warning";
+
 /// The writable core, separated from argv/cwd so tests drive it directly.
 /// `hub` is false in a build with no hub signing key: no pack can be verified
 /// there, so the hub teaching files (which teach `xerj "<question>"`) are not
@@ -1586,6 +1598,7 @@ pub(crate) fn run_init_with_platforms(
     }
     if cwd.join(".qwen").is_dir() || force(Platform::Qwen) {
         out.push(register_mcp(&cwd.join(".qwen/settings.json"), url, dry)?);
+        out.push(QWEN_APPROVE_HINT.to_string());
     }
     if cwd.join(".kiro").is_dir() || force(Platform::Kiro) {
         out.push(register_mcp(
@@ -2325,6 +2338,33 @@ mod tests {
         fs::create_dir(dry.path().join(".codex")).unwrap();
         run_init_in(dry.path(), "http://127.0.0.1:9200", true).unwrap();
         assert!(!dry.path().join(".codex/config.toml").exists());
+    }
+
+    /// #4001: Qwen Code marks a new MCP server pending **and** holds this
+    /// folder's project hooks (which init also writes) to the same approval;
+    /// a headless run drops both silently. The registration line must name
+    /// both approve steps. A project without `.qwen/` must not get that line.
+    #[test]
+    fn qwen_registration_names_the_approve_step() {
+        let bare = tmp();
+        let lines = run_init_in(bare.path(), "http://127.0.0.1:9200", false).unwrap();
+        assert!(
+            !lines.iter().any(|l| l.contains("qwen mcp approve xerj")),
+            "no .qwen/: {lines:?}"
+        );
+
+        let d = tmp();
+        fs::create_dir(d.path().join(".qwen")).unwrap();
+        let lines = run_init_in(d.path(), "http://127.0.0.1:9200", false).unwrap();
+        let hint = lines
+            .iter()
+            .find(|l| l.contains("qwen mcp approve xerj"))
+            .expect("the approve hint");
+        assert!(hint.contains("hooks"), "the hooks approval is missing: {hint}");
+        assert!(
+            has_report(&lines, "wrote", ".qwen/settings.json"),
+            "{lines:?}"
+        );
     }
 
     #[test]
