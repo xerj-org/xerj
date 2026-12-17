@@ -8,15 +8,15 @@
   {
    "repo": "chrome-devtools-mcp",
    "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
-   "sha": "6ed6207026479fd7eac79077205731e3525b2dba",
-   "licence": "BSD-3-Clause (LICENSE file at pin 6ed620702647, GitHub licence API 2026-12-17)",
+   "sha": "88feb9b5e4b9695dc003f5aa93160b9d914ee1db",
+   "licence": "BSD-3-Clause (LICENSE file at pin 88feb9b5e4b9, GitHub licence API 2026-12-17)",
    "review": {
     "spdx": "BSD-3-Clause",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-20T19:05Z",
     "consent_receipt": "cc37c230d972",
-    "note": "Inclusion consented by the commit author by email at 2026-10-20T19:05Z (receipt cc37c230d972); selected commit 6ed620702647: \"fix(console): describe Map, Set,  function, DOM node, symbol and cycl\u2026\". LICENSE file at pin 6ed620702647 detected as BSD-3-Clause by the GitHub licence API on 2026-12-17; used under that licence with attribution. Pinned to head 6ed620702647 (contains the selected commit): the LICENSE at the selected commit was Apache-2.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @ChromeDevTools, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-20T19:05Z (receipt cc37c230d972); selected commit 88feb9b5e4b9: \"fix(console): describe Map, Set,  function, DOM node, symbol and cycl\u2026\". LICENSE file at pin 88feb9b5e4b9 detected as BSD-3-Clause by the GitHub licence API on 2026-12-17; used under that licence with attribution. Pinned to head 88feb9b5e4b9 (contains the selected commit): the LICENSE at the selected commit was Apache-2.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @ChromeDevTools, who has not added it."
    },
    "paths": [
     "src/formatters",

@@ -8,15 +8,15 @@
   {
    "repo": "dsh-go-mac",
    "url": "https://github.com/BillWGong/dsh-go-mac",
-   "sha": "2ce6da5584e229c5bfecb841c95ed60dafd9fefc",
-   "licence": "AGPL-3.0 (LICENSE file at pin 2ce6da5584e2, GitHub licence API 2026-12-15)",
+   "sha": "1b33c6d590a5f6c6d46c945317029c5fb08f527e",
+   "licence": "AGPL-3.0 (LICENSE file at pin 1b33c6d590a5, GitHub licence API 2026-12-17)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-01T04:03Z",
     "consent_receipt": "53293d9f718d",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T04:03Z (receipt 53293d9f718d); pinned to the default-branch head. LICENSE file at pin 2ce6da5584e2 detected as AGPL-3.0 by the GitHub licence API on 2026-12-15; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T04:03Z (receipt 53293d9f718d); pinned to the default-branch head. LICENSE file at pin 1b33c6d590a5 detected as AGPL-3.0 by the GitHub licence API on 2026-12-17; used under that licence with attribution."
    }
   }
  ]

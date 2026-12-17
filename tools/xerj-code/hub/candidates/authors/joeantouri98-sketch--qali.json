@@ -8,15 +8,15 @@
   {
    "repo": "LiNaK",
    "url": "https://github.com/joeantouri98-sketch/LiNaK",
-   "sha": "b9989d0b44028991e29494a683147b09a686ad22",
-   "licence": "GPL-3.0 (LICENSE file at pin b9989d0b4402, GitHub licence API 2026-12-17)",
+   "sha": "aa18a8fb6d35539315d82853a23529379165d137",
+   "licence": "GPL-3.0 (LICENSE file at pin aa18a8fb6d35, GitHub licence API 2026-12-17)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-26T06:10Z",
     "consent_receipt": "52ab47b97a7e",
-    "note": "Inclusion consented by the commit author by email at 2026-10-26T06:10Z (receipt 52ab47b97a7e); selected commit b9989d0b4402: \"Physics bugs fix 1\". LICENSE file at pin b9989d0b4402 detected as GPL-3.0 by the GitHub licence API on 2026-12-17; used under that licence with attribution. Pinned to head b9989d0b4402 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-26T06:10Z (receipt 52ab47b97a7e); selected commit aa18a8fb6d35: \"Physics bugs fix 1\". LICENSE file at pin aa18a8fb6d35 detected as GPL-3.0 by the GitHub licence API on 2026-12-17; used under that licence with attribution. Pinned to head aa18a8fb6d35 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

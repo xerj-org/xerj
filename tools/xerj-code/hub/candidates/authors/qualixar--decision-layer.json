@@ -1,9 +1,9 @@
 {
- "corpus": "qualixar--jev-decision-layer",
+ "corpus": "qualixar--decision-layer",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-routing, ai-agents, codex-plugin queries this for how qualixar/jev-decision-layer implements it: Open-source decision layer for AI agents. Typed task, tool, skill and review routing through TypeSafe Jev, with local policy gates and audit (selected work: plugins, tests)",
+ "domain": "an agent working on agent-routing, ai-agents, codex-plugin queries this for how qualixar/decision-layer implements it: Open-source decision layer for AI agents. Typed task, tool, skill and review routing through TypeSafe Jev, with local policy gates and audit (selected work: plugins, tests)",
  "repos": [
   {
    "repo": "jev-decision-layer",

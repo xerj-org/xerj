@@ -8,15 +8,15 @@
   {
    "repo": "omarchy-fedora",
    "url": "https://github.com/whelanh/omarchy-fedora",
-   "sha": "7655566933eb0d65454894779a85a538ebff3635",
-   "licence": "author's permission (LICENSE at pin 7655566933eb: NOASSERTION; repository: NOASSERTION)",
+   "sha": "33e2ea25c6912b8e7d808bfaacfafe1ad55e7d22",
+   "licence": "author's permission (LICENSE at pin 33e2ea25c691: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T20:49Z",
     "consent_receipt": "0fb173c71060",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T20:49Z (receipt 0fb173c71060); pinned to the default-branch head. LICENSE at pin 7655566933eb: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T20:49Z (receipt 0fb173c71060); pinned to the default-branch head. LICENSE at pin 33e2ea25c691: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

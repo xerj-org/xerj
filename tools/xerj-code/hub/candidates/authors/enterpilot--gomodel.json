@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on proxy, ai-gateway, anthropic queries this for how ENTERPILOT/GoModel implements it: AI gateway / AI control plane / AI proxy written in Go. Unified OpenAI-compatible and Anthropic-compatible API for OpenAI, Anthropic, Gemini (selected work: internal/anthropicapi)",
+ "domain": "an agent working on proxy, ai-gateway, anthropic queries this for how ENTERPILOT/GoModel implements it: AI gateway / proxy for your agents. Written in Go. Unified OpenAI-, Gemni-, and Anthropic-compatible API for OpenAI, Anthropic, Gemini, Spac (selected work: internal/anthropicapi)",
  "repos": [
   {
    "repo": "GoModel",

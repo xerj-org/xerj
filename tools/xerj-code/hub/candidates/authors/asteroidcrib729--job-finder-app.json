@@ -8,15 +8,15 @@
   {
    "repo": "job-finder-app",
    "url": "https://github.com/asteroidcrib729/job-finder-app",
-   "sha": "3f5b32f2f2c8c03f8df5b8087c37b1bfe3204d74",
-   "licence": "Apache-2.0 (LICENSE file at pin 3f5b32f2f2c8, GitHub licence API 2026-12-17)",
+   "sha": "376a90b50fafe6092f27e99d9c2ce401dd3aa05a",
+   "licence": "Apache-2.0 (LICENSE file at pin 376a90b50faf, GitHub licence API 2026-12-17)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T00:03Z",
     "consent_receipt": "b8ac16676407",
-    "note": "Inclusion consented by the commit author by email at 2026-10-28T00:03Z (receipt b8ac16676407); selected commit 3f5b32f2f2c8: \"feat: activate SerpApi with durable credit limits\". LICENSE file at pin 3f5b32f2f2c8 detected as Apache-2.0 by the GitHub licence API on 2026-12-17; used under that licence with attribution. Pinned to head 3f5b32f2f2c8 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-28T00:03Z (receipt b8ac16676407); selected commit 376a90b50faf: \"feat: activate SerpApi with durable credit limits\". LICENSE file at pin 376a90b50faf detected as Apache-2.0 by the GitHub licence API on 2026-12-17; used under that licence with attribution. Pinned to head 376a90b50faf (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
