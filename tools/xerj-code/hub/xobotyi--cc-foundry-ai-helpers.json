@@ -1,15 +1,15 @@
 {
   "corpus": "xobotyi--cc-foundry-ai-helpers",
-  "cloned_at": "2026-12-16T13:44:36Z",
+  "cloned_at": "2026-12-17T11:03:14Z",
   "own": true,
   "repos": [
     {
       "repo": "cc-foundry",
       "url": "https://github.com/xobotyi/cc-foundry.git",
       "licence": "NONE-FOUND",
-      "sha": "90457edee834aade1eba95afdbf32b981e062418",
+      "sha": "3962bc1fd9599e9e639ac1c429d061101debb638",
       "files": 36,
-      "bytes": 381194,
+      "bytes": 381196,
       "paths": [
         "plugins/ai-helpers/skills",
         "plugins/ai-helpers/output-styles"
@@ -18,8 +18,8 @@
         "spdx": "MIT",
         "use": "adapt-with-attribution",
         "by": "@xobotyi",
-        "at": "2026-12-16",
-        "note": "First-party code by the commit author. The repository LICENSE at pin 90457edee834 is byte-identical to the one reviewed at pin 5ff5eeacdcee (MIT, Copyright (c) 2026 Anton Zinovyev), and each plugin directory carries an identical copy. The xerj detector reports NONE-FOUND because no licence file sits inside the harvested paths. Pinned commit 90457edee834: \"[ai-helpers] bump to 2.4.0\"."
+        "at": "2026-12-17",
+        "note": "First-party code by the commit author. The repository LICENSE at pin 3962bc1fd959 is byte-identical to the one reviewed at pin 90457edee834 (MIT, Copyright (c) 2026 Anton Zinovyev), and each plugin directory carries an identical copy. The xerj detector reports NONE-FOUND because no licence file sits inside the harvested paths. Pinned commit 3962bc1fd959: \"[ai-helpers] bump to 2.4.1\"."
       }
     }
   ]
