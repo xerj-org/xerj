@@ -8,15 +8,15 @@
   {
    "repo": "scara-arm-calibration",
    "url": "https://github.com/lucasmkrx/scara-arm-calibration",
-   "sha": "88786b6d8340d07c09422d5f0bd7d6869bf5c08c",
-   "licence": "MIT (LICENSE file at pin 88786b6d8340, GitHub licence API 2026-12-17)",
+   "sha": "2e15ae254f347415ff0c521b2a5bb5f166bf74a2",
+   "licence": "MIT (LICENSE file at pin 2e15ae254f34, GitHub licence API 2026-12-17)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T21:20Z",
     "consent_receipt": "9f274b711e6b",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T21:20Z (receipt 9f274b711e6b); pinned to the default-branch head. LICENSE file at pin 88786b6d8340 detected as MIT by the GitHub licence API on 2026-12-17; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T21:20Z (receipt 9f274b711e6b); pinned to the default-branch head. LICENSE file at pin 2e15ae254f34 detected as MIT by the GitHub licence API on 2026-12-17; used under that licence with attribution."
    }
   }
  ]
