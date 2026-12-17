@@ -1,9 +1,9 @@
 {
- "corpus": "hpoenixf--open-etf-agent",
+ "corpus": "hpoenixf--fundlix",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agent, harness, harness-engineering queries this for how hpoenixf/open-etf-agent implements it: Build an ETF research agent, one working module at a time. Runnable code, bilingual deep dives, and a traceable 0\u21921 journey.\uff5c\u9010\u6a21\u5757\u6784\u5efa ETF \u6295\u7814 Ag (selected work: test, src, openspec)",
+ "domain": "an agent working on ai-agent, harness, harness-engineering queries this for how hpoenixf/fundlix implements it: Open-source research workspace for wealth management and investing. Trace reports back to their evidence. \uff5c \u9762\u5411\u8d22\u5bcc\u7ba1\u7406\u4e0e\u6295\u8d44\u7684\u5f00\u6e90\u7814\u7a76\u5de5\u4f5c\u53f0\uff0c\u62a5\u544a\u7ed3\u8bba\u53ef\u56de\u67e5\u539f\u59cb\u8bc1\u636e\u3002 (selected work: test, src, openspec)",
  "repos": [
   {
    "repo": "open-etf-agent",

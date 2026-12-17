@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on cli, forward-kinematics, inverse-kinematics queries this for how lucasmkrx/scara-arm-calibration implements it: SCARA arm calibration in Python. Fit link lengths, joint reference angles and base position from measured and target XY pairs using bounded ",
+ "domain": "an agent working on cli, forward-kinematics, inverse-kinematics queries this for how lucasmkrx/scara-arm-calibration implements it: SCARA arm calibration in Python by Lucas Marques. Fit link lengths, joint reference angles and base position from measured and target XY pai",
  "repos": [
   {
    "repo": "scara-arm-calibration",
    "url": "https://github.com/lucasmkrx/scara-arm-calibration",
-   "sha": "33a83dcba35074dcd7213004b265c2ead20fe12f",
-   "licence": "MIT (LICENSE file at pin 33a83dcba350, GitHub licence API 2026-10-28)",
+   "sha": "88786b6d8340d07c09422d5f0bd7d6869bf5c08c",
+   "licence": "MIT (LICENSE file at pin 88786b6d8340, GitHub licence API 2026-12-17)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T21:20Z",
     "consent_receipt": "9f274b711e6b",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T21:20Z (receipt 9f274b711e6b); pinned to the default-branch head. LICENSE file at pin 33a83dcba350 detected as MIT by the GitHub licence API on 2026-10-28; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T21:20Z (receipt 9f274b711e6b); pinned to the default-branch head. LICENSE file at pin 88786b6d8340 detected as MIT by the GitHub licence API on 2026-12-17; used under that licence with attribution."
    }
   }
  ]

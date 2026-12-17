@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on claude-code, codex, cursor queries this for how vshulcz/deja-vu implements it: Zero-cloud local memory for 53 coding agents. Indexes session logs on disk, 590-token MCP schema, sub-ms search (selected work: internal/sources, cmd/deja, codebuddy-plugin)",
+ "domain": "an agent working on claude-code, codex, cursor queries this for how vshulcz/deja-vu implements it: Zero-cloud local memory for Claude Code, Codex, Cursor, OpenCode, Gemini CLI (+50 more). Indexes session logs on disk, local MCP server, sub (selected work: internal/sources, cmd/deja, codebuddy-plugin)",
  "repos": [
   {
    "repo": "deja-vu",
