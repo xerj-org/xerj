@@ -8,15 +8,15 @@
   {
    "repo": "continuous-emotional-substrate",
    "url": "https://github.com/AaronGrace978/continuous-emotional-substrate",
-   "sha": "fc3fedcbee22e504a0b6773fc8d40b246777770e",
-   "licence": "GPL-3.0 (LICENSE file at pin fc3fedcbee22, GitHub licence API 2026-12-17)",
+   "sha": "b6cdfc0ca2f42868a546a3a4daf16d489a03a964",
+   "licence": "GPL-3.0 (LICENSE file at pin b6cdfc0ca2f4, GitHub licence API 2026-12-17)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-26T20:38Z",
     "consent_receipt": "811a7569fe73",
-    "note": "Inclusion consented by the commit author by email at 2026-10-26T20:38Z (receipt 811a7569fe73); selected commit fc3fedcbee22: \"Tiered vector memory: SQLite hot/cold store, MiniLM semantic recall, \u2026\". LICENSE file at pin fc3fedcbee22 detected as GPL-3.0 by the GitHub licence API on 2026-12-17; used under that licence with attribution. Pinned to head fc3fedcbee22 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-26T20:38Z (receipt 811a7569fe73); selected commit b6cdfc0ca2f4: \"Tiered vector memory: SQLite hot/cold store, MiniLM semantic recall, \u2026\". LICENSE file at pin b6cdfc0ca2f4 detected as GPL-3.0 by the GitHub licence API on 2026-12-17; used under that licence with attribution. Pinned to head b6cdfc0ca2f4 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

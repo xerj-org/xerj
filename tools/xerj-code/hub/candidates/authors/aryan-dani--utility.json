@@ -8,15 +8,15 @@
   {
    "repo": "Utility",
    "url": "https://github.com/aryan-dani/Utility",
-   "sha": "203df6442cdf6c56599adce34375881adaac3c00",
-   "licence": "author's permission (LICENSE at pin 203df6442cdf: NOASSERTION; repository: NOASSERTION)",
+   "sha": "4e4e959413811cae8ef7fa96b749074e0921cb8e",
+   "licence": "author's permission (LICENSE at pin 4e4e95941381: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T06:46Z",
     "consent_receipt": "728056a74eca",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T06:46Z (receipt 728056a74eca); pinned to the default-branch head. LICENSE at pin 203df6442cdf: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T06:46Z (receipt 728056a74eca); pinned to the default-branch head. LICENSE at pin 4e4e95941381: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

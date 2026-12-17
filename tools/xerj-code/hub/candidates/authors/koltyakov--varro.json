@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent, ai, chat queries this for how koltyakov/varro implements it: \ud83e\udd16 An OpenCode workbench for VS Code with project-aware AI chat and parallel agent sessions (selected work: scripts, e2e)",
+ "domain": "an agent working on agent, ai, chat queries this for how koltyakov/varro implements it: \ud83d\udc1d An OpenCode workbench for VS Code with project-aware AI chat and parallel agent sessions (selected work: scripts, e2e)",
  "repos": [
   {
    "repo": "varro",
