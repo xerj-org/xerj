@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on TypeScript queries this for how Albertsteenstrup/sqlgraphstudio implements it: See a PostgreSQL or SQLite database as a graph. A local web app that only reads (selected work: Sources, Tests)",
+ "domain": "an agent working on TypeScript queries this for how Albertsteenstrup/sqlgraphstudio implements it: See a PostgreSQL or SQLite database as a graph, and work with its rows as in a spreadsheet. A local web app (selected work: Sources, Tests)",
  "repos": [
   {
    "repo": "SQLiteGraphStudio",
