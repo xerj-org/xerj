@@ -2,8 +2,8 @@
  "corpus": "maeneko--forgetting",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Go queries this for how maeneko/forgetting implements it: maeneko/forgetting (Go) (selected work: internal/agent, cmd/awg-control)",
+ "shelf": "NET",
+ "domain": "an agent working on amnezia-vpn, amnezia-vpn-russia, amnezia-wg queries this for how maeneko/forgetting implements it: \u041f\u0430\u043d\u0435\u043b\u044c \u0443\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u044f \u0438 API \u0434\u043b\u044f VPN \u043d\u0430 \u0431\u0430\u0437\u0435 AmneziaWG (selected work: internal/agent, cmd/awg-control)",
  "repos": [
   {
    "repo": "forgetting",

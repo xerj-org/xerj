@@ -2,8 +2,8 @@
  "corpus": "g0goblin--sutra",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on context-compression, hermes-agent, llm queries this for how g0GobliN/sutra implements it: A stone gate for the context window.\u26e9\ufe0f (selected work: spikes)",
+ "shelf": "API",
+ "domain": "an agent working on Python queries this for how g0GobliN/sutra implements it: g0GobliN/sutra (Python) (selected work: spikes)",
  "repos": [
   {
    "repo": "sutra",
