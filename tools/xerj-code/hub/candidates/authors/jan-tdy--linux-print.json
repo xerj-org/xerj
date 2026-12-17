@@ -8,15 +8,15 @@
   {
    "repo": "linux-print",
    "url": "https://github.com/jan-tdy/linux-print",
-   "sha": "f1ba25ee37eb268a85d2da8b9dc06659b35e3c2b",
-   "licence": "MIT (LICENSE file at pin f1ba25ee37eb, GitHub licence API 2026-11-29)",
+   "sha": "05f559830dd3837a1bdbd06468be7e1efa03ceb2",
+   "licence": "MIT (LICENSE file at pin 05f559830dd3, GitHub licence API 2026-12-17)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T19:53Z",
     "consent_receipt": "d86ba15a57cf",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:53Z (receipt d86ba15a57cf); pinned to the default-branch head. LICENSE file at pin f1ba25ee37eb detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:53Z (receipt d86ba15a57cf); pinned to the default-branch head. LICENSE file at pin 05f559830dd3 detected as MIT by the GitHub licence API on 2026-12-17; used under that licence with attribution."
    }
   }
  ]
