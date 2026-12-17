@@ -2,8 +2,8 @@
  "corpus": "raybeecham--quantum-research-scout",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on github-actions, post-quantum-cryptography, python queries this for how raybeecham/quantum-research-scout implements it: Automated daily research scout for PQC, quantum technology, and AI security signals (selected work: dashboard, hosted-lab, pqc_quantum_research_agent)",
+ "shelf": "SEC",
+ "domain": "an agent working on github-actions, post-quantum-cryptography, python queries this for how raybeecham/quantum-research-scout implements it: Frontier Signal: evidence-linked intelligence on quantum computing, PQC, cybersecurity, AI and cloud (selected work: dashboard, hosted-lab, pqc_quantum_research_agent)",
  "repos": [
   {
    "repo": "quantum-research-scout",
