@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WRITE",
- "domain": "an agent working on markdown, markdown-editor, wysiwyg queries this for how nomo-md/nomo implements it: Nomo \u662f\u4e00\u6b3e\u6240\u89c1\u5373\u6240\u5f97\u3001\u5373\u65f6\u6e32\u67d3\u3001\u65e0\u5e72\u6270\u7684 Markdown \u7f16\u8f91\u5668\uff0c\u652f\u6301 macOS \u4e0e Windows\u3002Nomo is a WYSIWYG, real-time rendering, and distraction-free Markdown editor that su (selected work: src/app)",
+ "domain": "an agent working on markdown, markdown-editor, wysiwyg queries this for how nomo-md/nomo implements it: Nomo \u662f\u65b0\u4e00\u4ee3\u9ad8\u6027\u80fd Markdown \u7f16\u8f91\u5668\uff0c\u514d\u8d39\u3001\u5f00\u6e90\u3002\u6211\u4eec\u7528 Rust \u91cd\u5199\u4e86 Markdown \u6392\u7248\u4e0e\u6e32\u67d3\u5f15\u64ce\uff0c\u4e3a\u4e60\u60ef Typora \u7684\u5199\u4f5c\u8005\u5e26\u6765\u719f\u6089\u7684\u6240\u89c1\u5373\u6240\u5f97\u4f53\u9a8c\uff0c\u4e5f\u8ba9\u957f\u6587\u66f4\u5feb\u5448\u73b0\u5728\u773c\u524d\u3002Nomo is a free, open-source, high-perf (selected work: src/app)",
  "repos": [
   {
    "repo": "nomo",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on Python queries this for how Hearmeman24/comfyui-qwen-template implements it: Hearmeman24/comfyui-qwen-template (Python) (selected work: workflows, tools, src)",
+ "domain": "an agent working on comfyui, flux, image-generation queries this for how Hearmeman24/comfyui-qwen-template implements it: HearmemanAI RunPod template for six image model families in ComfyUI: Qwen Image, Z-Image, Boogu, Krea 2, Flux Klein 3 and MOSS (selected work: workflows, tools, src)",
  "repos": [
   {
    "repo": "comfyui-qwen-template",
