@@ -8,15 +8,15 @@
   {
    "repo": "Vectaix-AI",
    "url": "https://github.com/Asher-S-Wu/Vectaix-AI",
-   "sha": "30e540f01fcafd2d0e8ec59c485d04469f04994d",
-   "licence": "Apache-2.0 (LICENSE file at pin 30e540f01fca, GitHub licence API 2026-12-06)",
+   "sha": "a7c5d940438d7a789db87b66ffa048d61abd1d8c",
+   "licence": "Apache-2.0 (LICENSE file at pin a7c5d940438d, GitHub licence API 2026-12-17)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T18:51Z",
     "consent_receipt": "eedb2aec3087",
-    "note": "Inclusion consented by the commit author by email at 2026-11-10T18:51Z (receipt eedb2aec3087); selected commit 30e540f01fca: \"Add MiniMax Speech 2.8 HD provider with voice cloning\". LICENSE file at pin 30e540f01fca detected as Apache-2.0 by the GitHub licence API on 2026-12-06; used under that licence with attribution. Pinned to head 30e540f01fca (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-10T18:51Z (receipt eedb2aec3087); selected commit a7c5d940438d: \"Add MiniMax Speech 2.8 HD provider with voice cloning\". LICENSE file at pin a7c5d940438d detected as Apache-2.0 by the GitHub licence API on 2026-12-17; used under that licence with attribution. Pinned to head a7c5d940438d (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

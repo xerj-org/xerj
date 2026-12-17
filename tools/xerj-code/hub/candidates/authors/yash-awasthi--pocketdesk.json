@@ -2,21 +2,21 @@
  "corpus": "yash-awasthi--pocketdesk",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on ai-agents, android, claude-code queries this for how Yash-Awasthi/PocketDesk implements it: Your PC in your pocket: files, full desktop control and AI coding agents with phone approvals, from anywhere. Windows daemon + Android app, ",
+ "shelf": "API",
+ "domain": "an agent working on JavaScript queries this for how Yash-Awasthi/PocketDesk implements it: Your PC in your pocket",
  "repos": [
   {
    "repo": "PocketDesk",
    "url": "https://github.com/Yash-Awasthi/PocketDesk",
-   "sha": "e87fac6e825bce0083cb1a8652b474b4499a92fc",
-   "licence": "GPL-3.0 (LICENSE file at pin e87fac6e825b, GitHub licence API 2026-12-17)",
+   "sha": "76749ef5589e16ccbcc6a8849e8e3f239a623982",
+   "licence": "GPL-3.0 (LICENSE file at pin 76749ef5589e, GitHub licence API 2026-12-17)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-28T22:25Z",
     "consent_receipt": "45d2edc11ef5",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:25Z (receipt 45d2edc11ef5); pinned to the default-branch head. LICENSE file at pin e87fac6e825b detected as GPL-3.0 by the GitHub licence API on 2026-12-17; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:25Z (receipt 45d2edc11ef5); pinned to the default-branch head. LICENSE file at pin 76749ef5589e detected as GPL-3.0 by the GitHub licence API on 2026-12-17; used under that licence with attribution."
    }
   }
  ]

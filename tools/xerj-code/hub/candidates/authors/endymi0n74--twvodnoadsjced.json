@@ -8,15 +8,15 @@
   {
    "repo": "TwVodNoAdsJCed",
    "url": "https://github.com/Endymi0n74/TwVodNoAdsJCed",
-   "sha": "2d656083f15ae66eb96973c3a971fae52679b890",
-   "licence": "MIT (LICENSE file at pin 2d656083f15a, GitHub licence API 2026-12-17)",
+   "sha": "3ba6ce05db309fc550d981a529622fea284d2643",
+   "licence": "MIT (LICENSE file at pin 3ba6ce05db30, GitHub licence API 2026-12-17)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T18:20Z",
     "consent_receipt": "dfd3bded5e19",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T18:20Z (receipt dfd3bded5e19); pinned to the default-branch head. LICENSE file at pin 2d656083f15a detected as MIT by the GitHub licence API on 2026-12-17; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T18:20Z (receipt dfd3bded5e19); pinned to the default-branch head. LICENSE file at pin 3ba6ce05db30 detected as MIT by the GitHub licence API on 2026-12-17; used under that licence with attribution."
    }
   }
  ]

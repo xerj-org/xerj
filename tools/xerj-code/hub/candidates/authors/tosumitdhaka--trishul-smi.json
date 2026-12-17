@@ -8,15 +8,15 @@
   {
    "repo": "trishul-smi",
    "url": "https://github.com/tosumitdhaka/trishul-smi",
-   "sha": "e1c0e3acd1f91896d9a5af1955f8699024996673",
-   "licence": "MIT (LICENSE file at pin e1c0e3acd1f9, GitHub licence API 2026-12-14)",
+   "sha": "227ee17f0965a0b4efa5e7ac7a844c0ea6737939",
+   "licence": "MIT (LICENSE file at pin 227ee17f0965, GitHub licence API 2026-12-17)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T00:43Z",
     "consent_receipt": "c4a6de62abf5",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T00:43Z (receipt c4a6de62abf5); pinned to the default-branch head. LICENSE file at pin e1c0e3acd1f9 detected as MIT by the GitHub licence API on 2026-12-14; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T00:43Z (receipt c4a6de62abf5); pinned to the default-branch head. LICENSE file at pin 227ee17f0965 detected as MIT by the GitHub licence API on 2026-12-17; used under that licence with attribution."
    }
   }
  ]
