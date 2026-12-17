@@ -8,15 +8,15 @@
   {
    "repo": "react-nexus",
    "url": "https://github.com/TanmayNileshShinde/react-nexus",
-   "sha": "73aaa01493cc06ed9bd84643a27fcd6c1fe3c5d0",
-   "licence": "MIT (LICENSE file at pin 73aaa01493cc, GitHub licence API 2026-11-29)",
+   "sha": "fe9d4ac70bffe2673418daf79c58748fdb0e6c6d",
+   "licence": "MIT (LICENSE file at pin fe9d4ac70bff, GitHub licence API 2026-12-17)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-08T15:18Z",
     "consent_receipt": "ff9d1bed7982",
-    "note": "Inclusion consented by the commit author by email at 2026-11-08T15:18Z (receipt ff9d1bed7982); selected commit 73aaa01493cc: \"feat(paddockdle): add 3x3 immaculate grid, career timeline guesser & \u2026\". LICENSE file at pin 73aaa01493cc detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution. Pinned to head 73aaa01493cc (contains the selected commit): the LICENSE at the selected commit was NONE. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @TanmayNileshShinde, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-11-08T15:18Z (receipt ff9d1bed7982); selected commit fe9d4ac70bff: \"feat(paddockdle): add 3x3 immaculate grid, career timeline guesser & \u2026\". LICENSE file at pin fe9d4ac70bff detected as MIT by the GitHub licence API on 2026-12-17; used under that licence with attribution. Pinned to head fe9d4ac70bff (contains the selected commit): the LICENSE at the selected commit was NONE. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @TanmayNileshShinde, who has not added it."
    },
    "paths": [
     "src"

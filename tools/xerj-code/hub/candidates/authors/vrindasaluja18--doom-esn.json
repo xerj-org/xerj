@@ -2,8 +2,8 @@
  "corpus": "vrindasaluja18--doom-esn",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how vrindasaluja18/doom_esn implements it: vrindasaluja18/doom_esn (Python) (selected work: src/doom_esn, bench)",
+ "shelf": "AI",
+ "domain": "an agent working on Python queries this for how vrindasaluja18/doom_esn implements it: How little memory does a Doom agent need? Echo-state reservoirs measured against a 48-byte 8-bit state, with equal-bytes baselines and a sta (selected work: src/doom_esn, bench)",
  "repos": [
   {
    "repo": "doom_esn",

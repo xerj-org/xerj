@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on TypeScript queries this for how Richie735/obsidian-sheetsmith implements it: Design and use character sheets for any tabletop RPG. Build your own layout from drag-and-drop components, define your own formulas, and kee (selected work: src/styles, the project root, harness)",
+ "domain": "an agent working on character-sheet, dnd5e, obsidian queries this for how Richie735/obsidian-sheetsmith implements it: Design and use character sheets for any tabletop RPG. Build your own layout from drag-and-drop components, define your own formulas, and kee (selected work: src/styles, the project root, harness)",
  "repos": [
   {
    "repo": "obsidian-sheetsmith",
