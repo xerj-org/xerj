@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on Rust queries this for how Zebraine/logisim-rs implements it: A cleanroom desktop digital logic editor and simulator built with Rust and egui (selected work: crates/logisim-plugin-api, crates/logisim-plugin, crates/logisim-plugin-sdk)",
+ "domain": "an agent working on Rust queries this for how Zebraine/logisim-rs implements it: A cleanroom desktop digital logic editor and simulator built with Rust and GPUI (selected work: crates/logisim-plugin-api, crates/logisim-plugin, crates/logisim-plugin-sdk)",
  "repos": [
   {
    "repo": "logisim-rs",

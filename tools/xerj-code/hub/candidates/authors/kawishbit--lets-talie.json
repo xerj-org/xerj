@@ -8,15 +8,15 @@
   {
    "repo": "lets-talie",
    "url": "https://github.com/kawishbit/lets-talie",
-   "sha": "6b612a557a1ed4ef6894551deb814b40e0f84492",
-   "licence": "MIT (LICENSE file at pin 6b612a557a1e, GitHub licence API 2026-11-12)",
+   "sha": "8b157b42ee4fb4075953be087a1839ff83511488",
+   "licence": "MIT (LICENSE file at pin 8b157b42ee4f, GitHub licence API 2026-12-17)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-12T03:38Z",
     "consent_receipt": "a378e1278db4",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-12T03:38Z (receipt a378e1278db4); pinned to the default-branch head. LICENSE file at pin 6b612a557a1e detected as MIT by the GitHub licence API on 2026-11-12; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-12T03:38Z (receipt a378e1278db4); pinned to the default-branch head. LICENSE file at pin 8b157b42ee4f detected as MIT by the GitHub licence API on 2026-12-17; used under that licence with attribution."
    }
   }
  ]
