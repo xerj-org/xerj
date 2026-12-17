@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on chatbot, fastapi, graphrag queries this for how notadev-iamaura/OneRAG implements it: Production-ready RAG Framework (Python/FastAPI). 1-line config swaps: 6 Vector DBs (Weaviate, Pinecone, Qdrant, ChromaDB, pgvector, MongoDB) (selected work: tests, app/api)",
+ "domain": "an agent working on chatbot, fastapi, graphrag queries this for how notadev-iamaura/OneRAG implements it: Build. Compare. Verify. Compare RAG pipelines on your documents, check exact citations and catch regressions. Try the Playground in Korean o (selected work: tests, app/api)",
  "repos": [
   {
    "repo": "OneRAG",
