@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Python queries this for how zy2755/MaaBAHelper implements it: \u851a\u84dd\u6863\u6848\u56fd\u670d\u65e5\u5e38\u81ea\u52a8\u5316\u52a9\u624b\uff08MaaFramework PI V2\uff09 (selected work: assets, tools, agent)",
+ "domain": "an agent working on automation, blue-archive, game-automation queries this for how zy2755/MaaBAHelper implements it: \u851a\u84dd\u6863\u6848\u56fd\u670d\u65e5\u5e38\u81ea\u52a8\u5316\u52a9\u624b\uff08MaaFramework PI V2\uff09 (selected work: assets, tools, agent)",
  "repos": [
   {
    "repo": "MaaBAHelper",

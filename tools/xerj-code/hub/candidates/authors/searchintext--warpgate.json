@@ -1,9 +1,9 @@
 {
- "corpus": "rukwilex--warpgate",
+ "corpus": "searchintext--warpgate",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Dart queries this for how rukwilex/warpgate implements it: rukwilex/warpgate (Dart) (selected work: tool, lib/design_system, test)",
+ "domain": "an agent working on Dart queries this for how searchintext/warpgate implements it: searchintext/warpgate (Dart) (selected work: tool, lib/design_system, test)",
  "repos": [
   {
    "repo": "warpgate",

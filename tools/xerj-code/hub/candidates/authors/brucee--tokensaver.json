@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on JavaScript queries this for how Brucee/tokensaver implements it: Claude Code plugin that saves tokens: fused Search/Edit/Sql MCP tools, AST file skeletons, multi-lens parallel code review, session recall a (selected work: test, src/lib, src/host)",
+ "domain": "an agent working on claude-code, codex-cli, developer-tools queries this for how Brucee/tokensaver implements it: Local MCP tools for Claude Code and Codex CLI. Search code, trace dependencies, find affected tests, verify edits, query databases and filte (selected work: test, src/lib, src/host)",
  "repos": [
   {
    "repo": "tokensaver",
