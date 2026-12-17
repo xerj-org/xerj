@@ -8,15 +8,15 @@
   {
    "repo": "DLTools",
    "url": "https://github.com/LinZicoffe/DLTools",
-   "sha": "0841ab8113c9d70cc49c9de1ea39af2219483b52",
-   "licence": "MIT (LICENSE file at pin 0841ab8113c9, GitHub licence API 2026-11-25)",
+   "sha": "3b868c190cde333761b380799fed71b52a7bc0f6",
+   "licence": "MIT (LICENSE file at pin 3b868c190cde, GitHub licence API 2026-12-17)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T04:39Z",
     "consent_receipt": "40c960cac117",
-    "note": "Inclusion consented by the commit author by email at 2026-11-10T04:39Z (receipt 40c960cac117); selected commit 0841ab8113c9: \"fix(download): harden redirect validation scheduler locking and retry\u2026\". LICENSE file at pin 0841ab8113c9 detected as MIT by the GitHub licence API on 2026-11-25; used under that licence with attribution. Pinned to head 0841ab8113c9 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-10T04:39Z (receipt 40c960cac117); selected commit 3b868c190cde: \"fix(download): harden redirect validation scheduler locking and retry\u2026\". LICENSE file at pin 3b868c190cde detected as MIT by the GitHub licence API on 2026-12-17; used under that licence with attribution. Pinned to head 3b868c190cde (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

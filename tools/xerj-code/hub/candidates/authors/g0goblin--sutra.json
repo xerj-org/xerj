@@ -2,8 +2,8 @@
  "corpus": "g0goblin--sutra",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how g0GobliN/sutra implements it: g0GobliN/sutra (Python) (selected work: spikes)",
+ "shelf": "AI",
+ "domain": "an agent working on agent-tools, ai-agents, context-compression queries this for how g0GobliN/sutra implements it: Deterministic request-wide cost optimizer for coding agents: compress tool results, history, instructions and tool catalogs, with exact reco (selected work: spikes)",
  "repos": [
   {
    "repo": "sutra",
