@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C++ queries this for how The-Hidden-Canopy/Cartographer implements it: The-Hidden-Canopy/Cartographer (C++) (selected work: libs, tests, apps/desktop)",
+ "domain": "an agent working on 3d-modeling, computational-geometry, gltf queries this for how The-Hidden-Canopy/Cartographer implements it: Standalone 3D authoring tools for mesh modeling, technical geometry, and asset interchange (selected work: libs, tests, apps/desktop)",
  "repos": [
   {
    "repo": "Cartographer",

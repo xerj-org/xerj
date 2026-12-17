@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on MATLAB queries this for how SailRain/scientific-plotting-skill implements it: A MATLAB scientific plotting skill with independent workflows for plot types and figure placements (selected work: tests, scientific-plotting)",
+ "domain": "an agent working on MATLAB queries this for how SailRain/scientific-plotting-skill implements it: A scientific plotting skill with independent workflows for plot types and figure placements (selected work: tests, scientific-plotting)",
  "repos": [
   {
    "repo": "scientific-plotting-skill",

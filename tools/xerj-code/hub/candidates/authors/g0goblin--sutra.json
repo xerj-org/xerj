@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-tools, ai-agents, context-compression queries this for how g0GobliN/sutra implements it: Deterministic request-wide cost optimizer for coding agents: compress tool results, history, instructions and tool catalogs, with exact reco (selected work: spikes)",
+ "domain": "an agent working on agent-tools, ai-agents, context-compression queries this for how g0GobliN/sutra implements it: Deterministic request-wide cost optimizer for coding agents: shrink tool results, history, instructions and tool catalogs with exact recover (selected work: spikes)",
  "repos": [
   {
    "repo": "sutra",

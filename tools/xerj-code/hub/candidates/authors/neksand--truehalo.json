@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on TypeScript queries this for how Neksand/TrueHalo implements it: Native, privacy-first AI screen overlay for desktop. A lightweight alternative to Cheating Daddy (selected work: src-tauri, src/features)",
+ "domain": "an agent working on ai-assistant, desktop-app, linux queries this for how Neksand/TrueHalo implements it: Native, privacy-first AI screen overlay for desktop: press a hotkey, capture a region, ask a question. Tauri 2, no telemetry (selected work: src-tauri, src/features)",
  "repos": [
   {
    "repo": "TrueHalo",
