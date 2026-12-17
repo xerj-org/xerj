@@ -1,9 +1,9 @@
 {
- "corpus": "efe-clk--osiris",
+ "corpus": "hexionis--osiris",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Rust queries this for how efe-clk/OSIRIS implements it: Digital Intelligence/OSINT Tool (selected work: crates/osiris-server, crates/osiris-db, crates/osiris-pipeline)",
+ "domain": "an agent working on Rust queries this for how hexionis/OSIRIS implements it: Digital Intelligence/OSINT Tool (selected work: crates/osiris-server, crates/osiris-db, crates/osiris-pipeline)",
  "repos": [
   {
    "repo": "OSIRIS",

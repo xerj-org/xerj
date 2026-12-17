@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on quickshell, tiling-window-manager, wayland queries this for how duxlabs-dev/dux-shell implements it: Desktop shell for wayland compositors built with Quickshell & GO, optimized for niri, hyprland, sway, MangoWC, labwc, and MiracleWM (selected work: quickshell)",
+ "domain": "an agent working on quickshell, tiling-window-manager, wayland queries this for how duxlabs-dev/dux-shell implements it: Desktop shell for wayland compositors built with Qt Quick & GO, optimized for niri, hyprland, sway, MangoWC, labwc, and MiracleWM (selected work: quickshell)",
  "repos": [
   {
    "repo": "dux-shell",

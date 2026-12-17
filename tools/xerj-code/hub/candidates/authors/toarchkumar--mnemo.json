@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-memory, ai-agents, claude-code queries this for how toarchkumar/mnemo implements it: Shared memory for your coding agents: one encrypted, local-first file that replaces the CLAUDE.md junk drawer (selected work: mnemo, mnemo-python)",
+ "domain": "an agent working on agent-memory, ai-agents, claude-code queries this for how toarchkumar/mnemo implements it: emnemo \u2014 encrypted, single-file local memory & decision provenance for Claude Code, Codex, Cursor, T3 Code, OpenClaw & Hermes Agent (zero AP (selected work: mnemo, mnemo-python)",
  "repos": [
   {
    "repo": "mnemo",
