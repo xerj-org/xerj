@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on python, django, fsm queries this for how Borderless360/django-logic implements it: Django Logic - easy way to implement state-based business logic with pure functions (selected work: tests, django_logic)",
+ "domain": "an agent working on python, django, fsm queries this for how Borderless360/django-logic implements it: A business logic layer for Django: each operation is a named transition. Background transitions are saved with the state change and run by a (selected work: tests, django_logic)",
  "repos": [
   {
    "repo": "django-logic",
