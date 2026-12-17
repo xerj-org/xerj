@@ -2,8 +2,8 @@
  "corpus": "alaaebrahim0--mental-mediator-api-graduation-project",
  "cloned_at": null,
  "status": "draft",
- "shelf": "OPS",
- "domain": "an agent working on api-rest, asp-net-core, aspnetcore queries this for how AlaaEbrahim0/mental-mediator-api-graduation-project implements it: The backend repository for my graduation project \"Nexus\" (selected work: Infrastructure, Application, API)",
+ "shelf": "API",
+ "domain": "an agent working on api-rest, asp-net-core, aspnetcore queries this for how AlaaEbrahim0/mental-mediator-api-graduation-project implements it: Backend for Nexus, a mental-health support platform: ASP.NET Core 8 Web API with JWT auth, appointment scheduling, SignalR chat and EF Core  (selected work: Infrastructure, Application, API)",
  "repos": [
   {
    "repo": "mental-mediator-api-graduation-project",
