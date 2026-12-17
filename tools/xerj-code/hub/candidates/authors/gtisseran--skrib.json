@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on windows, windows-10, windows-11 queries this for how Gtisseran/Skrib implements it: Skrib is a lightweight Windows text editor (selected work: Skrib.Tests, the project root)",
+ "domain": "an agent working on windows-10, windows-11, winui3 queries this for how Gtisseran/Skrib implements it: Skrib is a lightweight Windows text editor (selected work: Skrib.Tests, the project root)",
  "repos": [
   {
    "repo": "Skrib",

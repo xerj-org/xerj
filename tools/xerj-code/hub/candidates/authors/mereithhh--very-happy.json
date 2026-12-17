@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, claude-code, codex queries this for how Mereithhh/very-happy implements it: Work anywhere. Orchestrate coding agents and real terminal workflows from one Web command panel (selected work: packages/happy-web-v2)",
+ "domain": "an agent working on ai-agents, claude-code, codex queries this for how Mereithhh/very-happy implements it: Work anywhere. Any harness. Same context. Easy to migrate. An open-source web workspace for coding agents and terminals. Continue from your  (selected work: packages/happy-web-v2)",
  "repos": [
   {
    "repo": "very-happy",
