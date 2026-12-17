@@ -1,9 +1,9 @@
 {
- "corpus": "huonwe--scrmux",
+ "corpus": "scrmux--scrmux",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on android, streaming, webrtc queries this for how huonwe/scrmux implements it: Browser-based remote desktop & cloud gaming/phone hub for human and AI agents. Supports Android, Sunshine, Linux & RK3588 (selected work: sdriver, webservice, streamAgent)",
+ "domain": "an agent working on android, streaming, webrtc queries this for how scrmux/scrmux implements it: Browser-based remote desktop & cloud gaming/phone hub for human and AI agents. Supports Android, Sunshine, Linux & RK3588 (selected work: sdriver, webservice, streamAgent)",
  "repos": [
   {
    "repo": "webscreen",
