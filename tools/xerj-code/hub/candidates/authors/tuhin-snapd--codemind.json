@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on Python queries this for how Tuhin-SnapD/codemind implements it: CodeMind indexes Git repositories into a commit-pinned model of files, symbols, relationships, routes, tests, dependencies, ownership, and C",
+ "domain": "an agent working on architecture, code-intelligence, code-search queries this for how Tuhin-SnapD/codemind implements it: Commit-pinned codebase intelligence: index a Git repository into symbols, routes, tests and CI history, then investigate it with answers tie",
  "repos": [
   {
    "repo": "codemind",
    "url": "https://github.com/Tuhin-SnapD/codemind",
-   "sha": "1f6cddf8746c6c406977d539496d8bcbe238035c",
-   "licence": "MIT (LICENSE file at pin 1f6cddf8746c, GitHub licence API 2026-12-14)",
+   "sha": "dee77166adf22d269d88dac760f75f14bff7d64a",
+   "licence": "MIT (LICENSE file at pin dee77166adf2, GitHub licence API 2026-12-18)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-07T19:08Z",
     "consent_receipt": "3128d8310b4e",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-07T19:08Z (receipt 3128d8310b4e); pinned to the default-branch head. LICENSE file at pin 1f6cddf8746c detected as MIT by the GitHub licence API on 2026-12-14; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-07T19:08Z (receipt 3128d8310b4e); pinned to the default-branch head. LICENSE file at pin dee77166adf2 detected as MIT by the GitHub licence API on 2026-12-18; used under that licence with attribution."
    }
   }
  ]

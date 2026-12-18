@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent, ai-agent, auditability queries this for how aetna000/atmem implements it: Local-first, auditable memory for AI agents, with governed retrieval, delegated context delivery, and verifiable execution evidence. Works w (selected work: atmem, tests, tools)",
+ "domain": "an agent working on agent, ai-agent, auditability queries this for how aetna000/atmem implements it: Shared memory for AI agent teams: better recall (79.8% on DolphinBench, above Mem0), poisoned memory stopped (144/144 incidents contained),  (selected work: atmem, tests, tools)",
  "repos": [
   {
    "repo": "atmem",

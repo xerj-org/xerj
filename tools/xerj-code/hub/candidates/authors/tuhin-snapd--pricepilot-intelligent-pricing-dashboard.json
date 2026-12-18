@@ -2,8 +2,8 @@
  "corpus": "tuhin-snapd--pricepilot-intelligent-pricing-dashboard",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on JavaScript queries this for how Tuhin-SnapD/PricePilot-Intelligent-Pricing-Dashboard implements it: PricePilot is a comprehensive pricing optimization platform that leverages cutting-edge machine learning algorithms to help businesses make  (selected work: price-optimiser-frontend)",
+ "shelf": "WEB",
+ "domain": "an agent working on dashboard, data-science, demand-forecasting queries this for how Tuhin-SnapD/PricePilot-Intelligent-Pricing-Dashboard implements it: Pricing optimization demo: demand and elasticity models in Python, a Django REST API, and a React scenario dashboard (selected work: price-optimiser-frontend)",
  "repos": [
   {
    "repo": "PricePilot-Intelligent-Pricing-Dashboard",
