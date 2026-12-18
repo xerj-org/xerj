@@ -8,15 +8,15 @@
   {
    "repo": "CachyOSKernel-Forge",
    "url": "https://github.com/seba970423/CachyOSKernel-Forge",
-   "sha": "8246d199298ed1020c28235a40760d41c47e41bc",
-   "licence": "GPL-3.0 (LICENSE file at pin 8246d199298e, GitHub licence API 2026-10-30)",
+   "sha": "bd0a605db11403ac092b1f929303638c2c45fc54",
+   "licence": "GPL-3.0 (LICENSE file at pin bd0a605db114, GitHub licence API 2026-12-18)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-28T22:04Z",
     "consent_receipt": "70a62e9e2648",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:04Z (receipt 70a62e9e2648); pinned to the default-branch head. LICENSE file at pin 8246d199298e detected as GPL-3.0 by the GitHub licence API on 2026-10-30; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:04Z (receipt 70a62e9e2648); pinned to the default-branch head. LICENSE file at pin bd0a605db114 detected as GPL-3.0 by the GitHub licence API on 2026-12-18; used under that licence with attribution."
    }
   }
  ]

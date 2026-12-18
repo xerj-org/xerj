@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how andreistoicescu74015/Numerical-Methods implements it: andreistoicescu74015/Numerical-Methods (TypeScript) (selected work: src, tests)",
+ "domain": "an agent working on TypeScript queries this for how andreistoicescu74015/Numerical-Methods implements it: Step-by-step visualizer for the algorithms of the Numerical Methods course, with flop counts and NumPy export (selected work: src, tests)",
  "repos": [
   {
    "repo": "Numerical-Methods",

@@ -8,15 +8,15 @@
   {
    "repo": "jadivcalc-template",
    "url": "https://github.com/jan-tdy/jadivcalc-template",
-   "sha": "fbbc071c2cc35e2b0a441f1946cf9b8345f36ed1",
-   "licence": "MIT (LICENSE file at pin fbbc071c2cc3, GitHub licence API 2026-12-16)",
+   "sha": "b903a930f010658e4d51574346e51e5b6df1055e",
+   "licence": "MIT (LICENSE file at pin b903a930f010, GitHub licence API 2026-12-18)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T19:53Z",
     "consent_receipt": "c36171b6c6cc",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:53Z (receipt c36171b6c6cc); pinned to the default-branch head. LICENSE file at pin fbbc071c2cc3 detected as MIT by the GitHub licence API on 2026-12-16; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:53Z (receipt c36171b6c6cc); pinned to the default-branch head. LICENSE file at pin b903a930f010 detected as MIT by the GitHub licence API on 2026-12-18; used under that licence with attribution."
    }
   }
  ]
