@@ -2,8 +2,8 @@
  "corpus": "simonesiega--european-tech-opportunities-2027",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on internship, nextjs, career queries this for how simonesiega/european-tech-opportunities-2027 implements it: Your open-source hub for 2027 tech internships and New Grad opportunities across Europe (selected work: tests, src/opportunities)",
+ "shelf": "DB",
+ "domain": "an agent working on nextjs, europe, job-search queries this for how simonesiega/european-tech-opportunities-2027 implements it: An automated, open-source directory of 2027 tech internships and new grad roles across Europe (selected work: tests, src/opportunities)",
  "repos": [
   {
    "repo": "european-tech-opportunities-2027",
