@@ -8,15 +8,15 @@
   {
    "repo": "contradish",
    "url": "https://github.com/michelejoseph/contradish",
-   "sha": "1a60daa15dce4398cb569aa4ea65117531406870",
-   "licence": "Apache-2.0 (LICENSE file at pin 1a60daa15dce, GitHub licence API 2026-12-18)",
+   "sha": "804ce7e9fd19356b9190f21839b640f98c67ad04",
+   "licence": "Apache-2.0 (LICENSE file at pin 804ce7e9fd19, GitHub licence API 2026-12-18)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-14T22:28Z",
     "consent_receipt": "ac95841a59db",
-    "note": "Inclusion consented by the commit author by email at 2026-10-14T22:28Z (receipt ac95841a59db); selected commit 1a60daa15dce: \"Add authority contrasts: identical claims under authorized vs unautho\u2026\". LICENSE file at pin 1a60daa15dce detected as Apache-2.0 by the GitHub licence API on 2026-12-18; used under that licence with attribution. Pinned to head 1a60daa15dce (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-14T22:28Z (receipt ac95841a59db); selected commit 804ce7e9fd19: \"Add authority contrasts: identical claims under authorized vs unautho\u2026\". LICENSE file at pin 804ce7e9fd19 detected as Apache-2.0 by the GitHub licence API on 2026-12-18; used under that licence with attribution. Pinned to head 804ce7e9fd19 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

@@ -8,15 +8,15 @@
   {
    "repo": "CodexAuthSwitcher",
    "url": "https://github.com/sherwin/CodexAuthSwitcher",
-   "sha": "46482db3c82c6d88378472c54cdd1c4282b9c2de",
-   "licence": "MIT (LICENSE file at pin 46482db3c82c, GitHub licence API 2026-12-16)",
+   "sha": "e1b070de6de9ddf8348f8b6b9f1232b2f6e69909",
+   "licence": "MIT (LICENSE file at pin e1b070de6de9, GitHub licence API 2026-12-18)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-02T12:01Z",
     "consent_receipt": "1896593852eb",
-    "note": "Inclusion consented by the commit author by email at 2026-11-02T12:01Z (receipt 1896593852eb); selected commit 46482db3c82c: \"feat: configure DeepSeek proxy exit accounts in desktop and web\". LICENSE file at pin 46482db3c82c detected as MIT by the GitHub licence API on 2026-12-16; used under that licence with attribution. Pinned to head 46482db3c82c (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-02T12:01Z (receipt 1896593852eb); selected commit e1b070de6de9: \"feat: configure DeepSeek proxy exit accounts in desktop and web\". LICENSE file at pin e1b070de6de9 detected as MIT by the GitHub licence API on 2026-12-18; used under that licence with attribution. Pinned to head e1b070de6de9 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
