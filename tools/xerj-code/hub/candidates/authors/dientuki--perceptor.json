@@ -8,15 +8,15 @@
   {
    "repo": "perceptor",
    "url": "https://github.com/dientuki/perceptor",
-   "sha": "f1a6db887d0851f6b801272ce214400b44636f20",
-   "licence": "AGPL-3.0 (LICENSE file at pin f1a6db887d08, GitHub licence API 2026-12-17)",
+   "sha": "b6afa2bae838157b8b5d5bd437f7cf9200339423",
+   "licence": "AGPL-3.0 (LICENSE file at pin b6afa2bae838, GitHub licence API 2026-12-18)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-14T02:18Z",
     "consent_receipt": "9b410faa089e",
-    "note": "Inclusion consented by the commit author by email at 2026-11-14T02:18Z (receipt 9b410faa089e); selected commit f1a6db887d08: \"add and implement 100 blue ray disc remux\". LICENSE file at pin f1a6db887d08 detected as AGPL-3.0 by the GitHub licence API on 2026-12-17; used under that licence with attribution. Pinned to head f1a6db887d08 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-14T02:18Z (receipt 9b410faa089e); selected commit b6afa2bae838: \"add and implement 100 blue ray disc remux\". LICENSE file at pin b6afa2bae838 detected as AGPL-3.0 by the GitHub licence API on 2026-12-18; used under that licence with attribution. Pinned to head b6afa2bae838 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

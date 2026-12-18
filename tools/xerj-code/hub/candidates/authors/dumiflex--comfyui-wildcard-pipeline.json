@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on ai-art, comfyui, comfyui-custom-nodes queries this for how DumiFlex/ComfyUI-Wildcard-Pipeline implements it: Modular procedural prompt generation for ComfyUI \u2014 wildcards, fixed values, combiners, derivations, and constraints chained through a Contex (selected work: src/extension, src/widgets, src/components)",
+ "domain": "an agent working on ai-art, comfyui, comfyui-custom-nodes queries this for how DumiFlex/ComfyUI-Wildcard-Pipeline implements it: Smart wildcards, reusable prompt templates, a visual prompt library, controlled batches, image filtering, and customizable workflow tools fo (selected work: src/extension, src/widgets, src/components)",
  "repos": [
   {
    "repo": "ComfyUI-Wildcard-Pipeline",
