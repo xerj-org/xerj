@@ -8,15 +8,15 @@
   {
    "repo": "tern-markdown-editor",
    "url": "https://github.com/gcfernando/tern-markdown-editor",
-   "sha": "db61754d1f7011a23e2a737baaa312ebad0e6801",
-   "licence": "MIT (LICENSE file at pin db61754d1f70, GitHub licence API 2026-12-18)",
+   "sha": "9bb1ab01c92a8b18e6173cf7e656278e6ec42d26",
+   "licence": "MIT (LICENSE file at pin 9bb1ab01c92a, GitHub licence API 2026-12-18)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-04T07:40Z",
     "consent_receipt": "d8e54519a6e1",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T07:40Z (receipt d8e54519a6e1); pinned to the default-branch head. LICENSE file at pin db61754d1f70 detected as MIT by the GitHub licence API on 2026-12-18; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T07:40Z (receipt d8e54519a6e1); pinned to the default-branch head. LICENSE file at pin 9bb1ab01c92a detected as MIT by the GitHub licence API on 2026-12-18; used under that licence with attribution."
    }
   }
  ]

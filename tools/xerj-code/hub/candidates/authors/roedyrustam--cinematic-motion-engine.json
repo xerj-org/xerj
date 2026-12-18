@@ -8,15 +8,15 @@
   {
    "repo": "cinematic-motion-engine",
    "url": "https://github.com/roedyrustam/cinematic-motion-engine",
-   "sha": "e78998947150c36c536f41812a1c9cf0ebb55720",
-   "licence": "MIT (LICENSE file at pin e78998947150, GitHub licence API 2026-12-08)",
+   "sha": "86f922c160ee80b1f7b0f700f29eb7e7b8f1b2a1",
+   "licence": "MIT (LICENSE file at pin 86f922c160ee, GitHub licence API 2026-12-18)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T00:09Z",
     "consent_receipt": "15e4951a3515",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T00:09Z (receipt 15e4951a3515); pinned to the default-branch head. LICENSE file at pin e78998947150 detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T00:09Z (receipt 15e4951a3515); pinned to the default-branch head. LICENSE file at pin 86f922c160ee detected as MIT by the GitHub licence API on 2026-12-18; used under that licence with attribution."
    }
   }
  ]

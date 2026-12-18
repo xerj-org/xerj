@@ -8,15 +8,15 @@
   {
    "repo": "Wombat",
    "url": "https://github.com/ramsterr/Wombat",
-   "sha": "1f64e4fcc7a85726a820dc061b50cfb93fbca110",
-   "licence": "MIT (LICENSE file at pin 1f64e4fcc7a8, GitHub licence API 2026-12-11)",
+   "sha": "275666a64e9c8c4b24c9f6da50c24214685f1de5",
+   "licence": "MIT (LICENSE file at pin 275666a64e9c, GitHub licence API 2026-12-18)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-01T06:45Z",
     "consent_receipt": "3a5bc85bf81f",
-    "note": "Inclusion consented by the commit author by email at 2026-11-01T06:45Z (receipt 3a5bc85bf81f); selected commit 1f64e4fcc7a8: \"agent: add sandbox, checkpoints, verification, and worktree writers\". LICENSE file at pin 1f64e4fcc7a8 detected as MIT by the GitHub licence API on 2026-12-11; used under that licence with attribution. Pinned to head 1f64e4fcc7a8 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-01T06:45Z (receipt 3a5bc85bf81f); selected commit 275666a64e9c: \"agent: add sandbox, checkpoints, verification, and worktree writers\". LICENSE file at pin 275666a64e9c detected as MIT by the GitHub licence API on 2026-12-18; used under that licence with attribution. Pinned to head 275666a64e9c (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
