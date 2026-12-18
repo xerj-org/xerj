@@ -1,9 +1,9 @@
 {
- "corpus": "khdkkhdd--linkstart",
+ "corpus": "dokix2--linkstart",
  "cloned_at": null,
  "status": "draft",
  "shelf": "CRYPTO",
- "domain": "an agent working on archiving, asyncio, chzzk queries this for how khdkkhdd/linkstart implements it: Multi-platform live stream recorder \u2014 detects YouTube / TwitCasting / Chzzk / CI.ME lives, records via yt-dlp, notifies on Discord (selected work: src/linkstart, tests, the project root)",
+ "domain": "an agent working on archiving, asyncio, chzzk queries this for how dokix2/linkstart implements it: Multi-platform live stream recorder \u2014 detects YouTube / TwitCasting / Chzzk / CI.ME lives, records via yt-dlp, notifies on Discord (selected work: src/linkstart, tests, the project root)",
  "repos": [
   {
    "repo": "linkstart",

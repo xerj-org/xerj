@@ -8,15 +8,15 @@
   {
    "repo": "libCat",
    "url": "https://github.com/Cons-Cat/libCat",
-   "sha": "72545a84659f0e6b9e7c63c3374ee47b678f7e0f",
-   "licence": "BSL-1.0 (LICENSE file at pin 72545a84659f, GitHub licence API 2026-12-18)",
+   "sha": "1f530013106ad94541ab2657af043bdf71fb003c",
+   "licence": "BSL-1.0 (LICENSE file at pin 1f530013106a, GitHub licence API 2026-12-18)",
    "review": {
     "spdx": "BSL-1.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-25T20:24Z",
     "consent_receipt": "d2facfee5f64",
-    "note": "Inclusion consented by the commit author by email at 2026-10-25T20:24Z (receipt d2facfee5f64); selected commit 72545a84659f: \"Introduce Wyhash and `cat::map` based on Boost unordered flat map.\". LICENSE file at pin 72545a84659f detected as BSL-1.0 by the GitHub licence API on 2026-12-18; used under that licence with attribution. Pinned to head 72545a84659f (contains the selected commit): the LICENSE at the selected commit was MPL-2.0."
+    "note": "Inclusion consented by the commit author by email at 2026-10-25T20:24Z (receipt d2facfee5f64); selected commit 1f530013106a: \"Introduce Wyhash and `cat::map` based on Boost unordered flat map.\". LICENSE file at pin 1f530013106a detected as BSL-1.0 by the GitHub licence API on 2026-12-18; used under that licence with attribution. Pinned to head 1f530013106a (contains the selected commit): the LICENSE at the selected commit was MPL-2.0."
    }
   }
  ]

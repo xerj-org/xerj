@@ -2,8 +2,8 @@
  "corpus": "lucasmkrx--bugsnitch",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on debugging, developer-tools, git queries this for how lucasmkrx/bugsnitch implements it: Take bugs from report to verified fix with a self-hosted dashboard, GitHub issues, and a local macOS runner (selected work: apps/vscode, packages/git, scripts)",
+ "shelf": "AI",
+ "domain": "an agent working on debugging, developer-tools, git queries this for how lucasmkrx/bugsnitch implements it: Self-hosted orchestration for AI coding agents. Turn GitHub issues into reviewed pull requests with Codex or Claude, then verify fixes on th (selected work: apps/vscode, packages/git, scripts)",
  "repos": [
   {
    "repo": "bugsnitch",
