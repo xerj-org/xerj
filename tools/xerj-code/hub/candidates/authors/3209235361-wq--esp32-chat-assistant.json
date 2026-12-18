@@ -8,15 +8,15 @@
   {
    "repo": "Esp32-chat-assistant",
    "url": "https://github.com/3209235361-wq/Esp32-chat-assistant",
-   "sha": "329313b7944a88655ad274702aa96059864d5060",
-   "licence": "MIT (LICENSE file at pin 329313b7944a, GitHub licence API 2026-12-18)",
+   "sha": "bcfe6d5631c94712fac42d685ab62e71417df52e",
+   "licence": "MIT (LICENSE file at pin bcfe6d5631c9, GitHub licence API 2026-12-18)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-26T17:40Z",
     "consent_receipt": "54207b32fc24",
-    "note": "Inclusion consented by the commit author by email at 2026-10-26T17:40Z (receipt 54207b32fc24); selected commit 329313b7944a: \"Refine\". LICENSE file at pin 329313b7944a detected as MIT by the GitHub licence API on 2026-12-18; used under that licence with attribution. Pinned to head 329313b7944a (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-26T17:40Z (receipt 54207b32fc24); selected commit bcfe6d5631c9: \"Refine\". LICENSE file at pin bcfe6d5631c9 detected as MIT by the GitHub licence API on 2026-12-18; used under that licence with attribution. Pinned to head bcfe6d5631c9 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

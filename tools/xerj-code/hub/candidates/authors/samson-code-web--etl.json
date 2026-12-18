@@ -8,15 +8,15 @@
   {
    "repo": "ETL",
    "url": "https://github.com/samson-code-web/ETL",
-   "sha": "81915db0ccdaf9503c1103615b124ac8ff2849af",
-   "licence": "MIT (LICENSE file at pin 81915db0ccda, GitHub licence API 2026-12-18)",
+   "sha": "46be5b58ea41c13898eb7ed8a55c772d59342d0a",
+   "licence": "MIT (LICENSE file at pin 46be5b58ea41, GitHub licence API 2026-12-18)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T04:19Z",
     "consent_receipt": "7658a2be43fe",
-    "note": "Inclusion consented by the commit author by email at 2026-11-10T04:19Z (receipt 7658a2be43fe); selected commit 81915db0ccda: \"new version\". LICENSE file at pin 81915db0ccda detected as MIT by the GitHub licence API on 2026-12-18; used under that licence with attribution. Pinned to head 81915db0ccda (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-10T04:19Z (receipt 7658a2be43fe); selected commit 46be5b58ea41: \"new version\". LICENSE file at pin 46be5b58ea41 detected as MIT by the GitHub licence API on 2026-12-18; used under that licence with attribution. Pinned to head 46be5b58ea41 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Rust queries this for how instar-luau/instar implements it: A Luau toolkit for type checking, formatting, linting, and language-server support (selected work: crates/cli, the project root)",
+ "domain": "an agent working on Rust queries this for how instar-luau/instar implements it: A Luau language server, type checker, formatter, and linter for Roblox and standalone Luau (selected work: crates/cli, the project root)",
  "repos": [
   {
    "repo": "instar",
