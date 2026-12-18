@@ -8,15 +8,15 @@
   {
    "repo": "vaultwarden-render-template",
    "url": "https://github.com/FahadBinHussain/vaultwarden-render-template",
-   "sha": "fb7884aba07690741995b66bdcd71c9d430d3346",
-   "licence": "MIT (LICENSE file at pin fb7884aba076, GitHub licence API 2026-10-29)",
+   "sha": "33c4892fb5d6e9956d0ea8d5cc25a65f648325d0",
+   "licence": "MIT (LICENSE file at pin 33c4892fb5d6, GitHub licence API 2026-12-18)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T02:34Z",
     "consent_receipt": "7692628de3a7",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T02:34Z (receipt 7692628de3a7); pinned to the default-branch head. LICENSE file at pin fb7884aba076 detected as MIT by the GitHub licence API on 2026-10-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T02:34Z (receipt 7692628de3a7); pinned to the default-branch head. LICENSE file at pin 33c4892fb5d6 detected as MIT by the GitHub licence API on 2026-12-18; used under that licence with attribution."
    }
   }
  ]
