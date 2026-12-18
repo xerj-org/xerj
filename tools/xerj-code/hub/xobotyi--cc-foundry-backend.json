@@ -1,15 +1,15 @@
 {
   "corpus": "xobotyi--cc-foundry-backend",
-  "cloned_at": "2026-10-31T11:47:43Z",
+  "cloned_at": "2026-12-17T11:46:11Z",
   "own": true,
   "repos": [
     {
       "repo": "cc-foundry",
       "url": "https://github.com/xobotyi/cc-foundry.git",
       "licence": "NONE-FOUND",
-      "sha": "b9f5057a2ac66d82874a9885f06c72a0d9a19cb6",
+      "sha": "80573964b3a0a340ac62c2d7ca5ec6f4c68df3fa",
       "files": 27,
-      "bytes": 177147,
+      "bytes": 177349,
       "paths": [
         "plugins/backend/skills"
       ],
@@ -17,8 +17,8 @@
         "spdx": "MIT",
         "use": "adapt-with-attribution",
         "by": "@xobotyi",
-        "at": "2026-10-31",
-        "note": "First-party code by the commit author. The repository LICENSE at pin b9f5057a2ac6 opened and read: it is the verbatim MIT License (Copyright (c) 2026 Anton Zinovyev) with no added clauses, and each plugin directory carries an identical copy. The GitHub licence API reports MIT; the xerj detector reports NONE-FOUND because no licence file sits inside the harvested paths. Pinned commit b9f5057a2ac6: \"[plugin-rollcall] bump to 2.0.0\"."
+        "at": "2026-12-17",
+        "note": "First-party code by the commit author. The repository LICENSE at pin 80573964b3a0 is byte-identical to the one reviewed at pin b9f5057a2ac6 (MIT, Copyright (c) 2026 Anton Zinovyev), and each plugin directory carries an identical copy. The xerj detector reports NONE-FOUND because no licence file sits inside the harvested paths. Pinned commit 80573964b3a0: \"[backend] bump to 1.1.6\"."
       }
     }
   ]
