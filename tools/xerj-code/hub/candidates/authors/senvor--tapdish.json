@@ -2,8 +2,8 @@
  "corpus": "senvor--tapdish",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on express, foodtech, fullstack queries this for how Senvor/Tapdish implements it: Tap what you crave, we\u2019ll handle the rest (selected work: public, the project root)",
+ "shelf": "WEB",
+ "domain": "an agent working on express, foodtech, fullstack queries this for how Senvor/Tapdish implements it: A food-ordering web app with a 90-dish menu, a cart that remembers you, and a real backend that takes your order (selected work: public, the project root)",
  "repos": [
   {
    "repo": "Tapdish",

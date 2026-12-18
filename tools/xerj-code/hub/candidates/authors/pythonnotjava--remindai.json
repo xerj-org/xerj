@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent, flutter, llm queries this for how PythonnotJava/RemindAI implements it: Your personal AI workbench on desktop. Execute tools, install skills, connect MCP servers, build persistent memory \u2014 all models, one interfa (selected work: lib/features, test)",
+ "domain": "an agent working on agent, flutter, llm queries this for how PythonnotJava/RemindAI implements it: RemindAI Agent is designed to be lightweight, fast, and powerful (selected work: lib/features, test)",
  "repos": [
   {
    "repo": "RemindAI",

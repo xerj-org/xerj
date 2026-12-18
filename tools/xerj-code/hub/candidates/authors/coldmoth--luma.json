@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on dmx, fastapi, grandma2 queries this for how coldmoth/luma implements it: Web-based lighting control for grandMA2 onPC: scenes, fixtures and venue layout on Windows and tablets. Russian-language UI; English install (selected work: tests, the project root, scripts)",
+ "domain": "an agent working on grandma2, artnet, dmx512 queries this for how coldmoth/luma implements it: Visual web lighting console for Art-Net & sACN with 2D/3D stage view, tablet control, and grandMA2 mode (macOS & Windows) (selected work: tests, the project root, scripts)",
  "repos": [
   {
    "repo": "ma2-panel",
