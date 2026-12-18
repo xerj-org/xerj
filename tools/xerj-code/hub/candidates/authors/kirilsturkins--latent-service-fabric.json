@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on capability-based-security, cloud-native, edge-computing queries this for how KirilsTurkins/latent-service-fabric implements it: Standalone WebAssembly runtime for stateless services and web apps. Build capsules in Rust, C, TypeScript, Go, Java or C#, with capability-b (selected work: tools, crates/latent-wasmtime, apps/latentd)",
+ "domain": "an agent working on capability-based-security, microservices, resource-management queries this for how KirilsTurkins/latent-service-fabric implements it: Standalone WebAssembly runtime for Linux. Build stateful or stateless services and web apps in Rust, C, TypeScript, Go, Java or C#. Commit s (selected work: tools, crates/latent-wasmtime, apps/latentd)",
  "repos": [
   {
    "repo": "latent-service-fabric",
