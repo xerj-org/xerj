@@ -8,15 +8,15 @@
   {
    "repo": "Modrinth-Publish",
    "url": "https://github.com/aji110905/Modrinth-Publish",
-   "sha": "e315e640f86c83cb86e3383254477ef5f2dab1ab",
-   "licence": "MIT (LICENSE file at pin e315e640f86c, GitHub licence API 2026-10-28)",
+   "sha": "de7312f437cb34cd6ee1c9af186213e715dabd9f",
+   "licence": "MIT (LICENSE file at pin de7312f437cb, GitHub licence API 2026-12-18)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T21:27Z",
     "consent_receipt": "89f238fc27b6",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T21:27Z (receipt 89f238fc27b6); pinned to the default-branch head. LICENSE file at pin e315e640f86c detected as MIT by the GitHub licence API on 2026-10-28; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T21:27Z (receipt 89f238fc27b6); pinned to the default-branch head. LICENSE file at pin de7312f437cb detected as MIT by the GitHub licence API on 2026-12-18; used under that licence with attribution."
    }
   }
  ]

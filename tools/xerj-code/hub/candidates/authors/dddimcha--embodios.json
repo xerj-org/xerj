@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, inference-engine, operation-system queries this for how dddimcha/embodiOS implements it: About Approach to computing where the AI model doesn't run on an operating system - it becomes the operating system (selected work: kernel)",
+ "domain": "an agent working on ai, inference-engine, operation-system queries this for how dddimcha/embodiOS implements it: A bare-metal kernel for robotics teams. Run a local LLM alongside a simulated motor controller, measure timing jitter, and replay synthetic  (selected work: kernel)",
  "repos": [
   {
    "repo": "embodiOS",

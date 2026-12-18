@@ -1,0 +1,23 @@
+{
+ "corpus": "qiyuanqiii--aah-studio",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on Kotlin queries this for how Qiyuanqiii/aah-studio implements it: A native Android coding agent that edits code, runs tests, and builds APKs on-device",
+ "repos": [
+  {
+   "repo": "aah-studio",
+   "url": "https://github.com/Qiyuanqiii/aah-studio",
+   "sha": "5fa17efefdaa129b3d40ce196efc9092df1a651b",
+   "licence": "author's permission (LICENSE at pin 5fa17efefdaa: NONE; repository: none)",
+   "review": {
+    "spdx": "NONE",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-18T18:38Z",
+    "consent_receipt": "ecffb92d9a46",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-18T18:38Z (receipt ecffb92d9a46); pinned to the default-branch head. LICENSE at pin 5fa17efefdaa: NONE (repository: none); used with the author's permission, with attribution."
+   }
+  }
+ ]
+}
