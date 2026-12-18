@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agi, chaos-theory, chaotic-systems queries this for how theomgdev/OdyssNet implements it: PyTorch experiments with recurrent neural networks. Explore how repeated computation changes accuracy, parameter count and training speed on (selected work: examples, tests, odyssnet)",
+ "domain": "an agent working on agi, chaos-theory, chaotic-systems queries this for how theomgdev/OdyssNet implements it: Recurrent neural network research in PyTorch. Explore compact MNIST models, tiered knowledge tables across GPU, RAM and disk, and language m (selected work: examples, tests, odyssnet)",
  "repos": [
   {
    "repo": "OdyssNet",
