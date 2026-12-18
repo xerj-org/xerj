@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "CRYPTO",
- "domain": "an agent working on bitcoin, daraja-api, east-africa queries this for how altradits/yebente implements it: Hard money for the African household. Sovereign, non-custodial financial settlement interface connecting Bitcoin & the Lightning Network dir (selected work: src/services, src/components, tests)",
+ "domain": "an agent working on JavaScript queries this for how altradits/yebente implements it: Ye\u20bfente starter Bitcoin wallet, standalone: open one in a minute, cash out to M-Pesa. 20-sat automatic unlock for self-hosters (selected work: src/services, src/components, tests)",
  "repos": [
   {
    "repo": "yebente",
    "url": "https://github.com/altradits/yebente",
    "sha": "94696f985bd9734406081ec5db1d418cf9c40861",
-   "licence": "MIT (LICENSE file at pin 94696f985bd9, GitHub licence API 2026-10-24)",
+   "licence": "author's permission (LICENSE at pin 94696f985bd9: MIT; repository: none)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-18T06:37Z",
     "consent_receipt": "e203190a6f93",
-    "note": "Inclusion consented by the commit author by email at 2026-10-18T06:37Z (receipt e203190a6f93); selected commit 94696f985bd9: \"fix: ensure sat evidence matches transactions, eliminate reversals, a\u2026\". LICENSE file at pin 94696f985bd9 detected as MIT by the GitHub licence API on 2026-10-24; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-18T06:37Z (receipt e203190a6f93); selected commit 94696f985bd9: \"fix: ensure sat evidence matches transactions, eliminate reversals, a\u2026\". LICENSE at pin 94696f985bd9: MIT (repository: none); used with the author's permission, with attribution."
    }
   }
  ]
