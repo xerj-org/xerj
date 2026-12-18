@@ -1,9 +1,9 @@
 {
- "corpus": "rezarashidi--antigravity-suite-manager",
+ "corpus": "rezarashidi--antigravity-turbo",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on antigravity, multi-account, multi-instance queries this for how RezaRashidi/antigravity-suite-manager implements it: Complete management suite for Google Antigravity on Ubuntu Linux: multi-account isolation, 3-way shared chat history & brain artifacts, RTL  (selected work: bin, src/antigravity_suite, tests)",
+ "domain": "an agent working on antigravity, multi-account, antigravity-ide queries this for how RezaRashidi/antigravity-turbo implements it: Native Go suite for Google Antigravity & IDE (Linux & Windows): per-chat multi-account switching, direct OpenAI Codex login, Claude & custom (selected work: bin, src/antigravity_suite, tests)",
  "repos": [
   {
    "repo": "antigravity-suite-manager",

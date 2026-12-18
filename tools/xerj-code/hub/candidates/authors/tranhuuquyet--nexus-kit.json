@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-hooks, ai-agents, antigravity queries this for how TranHuuQuyet/nexus-kit implements it: Stop AI vibe coding. Deterministic Spec-Driven Development enforced at Runtime (<50ms), Pre-Commit, MCP & CI/CD. Zero dependencies (selected work: create-nexus-kit)",
+ "domain": "an agent working on agent-hooks, ai-agents, antigravity queries this for how TranHuuQuyet/nexus-kit implements it: Spec-driven write gates for AI coding agents. Zero-dependency runtime hooks, Git pre-commit, MCP, and CI checks (selected work: create-nexus-kit)",
  "repos": [
   {
    "repo": "nexus-kit",
    "url": "https://github.com/TranHuuQuyet/nexus-kit",
-   "sha": "54179209455c9df4b84ba9b4c7741c2d896cacd2",
-   "licence": "MIT (LICENSE file at pin 54179209455c, GitHub licence API 2026-12-18)",
+   "sha": "298431f102b3eb76077e0e72b76929310806289c",
+   "licence": "MIT (LICENSE file at pin 298431f102b3, GitHub licence API 2026-12-18)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T13:31Z",
     "consent_receipt": "5408eb828e8d",
-    "note": "Inclusion consented by the commit author by email at 2026-11-10T13:31Z (receipt 5408eb828e8d); selected commit 54179209455c: \"feat: implement Spec Kit & Agent Skills integration with SDD triad an\u2026\". LICENSE file at pin 54179209455c detected as MIT by the GitHub licence API on 2026-12-18; used under that licence with attribution. Pinned to head 54179209455c (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-10T13:31Z (receipt 5408eb828e8d); selected commit 298431f102b3: \"feat: implement Spec Kit & Agent Skills integration with SDD triad an\u2026\". LICENSE file at pin 298431f102b3 detected as MIT by the GitHub licence API on 2026-12-18; used under that licence with attribution. Pinned to head 298431f102b3 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
