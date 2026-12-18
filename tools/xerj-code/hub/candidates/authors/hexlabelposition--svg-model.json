@@ -1,0 +1,23 @@
+{
+ "corpus": "hexlabelposition--svg-model",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on ast, browser, bun queries this for how hexlabelposition/svg-model implements it: Zero-dependency, tree-shakeable ESM toolkit for working with SVG as plain objects",
+ "repos": [
+  {
+   "repo": "svg-model",
+   "url": "https://github.com/hexlabelposition/svg-model",
+   "sha": "c128d99cdda98e38b25dc6ba69c8f83a657e6c72",
+   "licence": "MIT (LICENSE file at pin c128d99cdda9, GitHub licence API 2026-12-18)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-18T12:20Z",
+    "consent_receipt": "b23f85d5d03b",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-18T12:20Z (receipt b23f85d5d03b); pinned to the default-branch head. LICENSE file at pin c128d99cdda9 detected as MIT by the GitHub licence API on 2026-12-18; used under that licence with attribution."
+   }
+  }
+ ]
+}

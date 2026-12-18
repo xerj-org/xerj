@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Svelte queries this for how EaeDave/peep implements it: EaeDave/peep (Svelte) (selected work: apps/quickshell, apps/desktop, apps/web)",
+ "domain": "an agent working on Rust queries this for how EaeDave/peep implements it: EaeDave/peep (Rust) (selected work: apps/quickshell, apps/desktop, apps/web)",
  "repos": [
   {
    "repo": "peep",
