@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on HTML queries this for how VaibhavSoni24/Marvel-Roadmap implements it: Curated Marvel Multiverse and Avengers watch roadmap with 285 screen titles in release order, ratings, posters, trailers, and progress track",
+ "domain": "an agent working on HTML queries this for how VaibhavSoni24/Marvel-Roadmap implements it: Free interactive Marvel and Avengers release-order roadmap and watch tracker covering 285 films, series, animation, shorts, specials, and ar",
  "repos": [
   {
    "repo": "Marvel-Roadmap",
    "url": "https://github.com/VaibhavSoni24/Marvel-Roadmap",
-   "sha": "37a480a76df2703cf63b839ea2a364532d14aa4d",
-   "licence": "MIT (LICENSE file at pin 37a480a76df2, GitHub licence API 2026-12-17)",
+   "sha": "704044455be684034975ea5cc5d14d3949c2a9ac",
+   "licence": "MIT (LICENSE file at pin 704044455be6, GitHub licence API 2026-12-18)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-02T06:56Z",
     "consent_receipt": "b0f9f5853e7d",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-02T06:56Z (receipt b0f9f5853e7d); pinned to the default-branch head. LICENSE file at pin 37a480a76df2 detected as MIT by the GitHub licence API on 2026-12-17; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-02T06:56Z (receipt b0f9f5853e7d); pinned to the default-branch head. LICENSE file at pin 704044455be6 detected as MIT by the GitHub licence API on 2026-12-18; used under that licence with attribution."
    }
   }
  ]
