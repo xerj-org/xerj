@@ -1,9 +1,9 @@
 {
- "corpus": "opendefender--openrisk",
+ "corpus": "opendefender--risk",
  "cloned_at": null,
  "status": "draft",
  "shelf": "SEC",
- "domain": "an agent working on cybersecurity, digital-forensics, digital-forensics-analysis queries this for how opendefender/OpenRisk implements it: Unified Risk & Threat Intelligence Management Platform (selected work: backend)",
+ "domain": "an agent working on cybersecurity, digital-forensics, digital-forensics-analysis queries this for how opendefender/Risk implements it: Unified Risk & Threat Intelligence Management Platform (selected work: backend)",
  "repos": [
   {
    "repo": "OpenRisk",
