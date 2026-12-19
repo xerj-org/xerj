@@ -1,9 +1,9 @@
 {
- "corpus": "nhaajtt--chess-in-the-margins",
+ "corpus": "nhxzjt--chess-in-the-margins",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on animation, browser-game, chess queries this for how nhaajtt/chess-in-the-margins implements it: Chess drawn in ballpoint on a sheet of paper, where every piece is a creature and captures get personal. Hand-drawn animation, its own chess (selected work: the project root, api)",
+ "domain": "an agent working on animation, browser-game, chess queries this for how nhxzjt/chess-in-the-margins implements it: Chess drawn in ballpoint on a sheet of paper, where every piece is a creature and captures get personal. Hand-drawn animation, its own chess (selected work: the project root, api)",
  "repos": [
   {
    "repo": "chess-in-the-margins",

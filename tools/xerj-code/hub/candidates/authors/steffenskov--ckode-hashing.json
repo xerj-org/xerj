@@ -8,15 +8,15 @@
   {
    "repo": "Ckode.Hashing",
    "url": "https://github.com/steffenskov/Ckode.Hashing",
-   "sha": "4859b8d006699bd4dd3869f85142b2106ff0580f",
-   "licence": "MIT (LICENSE file at pin 4859b8d00669, GitHub licence API 2026-12-14)",
+   "sha": "83cda96dc4cb1e4d28aa63a81bf48780be732ece",
+   "licence": "MIT (LICENSE file at pin 83cda96dc4cb, GitHub licence API 2026-12-19)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T19:41Z",
     "consent_receipt": "0120e97afb08",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T19:41Z (receipt 0120e97afb08); pinned to the default-branch head. LICENSE file at pin 4859b8d00669 detected as MIT by the GitHub licence API on 2026-12-14; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T19:41Z (receipt 0120e97afb08); pinned to the default-branch head. LICENSE file at pin 83cda96dc4cb detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution."
    }
   }
  ]

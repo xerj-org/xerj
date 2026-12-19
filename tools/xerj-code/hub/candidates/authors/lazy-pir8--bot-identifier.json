@@ -2,8 +2,8 @@
  "corpus": "lazy-pir8--bot-identifier",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how Lazy-Pir8/Bot-Identifier implements it: Lazy-Pir8/Bot-Identifier (Python) (selected work: src/features, tests, src/models)",
+ "shelf": "WEB",
+ "domain": "an agent working on Python queries this for how Lazy-Pir8/Bot-Identifier implements it: Gives any Reddit user a 0-100 bot score based on how they behave. Comes with a browser extension (selected work: src/features, tests, src/models)",
  "repos": [
   {
    "repo": "Bot-Identifier",
