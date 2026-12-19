@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on geo, graphql, maps queries this for how assador/places implements it: A personal geo-organizer (Vue.js) (selected work: backend, src/stores, src/services)",
+ "domain": "an agent working on geo, maps, organizer queries this for how assador/places implements it: A personal geo-organizer (selected work: backend, src/stores, src/services)",
  "repos": [
   {
    "repo": "places",
