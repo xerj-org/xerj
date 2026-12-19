@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on Java queries this for how GHOST-AKU/wozai implements it: \u6211\u5728 \u00b7 Nearby IM \u2014 \u65e0\u9700\u8d26\u53f7\uff0c\u901a\u8fc7\u84dd\u7259\u6216\u5c40\u57df\u7f51\u804a\u5929/serverless nearby messaging over LAN & Bluetooth for Android, Windows and Linux (selected work: app/src, tests, desktop)",
+ "domain": "an agent working on Java queries this for how GHOST-AKU/wozai implements it: \u6211\u5728 \u00b7 NearbyIM \u2014 \u65e0\u9700\u8d26\u53f7\uff0c\u901a\u8fc7\u84dd\u7259\u6216\u5c40\u57df\u7f51\u804a\u5929/serverless nearby messaging over LAN & Bluetooth for Android, Windows and Linux (selected work: app/src, tests, desktop)",
  "repos": [
   {
    "repo": "wozai",
