@@ -219,6 +219,7 @@ fn is_top_level_command(arg: &str) -> bool {
             | "grep"
             | "find"
             | "refs"
+            | "references"
             | "batch-search"
             | "bench"
             | "eval"
@@ -564,10 +565,13 @@ fn help_text(feedback: bool) -> String {
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20tokens, calls, latency and accuracy (see xerj bench --help)\n\
          \x20\x20\x20\x20xerj def        \"<symbol>\"       go-to-definition: where is this symbol defined, and\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20what is its signature (see xerj def --help)\n\
+         \x20\x20\x20\x20xerj refs | references \"<symbol>\"\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20every indexed line naming an identifier, definitions first\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20(see xerj refs --help)\n\
          \x20\x20\x20\x20xerj prefetch   \"<prompt>\"       the xerj_search answer for a prompt, sized for an\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20agent's first turn; prints nothing on any failure\n\
          \x20\x20\x20\x20xerj rg | grep  <rg/grep args>  matches read from disk, ranked and compact; also\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20xerj find <words>, xerj refs <NAME>, xerj def --brief\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20xerj find <words>, xerj def --brief\n\
          \x20\x20\x20\x20xerj status     [--prefix <p>]  when a prefix was indexed, its commit then and now,\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20and how many files changed since (xerj status --help)\n\
          \x20\x20\x20\x20xerj code       <corpus> \"<q>\"  reference-coding retrieval: how did peer projects\n\
@@ -3948,7 +3952,19 @@ fn main() -> Result<()> {
             xerj_autoindex::tinygrep::Flavor::Grep,
         )),
         Some("find") => std::process::exit(xerj_autoindex::tiny::run_find_cli()),
-        Some("refs") => std::process::exit(xerj_autoindex::tiny::run_refs_cli()),
+        Some("refs") => {
+            let args = xerj_common::argv::args_after_subcommand();
+            if xerj_mcp::refs_should_use_disk(&args) {
+                std::process::exit(xerj_autoindex::tiny::run_refs_cli());
+            }
+            let rt = build_runtime(2)?;
+            std::process::exit(rt.block_on(xerj_mcp::run_refs_cli("refs", &args)));
+        }
+        Some("references") => {
+            let args = xerj_common::argv::args_after_subcommand();
+            let rt = build_runtime(2)?;
+            std::process::exit(rt.block_on(xerj_mcp::run_refs_cli("references", &args)));
+        }
         _ => {}
     }
     // Cores from the resource policy, so `XERJ_NUM_CPUS` and a container CPU
@@ -4465,7 +4481,7 @@ mod help_text_tests {
     /// listed subcommand), and `xerj --url U find …` hoists the flag.
     #[test]
     fn the_agent_lookups_are_listed_top_level_commands() {
-        for cmd in ["prefetch", "rg", "grep", "find", "refs"] {
+        for cmd in ["prefetch", "rg", "grep", "find", "refs", "references"] {
             assert!(super::is_top_level_command(cmd), "{cmd}");
         }
         let help = help_text(false);

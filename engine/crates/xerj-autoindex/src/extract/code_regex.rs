@@ -340,10 +340,14 @@ pub(crate) fn gdscript_symbols(text: &str) -> Vec<LineSym> {
 struct StripOpts {
     slash_slash: bool,
     hash: bool,
+    dash_dash: bool,
+    html_comment: bool,
     block_c: bool,
     nested_block_c: bool,
     triple_quotes: bool,
     single_quotes: bool,
+    backtick_strings: bool,
+    raw_rust_strings: bool,
     heredoc: bool,
     cmake_bracket: bool,
 }
@@ -354,6 +358,8 @@ struct StripOpts {
 fn strip_comments(lines: &[&str], opts: StripOpts) -> Vec<String> {
     let mut cleaned = Vec::with_capacity(lines.len());
     let mut block_depth: usize = 0;
+    let mut in_html_comment = false;
+    let mut raw_rust_hashes: Option<usize> = None;
     let mut triple: Option<&'static str> = None;
     let mut heredoc_end: Option<String> = None;
     let mut cmake_eq: Option<usize> = None;
@@ -371,6 +377,38 @@ fn strip_comments(lines: &[&str], opts: StripOpts) -> Vec<String> {
         let mut i = 0usize;
         while i < line.len() {
             let rest = &line[i..];
+            if let Some(hashes) = raw_rust_hashes {
+                let Some(c) = rest.chars().next() else {
+                    break;
+                };
+                out.push(c);
+                i += c.len_utf8();
+                if c == '"' {
+                    let tail = &line[i..];
+                    let count = tail.bytes().take_while(|&b| b == b'#').count();
+                    if count >= hashes {
+                        for _ in 0..hashes {
+                            out.push('#');
+                        }
+                        i += hashes;
+                        raw_rust_hashes = None;
+                    }
+                }
+                continue;
+            }
+            if in_html_comment {
+                if rest.starts_with("-->") {
+                    in_html_comment = false;
+                    out.push(' ');
+                    i += 3;
+                    continue;
+                }
+                let Some(c) = rest.chars().next() else {
+                    break;
+                };
+                i += c.len_utf8();
+                continue;
+            }
             if let Some(eqs) = cmake_eq {
                 if let Some(close_rest) = rest.strip_prefix(']') {
                     let count = close_rest.bytes().take_while(|&b| b == b'=').count();
@@ -449,6 +487,12 @@ fn strip_comments(lines: &[&str], opts: StripOpts) -> Vec<String> {
                     continue;
                 }
             }
+            if opts.html_comment && rest.starts_with("<!--") {
+                in_html_comment = true;
+                out.push(' ');
+                i += 4;
+                continue;
+            }
             if opts.block_c && rest.starts_with("/*") {
                 block_depth = 1;
                 out.push(' ');
@@ -456,6 +500,9 @@ fn strip_comments(lines: &[&str], opts: StripOpts) -> Vec<String> {
                 continue;
             }
             if opts.slash_slash && rest.starts_with("//") {
+                break;
+            }
+            if opts.dash_dash && rest.starts_with("--") {
                 break;
             }
             if opts.cmake_bracket && rest.starts_with("#[") {
@@ -471,6 +518,31 @@ fn strip_comments(lines: &[&str], opts: StripOpts) -> Vec<String> {
             if opts.hash && rest.starts_with('#') {
                 break;
             }
+            if opts.raw_rust_strings {
+                let raw_prefix = if rest.starts_with("br") || rest.starts_with("cr") {
+                    Some(2usize)
+                } else if rest.starts_with('r') {
+                    Some(1usize)
+                } else {
+                    None
+                };
+                if let Some(plen) = raw_prefix {
+                    let prev_ident = i > 0 && {
+                        let pb = line.as_bytes()[i - 1];
+                        pb.is_ascii_alphanumeric() || pb == b'_'
+                    };
+                    if !prev_ident {
+                        let after_r = &rest[plen..];
+                        let hashes = after_r.bytes().take_while(|&b| b == b'#').count();
+                        if after_r[hashes..].starts_with('"') {
+                            out.push_str(&rest[..plen + hashes + 1]);
+                            i += plen + hashes + 1;
+                            raw_rust_hashes = Some(hashes);
+                            continue;
+                        }
+                    }
+                }
+            }
             if opts.heredoc && rest.starts_with("<<") {
                 let after = rest[2..].strip_prefix('-').unwrap_or(&rest[2..]);
                 if let Some(tag) = word(after) {
@@ -482,7 +554,8 @@ fn strip_comments(lines: &[&str], opts: StripOpts) -> Vec<String> {
                 }
             }
             let c = rest.chars().next().unwrap();
-            if c == '"' || (opts.single_quotes && c == '\'') {
+            if c == '"' || (opts.single_quotes && c == '\'') || (opts.backtick_strings && c == '`')
+            {
                 in_quote = Some(c);
             }
             out.push(c);
@@ -491,6 +564,159 @@ fn strip_comments(lines: &[&str], opts: StripOpts) -> Vec<String> {
         cleaned.push(out);
     }
     cleaned
+}
+
+/// Whether `path` (or its detected `language`) is Markdown or plain-text docs.
+pub fn is_doc_or_markdown_path(path: &str, language: Option<&str>) -> bool {
+    if matches!(
+        language.map(|l| l.to_ascii_lowercase()).as_deref(),
+        Some("markdown" | "mdx" | "rst" | "text" | "plaintext" | "asciidoc")
+    ) {
+        return true;
+    }
+    let ext = std::path::Path::new(path)
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_ascii_lowercase);
+    matches!(
+        ext.as_deref(),
+        Some(
+            "md" | "markdown"
+                | "mdx"
+                | "mdown"
+                | "mkd"
+                | "mkdn"
+                | "mdwn"
+                | "rst"
+                | "txt"
+                | "adoc"
+                | "asciidoc"
+                | "org"
+                | "tex"
+        )
+    )
+}
+
+fn strip_opts_for_path(path: &str, language: Option<&str>, body: &str) -> StripOpts {
+    let lang = language.map(str::to_ascii_lowercase).or_else(|| {
+        super::code::language_for_path(std::path::Path::new(path), body).map(str::to_string)
+    });
+    let ext = std::path::Path::new(path)
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_ascii_lowercase);
+    match lang.as_deref().or(ext.as_deref()) {
+        Some("rust" | "rs") => StripOpts {
+            slash_slash: true,
+            block_c: true,
+            nested_block_c: true,
+            raw_rust_strings: true,
+            ..Default::default()
+        },
+        Some(
+            "javascript" | "js" | "mjs" | "cjs" | "jsx" | "typescript" | "ts" | "mts" | "cts"
+            | "tsx" | "go",
+        ) => StripOpts {
+            slash_slash: true,
+            block_c: true,
+            single_quotes: true,
+            backtick_strings: true,
+            ..Default::default()
+        },
+        Some(
+            "c" | "cpp" | "cc" | "cxx" | "h" | "hpp" | "hh" | "hxx" | "java" | "csharp" | "cs"
+            | "dart" | "solidity" | "sol",
+        ) => StripOpts {
+            slash_slash: true,
+            block_c: true,
+            single_quotes: true,
+            ..Default::default()
+        },
+        Some("swift" | "kotlin" | "kt" | "kts" | "scala" | "zig") => StripOpts {
+            slash_slash: true,
+            block_c: true,
+            nested_block_c: true,
+            ..Default::default()
+        },
+        Some("php") => StripOpts {
+            slash_slash: true,
+            hash: true,
+            block_c: true,
+            single_quotes: true,
+            ..Default::default()
+        },
+        Some("python" | "py" | "pyi" | "elixir" | "ex" | "exs") => StripOpts {
+            hash: true,
+            triple_quotes: true,
+            single_quotes: true,
+            ..Default::default()
+        },
+        Some(
+            "bash" | "shell" | "sh" | "zsh" | "ruby" | "rb" | "perl" | "pl" | "r" | "yaml" | "yml"
+            | "toml" | "dockerfile" | "makefile" | "mk" | "just" | "starlark" | "bzl" | "nim"
+            | "nix" | "julia" | "jl" | "graphql" | "gql",
+        ) => StripOpts {
+            hash: true,
+            single_quotes: true,
+            ..Default::default()
+        },
+        Some("cmake") => StripOpts {
+            hash: true,
+            cmake_bracket: true,
+            ..Default::default()
+        },
+        Some(
+            "hcl" | "tf" | "tfvars" | "prisma" | "proto" | "protobuf" | "cue" | "rego" | "wgsl"
+            | "glsl" | "css" | "scss" | "sass" | "less",
+        ) => StripOpts {
+            slash_slash: true,
+            hash: matches!(
+                lang.as_deref().or(ext.as_deref()),
+                Some("hcl" | "tf" | "tfvars" | "rego")
+            ),
+            block_c: true,
+            single_quotes: true,
+            ..Default::default()
+        },
+        Some("sql" | "pgsql" | "psql" | "plsql" | "tsql" | "ddl" | "lua" | "haskell" | "hs") => {
+            StripOpts {
+                dash_dash: true,
+                block_c: matches!(
+                    lang.as_deref().or(ext.as_deref()),
+                    Some("sql" | "pgsql" | "psql" | "plsql" | "tsql" | "ddl")
+                ),
+                single_quotes: true,
+                ..Default::default()
+            }
+        }
+        Some("html" | "htm" | "xml" | "svg" | "vue" | "svelte" | "astro") => StripOpts {
+            html_comment: true,
+            slash_slash: matches!(
+                lang.as_deref().or(ext.as_deref()),
+                Some("vue" | "svelte" | "astro")
+            ),
+            block_c: matches!(
+                lang.as_deref().or(ext.as_deref()),
+                Some("vue" | "svelte" | "astro")
+            ),
+            single_quotes: true,
+            ..Default::default()
+        },
+        _ => StripOpts {
+            slash_slash: true,
+            block_c: true,
+            hash: true,
+            ..Default::default()
+        },
+    }
+}
+
+/// Strip comments and doc comments from `body` according to `path`/`language`,
+/// preserving 1-to-1 line count with `body.lines()`.
+pub fn strip_comments_for_path(path: &str, language: Option<&str>, body: &str) -> Vec<String> {
+    let lines: Vec<&str> = body.lines().collect();
+    let opts = strip_opts_for_path(path, language, body);
+    strip_comments(&lines, opts)
 }
 
 fn brace_delta(line: &str, single_quotes: bool) -> i32 {
@@ -2597,5 +2823,49 @@ package config
         assert_eq!(syms[1].end_line, 4);
         assert_eq!(syms[2].end_line, 12);
         assert_eq!(syms[3].end_line, 11);
+    }
+
+    #[test]
+    fn strip_comments_for_path_drops_comments_and_keeps_code_and_raw_strings() {
+        let rust = "\
+/// doc max_batch
+fn f() {
+    let s = r#\"https://example.com\"#; max_batch();
+    let x = 1; // trailing max_batch
+    /* block
+       max_batch */
+}
+";
+        let cleaned = strip_comments_for_path("src/lib.rs", None, rust);
+        assert_eq!(cleaned.len(), 7);
+        assert!(!cleaned[0].contains("max_batch"));
+        assert!(cleaned[2].contains("max_batch()"));
+        assert!(!cleaned[3].contains("max_batch"));
+        assert!(!cleaned[5].contains("max_batch"));
+
+        let py = "def g():\n    \"\"\"doc max_batch\"\"\"\n    # comment max_batch\n    return max_batch()\n";
+        let py_clean = strip_comments_for_path("app.py", None, py);
+        assert!(!py_clean[1].contains("max_batch"));
+        assert!(!py_clean[2].contains("max_batch"));
+        assert!(py_clean[3].contains("max_batch()"));
+
+        let sql = "-- max_batch comment\nSELECT max_batch FROM t;\n";
+        let sql_clean = strip_comments_for_path("q.sql", None, sql);
+        assert!(!sql_clean[0].contains("max_batch"));
+        assert!(sql_clean[1].contains("max_batch"));
+
+        assert!(is_doc_or_markdown_path("docs/guide.md", None));
+        assert!(!is_doc_or_markdown_path("src/lib.rs", Some("rust")));
+
+        // Quoted strings and JS/TS template interpolations stay intact while comments drop.
+        let lit = "let s = \"max_batch\";\n";
+        let lit_clean = strip_comments_for_path("src/lib.rs", None, lit);
+        assert!(lit_clean[0].contains("max_batch"));
+
+        let ts = "const msg = `val=${max_batch}`; // max_batch\n// max_batch comment\n";
+        let ts_clean = strip_comments_for_path("src/app.ts", None, ts);
+        assert!(ts_clean[0].contains("${max_batch}"));
+        assert!(!ts_clean[0].contains("//"));
+        assert!(!ts_clean[1].contains("max_batch"));
     }
 }
