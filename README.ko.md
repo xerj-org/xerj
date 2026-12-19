@@ -1,5 +1,7 @@
 # XERJ
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-xerj-org-xerj-9a082b67/badge.svg)](https://www.tensorblock.co/mcp/servers/github-xerj-org-xerj-9a082b67)
+
 **AI 에이전트를 위한 로컬 우선(local-first) 검색 엔진이자 MCP 서버.** Rust 바이너리 하나가 코드, 문서,
 로그, JSONL/CSV, PDF를 색인해 BM25 전문(full-text) 검색, 벡터 검색, 하이브리드 검색, 코드 검색,
 에이전트 메모리를 제공하며, Elasticsearch 호환 API 뒤에서 동작합니다. Claude Code, Cursor 및 모든
