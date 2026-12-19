@@ -2,8 +2,8 @@
  "corpus": "chandq--mock-service-cli",
  "cloned_at": null,
  "status": "draft",
- "shelf": "NET",
- "domain": "an agent working on mock, mock-server, webserver queries this for how chandq/mock-service-cli implements it: \u5185\u7f6e Http Server\u3001Mock Server\u3001SPA Server\u3001Http request proxy\u3001File Explorer\u3001API Client\u7b49\u5de5\u5177\u96c6\u3002\u6301\u4e45\u5316\u63a5\u53e3\u6570\u636e\u3001\u8bb0\u5f55\u65e5\u5fd7\uff0csocket\u901a\u4fe1 (selected work: src/lib, test, the project root)",
+ "shelf": "API",
+ "domain": "an agent working on mock, mock-server, webserver queries this for how chandq/mock-service-cli implements it: \u5185\u7f6e Static Server\u3001Mock Server\u3001SPA Server\u3001File Explorer\u3001API Client\u3001JSON Studio\u3001Archive CLI\u7b49\u5de5\u5177\u96c6\u3002\u6301\u4e45\u5316\u63a5\u53e3\u6570\u636e\u3001\u8bb0\u5f55\u65e5\u5fd7\u3002 (selected work: src/lib, test, the project root)",
  "repos": [
   {
    "repo": "mock-service-cli",
