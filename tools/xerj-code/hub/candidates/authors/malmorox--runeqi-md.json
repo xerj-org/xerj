@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WRITE",
- "domain": "an agent working on markdown, markdown-editor, markdown-previewer queries this for how malmorox/runeqi-md implements it: A friendly and powerful Markdown editor with real-time preview (selected work: src/constants, src/components, src)",
+ "domain": "an agent working on markdown, markdown-editor, markdown-previewer queries this for how malmorox/runeqi-md implements it: Markdown editor for the browser with live preview, Mermaid diagrams and math. No account, no server: your files stay on your device (selected work: src/constants, src/components, src)",
  "repos": [
   {
    "repo": "runeqi-md",
