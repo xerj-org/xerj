@@ -69,6 +69,8 @@ AGENTS.md get none: init changes only its own marked section there):
     .qwen/settings.json          register `xerj mcp` for Qwen Code (if .qwen/)
     .kiro/settings/mcp.json      register `xerj mcp` for Kiro (if .kiro/)
     .factory/mcp.json            register `xerj mcp` for Factory Droid (if .factory/)
+    ~/.hermes/config.yaml        register `xerj mcp` for Hermes Agent (if
+                                 ~/.hermes/, plus profiles/*/config.yaml)
     CLAUDE.md                    the short XERJ section Claude Code reads
                                  (Claude Code does not read AGENTS.md).
                                  Appended between `<!-- xerj:begin`
@@ -98,7 +100,7 @@ OPTIONS:
     --platform <HOST>
                     also wire a host even when its project directory or
                     marker is absent (claude, cursor, codex, opencode,
-                    gemini, qwen, kiro, factory)
+                    gemini, qwen, kiro, factory, hermes)
     --no-claude-md  do not create or edit CLAUDE.md
     --no-hooks      skip automatic search hook installation during `xerj init`
     --memory        opt in to project-local Claude Code session handoff (macOS/Linux)
@@ -522,6 +524,7 @@ fn mcp_registration(bin: &str, url: &str) -> String {
          \x20 Cursor:  `.cursor/mcp.json` when that directory exists (init writes it; root key \"mcpServers\")\n\
          \x20 OpenCode:  `opencode.json` when present or `.opencode/` exists (init writes it; key \"mcp.servers\")\n\
          \x20 Gemini CLI, Qwen Code, Kiro, Factory Droid:  init writes `.gemini/settings.json`, `.qwen/settings.json`, `.kiro/settings/mcp.json`, `.factory/mcp.json` when present (root key \"mcpServers\")\n\
+         \x20 Hermes Agent:  `~/.hermes/config.yaml` (and `~/.hermes/profiles/*/config.yaml`) when `~/.hermes/` exists (init writes it; key \"mcp_servers\")\n\
          \x20 Kimi CLI:  `~/.kimi-code/mcp.json` (user) or `.kimi-code/mcp.json` (project); root key \"mcpServers\"; the current CLI, not the archived `~/.kimi/mcp.json`\n\
          \x20 Windsurf, Claude Desktop, Cline:  copy the \"xerj\" entry from .mcp.json; the root key is \"mcpServers\"\n\
          \x20 VS Code (.vscode/mcp.json):  root key \"servers\", not \"mcpServers\"; the entry needs \"type\": \"stdio\"\n\
@@ -1006,6 +1009,375 @@ fn write_continue_mcp_yaml(path: &Path, url: &str, dry: bool) -> Result<String, 
     Ok(report("wrote", path, dry))
 }
 
+/// Resolve Hermes Agent's home directory (`$HERMES_HOME` when non-empty,
+/// supporting leading `~/`, else `<home>/.hermes`).
+fn resolve_hermes_home() -> Option<PathBuf> {
+    resolve_hermes_home_from(&|key| std::env::var_os(key))
+}
+
+fn resolve_hermes_home_from(env: &dyn Fn(&str) -> Option<std::ffi::OsString>) -> Option<PathBuf> {
+    if let Some(raw) = env("HERMES_HOME").and_then(|v| {
+        let s = v.to_string_lossy().trim().to_string();
+        (!s.is_empty()).then_some(s)
+    }) {
+        if raw == "~" {
+            return xerj_common::home::home_dir_from(env);
+        }
+        if let Some(rest) = raw.strip_prefix("~/").or_else(|| raw.strip_prefix("~\\")) {
+            return xerj_common::home::home_dir_from(env).map(|h| h.join(rest));
+        }
+        return Some(PathBuf::from(raw));
+    }
+    xerj_common::home::home_dir_from(env).map(|h| h.join(".hermes"))
+}
+
+/// Enumerate existing `<hermes_home>/profiles/<name>/config.yaml` files under
+/// non-hidden profile directories, in deterministic lexicographical order.
+/// Empty or unrelated subdirectories without a `config.yaml` are skipped so
+/// init does not fabricate profile configs.
+fn hermes_profile_configs(hermes_home: &Path) -> Result<Vec<PathBuf>, String> {
+    let profiles_dir = hermes_home.join("profiles");
+    if !profiles_dir.is_dir() {
+        return Ok(Vec::new());
+    }
+    let entries = fs::read_dir(&profiles_dir).map_err(|e| {
+        format!(
+            "could not read {} ({e}); not touching it",
+            profiles_dir.display()
+        )
+    })?;
+    let mut configs = Vec::new();
+    for entry in entries {
+        let entry = entry.map_err(|e| {
+            format!(
+                "could not read {} ({e}); not touching it",
+                profiles_dir.display()
+            )
+        })?;
+        if entry.file_name().to_string_lossy().starts_with('.') {
+            continue;
+        }
+        let path = entry.path();
+        if path.is_dir() {
+            let cfg = path.join("config.yaml");
+            match fs::metadata(&cfg) {
+                Ok(meta) if meta.is_file() => configs.push(cfg),
+                Ok(_) => {
+                    return Err(format!(
+                        "existing {} is not a regular file; not touching it",
+                        cfg.display()
+                    ));
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                Err(e) => {
+                    return Err(format!(
+                        "could not read {} ({e}); not touching it",
+                        cfg.display()
+                    ));
+                }
+            }
+        }
+    }
+    configs.sort();
+    Ok(configs)
+}
+
+/// Format a string as a safe YAML scalar: plain when it contains only simple
+/// ASCII characters and round-trips through `serde_yaml` as the same string,
+/// otherwise JSON double-quoted (which is always valid YAML 1.2).
+fn yaml_scalar(s: &str) -> String {
+    let simple_chars = !s.is_empty()
+        && s.chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '/' | '.' | '_' | '-' | ':'));
+    if simple_chars
+        && serde_yaml::from_str::<serde_yaml::Value>(s)
+            .ok()
+            .is_some_and(|v| v.as_str() == Some(s))
+    {
+        s.to_string()
+    } else {
+        serde_json::to_string(s).unwrap_or_else(|_| format!("{s:?}"))
+    }
+}
+
+fn hermes_xerj_entry_lines(indent: &str, url: &str) -> Vec<String> {
+    let cmd = yaml_scalar(&self_bin());
+    let url = yaml_scalar(url);
+    vec![
+        format!("{indent}xerj:"),
+        format!("{indent}  command: {cmd}"),
+        format!("{indent}  args:"),
+        format!("{indent}    - mcp"),
+        format!("{indent}  env:"),
+        format!("{indent}    XERJ_URL: {url}"),
+    ]
+}
+
+fn hermes_full_mcp_block_lines(url: &str) -> Vec<String> {
+    let mut lines = Vec::with_capacity(7);
+    lines.push("mcp_servers:".to_string());
+    lines.extend(hermes_xerj_entry_lines("  ", url));
+    lines
+}
+
+/// If `line` is a column-0 `mcp_servers:` key, return the slice after `:`.
+fn split_top_level_mcp_servers_line(line: &str) -> Option<&str> {
+    let rest = line
+        .strip_prefix("mcp_servers")
+        .or_else(|| line.strip_prefix("\"mcp_servers\""))
+        .or_else(|| line.strip_prefix("'mcp_servers'"))?;
+    let after_colon = rest.trim_start_matches([' ', '\t']).strip_prefix(':')?;
+    if after_colon.is_empty() || after_colon.starts_with([' ', '\t']) {
+        Some(after_colon)
+    } else {
+        None
+    }
+}
+
+fn is_yaml_doc_end_line(line: &str) -> bool {
+    let Some(rest) = line.strip_prefix("...") else {
+        return false;
+    };
+    rest.is_empty() || rest.starts_with([' ', '\t', '#'])
+}
+
+/// Split an inline YAML value suffix (after `:`) into `(value, trailing_comment)`.
+fn split_inline_yaml_comment(after_colon: &str) -> (&str, Option<&str>) {
+    let trimmed = after_colon.trim_start_matches([' ', '\t']);
+    let bytes = trimmed.as_bytes();
+    for (idx, &b) in bytes.iter().enumerate() {
+        if b == b'#'
+            && (idx == 0
+                || bytes
+                    .get(idx - 1)
+                    .is_some_and(|prev| prev.is_ascii_whitespace()))
+        {
+            return (trimmed[..idx].trim_end(), Some(&trimmed[idx..]));
+        }
+    }
+    (trimmed.trim_end(), None)
+}
+
+/// Try to insert `mcp_servers.xerj` textually so user comments and formatting
+/// survive intact. Returns `Some(merged)` only when re-parsing the result
+/// yields the exact `expected` YAML value.
+fn insert_hermes_mcp_textually(
+    text: &str,
+    had_mcp_servers_key: bool,
+    url: &str,
+    expected: &serde_yaml::Value,
+) -> Option<String> {
+    let eol = if text.contains("\r\n") { "\r\n" } else { "\n" };
+    let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
+
+    if !had_mcp_servers_key {
+        let block = hermes_full_mcp_block_lines(url);
+        if let Some(end_idx) = lines.iter().position(|l| is_yaml_doc_end_line(l)) {
+            let mut insert = Vec::with_capacity(block.len() + 1);
+            if end_idx > 0 && lines.get(end_idx - 1).is_some_and(|l| !l.trim().is_empty()) {
+                insert.push(String::new());
+            }
+            insert.extend(block);
+            lines.splice(end_idx..end_idx, insert);
+        } else {
+            if lines.last().is_some_and(|l| !l.trim().is_empty()) {
+                lines.push(String::new());
+            }
+            lines.extend(block);
+        }
+    } else {
+        let key_idx = lines
+            .iter()
+            .position(|l| split_top_level_mcp_servers_line(l).is_some())?;
+        let key_line = lines.get(key_idx)?.clone();
+        let after_colon = split_top_level_mcp_servers_line(&key_line)?;
+        let (inline_val, inline_comment) = split_inline_yaml_comment(after_colon);
+
+        let (insert_at, child_indent) = if inline_val.is_empty() {
+            let mut last_block_line = key_idx;
+            let mut detected_indent: Option<String> = None;
+            for (i, line) in lines.iter().enumerate().skip(key_idx + 1) {
+                let trimmed = line.trim();
+                if trimmed.is_empty() || trimmed.starts_with('#') {
+                    continue;
+                }
+                let indent_len = line.bytes().take_while(|&b| b == b' ').count();
+                if indent_len == 0 {
+                    break;
+                }
+                if detected_indent.is_none() {
+                    detected_indent = Some(" ".repeat(indent_len));
+                }
+                last_block_line = i;
+            }
+            (
+                last_block_line + 1,
+                detected_indent.unwrap_or_else(|| "  ".to_string()),
+            )
+        } else if matches!(inline_val, "null" | "Null" | "NULL" | "~" | "{}") {
+            let key_prefix_len = key_line.len().checked_sub(after_colon.len())?;
+            let key_and_colon = key_line.get(..key_prefix_len)?;
+            let rewritten = match inline_comment {
+                Some(comment) => format!("{key_and_colon} {comment}"),
+                None => key_and_colon.to_string(),
+            };
+            if let Some(slot) = lines.get_mut(key_idx) {
+                *slot = rewritten;
+            }
+            (key_idx + 1, "  ".to_string())
+        } else {
+            // Non-empty flow mapping or other inline form; fall back to AST serialization.
+            return None;
+        };
+
+        let entry = hermes_xerj_entry_lines(&child_indent, url);
+        lines.splice(insert_at..insert_at, entry);
+    }
+
+    let mut candidate = lines.join(eol);
+    candidate.push_str(eol);
+    let reparsed: serde_yaml::Value = serde_yaml::from_str(&candidate).ok()?;
+    (reparsed == *expected).then_some(candidate)
+}
+
+enum HermesConfigPlan {
+    Kept(PathBuf),
+    Write { path: PathBuf, content: String },
+}
+
+/// Validate and compute the merged YAML for a single Hermes `config.yaml`
+/// without touching disk, preserving existing comments and formatting when
+/// textual insertion yields the exact validated YAML structure.
+fn plan_hermes_mcp(path: &Path, url: &str) -> Result<HermesConfigPlan, String> {
+    let existing = read_optional_file(path)?;
+    let mut root: serde_yaml::Value = match existing.as_deref() {
+        Some(text) => {
+            let parsed: serde_yaml::Value = serde_yaml::from_str(text).map_err(|e| {
+                format!(
+                    "existing {} is not valid YAML ({e}); not touching it",
+                    path.display()
+                )
+            })?;
+            if parsed.is_null() {
+                serde_yaml::Value::Mapping(serde_yaml::Mapping::new())
+            } else {
+                parsed
+            }
+        }
+        None => serde_yaml::Value::Mapping(serde_yaml::Mapping::new()),
+    };
+    let Some(root_map) = root.as_mapping_mut() else {
+        return Err(format!(
+            "existing {} is not a YAML mapping; not touching it",
+            path.display()
+        ));
+    };
+    let servers_key = serde_yaml::Value::String("mcp_servers".into());
+    let had_mcp_servers_key = root_map.contains_key(&servers_key);
+    let servers_entry = root_map
+        .entry(servers_key)
+        .or_insert_with(|| serde_yaml::Value::Mapping(serde_yaml::Mapping::new()));
+    if servers_entry.is_null() {
+        *servers_entry = serde_yaml::Value::Mapping(serde_yaml::Mapping::new());
+    }
+    let Some(servers_map) = servers_entry.as_mapping_mut() else {
+        return Err(format!(
+            "existing {} mcp_servers is not a YAML mapping; not touching it",
+            path.display()
+        ));
+    };
+    let xerj_key = serde_yaml::Value::String("xerj".into());
+    if servers_map.contains_key(&xerj_key) {
+        return Ok(HermesConfigPlan::Kept(path.to_path_buf()));
+    }
+    let mut env_map = serde_yaml::Mapping::new();
+    env_map.insert(
+        serde_yaml::Value::String("XERJ_URL".into()),
+        serde_yaml::Value::String(url.to_string()),
+    );
+    let mut xerj_map = serde_yaml::Mapping::new();
+    xerj_map.insert(
+        serde_yaml::Value::String("command".into()),
+        serde_yaml::Value::String(self_bin()),
+    );
+    xerj_map.insert(
+        serde_yaml::Value::String("args".into()),
+        serde_yaml::Value::Sequence(vec![serde_yaml::Value::String("mcp".into())]),
+    );
+    xerj_map.insert(
+        serde_yaml::Value::String("env".into()),
+        serde_yaml::Value::Mapping(env_map),
+    );
+    servers_map.insert(xerj_key, serde_yaml::Value::Mapping(xerj_map));
+    let merged = match existing.as_deref() {
+        Some(text) => match insert_hermes_mcp_textually(text, had_mcp_servers_key, url, &root) {
+            Some(preserved) => preserved,
+            None => {
+                let s = serde_yaml::to_string(&root).map_err(|e| e.to_string())?;
+                if s.ends_with('\n') {
+                    s
+                } else {
+                    format!("{s}\n")
+                }
+            }
+        },
+        None => {
+            let mut fresh = hermes_full_mcp_block_lines(url).join("\n");
+            fresh.push('\n');
+            fresh
+        }
+    };
+    Ok(HermesConfigPlan::Write {
+        path: path.to_path_buf(),
+        content: merged,
+    })
+}
+
+/// Pre-validate and plan all Hermes config edits (main `config.yaml` plus any
+/// existing `profiles/<name>/config.yaml`) before writing any files.
+fn plan_hermes_home_mcps(
+    hermes_home: Option<&Path>,
+    force_hermes: bool,
+    url: &str,
+) -> Result<Vec<HermesConfigPlan>, String> {
+    let Some(hermes_home) = hermes_home else {
+        return Ok(Vec::new());
+    };
+    if !hermes_home.is_dir() && !force_hermes {
+        return Ok(Vec::new());
+    }
+    let mut targets = vec![hermes_home.join("config.yaml")];
+    targets.extend(hermes_profile_configs(hermes_home)?);
+    targets
+        .into_iter()
+        .map(|path| plan_hermes_mcp(&path, url))
+        .collect()
+}
+
+fn apply_hermes_plans(plans: Vec<HermesConfigPlan>, dry: bool) -> Result<Vec<String>, String> {
+    let mut staged = Vec::with_capacity(plans.len());
+    for plan in plans {
+        match plan {
+            HermesConfigPlan::Kept(path) => staged.push((path, None)),
+            HermesConfigPlan::Write { path, content } => {
+                let had = backup(&path, dry)?;
+                staged.push((path, Some((content, had))));
+            }
+        }
+    }
+    let mut lines = Vec::with_capacity(staged.len());
+    for (path, write_op) in staged {
+        match write_op {
+            None => lines.push(report("kept", &path, dry)),
+            Some((content, had)) => {
+                write_file(&path, &content, dry).map_err(|e| e.to_string())?;
+                lines.push(report(if had { "merged" } else { "wrote" }, &path, dry));
+            }
+        }
+    }
+    Ok(lines)
+}
+
 /// Merge a `PreToolUse` Bash grep/rg rewrite hook into a standalone JSON hook
 /// file (`.cursor/hooks.json`, `.kiro/hooks/xerj-search.json`,
 /// `.github/hooks/xerj-search.json`, `.agents/plugins/xerj/hooks/hooks.json`).
@@ -1102,6 +1474,7 @@ pub(crate) enum Platform {
     Goose,
     Windsurf,
     Aider,
+    Hermes,
 }
 
 impl Platform {
@@ -1123,8 +1496,9 @@ impl Platform {
             "goose" => Ok(Self::Goose),
             "windsurf" => Ok(Self::Windsurf),
             "aider" | "zed" | "openhands" => Ok(Self::Aider),
+            "hermes" | "hermes-agent" => Ok(Self::Hermes),
             _ => Err(format!(
-                "unknown platform '{value}'; use claude, cursor, codex, opencode, gemini, qwen, kiro, factory, vscode, copilot, cline, roo, kimi, continue, goose, windsurf, or aider"
+                "unknown platform '{value}'; use claude, cursor, codex, opencode, gemini, qwen, kiro, factory, vscode, copilot, cline, roo, kimi, continue, goose, windsurf, aider, or hermes"
             )),
         }
     }
@@ -1154,7 +1528,7 @@ struct InitFlags {
 fn push_platforms(platforms: &mut Vec<Platform>, raw: &str) -> Result<(), String> {
     if raw.is_empty() {
         return Err(
-            "xerj init: --platform requires a host name (claude, cursor, codex, opencode, gemini, qwen, kiro, or factory)"
+            "xerj init: --platform requires a host name (claude, cursor, codex, opencode, gemini, qwen, kiro, factory, or hermes)"
                 .into(),
         );
     }
@@ -1229,7 +1603,7 @@ fn read_init_flags(args: impl IntoIterator<Item = String>) -> Result<InitFlags, 
             }
             "--platform" => {
                 let value = it.next().ok_or(
-                    "xerj init: --platform requires a host name (claude, cursor, codex, opencode, gemini, qwen, kiro, or factory)",
+                    "xerj init: --platform requires a host name (claude, cursor, codex, opencode, gemini, qwen, kiro, factory, or hermes)",
                 )?;
                 push_platforms(&mut platforms, &value)?;
             }
@@ -1430,7 +1804,22 @@ pub fn run_init_cli() -> i32 {
         // or no index the section teaches the index step instead.
         prefix: crate::search_hints::indexed_prefix_of(&cwd, &url),
     };
-    match run_init_with_platforms(&cwd, &url, dry, hub, &flags.platforms, &notes) {
+    let hermes_home = resolve_hermes_home();
+    if flags.platforms.contains(&Platform::Hermes) && hermes_home.is_none() {
+        eprintln!(
+            "xerj init: --platform hermes requires HOME, USERPROFILE, or HERMES_HOME to locate ~/.hermes"
+        );
+        return 1;
+    }
+    match run_init_with_platforms_and_hermes(
+        &cwd,
+        &url,
+        dry,
+        hub,
+        &flags.platforms,
+        &notes,
+        hermes_home.as_deref(),
+    ) {
         Ok(lines) => {
             println!(
                 "xerj init{} — wiring XERJ into this project:\n",
@@ -1556,6 +1945,26 @@ impl Default for Notes {
     }
 }
 
+#[cfg(test)]
+pub(crate) fn run_init_with_hermes(
+    cwd: &Path,
+    url: &str,
+    dry: bool,
+    platforms: &[Platform],
+    hermes_home: Option<&Path>,
+) -> Result<Vec<String>, String> {
+    run_init_with_platforms_and_hermes(
+        cwd,
+        url,
+        dry,
+        true,
+        platforms,
+        &Notes::default(),
+        hermes_home,
+    )
+}
+
+#[cfg(test)]
 pub(crate) fn run_init_with_platforms(
     cwd: &Path,
     url: &str,
@@ -1564,8 +1973,25 @@ pub(crate) fn run_init_with_platforms(
     platforms: &[Platform],
     notes: &Notes,
 ) -> Result<Vec<String>, String> {
+    run_init_with_platforms_and_hermes(cwd, url, dry, hub, platforms, notes, None)
+}
+
+pub(crate) fn run_init_with_platforms_and_hermes(
+    cwd: &Path,
+    url: &str,
+    dry: bool,
+    hub: bool,
+    platforms: &[Platform],
+    notes: &Notes,
+    hermes_home: Option<&Path>,
+) -> Result<Vec<String>, String> {
     let mut out = Vec::new();
     let force = |p: Platform| platforms.contains(&p);
+
+    // Pre-validate all Hermes configs (main + existing profiles) before writing
+    // any project or home files so a single invalid profile never leaves
+    // partial edits behind.
+    let hermes_plans = plan_hermes_home_mcps(hermes_home, force(Platform::Hermes), url)?;
 
     // 1) MCP registration (.mcp.json, Claude Code project scope; other hosts
     //    read the same shape). Merge, never clobber. Host-specific configs
@@ -1780,6 +2206,12 @@ pub(crate) fn run_init_with_platforms(
             url,
             dry,
         )?);
+    }
+
+    // 4b) Hermes Agent — commit the pre-validated `~/.hermes/config.yaml` and
+    //     existing `~/.hermes/profiles/*/config.yaml` edits.
+    if !hermes_plans.is_empty() {
+        out.extend(apply_hermes_plans(hermes_plans, dry)?);
     }
 
     // 5) The one section an agent has in context from its first turn.
@@ -3351,6 +3783,7 @@ mod tests {
             ".qwen/settings.json",
             ".kiro/settings/mcp.json",
             ".factory/mcp.json",
+            "~/.hermes/config.yaml",
             "AGENTS.md",
             "CLAUDE.md",
             "--no-claude-md",
@@ -3377,6 +3810,7 @@ mod tests {
             ".qwen/settings.json",
             ".kiro/settings/mcp.json",
             ".factory/mcp.json",
+            "~/.hermes/config.yaml",
             "AGENTS.md",
         ] {
             assert!(no_hub.contains(file), "--help does not list {file}");
@@ -3722,5 +4156,436 @@ mod tests {
             note.contains("XERJ_AUTH") && !note.contains("admin key at"),
             "a remote node gets the manual step, never a local key: {note}"
         );
+    }
+
+    #[test]
+    fn hermes_config_is_written_only_when_hermes_home_exists_and_merges_profiles() {
+        let bare = tmp();
+        let bare_hermes = bare.path().join(".hermes");
+        run_init_with_hermes(
+            bare.path(),
+            "http://127.0.0.1:9200",
+            false,
+            &[],
+            Some(&bare_hermes),
+        )
+        .unwrap();
+        assert!(
+            !bare_hermes.exists(),
+            "~/.hermes must stay absent when missing"
+        );
+
+        // Existing `~/.hermes/config.yaml` and `~/.hermes/profiles/coder/config.yaml`
+        // are merged non-destructively with `.bak` backups.
+        let d = tmp();
+        let hermes = d.path().join("home/.hermes");
+        let main_cfg = hermes.join("config.yaml");
+        let coder_cfg = hermes.join("profiles/coder/config.yaml");
+        let empty_profile_dir = hermes.join("profiles/research");
+        fs::create_dir_all(coder_cfg.parent().unwrap()).unwrap();
+        fs::create_dir_all(&empty_profile_dir).unwrap();
+        // Hidden directory (even with a config.yaml) and plain file inside profiles/ must be ignored.
+        fs::create_dir_all(hermes.join("profiles/.hidden")).unwrap();
+        fs::write(
+            hermes.join("profiles/.hidden/config.yaml"),
+            "model: hidden\n",
+        )
+        .unwrap();
+        fs::write(hermes.join("profiles/.DS_Store"), "noise").unwrap();
+
+        let original_main = "\
+# Primary Hermes config
+model: anthropic/claude-sonnet-4
+# Existing MCP servers
+mcp_servers:
+  # Local filesystem server
+  filesystem:
+    command: npx
+    args:
+      - -y
+      - '@modelcontextprotocol/server-filesystem'
+";
+        let original_coder = "\
+# Coder profile
+model: openai/gpt-5
+mcp_servers:
+";
+        fs::write(&main_cfg, original_main).unwrap();
+        fs::write(&coder_cfg, original_coder).unwrap();
+
+        let lines =
+            run_init_with_hermes(d.path(), "http://127.0.0.1:9200", false, &[], Some(&hermes))
+                .unwrap();
+        assert!(
+            has_report(&lines, "merged", ".hermes/config.yaml"),
+            "{lines:?}"
+        );
+        assert!(
+            has_report(&lines, "merged", "profiles/coder/config.yaml"),
+            "{lines:?}"
+        );
+        // Empty non-profile directories under profiles/ must NOT get a new config.yaml.
+        assert!(
+            !empty_profile_dir.join("config.yaml").exists(),
+            "empty profile dir must not get a synthesized config.yaml: {lines:?}"
+        );
+        assert!(
+            !lines
+                .iter()
+                .any(|l| l.replace('\\', "/").contains("profiles/research")),
+            "empty profile dir must not be reported: {lines:?}"
+        );
+        assert_eq!(
+            fs::read_to_string(hermes.join("profiles/.hidden/config.yaml")).unwrap(),
+            "model: hidden\n"
+        );
+
+        assert_eq!(
+            fs::read_to_string(main_cfg.with_extension("yaml.bak")).unwrap(),
+            original_main
+        );
+        assert_eq!(
+            fs::read_to_string(coder_cfg.with_extension("yaml.bak")).unwrap(),
+            original_coder
+        );
+
+        let updated_main = fs::read_to_string(&main_cfg).unwrap();
+        assert!(
+            updated_main.contains("# Primary Hermes config")
+                && updated_main.contains("# Existing MCP servers")
+                && updated_main.contains("# Local filesystem server")
+                && updated_main.contains("'@modelcontextprotocol/server-filesystem'"),
+            "existing comments and formatting must be preserved:\n{updated_main}"
+        );
+        let parsed_main: serde_yaml::Value = serde_yaml::from_str(&updated_main).unwrap();
+        assert_eq!(parsed_main["model"], "anthropic/claude-sonnet-4");
+        assert_eq!(parsed_main["mcp_servers"]["filesystem"]["command"], "npx");
+        assert_eq!(parsed_main["mcp_servers"]["xerj"]["command"], self_bin());
+        assert_eq!(
+            parsed_main["mcp_servers"]["xerj"]["args"],
+            serde_yaml::Value::Sequence(vec![serde_yaml::Value::String("mcp".into())])
+        );
+        assert_eq!(
+            parsed_main["mcp_servers"]["xerj"]["env"]["XERJ_URL"],
+            "http://127.0.0.1:9200"
+        );
+
+        let updated_coder = fs::read_to_string(&coder_cfg).unwrap();
+        assert!(
+            updated_coder.contains("# Coder profile"),
+            "profile comments must be preserved:\n{updated_coder}"
+        );
+        let parsed_coder: serde_yaml::Value = serde_yaml::from_str(&updated_coder).unwrap();
+        assert_eq!(parsed_coder["model"], "openai/gpt-5");
+        assert_eq!(parsed_coder["mcp_servers"]["xerj"]["command"], self_bin());
+        assert!(!empty_profile_dir.join("config.yaml").exists());
+
+        // Second run is idempotent (`kept`) and leaves bytes untouched.
+        let before_main = fs::read_to_string(&main_cfg).unwrap();
+        let again = run_init_with_hermes(d.path(), "http://127.0.0.1:9", false, &[], Some(&hermes))
+            .unwrap();
+        assert!(
+            has_report(&again, "kept", ".hermes/config.yaml"),
+            "{again:?}"
+        );
+        assert!(
+            has_report(&again, "kept", "profiles/coder/config.yaml"),
+            "{again:?}"
+        );
+        assert!(
+            !again
+                .iter()
+                .any(|l| l.replace('\\', "/").contains("profiles/research")),
+            "empty profile dir must remain absent on re-run: {again:?}"
+        );
+        assert_eq!(fs::read_to_string(&main_cfg).unwrap(), before_main);
+    }
+
+    #[test]
+    fn hermes_merge_preserves_comments_across_yaml_shapes_and_handles_flow_fallback() {
+        // 1) Config without `mcp_servers` keeps comments and trailing document marker.
+        let cases = [
+            (
+                "no_mcp_key",
+                "# Top comment\nmodel: anthropic/claude-sonnet-4 # inline\n",
+                &["# Top comment", "# inline"][..],
+            ),
+            (
+                "empty_flow_map",
+                "# Header\nmcp_servers: {} # add servers here\nterminal:\n  backend: local\n",
+                &["# Header", "# add servers here", "backend: local"][..],
+            ),
+            (
+                "null_value",
+                "# Header\nmcp_servers: null # empty for now\nmodel: gpt-5\n",
+                &["# Header", "# empty for now", "model: gpt-5"][..],
+            ),
+            (
+                "comment_only",
+                "# Freshly generated Hermes config\n# Edit below\n",
+                &["# Freshly generated Hermes config", "# Edit below"][..],
+            ),
+            (
+                "four_space_indent",
+                "# 4-space style\nmcp_servers:\n    fs:\n        command: npx\n# Footer\nmodel: gpt-5\n",
+                &["# 4-space style", "# Footer", "    xerj:"][..],
+            ),
+            (
+                "doc_end_marker",
+                "---\n# Before end\nmodel: gpt-5\n...\n",
+                &["---", "# Before end", "..."][..],
+            ),
+            (
+                "commented_out_mcp_servers",
+                "# mcp_servers:\n#   example:\n#     command: foo\nmodel: gpt-5\n",
+                &["# mcp_servers:", "#   example:", "model: gpt-5"][..],
+            ),
+            (
+                "anchors_and_aliases",
+                "# Shared defaults\ndefaults: &defaults\n  timeout: 30\nmcp_servers:\n  fs:\n    <<: *defaults\n    command: npx\n",
+                &["# Shared defaults", "&defaults", "*defaults"][..],
+            ),
+            (
+                "crlf_line_endings",
+                "# Windows config\r\nmodel: gpt-5\r\nmcp_servers:\r\n  fs:\r\n    command: npx\r\n",
+                &["# Windows config\r\n", "  xerj:\r\n"][..],
+            ),
+        ];
+
+        for (label, original, expected_snippets) in cases {
+            let d = tmp();
+            let hermes = d.path().join(".hermes");
+            fs::create_dir_all(&hermes).unwrap();
+            let cfg = hermes.join("config.yaml");
+            fs::write(&cfg, original).unwrap();
+
+            let lines =
+                run_init_with_hermes(d.path(), "http://127.0.0.1:9200", false, &[], Some(&hermes))
+                    .unwrap();
+            assert!(
+                has_report(&lines, "merged", ".hermes/config.yaml"),
+                "{label}: {lines:?}"
+            );
+            let updated = fs::read_to_string(&cfg).unwrap();
+            for snippet in expected_snippets {
+                assert!(
+                    updated.contains(snippet),
+                    "{label}: expected {snippet:?} in:\n{updated}"
+                );
+            }
+            let parsed: serde_yaml::Value = serde_yaml::from_str(&updated)
+                .unwrap_or_else(|e| panic!("{label}: invalid YAML ({e}):\n{updated}"));
+            assert_eq!(
+                parsed["mcp_servers"]["xerj"]["command"],
+                self_bin(),
+                "{label}: {updated}"
+            );
+            assert_eq!(
+                parsed["mcp_servers"]["xerj"]["env"]["XERJ_URL"], "http://127.0.0.1:9200",
+                "{label}: {updated}"
+            );
+            // Re-run is idempotent and leaves bytes unchanged.
+            let again =
+                run_init_with_hermes(d.path(), "http://127.0.0.1:9200", false, &[], Some(&hermes))
+                    .unwrap();
+            assert!(
+                has_report(&again, "kept", ".hermes/config.yaml"),
+                "{label}: {again:?}"
+            );
+            assert_eq!(fs::read_to_string(&cfg).unwrap(), updated, "{label}");
+        }
+
+        // 2) Non-empty flow-style `mcp_servers` still merges cleanly via AST fallback.
+        let flow = tmp();
+        let flow_hermes = flow.path().join(".hermes");
+        fs::create_dir_all(&flow_hermes).unwrap();
+        let flow_cfg = flow_hermes.join("config.yaml");
+        fs::write(&flow_cfg, "mcp_servers: { fs: { command: npx } }\n").unwrap();
+        let flow_lines = run_init_with_hermes(
+            flow.path(),
+            "http://127.0.0.1:9200",
+            false,
+            &[],
+            Some(&flow_hermes),
+        )
+        .unwrap();
+        assert!(has_report(&flow_lines, "merged", ".hermes/config.yaml"));
+        let parsed_flow: serde_yaml::Value =
+            serde_yaml::from_str(&fs::read_to_string(&flow_cfg).unwrap()).unwrap();
+        assert_eq!(parsed_flow["mcp_servers"]["fs"]["command"], "npx");
+        assert_eq!(parsed_flow["mcp_servers"]["xerj"]["command"], self_bin());
+    }
+
+    #[test]
+    fn hermes_bad_profile_fails_closed_before_writing_main_or_other_hosts() {
+        let d = tmp();
+        let hermes = d.path().join("home/.hermes");
+        let main_cfg = hermes.join("config.yaml");
+        let good_profile = hermes.join("profiles/alpha/config.yaml");
+        let bad_profile = hermes.join("profiles/zeta/config.yaml");
+        fs::create_dir_all(good_profile.parent().unwrap()).unwrap();
+        fs::create_dir_all(bad_profile.parent().unwrap()).unwrap();
+
+        let original_main = "model: anthropic/claude-sonnet-4\n";
+        let original_good = "model: openai/gpt-5\n";
+        let original_bad = ":\n  - [unclosed";
+        fs::write(&main_cfg, original_main).unwrap();
+        fs::write(&good_profile, original_good).unwrap();
+        fs::write(&bad_profile, original_bad).unwrap();
+
+        let err =
+            run_init_with_hermes(d.path(), "http://127.0.0.1:9200", false, &[], Some(&hermes))
+                .unwrap_err();
+        assert!(err.contains("not valid YAML"), "{err}");
+
+        // Neither main Hermes config, valid sibling profile, nor earlier project hosts were written.
+        assert_eq!(fs::read_to_string(&main_cfg).unwrap(), original_main);
+        assert!(!main_cfg.with_extension("yaml.bak").exists());
+        assert_eq!(fs::read_to_string(&good_profile).unwrap(), original_good);
+        assert!(!good_profile.with_extension("yaml.bak").exists());
+        assert_eq!(fs::read_to_string(&bad_profile).unwrap(), original_bad);
+        assert!(!bad_profile.with_extension("yaml.bak").exists());
+        assert!(!d.path().join(".mcp.json").exists());
+        assert!(!d.path().join("AGENTS.md").exists());
+
+        // A non-regular-file `profiles/<name>/config.yaml` (e.g. a directory) also fails closed.
+        let non_file = tmp();
+        let nf_hermes = non_file.path().join(".hermes");
+        fs::create_dir_all(nf_hermes.join("profiles/broken/config.yaml")).unwrap();
+        fs::write(nf_hermes.join("config.yaml"), original_main).unwrap();
+        let err = run_init_with_hermes(
+            non_file.path(),
+            "http://127.0.0.1:9200",
+            false,
+            &[],
+            Some(&nf_hermes),
+        )
+        .unwrap_err();
+        assert!(err.contains("not a regular file"), "{err}");
+        assert_eq!(
+            fs::read_to_string(nf_hermes.join("config.yaml")).unwrap(),
+            original_main
+        );
+        assert!(!non_file.path().join(".mcp.json").exists());
+    }
+
+    #[test]
+    fn hermes_platform_flag_forces_creation_and_fails_closed_on_bad_yaml_or_backup() {
+        let parsed = read_init_flags(["--platform", "hermes"].map(String::from)).unwrap();
+        assert_eq!(parsed.platforms, vec![Platform::Hermes]);
+        let alias = read_init_flags(["--platform=hermes-agent".into()]).unwrap();
+        assert_eq!(alias.platforms, vec![Platform::Hermes]);
+
+        // `--platform hermes` + `--dry-run` previews without creating `~/.hermes`.
+        let dry = tmp();
+        let dry_hermes = dry.path().join(".hermes");
+        let dry_lines = run_init_with_hermes(
+            dry.path(),
+            "http://127.0.0.1:9200",
+            true,
+            &[Platform::Hermes],
+            Some(&dry_hermes),
+        )
+        .unwrap();
+        assert!(
+            has_report(&dry_lines, "would write", ".hermes/config.yaml"),
+            "{dry_lines:?}"
+        );
+        assert!(!dry_hermes.exists());
+
+        // `--platform hermes` creates missing `~/.hermes/config.yaml`.
+        let forced = tmp();
+        let forced_hermes = forced.path().join(".hermes");
+        let lines = run_init_with_hermes(
+            forced.path(),
+            "http://127.0.0.1:9200",
+            false,
+            &[Platform::Hermes],
+            Some(&forced_hermes),
+        )
+        .unwrap();
+        assert!(
+            has_report(&lines, "wrote", ".hermes/config.yaml"),
+            "{lines:?}"
+        );
+        assert!(forced_hermes.join("config.yaml").is_file());
+
+        // Invalid YAML or non-mapping root / `mcp_servers` fails closed without `.bak` or edits.
+        for bad_text in [":\n  - [unclosed", "- list_root\n", "mcp_servers: bad\n"] {
+            let bad = tmp();
+            let bad_hermes = bad.path().join(".hermes");
+            fs::create_dir_all(&bad_hermes).unwrap();
+            let cfg = bad_hermes.join("config.yaml");
+            fs::write(&cfg, bad_text).unwrap();
+            let err = run_init_with_hermes(
+                bad.path(),
+                "http://127.0.0.1:9200",
+                false,
+                &[],
+                Some(&bad_hermes),
+            )
+            .unwrap_err();
+            assert!(
+                err.contains("not valid YAML") || err.contains("not a YAML mapping"),
+                "{err}"
+            );
+            assert!(!cfg.with_extension("yaml.bak").exists());
+            assert_eq!(fs::read_to_string(&cfg).unwrap(), bad_text);
+        }
+
+        // Failed backup leaves `config.yaml` untouched.
+        let fail_bak = tmp();
+        let fail_hermes = fail_bak.path().join(".hermes");
+        fs::create_dir_all(fail_hermes.join("config.yaml.bak")).unwrap();
+        let original = "model: gpt-5\n";
+        fs::write(fail_hermes.join("config.yaml"), original).unwrap();
+        let err = run_init_with_hermes(
+            fail_bak.path(),
+            "http://127.0.0.1:9200",
+            false,
+            &[],
+            Some(&fail_hermes),
+        )
+        .unwrap_err();
+        assert!(err.contains("could not back up"), "{err}");
+        assert_eq!(
+            fs::read_to_string(fail_hermes.join("config.yaml")).unwrap(),
+            original
+        );
+    }
+
+    #[test]
+    fn hermes_home_resolution_prefers_hermes_home_over_dot_hermes() {
+        let map_env = |pairs: &[(&str, &str)]| {
+            let owned: Vec<(String, String)> = pairs
+                .iter()
+                .map(|(k, v)| ((*k).to_string(), (*v).to_string()))
+                .collect();
+            move |key: &str| -> Option<std::ffi::OsString> {
+                owned
+                    .iter()
+                    .find(|(k, _)| k == key)
+                    .map(|(_, v)| std::ffi::OsString::from(v))
+            }
+        };
+
+        assert_eq!(
+            resolve_hermes_home_from(&map_env(&[("HOME", "/u")])),
+            Some(PathBuf::from("/u/.hermes"))
+        );
+        assert_eq!(
+            resolve_hermes_home_from(&map_env(&[
+                ("HOME", "/u"),
+                ("HERMES_HOME", "/custom/hermes"),
+            ])),
+            Some(PathBuf::from("/custom/hermes"))
+        );
+        assert_eq!(
+            resolve_hermes_home_from(&map_env(
+                &[("HOME", "/u"), ("HERMES_HOME", "~/alt-hermes"),]
+            )),
+            Some(PathBuf::from("/u/alt-hermes"))
+        );
+        assert_eq!(resolve_hermes_home_from(&map_env(&[])), None);
     }
 }
