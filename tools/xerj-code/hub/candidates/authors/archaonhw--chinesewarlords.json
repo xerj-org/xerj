@@ -8,15 +8,15 @@
   {
    "repo": "ChineseWarlords",
    "url": "https://github.com/ArchaonHW/ChineseWarlords",
-   "sha": "7435b61d7d5e93993fbf3f2806b1b4937c89d271",
-   "licence": "MIT (LICENSE file at pin 7435b61d7d5e, GitHub licence API 2026-12-19)",
+   "sha": "757de4990755b99224b37d0d215cd6506e8d985a",
+   "licence": "MIT (LICENSE file at pin 757de4990755, GitHub licence API 2026-12-19)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T19:53Z",
     "consent_receipt": "b84f3855b584",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:53Z (receipt b84f3855b584); pinned to the default-branch head. LICENSE file at pin 7435b61d7d5e detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:53Z (receipt b84f3855b584); pinned to the default-branch head. LICENSE file at pin 757de4990755 detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution."
    }
   }
  ]
