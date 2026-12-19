@@ -367,3 +367,103 @@ fn cli_references_usage_errors_and_disk_refs_still_work() {
     );
     assert!(disk_out.contains("target_fn"), "{disk_out}");
 }
+
+#[test]
+fn plain_cli_refs_skips_autostart_and_falls_back_on_non_http_listener() {
+    use std::io::{Read, Write};
+
+    let work = tempfile::tempdir().unwrap();
+    std::fs::write(
+        work.path().join("sample.rs"),
+        "fn target_fn() {}\nfn caller() { target_fn(); }\n",
+    )
+    .unwrap();
+
+    // 1. A recorded local node on a closed port must NOT be autostarted by plain `xerj refs`.
+    let closed_listener =
+        xerj_common::loopback_test::expect_loopback(std::net::TcpListener::bind("127.0.0.1:0"));
+    let closed_port = closed_listener.local_addr().unwrap().port();
+    drop(closed_listener);
+    let closed_url = format!("http://127.0.0.1:{closed_port}");
+
+    let home = tempfile::tempdir().unwrap();
+    let data_dir = tempfile::tempdir().unwrap();
+    let by_port = home.path().join(".xerj/by-port");
+    std::fs::create_dir_all(&by_port).unwrap();
+    std::fs::write(
+        by_port.join(format!("{closed_port}.data-dir")),
+        format!("{}\n", data_dir.path().display()),
+    )
+    .unwrap();
+    let record = json!({
+        "port": closed_port,
+        "args": ["--definitely-not-a-valid-flag", "--data-dir", data_dir.path()],
+        "cwd": null,
+        "pid": 1,
+        "role": "primary"
+    });
+    std::fs::write(
+        data_dir
+            .path()
+            .join(xerj_common::localnode::LAUNCH_RECORD_FILE),
+        serde_json::to_string(&record).unwrap(),
+    )
+    .unwrap();
+
+    let no_autostart_out = std::process::Command::new(env!("CARGO_BIN_EXE_xerj"))
+        .args(["refs", "target_fn"])
+        .current_dir(work.path())
+        .env("HOME", home.path())
+        .env("XERJ_URL", &closed_url)
+        .env("XERJ_DISABLE_FEEDBACK", "true")
+        .env_remove("XERJ_NO_AUTOSTART")
+        .output()
+        .unwrap();
+    let na_stdout = String::from_utf8_lossy(&no_autostart_out.stdout);
+    let na_stderr = String::from_utf8_lossy(&no_autostart_out.stderr);
+    assert!(
+        no_autostart_out.status.success(),
+        "stdout:\n{na_stdout}\nstderr:\n{na_stderr}"
+    );
+    assert!(na_stdout.contains("target_fn"), "stdout:\n{na_stdout}");
+    assert!(
+        !na_stderr.contains("local node")
+            && !na_stderr.contains("nothing answers")
+            && !na_stderr.contains("started"),
+        "plain `xerj refs` should not attempt autostart, stderr:\n{na_stderr}"
+    );
+    assert!(!xerj_common::localnode::url_accepts(&closed_url));
+
+    // 2. A non-HTTP TCP listener on the port must not suppress disk fallback.
+    let fake_tcp =
+        xerj_common::loopback_test::expect_loopback(std::net::TcpListener::bind("127.0.0.1:0"));
+    let fake_port = fake_tcp.local_addr().unwrap().port();
+    let fake_url = format!("http://127.0.0.1:{fake_port}");
+    let fake_thread = xerj_common::thread_spawn::try_spawn("non-http-stub", move || {
+        if let Ok((mut stream, _)) = fake_tcp.accept() {
+            let _ = stream.set_read_timeout(Some(std::time::Duration::from_millis(200)));
+            let mut buf = [0u8; 256];
+            let _ = stream.read(&mut buf);
+            let _ = stream.write_all(b"NOT-HTTP\r\n");
+        }
+    })
+    .expect("spawn non-http stub");
+
+    let non_http_out = std::process::Command::new(env!("CARGO_BIN_EXE_xerj"))
+        .args(["refs", "target_fn"])
+        .current_dir(work.path())
+        .env("HOME", home.path())
+        .env("XERJ_URL", &fake_url)
+        .env("XERJ_NO_AUTOSTART", "1")
+        .env("XERJ_DISABLE_FEEDBACK", "true")
+        .output()
+        .unwrap();
+    let _ = fake_thread.join();
+    let nh_stdout = String::from_utf8_lossy(&non_http_out.stdout);
+    let nh_stderr = String::from_utf8_lossy(&non_http_out.stderr);
+    assert!(
+        non_http_out.status.success(),
+        "stdout:\n{nh_stdout}\nstderr:\n{nh_stderr}"
+    );
+    assert!(nh_stdout.contains("target_fn"), "stdout:\n{nh_stdout}");
+}

@@ -30,9 +30,11 @@ OPTIONS:
     --code-only       drop hits in comments, doc comments, and Markdown/docs
     --json            print the raw xerj_references JSON result
 
-Lexical, not a call graph: comments and strings count unless --code-only is passed.
-When `xerj refs` is called without node flags and no node answers (or with
-`--budget`/`--all`/paths), it falls back to the local disk scan.
+Lexical, not a call graph: comments and docs count unless --code-only is passed
+(string literals remain included).
+When `xerj refs` is called without node flags and no running node answers (or
+with `--budget`/`--all`/paths), it falls back to the local disk scan without
+starting a node.
 ";
 
 struct RefsCliOptions {
@@ -289,24 +291,6 @@ fn has_help_flag(args: &[String]) -> bool {
     false
 }
 
-fn node_reachable(url: &str) -> bool {
-    let Ok(u) = reqwest::Url::parse(url) else {
-        return false;
-    };
-    let host = u
-        .host_str()
-        .unwrap_or("127.0.0.1")
-        .trim_matches(|c| c == '[' || c == ']')
-        .to_string();
-    let port = u.port_or_known_default().unwrap_or(9200);
-    let Ok(addrs) = std::net::ToSocketAddrs::to_socket_addrs(&(host.as_str(), port)) else {
-        return false;
-    };
-    addrs.into_iter().any(|a| {
-        std::net::TcpStream::connect_timeout(&a, std::time::Duration::from_millis(120)).is_ok()
-    })
-}
-
 /// CLI entry point for `xerj refs` and `xerj references` (#3999).
 pub async fn run_refs_cli(alias: &str, args: &[String]) -> i32 {
     if has_help_flag(args) {
@@ -332,10 +316,17 @@ pub async fn run_refs_cli(alias: &str, args: &[String]) -> i32 {
         .unwrap_or_else(xerj_common::localnode::default_url)
         .trim_end_matches('/')
         .to_string();
-    xerj_common::localnode::ensure_for_cli(label, &base_url);
-
-    if alias == "refs" && !opts.has_node_flag && !node_reachable(&base_url) {
-        return xerj_autoindex::tiny::run_refs_cli();
+    if alias == "refs" && !opts.has_node_flag {
+        let probe = base_url.clone();
+        let serving =
+            tokio::task::spawn_blocking(move || xerj_common::localnode::url_serving(&probe))
+                .await
+                .unwrap_or(false);
+        if !serving {
+            return xerj_autoindex::tiny::run_refs_cli();
+        }
+    } else {
+        xerj_common::localnode::ensure_for_cli(label, &base_url);
     }
 
     let env_auth = std::env::var("XERJ_AUTH")

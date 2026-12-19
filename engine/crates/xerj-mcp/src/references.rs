@@ -965,6 +965,19 @@ mod tests {
         assert!(scan_hit_with_options(&md, "max_batch", true)
             .refs
             .is_empty());
+
+        let ts = json!({
+            "_id": "3",
+            "_source": {
+                "ax_path": "src/app.ts",
+                "start_line": 1,
+                "end_line": 3,
+                "body": "const s = \"max_batch\";\nconst msg = `val=${max_batch}`; // max_batch\n// max_batch comment\n"
+            }
+        });
+        let ts_filtered = scan_hit_with_options(&ts, "max_batch", true);
+        let ts_lines: Vec<u64> = ts_filtered.refs.iter().map(|r| r.line).collect();
+        assert_eq!(ts_lines, vec![1, 2]);
     }
 
     #[test]

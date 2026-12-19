@@ -2856,5 +2856,16 @@ fn f() {
 
         assert!(is_doc_or_markdown_path("docs/guide.md", None));
         assert!(!is_doc_or_markdown_path("src/lib.rs", Some("rust")));
+
+        // Quoted strings and JS/TS template interpolations stay intact while comments drop.
+        let lit = "let s = \"max_batch\";\n";
+        let lit_clean = strip_comments_for_path("src/lib.rs", None, lit);
+        assert!(lit_clean[0].contains("max_batch"));
+
+        let ts = "const msg = `val=${max_batch}`; // max_batch\n// max_batch comment\n";
+        let ts_clean = strip_comments_for_path("src/app.ts", None, ts);
+        assert!(ts_clean[0].contains("${max_batch}"));
+        assert!(!ts_clean[0].contains("//"));
+        assert!(!ts_clean[1].contains("max_batch"));
     }
 }
