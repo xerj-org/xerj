@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on TypeScript queries this for how richuff/cortico-world-video implements it: \u89c6\u9891\u89c2\u770b\uff1a\u7ed9 AI \u770b\u672c\u5730\u89c6\u9891\uff0c\u8bfb\u65f6\u957f\u548c\u5206\u8fa8\u7387\uff0c\u6309\u79d2\u62bd\u5e27\u6210\u56fe\u7247",
+ "domain": "an agent working on ai-agents, cortico, cortico-world queries this for how richuff/cortico-world-video implements it: Cortico World extension that lets AI inspect local videos \u2014 probes duration, resolution, frame rate and audio, and extracts single or timed ",
  "repos": [
   {
    "repo": "cortico-world-video",

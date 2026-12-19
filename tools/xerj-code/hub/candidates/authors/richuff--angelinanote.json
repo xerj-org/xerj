@@ -2,8 +2,8 @@
  "corpus": "richuff--angelinanote",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how richuff/AngelinaNote implements it: AngelinaNote",
+ "shelf": "DB",
+ "domain": "an agent working on calendar, desktop-app, electron queries this for how richuff/AngelinaNote implements it: Electron desktop notebook that turns each year into a bookshelf and each day into a page \u2014 rich-text notes, calendar, tags, draggable sticke",
  "repos": [
   {
    "repo": "AngelinaNote",

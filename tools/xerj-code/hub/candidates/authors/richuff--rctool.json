@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on Dart queries this for how richuff/RcTool implements it: Music and Live2D player implemented with Flutter (selected work: lib/widget, lib/page, lib/feature)",
+ "domain": "an agent working on android, cross-platform, dart queries this for how richuff/RcTool implements it: Cross-platform Flutter music player with a Live2D character companion \u2014 playlists, lyrics, offline caching, playback statistics and local ba (selected work: lib/widget, lib/page, lib/feature)",
  "repos": [
   {
    "repo": "RcTool",
