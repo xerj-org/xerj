@@ -8,15 +8,15 @@
   {
    "repo": "Vibe_Assembly",
    "url": "https://github.com/WYSTAF/Vibe_Assembly",
-   "sha": "819a1c395e754bd42b0c4341ac9a166c8dcb62a6",
-   "licence": "Apache-2.0 (LICENSE file at pin 819a1c395e75, GitHub licence API 2026-12-19)",
+   "sha": "c327261c61f242ffd46df47763985d04ef132499",
+   "licence": "Apache-2.0 (LICENSE file at pin c327261c61f2, GitHub licence API 2026-12-19)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-22T10:37Z",
     "consent_receipt": "ef3d0f8eed81",
-    "note": "Inclusion consented by the commit author by email at 2026-10-22T10:37Z (receipt ef3d0f8eed81); selected commit 819a1c395e75: \"feat(runtime): adaptive profiles, context surface compaction, onYield\u2026\". LICENSE file at pin 819a1c395e75 detected as Apache-2.0 by the GitHub licence API on 2026-12-19; used under that licence with attribution. Pinned to head 819a1c395e75 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-22T10:37Z (receipt ef3d0f8eed81); selected commit c327261c61f2: \"feat(runtime): adaptive profiles, context surface compaction, onYield\u2026\". LICENSE file at pin c327261c61f2 detected as Apache-2.0 by the GitHub licence API on 2026-12-19; used under that licence with attribution. Pinned to head c327261c61f2 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

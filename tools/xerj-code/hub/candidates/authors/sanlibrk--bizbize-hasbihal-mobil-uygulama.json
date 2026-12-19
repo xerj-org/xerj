@@ -1,9 +1,9 @@
 {
- "corpus": "sanlibrk--bizbize",
+ "corpus": "sanlibrk--bizbize-hasbihal-mobil-uygulama",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how sanlibrk/BizBize implements it: sanlibrk/BizBize (TypeScript) (selected work: server, firebase, src/lib)",
+ "domain": "an agent working on TypeScript queries this for how sanlibrk/BizBize-Hasbihal-Mobil-Uygulama implements it: sanlibrk/BizBize-Hasbihal-Mobil-Uygulama (TypeScript) (selected work: server, firebase, src/lib)",
  "repos": [
   {
    "repo": "BizBize",

@@ -2,8 +2,8 @@
  "corpus": "epflight--light-conferences-calendar",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on academic-conferences, calendar, conference-deadlines queries this for how EPFLiGHT/LiGHT-Conferences-Calendar implements it: Track research conference deadlines: calendar, countdowns, ICS export, Slack reminders (selected work: scripts)",
+ "shelf": "HEALTH",
+ "domain": "an agent working on academic-conferences, calendar, conference-deadlines queries this for how EPFLiGHT/LiGHT-Conferences-Calendar implements it: Conferences, summits and deadlines in global health, humanitarian response and AI: calendar, countdowns, ICS export, Slack reminders (selected work: scripts)",
  "repos": [
   {
    "repo": "LiGHT-Conferences-Calendar",
