@@ -80,6 +80,9 @@ unsafe impl std::alloc::GlobalAlloc for ReportingJemalloc {
 // jemalloc runtime config (read at process start via the `_rjem_malloc_conf`
 // symbol — tikv-jemalloc is built with the `_rjem_` prefix, so plain
 // `MALLOC_CONF` is IGNORED; only `_RJEM_MALLOC_CONF` or this symbol work).
+// On Windows, jemalloc.c defines this symbol without the weak attribute.
+// Exporting it here too breaks MinGW linking. Windows GNU builds can still
+// set `_RJEM_MALLOC_CONF` before starting xerj.
 //
 // Why this is load-bearing: jemalloc's decay-based purging only runs inside
 // allocator ticks and, without background threads, effectively never returns
@@ -105,7 +108,7 @@ pub static malloc_conf: &[u8] = b"background_thread:true,dirty_decay_ms:1000,muz
 // by users running `xerj autoindex` on macOS). Keep the aggressive decay policy
 // — it still purges freed pages on allocator ticks — without the unsupported knob.
 #[cfg(all(
-    not(target_env = "msvc"),
+    not(target_os = "windows"),
     not(feature = "debug-profiling"),
     not(target_os = "linux")
 ))]
@@ -116,7 +119,7 @@ pub static malloc_conf: &[u8] = b"dirty_decay_ms:1000,muzzy_decay_ms:1000\0";
 // Preserve the production decay policy. Merely compiling this feature enables
 // jemalloc's profiler; sampling remains inactive until the local controller
 // starts a bounded capture.
-#[cfg(all(not(target_env = "msvc"), feature = "debug-profiling"))]
+#[cfg(all(not(target_os = "windows"), feature = "debug-profiling"))]
 #[allow(non_upper_case_globals)]
 #[export_name = "_rjem_malloc_conf"]
 pub static malloc_conf: &[u8] = b"background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:1000,prof:true,prof_active:false,lg_prof_sample:19\0";
