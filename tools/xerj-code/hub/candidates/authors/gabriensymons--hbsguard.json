@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how gabriensymons/hbsguard implements it: Standalone, read-only Handlebars linter for Node.js projects, with configurable rules, a recommended preset, custom configurations, and a CL (selected work: test, src, src/rules)",
+ "domain": "an agent working on ast, cli, developer-tools queries this for how gabriensymons/hbsguard implements it: Standalone, read-only Handlebars linter for Node.js projects, with configurable rules, a recommended preset, custom configurations, and a CL (selected work: test, src, src/rules)",
  "repos": [
   {
    "repo": "hbsguard",

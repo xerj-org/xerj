@@ -2,8 +2,8 @@
  "corpus": "professor-minta--mande-ia",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on JavaScript queries this for how Professor-minta/Mande-IA implements it: Assistant IA en bambara, fran\u00e7ais et anglais, sur le web et WhatsApp. Cr\u00e9\u00e9 au Mali par Minta Services (selected work: Bambara Dataset, the project root, public)",
+ "shelf": "AI",
+ "domain": "an agent working on african-languages, bambara, llama queries this for how Professor-minta/Mande-IA implements it: AI assistant for Bambara speakers in Mali: web app, WhatsApp bot and offline Ollama model (Bambara, French, English) (selected work: Bambara Dataset, the project root, public)",
  "repos": [
   {
    "repo": "Mande-IA",

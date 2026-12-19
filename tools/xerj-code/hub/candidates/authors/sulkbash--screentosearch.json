@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C# queries this for how SulkBash/ScreenToSearch implements it: Select, copy, and search text and images on Desktop (selected work: src/ScreenToSearch, linux, macos)",
+ "domain": "an agent working on Rust queries this for how SulkBash/ScreenToSearch implements it: Select, copy, and search text and images on Desktop (selected work: src/ScreenToSearch, linux, macos)",
  "repos": [
   {
    "repo": "ScreenToSearch",

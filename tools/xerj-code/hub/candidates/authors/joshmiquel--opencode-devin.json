@@ -2,8 +2,8 @@
  "corpus": "joshmiquel--opencode-devin",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on devin-ecosystem queries this for how JoShMiQueL/opencode-devin implements it: OpenCode v2 plugin: connect your Devin subscription to opencode with native /connect login and devin/* models (selected work: test, scripts, src/auth)",
+ "shelf": "AI",
+ "domain": "an agent working on cascade, cognition-ai, devin queries this for how JoShMiQueL/opencode-devin implements it: OpenCode plugin: connect your Devin (Cognition) subscription to opencode \u2014 native /connect login, account model catalog, reasoning-effort va (selected work: test, scripts, src/auth)",
  "repos": [
   {
    "repo": "opencode-devin",
