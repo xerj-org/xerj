@@ -8,15 +8,15 @@
   {
    "repo": "Common",
    "url": "https://github.com/esohns/Common",
-   "sha": "489c748c2e93033b997678dd683cdea5670c83e8",
-   "licence": "author's permission (LICENSE at pin 489c748c2e93: NOASSERTION; repository: LGPL-3.0)",
+   "sha": "1f3eebe0e6ef9960ead288e653bd8686f31a8aeb",
+   "licence": "author's permission (LICENSE at pin 1f3eebe0e6ef: NOASSERTION; repository: LGPL-3.0)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-28T19:13Z",
     "consent_receipt": "d638f1d4835a",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:13Z (receipt d638f1d4835a); pinned to the default-branch head. LICENSE at pin 489c748c2e93: NOASSERTION (repository: LGPL-3.0); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:13Z (receipt d638f1d4835a); pinned to the default-branch head. LICENSE at pin 1f3eebe0e6ef: NOASSERTION (repository: LGPL-3.0); used with the author's permission, with attribution."
    }
   }
  ]

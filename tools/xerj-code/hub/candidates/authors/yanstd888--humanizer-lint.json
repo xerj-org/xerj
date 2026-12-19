@@ -8,15 +8,15 @@
   {
    "repo": "humanizer-lint",
    "url": "https://github.com/yanstd888/humanizer-lint",
-   "sha": "83c9320d3e6d4a26ad14acd0c4559417a73291f1",
-   "licence": "MIT (LICENSE file at pin 83c9320d3e6d, GitHub licence API 2026-12-19)",
+   "sha": "55318cc867589e5f1ca5cc34572afb049419e683",
+   "licence": "MIT (LICENSE file at pin 55318cc86758, GitHub licence API 2026-12-19)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-31T03:00Z",
     "consent_receipt": "e9ad79bf123a",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T03:00Z (receipt e9ad79bf123a); pinned to the default-branch head. LICENSE file at pin 83c9320d3e6d detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T03:00Z (receipt e9ad79bf123a); pinned to the default-branch head. LICENSE file at pin 55318cc86758 detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution."
    }
   }
  ]

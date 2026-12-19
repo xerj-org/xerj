@@ -8,15 +8,15 @@
   {
    "repo": "ghostlock-app",
    "url": "https://github.com/YuKongA/ghostlock-app",
-   "sha": "ab0c8d89f8b85ff261c4c87ffee8f5e075e7e537",
-   "licence": "GPL-3.0 (LICENSE file at pin ab0c8d89f8b8, GitHub licence API 2026-12-19)",
+   "sha": "403bb86f7e8399401315aac4ba832dba52bf45f1",
+   "licence": "GPL-3.0 (LICENSE file at pin 403bb86f7e83, GitHub licence API 2026-12-19)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-06T05:08Z",
     "consent_receipt": "40f33d726748",
-    "note": "Inclusion consented by the commit author by email at 2026-10-06T05:08Z (receipt 40f33d726748); selected commit ab0c8d89f8b8: \"test(native): host attack data-flow harness and unit-test/native deco\u2026\". LICENSE file at pin ab0c8d89f8b8 detected as GPL-3.0 by the GitHub licence API on 2026-12-19; used under that licence with attribution. Pinned to head ab0c8d89f8b8 (contains the selected commit): the LICENSE at the selected commit was Apache-2.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @YuKongA, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-06T05:08Z (receipt 40f33d726748); selected commit 403bb86f7e83: \"test(native): host attack data-flow harness and unit-test/native deco\u2026\". LICENSE file at pin 403bb86f7e83 detected as GPL-3.0 by the GitHub licence API on 2026-12-19; used under that licence with attribution. Pinned to head 403bb86f7e83 (contains the selected commit): the LICENSE at the selected commit was Apache-2.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @YuKongA, who has not added it."
    },
    "paths": [
     "app",

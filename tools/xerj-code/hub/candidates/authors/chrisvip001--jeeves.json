@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent, agent-framework, ai-agent queries this for how ChrisVip001/Jeeves implements it: An open-source agent engine for frontier LLMs. Studio for projects & docs, Jeeves Personal for preferences & commitments \u2014 one Rust engine f (selected work: joy-rs, the project root)",
+ "domain": "an agent working on agent, agent-framework, ai-agent queries this for how ChrisVip001/Jeeves implements it: A Rust agent engine with a local coding workspace. General for projects, Personal for reminders, Robot-use simulation \u2014 one kernel for appro (selected work: joy-rs, the project root)",
  "repos": [
   {
    "repo": "joyczl-agent",
