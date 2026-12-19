@@ -8,15 +8,15 @@
   {
    "repo": "memorytrust",
    "url": "https://github.com/gravion-ux/memorytrust",
-   "sha": "d8eccb0bd850542f96bc8696b88ff5d1bee00c2a",
-   "licence": "MIT (LICENSE file at pin d8eccb0bd850, GitHub licence API 2026-12-09)",
+   "sha": "5baf998a78f882d1042f237e5925f4d9259f15d0",
+   "licence": "MIT (LICENSE file at pin 5baf998a78f8, GitHub licence API 2026-12-19)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-04T08:03Z",
     "consent_receipt": "3e04a3df9610",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt 3e04a3df9610); pinned to the default-branch head. LICENSE file at pin d8eccb0bd850 detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt 3e04a3df9610); pinned to the default-branch head. LICENSE file at pin 5baf998a78f8 detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution."
    }
   }
  ]

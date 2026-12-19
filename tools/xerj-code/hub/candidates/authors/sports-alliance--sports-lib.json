@@ -2,8 +2,8 @@
  "corpus": "sports-alliance--sports-lib",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on tcx, gpx, garmin queries this for how sports-alliance/sports-lib implements it: Enable Timeline notes access to include your notes in the recommendation (selected work: src/fit, scripts, src)",
+ "shelf": "HEALTH",
+ "domain": "an agent working on tcx, gpx, garmin queries this for how sports-alliance/sports-lib implements it: TypeScript library for importing, exporting, and analyzing sports activities and routes from FIT, GPX, TCX, and JSON, with standardized acti (selected work: src/fit, scripts, src)",
  "repos": [
   {
    "repo": "sports-lib",

@@ -8,15 +8,15 @@
   {
    "repo": "bottles-native-arch-remake",
    "url": "https://github.com/seba970423/bottles-native-arch-remake",
-   "sha": "15241be8f725f6da13b422235051529bbd361829",
-   "licence": "author's permission (LICENSE at pin 15241be8f725: NOASSERTION; repository: NOASSERTION)",
+   "sha": "85a84d332d1290443377cfac7e4822c7772d596c",
+   "licence": "author's permission (LICENSE at pin 85a84d332d12: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:04Z",
     "consent_receipt": "16848326ed09",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:04Z (receipt 16848326ed09); pinned to the default-branch head. LICENSE at pin 15241be8f725: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:04Z (receipt 16848326ed09); pinned to the default-branch head. LICENSE at pin 85a84d332d12: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

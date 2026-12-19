@@ -8,15 +8,15 @@
   {
    "repo": "cipherbench",
    "url": "https://github.com/gravion-ux/cipherbench",
-   "sha": "d59beb65af359186f54c2e2c90a55af2aaf954e7",
-   "licence": "MIT (LICENSE file at pin d59beb65af35, GitHub licence API 2026-12-09)",
+   "sha": "aaddd5b2f602d87f2c6df267681cfa6570880f3c",
+   "licence": "MIT (LICENSE file at pin aaddd5b2f602, GitHub licence API 2026-12-19)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-04T08:03Z",
     "consent_receipt": "af46cc3cf575",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt af46cc3cf575); pinned to the default-branch head. LICENSE file at pin d59beb65af35 detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt af46cc3cf575); pinned to the default-branch head. LICENSE file at pin aaddd5b2f602 detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution."
    }
   }
  ]

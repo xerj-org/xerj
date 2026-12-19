@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "SEC",
- "domain": "an agent working on cybersecurity, digital-forensics, digital-forensics-analysis queries this for how opendefender/Risk implements it: Unified Risk & Threat Intelligence Management Platform (selected work: backend)",
+ "domain": "an agent working on cybersecurity, security-tools, grc queries this for how opendefender/Risk implements it: Open-source risk register and GRC platform where every score shows its arithmetic. Self-hosted or hosted. COBAC, BCEAO, ISO 27001, NIST CSF, (selected work: backend)",
  "repos": [
   {
    "repo": "OpenRisk",

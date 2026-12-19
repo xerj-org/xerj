@@ -8,15 +8,15 @@
   {
    "repo": "OpenResponses",
    "url": "https://github.com/Gunnarguy/OpenResponses",
-   "sha": "b8d59c845561947bd1cc188995b180072d2be81c",
-   "licence": "MIT (LICENSE file at pin b8d59c845561, GitHub licence API 2026-12-18)",
+   "sha": "72194c62ecb38f993b57a32205d33fa7ff19abbd",
+   "licence": "MIT (LICENSE file at pin 72194c62ecb3, GitHub licence API 2026-12-19)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T22:58Z",
     "consent_receipt": "6686ef9596bd",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T22:58Z (receipt 6686ef9596bd); pinned to the default-branch head. LICENSE file at pin b8d59c845561 detected as MIT by the GitHub licence API on 2026-12-18; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T22:58Z (receipt 6686ef9596bd); pinned to the default-branch head. LICENSE file at pin 72194c62ecb3 detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution."
    }
   }
  ]
