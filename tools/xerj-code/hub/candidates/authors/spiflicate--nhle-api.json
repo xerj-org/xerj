@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on gamecenter, nhl, nhl-api queries this for how spiflicate/nhle-api implements it: TypeScript wrapper for the NHLe API with simple, composable functions and full type safety (selected work: src/api, test, scripts)",
+ "domain": "an agent working on gamecenter, nhl, nhl-api queries this for how spiflicate/nhle-api implements it: TypeScript library for the NHLe API with simple, composable functions and full type safety (selected work: src/api, test, scripts)",
  "repos": [
   {
    "repo": "nhle-api",
