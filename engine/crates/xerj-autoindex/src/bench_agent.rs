@@ -198,6 +198,21 @@ pub struct KindBreakdown {
     pub grep_wall_ms_p50: f64,
 }
 
+/// Only reference tasks with a non-empty expected file list contribute.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ReferenceCoverage {
+    pub tasks: usize,
+    pub xerj: ArmReferenceCoverage,
+    pub grep: ArmReferenceCoverage,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ArmReferenceCoverage {
+    pub fully_covered: usize,
+    pub full_coverage_pct: f64,
+    pub mean_file_recall_pct: f64,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BenchReport {
     pub schema_version: String,
@@ -218,6 +233,8 @@ pub struct BenchReport {
     pub accuracy_head_to_head: HeadToHeadCounts,
     pub latency_head_to_head: HeadToHeadCounts,
     pub by_kind: Vec<KindBreakdown>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reference_coverage: Option<ReferenceCoverage>,
     pub tasks: Vec<TaskComparison>,
 }
 
@@ -1481,13 +1498,7 @@ pub fn evaluate_accuracy(
         };
     }
 
-    let mut matched_expected_files = 0usize;
-    for exp in &task.expected_files {
-        let exp_norm = normalize_rel_path(exp);
-        if matched_files.iter().any(|got| paths_match(&exp_norm, got)) {
-            matched_expected_files += 1;
-        }
-    }
+    let matched_expected_files = matched_expected_count(task, matched_files);
     let file_hit = if task.expected_files.is_empty() {
         !matched_files.is_empty()
     } else {
@@ -1533,6 +1544,14 @@ pub fn evaluate_accuracy(
         expected_file_recall,
         hit_accurate,
     }
+}
+
+fn matched_expected_count(task: &BenchTask, matched_files: &[String]) -> usize {
+    task.expected_files
+        .iter()
+        .map(|exp| normalize_rel_path(exp))
+        .filter(|exp| matched_files.iter().any(|got| paths_match(exp, got)))
+        .count()
 }
 
 fn split_path_line(loc: &str) -> Option<(String, u64)> {
@@ -1657,8 +1676,47 @@ pub fn build_report(
         accuracy_head_to_head,
         latency_head_to_head,
         by_kind,
+        reference_coverage: reference_coverage(&tasks),
         tasks,
     }
+}
+
+fn reference_coverage(tasks: &[TaskComparison]) -> Option<ReferenceCoverage> {
+    let refs: Vec<_> = tasks
+        .iter()
+        .filter(|t| t.task.kind == TaskKind::Reference && !t.task.expected_files.is_empty())
+        .collect();
+    let n = refs.len();
+    if n == 0 {
+        return None;
+    }
+
+    let summarize = |arm: fn(&TaskComparison) -> &ArmTaskResult| {
+        let mut fully_covered = 0;
+        let mut recall_sum = 0.0;
+        for t in &refs {
+            let result = arm(t);
+            if result.error.is_some() {
+                continue; // Still in the denominator, with zero recall.
+            }
+            // The per-task score is rounded to four decimals. Use exact counts
+            // so a near-complete result cannot round up to a full hit.
+            let expected = t.task.expected_files.len();
+            let matched = matched_expected_count(&t.task, &result.matched_files);
+            fully_covered += usize::from(matched == expected);
+            recall_sum += matched as f64 / expected as f64;
+        }
+        ArmReferenceCoverage {
+            fully_covered,
+            full_coverage_pct: round2(fully_covered as f64 / n as f64 * 100.0),
+            mean_file_recall_pct: round2(recall_sum / n as f64 * 100.0),
+        }
+    };
+    Some(ReferenceCoverage {
+        tasks: n,
+        xerj: summarize(|t| &t.xerj),
+        grep: summarize(|t| &t.grep),
+    })
 }
 
 fn aggregate_arm(arm: &str, tool: &str, items: &[&ArmTaskResult]) -> ArmAggregate {
@@ -1776,6 +1834,17 @@ pub fn render_summary_md(r: &BenchReport) -> String {
         r.accuracy_head_to_head.ties,
         r.accuracy_head_to_head.grep_wins
     ));
+    if let Some(c) = &r.reference_coverage {
+        md.push_str(&format!(
+            "| Full reference coverage | {}/{} ({:.2}%) | {}/{} ({:.2}%) | All expected files found |\n",
+            c.xerj.fully_covered, c.tasks, c.xerj.full_coverage_pct,
+            c.grep.fully_covered, c.tasks, c.grep.full_coverage_pct
+        ));
+        md.push_str(&format!(
+            "| Mean reference file recall | {:.2}% | {:.2}% | Equal weight per labelled reference task |\n",
+            c.xerj.mean_file_recall_pct, c.grep.mean_file_recall_pct
+        ));
+    }
     md.push_str(&format!(
         "| Payload bytes (total) | {} | {} | mean {:.1} vs {:.1} |\n",
         r.xerj.total_payload_bytes,
@@ -2066,6 +2135,112 @@ pub fn compile_filter_predicate(limit: usize) -> Result<usize, &'static str> {
         assert_eq!(res.est_tokens, res.payload_bytes / 4);
     }
 
+    fn reference_case(id: &str, expected: &[&str], found: &[&str]) -> TaskComparison {
+        let task = BenchTask {
+            id: id.into(),
+            kind: TaskKind::Reference,
+            query: "MyStruct".into(),
+            grep_pattern: None,
+            expected_files: s(expected),
+            expected_locations: vec![],
+            description: None,
+        };
+        let arm = |name: &str, files: &[&str]| {
+            let matched_files = s(files);
+            let score = evaluate_accuracy(&task, &matched_files, &[]);
+            ArmTaskResult {
+                arm: name.into(),
+                tool: name.into(),
+                calls: 1,
+                payload_bytes: 40,
+                est_tokens: 10,
+                wall_ms: 1.0,
+                hit_count: matched_files.len(),
+                matched_files,
+                matched_locations: vec![],
+                file_hit: score.file_hit,
+                location_hit: score.location_hit,
+                expected_file_recall: score.expected_file_recall,
+                hit_accurate: score.hit_accurate,
+                error: None,
+            }
+        };
+        let xerj = arm("xerj", found);
+        let grep = arm("grep", expected);
+        TaskComparison {
+            accuracy_winner: compare_bool(xerj.hit_accurate, grep.hit_accurate),
+            token_winner: "tie".into(),
+            latency_winner: "tie".into(),
+            task,
+            xerj,
+            grep,
+        }
+    }
+
+    #[test]
+    fn partial_reference_hits_keep_accuracy_but_reduce_coverage_and_mean_recall() {
+        let partial = reference_case(
+            "partial",
+            &["src/a.rs", "b.rs"],
+            &[r".\src\a.rs", "other.rs"],
+        );
+        let files = ["c.rs", "d.rs", "e.rs"];
+        let full = reference_case("full", &files, &files);
+        assert!(partial.xerj.hit_accurate);
+        assert_eq!(partial.xerj.expected_file_recall, 0.5);
+        let report = build_report(
+            Path::new("."),
+            "test",
+            false,
+            0.0,
+            "test".into(),
+            5,
+            "grep",
+            vec![partial, full],
+        );
+        assert_eq!(report.xerj.tasks_accurate, 2);
+        assert_eq!(report.accuracy_head_to_head.ties, 2);
+        let json = serde_json::to_value(&report).unwrap();
+        // Each task has equal weight: (1/2 + 3/3) / 2 = 75%, not 4/5.
+        assert_eq!(
+            json["reference_coverage"],
+            json!({
+                "tasks": 2,
+                "xerj": {"fully_covered": 1, "full_coverage_pct": 50.0, "mean_file_recall_pct": 75.0},
+                "grep": {"fully_covered": 2, "full_coverage_pct": 100.0, "mean_file_recall_pct": 100.0}
+            })
+        );
+        let md = render_summary_md(&report);
+        assert!(md.contains("| Full reference coverage | 1/2 (50.00%) | 2/2 (100.00%) |"));
+        assert!(md.contains("| Mean reference file recall | 75.00% | 100.00% |"));
+    }
+
+    #[test]
+    fn reference_coverage_counts_misses_and_errors_but_skips_unlabelled_tasks() {
+        let mut failed = reference_case("failed", &["a.rs"], &[]);
+        failed.xerj.error = Some("request failed".into());
+        // Even if a failed request retained some output, it earns no credit.
+        failed.xerj.matched_files.push("a.rs".into());
+        let missed = reference_case("miss", &["b.rs"], &["other.rs"]);
+        let unlabelled = reference_case("unlabelled", &[], &["c.rs"]);
+        let report = build_report(
+            Path::new("."),
+            "test",
+            false,
+            0.0,
+            "test".into(),
+            5,
+            "grep",
+            vec![failed, missed, unlabelled],
+        );
+        let json = serde_json::to_value(&report).unwrap();
+        let coverage = &json["reference_coverage"];
+        assert_eq!(coverage["tasks"], 2);
+        assert_eq!(coverage["xerj"]["fully_covered"], 0);
+        assert_eq!(coverage["xerj"]["mean_file_recall_pct"], 0.0);
+        assert_eq!(coverage["grep"]["fully_covered"], 2);
+    }
+
     #[test]
     fn report_preserves_losses_honestly() {
         let task = BenchTask {
@@ -2129,7 +2304,11 @@ pub fn compile_filter_predicate(limit: usize) -> Result<usize, &'static str> {
         assert_eq!(report.accuracy_head_to_head.grep_wins, 1);
         assert_eq!(report.token_head_to_head.grep_wins, 1);
         assert!(report.token_savings_pct < 0.0);
+        let legacy = serde_json::to_value(&report).unwrap();
+        assert!(legacy.get("reference_coverage").is_none());
+        let report: BenchReport = serde_json::from_value(legacy).unwrap();
         let md = render_summary_md(&report);
+        assert!(!md.contains("Full reference coverage"));
         assert!(md.contains("loss-case"));
         assert!(md.contains("MISS"));
     }
