@@ -8,15 +8,15 @@
   {
    "repo": "vura",
    "url": "https://github.com/valicm/vura",
-   "sha": "4022b273e644849c9f16a5811515139ffbc51ff1",
-   "licence": "MIT (LICENSE file at pin 4022b273e644, GitHub licence API 2026-12-17)",
+   "sha": "f912ef7f6e6799f50f151947d2a17cfb754ef8b6",
+   "licence": "MIT (LICENSE file at pin f912ef7f6e67, GitHub licence API 2026-12-19)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T20:15Z",
     "consent_receipt": "f781fb0569b7",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T20:15Z (receipt f781fb0569b7); pinned to the default-branch head. LICENSE file at pin 4022b273e644 detected as MIT by the GitHub licence API on 2026-12-17; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T20:15Z (receipt f781fb0569b7); pinned to the default-branch head. LICENSE file at pin f912ef7f6e67 detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution."
    }
   }
  ]

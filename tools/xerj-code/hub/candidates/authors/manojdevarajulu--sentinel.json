@@ -2,8 +2,8 @@
  "corpus": "manojdevarajulu--sentinel",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on HTML queries this for how ManojDevarajulu/Sentinel implements it: A Code visualizer (selected work: src, the project root, tests)",
+ "shelf": "WEB",
+ "domain": "an agent working on HTML queries this for how ManojDevarajulu/Sentinel implements it: Zero-dependency Python & TypeScript static AST dependency visualizer and blast-radius risk engine (Claude Code skill + Next.js web app) (selected work: src, the project root, tests)",
  "repos": [
   {
    "repo": "Sentinel",
