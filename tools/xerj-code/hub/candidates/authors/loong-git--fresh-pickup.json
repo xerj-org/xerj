@@ -8,15 +8,15 @@
   {
    "repo": "fresh-pickup",
    "url": "https://github.com/loong-git/fresh-pickup",
-   "sha": "2c452e0db9e1a0f99c91f17ff53a7575e791cb1a",
-   "licence": "MIT (LICENSE file at pin 2c452e0db9e1, GitHub licence API 2026-12-19)",
+   "sha": "4c82ea65f6dc4aca1dd41b254b78c4304643c664",
+   "licence": "MIT (LICENSE file at pin 4c82ea65f6dc, GitHub licence API 2026-12-19)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-17T03:18Z",
     "consent_receipt": "d1c10d9e54b0",
-    "note": "Inclusion consented by the commit author by email at 2026-10-17T03:18Z (receipt d1c10d9e54b0); selected commit 2c452e0db9e1: \"F-51 addReview \u6536\u8fdb\u7edf\u4e00\u4fe1\u5c01\uff1aT-M1-02 \u6700\u540e\u4e00\u4e2a\u88f8 Map \u51fa\u53e3\uff0c\u53d6\u8bc1\u5148\u8bc1 C \u7aef\u65e0\u611f\". LICENSE file at pin 2c452e0db9e1 detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution. Pinned to head 2c452e0db9e1 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-17T03:18Z (receipt d1c10d9e54b0); selected commit 4c82ea65f6dc: \"F-51 addReview \u6536\u8fdb\u7edf\u4e00\u4fe1\u5c01\uff1aT-M1-02 \u6700\u540e\u4e00\u4e2a\u88f8 Map \u51fa\u53e3\uff0c\u53d6\u8bc1\u5148\u8bc1 C \u7aef\u65e0\u611f\". LICENSE file at pin 4c82ea65f6dc detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution. Pinned to head 4c82ea65f6dc (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
