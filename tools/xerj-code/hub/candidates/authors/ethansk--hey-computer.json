@@ -1,9 +1,9 @@
 {
- "corpus": "ethansk--hello-chat",
+ "corpus": "ethansk--hey-computer",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on apple-silicon, codex, coreml queries this for how EthanSK/hello-chat implements it: Native macOS wake-phrase helper for Codex Voice. Say Hello Chat to start, and Bye Chat to end (selected work: Tests, scripts)",
+ "domain": "an agent working on apple-silicon, codex, coreml queries this for how EthanSK/hey-computer implements it: Control Mac apps, audio, Chrome videos, Codex Voice and lights with local speech recognition (selected work: Tests, scripts)",
  "repos": [
   {
    "repo": "hello-chat",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C# queries this for how Cyp9715/DeleteNewline implements it: Stop reopening Notepad just to run Find & Replace. Save your regex rules once, assign a hotkey, then: select \u2192 hotkey \u2192 paste. Anywhere (selected work: Delete Newline, Delete Newline.Tests)",
+ "domain": "an agent working on Rust queries this for how Cyp9715/DeleteNewline implements it: Stop reopening Notepad just to run Find & Replace. Save your regex rules once, assign a hotkey, then: select \u2192 hotkey \u2192 paste. Anywhere (selected work: Delete Newline, Delete Newline.Tests)",
  "repos": [
   {
    "repo": "DeleteNewline",
