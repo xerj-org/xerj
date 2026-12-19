@@ -8,15 +8,15 @@
   {
    "repo": "drishti-geo",
    "url": "https://github.com/miyanialkesh7/drishti-geo",
-   "sha": "0aba03caee92d3c9ef2571b67859cd0b4475e6ac",
-   "licence": "author's permission (LICENSE at pin 0aba03caee92: NOASSERTION; repository: NOASSERTION)",
+   "sha": "293553b0f4183cf03b014744f47dd087d737b5bd",
+   "licence": "author's permission (LICENSE at pin 293553b0f418: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-28T08:12Z",
     "consent_receipt": "9ab9cf373c0a",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-28T08:12Z (receipt 9ab9cf373c0a); pinned to the default-branch head. LICENSE at pin 0aba03caee92: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-28T08:12Z (receipt 9ab9cf373c0a); pinned to the default-branch head. LICENSE at pin 293553b0f418: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

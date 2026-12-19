@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on 3d, agent, agent-skills queries this for how reynold-hu/OpenFigura implements it: Local, private Image-to-3D workbench for games & 3D printing \u2014 offline Web Studio UI + MCP/CLI agent tools with auditable provenance (selected work: src/openfigura)",
+ "domain": "an agent working on 3d, agent, agent-skills queries this for how reynold-hu/OpenFigura implements it: Free, open-source, local & private Image-to-3D workbench \u2014 offline Web Studio + MCP/CLI agent tools, GLB export with auditable provenance. N (selected work: src/openfigura)",
  "repos": [
   {
    "repo": "OpenFigura",
