@@ -8,15 +8,15 @@
   {
    "repo": "Cortex",
    "url": "https://github.com/SaqibMehdi123/Cortex",
-   "sha": "e5320c28c605a65e5110f8b54ad8e68899f80fb2",
-   "licence": "MIT (LICENSE file at pin e5320c28c605, GitHub licence API 2026-12-08)",
+   "sha": "67ddce4f6c4b5b72ac637dcab65fb1afc3f9980c",
+   "licence": "MIT (LICENSE file at pin 67ddce4f6c4b, GitHub licence API 2026-12-19)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-08T09:40Z",
     "consent_receipt": "671f5b1d4a62",
-    "note": "Inclusion consented by the commit author by email at 2026-12-08T09:40Z (receipt 671f5b1d4a62); selected commit e5320c28c605: \"design: calm mobile + minimal settings \u2014 one control line, quiet rows\u2026\". LICENSE file at pin e5320c28c605 detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution. Pinned to head e5320c28c605 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-12-08T09:40Z (receipt 671f5b1d4a62); selected commit 67ddce4f6c4b: \"design: calm mobile + minimal settings \u2014 one control line, quiet rows\u2026\". LICENSE file at pin 67ddce4f6c4b detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution. Pinned to head 67ddce4f6c4b (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

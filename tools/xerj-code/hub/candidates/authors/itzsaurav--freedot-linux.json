@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on cpp20, init-system, kernel queries this for how ItzSaurav/freedot-linux implements it: A reproducible, minimal Linux system built to explore Linux bootstrapping, userspace initialization, networking, storage, and containerizati (selected work: scripts, src, the project root)",
+ "domain": "an agent working on cpp20, init-system, kernel queries this for how ItzSaurav/freedot-linux implements it: Minimal Linux system with a custom C++20 PID 1 init supervisor, DAG dependency ordering, UNIX socket IPC (freedotctl), ioctl networking, and (selected work: scripts, src, the project root)",
  "repos": [
   {
    "repo": "freedot-linux",

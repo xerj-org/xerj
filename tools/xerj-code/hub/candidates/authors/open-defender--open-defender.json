@@ -8,15 +8,15 @@
   {
    "repo": "open-defender",
    "url": "https://github.com/fridalif/open-defender",
-   "sha": "2196e468d612d7b352b03351bcc85b7d087e6058",
-   "licence": "GPL-3.0 (LICENSE file at pin 2196e468d612, GitHub licence API 2026-12-19)",
+   "sha": "e04754e7ec11afaa7b674a37b76efc65164bd077",
+   "licence": "GPL-3.0 (LICENSE file at pin e04754e7ec11, GitHub licence API 2026-12-19)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-27T04:59Z",
     "consent_receipt": "3f1250806ee4",
-    "note": "Inclusion consented by the commit author by email at 2026-10-27T04:59Z (receipt 3f1250806ee4); selected commit 2196e468d612: \"fix: block logic (5 min delay for docker init comands)\". LICENSE file at pin 2196e468d612 detected as GPL-3.0 by the GitHub licence API on 2026-12-19; used under that licence with attribution. Pinned to head 2196e468d612 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-27T04:59Z (receipt 3f1250806ee4); selected commit e04754e7ec11: \"fix: block logic (5 min delay for docker init comands)\". LICENSE file at pin e04754e7ec11 detected as GPL-3.0 by the GitHub licence API on 2026-12-19; used under that licence with attribution. Pinned to head e04754e7ec11 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

@@ -8,15 +8,15 @@
   {
    "repo": "ChromaScript",
    "url": "https://github.com/RaSteaks/ChromaScript",
-   "sha": "3b9239578d3a27abd078df516013ed7d038b3420",
-   "licence": "AGPL-3.0 (LICENSE file at pin 3b9239578d3a, GitHub licence API 2026-12-15)",
+   "sha": "f207ca5a970774faba290239bbb652e502e2c067",
+   "licence": "AGPL-3.0 (LICENSE file at pin f207ca5a9707, GitHub licence API 2026-12-19)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-31T17:38Z",
     "consent_receipt": "535d52e8a511",
-    "note": "Inclusion consented by the commit author by email at 2026-10-31T17:38Z (receipt 535d52e8a511); selected commit 3b9239578d3a: \"feat: add OpenAI speech generation and web authoring\". LICENSE file at pin 3b9239578d3a detected as AGPL-3.0 by the GitHub licence API on 2026-12-15; used under that licence with attribution. Pinned to head 3b9239578d3a (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-31T17:38Z (receipt 535d52e8a511); selected commit f207ca5a9707: \"feat: add OpenAI speech generation and web authoring\". LICENSE file at pin f207ca5a9707 detected as AGPL-3.0 by the GitHub licence API on 2026-12-19; used under that licence with attribution. Pinned to head f207ca5a9707 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]
