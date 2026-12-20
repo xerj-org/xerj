@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on clang-format, clang-tidy, github-actions queries this for how cpp-linter/cpp-linter-rs implements it: cpp-linter v2: checks C/C++ changes with clang-format and clang-tidy. Rust, Python and Node.js (selected work: cpp-linter)",
+ "domain": "an agent working on clang-format, clang-tidy, github-actions queries this for how cpp-linter/cpp-linter-rs implements it: cpp-linter CLI: checks changed C/C++ code with clang-format and clang-tidy, in any CI or locally (selected work: cpp-linter)",
  "repos": [
   {
    "repo": "cpp-linter-rs",

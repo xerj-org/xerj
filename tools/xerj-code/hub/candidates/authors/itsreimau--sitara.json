@@ -1,9 +1,9 @@
 {
- "corpus": "itsreimau--nirwabot",
+ "corpus": "itsreimau--sitara",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on whatsapp-bot queries this for how itsreimau/nirwabot implements it: Useless WhatsApp Bot (selected work: commands, lib, events)",
+ "domain": "an agent working on whatsapp-bot queries this for how itsreimau/sitara implements it: Useless WhatsApp Bot (selected work: commands, lib, events)",
  "repos": [
   {
    "repo": "nirwabot",
