@@ -66,12 +66,16 @@ jobs:
           - target: x86_64-unknown-linux-gnu
             os: ubuntu-22.04
             glibc_max: "2.35"
+            x86_64_baseline: true
+            linker_pkgs: qemu-user
           - target: x86_64-unknown-linux-musl
             os: ubuntu-latest
+            x86_64_baseline: true
             # Same-arch musl: `musl-tools` is enough (musl-gcc wraps
             # the host gcc with musl libc/headers — verified working
-            # in the previous run).
-            linker_pkgs: musl-tools
+            # in the previous run); `qemu-user` runs the x86-64-v2
+            # Nehalem ISA baseline gate (#4078).
+            linker_pkgs: musl-tools qemu-user
             linker_env: |
               CC_x86_64_unknown_linux_musl=musl-gcc
               CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=musl-gcc
@@ -136,7 +140,7 @@ jobs:
         if: matrix.linker_pkgs && startsWith(matrix.os, 'ubuntu')
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ${{ matrix.linker_pkgs }}
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ${{ matrix.linker_pkgs }}
 
       - name: Setup Perl + NASM for vendored OpenSSL (Windows)
         if: matrix.windows == true
@@ -178,13 +182,35 @@ jobs:
             ~/.cargo/registry/index
             ~/.cargo/git/db
             engine/target
-          key: cargo-${{ matrix.target }}-${{ hashFiles('engine/Cargo.lock') }}
-          restore-keys: cargo-${{ matrix.target }}-
+          key: cargo-v2-${{ matrix.target }}-${{ hashFiles('engine/Cargo.lock', 'engine/.cargo/config.toml') }}
+          restore-keys: cargo-v2-${{ matrix.target }}-
 
       - name: Build xerj-server
         shell: bash
         working-directory: engine
         run: |
+          set -euo pipefail
+          # Clear any runner-ambient compiler flags that would silently override
+          # engine/.cargo/config.toml (`RUSTFLAGS` beats `[target.*].rustflags`,
+          # and ambient `CFLAGS` leaks host `-march=` into C archives such as
+          # jemalloc, vendored OpenSSL, SQLite, and tree-sitter; #4078).
+          unset RUSTFLAGS CARGO_ENCODED_RUSTFLAGS \
+                CFLAGS CXXFLAGS CPPFLAGS \
+                HOST_CFLAGS HOST_CXXFLAGS TARGET_CFLAGS TARGET_CXXFLAGS
+          case "${{ matrix.target }}" in
+            x86_64-unknown-linux-gnu)
+              export CFLAGS_x86_64_unknown_linux_gnu="-march=x86-64-v2"
+              export CXXFLAGS_x86_64_unknown_linux_gnu="-march=x86-64-v2"
+              ;;
+            x86_64-unknown-linux-musl)
+              export CFLAGS_x86_64_unknown_linux_musl="-march=x86-64-v2"
+              export CXXFLAGS_x86_64_unknown_linux_musl="-march=x86-64-v2"
+              ;;
+            x86_64-apple-darwin)
+              export CFLAGS_x86_64_apple_darwin="-march=x86-64-v2"
+              export CXXFLAGS_x86_64_apple_darwin="-march=x86-64-v2"
+              ;;
+          esac
           # Export per-target linker env (cargo reads CARGO_TARGET_*_LINKER).
           if [ -n '${{ matrix.linker_env }}' ]; then
             while IFS= read -r line; do
@@ -225,6 +251,11 @@ jobs:
           else
             cargo build --release --locked --target ${{ matrix.target }} -p xerj-server
           fi
+          case "${{ matrix.target }}" in
+            x86_64-*)
+              bash ../scripts/x86_64-baseline.sh --check-rustc-cfg "${{ matrix.target }}"
+              ;;
+          esac
 
       # The gnu legs are built on Ubuntu 22.04 so the shipped binary's
       # newest GLIBC_* version stays <= 2.35. This fails the job if a
@@ -238,6 +269,20 @@ jobs:
           ../scripts/glibc-baseline.sh --self-test
           ../scripts/glibc-baseline.sh --max "${{ matrix.glibc_max }}" \
             "target/${{ matrix.target }}/release/xerj"
+
+      # Both Linux x86_64 legs (gnu and musl) must execute on an x86-64-v2 CPU
+      # without AVX, AVX2, BMI1, BMI2, or FMA (#2161, #4078). Emulating Nehalem
+      # under qemu-x86_64 catches unguarded v3 instructions in C dependencies
+      # (such as jemalloc's startup sc_data_init) while allowing runtime-CPUID-
+      # dispatched AVX2 kernels to take their SSE4.2/scalar path normally.
+      - name: Check x86-64-v2 ISA baseline (linux-x86_64)
+        if: matrix.x86_64_baseline
+        shell: bash
+        working-directory: engine
+        run: |
+          set -euo pipefail
+          bash ../scripts/x86_64-baseline.sh --self-test
+          bash ../scripts/x86_64-baseline.sh "target/${{ matrix.target }}/release/xerj"
 
       - name: Stage artifacts (Unix)
         if: matrix.windows != true
