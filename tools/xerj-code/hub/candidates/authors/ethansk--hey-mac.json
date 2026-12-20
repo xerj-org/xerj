@@ -1,9 +1,9 @@
 {
- "corpus": "ethansk--hey-computer",
+ "corpus": "ethansk--hey-mac",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on apple-silicon, codex, coreml queries this for how EthanSK/hey-computer implements it: Control Mac apps, audio, Chrome videos, Codex Voice and lights with local speech recognition (selected work: Tests, scripts)",
+ "domain": "an agent working on apple-silicon, codex, coreml queries this for how EthanSK/hey-mac implements it: Control Mac apps, audio, Chrome videos, Codex Voice and lights with local speech recognition (selected work: Tests, scripts)",
  "repos": [
   {
    "repo": "hello-chat",
