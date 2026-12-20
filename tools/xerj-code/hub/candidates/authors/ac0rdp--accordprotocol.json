@@ -8,15 +8,15 @@
   {
    "repo": "AccordProtocol",
    "url": "https://github.com/Ac0rdP/AccordProtocol",
-   "sha": "b79580d69998db59bfd381de54f1d129fab39da9",
-   "licence": "MIT (LICENSE file at pin b79580d69998, GitHub licence API 2026-12-19)",
+   "sha": "cfee73f6552cfd54580d9b9196b4f7ac3180d73d",
+   "licence": "MIT (LICENSE file at pin cfee73f6552c, GitHub licence API 2026-12-20)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-27T22:09Z",
     "consent_receipt": "87833224c38f",
-    "note": "Inclusion consented by the commit author by email at 2026-10-27T22:09Z (receipt 87833224c38f); selected commit b79580d69998: \"Add incident response and analytics security controls\". LICENSE file at pin b79580d69998 detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution. Pinned to head b79580d69998 (contains the selected commit): the LICENSE at the selected commit was NONE. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @Ac0rdP, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-27T22:09Z (receipt 87833224c38f); selected commit cfee73f6552c: \"Add incident response and analytics security controls\". LICENSE file at pin cfee73f6552c detected as MIT by the GitHub licence API on 2026-12-20; used under that licence with attribution. Pinned to head cfee73f6552c (contains the selected commit): the LICENSE at the selected commit was NONE. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @Ac0rdP, who has not added it."
    },
    "paths": [
     ".github/workflows",

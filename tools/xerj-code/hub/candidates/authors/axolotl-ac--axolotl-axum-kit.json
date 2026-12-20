@@ -1,9 +1,9 @@
 {
- "corpus": "hiruneworks--hirune-axum-kit",
+ "corpus": "axolotl-ac--axolotl-axum-kit",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Rust queries this for how HiruneWorks/hirune-axum-kit implements it: HiruneWorks/hirune-axum-kit (Rust) (selected work: tests, crates/application, crates/jobs)",
+ "domain": "an agent working on Rust queries this for how axolotl-ac/axolotl-axum-kit implements it: axolotl-ac/axolotl-axum-kit (Rust) (selected work: tests, crates/application, crates/jobs)",
  "repos": [
   {
    "repo": "hirune-axum-kit",

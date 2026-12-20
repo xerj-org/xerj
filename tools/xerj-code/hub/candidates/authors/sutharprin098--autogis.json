@@ -8,15 +8,15 @@
   {
    "repo": "AutoGIS",
    "url": "https://github.com/sutharprin098/AutoGIS",
-   "sha": "6dfc442dbf044f36eaf40631fc5ca3e72650f090",
-   "licence": "author's permission (LICENSE at pin 6dfc442dbf04: NOASSERTION; repository: NOASSERTION)",
+   "sha": "e4a6ee9bf72bab777876aa36e7695c5a555354ea",
+   "licence": "author's permission (LICENSE at pin e4a6ee9bf72b: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-31T12:07Z",
     "consent_receipt": "5a7b5c08fbf7",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T12:07Z (receipt 5a7b5c08fbf7); pinned to the default-branch head. LICENSE at pin 6dfc442dbf04: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T12:07Z (receipt 5a7b5c08fbf7); pinned to the default-branch head. LICENSE at pin e4a6ee9bf72b: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

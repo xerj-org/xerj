@@ -8,15 +8,15 @@
   {
    "repo": "sovereign-poultry",
    "url": "https://github.com/rahmankhanjohn/sovereign-poultry",
-   "sha": "7bf360b06546fdbfc575cf8efe7dfc7334099526",
-   "licence": "MIT (LICENSE file at pin 7bf360b06546, GitHub licence API 2026-12-19)",
+   "sha": "5903c7a7bac1ecf86545a73ded45d18328cbe1dd",
+   "licence": "MIT (LICENSE file at pin 5903c7a7bac1, GitHub licence API 2026-12-20)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-01T11:07Z",
     "consent_receipt": "8b821b2a6cc2",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-01T11:07Z (receipt 8b821b2a6cc2); pinned to the default-branch head. LICENSE file at pin 7bf360b06546 detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-01T11:07Z (receipt 8b821b2a6cc2); pinned to the default-branch head. LICENSE file at pin 5903c7a7bac1 detected as MIT by the GitHub licence API on 2026-12-20; used under that licence with attribution."
    }
   }
  ]
