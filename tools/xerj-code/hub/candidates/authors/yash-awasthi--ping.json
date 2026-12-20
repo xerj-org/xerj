@@ -2,8 +2,8 @@
  "corpus": "yash-awasthi--ping",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Kotlin queries this for how Yash-Awasthi/Ping implements it: Do the same hand gesture, swap contacts. Offline, no accounts, no INTERNET permission (selected work: app/src)",
+ "shelf": "WEB",
+ "domain": "an agent working on android, bluetooth-le, contact-sharing queries this for how Yash-Awasthi/Ping implements it: Do the same hand gesture, swap contacts. Offline, no accounts, no INTERNET permission (selected work: app/src)",
  "repos": [
   {
    "repo": "Ping",

@@ -8,15 +8,15 @@
   {
    "repo": "ShogunAi",
    "url": "https://github.com/LuxionServer/ShogunAi",
-   "sha": "079d83c9bc488311b9cb7d440774f98c94228873",
-   "licence": "Apache-2.0 (LICENSE file at pin 079d83c9bc48, GitHub licence API 2026-12-20)",
+   "sha": "ea477cce02732326f297f212ab2691537103c2e9",
+   "licence": "Apache-2.0 (LICENSE file at pin ea477cce0273, GitHub licence API 2026-12-20)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-17T14:01Z",
     "consent_receipt": "313fff2e3efd",
-    "note": "Inclusion consented by the commit author by email at 2026-10-17T14:01Z (receipt 313fff2e3efd); selected commit 079d83c9bc48: \"Show and clean up Xcode DerivedData per worktree with the Xcode provider\". LICENSE file at pin 079d83c9bc48 detected as Apache-2.0 by the GitHub licence API on 2026-12-20; used under that licence with attribution. Pinned to head 079d83c9bc48 (contains the selected commit): the LICENSE at the selected commit was GPL-3.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @LuxionServer, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-17T14:01Z (receipt 313fff2e3efd); selected commit ea477cce0273: \"Show and clean up Xcode DerivedData per worktree with the Xcode provider\". LICENSE file at pin ea477cce0273 detected as Apache-2.0 by the GitHub licence API on 2026-12-20; used under that licence with attribution. Pinned to head ea477cce0273 (contains the selected commit): the LICENSE at the selected commit was GPL-3.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @LuxionServer, who has not added it."
    },
    "paths": [
     "cli/src/main/kotlin/app/luxion/shogunai/cli",

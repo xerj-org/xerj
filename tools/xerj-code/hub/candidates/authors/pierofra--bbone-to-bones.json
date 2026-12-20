@@ -8,15 +8,15 @@
   {
    "repo": "bbone-to-bones",
    "url": "https://github.com/PieroFra/bbone-to-bones",
-   "sha": "d45472ae030ff40c0343205f5ea717e684d3f789",
-   "licence": "GPL-3.0 (LICENSE file at pin d45472ae030f, GitHub licence API 2026-12-16)",
+   "sha": "de1f88672fb19d5dff85e4ef6256f92f0bee6c4e",
+   "licence": "GPL-3.0 (LICENSE file at pin de1f88672fb1, GitHub licence API 2026-12-20)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-12-01T23:18Z",
     "consent_receipt": "42a333ce18b7",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-01T23:18Z (receipt 42a333ce18b7); pinned to the default-branch head. LICENSE file at pin d45472ae030f detected as GPL-3.0 by the GitHub licence API on 2026-12-16; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-01T23:18Z (receipt 42a333ce18b7); pinned to the default-branch head. LICENSE file at pin de1f88672fb1 detected as GPL-3.0 by the GitHub licence API on 2026-12-20; used under that licence with attribution."
    }
   }
  ]

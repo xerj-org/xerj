@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on code, editor, ide queries this for how mattsaund/tiny implements it: An extremely lightweight, terminal-based IDE, text editor, personal knowledge management system, and file browser. Written in Rust (selected work: src/text, src/ui)",
+ "domain": "an agent working on code, editor, ide queries this for how mattsaund/tiny implements it: An extremely lightweight, terminal-based IDE, text editor, and file browser. Written in Rust (selected work: src/text, src/ui)",
  "repos": [
   {
    "repo": "tiny",

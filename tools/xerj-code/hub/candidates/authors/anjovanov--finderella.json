@@ -8,15 +8,15 @@
   {
    "repo": "finderella",
    "url": "https://github.com/anjovanov/finderella",
-   "sha": "b28740db449006e28bfcb0e3b46a7e19818964b0",
-   "licence": "MIT (LICENSE file at pin b28740db4490, GitHub licence API 2026-12-19)",
+   "sha": "6c44d9f6d81b2777087752c2239048ffa9c619af",
+   "licence": "MIT (LICENSE file at pin 6c44d9f6d81b, GitHub licence API 2026-12-20)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-04T17:55Z",
     "consent_receipt": "6c4988b2cfef",
-    "note": "Inclusion consented by the commit author by email at 2026-11-04T17:55Z (receipt 6c4988b2cfef); selected commit b28740db4490: \"Add GitHub release workflow, Docker image and hub tarball\". LICENSE file at pin b28740db4490 detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution. Pinned to head b28740db4490 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-04T17:55Z (receipt 6c4988b2cfef); selected commit 6c44d9f6d81b: \"Add GitHub release workflow, Docker image and hub tarball\". LICENSE file at pin 6c44d9f6d81b detected as MIT by the GitHub licence API on 2026-12-20; used under that licence with attribution. Pinned to head 6c44d9f6d81b (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
