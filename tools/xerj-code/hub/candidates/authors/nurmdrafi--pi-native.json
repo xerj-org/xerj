@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-harness, coding-agent, pi queries this for how nurmdrafi/pi-native implements it: Run Pi with Rust-powered Superbash, compact tool output, on-demand tools, permission gates, and a local session dashboard (selected work: extensions, tests, the project root)",
+ "domain": "an agent working on agent-harness, coding-agent, pi queries this for how nurmdrafi/pi-native implements it: A lean coding harness for Pi that uses fewer tokens without changing Pi core. Rust-powered Superbash compacts terminal output, tools load on (selected work: extensions, tests, the project root)",
  "repos": [
   {
    "repo": "pi-native",

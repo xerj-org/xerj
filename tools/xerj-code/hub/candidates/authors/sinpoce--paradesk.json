@@ -9,14 +9,14 @@
    "repo": "ParaDesk",
    "url": "https://github.com/sinpoce/ParaDesk",
    "sha": "a0ae7f6f2790b8a6156544f9a19c1bcadb1dd1d8",
-   "licence": "MIT (LICENSE file at pin a0ae7f6f2790, GitHub licence API 2026-11-11)",
+   "licence": "author's permission (LICENSE at pin a0ae7f6f2790: MIT; repository: NOASSERTION)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-11T05:28Z",
     "consent_receipt": "9cd98581469f",
-    "note": "Inclusion consented by the commit author by email at 2026-11-11T05:28Z (receipt 9cd98581469f); selected commit a0ae7f6f2790: \"Fix saved credential handling and login diagnostics\". LICENSE file at pin a0ae7f6f2790 detected as MIT by the GitHub licence API on 2026-11-11; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-11-11T05:28Z (receipt 9cd98581469f); selected commit a0ae7f6f2790: \"Fix saved credential handling and login diagnostics\". LICENSE at pin a0ae7f6f2790: MIT (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

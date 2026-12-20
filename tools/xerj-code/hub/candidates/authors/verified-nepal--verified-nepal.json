@@ -1,9 +1,9 @@
 {
- "corpus": "onlyutils--verified-nepal",
+ "corpus": "verified-nepal--verified-nepal",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how onlyutils/verified-nepal implements it: onlyutils/verified-nepal (TypeScript) (selected work: src/desk, src/lib, src/components)",
+ "domain": "an agent working on TypeScript queries this for how verified-Nepal/verified-nepal implements it: verified-Nepal/verified-nepal (TypeScript) (selected work: src/desk, src/lib, src/components)",
  "repos": [
   {
    "repo": "verified-nepal",
