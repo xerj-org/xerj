@@ -8,15 +8,15 @@
   {
    "repo": "mcp-manager",
    "url": "https://github.com/AreteDriver/mcp-manager",
-   "sha": "74c7805055e633cdd136d00fdc66da050cf97d98",
-   "licence": "MIT (LICENSE file at pin 74c7805055e6, GitHub licence API 2026-12-19)",
+   "sha": "a1dc65a1ac4162e58fd3008877b05e50b78c6ef7",
+   "licence": "MIT (LICENSE file at pin a1dc65a1ac41, GitHub licence API 2026-12-20)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T09:45Z",
     "consent_receipt": "97fb88208e51",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T09:45Z (receipt 97fb88208e51); pinned to the default-branch head. LICENSE file at pin 74c7805055e6 detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T09:45Z (receipt 97fb88208e51); pinned to the default-branch head. LICENSE file at pin a1dc65a1ac41 detected as MIT by the GitHub licence API on 2026-12-20; used under that licence with attribution."
    }
   }
  ]

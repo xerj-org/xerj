@@ -8,15 +8,15 @@
   {
    "repo": "diotypst",
    "url": "https://github.com/sagikazarmark/diotypst",
-   "sha": "270671111407283619ad476bfbdfff6ba9d60543",
-   "licence": "author's permission (LICENSE at pin 270671111407: NOASSERTION; repository: Apache-2.0)",
+   "sha": "46a3b0cffaa9051c4438d9c3dffe3b6ccc024a49",
+   "licence": "author's permission (LICENSE at pin 46a3b0cffaa9: NOASSERTION; repository: Apache-2.0)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-25T15:00Z",
     "consent_receipt": "e120703d9b48",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T15:00Z (receipt e120703d9b48); pinned to the default-branch head. LICENSE at pin 270671111407: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T15:00Z (receipt e120703d9b48); pinned to the default-branch head. LICENSE at pin 46a3b0cffaa9: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
    }
   }
  ]

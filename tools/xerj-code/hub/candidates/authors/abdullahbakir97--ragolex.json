@@ -8,15 +8,15 @@
   {
    "repo": "Mini-RAG",
    "url": "https://github.com/AbdullahBakir97/Mini-RAG",
-   "sha": "3a2a46fd95c8f9d9bfa34d74bf320230683b99ff",
-   "licence": "AGPL-3.0 (LICENSE file at pin 3a2a46fd95c8, GitHub licence API 2026-12-19)",
+   "sha": "78bf9fd8151be5313b7d6c8ae3817be91c6cec7d",
+   "licence": "AGPL-3.0 (LICENSE file at pin 78bf9fd8151b, GitHub licence API 2026-12-20)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-26T00:34Z",
     "consent_receipt": "f9366e897b78",
-    "note": "Inclusion consented by the commit author by email at 2026-10-26T00:34Z (receipt f9366e897b78); selected commit 3a2a46fd95c8: \"refactor: add response schemas, shared ID types and an app factory\". LICENSE file at pin 3a2a46fd95c8 detected as AGPL-3.0 by the GitHub licence API on 2026-12-19; used under that licence with attribution. Pinned to head 3a2a46fd95c8 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-26T00:34Z (receipt f9366e897b78); selected commit 78bf9fd8151b: \"refactor: add response schemas, shared ID types and an app factory\". LICENSE file at pin 78bf9fd8151b detected as AGPL-3.0 by the GitHub licence API on 2026-12-20; used under that licence with attribution. Pinned to head 78bf9fd8151b (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]
