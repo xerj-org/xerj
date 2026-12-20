@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on aevix, compiler, llvm queries this for how AevixLang/AevixLanguage implements it: A systems programming language with epoch-based memory management, typed errors, and native compilation (selected work: tools)",
+ "domain": "an agent working on aevix, compiler, llvm queries this for how AevixLang/AevixLanguage implements it: Systems programming language with epoch-based memory management, typed errors, and native compilation (selected work: tools)",
  "repos": [
   {
    "repo": "Aevix",

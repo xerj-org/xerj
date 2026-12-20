@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on Rust queries this for how predabr/luxmc implements it: Minecraft launcher source-available para Windows, Linux e macOS (v4.3.1) \u2014 Modrinth, CurseForge, Hangar, servidores, amigos, voz, tela e LAN (selected work: src-tauri, src/lib, tests)",
+ "domain": "an agent working on Rust queries this for how predabr/luxmc implements it: Minecraft launcher source-available para Windows, Linux e macOS (v4.3.2) \u2014 Modrinth, CurseForge, Hangar, servidores, amigos, voz, tela e LAN (selected work: src-tauri, src/lib, tests)",
  "repos": [
   {
    "repo": "luxmc",

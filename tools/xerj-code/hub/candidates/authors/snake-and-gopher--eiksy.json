@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Go queries this for how snake-and-gopher/eiksy implements it: Think. Connect. Operate (selected work: internal/agentskills, internal/app)",
+ "domain": "an agent working on Rust queries this for how snake-and-gopher/eiksy implements it: Think. Connect. Operate (selected work: internal/agentskills, internal/app)",
  "repos": [
   {
    "repo": "eiksy",
