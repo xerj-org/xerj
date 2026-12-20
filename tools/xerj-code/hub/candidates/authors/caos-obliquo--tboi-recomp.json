@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on android, binding-of-isaac, homebrew queries this for how caos-obliquo/tboi-recomp implements it: Unofficial static-recompilation of The Binding of Isaac: Repentance+ for Android arm64. Bring your own Steam copy (selected work: src/api, tests, include)",
+ "domain": "an agent working on android, binding-of-isaac, homebrew queries this for how caos-obliquo/tboi-recomp implements it: The Binding of Isaac: Repentance+ \u2014 natively recompiled for Android arm64. Bring your own Steam copy (selected work: src/api, tests, include)",
  "repos": [
   {
    "repo": "tboi-recomp",
    "url": "https://github.com/caos-obliquo/tboi-recomp",
-   "sha": "3837e747017c23f6fca7477a886b81fe417c292d",
-   "licence": "GPL-3.0 (LICENSE file at pin 3837e747017c, GitHub licence API 2026-12-20)",
+   "sha": "4374ece8d9e7edf635e9203a551aa26c983432b4",
+   "licence": "GPL-3.0 (LICENSE file at pin 4374ece8d9e7, GitHub licence API 2026-12-20)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-25T08:24Z",
     "consent_receipt": "60332b2e596a",
-    "note": "Inclusion consented by the commit author by email at 2026-10-25T08:24Z (receipt 60332b2e596a); selected commit 3837e747017c: \"feat(api): implement the Vector class from the recovered surface (#3)\u2026\". LICENSE file at pin 3837e747017c detected as GPL-3.0 by the GitHub licence API on 2026-12-20; used under that licence with attribution. Pinned to head 3837e747017c (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-25T08:24Z (receipt 60332b2e596a); selected commit 4374ece8d9e7: \"feat(api): implement the Vector class from the recovered surface (#3)\u2026\". LICENSE file at pin 4374ece8d9e7 detected as GPL-3.0 by the GitHub licence API on 2026-12-20; used under that licence with attribution. Pinned to head 4374ece8d9e7 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

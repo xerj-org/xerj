@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on file-transfer, macos, nearby-share queries this for how arslanbasharat-o-o/NearByDrop implements it: Quick Share and Android USB file transfer for Mac. Six themes, menu bar file drops, Connection Doctor, QR pairing and Finder integration. Fr",
+ "domain": "an agent working on file-transfer, macos, nearby-share queries this for how arslanbasharat-o-o/NearByDrop implements it: Quick Share and Android USB file transfer for Mac. Transfer queue, guided recovery, project folders, photo recipes, Shortcuts and six themes",
  "repos": [
   {
    "repo": "NearByDrop",
    "url": "https://github.com/arslanbasharat-o-o/NearByDrop",
-   "sha": "2a10f28face1ba1cfbc8cdbe66f511abba0c17a6",
-   "licence": "author's permission (LICENSE at pin 2a10f28face1: NOASSERTION; repository: NOASSERTION)",
+   "sha": "1e73b833eb481840a6fbf08f281ad25c6622c3a0",
+   "licence": "author's permission (LICENSE at pin 1e73b833eb48: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T17:49Z",
     "consent_receipt": "79be906dce48",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T17:49Z (receipt 79be906dce48); pinned to the default-branch head. LICENSE at pin 2a10f28face1: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T17:49Z (receipt 79be906dce48); pinned to the default-branch head. LICENSE at pin 1e73b833eb48: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

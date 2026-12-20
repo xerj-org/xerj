@@ -2,8 +2,8 @@
  "corpus": "zysilm--ffxiv-combatsimulator",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on dalamud-plugin, final-fantasy-xiv, ragdoll queries this for how zysilm/FFXIV-CombatSimulator implements it: All in one virtual battle plugin for FFXIV, including ragdoll physics (selected work: CombatSimulator, Tests)",
+ "shelf": "AI",
+ "domain": "an agent working on dalamud-plugin, final-fantasy-xiv, ragdoll queries this for how zysilm/FFXIV-CombatSimulator implements it: Combat sandbox for Final Fantasy XIV: AI-driven battles, action combat and physics-based ragdolls. A Dalamud plugin in C# / .NET with a laye (selected work: CombatSimulator, Tests)",
  "repos": [
   {
    "repo": "FFXIV-CombatSimulator",

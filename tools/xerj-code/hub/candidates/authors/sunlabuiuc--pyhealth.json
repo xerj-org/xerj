@@ -8,15 +8,15 @@
   {
    "repo": "PyHealth",
    "url": "https://github.com/sunlabuiuc/PyHealth",
-   "sha": "b2abad7c3a74ec9e7506126c5b82dbc4019da615",
-   "licence": "MIT (LICENSE file at pin b2abad7c3a74, GitHub licence API 2026-12-19)",
+   "sha": "a1b67d596d1fbe4ed13701b669d0f8770b808b01",
+   "licence": "MIT (LICENSE file at pin a1b67d596d1f, GitHub licence API 2026-12-20)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-01T03:50Z",
     "consent_receipt": "8383ab8ea609",
-    "note": "Inclusion consented by the commit author by email at 2026-11-01T03:50Z (receipt 8383ab8ea609); selected commit b2abad7c3a74: \"Implemented hits@k with a configurable cutoff in multiclass_metrics_f\u2026\". LICENSE file at pin b2abad7c3a74 detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution. Pinned to head b2abad7c3a74 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @sunlabuiuc, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-11-01T03:50Z (receipt 8383ab8ea609); selected commit a1b67d596d1f: \"Implemented hits@k with a configurable cutoff in multiclass_metrics_f\u2026\". LICENSE file at pin a1b67d596d1f detected as MIT by the GitHub licence API on 2026-12-20; used under that licence with attribution. Pinned to head a1b67d596d1f (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @sunlabuiuc, who has not added it."
    },
    "paths": [
     "docs/api/metrics",

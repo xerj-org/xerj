@@ -1,0 +1,23 @@
+{
+ "corpus": "maxbeckers--php-openapi-generator",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on PHP queries this for how maxbeckers/php-openapi-generator implements it: Generate Server or Client implementations for your OpenAPI spec with PHP (selected work: src/Validation, tests, src/Loader)",
+ "repos": [
+  {
+   "repo": "php-openapi-generator",
+   "url": "https://github.com/maxbeckers/php-openapi-generator",
+   "sha": "d4b2445ecbf379a44e5cd311c50a8a5f6b6773b9",
+   "licence": "MIT (LICENSE file at pin d4b2445ecbf3, GitHub licence API 2026-12-20)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-20T20:07Z",
+    "consent_receipt": "52b9bfc77ce0",
+    "note": "Inclusion consented by the commit author by email at 2026-12-20T20:07Z (receipt 52b9bfc77ce0); selected commit d4b2445ecbf3: \"Add preflight spec validation\". LICENSE file at pin d4b2445ecbf3 detected as MIT by the GitHub licence API on 2026-12-20; used under that licence with attribution."
+   }
+  }
+ ]
+}
