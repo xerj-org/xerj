@@ -8,15 +8,15 @@
   {
    "repo": "Todos-List",
    "url": "https://github.com/Tuhin-SnapD/Todos-List",
-   "sha": "08385a6dab1c78fcbc32b4adfdf735cfb782d033",
-   "licence": "MIT (LICENSE file at pin 08385a6dab1c, GitHub licence API 2026-12-19)",
+   "sha": "3db85134e08984159e69f47796a3a7c97f49c5da",
+   "licence": "MIT (LICENSE file at pin 3db85134e089, GitHub licence API 2026-12-20)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T18:30Z",
     "consent_receipt": "f1b2e3ba6bb5",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:30Z (receipt f1b2e3ba6bb5); pinned to the default-branch head. LICENSE file at pin 08385a6dab1c detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:30Z (receipt f1b2e3ba6bb5); pinned to the default-branch head. LICENSE file at pin 3db85134e089 detected as MIT by the GitHub licence API on 2026-12-20; used under that licence with attribution."
    }
   }
  ]

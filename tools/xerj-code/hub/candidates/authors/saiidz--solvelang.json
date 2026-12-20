@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on rust, ai-agents, code-context queries this for how saiidz/solvelang implements it: SolveLang fixes code: Repo Fix Audit ($399 \u2014 graded report + one fix PR), verification for AI-generated code, and a 32-tool MCP server (v0.5 (selected work: services)",
+ "domain": "an agent working on rust, ai-agents, code-context queries this for how saiidz/solvelang implements it: SolveLang: per-second GitHub Actions runner minutes (5,000/$20) + merge queue/governance that runs on your own runners (selected work: services)",
  "repos": [
   {
    "repo": "solvelang",

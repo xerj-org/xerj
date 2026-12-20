@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on golang, ai, go queries this for how pardnchiu/Agenvoy implements it: A local AI agent harness in Go that runs 24/7 with auto-built tools, MCP, and Ollama (selected work: internal/tools, internal/runtime, internal/app)",
+ "domain": "an agent working on golang, go, mcp-client queries this for how pardnchiu/Agenvoy implements it: A local AI agent written in Go for workflow automation. Run models with Ollama, schedule tasks and share custom tools with Claude Code and C (selected work: internal/tools, internal/runtime, internal/app)",
  "repos": [
   {
    "repo": "Agenvoy",
