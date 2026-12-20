@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "SEC",
- "domain": "an agent working on artificial-intelligence, cybersecurity-projects, cybersecurity-tools queries this for how Macenajp/Security-Log-Analyzer implements it: The \"SecLA\" Security Log Analyzer has the function of ensuring the security and auditing of local log data with the help of SMLs (Small Lang (selected work: core, scripts, the project root)",
+ "domain": "an agent working on artificial-intelligence, cybersecurity-projects, cybersecurity-tools queries this for how Macenajp/Security-Log-Analyzer implements it: The \"SecLA\" Security Log Analyzer has the function of ensuring the security and auditing of local log data with the help of SLMs (Small Lang (selected work: core, scripts, the project root)",
  "repos": [
   {
    "repo": "Security-Log-Analyzer",
