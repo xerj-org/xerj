@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on ai-agents, csharp, dotnet queries this for how sinpoce/ParaDesk implements it: A second Windows desktop on your spare monitor, with its own mouse and keyboard, sharing your account and files. Built on Windows child sess (selected work: src/ParaDesk.App)",
+ "domain": "an agent working on ai-agents, csharp, dotnet queries this for how sinpoce/ParaDesk implements it: Run a second Windows desktop with independent input on a spare monitor or in a window. Both desktops share your account, apps and files. \u5728\u526f\u5c4f (selected work: src/ParaDesk.App)",
  "repos": [
   {
    "repo": "ParaDesk",
