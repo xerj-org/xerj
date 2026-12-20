@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on JavaScript queries this for how Yash-Awasthi/KeyRouter implements it: KeyRouter: disposable, expiring API keys for any OpenAI- or Anthropic-compatible provider, served from a Cloudflare Worker with a small admi",
+ "domain": "an agent working on anthropic, api-keys, cloudflare-worker queries this for how Yash-Awasthi/KeyRouter implements it: KeyRouter: disposable, expiring API keys for any OpenAI- or Anthropic-compatible provider, served from a Cloudflare Worker with a small admi",
  "repos": [
   {
    "repo": "KeyRouter",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Vue queries this for how ligaolin/spark implements it: ligaolin/spark (Vue) (selected work: app/service, frontend)",
+ "domain": "an agent working on Go queries this for how ligaolin/spark implements it: ligaolin/spark (Go) (selected work: app/service, frontend)",
  "repos": [
   {
    "repo": "spark",

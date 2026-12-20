@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Python queries this for how Yash-Awasthi/RISC-VInjection implements it: RISC-VInjection: custom RISC-V GCC toolchain that adds a native attn instruction for hardware-accelerated transformer attention, with no int",
+ "domain": "an agent working on attention, binutils, compiler queries this for how Yash-Awasthi/RISC-VInjection implements it: RISC-VInjection: custom RISC-V GCC toolchain that adds a native attn instruction for hardware-accelerated transformer attention, with no int",
  "repos": [
   {
    "repo": "RISC-VInjection",
