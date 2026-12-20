@@ -8,15 +8,15 @@
   {
    "repo": "NewsMelt-Advance-News-Finder",
    "url": "https://github.com/Tuhin-SnapD/NewsMelt-Advance-News-Finder",
-   "sha": "0949ae0f5e1eae7612d67e0df4af5eca6d88552a",
-   "licence": "MIT (LICENSE file at pin 0949ae0f5e1e, GitHub licence API 2026-12-19)",
+   "sha": "d5563c39a307d940c7c5cc1382b184939b831fac",
+   "licence": "MIT (LICENSE file at pin d5563c39a307, GitHub licence API 2026-12-20)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T18:29Z",
     "consent_receipt": "d6484f42f149",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:29Z (receipt d6484f42f149); pinned to the default-branch head. LICENSE file at pin 0949ae0f5e1e detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:29Z (receipt d6484f42f149); pinned to the default-branch head. LICENSE file at pin d5563c39a307 detected as MIT by the GitHub licence API on 2026-12-20; used under that licence with attribution."
    }
   }
  ]
