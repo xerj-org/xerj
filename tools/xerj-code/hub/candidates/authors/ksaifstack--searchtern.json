@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on career, college-students, internship queries this for how KSaifStack/SearchTern implements it: Automated internship aggregator for college students. Scrapes 20,000+ listings hourly, with search, sorting, and a drag-and-drop application (selected work: frontend, backend)",
+ "domain": "an agent working on career, college-students, internship queries this for how KSaifStack/SearchTern implements it: Automated internship aggregator for college students. Scrapes 50,000+ listings hourly, with search, sorting, and a drag-and-drop application (selected work: frontend, backend)",
  "repos": [
   {
    "repo": "SearchTern",
