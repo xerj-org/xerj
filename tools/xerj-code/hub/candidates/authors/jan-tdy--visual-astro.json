@@ -8,15 +8,15 @@
   {
    "repo": "visual-astro",
    "url": "https://github.com/jan-tdy/visual-astro",
-   "sha": "80c2b4078947ff98d455239cb6e17d27eebd9924",
-   "licence": "AGPL-3.0 (LICENSE file at pin 80c2b4078947, GitHub licence API 2026-12-19)",
+   "sha": "554028d6211fbd7dc19db3a7b984196dd7cf30f9",
+   "licence": "AGPL-3.0 (LICENSE file at pin 554028d6211f, GitHub licence API 2026-12-20)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-28T19:53Z",
     "consent_receipt": "e911b7328879",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:53Z (receipt e911b7328879); pinned to the default-branch head. LICENSE file at pin 80c2b4078947 detected as AGPL-3.0 by the GitHub licence API on 2026-12-19; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:53Z (receipt e911b7328879); pinned to the default-branch head. LICENSE file at pin 554028d6211f detected as AGPL-3.0 by the GitHub licence API on 2026-12-20; used under that licence with attribution."
    }
   }
  ]
