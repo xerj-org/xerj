@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on claude-code, memory, skill-md queries this for how andyed/session-cartographer implements it: Map and search Claude Code, Gemini AGY, & ChatGPT/Codex session history. BM25, semantic search and rank fusion via awk. And faceting. Option (selected work: plugins, tests, scripts)",
+ "domain": "an agent working on claude-code, memory, skill-md queries this for how andyed/session-cartographer implements it: Map and search Claude Code, Gemini AGY, Cursor, & ChatGPT/Codex session history. BM25, semantic search and rank fusion via awk. And faceting (selected work: plugins, tests, scripts)",
  "repos": [
   {
    "repo": "session-cartographer",
    "url": "https://github.com/andyed/session-cartographer",
-   "sha": "9b4da00005190b3986288a81f69cfa6d4a440e3e",
-   "licence": "MIT (LICENSE file at pin 9b4da0000519, GitHub licence API 2026-12-20)",
+   "sha": "6dc66310b8c08107d63eb37f9b349d69ee3301a9",
+   "licence": "MIT (LICENSE file at pin 6dc66310b8c0, GitHub licence API 2026-12-20)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T22:00Z",
     "consent_receipt": "92fb6ca83754",
-    "note": "Inclusion consented by the commit author by email at 2026-10-29T22:00Z (receipt 92fb6ca83754); selected commit 9b4da0000519: \"fix(hooks): launch Windows hooks safely and prepare 0.8.4\". LICENSE file at pin 9b4da0000519 detected as MIT by the GitHub licence API on 2026-12-20; used under that licence with attribution. Pinned to head 9b4da0000519 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
+    "note": "Inclusion consented by the commit author by email at 2026-10-29T22:00Z (receipt 92fb6ca83754); selected commit 6dc66310b8c0: \"fix(hooks): launch Windows hooks safely and prepare 0.8.4\". LICENSE file at pin 6dc66310b8c0 detected as MIT by the GitHub licence API on 2026-12-20; used under that licence with attribution. Pinned to head 6dc66310b8c0 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
    }
   }
  ]
