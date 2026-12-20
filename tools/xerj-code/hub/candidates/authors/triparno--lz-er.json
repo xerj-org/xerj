@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on TeX queries this for how triparno/LZ_ER implements it: A repository of codes and documents corresponding to the LZ Electron recoil paper (selected work: paper, analysis, the project root)",
+ "domain": "an agent working on Python queries this for how triparno/LZ_ER implements it: A repository of codes and documents corresponding to the LZ Electron recoil paper (selected work: paper, analysis, the project root)",
  "repos": [
   {
    "repo": "LZ_ER",

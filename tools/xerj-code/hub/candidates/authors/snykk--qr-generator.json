@@ -2,8 +2,8 @@
  "corpus": "snykk--qr-generator",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on golang, golang-application, golang-package queries this for how snykk/qr-generator implements it: A pure-Go QR code generator implemented from scratch, following ISO/IEC 18004:2015, with no runtime dependencies beyond the Go standard libr (selected work: qrgen, examples)",
+ "shelf": "WEB",
+ "domain": "an agent working on golang, golang-application, golang-package queries this for how snykk/qr-generator implements it: Generate and decode QR, Micro QR and rMQR codes in pure Go, built from scratch on ISO/IEC 18004: all 40 versions, four error-correction leve (selected work: qrgen, examples)",
  "repos": [
   {
    "repo": "qr-generator",
