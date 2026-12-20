@@ -8,15 +8,15 @@
   {
    "repo": "Sine",
    "url": "https://github.com/taezeem14/Sine",
-   "sha": "9fcc1308632a53a4064d526ff6f7787c282dc6ad",
-   "licence": "GPL-3.0 (LICENSE file at pin 9fcc1308632a, GitHub licence API 2026-12-20)",
+   "sha": "4b5c434ea8b9a54b5159db0438f6291f62ecb078",
+   "licence": "GPL-3.0 (LICENSE file at pin 4b5c434ea8b9, GitHub licence API 2026-12-20)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-08T10:11Z",
     "consent_receipt": "96f3b48af6d2",
-    "note": "Inclusion consented by the commit author by email at 2026-11-08T10:11Z (receipt 96f3b48af6d2); selected commit 9fcc1308632a: \"feat(v1.1.7): SOTA BS-RoFormer AI stem separation and instant studio \u2026\". LICENSE file at pin 9fcc1308632a detected as GPL-3.0 by the GitHub licence API on 2026-12-20; used under that licence with attribution. Pinned to head 9fcc1308632a (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
+    "note": "Inclusion consented by the commit author by email at 2026-11-08T10:11Z (receipt 96f3b48af6d2); selected commit 4b5c434ea8b9: \"feat(v1.1.7): SOTA BS-RoFormer AI stem separation and instant studio \u2026\". LICENSE file at pin 4b5c434ea8b9 detected as GPL-3.0 by the GitHub licence API on 2026-12-20; used under that licence with attribution. Pinned to head 4b5c434ea8b9 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
    }
   }
  ]
