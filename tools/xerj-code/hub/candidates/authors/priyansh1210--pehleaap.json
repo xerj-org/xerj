@@ -2,8 +2,8 @@
  "corpus": "priyansh1210--pehleaap",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how priyansh1210/pehleaap implements it: priyansh1210/pehleaap (Python) (selected work: scripts, tests, demo)",
+ "shelf": "AI",
+ "domain": "an agent working on hinglish, onnx, pipecat queries this for how priyansh1210/pehleaap implements it: Pehle aap (\"after you\"): turn-taking for Hinglish voice agents on 8 kHz phone lines, so the agent lets the caller finish. 32 MB ONNX end-of- (selected work: scripts, tests, demo)",
  "repos": [
   {
    "repo": "pehleaap",

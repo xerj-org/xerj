@@ -8,15 +8,15 @@
   {
    "repo": "ShardMM",
    "url": "https://github.com/apokroy/ShardMM",
-   "sha": "b99b9ce2f6f7ab59d25e86bbf2635c6bf55194b1",
-   "licence": "MIT (LICENSE file at pin b99b9ce2f6f7, GitHub licence API 2026-12-02)",
+   "sha": "1d9e8dcb23bbc4dc0813734f0cc388e0c95db469",
+   "licence": "MIT (LICENSE file at pin 1d9e8dcb23bb, GitHub licence API 2026-12-20)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-15T18:14Z",
     "consent_receipt": "2f5b88998d84",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-15T18:14Z (receipt 2f5b88998d84); pinned to the default-branch head. LICENSE file at pin b99b9ce2f6f7 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-15T18:14Z (receipt 2f5b88998d84); pinned to the default-branch head. LICENSE file at pin 1d9e8dcb23bb detected as MIT by the GitHub licence API on 2026-12-20; used under that licence with attribution."
    }
   }
  ]
