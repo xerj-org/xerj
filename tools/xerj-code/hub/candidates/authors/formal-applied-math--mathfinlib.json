@@ -1,9 +1,9 @@
 {
- "corpus": "formal-applied-math--formal-mathfin",
+ "corpus": "formal-applied-math--mathfinlib",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on black-scholes, formal-verification, lean4 queries this for how formal-applied-math/formal-mathfin implements it: The Lean Financial Mathematics Library (selected work: MathFin)",
+ "domain": "an agent working on black-scholes, formal-verification, lean4 queries this for how formal-applied-math/mathfinlib implements it: The Lean Financial Mathematics Library (selected work: MathFin)",
  "repos": [
   {
    "repo": "formal-mathfin",
