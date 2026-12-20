@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on audio-player, gnome, jellyfin queries this for how bacmanni/jellytune implements it: JellyTune, Gnome audio client for Jellyfin (selected work: JellyTune.Gnome, JellyTune.Shared, JellyTune.Test)",
+ "domain": "an agent working on audio-player, gnome, jellyfin queries this for how bacmanni/jellytune implements it: JellyTune, audio client for Jellyfin with Gnome integration (selected work: JellyTune.Gnome, JellyTune.Shared, JellyTune.Test)",
  "repos": [
   {
    "repo": "jellytune",
