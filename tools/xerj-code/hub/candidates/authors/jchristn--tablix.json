@@ -8,15 +8,15 @@
   {
    "repo": "Tablix",
    "url": "https://github.com/jchristn/Tablix",
-   "sha": "0294a1805cd45dbbb5300cccfaaf62438d33938a",
-   "licence": "MIT (LICENSE file at pin 0294a1805cd4, GitHub licence API 2026-12-21)",
+   "sha": "9d26ec19814cdc547001671999d704b14e07a333",
+   "licence": "MIT (LICENSE file at pin 9d26ec19814c, GitHub licence API 2026-12-21)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:23Z",
     "consent_receipt": "726172e72389",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:23Z (receipt 726172e72389); pinned to the default-branch head. LICENSE file at pin 0294a1805cd4 detected as MIT by the GitHub licence API on 2026-12-21; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:23Z (receipt 726172e72389); pinned to the default-branch head. LICENSE file at pin 9d26ec19814c detected as MIT by the GitHub licence API on 2026-12-21; used under that licence with attribution."
    }
   }
  ]

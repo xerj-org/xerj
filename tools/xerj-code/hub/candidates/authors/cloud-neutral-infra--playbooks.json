@@ -1,9 +1,9 @@
 {
- "corpus": "ai-workspace-infra--playbooks",
+ "corpus": "cloud-neutral-infra--playbooks",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Python queries this for how ai-workspace-infra/playbooks implements it: ai-workspace-infra/playbooks (Python) (selected work: roles, tests, scripts)",
+ "domain": "an agent working on Python queries this for how cloud-neutral-infra/playbooks implements it: cloud-neutral-infra/playbooks (Python) (selected work: roles, tests, scripts)",
  "repos": [
   {
    "repo": "playbooks",

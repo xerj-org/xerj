@@ -1,9 +1,9 @@
 {
- "corpus": "ahaufox--tilo-content-kit",
+ "corpus": "tilo-ui--content-kit",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how ahaufox/tilo-content-kit implements it: Tilo \u5185\u5bb9\u6e32\u67d3\u4e0e\u7f16\u8f91 SDK\uff1aMarkdown \u6e32\u67d3\u3001\u5185\u5bb9\u8f6c\u6362\u3001Tiptap \u6269\u5c55\u3001Yjs \u534f\u540c (selected work: demo)",
+ "domain": "an agent working on TypeScript queries this for how tilo-ui/content-kit implements it: Tilo \u5185\u5bb9\u6e32\u67d3\u4e0e\u7f16\u8f91 SDK\uff1aMarkdown \u6e32\u67d3\u3001\u5185\u5bb9\u8f6c\u6362\u3001Tiptap \u6269\u5c55\u3001Yjs \u534f\u540c (selected work: demo)",
  "repos": [
   {
    "repo": "tilo-content-kit",
