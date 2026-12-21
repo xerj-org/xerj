@@ -1,0 +1,11 @@
+{
+ "commit": "5c05399be9b85b1b9a10956367451786f6a891f2",
+ "sha256": {
+  "fbsd-func.ndjson": "afb5e3bb6d4765ac96cad9d6e068a81959dd6ea6e502a0c115747f55037b460e",
+  "fbsd-sink.ndjson": "1c59f3f5aaf88224862d90b139fddfffb4c9bd833b2f21bfbbc6edc00dfe0863",
+  "fbsd-ast.ndjson": "67aa8c6dd36dd7ac5df3ff526c2ca180eb0088f48db56cc6a96c57823a5ba415",
+  "fbsd-advisory.ndjson": "b6c59152ca80d1a33905eae93c3710237e575c80cb9b100a9988daca7794530d",
+  "fbsd-vuln.ndjson": "0ad0b5836eaf6c9ea58b15eac18f951da8dee9079ba44dd98808d7400886b5bc",
+  "fbsd-lookalike.ndjson": "cf103d5152b4429b778c51066d53d882d73125fad9f4984486dac9fc4cf44734"
+ }
+}

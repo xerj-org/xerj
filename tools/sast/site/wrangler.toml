@@ -1,0 +1,12 @@
+# FreeBSD SAST index: static shards plus a thin lookup Worker, sized for the Workers free plan.
+# The page and /d/* are plain static assets (free, unlimited); only /api/* and /mcp invoke the Worker.
+name = "xerj-freebsd-sast"
+main = "src/index.js"
+compatibility_date = "2026-10-15"
+workers_dev = false
+routes = [{ pattern = "freebsd.xerj.org", custom_domain = true }]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/mcp"]
