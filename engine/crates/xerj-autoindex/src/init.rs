@@ -1060,21 +1060,29 @@ fn hermes_profile_configs(hermes_home: &Path) -> Result<Vec<PathBuf>, String> {
         let path = entry.path();
         if path.is_dir() {
             let cfg = path.join("config.yaml");
-            match fs::metadata(&cfg) {
-                Ok(meta) if meta.is_file() => configs.push(cfg),
-                Ok(_) => {
-                    return Err(format!(
-                        "existing {} is not a regular file; not touching it",
-                        cfg.display()
-                    ));
-                }
-                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            match fs::symlink_metadata(&cfg) {
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
                 Err(e) => {
                     return Err(format!(
                         "could not read {} ({e}); not touching it",
                         cfg.display()
                     ));
                 }
+                Ok(_) => match fs::metadata(&cfg) {
+                    Ok(meta) if meta.is_file() => configs.push(cfg),
+                    Ok(_) => {
+                        return Err(format!(
+                            "existing {} is not a regular file; not touching it",
+                            cfg.display()
+                        ));
+                    }
+                    Err(e) => {
+                        return Err(format!(
+                            "could not read {} ({e}); not touching it",
+                            cfg.display()
+                        ));
+                    }
+                },
             }
         }
     }
@@ -1249,6 +1257,20 @@ enum HermesConfigPlan {
 /// without touching disk, preserving existing comments and formatting when
 /// textual insertion yields the exact validated YAML structure.
 fn plan_hermes_mcp(path: &Path, url: &str) -> Result<HermesConfigPlan, String> {
+    match fs::symlink_metadata(path) {
+        Ok(lmeta) if lmeta.file_type().is_symlink() => {
+            fs::metadata(path)
+                .map_err(|e| format!("could not read {} ({e}); not touching it", path.display()))?;
+        }
+        Ok(_) => {}
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        Err(e) => {
+            return Err(format!(
+                "could not read {} ({e}); not touching it",
+                path.display()
+            ));
+        }
+    }
     let existing = read_optional_file(path)?;
     let mut root: serde_yaml::Value = match existing.as_deref() {
         Some(text) => {
@@ -4395,25 +4417,73 @@ mcp_servers:
             assert_eq!(fs::read_to_string(&cfg).unwrap(), updated, "{label}");
         }
 
-        // 2) Non-empty flow-style `mcp_servers` still merges cleanly via AST fallback.
-        let flow = tmp();
-        let flow_hermes = flow.path().join(".hermes");
-        fs::create_dir_all(&flow_hermes).unwrap();
-        let flow_cfg = flow_hermes.join("config.yaml");
-        fs::write(&flow_cfg, "mcp_servers: { fs: { command: npx } }\n").unwrap();
-        let flow_lines = run_init_with_hermes(
-            flow.path(),
-            "http://127.0.0.1:9200",
-            false,
-            &[],
-            Some(&flow_hermes),
-        )
-        .unwrap();
-        assert!(has_report(&flow_lines, "merged", ".hermes/config.yaml"));
-        let parsed_flow: serde_yaml::Value =
-            serde_yaml::from_str(&fs::read_to_string(&flow_cfg).unwrap()).unwrap();
-        assert_eq!(parsed_flow["mcp_servers"]["fs"]["command"], "npx");
-        assert_eq!(parsed_flow["mcp_servers"]["xerj"]["command"], self_bin());
+        // 2) Accepted AST-fallback shapes: output YAML is valid and idempotent,
+        //    and original comments remain preserved in the `.bak` copy.
+        let fallback_cases = [
+            (
+                "flow mapping",
+                "# flow comment\nmcp_servers: { fs: { command: npx } }\n",
+            ),
+            (
+                "indented top-level document",
+                "# indented doc comment\n  mcp_servers:\n    fs:\n      command: npx\n",
+            ),
+            (
+                "anchored mcp_servers",
+                "# anchored comment\nmcp_servers: &servers\n  fs:\n    command: npx\n",
+            ),
+        ];
+        for (label, original) in fallback_cases {
+            let flow = tmp();
+            let flow_hermes = flow.path().join(".hermes");
+            fs::create_dir_all(&flow_hermes).unwrap();
+            let flow_cfg = flow_hermes.join("config.yaml");
+            fs::write(&flow_cfg, original).unwrap();
+            let flow_lines = run_init_with_hermes(
+                flow.path(),
+                "http://127.0.0.1:9200",
+                false,
+                &[],
+                Some(&flow_hermes),
+            )
+            .unwrap();
+            assert!(
+                has_report(&flow_lines, "merged", ".hermes/config.yaml"),
+                "{label}: {flow_lines:?}"
+            );
+            assert_eq!(
+                fs::read_to_string(flow_cfg.with_extension("yaml.bak")).unwrap(),
+                original,
+                "{label}: backup should preserve original comments"
+            );
+            let parsed_flow: serde_yaml::Value =
+                serde_yaml::from_str(&fs::read_to_string(&flow_cfg).unwrap()).unwrap();
+            assert_eq!(
+                parsed_flow["mcp_servers"]["fs"]["command"], "npx",
+                "{label}"
+            );
+            assert_eq!(
+                parsed_flow["mcp_servers"]["xerj"]["command"],
+                self_bin(),
+                "{label}"
+            );
+            assert_eq!(
+                parsed_flow["mcp_servers"]["xerj"]["env"]["XERJ_URL"], "http://127.0.0.1:9200",
+                "{label}"
+            );
+            let again = run_init_with_hermes(
+                flow.path(),
+                "http://127.0.0.1:9200",
+                false,
+                &[],
+                Some(&flow_hermes),
+            )
+            .unwrap();
+            assert!(
+                has_report(&again, "kept", ".hermes/config.yaml"),
+                "{label}: {again:?}"
+            );
+        }
     }
 
     #[test]
@@ -4467,6 +4537,87 @@ mcp_servers:
             original_main
         );
         assert!(!non_file.path().join(".mcp.json").exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn hermes_broken_symlink_fails_closed_and_valid_symlink_merges() {
+        use std::os::unix::fs::symlink;
+
+        let original_main = "model: anthropic/claude-sonnet-4\n";
+
+        // A) Dangling symlink at `profiles/<name>/config.yaml` fails closed.
+        let dangling_profile = tmp();
+        let dp_hermes = dangling_profile.path().join(".hermes");
+        let dp_dir = dp_hermes.join("profiles/dangling");
+        fs::create_dir_all(&dp_dir).unwrap();
+        let dp_main = dp_hermes.join("config.yaml");
+        fs::write(&dp_main, original_main).unwrap();
+        let missing_target = dangling_profile.path().join("does-not-exist.yaml");
+        symlink(&missing_target, dp_dir.join("config.yaml")).unwrap();
+
+        let err = run_init_with_hermes(
+            dangling_profile.path(),
+            "http://127.0.0.1:9200",
+            false,
+            &[],
+            Some(&dp_hermes),
+        )
+        .unwrap_err();
+        assert!(err.contains("could not read"), "{err}");
+        assert_eq!(fs::read_to_string(&dp_main).unwrap(), original_main);
+        assert!(!dp_main.with_extension("yaml.bak").exists());
+        assert!(!dangling_profile.path().join(".mcp.json").exists());
+
+        // B) Dangling symlink at main `.hermes/config.yaml` fails closed.
+        let dangling_main = tmp();
+        let dm_hermes = dangling_main.path().join(".hermes");
+        fs::create_dir_all(&dm_hermes).unwrap();
+        let missing_main = dangling_main.path().join("missing.yaml");
+        symlink(&missing_main, dm_hermes.join("config.yaml")).unwrap();
+
+        let err = run_init_with_hermes(
+            dangling_main.path(),
+            "http://127.0.0.1:9200",
+            false,
+            &[],
+            Some(&dm_hermes),
+        )
+        .unwrap_err();
+        assert!(err.contains("could not read"), "{err}");
+        assert!(!missing_main.exists());
+        assert!(!dangling_main.path().join(".mcp.json").exists());
+
+        // C) Positive control: valid symlink to a regular file merges cleanly.
+        let valid = tmp();
+        let valid_hermes = valid.path().join(".hermes");
+        let valid_profile_dir = valid_hermes.join("profiles/linked");
+        fs::create_dir_all(&valid_profile_dir).unwrap();
+        let valid_main = valid_hermes.join("config.yaml");
+        fs::write(&valid_main, original_main).unwrap();
+        let real_profile = valid.path().join("real-profile.yaml");
+        fs::write(&real_profile, "model: gpt-5\n").unwrap();
+        symlink(&real_profile, valid_profile_dir.join("config.yaml")).unwrap();
+
+        let lines = run_init_with_hermes(
+            valid.path(),
+            "http://127.0.0.1:9200",
+            false,
+            &[],
+            Some(&valid_hermes),
+        )
+        .unwrap();
+        assert!(
+            has_report(&lines, "merged", "profiles/linked/config.yaml"),
+            "{lines:?}"
+        );
+        let parsed: serde_yaml::Value =
+            serde_yaml::from_str(&fs::read_to_string(&real_profile).unwrap()).unwrap();
+        assert_eq!(parsed["mcp_servers"]["xerj"]["command"], self_bin());
+        assert_eq!(
+            parsed["mcp_servers"]["xerj"]["env"]["XERJ_URL"],
+            "http://127.0.0.1:9200"
+        );
     }
 
     #[test]
