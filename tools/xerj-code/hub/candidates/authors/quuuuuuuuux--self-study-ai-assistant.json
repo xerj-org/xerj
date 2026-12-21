@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Python queries this for how QuuuuuuuuuX/Self-study_AI_Assistant implements it: Local AI study workspace \u2014 derivative copy of Terrence20070515/Self-study_AI_Assistant (MIT). Attribution kept; used to experiment with cros (selected work: the project root, backend)",
+ "domain": "an agent working on Python queries this for how QuuuuuuuuuX/Self-study_AI_Assistant implements it: Local AI study assistant \u2014 organize course PDF/Word materials, AI page notes, grounded Q&A, quizzes, knowledge maps and SQL practice (selected work: the project root, backend)",
  "repos": [
   {
    "repo": "Self-study_AI_Assistant",
