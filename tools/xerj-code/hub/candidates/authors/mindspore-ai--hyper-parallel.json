@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-infrastructure, llm, omni queries this for how mindspore-ai/hyper-parallel implements it: A SuperPod-Affinity Training Acceleration Framework (selected work: tests, hyper_parallel)",
+ "domain": "an agent working on ai-infrastructure, llm, omni queries this for how mindspore-ai/hyper-parallel implements it: Ascend SuperPoD-Affinity Training Acceleration Framework (selected work: tests, hyper_parallel)",
  "repos": [
   {
    "repo": "hyper-parallel",
