@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "SEC",
- "domain": "an agent working on aws, cybersecurity, dfir queries this for how truekonrads/KamoTrace implements it: Local, read-only AWS CloudTrail investigation browser (DuckDB) (selected work: src/kamotrace, tests, the project root)",
+ "domain": "an agent working on aws, cybersecurity, dfir queries this for how truekonrads/KamoTrace implements it: Cyber incident investigation tool (Local, DuckDB) (selected work: src/kamotrace, tests, the project root)",
  "repos": [
   {
    "repo": "KamoTrace",
