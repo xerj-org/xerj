@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how aiandlabs/aiand-cli implements it: ai& CLI (selected work: src/agents, test)",
+ "domain": "an agent working on aiand, cli queries this for how aiandlabs/aiand-cli implements it: Run your favourite agents with ai& models (selected work: src/agents, test)",
  "repos": [
   {
    "repo": "aiand-cli",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on rust, sftp, ssh-client queries this for how AnalyseDeCircuit/oxideterm implements it: A high-performance terminal emulator and SSH client. More sessions, less memory (selected work: crates/oxideterm-terminal, crates/oxideterm-gpui-editor, crates/oxideterm-gpui-app)",
+ "domain": "an agent working on rust, sftp, ssh-client queries this for how AnalyseDeCircuit/oxideterm implements it: A high-performance terminal emulator and SSH client for modern era. More sessions, less memory (selected work: crates/oxideterm-terminal, crates/oxideterm-gpui-editor, crates/oxideterm-gpui-app)",
  "repos": [
   {
    "repo": "oxideterm",
