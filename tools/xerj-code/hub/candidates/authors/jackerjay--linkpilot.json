@@ -2,8 +2,8 @@
  "corpus": "jackerjay--linkpilot",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Rust queries this for how jackerjay/LinkPilot implements it: jackerjay/LinkPilot (Rust) (selected work: apps/desktop, tools, crates/platform-mac)",
+ "shelf": "WEB",
+ "domain": "an agent working on browser-picker, link-router, macos queries this for how jackerjay/LinkPilot implements it: Route links to the right browser, profile, or workspace on macOS (selected work: apps/desktop, tools, crates/platform-mac)",
  "repos": [
   {
    "repo": "LinkPilot",

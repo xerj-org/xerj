@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-tools, document-qa, groq-api queries this for how ayush-s-tomar/intellect-docs-ai implements it: RAG-based document Q&A with cited answers, similarity scores, and an automated eval + CI pipeline (selected work: supabase, src/lib, src/app)",
+ "domain": "an agent working on ai-tools, document-qa, groq-api queries this for how ayush-s-tomar/intellect-docs-ai implements it: AskMyDocs: RAG document Q&A with cited answers, similarity scores and a built-in eval (selected work: supabase, src/lib, src/app)",
  "repos": [
   {
    "repo": "intellect-docs-ai",
