@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on dashboard, local-first, mcp queries this for how MlkBlk-IT/Mcp-QadGraph implements it: Qdrant control plane: 3D similarity dashboard + read-only MCP server (9 tools). See the vector memory, don't just query it. Python stdlib se",
+ "domain": "an agent working on dashboard, local-first, mcp queries this for how MlkBlk-IT/Mcp-QadGraph implements it: [Legacy \u2014 Reworking in background for Unified Agent Env] Local Qdrant vector-memory 3D dashboard & read-only MCP server. Consolidated into U",
  "repos": [
   {
    "repo": "Mcp-QadGraph",

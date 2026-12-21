@@ -8,15 +8,15 @@
   {
    "repo": "AIProxy",
    "url": "https://github.com/small-dream/AIProxy",
-   "sha": "63bb19241781fd8913c0dde2343377e2694bea47",
-   "licence": "Apache-2.0 (LICENSE file at pin 63bb19241781, GitHub licence API 2026-12-20)",
+   "sha": "3c85a0accfeda5e4763ad3c188830b55335c3e9a",
+   "licence": "Apache-2.0 (LICENSE file at pin 3c85a0accfed, GitHub licence API 2026-12-21)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-26T09:00Z",
     "consent_receipt": "21182194daf4",
-    "note": "Inclusion consented by the commit author by email at 2026-10-26T09:00Z (receipt 21182194daf4); selected commit 63bb19241781: \"feat(agent-access): use global Claude Code MCP config\". LICENSE file at pin 63bb19241781 detected as Apache-2.0 by the GitHub licence API on 2026-12-20; used under that licence with attribution. Pinned to head 63bb19241781 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-26T09:00Z (receipt 21182194daf4); selected commit 3c85a0accfed: \"feat(agent-access): use global Claude Code MCP config\". LICENSE file at pin 3c85a0accfed detected as Apache-2.0 by the GitHub licence API on 2026-12-21; used under that licence with attribution. Pinned to head 3c85a0accfed (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]
