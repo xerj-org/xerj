@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, backtesting, forecasting queries this for how TensorLink-AI/Gnomon implements it: Inspect time series, forecast with your models, compare forecasts, and review observed outcomes (selected work: services)",
+ "domain": "an agent working on ai-agents, backtesting, forecasting queries this for how TensorLink-AI/Gnomon implements it: Open-source Python CLI and read-only MCP server for time series analysis, data quality checks, forecasting and backtesting with AI agents (selected work: services)",
  "repos": [
   {
    "repo": "Gnomon",

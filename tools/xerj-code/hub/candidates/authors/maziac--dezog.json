@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Assembly queries this for how maziac/DeZog implements it: Visual Studio Code Debugger for Z80/ZX Spectrum (selected work: src/remotes, tests)",
+ "domain": "an agent working on TypeScript queries this for how maziac/DeZog implements it: Visual Studio Code Debugger for Z80/ZX Spectrum (selected work: src/remotes, tests)",
  "repos": [
   {
    "repo": "DeZog",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WRITE",
- "domain": "an agent working on TypeScript queries this for how KoroKira/alcove implements it: Espace de travail visuel personnel \u2014 canvas Excalidraw, notes Markdown avec wikilinks, kanban, Gantt, LaTeX \u2014 avec assistant IA 100% local v (selected work: src/backend, src/frontend, scripts)",
+ "domain": "an agent working on Python queries this for how KoroKira/alcove implements it: Espace de travail visuel personnel \u2014 canvas Excalidraw, notes Markdown avec wikilinks, kanban, Gantt, LaTeX \u2014 avec assistant IA 100% local v (selected work: src/backend, src/frontend, scripts)",
  "repos": [
   {
    "repo": "alcove",
