@@ -8,15 +8,15 @@
   {
    "repo": "ocost-splitter",
    "url": "https://github.com/rahmankhanjohn/ocost-splitter",
-   "sha": "624d042462b45f485f549e96f1304eaa9f08a423",
-   "licence": "MIT (LICENSE file at pin 624d042462b4, GitHub licence API 2026-12-20)",
+   "sha": "722c77d0d0efd42884c71c6b31af4d0ff110277d",
+   "licence": "MIT (LICENSE file at pin 722c77d0d0ef, GitHub licence API 2026-12-21)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T18:09Z",
     "consent_receipt": "4c0031a24b66",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:09Z (receipt 4c0031a24b66); pinned to the default-branch head. LICENSE file at pin 624d042462b4 detected as MIT by the GitHub licence API on 2026-12-20; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:09Z (receipt 4c0031a24b66); pinned to the default-branch head. LICENSE file at pin 722c77d0d0ef detected as MIT by the GitHub licence API on 2026-12-21; used under that licence with attribution."
    }
   }
  ]
