@@ -8,11 +8,18 @@
 //! the rest is one flag away:
 //!
 //! * default: [`DEFAULT_TOOLS`], lean specs ([`lean_specs`]).
+//! * `xerj mcp --tools def,search,refs` or `XERJ_MCP_TOOLS=def,search,refs`:
+//!   only the named tools (full names or short aliases), lean specs.
 //! * `xerj mcp --tools all` or `XERJ_MCP_TOOLS=all`: every tool, full specs.
+//! * `xerj mcp --profile core`: [`CORE_PROFILE_TOOLS`], lean specs, enforced
+//!   on `tools/call`.
+//! * `xerj mcp --profile minimal`: [`MINIMAL_PROFILE_TOOLS`], one-sentence
+//!   descriptions and required-only schemas (< 1 KB), enforced on `tools/call`.
 //!
-//! Listing is the only thing the profile changes. A `tools/call` for a tool
-//! or an argument that is not listed still works, so a skill or a cached
-//! tool list written against the full catalogue keeps working.
+//! For `--tools`, listing is the only thing that changes: a `tools/call` for a
+//! tool or an argument that is not listed still works, so a skill or a cached
+//! tool list written against the full catalogue keeps working. `--profile core`
+//! and `--profile minimal` additionally enforce their allowlists on `tools/call`.
 //!
 //! A lean spec is derived from the full one: same name, same argument types
 //! and bounds, a shorter description, fewer listed arguments. A test pins
@@ -57,86 +64,224 @@ pub const CORE_PROFILE_TOOLS: &[&str] = &[
     "xerj_memory_store",
 ];
 
-/// Set once by `run` from `--tools` / [`TOOLS_ENV`] / `--profile`. Unset
-/// (tests, embedders that call the handlers directly) is the default profile.
-static ALL_TOOLS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+/// Strict three-tool code-lookup profile selected by `--profile minimal` (#4001).
+/// Serves one-sentence descriptions and required-only parameter schemas for
+/// small local or deferred-tool models, and enforces this allowlist on both
+/// `tools/list` and `tools/call`.
+pub const MINIMAL_PROFILE_TOOLS: &[&str] = &["xerj_search", "xerj_def", "xerj_references"];
 
-/// Set by `run` when `--profile core` is passed. Enforced on both `tools/list`
-/// and `tools/call`.
-static CORE_PROFILE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
-/// Whether this process lists every tool.
-pub(crate) fn all_tools() -> bool {
-    ALL_TOOLS.get().copied().unwrap_or(false)
+/// Named `--profile` tiers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Profile {
+    Minimal,
+    Core,
+    Full,
 }
 
-pub(crate) fn set_all_tools(all: bool) {
-    let _ = ALL_TOOLS.set(all);
+/// Effective tool-listing (and optional `tools/call` enforcement) mode for
+/// this process.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) enum ToolSelection {
+    /// Default lean 10-tool listing; unlisted tools still accept `tools/call`.
+    #[default]
+    Default,
+    /// `--tools all` or `--profile full`: full catalogue with full schemas.
+    All,
+    /// `--profile core`: 8 lean coding, call-graph and memory tools, enforced on `tools/call`.
+    CoreProfile,
+    /// `--profile minimal`: 3 code-lookup tools with one-sentence descriptions
+    /// and required-only schemas, enforced on `tools/call`.
+    MinimalProfile,
+    /// `--tools <TOOL,...>` or `XERJ_MCP_TOOLS=<TOOL,...>`: caller-ordered
+    /// subset of lean/full specs; unlisted tools still accept `tools/call`.
+    Selected(Vec<String>),
 }
 
-/// Whether this process was started with `--profile core`.
-pub(crate) fn is_core_profile() -> bool {
-    CORE_PROFILE.load(std::sync::atomic::Ordering::Relaxed)
+/// Set by `run` from `--tools` / [`TOOLS_ENV`] / `--profile`. Unset (tests,
+/// embedders that call the handlers directly) stays [`ToolSelection::Default`].
+static SELECTION: std::sync::RwLock<ToolSelection> = std::sync::RwLock::new(ToolSelection::Default);
+
+pub(crate) fn selection() -> ToolSelection {
+    SELECTION
+        .read()
+        .map(|g| g.clone())
+        .unwrap_or(ToolSelection::Default)
 }
 
-pub(crate) fn set_core_profile(core: bool) {
-    CORE_PROFILE.store(core, std::sync::atomic::Ordering::Relaxed);
-}
-
-/// Parse a `--profile` value: `core` (returns `Ok(true)`) or `full` (returns
-/// `Ok(false)`).
-pub(crate) fn parse_profile(value: &str, source: &str) -> Result<bool, String> {
-    match value.trim().to_ascii_lowercase().as_str() {
-        "core" => Ok(true),
-        "full" => Ok(false),
-        other => Err(format!("unknown {source} `{other}` — use `core` or `full`")),
+pub(crate) fn set_selection(sel: ToolSelection) {
+    if let Ok(mut g) = SELECTION.write() {
+        *g = sel;
     }
 }
 
-/// Enforce the `--profile core` allowlist on a `tools/call`. Returns `Some(err)`
-/// when `core` is true and `name` is outside [`CORE_PROFILE_TOOLS`].
-pub(crate) fn core_profile_rejection(core: bool, name: &str) -> Option<String> {
-    if core && !name.is_empty() && !CORE_PROFILE_TOOLS.contains(&name) {
-        Some(format!(
+/// Whether this process lists the full tool catalogue (`--tools all` or `--profile full`).
+pub(crate) fn all_tools() -> bool {
+    matches!(selection(), ToolSelection::All)
+}
+
+/// Parse a `--profile` value: `minimal`, `core` or `full`.
+pub(crate) fn parse_profile(value: &str, source: &str) -> Result<Profile, String> {
+    match value.trim().to_ascii_lowercase().as_str() {
+        "minimal" => Ok(Profile::Minimal),
+        "core" => Ok(Profile::Core),
+        "full" => Ok(Profile::Full),
+        other => Err(format!(
+            "unknown {source} `{other}` — use `minimal`, `core` or `full`"
+        )),
+    }
+}
+
+/// Enforce the active `--profile` allowlist on a `tools/call`. Returns
+/// `Some(err)` when `--profile core` or `--profile minimal` is active and
+/// `name` is outside its allowlist.
+pub(crate) fn profile_rejection(selection: &ToolSelection, name: &str) -> Option<String> {
+    if name.is_empty() {
+        return None;
+    }
+    match selection {
+        ToolSelection::CoreProfile if !CORE_PROFILE_TOOLS.contains(&name) => Some(format!(
             "tool '{name}' is not enabled under --profile core; start `xerj mcp` with `--profile full` (or `--tools all`) to use it"
-        ))
-    } else {
-        None
+        )),
+        ToolSelection::MinimalProfile if !MINIMAL_PROFILE_TOOLS.contains(&name) => Some(format!(
+            "tool '{name}' is not enabled under --profile minimal; start `xerj mcp` with `--profile core` or `--profile full` (or `--tools all`) to use it"
+        )),
+        _ => None,
     }
 }
 
 /// The `--profile core` `tools/list` built from the full catalogue `full`,
-/// using the lean specs from [`lean_specs`] when available and falling back to
-/// the full spec for `xerj_references`.
+/// using the lean projections from [`LEAN`] and [`CORE_EXTRA_LEAN`].
 pub fn core_specs(full: &Value) -> Value {
-    let lean = lean_specs(full);
-    let lean_arr = lean.as_array().map(Vec::as_slice).unwrap_or(&[]);
-    let full_arr = full.as_array().map(Vec::as_slice).unwrap_or(&[]);
+    selected_specs(full, CORE_PROFILE_TOOLS)
+}
+
+/// The `--profile minimal` `tools/list` built from the full catalogue `full`:
+/// three code-lookup tools with one-sentence descriptions, `_meta`
+/// `anthropic/alwaysLoad: true`, and only the single required lookup parameter
+/// in `inputSchema` (#4001).
+pub fn minimal_specs(full: &Value) -> Value {
+    let all = full.as_array().map(Vec::as_slice).unwrap_or(&[]);
     let mut out = Vec::new();
-    for name in CORE_PROFILE_TOOLS {
-        if let Some(spec) = lean_arr
-            .iter()
-            .find(|t| t["name"] == *name)
-            .or_else(|| full_arr.iter().find(|t| t["name"] == *name))
+    for m in MINIMAL {
+        let Some(spec) = all.iter().find(|t| t["name"] == m.name) else {
+            continue;
+        };
+        let mut properties = serde_json::Map::new();
+        if let Some(Value::Object(prop)) =
+            spec.pointer(&format!("/inputSchema/properties/{}", m.required_arg))
         {
+            let mut prop = prop.clone();
+            prop.insert("description".into(), json!(m.arg_description));
+            properties.insert(m.required_arg.to_string(), Value::Object(prop));
+        }
+        let mut schema = serde_json::Map::new();
+        schema.insert("type".into(), json!("object"));
+        schema.insert("properties".into(), Value::Object(properties));
+        schema.insert("required".into(), json!([m.required_arg]));
+
+        let mut tool = serde_json::Map::new();
+        tool.insert("name".into(), json!(m.name));
+        tool.insert("description".into(), json!(m.description));
+        tool.insert("inputSchema".into(), Value::Object(schema));
+        tool.insert("_meta".into(), json!({ "anthropic/alwaysLoad": true }));
+        out.push(Value::Object(tool));
+    }
+    Value::Array(out)
+}
+
+/// Build a caller-ordered subset `tools/list` from `full`, preferring lean
+/// specs from [`LEAN`] or [`CORE_EXTRA_LEAN`] and falling back to the full spec
+/// for tools outside both tables.
+pub fn selected_specs<S: AsRef<str>>(full: &Value, names: &[S]) -> Value {
+    let all = full.as_array().map(Vec::as_slice).unwrap_or(&[]);
+    let mut out = Vec::new();
+    for raw in names {
+        let name = raw.as_ref();
+        let Some(spec) = all.iter().find(|t| t["name"] == name) else {
+            continue;
+        };
+        if let Some(lean) = LEAN
+            .iter()
+            .chain(CORE_EXTRA_LEAN.iter())
+            .find(|l| l.name == name)
+        {
+            out.push(build_lean_tool(spec, lean));
+        } else {
             out.push(spec.clone());
         }
     }
     Value::Array(out)
 }
 
-/// Parse a `--tools` / [`TOOLS_ENV`] value: `all` or `default`, or the
-/// boolean spellings an environment switch is usually given (`1`/`true`,
-/// `0`/`false`). `source` names where the value came from, so the error
-/// points at the flag or the variable that holds it.
-pub(crate) fn parse_tools(value: &str, source: &str) -> Result<bool, String> {
-    match value.trim().to_ascii_lowercase().as_str() {
-        "all" | "full" | "1" | "true" | "yes" | "on" => Ok(true),
-        "" | "default" | "code" | "0" | "false" | "no" | "off" => Ok(false),
-        other => Err(format!(
-            "{source} takes `default` or `all` (also 0/false or 1/true), got `{other}`"
-        )),
+/// Resolve what `tools/list` serves for `selection`.
+pub(crate) fn specs_for(selection: &ToolSelection, full: &Value) -> Value {
+    match selection {
+        ToolSelection::Default => lean_specs(full),
+        ToolSelection::All => full.clone(),
+        ToolSelection::CoreProfile => core_specs(full),
+        ToolSelection::MinimalProfile => minimal_specs(full),
+        ToolSelection::Selected(names) => selected_specs(full, names),
     }
+}
+
+fn known_tool_names() -> Vec<String> {
+    crate::tool_specs_with(true)
+        .as_array()
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|t| t.get("name").and_then(Value::as_str).map(str::to_string))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn resolve_tool_token(token: &str, known: &[String]) -> Option<String> {
+    let t = token.trim().to_ascii_lowercase();
+    if t.is_empty() {
+        return None;
+    }
+    let candidate = match t.as_str() {
+        "refs" | "ref" => "xerj_references".to_string(),
+        other if other.starts_with("xerj_") => other.to_string(),
+        other => format!("xerj_{other}"),
+    };
+    known.iter().any(|k| k == &candidate).then_some(candidate)
+}
+
+/// Parse a `--tools` / [`TOOLS_ENV`] value: `all`, `default`, their boolean
+/// environment spellings (`1`/`true`, `0`/`false`), or a comma-separated list
+/// of tool names / short aliases (for example `def,search,refs`). `source`
+/// names where the value came from, so the error points at the flag or the
+/// variable that holds it.
+pub(crate) fn parse_tools(value: &str, source: &str) -> Result<ToolSelection, String> {
+    let trimmed = value.trim();
+    match trimmed.to_ascii_lowercase().as_str() {
+        "all" | "full" | "1" | "true" | "yes" | "on" => return Ok(ToolSelection::All),
+        "" | "default" | "code" | "0" | "false" | "no" | "off" => {
+            return Ok(ToolSelection::Default)
+        }
+        _ => {}
+    }
+
+    let known = known_tool_names();
+    let mut selected = Vec::new();
+    for part in trimmed.split(',') {
+        let token = part.trim();
+        if token.is_empty() {
+            return Err(format!(
+                "{source} takes `default`, `all` (also 0/false or 1/true), or comma-separated tool names (e.g. `def,search,refs`), got empty entry in `{trimmed}`"
+            ));
+        }
+        let Some(canonical) = resolve_tool_token(token, &known) else {
+            return Err(format!(
+                "{source} takes `default`, `all` (also 0/false or 1/true), or comma-separated tool names (e.g. `def,search,refs`), got `{token}`"
+            ));
+        };
+        if !selected.contains(&canonical) {
+            selected.push(canonical);
+        }
+    }
+    Ok(ToolSelection::Selected(selected))
 }
 
 /// One lean tool: its description and the arguments it lists, each with the
@@ -276,6 +421,136 @@ const LEAN: &[Lean] = &[
     },
 ];
 
+/// Additional lean specs for `--profile core` and `--tools <TOOL,...>` tools
+/// that are not part of [`DEFAULT_TOOLS`]. Keeping them separate leaves the
+/// default 10-tool `tools/list` byte-for-byte unchanged while cutting
+/// `xerj_references` and the call-graph tools from multi-KB full schemas to
+/// compact projections.
+const CORE_EXTRA_LEAN: &[Lean] = &[
+    Lean {
+        name: "xerj_references",
+        description: "Find every indexed line that uses an exact identifier, excluding its definitions: path, line, text and enclosing symbol. Lexical identifier-boundary scan (comments and strings count; not a call graph).",
+        args: &[
+            (
+                "symbol",
+                "Exact identifier, e.g. `activeDialog` or `Vec::new` (no spaces).",
+            ),
+            ("prefix", PREFIX_ARG),
+            ("index", "Index name or pattern instead of `prefix`."),
+            ("from", "First reference of the page (0-based, default 0)."),
+            ("size", "References per page (1..=500, default 50)."),
+            (
+                "max_tokens",
+                "JSON answer budget (default 4000 tokens of 4 bytes).",
+            ),
+        ],
+        always_load: true,
+    },
+    Lean {
+        name: "xerj_callers",
+        description: "Direct callers of a symbol from tree-sitter AST `callees` edges (comments and strings excluded), with lexical fallback on older indexes. Dynamic dispatch and aliased calls are not resolved.",
+        args: &[
+            ("symbol", "Target callee identifier, e.g. `parse_symbols`."),
+            ("prefix", PREFIX_ARG),
+            ("index", "Index name or pattern instead of `prefix`."),
+            ("lang", "Optional language filter: rust, python, typescript, ..."),
+            ("size", "Maximum callers to return (1..=200, default 50)."),
+            ("verbose", "false (default): compact text. true: structured JSON."),
+        ],
+        always_load: false,
+    },
+    Lean {
+        name: "xerj_callees",
+        description: "Direct outgoing callees of a function or method from tree-sitter AST call sites (comments and strings excluded). Dynamic dispatch and aliased calls are not resolved.",
+        args: &[
+            ("symbol", "Function or method identifier to inspect."),
+            ("prefix", PREFIX_ARG),
+            ("index", "Index name or pattern instead of `prefix`."),
+            ("lang", "Optional language filter: rust, python, typescript, ..."),
+            ("size", "Maximum definitions to inspect (1..=50, default 10)."),
+            ("verbose", "false (default): compact text. true: structured JSON."),
+        ],
+        always_load: false,
+    },
+    Lean {
+        name: "xerj_impact",
+        description: "Bounded transitive caller impact analysis (BFS over `xerj_callers` up to `depth` hops), returning impacted callers by hop and affected files. AST direct calls with lexical fallback on older indexes.",
+        args: &[
+            (
+                "symbol",
+                "Changed symbol identifier to trace upstream callers from.",
+            ),
+            ("depth", "BFS caller hop depth (1..=3, default 2)."),
+            (
+                "max_nodes",
+                "Max impacted caller nodes across hops (1..=500, default 100).",
+            ),
+            ("prefix", PREFIX_ARG),
+            ("index", "Index name or pattern instead of `prefix`."),
+            ("lang", "Optional language filter: rust, python, typescript, ..."),
+            ("verbose", "false (default): compact text. true: structured JSON."),
+        ],
+        always_load: false,
+    },
+];
+
+/// One ultra-compact tool entry for `--profile minimal` (#4001): a single
+/// sentence description and only the single required lookup parameter.
+struct Minimal {
+    name: &'static str,
+    description: &'static str,
+    required_arg: &'static str,
+    arg_description: &'static str,
+}
+
+const MINIMAL: &[Minimal] = &[
+    Minimal {
+        name: "xerj_search",
+        description: "Search indexed code by plain words or symbol (BM25 lexical; semantic leg only over indexes that embed with a trained model) as path:line.",
+        required_arg: "query",
+        arg_description: "Words or symbol to find.",
+    },
+    Minimal {
+        name: "xerj_def",
+        description: "Find where a symbol is declared in indexed code (lexical ranking above call sites) as path:line.",
+        required_arg: "symbol",
+        arg_description: "Symbol name.",
+    },
+    Minimal {
+        name: "xerj_references",
+        description: "Find indexed non-definition lines using an exact identifier (lexical scan, not a call graph) as path:line.",
+        required_arg: "symbol",
+        arg_description: "Exact identifier (no spaces).",
+    },
+];
+
+fn build_lean_tool(spec: &Value, lean: &Lean) -> Value {
+    let mut properties = serde_json::Map::new();
+    for (arg, description) in lean.args {
+        let Some(Value::Object(prop)) = spec.pointer(&format!("/inputSchema/properties/{arg}"))
+        else {
+            continue;
+        };
+        let mut prop = prop.clone();
+        prop.insert("description".into(), json!(description));
+        properties.insert((*arg).to_string(), Value::Object(prop));
+    }
+    let mut schema = serde_json::Map::new();
+    schema.insert("type".into(), json!("object"));
+    schema.insert("properties".into(), Value::Object(properties));
+    if let Some(required) = spec.pointer("/inputSchema/required") {
+        schema.insert("required".into(), required.clone());
+    }
+    let mut tool = serde_json::Map::new();
+    tool.insert("name".into(), json!(lean.name));
+    tool.insert("description".into(), json!(lean.description));
+    tool.insert("inputSchema".into(), Value::Object(schema));
+    if lean.always_load {
+        tool.insert("_meta".into(), json!({ "anthropic/alwaysLoad": true }));
+    }
+    Value::Object(tool)
+}
+
 /// The lean `tools/list` built from the full catalogue `full`.
 ///
 /// A default tool that `full` does not hold (the hub tools in a build with
@@ -287,30 +562,7 @@ pub fn lean_specs(full: &Value) -> Value {
         let Some(spec) = all.iter().find(|t| t["name"] == lean.name) else {
             continue;
         };
-        let mut properties = serde_json::Map::new();
-        for (arg, description) in lean.args {
-            let Some(Value::Object(prop)) = spec.pointer(&format!("/inputSchema/properties/{arg}"))
-            else {
-                continue;
-            };
-            let mut prop = prop.clone();
-            prop.insert("description".into(), json!(description));
-            properties.insert((*arg).to_string(), Value::Object(prop));
-        }
-        let mut schema = serde_json::Map::new();
-        schema.insert("type".into(), json!("object"));
-        schema.insert("properties".into(), Value::Object(properties));
-        if let Some(required) = spec.pointer("/inputSchema/required") {
-            schema.insert("required".into(), required.clone());
-        }
-        let mut tool = serde_json::Map::new();
-        tool.insert("name".into(), json!(lean.name));
-        tool.insert("description".into(), json!(lean.description));
-        tool.insert("inputSchema".into(), Value::Object(schema));
-        if lean.always_load {
-            tool.insert("_meta".into(), json!({ "anthropic/alwaysLoad": true }));
-        }
-        out.push(Value::Object(tool));
+        out.push(build_lean_tool(spec, lean));
     }
     Value::Array(out)
 }
@@ -354,6 +606,39 @@ pub(crate) fn instructions(all: bool, hub: bool) -> String {
         );
     }
     text
+}
+
+/// Profile-aware `initialize` instructions so constrained sessions
+/// (`--profile minimal`, `--profile core`, `--tools <TOOL,...>`) are not told to
+/// call tools that are omitted or blocked.
+pub(crate) fn instructions_for(selection: &ToolSelection, hub: bool) -> String {
+    match selection {
+        ToolSelection::Default => instructions(false, hub),
+        ToolSelection::All => instructions(true, hub),
+        ToolSelection::MinimalProfile => String::from(
+            "XERJ indexes code and documents on this machine. Call xerj_search (plain words; \
+             BM25 lexical ranking, with a semantic leg only over indexes that embed with a \
+             trained model), xerj_def (where a symbol is declared), or xerj_references (every \
+             non-definition use of an identifier) before grep; for an exact string or regex, \
+             grep is fine.",
+        ),
+        ToolSelection::CoreProfile => String::from(
+            "XERJ indexes code and documents on this machine. Call xerj_search (plain words; \
+             BM25 lexical ranking, with a semantic leg only over indexes that embed with a \
+             trained model) or xerj_def (where a symbol is declared) before grep; use \
+             xerj_references, xerj_callers, xerj_callees and xerj_impact for symbol uses and \
+             AST call-graph queries, and xerj_memory_store / xerj_memory_recall for notes \
+             across sessions. For an exact string or regex, grep is fine.",
+        ),
+        ToolSelection::Selected(names) => format!(
+            "XERJ indexes code and documents on this machine (BM25 lexical ranking, with a \
+             semantic leg only over indexes that embed with a trained model; for an exact \
+             string or regex, grep is fine). Listed tools ({}): {}. Start `xerj mcp --tools \
+             all` (or XERJ_MCP_TOOLS=all) to list every tool.",
+            names.len(),
+            names.join(", "),
+        ),
+    }
 }
 
 #[cfg(test)]
@@ -417,15 +702,20 @@ mod tests {
     #[test]
     fn every_lean_argument_exists_in_the_full_schema() {
         let full = crate::tool_specs_with(true);
-        let lean = lean_specs(&full);
-        for lean_row in LEAN {
+        let all_lean_names: Vec<&str> = LEAN
+            .iter()
+            .chain(CORE_EXTRA_LEAN.iter())
+            .map(|l| l.name)
+            .collect();
+        let projected = selected_specs(&full, &all_lean_names);
+        for lean_row in LEAN.iter().chain(CORE_EXTRA_LEAN.iter()) {
             let full_tool = full
                 .as_array()
                 .unwrap()
                 .iter()
                 .find(|t| t["name"] == lean_row.name)
                 .unwrap_or_else(|| panic!("{} is not in the full catalogue", lean_row.name));
-            let lean_tool = lean
+            let lean_tool = projected
                 .as_array()
                 .unwrap()
                 .iter()
@@ -523,17 +813,36 @@ mod tests {
     #[test]
     fn tools_values_parse() {
         for on in ["all", "ALL", "full", "1", "true", "TRUE", "yes", "on"] {
-            assert_eq!(parse_tools(on, TOOLS_ENV), Ok(true), "{on}");
+            assert_eq!(parse_tools(on, TOOLS_ENV), Ok(ToolSelection::All), "{on}");
         }
         for off in ["default", "", "code", "0", "false", "no", "off"] {
-            assert_eq!(parse_tools(off, TOOLS_ENV), Ok(false), "{off}");
+            assert_eq!(
+                parse_tools(off, TOOLS_ENV),
+                Ok(ToolSelection::Default),
+                "{off}"
+            );
         }
+        assert_eq!(
+            parse_tools("def, search, refs, xerj_def", "--tools"),
+            Ok(ToolSelection::Selected(vec![
+                "xerj_def".to_string(),
+                "xerj_search".to_string(),
+                "xerj_references".to_string(),
+            ]))
+        );
+        assert_eq!(
+            parse_tools("search", TOOLS_ENV),
+            Ok(ToolSelection::Selected(vec!["xerj_search".to_string()]))
+        );
         let err = parse_tools("everything", TOOLS_ENV).unwrap_err();
         assert!(err.contains("default") && err.contains("all"), "{err}");
         assert!(err.starts_with("XERJ_MCP_TOOLS "), "{err}");
         assert!(parse_tools("x", "--tools")
             .unwrap_err()
             .starts_with("--tools "));
+        assert!(parse_tools("def,", "--tools")
+            .unwrap_err()
+            .contains("empty entry"));
     }
 
     /// rc.106 first-time-agent bench: the lean `xerj_search` listed neither
@@ -579,28 +888,99 @@ mod tests {
 
     #[test]
     fn core_profile_parses_filters_and_enforces() {
-        assert_eq!(parse_profile("core", "--profile"), Ok(true));
-        assert_eq!(parse_profile("CORE", "--profile"), Ok(true));
-        assert_eq!(parse_profile("full", "--profile"), Ok(false));
+        assert_eq!(parse_profile("minimal", "--profile"), Ok(Profile::Minimal));
+        assert_eq!(parse_profile("MINIMAL", "--profile"), Ok(Profile::Minimal));
+        assert_eq!(parse_profile("core", "--profile"), Ok(Profile::Core));
+        assert_eq!(parse_profile("CORE", "--profile"), Ok(Profile::Core));
+        assert_eq!(parse_profile("full", "--profile"), Ok(Profile::Full));
         let err = parse_profile("mini", "--profile").unwrap_err();
-        assert!(err.contains("--profile") && err.contains("core") && err.contains("full"));
+        assert!(
+            err.contains("--profile")
+                && err.contains("minimal")
+                && err.contains("core")
+                && err.contains("full"),
+            "{err}"
+        );
 
-        let core = core_specs(&crate::tool_specs_with(true));
+        let full = crate::tool_specs_with(true);
+        let core = core_specs(&full);
         let listed = names(&core);
         assert_eq!(listed, CORE_PROFILE_TOOLS, "{listed:?}");
         let core_bytes = serde_json::to_string(&core).unwrap().len();
         assert!(
-            core_bytes <= 15_000,
+            core_bytes <= 10_000,
             "core tools/list is {core_bytes} bytes"
         );
-        assert!(core_profile_rejection(false, "xerj_status").is_none());
-        assert!(core_profile_rejection(true, "xerj_search").is_none());
-        assert!(core_profile_rejection(true, "xerj_references").is_none());
-        assert!(core_profile_rejection(true, "xerj_memory_store").is_none());
-        let rej = core_profile_rejection(true, "xerj_status").unwrap();
+        assert!(profile_rejection(&ToolSelection::Default, "xerj_status").is_none());
+        assert!(profile_rejection(&ToolSelection::CoreProfile, "xerj_search").is_none());
+        assert!(profile_rejection(&ToolSelection::CoreProfile, "xerj_references").is_none());
+        assert!(profile_rejection(&ToolSelection::CoreProfile, "xerj_memory_store").is_none());
+        let rej = profile_rejection(&ToolSelection::CoreProfile, "xerj_status").unwrap();
         assert!(
             rej.contains("--profile core") && rej.contains("xerj_status"),
             "{rej}"
         );
+    }
+
+    #[test]
+    fn minimal_profile_is_three_one_sentence_required_only_tools_under_one_kb() {
+        let full = crate::tool_specs_with(true);
+        let minimal = minimal_specs(&full);
+        assert_eq!(names(&minimal), MINIMAL_PROFILE_TOOLS);
+
+        let minimal_bytes = serde_json::to_string(&minimal).unwrap().len();
+        assert!(
+            minimal_bytes <= 1_024,
+            "minimal tools/list is {minimal_bytes} bytes (target <= 1,024)"
+        );
+
+        for row in MINIMAL {
+            let full_tool = full
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|t| t["name"] == row.name)
+                .unwrap();
+            let min_tool = minimal
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|t| t["name"] == row.name)
+                .unwrap();
+            let desc = min_tool["description"].as_str().unwrap();
+            assert!(
+                desc.ends_with('.') && !desc[..desc.len() - 1].contains(". "),
+                "{}: expected single-sentence description, got `{desc}`",
+                row.name
+            );
+            let props = min_tool["inputSchema"]["properties"].as_object().unwrap();
+            assert_eq!(props.len(), 1, "{}: {props:?}", row.name);
+            let mut full_prop = full_tool["inputSchema"]["properties"][row.required_arg].clone();
+            let mut min_prop = props[row.required_arg].clone();
+            full_prop.as_object_mut().unwrap().remove("description");
+            min_prop.as_object_mut().unwrap().remove("description");
+            assert_eq!(min_prop, full_prop, "{}.{}", row.name, row.required_arg);
+            assert_eq!(
+                min_tool["inputSchema"]["required"],
+                json!([row.required_arg]),
+                "{}",
+                row.name
+            );
+            assert_eq!(min_tool["_meta"]["anthropic/alwaysLoad"], true);
+        }
+
+        for allowed in MINIMAL_PROFILE_TOOLS {
+            assert!(profile_rejection(&ToolSelection::MinimalProfile, allowed).is_none());
+        }
+        for blocked in ["xerj_status", "xerj_memory_store", "xerj_callers"] {
+            let rej = profile_rejection(&ToolSelection::MinimalProfile, blocked).unwrap();
+            assert!(
+                rej.contains("--profile minimal") && rej.contains(blocked),
+                "{rej}"
+            );
+        }
+        let inst = instructions_for(&ToolSelection::MinimalProfile, true);
+        assert!(inst.len() <= 400, "{}", inst.len());
+        assert!(!inst.contains("xerj_hub_ask") && !inst.contains("xerj_memory_store"));
     }
 }
