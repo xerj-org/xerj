@@ -1,9 +1,9 @@
 {
- "corpus": "coxaexs--huddle",
+ "corpus": "coxaexs--hoffle",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on chat, discord-alternative, dnd queries this for how Coxaexs/huddle implements it: Free, open-source chat app for friend groups: voice, 1080p screen sharing with sound, music together and D&D tools. A self-hostable Discord  (selected work: test, lib, lib/discord)",
+ "shelf": "OPS",
+ "domain": "an agent working on chat, discord-alternative, dnd queries this for how Coxaexs/Hoffle implements it: Free, open-source chat app for friend groups: voice, 1080p screen sharing with sound, music together and D&D tools. A self-hostable Discord  (selected work: test, lib, lib/discord)",
  "repos": [
   {
    "repo": "huddle",

@@ -1,9 +1,9 @@
 {
- "corpus": "garretpatten--system-scripts",
+ "corpus": "excubatio--system-scripts",
  "cloned_at": null,
  "status": "draft",
  "shelf": "SEC",
- "domain": "an agent working on automation, tmux, bash queries this for how garretpatten/system-scripts implements it: Personal macOS/Linux automation: GitHub security reports, repository clone/sync utilities, Google Takeout export flattening, runtime package (selected work: github, the project root, backups)",
+ "domain": "an agent working on automation, tmux, bash queries this for how excubatio/system-scripts implements it: Personal macOS/Linux automation: GitHub security reports, repository clone/sync utilities, Google Takeout export flattening, runtime package (selected work: github, the project root, backups)",
  "repos": [
   {
    "repo": "system-scripts",
