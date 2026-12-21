@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on cli, devops, local-first queries this for how RonielSabala/CommandPad implements it: Variable-aware command runbooks, built with React and TypeScript (selected work: src/components, src/utils, src/store)",
+ "domain": "an agent working on devops, local-first, react queries this for how RonielSabala/CommandPad implements it: Variable-aware command runbooks, built with React and TypeScript (selected work: src/components, src/utils, src/store)",
  "repos": [
   {
    "repo": "CommandPad",

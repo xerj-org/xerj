@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Rust queries this for how bpr/mojito implements it: An implementation of a Mojo-like language in Rust (selected work: tests, scripts)",
+ "domain": "an agent working on MLIR queries this for how bpr/mojito implements it: An implementation of a Mojo-like language in Rust (selected work: tests, scripts)",
  "repos": [
   {
    "repo": "mojito",
