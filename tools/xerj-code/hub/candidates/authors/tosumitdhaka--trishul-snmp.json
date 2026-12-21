@@ -8,15 +8,15 @@
   {
    "repo": "trishul-snmp",
    "url": "https://github.com/tosumitdhaka/trishul-snmp",
-   "sha": "b656eee0f44b60245b1c26f9c604fd983149c3d5",
-   "licence": "MIT (LICENSE file at pin b656eee0f44b, GitHub licence API 2026-12-20)",
+   "sha": "6458689a3c2ac7f6f902d695d03af66d651ec919",
+   "licence": "MIT (LICENSE file at pin 6458689a3c2a, GitHub licence API 2026-12-21)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T00:43Z",
     "consent_receipt": "baf1fecca010",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T00:43Z (receipt baf1fecca010); pinned to the default-branch head. LICENSE file at pin b656eee0f44b detected as MIT by the GitHub licence API on 2026-12-20; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T00:43Z (receipt baf1fecca010); pinned to the default-branch head. LICENSE file at pin 6458689a3c2a detected as MIT by the GitHub licence API on 2026-12-21; used under that licence with attribution."
    }
   }
  ]

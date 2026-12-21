@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on c, ffi, go queries this for how jelius-sama/libmailer implements it: Simple Email Sending library for linux that can be used in C and Go (selected work: api, the project root)",
+ "domain": "an agent working on c, ffi, go queries this for how jelius-sama/libmailer implements it: [MIRROR] Simple Email Sending library for linux that can be used in Go or any language supporting C FFI (selected work: api, the project root)",
  "repos": [
   {
    "repo": "libmailer",

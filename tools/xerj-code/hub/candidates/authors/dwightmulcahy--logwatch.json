@@ -8,15 +8,15 @@
   {
    "repo": "logwatch",
    "url": "https://github.com/dwightmulcahy/logwatch",
-   "sha": "a5637127d6f8d5a564d60668ae341e87c877f5a1",
-   "licence": "MIT (LICENSE file at pin a5637127d6f8, GitHub licence API 2026-12-16)",
+   "sha": "350edd15298b95645e2f7abd8c2cb73c8ea8b724",
+   "licence": "MIT (LICENSE file at pin 350edd15298b, GitHub licence API 2026-12-21)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T15:41Z",
     "consent_receipt": "bc60c5d7cb10",
-    "note": "Inclusion consented by the commit author by email at 2026-10-28T15:41Z (receipt bc60c5d7cb10); selected commit a5637127d6f8: \"fix(claude): bound nightly analysis prompt size (#2)\". LICENSE file at pin a5637127d6f8 detected as MIT by the GitHub licence API on 2026-12-16; used under that licence with attribution. Pinned to head a5637127d6f8 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-28T15:41Z (receipt bc60c5d7cb10); selected commit 350edd15298b: \"fix(claude): bound nightly analysis prompt size (#2)\". LICENSE file at pin 350edd15298b detected as MIT by the GitHub licence API on 2026-12-21; used under that licence with attribution. Pinned to head 350edd15298b (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
