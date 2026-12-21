@@ -2,8 +2,8 @@
  "corpus": "udeepchowdary--devpilot-ai",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on artificial-intelligence, productivity, python queries this for how UdeepChowdary/DevPilot_AI implements it: AI-powered personal software engineer that helps students with resume analysis, coding progress, interview preparation, code reviews, and pe (selected work: utils, the project root, pages)",
+ "shelf": "WEB",
+ "domain": "an agent working on artificial-intelligence, productivity, python queries this for how UdeepChowdary/DevPilot_AI implements it: Offline-first resume ATS scorer, GitHub portfolio auditor, mock interview coach, and LeetCode Python AST analyzer (Next.js + FastAPI) (selected work: utils, the project root, pages)",
  "repos": [
   {
    "repo": "DevPilot_AI",

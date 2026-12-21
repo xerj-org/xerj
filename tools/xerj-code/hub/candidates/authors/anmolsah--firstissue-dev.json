@@ -2,8 +2,8 @@
  "corpus": "anmolsah--firstissue-dev",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how anmolsah/firstissue.dev implements it: FirstIssue.dev is a developer platform designed to help engineers start and track their open source contribution journey (selected work: src/components, src/hooks, src/services)",
+ "shelf": "WEB",
+ "domain": "an agent working on beginner-friendly, contribution-tracker, developer-tools queries this for how anmolsah/firstissue.dev implements it: FirstIssue.dev is a developer platform designed to help engineers start and track their open source contribution journey (selected work: src/components, src/hooks, src/services)",
  "repos": [
   {
    "repo": "firstissue.dev",

@@ -8,15 +8,15 @@
   {
    "repo": "TidyMac",
    "url": "https://github.com/manuelebeh/TidyMac",
-   "sha": "8ef817669d7e9c82445ad06dbea71d078162e3bc",
-   "licence": "MIT (LICENSE file at pin 8ef817669d7e, GitHub licence API 2026-12-21)",
+   "sha": "ee2921281c4f59b4d41b62117d1558b3ae2ed09e",
+   "licence": "MIT (LICENSE file at pin ee2921281c4f, GitHub licence API 2026-12-21)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-01T10:39Z",
     "consent_receipt": "4fe6f645e9c6",
-    "note": "Inclusion consented by the commit author by email at 2026-11-01T10:39Z (receipt 4fe6f645e9c6); selected commit 8ef817669d7e: \"feat(tray): add menu bar tray, background health monitor and settings\". LICENSE file at pin 8ef817669d7e detected as MIT by the GitHub licence API on 2026-12-21; used under that licence with attribution. Pinned to head 8ef817669d7e (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-01T10:39Z (receipt 4fe6f645e9c6); selected commit ee2921281c4f: \"feat(tray): add menu bar tray, background health monitor and settings\". LICENSE file at pin ee2921281c4f detected as MIT by the GitHub licence API on 2026-12-21; used under that licence with attribution. Pinned to head ee2921281c4f (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
