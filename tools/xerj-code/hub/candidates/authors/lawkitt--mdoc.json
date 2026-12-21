@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on gpui, legal, markdown queries this for how lawkitt/mdoc implements it: Local app that converts PDFs, scans and Word files to Markdown and replaces client names with aliases before you paste into ChatGPT or Claud (selected work: src, crates/mdoc-editor)",
+ "domain": "an agent working on gpui, legal, markdown queries this for how lawkitt/mdoc implements it: Prepare sensitive documents for AI. Replace names and contact details with aliases on your device, then restore them in the reply. Desktop,  (selected work: src, crates/mdoc-editor)",
  "repos": [
   {
    "repo": "mdoc",

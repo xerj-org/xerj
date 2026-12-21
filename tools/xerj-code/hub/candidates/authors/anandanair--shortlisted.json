@@ -1,9 +1,9 @@
 {
- "corpus": "anandanair--job-scraper",
+ "corpus": "anandanair--shortlisted",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-resume-builder, ats-resume, cover-letter-generator queries this for how anandanair/job-scraper implements it: Self-hosted AI job scraper (LinkedIn, Greenhouse, Lever, Ashby, RemoteOK), grounded company intel, 3-stage resume tailor & 1:1 ATS PDF studi (selected work: the project root, supabase_setup)",
+ "domain": "an agent working on ai-resume-builder, ats-resume, gemini queries this for how anandanair/shortlisted implements it: Your AI job search agent. Finds jobs on LinkedIn, company career pages and job boards, scores them against your resume, tailors resumes and  (selected work: the project root, supabase_setup)",
  "repos": [
   {
    "repo": "job-scraper",

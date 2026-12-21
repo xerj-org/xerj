@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Kotlin queries this for how pramodbeema/cyclic-alarms implements it: Alarm app for shift schedules \u2014 repeats every N days (selected work: app/src, app)",
+ "domain": "an agent working on Kotlin queries this for how pramodbeema/cyclic-alarms implements it: Cyclic & shift alarms with groups, skip dates, timers, stopwatch & reminders (selected work: app/src, app)",
  "repos": [
   {
    "repo": "cyclic-alarms",
