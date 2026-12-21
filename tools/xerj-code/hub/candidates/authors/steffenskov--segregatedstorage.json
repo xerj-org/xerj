@@ -8,15 +8,15 @@
   {
    "repo": "SegregatedStorage",
    "url": "https://github.com/steffenskov/SegregatedStorage",
-   "sha": "902fb4e0a7c5bda5ec85d5a6606c94d4fcbf6115",
-   "licence": "MIT (LICENSE file at pin 902fb4e0a7c5, GitHub licence API 2026-12-19)",
+   "sha": "80b6c220d0ee91786cebb4dcc23d1bf633cc1900",
+   "licence": "MIT (LICENSE file at pin 80b6c220d0ee, GitHub licence API 2026-12-21)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T19:41Z",
     "consent_receipt": "acb71098f998",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T19:41Z (receipt acb71098f998); pinned to the default-branch head. LICENSE file at pin 902fb4e0a7c5 detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T19:41Z (receipt acb71098f998); pinned to the default-branch head. LICENSE file at pin 80b6c220d0ee detected as MIT by the GitHub licence API on 2026-12-21; used under that licence with attribution."
    }
   }
  ]

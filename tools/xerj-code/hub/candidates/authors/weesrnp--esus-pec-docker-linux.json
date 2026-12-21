@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on datasus, docker, docker-compose queries this for how weesrnp/esus-pec-docker-linux implements it: Ambiente Docker oficial, leve e de alta performance para execucao do e-SUS APS PEC (Prontuario Eletronico do Cidadao) no Linux (selected work: scripts, the project root)",
+ "domain": "an agent working on datasus, docker, docker-compose queries this for how weesrnp/esus-pec-docker-linux implements it: Stack Docker comunit\u00e1ria para instalar, atualizar e restaurar o e-SUS APS PEC no Linux usando o instalador oficial. Projeto independente do  (selected work: scripts, the project root)",
  "repos": [
   {
    "repo": "esus-pec-docker-linux",

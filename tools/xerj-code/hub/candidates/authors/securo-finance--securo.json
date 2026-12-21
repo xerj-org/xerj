@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "SEC",
- "domain": "an agent working on expense-tracker, finance-management, python queries this for how securo-finance/securo implements it: Open-source personal finance manager. Self-hosted, privacy-first (selected work: backend)",
+ "domain": "an agent working on expense-tracker, finance-management, python queries this for how securo-finance/securo implements it: a simple finance platform to help people and companies achieve their financial goals (selected work: backend)",
  "repos": [
   {
    "repo": "securo",

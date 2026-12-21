@@ -8,15 +8,15 @@
   {
    "repo": "MindGate-AI",
    "url": "https://github.com/shubhamdhoke502/MindGate-AI",
-   "sha": "87e8e5296e27b4288cf2719223e4dbdb6453e0de",
-   "licence": "MIT (LICENSE file at pin 87e8e5296e27, GitHub licence API 2026-12-19)",
+   "sha": "bb1c9840d3581ffb310509f7712401ff18ca317d",
+   "licence": "MIT (LICENSE file at pin bb1c9840d358, GitHub licence API 2026-12-21)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-27T11:02Z",
     "consent_receipt": "9be773c56c92",
-    "note": "Inclusion consented by the commit author by email at 2026-11-27T11:02Z (receipt 9be773c56c92); selected commit 87e8e5296e27: \"all files commit\". LICENSE file at pin 87e8e5296e27 detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution. Pinned to head 87e8e5296e27 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-27T11:02Z (receipt 9be773c56c92); selected commit bb1c9840d358: \"all files commit\". LICENSE file at pin bb1c9840d358 detected as MIT by the GitHub licence API on 2026-12-21; used under that licence with attribution. Pinned to head bb1c9840d358 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

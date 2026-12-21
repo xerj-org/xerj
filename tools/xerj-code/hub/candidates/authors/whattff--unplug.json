@@ -8,15 +8,15 @@
   {
    "repo": "Unplug",
    "url": "https://github.com/WhatTFF/Unplug",
-   "sha": "860261320d12f7e26c13e1c532103a243dd1efe1",
-   "licence": "GPL-3.0 (LICENSE file at pin 860261320d12, GitHub licence API 2026-12-21)",
+   "sha": "c94b8025acedfa94185ebfd99e5c51c4bd236ee0",
+   "licence": "GPL-3.0 (LICENSE file at pin c94b8025aced, GitHub licence API 2026-12-21)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-29T17:14Z",
     "consent_receipt": "e990ba328977",
-    "note": "Inclusion consented by the commit author by email at 2026-10-29T17:14Z (receipt e990ba328977); selected commit 860261320d12: \"fix: tighten a setting for free, loosen it for a wait\". LICENSE file at pin 860261320d12 detected as GPL-3.0 by the GitHub licence API on 2026-12-21; used under that licence with attribution. Pinned to head 860261320d12 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-29T17:14Z (receipt e990ba328977); selected commit c94b8025aced: \"fix: tighten a setting for free, loosen it for a wait\". LICENSE file at pin c94b8025aced detected as GPL-3.0 by the GitHub licence API on 2026-12-21; used under that licence with attribution. Pinned to head c94b8025aced (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
