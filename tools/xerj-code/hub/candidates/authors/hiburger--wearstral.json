@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on mistral, mistral-ai, mistral-vibe queries this for how Hiburger/Wearstral implements it: Native Mistral Vibe (le chat) app for WearOS ! Chat and talk with Mistral AI from your wrist using your Mistral API and set it as your main  (selected work: app/src)",
+ "domain": "an agent working on mistral-ai, wear-os, wearable queries this for how Hiburger/Wearstral implements it: Native Mistral Vibe (le chat) app for WearOS ! Chat and talk with Mistral AI from your wrist using your Mistral API and set it as your main  (selected work: app/src)",
  "repos": [
   {
    "repo": "Wearstral",

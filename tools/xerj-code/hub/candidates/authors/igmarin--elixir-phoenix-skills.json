@@ -8,15 +8,15 @@
   {
    "repo": "elixir-phoenix-skills",
    "url": "https://github.com/igmarin/elixir-phoenix-skills",
-   "sha": "cea19cd418d9d25997b9550f3e7003a128c4d4b9",
-   "licence": "MIT (LICENSE file at pin cea19cd418d9, GitHub licence API 2026-12-21)",
+   "sha": "0dc16779c10b7f958bdf53a9da0c3d38b4b7b4de",
+   "licence": "MIT (LICENSE file at pin 0dc16779c10b, GitHub licence API 2026-12-21)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:02Z",
     "consent_receipt": "9f933b04d102",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:02Z (receipt 9f933b04d102); pinned to the default-branch head. LICENSE file at pin cea19cd418d9 detected as MIT by the GitHub licence API on 2026-12-21; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:02Z (receipt 9f933b04d102); pinned to the default-branch head. LICENSE file at pin 0dc16779c10b detected as MIT by the GitHub licence API on 2026-12-21; used under that licence with attribution."
    }
   }
  ]

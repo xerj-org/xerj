@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on C# queries this for how zkelo/FolderDock implements it: macOS-like folder popups pinned to the Windows 11 taskbar (WinUI 3, .NET 8) (selected work: tests, the project root, FolderDock.Core)",
+ "domain": "an agent working on Inno Setup queries this for how zkelo/FolderDock implements it: macOS-like folder popups pinned to the Windows 11 taskbar (WinUI 3, .NET 8) (selected work: tests, the project root, FolderDock.Core)",
  "repos": [
   {
    "repo": "FolderDock",

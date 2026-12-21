@@ -8,15 +8,15 @@
   {
    "repo": "drand-rs",
    "url": "https://github.com/sagikazarmark/drand-rs",
-   "sha": "e68cb2416bbd5adb9c7e943613336a8dddbd6724",
-   "licence": "author's permission (LICENSE at pin e68cb2416bbd: NOASSERTION; repository: Apache-2.0)",
+   "sha": "c073c43b01b7aefb046b1ad72a2490c8b133f0ae",
+   "licence": "author's permission (LICENSE at pin c073c43b01b7: NOASSERTION; repository: Apache-2.0)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-25T15:00Z",
     "consent_receipt": "d7aaa6eae5da",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T15:00Z (receipt d7aaa6eae5da); pinned to the default-branch head. LICENSE at pin e68cb2416bbd: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T15:00Z (receipt d7aaa6eae5da); pinned to the default-branch head. LICENSE at pin c073c43b01b7: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
    }
   }
  ]

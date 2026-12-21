@@ -2,8 +2,8 @@
  "corpus": "orcein-labs--palette",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on Julia queries this for how Orcein-Labs/Palette implements it: Give your agents a Julia supercomputer and working memory (selected work: runtime, the project root)",
+ "shelf": "SEC",
+ "domain": "an agent working on Julia queries this for how Orcein-Labs/Palette implements it: Persistent Rust + Julia workbench replacing stateless bash for coding agents (7-language code graph, C/Rust FFI fuzzer, IR x-ray, Lean 4 pro (selected work: runtime, the project root)",
  "repos": [
   {
    "repo": "Palette",
