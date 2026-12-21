@@ -8,15 +8,15 @@
   {
    "repo": "ircbot",
    "url": "https://github.com/chrj/ircbot",
-   "sha": "b0d6dd426d3856bc6c6b9246fe4dc0abdc84a182",
-   "licence": "MIT (LICENSE file at pin b0d6dd426d38, GitHub licence API 2026-12-13)",
+   "sha": "877c4e1df2150c5248be2e447f92cad44cb0dfc8",
+   "licence": "MIT (LICENSE file at pin 877c4e1df215, GitHub licence API 2026-12-21)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T22:51Z",
     "consent_receipt": "8f65aa8ddfff",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T22:51Z (receipt 8f65aa8ddfff); pinned to the default-branch head. LICENSE file at pin b0d6dd426d38 detected as MIT by the GitHub licence API on 2026-12-13; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T22:51Z (receipt 8f65aa8ddfff); pinned to the default-branch head. LICENSE file at pin 877c4e1df215 detected as MIT by the GitHub licence API on 2026-12-21; used under that licence with attribution."
    }
   }
  ]

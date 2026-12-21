@@ -9,14 +9,14 @@
    "repo": "dsh-quote-annotate-pro",
    "url": "https://github.com/zhao-guang-ai/dsh-quote-annotate-pro",
    "sha": "bfcd3f806f1e3e2d033486aafb23b4596b487de1",
-   "licence": "MIT (LICENSE file at pin bfcd3f806f1e, GitHub licence API 2026-10-24)",
+   "licence": "author's permission (LICENSE at pin bfcd3f806f1e: MIT; repository: NOASSERTION)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-18T08:57Z",
     "consent_receipt": "4f623687820d",
-    "note": "Inclusion consented by the commit author by email at 2026-10-18T08:57Z (receipt 4f623687820d); selected commit bfcd3f806f1e: \"feat(annotation): \u7f16\u53f7\u6279\u6ce8 + \u56de\u590d\u9010\u6761\u5bf9\u7167\uff08v0.3.0\uff09\". LICENSE file at pin bfcd3f806f1e detected as MIT by the GitHub licence API on 2026-10-24; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-18T08:57Z (receipt 4f623687820d); selected commit bfcd3f806f1e: \"feat(annotation): \u7f16\u53f7\u6279\u6ce8 + \u56de\u590d\u9010\u6761\u5bf9\u7167\uff08v0.3.0\uff09\". LICENSE at pin bfcd3f806f1e: MIT (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

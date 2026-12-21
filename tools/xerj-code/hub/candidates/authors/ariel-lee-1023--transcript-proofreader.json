@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Python queries this for how ariel-lee-1023/transcript-proofreader implements it: Proofreads, corrects & formats Chinese or English speech-to-text transcripts from meetings, lectures & podcasts. Edited-verbatim discipline: (selected work: fidelity-ledger, the project root)",
+ "domain": "an agent working on Python queries this for how ariel-lee-1023/transcript-proofreader implements it: We\u2019re the Transcript Department at Ariel\u2019s Publishing House. We proofread Chinese and English transcripts of interviews, lectures, meetings  (selected work: fidelity-ledger, the project root)",
  "repos": [
   {
    "repo": "transcript-proofreader",
