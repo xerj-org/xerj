@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Shell queries this for how igmarin/agnostic-planning-skills implements it: Agnostic Planning Skills",
+ "domain": "an agent working on Python queries this for how igmarin/agnostic-planning-skills implements it: Agnostic Planning Skills",
  "repos": [
   {
    "repo": "agnostic-planning-skills",
    "url": "https://github.com/igmarin/agnostic-planning-skills",
-   "sha": "3ff31c3fc37b7773ff994c92525ea028998f28d9",
-   "licence": "MIT (LICENSE file at pin 3ff31c3fc37b, GitHub licence API 2026-12-21)",
+   "sha": "cb3f026163cae5da3e39c78301944c057fa89648",
+   "licence": "MIT (LICENSE file at pin cb3f026163ca, GitHub licence API 2026-12-21)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:01Z",
     "consent_receipt": "88dff74973d8",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:01Z (receipt 88dff74973d8); pinned to the default-branch head. LICENSE file at pin 3ff31c3fc37b detected as MIT by the GitHub licence API on 2026-12-21; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:01Z (receipt 88dff74973d8); pinned to the default-branch head. LICENSE file at pin cb3f026163ca detected as MIT by the GitHub licence API on 2026-12-21; used under that licence with attribution."
    }
   }
  ]
