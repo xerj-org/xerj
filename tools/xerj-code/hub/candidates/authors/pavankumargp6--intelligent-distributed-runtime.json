@@ -2,21 +2,21 @@
  "corpus": "pavankumargp6--intelligent-distributed-runtime",
  "cloned_at": null,
  "status": "draft",
- "shelf": "SEC",
- "domain": "an agent working on C queries this for how pavankumargp6/intelligent-distributed-runtime implements it: A Linux-based distributed workload runtime with intelligent scheduling, fault tolerance, monitoring, and security (selected work: tests, src, the project root)",
+ "shelf": "NET",
+ "domain": "an agent working on c, distributed-systems, fault-tolerance queries this for how pavankumargp6/intelligent-distributed-runtime implements it: Linux distributed task execution engine in C: WAL recovery, capacity-aware scheduling, worker lifecycle, metrics, and experimental HA (selected work: tests, src, the project root)",
  "repos": [
   {
    "repo": "intelligent-distributed-runtime",
    "url": "https://github.com/pavankumargp6/intelligent-distributed-runtime",
-   "sha": "78e0c9e2c8a3031055f68ae5c57aa16b14450d51",
-   "licence": "MIT (LICENSE file at pin 78e0c9e2c8a3, GitHub licence API 2026-12-16)",
+   "sha": "5b0345a210f619731455bfa80de52f2d4cf810fe",
+   "licence": "MIT (LICENSE file at pin 5b0345a210f6, GitHub licence API 2026-12-21)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-18T20:34Z",
     "consent_receipt": "4f93dedfe438",
-    "note": "Inclusion consented by the commit author by email at 2026-10-18T20:34Z (receipt 4f93dedfe438); selected commit 78e0c9e2c8a3: \"feat: add METRICS command and client for real-time observability\". LICENSE file at pin 78e0c9e2c8a3 detected as MIT by the GitHub licence API on 2026-12-16; used under that licence with attribution. Pinned to head 78e0c9e2c8a3 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-18T20:34Z (receipt 4f93dedfe438); selected commit 5b0345a210f6: \"feat: add METRICS command and client for real-time observability\". LICENSE file at pin 5b0345a210f6 detected as MIT by the GitHub licence API on 2026-12-21; used under that licence with attribution. Pinned to head 5b0345a210f6 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

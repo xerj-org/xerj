@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, animation, ffmpeg queries this for how heygen-com/hyperframes implements it: Open-source AI video editor: edit your own footage, or create and remake any video with Claude Code, Codex or the free Studio app. Write HTM (selected work: packages/player)",
+ "domain": "an agent working on ai, animation, ffmpeg queries this for how heygen-com/hyperframes implements it: Open-source AI video editor: edit your footage, create and remake any video with Claude Code, Codex or HyperFrames Studio app. Write HTML, r (selected work: packages/player)",
  "repos": [
   {
    "repo": "hyperframes",

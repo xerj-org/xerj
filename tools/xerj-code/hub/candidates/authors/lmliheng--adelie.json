@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent, llm, local-first queries this for how lmliheng/Adelie implements it: A local-first multi-agent app development platform, built on PenguinHarness (selected work: packages/core, packages/server, packages/cli)",
+ "domain": "an agent working on agent, llm, local-first queries this for how lmliheng/Adelie implements it: \u591a\u667a\u80fd\u4f53\u5e73\u53f0\uff1a\u9ad8\u6548\u3001\u53ef\u5b9a\u5236\u3001\u6570\u636e\u79c1\u5bc6\uff0c\u9762\u5411\u957f\u671f\u6f14\u8fdb (selected work: packages/core, packages/server, packages/cli)",
  "repos": [
   {
    "repo": "Adelie",

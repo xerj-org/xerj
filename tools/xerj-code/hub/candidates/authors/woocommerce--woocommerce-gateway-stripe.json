@@ -8,15 +8,15 @@
   {
    "repo": "woocommerce-gateway-stripe",
    "url": "https://github.com/woocommerce/woocommerce-gateway-stripe",
-   "sha": "7261b864bed5ca8083cbdc29fbefd2b2b7bc1879",
-   "licence": "GPL-3.0 (LICENSE file at pin 7261b864bed5, GitHub licence API 2026-12-18)",
+   "sha": "cb592c572108075cb771a08c52b7c1288ecbd55c",
+   "licence": "GPL-3.0 (LICENSE file at pin cb592c572108, GitHub licence API 2026-12-21)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-22T10:05Z",
     "consent_receipt": "75dccb62dc2d",
-    "note": "Inclusion consented by the commit author by email at 2026-10-22T10:05Z (receipt 75dccb62dc2d); selected commit 7261b864bed5: \"Avoid overwriting Agentic Commerce add-on toggles after a failed sett\u2026\". LICENSE file at pin 7261b864bed5 detected as GPL-3.0 by the GitHub licence API on 2026-12-18; used under that licence with attribution. Pinned to head 7261b864bed5 (contains the selected commit): the LICENSE at the selected commit was NONE. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @woocommerce, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-22T10:05Z (receipt 75dccb62dc2d); selected commit cb592c572108: \"Avoid overwriting Agentic Commerce add-on toggles after a failed sett\u2026\". LICENSE file at pin cb592c572108 detected as GPL-3.0 by the GitHub licence API on 2026-12-21; used under that licence with attribution. Pinned to head cb592c572108 (contains the selected commit): the LICENSE at the selected commit was NONE. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @woocommerce, who has not added it."
    },
    "paths": [
     "client/blocks/express-checkout",
