@@ -200,8 +200,11 @@ Twenty-eight tools: `xerj_search`, `xerj_semantic_search`, `xerj_vector_search`,
 The default `tools/list` shows ten of them: `xerj_search`, `xerj_def`,
 `xerj_status`, `xerj_map`, `xerj_memory_store`, `xerj_memory_recall`,
 `xerj_hub_ask`, `xerj_hub_def`, `xerj_hub_find` and `xerj_field_report`.
-`xerj mcp --tools all` (or `XERJ_MCP_TOOLS=all`) lists every one; a tool that is
-not listed still answers `tools/call`. Plain-words `xerj_search` and `xerj_def`
+`xerj mcp --tools all` (or `XERJ_MCP_TOOLS=all`) lists every one, and
+`--tools def,search,refs` lists a named subset; a tool that is
+not listed under `--tools` still answers `tools/call`. `--profile core` and
+`--profile minimal` (single-sentence descriptions, required-only schemas) also
+enforce their tool sets on `tools/call`. Plain-words `xerj_search` and `xerj_def`
 answer in compact text (`path:line [kind]` and the passage); pass
 `"format":"json"` for JSON hits. The first eleven are
 each a *thin proxy*: they build exactly the request the ES-compatible surface already accepts

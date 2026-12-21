@@ -1,0 +1,351 @@
+//! End-to-end stdio tests for `--profile minimal` and comma-separated `--tools` (#4001).
+
+use std::io::Write;
+use std::process::{Command, Stdio};
+use std::sync::{Arc, Mutex};
+
+use axum::{routing::any, Json, Router};
+use serde_json::{json, Value};
+
+/// Minimal loopback mock node so end-to-end `tools/call` assertions verify real
+/// request routing without touching any user data directory.
+async fn mock_node() -> (String, Arc<Mutex<Vec<String>>>) {
+    let seen = Arc::new(Mutex::new(Vec::<String>::new()));
+    let log = seen.clone();
+    let app = Router::new().fallback(any(
+        move |uri: axum::http::Uri, method: axum::http::Method| {
+            let entry = format!("{method} {}", uri.path());
+            log.lock().unwrap().push(entry);
+            async move {
+                let path = uri.path();
+                if path == "/" {
+                    (
+                        axum::http::StatusCode::OK,
+                        Json(json!({
+                            "name": "mock-node",
+                            "version": { "number": "1.0.0-test" }
+                        })),
+                    )
+                } else if path == "/_cluster/health" {
+                    (
+                        axum::http::StatusCode::OK,
+                        Json(json!({ "status": "green", "number_of_nodes": 1 })),
+                    )
+                } else if path == "/_cat/indices" {
+                    (axum::http::StatusCode::OK, Json(json!([])))
+                } else if path.ends_with("/_mapping") {
+                    (
+                        axum::http::StatusCode::OK,
+                        Json(json!({
+                            "ax-code": {
+                                "mappings": {
+                                    "properties": {
+                                        "body": { "type": "text" },
+                                        "name": { "type": "keyword" },
+                                        "kind": { "type": "keyword" }
+                                    }
+                                }
+                            }
+                        })),
+                    )
+                } else if path.ends_with("/_analyze") {
+                    (
+                        axum::http::StatusCode::OK,
+                        Json(json!({ "tokens": [{ "token": "activedialog" }] })),
+                    )
+                } else if path.ends_with("/_search") {
+                    (
+                        axum::http::StatusCode::OK,
+                        Json(json!({
+                            "took": 1,
+                            "hits": {
+                                "total": { "value": 1, "relation": "eq" },
+                                "hits": [{
+                                    "_index": "ax-code",
+                                    "_id": "1",
+                                    "_score": 5.0,
+                                    "_source": {
+                                        "ax_path": "src/lib.rs",
+                                        "start_line": 1,
+                                        "line": 1,
+                                        "name": "activeDialog",
+                                        "kind": "function",
+                                        "code": "fn activeDialog() {}",
+                                        "body": "fn activeDialog() {}\nfn caller() {\n    activeDialog();\n}\n",
+                                        "symbols": [
+                                            { "name": "activeDialog", "kind": "function", "line": 1, "end_line": 1 },
+                                            { "name": "caller", "kind": "function", "line": 2, "end_line": 4 }
+                                        ]
+                                    }
+                                }]
+                            }
+                        })),
+                    )
+                } else {
+                    (
+                        axum::http::StatusCode::NOT_FOUND,
+                        Json(json!({ "error": "not found" })),
+                    )
+                }
+            }
+        },
+    ));
+    let listener = xerj_common::loopback_test::expect_loopback(
+        tokio::net::TcpListener::bind("127.0.0.1:0").await,
+    );
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    (url, seen)
+}
+
+fn run_mcp(
+    url: &str,
+    extra_args: &[&str],
+    tools_env: Option<&str>,
+    requests: &[Value],
+) -> (Option<i32>, Vec<Value>, String) {
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_xerj-mcp"));
+    cmd.args(["--url", url, "--no-autostart", "--disable-feedback"])
+        .args(extra_args)
+        .env("XERJ_NO_AUTOSTART", "1")
+        .env("XERJ_DISABLE_FEEDBACK", "true")
+        .env_remove("XERJ_MCP_TOOLS")
+        .env_remove("XERJ_AUTH")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    if let Some(val) = tools_env {
+        cmd.env("XERJ_MCP_TOOLS", val);
+    }
+    let mut child = cmd.spawn().expect("spawn xerj-mcp");
+    {
+        let mut stdin = child.stdin.take().expect("stdin");
+        for req in requests {
+            writeln!(stdin, "{req}").expect("write request");
+        }
+    }
+    let out = child.wait_with_output().expect("wait xerj-mcp");
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let replies = stdout
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| serde_json::from_str::<Value>(l).unwrap_or_else(|e| panic!("bad json `{l}`: {e}")))
+        .collect();
+    (
+        out.status.code(),
+        replies,
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    )
+}
+
+fn reply_by_id(replies: &[Value], id: i64) -> &Value {
+    replies
+        .iter()
+        .find(|r| r.get("id").and_then(Value::as_i64) == Some(id))
+        .unwrap_or_else(|| panic!("missing reply id={id} in {replies:?}"))
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn minimal_profile_serves_three_one_sentence_required_only_tools_and_enforces_allowlist() {
+    let (url, seen) = mock_node().await;
+    let requests = vec![
+        json!({
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+                "protocolVersion": "2025-06-18",
+                "capabilities": {},
+                "clientInfo": { "name": "qwen-code-test", "version": "0.30.5" }
+            }
+        }),
+        json!({ "jsonrpc": "2.0", "method": "notifications/initialized" }),
+        json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/list" }),
+        json!({
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": { "name": "xerj_search", "arguments": { "query": "activeDialog" } }
+        }),
+        json!({
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": { "name": "xerj_search", "arguments": { "query": "activeDialog", "prefix": "proj" } }
+        }),
+        json!({
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "tools/call",
+            "params": { "name": "xerj_def", "arguments": { "symbol": "activeDialog" } }
+        }),
+        json!({
+            "jsonrpc": "2.0",
+            "id": 6,
+            "method": "tools/call",
+            "params": { "name": "xerj_references", "arguments": { "symbol": "activeDialog" } }
+        }),
+        json!({
+            "jsonrpc": "2.0",
+            "id": 7,
+            "method": "tools/call",
+            "params": { "name": "xerj_status", "arguments": {} }
+        }),
+        json!({
+            "jsonrpc": "2.0",
+            "id": 8,
+            "method": "tools/call",
+            "params": { "name": "xerj_memory_store", "arguments": { "namespace": "n", "text": "t" } }
+        }),
+    ];
+
+    let (code, replies, stderr) = run_mcp(&url, &["--profile", "minimal"], None, &requests);
+    assert_eq!(code, Some(0), "stderr: {stderr}");
+
+    let init = reply_by_id(&replies, 1);
+    let instructions = init["result"]["instructions"].as_str().unwrap();
+    assert!(
+        instructions.len() <= 420,
+        "instructions too long: {instructions}"
+    );
+    assert!(
+        instructions.contains("xerj_search")
+            && instructions.contains("xerj_def")
+            && instructions.contains("xerj_references"),
+        "{instructions}"
+    );
+    for unlisted in [
+        "xerj_status",
+        "xerj_memory_store",
+        "xerj_memory_recall",
+        "xerj_hub_ask",
+    ] {
+        assert!(
+            !instructions.contains(unlisted),
+            "minimal instructions must not advertise unlisted `{unlisted}`: {instructions}"
+        );
+    }
+
+    let list_reply = reply_by_id(&replies, 2);
+    let tools = list_reply["result"]["tools"].as_array().unwrap();
+    let names: Vec<&str> = tools.iter().map(|t| t["name"].as_str().unwrap()).collect();
+    assert_eq!(names, ["xerj_search", "xerj_def", "xerj_references"]);
+
+    let total_bytes = serde_json::to_string(tools).unwrap().len();
+    eprintln!("--profile minimal tools/list bytes: {total_bytes}");
+    assert!(
+        total_bytes <= 1_024,
+        "minimal tools/list should fit under 1,024 bytes, got {total_bytes}"
+    );
+
+    for (tool, expected_arg) in [
+        (&tools[0], "query"),
+        (&tools[1], "symbol"),
+        (&tools[2], "symbol"),
+    ] {
+        let desc = tool["description"].as_str().unwrap();
+        assert!(
+            desc.ends_with('.') && !desc[..desc.len() - 1].contains(". "),
+            "{}: description must be a single sentence: `{desc}`",
+            tool["name"]
+        );
+        let props = tool["inputSchema"]["properties"].as_object().unwrap();
+        let keys: Vec<&str> = props.keys().map(String::as_str).collect();
+        assert_eq!(
+            keys,
+            [expected_arg],
+            "{}: minimal schema must list only `{expected_arg}`",
+            tool["name"]
+        );
+        assert_eq!(
+            tool["inputSchema"]["required"],
+            json!([expected_arg]),
+            "{}: required parameter mismatch",
+            tool["name"]
+        );
+        assert_eq!(
+            tool["_meta"]["anthropic/alwaysLoad"],
+            json!(true),
+            "{}: must request upfront loading",
+            tool["name"]
+        );
+    }
+
+    // Enabled tools succeed, including optional `prefix` when an agent rule supplies it.
+    for ok_id in [3, 4, 5, 6] {
+        let r = reply_by_id(&replies, ok_id);
+        assert_eq!(
+            r["result"]["isError"],
+            json!(false),
+            "id={ok_id} failed: {r}"
+        );
+    }
+    assert!(
+        seen.lock()
+            .unwrap()
+            .iter()
+            .any(|p| p == "POST /proj-*/_search"),
+        "optional prefix on xerj_search must still route to proj-*: {:?}",
+        seen.lock().unwrap()
+    );
+
+    // Non-minimal tools are rejected on tools/call.
+    for blocked_id in [7, 8] {
+        let r = reply_by_id(&replies, blocked_id);
+        assert_eq!(r["result"]["isError"], json!(true), "id={blocked_id}: {r}");
+        let msg = r["result"]["content"][0]["text"].as_str().unwrap();
+        assert!(msg.contains("--profile minimal"), "{msg}");
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn tools_flag_and_env_accept_comma_separated_names_and_short_aliases() {
+    let (url, _) = mock_node().await;
+    let requests = vec![
+        json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/list" }),
+        // Unlike `--profile`, `--tools` filters only `tools/list`; unlisted tools still run.
+        json!({
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": { "name": "xerj_status", "arguments": {} }
+        }),
+    ];
+
+    let (code, replies, stderr) =
+        run_mcp(&url, &["--tools", "def,search,refs,def"], None, &requests);
+    assert_eq!(code, Some(0), "stderr: {stderr}");
+    let tools = reply_by_id(&replies, 1)["result"]["tools"]
+        .as_array()
+        .unwrap();
+    let names: Vec<&str> = tools.iter().map(|t| t["name"].as_str().unwrap()).collect();
+    assert_eq!(names, ["xerj_def", "xerj_search", "xerj_references"]);
+    let refs_bytes = serde_json::to_string(&tools[2]).unwrap().len();
+    eprintln!("lean xerj_references bytes: {refs_bytes}");
+    assert!(
+        refs_bytes <= 1_100,
+        "xerj_references lean spec should be compact (was ~2,366 B), got {refs_bytes}"
+    );
+    assert_eq!(
+        reply_by_id(&replies, 2)["result"]["isError"],
+        json!(false),
+        "unlisted tool call should still succeed under --tools"
+    );
+
+    // Single-tool mode via XERJ_MCP_TOOLS=search.
+    let (code, replies, stderr) = run_mcp(&url, &[], Some("search"), &requests[..1]);
+    assert_eq!(code, Some(0), "stderr: {stderr}");
+    let tools = reply_by_id(&replies, 1)["result"]["tools"]
+        .as_array()
+        .unwrap();
+    let names: Vec<&str> = tools.iter().map(|t| t["name"].as_str().unwrap()).collect();
+    assert_eq!(names, ["xerj_search"]);
+
+    // Unknown tool in comma list fails closed before serving.
+    let (code, _, stderr) = run_mcp(&url, &["--tools", "def,no_such_tool"], None, &requests[..1]);
+    assert_ne!(code, Some(0), "expected non-zero exit for unknown tool");
+    assert!(
+        stderr.contains("no_such_tool"),
+        "expected stderr to name unknown tool, got: {stderr}"
+    );
+}

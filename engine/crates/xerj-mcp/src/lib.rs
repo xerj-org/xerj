@@ -171,7 +171,10 @@ pub use batch_cli::run_batch_cli;
 pub use callgraph::CallgraphCliKind;
 pub use http::{HttpOptions, READ_ONLY_TOOLS as HTTP_READ_ONLY_TOOLS};
 pub use prefetch::run_prefetch_cli;
-pub use profile::{core_specs, lean_specs, CORE_PROFILE_TOOLS, DEFAULT_TOOLS, TOOLS_ENV};
+pub use profile::{
+    core_specs, lean_specs, minimal_specs, selected_specs, CORE_PROFILE_TOOLS, DEFAULT_TOOLS,
+    MINIMAL_PROFILE_TOOLS, TOOLS_ENV,
+};
 pub use recipes::{
     dispatch_recipe_tool_call, CorpusDir, RecipeRegistry, CORPORA_SUBDIR, RECIPE_DIR_ENV,
 };
@@ -246,15 +249,21 @@ OPTIONS:
                     path. Off by default: hub tools never download.
                     Env: XERJ_HUB_CACHE_DIR (the hub: XERJ_HUB_URL)
     --tools <SET>   Which tools tools/list shows. default: the code-search
-                    set (search, def, status, map, hub ask/def/find, field
-                    report) with short descriptions. all: every tool, full
-                    descriptions. A call to an unlisted tool still works.
-                    Env: XERJ_MCP_TOOLS=all
-    --profile <core|full>
-                    Alias for tool-set selection. full: same as --tools all.
-                    core: expose and enforce only the 5 core coding/memory tools
-                    (xerj_search, xerj_def, xerj_references, xerj_memory_store,
-                    xerj_memory_recall) and reject calls to other tools.
+                    set (search, def, status, map, memory store/recall, hub
+                    ask/def/find, field report) with short descriptions. all:
+                    every tool, full descriptions. Comma-separated names or
+                    short aliases (e.g. def,search,refs) list only those tools
+                    with short descriptions. A call to an unlisted tool still
+                    works. Env: XERJ_MCP_TOOLS=all (or def,search,refs)
+    --profile <minimal|core|full>
+                    Strict tool-set tier. full: same as --tools all. core:
+                    expose and enforce the 8 core coding, call-graph and memory
+                    tools (xerj_search, xerj_def, xerj_references,
+                    xerj_callers, xerj_callees, xerj_impact,
+                    xerj_memory_recall, xerj_memory_store). minimal: expose and
+                    enforce only xerj_search, xerj_def and xerj_references with
+                    one-sentence descriptions and required-only schemas for
+                    small or deferred-tool models.
     --auth <VALUE>  Authorization header sent verbatim on every proxied
                     request (e.g. 'ApiKey <token>'). Overrides XERJ_AUTH.
     --http          Serve MCP over Streamable HTTP (spec 2025-06-18) instead
@@ -307,7 +316,7 @@ ENVIRONMENT:
     XERJ_NO_AUTOSTART=1  Same as --no-autostart
     XERJ_HUB_CACHE_DIR  Same as --hub-cache-dir
     XERJ_HUB_URL    The hub the hub tools fetch from. Default https://hub.xerj.org
-    XERJ_MCP_TOOLS=all   Same as --tools all
+    XERJ_MCP_TOOLS=all   Same as --tools (all, default, or comma-separated tools)
     XERJ_MCP_TOKEN  Bearer token for --http (--token-file wins)
     XERJ_RECIPE_DIR Same as --recipe-dir (--recipe-dir wins)
 
@@ -598,14 +607,20 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
             "--tools" => {
                 tools = Some(
                     it.next()
-                        .ok_or_else(|| anyhow::anyhow!("--tools requires `default` or `all`"))?
+                        .ok_or_else(|| {
+                            anyhow::anyhow!(
+                                "--tools requires `default`, `all`, or comma-separated tool names"
+                            )
+                        })?
                         .clone(),
                 );
             }
             "--profile" => {
                 profile_arg = Some(
                     it.next()
-                        .ok_or_else(|| anyhow::anyhow!("--profile requires `core` or `full`"))?
+                        .ok_or_else(|| {
+                            anyhow::anyhow!("--profile requires `minimal`, `core` or `full`")
+                        })?
                         .clone(),
                 );
             }
@@ -659,29 +674,31 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
             }
         }
     }
-    // Which tools `tools/list` shows (and, for `--profile core`, enforces on
-    // `tools/call`). CLI flags win over the environment; combining `--tools`
-    // and `--profile` on the same command line is refused.
+    // Which tools `tools/list` shows (and, for `--profile minimal` /
+    // `--profile core`, enforces on `tools/call`). CLI flags win over the
+    // environment; combining `--tools` and `--profile` on the same command
+    // line is refused.
     if tools.is_some() && profile_arg.is_some() {
         anyhow::bail!("--tools and --profile cannot be combined; pass one or the other");
     }
-    let (core_profile, all_tools) = if let Some(value) = profile_arg {
-        let core = profile::parse_profile(&value, "--profile").map_err(|e| anyhow::anyhow!(e))?;
-        (core, !core)
+    let selection = if let Some(value) = profile_arg {
+        match profile::parse_profile(&value, "--profile").map_err(|e| anyhow::anyhow!(e))? {
+            profile::Profile::Minimal => profile::ToolSelection::MinimalProfile,
+            profile::Profile::Core => profile::ToolSelection::CoreProfile,
+            profile::Profile::Full => profile::ToolSelection::All,
+        }
     } else {
-        let all = match (tools, std::env::var(TOOLS_ENV).ok()) {
+        match (tools, std::env::var(TOOLS_ENV).ok()) {
             (Some(value), _) => {
                 profile::parse_tools(&value, "--tools").map_err(|e| anyhow::anyhow!(e))?
             }
             (None, Some(value)) => {
                 profile::parse_tools(&value, TOOLS_ENV).map_err(|e| anyhow::anyhow!(e))?
             }
-            (None, None) => false,
-        };
-        (false, all)
+            (None, None) => profile::ToolSelection::Default,
+        }
     };
-    profile::set_core_profile(core_profile);
-    profile::set_all_tools(all_tools);
+    profile::set_selection(selection);
     // Hub-first mode (#2760): a setting that cannot work stops the server here.
     hub::configure(hub_cache_dir)?;
     let http_setup = if http_mode {
@@ -1228,7 +1245,7 @@ fn initialize_result(msg: &Value) -> Value {
         // No field-report or corpus-rating request here (user decision,
         // 2026-12-09): a report is the user's yes/no, not an instruction to
         // every session.
-        "instructions": profile::instructions(profile::all_tools(), hub_tools_served()),
+        "instructions": profile::instructions_for(&profile::selection(), hub_tools_served()),
     })
 }
 
@@ -1474,18 +1491,11 @@ pub fn tool_specs() -> Value {
     tool_specs_with(hub_tools_served())
 }
 
-/// What `tools/list` answers in this process: the lean default set
-/// ([`lean_specs`]), or the whole catalogue ([`tool_specs`]) when the server
-/// was started with `--tools all` / `XERJ_MCP_TOOLS=all`.
+/// What `tools/list` answers in this process according to `--profile` or
+/// `--tools` / `XERJ_MCP_TOOLS` (defaulting to [`lean_specs`]).
 pub fn served_tool_specs() -> Value {
     let full = tool_specs();
-    if profile::is_core_profile() {
-        core_specs(&full)
-    } else if profile::all_tools() {
-        full
-    } else {
-        lean_specs(&full)
-    }
+    profile::specs_for(&profile::selection(), &full)
 }
 
 /// CLI entry point for `xerj callers`, `xerj callees`, and `xerj impact` (#1791).
@@ -3035,7 +3045,7 @@ async fn call_tool(ctx: &Ctx, msg: &Value) -> Value {
         .pointer("/params/name")
         .and_then(Value::as_str)
         .unwrap_or_default();
-    if let Some(err) = profile::core_profile_rejection(profile::is_core_profile(), name) {
+    if let Some(err) = profile::profile_rejection(&profile::selection(), name) {
         return tool_text(err, true);
     }
     if !tool_needs_node(name) {
