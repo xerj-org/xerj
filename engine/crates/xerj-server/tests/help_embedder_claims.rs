@@ -31,6 +31,9 @@ use serde_json::Value;
 const TOP_LEVEL: &[&str] = &[
     "index",
     "search",
+    "bench",
+    "pack",
+    "tools",
     "prefetch",
     "rg",
     "grep",

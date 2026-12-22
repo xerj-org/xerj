@@ -16,7 +16,7 @@
 //! let mut idx = EmbeddedIndex::in_memory().unwrap();
 //! idx.index_doc("doc-1", json!({
 //!     "title": "BM25 field weighting",
-//!     "body": "Ranking code and documentation with per-field weights."
+//!     "body": "BM25 ranks code and documentation with per-field weights."
 //! })).unwrap();
 //! idx.index_doc("doc-2", json!({
 //!     "title": "Storage layout",
