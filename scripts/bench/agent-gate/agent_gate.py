@@ -293,8 +293,11 @@ def measure_text(text):
             m["cost"] += part.get("cost", 0) or 0
             m["calls"] += 1
         elif e.get("type") == "tool_use":
-            cmd = str(part.get("state", {}).get("input", {}).get("command", ""))
-            m["xerj"] += str(part.get("tool", "")).startswith("xerj") or bool(re.search(r"(^|[;&| /])xerj ", cmd))
+            given = part.get("state", {}).get("input", {})
+            cmd = str(given.get("command", ""))
+            # OpenCode calls an MCP tool from its `execute` tool: tools.xerj.xerj_search(...)
+            m["xerj"] += (str(part.get("tool", "")).startswith("xerj") or "tools.xerj" in str(given.get("code", ""))
+                          or bool(re.search(r"(^|[;&| /])xerj ", cmd)))
         elif e.get("type") == "text":
             m["answer"] += part.get("text", "")
     m["calls"] = m["calls"] or len(claude)
