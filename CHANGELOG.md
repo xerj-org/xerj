@@ -7,12 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-rc.108] - 2026-12-21
+
+<!-- notes-exempt: #3947 (the rc.107 release itself) #3704 #3735 #3736 #3824 #3845 #3904 #3919 (hub registry entries, data only) #3710 #3851 #3853 #3888 (docs only) #3822 #3827 #3828 #3829 #3823 #3826 #3830 (benchmark, profiling and site scripts, not in the binary) -->
+
+**rc.108: security labels while indexing, from layered packs, and a console that opens on a graph of your code.**
+
 ### Added
+
+- **Label packs: `xerj autoindex <folder> --label-pack auto`.** While code is indexed, each function record gets labels:
+  its dangerous calls and why they are dangerous, and for C also how it can be reached, risky constructs, and which past
+  security bug it resembles. Packs are layered (language, domain, product), so `freebsd-kernel` builds on `c-kernel` and
+  `c`, and each file gets the most specific pack that covers it. The binary has 16 layers: C, C++, C#, Go, Java,
+  JavaScript/TypeScript, PHP, Python, Ruby, Rust, generic C kernel, FreeBSD and Linux kernels, OpenSSL, Django and
+  Node.js. `freebsd-kernel` can also be downloaded, with 1,211 functions changed by FreeBSD security fixes; a download
+  is checked against a hash in the binary. Off by default. `xerj hub labels` lists, checks, builds and exports packs.
+  Labels are places to look, never confirmed vulnerabilities. See `docs/LABEL_PACKS.md`.
+
+- Call sites are now recorded for PHP, Ruby and C# functions too.
 
 - **The console opens on a graph of your code.** When `xerj autoindex` has
   indexed source, `/_xerj-console/` shows it as a zoomable map with a call graph
-  per function, dangerous calls marked and explained, and search over names and
-  code. The other pages are behind the **Console** link, and an engine without
+  per function, dangerous calls and resemblances to past bugs marked and explained,
+  and search over names and code. The other pages are behind the **Console** link, and an engine without
   code opens as before. New session-authorized reads under
   `/_xerj-console/api/v1/code`. See `docs/CONSOLE_READER.md#code-view`.
 
@@ -25,9 +42,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `xerj_common::writing_pack` (`docs/writing-pack.md`) — theme-grouped `write.outline` and JCS-budgeted `write.section` primitives with provenance and SHA-256 receipts (#3299, #2763, #2764).
   - `xerj_common::bio_pack` (`docs/bio-pack.md`) — deterministic `bio.outline` and `bio.evidence` grading (`StudyType` -> `EvidenceTier` `Level1A`..`Level5`, non-human cap at `Level5`, `LicenceClass::Excluded` gate, non-medical-advice boundary notice, and JCS SHA-256 receipts) (#3300, #2766).
 
+- Call graph queries: `xerj callers`, `xerj callees`, `xerj impact` and `xerj_callers`, `xerj_callees`, `xerj_impact` over MCP. Answers say
+  whether they come from the syntax tree or from text (#1791).
+- `xerj pack "<question>"` writes one context file with the matching code, within a token budget (#3895).
+- `xerj ask` takes folders, single JSONL or CSV files, Git addresses and lists of URLs (#1800). `xerj trace` checks
+  citations byte by byte against the pinned commit (#1789), and MCP answers carry a calibrated confidence (#1786).
+- `/v1/chat/completions` with JSON that follows a given schema, and `/v1/extract`, which returns a field only with the
+  exact text it was read from (#1790, #1797).
+- Columnar storage for logs, opt-in, under `/v1/logs/{index}` (#3856).
+- Tencent Cloud COS as an index storage backend (#3800).
+- Cluster: `wait_for_active_shards`, aggregations merged across shards, replica replacement after a failover, and shard
+  moves through `_cluster/reroute` (#1170).
+- Snapshots: delete, verify, and repositories that survive a restart (#3745).
+- `xerj bench agent <repo>` compares XERJ with `rg` on your own code (#1787); `xerj eval --corpus`, custom scoring and an
+  embedded in-process index (#1798); matching of identities across sources (#1799).
+- Pack recipes (#3160), a tools catalog (#3221) and an opt-in hub-first cache for MCP (#3297).
+- The stemmer token filter honours `language` (#3874). `.xerj-context` notes are read by autoindex (#3802).
+- Homebrew, npm and pip shims, and registry manifests that follow the version (#1796).
+
+### Changed
+
+- Small refreshes write fewer files, and shards flush in parallel (#3770). Readers no longer wait for the snapshot fsync
+  of a merge (#3351).
+- Memory: indices are flushed before the hard limit is reached (#2427), 429 errors name what holds the memory (#3277),
+  and thread pools shrink under tight caps (#1122, which stays open).
+- Linux binaries need glibc 2.35 or newer (#3689).
+
 ### Fixed
 
-- The npm hook installer now passes `--prefetch-bytes` and `--prefetch-ms` to memory recall even without index prefetch. The hook also waits for the configured recall timeout instead of cutting it short at 4.5 seconds.
+- `_graph` finds the starting notes for a `path` again when that path was mapped as text; since #3320 it found none.
+- Sending an index its own mapping again no longer fails when a nested field has the name of a top-level field of another
+  type.
+- `term` and `terms` on analysed text follow the field's analyzer, as in Elasticsearch (#3320).
+- `dynamic: false` and `strict` hold for nested objects, and `include_unmapped` is honoured (#3639).
+- `xerj autoindex` retries a refresh that timed out instead of failing the run (#3900), publishes when files change while
+  they are indexed (#3805), handles files that split from a shared copy (#3876), and says when an existing index keeps
+  its old analyzer (#3897).
+- `xerj def` checks a definition on disk right after indexing (#3818).
+- Boolean values match exactly before a flush, and filtered aliases agree (#3487, #3764).
+- The npm hook installer now passes `--prefetch-bytes` and `--prefetch-ms` to memory recall even without index prefetch. The hook also waits for the configured recall timeout instead of cutting it short at 4.5 seconds (#3960).
 
 ## [1.0.0-rc.107] - 2026-12-12
 

@@ -25,7 +25,7 @@ members = [
 ]
 
 [workspace.package]
-version = "1.0.0-rc.107"
+version = "1.0.0-rc.108"
 edition = "2021"
 license = "Apache-2.0"
 authors = ["xerj Contributors"]
