@@ -2,8 +2,8 @@
  "corpus": "smallwhite9487--small-assistant",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how SmallWhite9487/Small-Assistant implements it: A personal Japanese learning helper for myself (selected work: static, web, the project root)",
+ "shelf": "WEB",
+ "domain": "an agent working on japanese-dictionary, japanese-input, japanese-kana queries this for how SmallWhite9487/Small-Assistant implements it: A personal Japanese learning helper for myself (selected work: static, web, the project root)",
  "repos": [
   {
    "repo": "Small-Assistant",
