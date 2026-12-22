@@ -2,8 +2,8 @@
  "corpus": "jls42--leapmultix",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how jls42/leapmultix implements it: \ud83c\udfae LeapMultix transforme l'apprentissage des tables de multiplication en aventure interactive ! (selected work: scripts, tests-esm)",
+ "shelf": "WEB",
+ "domain": "an agent working on accessibility, android, education queries this for how jls42/leapmultix implements it: Free, ad-free, open source math game for kids aged 6-12: times tables, addition, subtraction, division. Web and Android, 10 languages (selected work: scripts, tests-esm)",
  "repos": [
   {
    "repo": "leapmultix",

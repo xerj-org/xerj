@@ -8,15 +8,15 @@
   {
    "repo": "prsche-disasm",
    "url": "https://github.com/xfynx/prsche-disasm",
-   "sha": "ff6c95affbac8279a2976850a3e30851cf2f4781",
-   "licence": "MIT (LICENSE file at pin ff6c95affbac, GitHub licence API 2026-12-22)",
+   "sha": "3058389ad9d45718838df8f5d48c5f9b358953d7",
+   "licence": "MIT (LICENSE file at pin 3058389ad9d4, GitHub licence API 2026-12-22)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-25T11:25Z",
     "consent_receipt": "e5bdecdeec14",
-    "note": "Inclusion consented by the commit author by email at 2026-10-25T11:25Z (receipt e5bdecdeec14); selected commit ff6c95affbac: \"Verify REA CLI and persistent MCP sessions; update recovery checkpoint\". LICENSE file at pin ff6c95affbac detected as MIT by the GitHub licence API on 2026-12-22; used under that licence with attribution. Pinned to head ff6c95affbac (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-25T11:25Z (receipt e5bdecdeec14); selected commit 3058389ad9d4: \"Verify REA CLI and persistent MCP sessions; update recovery checkpoint\". LICENSE file at pin 3058389ad9d4 detected as MIT by the GitHub licence API on 2026-12-22; used under that licence with attribution. Pinned to head 3058389ad9d4 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
