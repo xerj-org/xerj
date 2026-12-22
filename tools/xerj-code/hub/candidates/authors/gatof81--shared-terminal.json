@@ -2,8 +2,8 @@
  "corpus": "gatof81--shared-terminal",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on TypeScript queries this for how gatof81/shared-terminal implements it: A self-hosted web terminal platform for managing isolated Docker-based development sessions from the browser, with persistent workspaces, re (selected work: backend, the project root, session-image)",
+ "shelf": "AI",
+ "domain": "an agent working on agent-client-protocol, ai-agents, claude queries this for how gatof81/shared-terminal implements it: Self-hosted, open-source platform where one person directs a team of coding agents that coordinate, work in parallel in isolated Docker cont (selected work: backend, the project root, session-image)",
  "repos": [
   {
    "repo": "shared-terminal",

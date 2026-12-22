@@ -8,15 +8,15 @@
   {
    "repo": "flutter_adaptive_studio",
    "url": "https://github.com/almasumdev/flutter_adaptive_studio",
-   "sha": "f27bf09febc6f9163d76ff8226f2f37b535d00b7",
-   "licence": "MIT (LICENSE file at pin f27bf09febc6, GitHub licence API 2026-12-04)",
+   "sha": "257c6e5e4fea8d5ed2bc30adb7a34038d0632c88",
+   "licence": "MIT (LICENSE file at pin 257c6e5e4fea, GitHub licence API 2026-12-22)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T21:30Z",
     "consent_receipt": "6c773e28a1c3",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T21:30Z (receipt 6c773e28a1c3); pinned to the default-branch head. LICENSE file at pin f27bf09febc6 detected as MIT by the GitHub licence API on 2026-12-04; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T21:30Z (receipt 6c773e28a1c3); pinned to the default-branch head. LICENSE file at pin 257c6e5e4fea detected as MIT by the GitHub licence API on 2026-12-22; used under that licence with attribution."
    }
   }
  ]
