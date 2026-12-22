@@ -8,15 +8,15 @@
   {
    "repo": "openUF",
    "url": "https://github.com/yesrab/openUF",
-   "sha": "21505ccca65862301915c084b91b7e8078691d45",
-   "licence": "GPL-3.0 (LICENSE file at pin 21505ccca658, GitHub licence API 2026-11-22)",
+   "sha": "9f81b6b9492745b7aceabed415986e088c87bcb1",
+   "licence": "GPL-3.0 (LICENSE file at pin 9f81b6b94927, GitHub licence API 2026-12-22)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-18T11:43Z",
     "consent_receipt": "df0cda0eba5c",
-    "note": "Inclusion consented by the commit author by email at 2026-10-18T11:43Z (receipt df0cda0eba5c); selected commit 21505ccca658: \"Add support for TP-Link Deco M5 and implement UAP-AC-HD identity\". LICENSE file at pin 21505ccca658 detected as GPL-3.0 by the GitHub licence API on 2026-11-22; used under that licence with attribution. Pinned to head 21505ccca658 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-18T11:43Z (receipt df0cda0eba5c); selected commit 9f81b6b94927: \"Add support for TP-Link Deco M5 and implement UAP-AC-HD identity\". LICENSE file at pin 9f81b6b94927 detected as GPL-3.0 by the GitHub licence API on 2026-12-22; used under that licence with attribution. Pinned to head 9f81b6b94927 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

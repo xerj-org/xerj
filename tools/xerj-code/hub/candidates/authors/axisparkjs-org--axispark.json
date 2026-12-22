@@ -2,8 +2,8 @@
  "corpus": "axisparkjs-org--axispark",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how axisparkjs-org/axispark implements it: axisparkjs-org/axispark (TypeScript) (selected work: packages/http, samples, e2e)",
+ "shelf": "WEB",
+ "domain": "an agent working on framework, modular, nodejs queries this for how axisparkjs-org/axispark implements it: AxiSpark.js is a powerful and flexible Node.js framework designed to simplify the development of web applications. It uses modern TypeScript (selected work: packages/http, samples, e2e)",
  "repos": [
   {
    "repo": "axispark",

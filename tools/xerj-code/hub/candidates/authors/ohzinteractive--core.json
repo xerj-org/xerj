@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on core, library, threejs queries this for how ohzinteractive/core implements it: OHZI Core Library \u2014 a collection of reusable classes to build high-quality WebGL & WebGPU experiences faster. A foundational utility library (selected work: tests, tasks, src/dev_bridge)",
+ "domain": "an agent working on core, library, threejs queries this for how ohzinteractive/core implements it: OHZI Core Library, a collection of reusable classes to build high-quality WebGL & WebGPU experiences faster. A foundational utility library  (selected work: tests, tasks, src/dev_bridge)",
  "repos": [
   {
    "repo": "core",

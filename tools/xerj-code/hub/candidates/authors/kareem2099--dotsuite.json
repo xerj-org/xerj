@@ -8,15 +8,15 @@
   {
    "repo": "dotsuite",
    "url": "https://github.com/kareem2099/dotsuite",
-   "sha": "df67979d45efaadea39110251b9fba981ca352a4",
-   "licence": "Apache-2.0 (LICENSE file at pin df67979d45ef, GitHub licence API 2026-12-19)",
+   "sha": "d76ec982f1edd7ac534c711332397d5588764cfe",
+   "licence": "Apache-2.0 (LICENSE file at pin d76ec982f1ed, GitHub licence API 2026-12-22)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-23T19:36Z",
     "consent_receipt": "cadfc8030ec1",
-    "note": "Inclusion consented by the commit author by email at 2026-10-23T19:36Z (receipt cadfc8030ec1); selected commit df67979d45ef: \"Use PostgreSQL for accounts and deploy secure billing and key managem\u2026\". LICENSE file at pin df67979d45ef detected as Apache-2.0 by the GitHub licence API on 2026-12-19; used under that licence with attribution. Pinned to head df67979d45ef (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-23T19:36Z (receipt cadfc8030ec1); selected commit d76ec982f1ed: \"Use PostgreSQL for accounts and deploy secure billing and key managem\u2026\". LICENSE file at pin d76ec982f1ed detected as Apache-2.0 by the GitHub licence API on 2026-12-22; used under that licence with attribution. Pinned to head d76ec982f1ed (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

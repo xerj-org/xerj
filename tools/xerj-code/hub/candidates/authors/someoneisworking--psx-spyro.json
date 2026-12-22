@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C++ queries this for how SomeoneIsWorking/psx-spyro implements it: Native PC port of Spyro the Dragon (PS1), built on the psxport static-recompilation framework. Supply your own disc (selected work: game, titles)",
+ "domain": "an agent working on C++ queries this for how SomeoneIsWorking/psx-spyro implements it: Play Spyro 1, 2 and Year of the Dragon on PC with widescreen, 60 fps and a right-stick camera. Bring your own discs (selected work: game, titles)",
  "repos": [
   {
    "repo": "psx-spyro",
