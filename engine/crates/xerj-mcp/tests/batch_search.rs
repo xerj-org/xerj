@@ -4,7 +4,11 @@ use std::sync::{Arc, Mutex};
 use axum::{routing::get, Json, Router};
 use serde_json::{json, Value};
 
-async fn call(url: &str, args: Value) -> Value {
+/// These tests read the JSON result; the default text has its own test.
+async fn call(url: &str, mut args: Value) -> Value {
+    if args.get("format").is_none() {
+        args["format"] = json!("json");
+    }
     let response = xerj_mcp::handle_message_for_test(
         url,
         Some("ApiKey batch-test".into()),
@@ -198,6 +202,50 @@ async fn batch_rejects_invalid_envelopes_before_network() {
             "local validation must precede network: {text}"
         );
     }
+}
+
+/// The default answer is LEANE text: one `mode` line per item in order, the
+/// cited line on screen, a miss and a failed item said as such. A batch over
+/// records keeps the document.
+#[tokio::test]
+async fn the_default_batch_answer_is_leane_text_and_records_stay_json() {
+    let body = (1..=40).map(|n| format!("line {n}\n")).collect::<String>();
+    let file = json!({"_index":"ax-docs","_id":"1","_score":2.0,
+        "_source":{"ax_path":"src/a.rs","path":"src/a.rs","start_line":1,
+                   "body":body.replace("line 30\n", "rotate the wal\n")}});
+    let respond = |hit: Value| {
+        json!({"responses":[
+            {"status":200,"hits":{"total":{"value":1},"hits":[hit]}},
+            {"status":200,"hits":{"total":{"value":0},"hits":[]}},
+            {"status":400,"error":{"reason":"bad query"}}
+        ]})
+    };
+    let args = json!({"index":"ax-docs","format":null,"queries":[
+        {"key":"wal","query":{"match":{"body":"rotate wal"}}},
+        {"query":{"match":{"body":"nothing"}}}, {"query":{"bad":{}}}]});
+    let result = fixture(respond(file), args.clone()).await;
+    assert_eq!(result["isError"], false, "{result}");
+    let text = result["content"][0]["text"].as_str().unwrap();
+    assert_eq!(
+        xerj_common::xccode::render::leane_check(text),
+        Ok(()),
+        "{text}"
+    );
+    let at = |needle: &str| {
+        text.find(needle)
+            .unwrap_or_else(|| panic!("{needle:?} not in {text}"))
+    };
+    assert!(at("mode 0 wal: ") < at("ok src/a.rs"));
+    assert!(at("rotate the wal") < at("mode 1: "));
+    assert!(at(" : zero-hits") < at("weak item 2 failed: bad query"));
+
+    let record = json!({"_index":"cve","_id":"7","_score":1.0,"_source":{"id":"CVE-1"}});
+    let result = fixture(respond(record), args).await;
+    let json: Value = serde_json::from_str(result["content"][0]["text"].as_str().unwrap()).unwrap();
+    assert_eq!(
+        json["results"][0]["hits"][0]["hit"]["_source"]["id"],
+        "CVE-1"
+    );
 }
 
 async fn fixture(response: Value, args: Value) -> Value {

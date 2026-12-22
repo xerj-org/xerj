@@ -59,7 +59,28 @@ XERJ_AUTO_NEURAL=0 python3 scripts/bench/harness-eval/run_release_matrix.py \
   --out scripts/bench/harness-eval/results/release-16harness-10uc-matrix.json
 ```
 
+Run the matrix on a quiet machine: its stale-index check has a 50 ms deadline and misses it under load.
+
 (Legacy 6-harness check `scripts/bench/harness-eval/verify_all_harnesses.py` remains available too.)
+
+Run the **real-agent token gate (release blocker, rc.108 and later)**. Release only when it shows an improvement over the previous release; the rules are in [`scripts/bench/agent-gate/README.md`](../scripts/bench/agent-gate/README.md):
+
+```bash
+cd scripts/bench/agent-gate
+python3 agent_gate.py setup  --dir $G --arm prev=/path/previous/xerj --arm new=/path/candidate/xerj
+python3 agent_gate.py run    --dir $G --reps 2 --agents claude:haiku,claude:sonnet,claude:opus
+python3 agent_gate.py run    --dir $G --reps 2 --agents agy:gemini-4-neon-medium,opencode:opencode/deepseek-v4.1-flash-free
+python3 agent_gate.py judge  --dir $G --batches 4     # grade blind, then:
+python3 agent_gate.py report --dir $G --join --prev prev --new new   # must exit 0
+```
+
+And the OpenCode task suite on the previous release and the candidate (`plain` against `default_init`):
+
+```bash
+python3 scripts/bench/harness-eval/run_harness_eval.py --bin /path/candidate/xerj --out-dir /tmp/harness-eval
+```
+
+Put the gate's table in the release notes, losses included.
 
 ### 2. Version Bump Commit (Public Repo PR)
 

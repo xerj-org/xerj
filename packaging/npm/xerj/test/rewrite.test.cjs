@@ -158,5 +158,5 @@ test('compact mode compacts Grep with --keep-top and leaves Bash alone', async (
     tool_response: { mode: 'content', numFiles: 0, filenames: [], content: big, numLines: 200 } };
   const c = await runHook(['--mode', 'prefetch,compact', '--url', node.url, '--xerj-cmd', bin], post, env);
   assert.equal(c.json.hookSpecificOutput.updatedToolOutput.content, 'src/a.rs\n 12: fn needle_fn() {}');
-  assert.match(fs.readFileSync(path.join(path.dirname(bin), 'rg.args'), 'utf8'), /^--budget 1500 --keep-top 3 -e needle_fn/);
+  assert.match(fs.readFileSync(path.join(path.dirname(bin), 'rg.args'), 'utf8'), /^--budget 8000 --keep-top 3 -e needle_fn/);
 });

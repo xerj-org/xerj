@@ -2,7 +2,8 @@
 //!
 //! The compact siblings of `xerj rg` (see `tinygrep.rs`). They exist for an
 //! agent's context window: every hit is `path:line  text`, the whole output
-//! stays under a character budget (default 1500), and the last line says how
+//! stays under a character budget (default 1500 for `find` and `def --brief`,
+//! 8000 for `refs`, where a dropped line is a missed use), and the last line says how
 //! to get more.
 //!
 //! * `find` is a concept query: the ranked `xerj search` pipeline (the same
@@ -23,6 +24,9 @@ use std::process::Command;
 use serde_json::Value;
 
 use crate::tinygrep::{self, Flavor, Spec, DEFAULT_BUDGET};
+
+/// `xerj find` prints a ranked list: past the first files, more adds little.
+const FIND_BUDGET: usize = 1500;
 
 const FIND_USAGE: &str = "\
 xerj find — concept search, one line per hit (path:line  text)
@@ -212,12 +216,12 @@ type Common = (
     bool,
 );
 
-fn parse_common(args: &[String], usage: &str) -> Result<Common, i32> {
+fn parse_common(args: &[String], usage: &str, budget: usize) -> Result<Common, i32> {
     let mut rest = Vec::new();
     let mut prefix = None;
     let mut url = None;
     let mut k = 8usize;
-    let mut budget = DEFAULT_BUDGET;
+    let mut budget = budget;
     let mut all = false;
     let mut it = args.iter().cloned();
     while let Some(a) = it.next() {
@@ -241,7 +245,7 @@ fn parse_common(args: &[String], usage: &str) -> Result<Common, i32> {
 /// `xerj find <words>`.
 pub fn run_find_cli() -> i32 {
     let args = xerj_common::argv::args_after_subcommand();
-    let (words, prefix, url, k, budget, all) = match parse_common(&args, FIND_USAGE) {
+    let (words, prefix, url, k, budget, all) = match parse_common(&args, FIND_USAGE, FIND_BUDGET) {
         Ok(v) => v,
         Err(code) => return code,
     };
@@ -445,7 +449,7 @@ pub fn run_def_brief(args: &[String]) -> i32 {
     let mut kind: Option<String> = None;
     let mut lang: Option<String> = None;
     let mut k = 8usize;
-    let mut budget = DEFAULT_BUDGET;
+    let mut budget = FIND_BUDGET;
     let mut all = false;
     let mut it = args.iter().cloned();
     while let Some(a) = it.next() {
@@ -596,10 +600,11 @@ pub fn run_def_brief(args: &[String]) -> i32 {
 /// `xerj refs <identifier> [paths]`.
 pub fn run_refs_cli() -> i32 {
     let args = xerj_common::argv::args_after_subcommand();
-    let (rest, _prefix, _url, _k, budget, all) = match parse_common(&args, REFS_USAGE) {
-        Ok(v) => v,
-        Err(code) => return code,
-    };
+    let (rest, _prefix, _url, _k, budget, all) =
+        match parse_common(&args, REFS_USAGE, DEFAULT_BUDGET) {
+            Ok(v) => v,
+            Err(code) => return code,
+        };
     let Some((sym, paths)) = rest.split_first() else {
         eprint!("xerj refs: an identifier is required.\n\n{REFS_USAGE}");
         return 2;

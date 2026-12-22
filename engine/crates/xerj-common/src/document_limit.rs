@@ -288,4 +288,21 @@ mod tests {
         // The walk stops on that string. It must not report a second full copy.
         assert!(seen < MAX_INDEXED_DOCUMENT_BYTES + 64);
     }
+
+    /// RUSTSEC-2026-0650: with the `raw_value` feature on, serde_json before
+    /// 1.0.157 let this input escape the 128-level nesting limit and overflow
+    /// the stack, which aborts the whole process. A regression kills the test
+    /// binary rather than failing one assertion.
+    #[test]
+    fn nested_raw_value_marker_cannot_overflow_the_stack() {
+        let mut nested = "1".to_string();
+        for _ in 0..100 {
+            let text = format!("{}{nested}{}", "[".repeat(120), "]".repeat(120))
+                .replace('\\', "\\u005c")
+                .replace('"', "\\u0022");
+            nested = format!(r#"{{"$serde_json::private::RawValue":"{text}"}}"#);
+        }
+        // Accepted or refused are both fine; returning at all is the contract.
+        let _ = serde_json::from_str::<serde_json::Value>(&nested);
+    }
 }

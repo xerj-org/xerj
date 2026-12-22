@@ -106,6 +106,28 @@ pub(crate) fn opt_format(args: &Value, default: Format) -> Result<Format, String
     }
 }
 
+/// `format` of the tools whose answer is LEANE text or the JSON result
+/// (`xerj_references`, `xerj_batch_search`): `Some(true)` is JSON, `None` is
+/// not given.
+pub(crate) fn opt_json_format(args: &Value) -> Result<Option<bool>, String> {
+    match args.get("format") {
+        None | Some(Value::Null) => Ok(None),
+        Some(Value::String(s)) if s.trim().eq_ignore_ascii_case("json") => Ok(Some(true)),
+        Some(Value::String(s)) if s.trim().eq_ignore_ascii_case("leane") => Ok(Some(false)),
+        Some(other) => Err(format!(
+            "`format` must be \"leane\" or \"json\"; got {other}"
+        )),
+    }
+}
+
+/// Schema of [`opt_json_format`].
+pub(crate) fn json_format_schema() -> Value {
+    serde_json::json!({
+        "type": "string", "enum": ["leane", "json"], "default": "leane",
+        "description": "leane (default): compact text, `ok path:line` then the lines. json: the full result object."
+    })
+}
+
 /// Read the optional `full` argument: characters of each passage.
 pub(crate) fn opt_full(args: &Value) -> Result<Option<usize>, String> {
     match args.get("full") {

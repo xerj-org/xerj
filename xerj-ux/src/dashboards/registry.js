@@ -103,7 +103,10 @@ export const registry = Object.fromEntries(all.map((d) => [d.id, d]));
 // (Discover), read it (Reader). The label is uppercase UI text; the
 // id maps to a section. Each section knows which view to render when
 // clicked (the first dashboard in that section).
+// Code is the full-page code view (src/code/), started by boot.js, not a view
+// of this registry: boot.js says whether the engine holds any code.
 export const SECTIONS = [
+  ...(globalThis.__xerjConsoleHasCode ? [{ id: 'code', label: 'Code' }] : []),
   { id: 'corpus',     label: 'Corpus'     },
   { id: 'discover',   label: 'Discover'   },
   { id: 'reader',     label: 'Reader'     },

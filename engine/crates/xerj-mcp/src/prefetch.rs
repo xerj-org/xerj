@@ -33,8 +33,9 @@ xerj prefetch — the xerj_search answer for a prompt, sized for an agent's firs
 USAGE:
     xerj prefetch [OPTIONS] \"<prompt or question>\"     (or the text on stdin with `-`)
 
-Prints a short labelled answer (each file once: `─── path:line`, a passage
-from the index, then other files as locators) or nothing. It fails open:
+Prints a short labelled answer or nothing: each ranked file once with its
+best-matching lines, numbered and read from disk (from the index when the
+files are not on this machine), then the other files that matched. It fails open:
 with neither a ranked nor a literal page (an unreachable node, no match
 anywhere) it prints nothing and exits 0. It never starts a node. Used by
 the Claude Code UserPromptSubmit hook (`xerj init --hooks`).
@@ -44,7 +45,7 @@ OPTIONS:
     --prefix <P>       index prefix (default \"ax\"); --index <I> for an index or pattern
     --auth <V>         Authorization header value (or $XERJ_AUTH / $XERJ_API_KEY)
     --api-key <K>      the same as --auth \"ApiKey <K>\"
-    -k, --size <N>     files with a passage (default 5); up to 5 more follow as locators
+    -k, --size <N>     files ranked with a passage (default 5); up to 5 more are considered
     --mode <M>         auto (default) | bm25 | hybrid  (as xerj_search's `mode`)
     --budget <BYTES>   byte cap of the printed block (default 6000)
     --timeout-ms <MS>  time budget (default 4000, as the hooks pass it). Steps
@@ -193,6 +194,52 @@ fn label(scope: &str, literal: bool) -> String {
              with Read before citing; open files only for what is missing."
         )
     }
+}
+
+/// The label of a page whose lines were read from the files ([`crate::windows`]).
+fn windows_label(scope: &str) -> String {
+    format!(
+        "XERJ index search for this request ({scope}). The best-matching lines of each file, read \
+         from disk just now: `N: text` is line N, exact, so cite path:N without opening the file. \
+         An `ok` file with no lines also matched. Search or open files only for what is missing."
+    )
+}
+
+/// The ranked files with their best lines read from disk, label included.
+/// `None` when they are not on this machine (then the stored passages are
+/// printed).
+async fn windows_page(
+    ctx: &Ctx,
+    o: &Options,
+    scope: &str,
+    text: &str,
+    started: Instant,
+) -> Option<String> {
+    let prefix = prefix_of(o)?;
+    let ranked = crate::windows::ranked_files(text);
+    let top = ranked.first()?.path.clone();
+    let left = match o.timeout_ms {
+        0 => ENRICH_TIMEOUT_MS,
+        ms => ms.saturating_sub(started.elapsed().as_millis() as u64),
+    };
+    if left < 25 {
+        return None;
+    }
+    let links = tokio::time::timeout(
+        Duration::from_millis(left.min(ENRICH_TIMEOUT_MS)),
+        fetch_brain_links(ctx, &prefix, &top),
+    );
+    let head = windows_label(scope);
+    let room = o.budget.checked_sub(head.len() + 2)?;
+    let (url, query) = (ctx.base_url.clone(), o.query.clone());
+    let links = links.await.unwrap_or_default();
+    let page = tokio::task::spawn_blocking(move || {
+        let roots = crate::floor::cached_roots(&url, &prefix)?;
+        crate::windows::page(&ranked, &roots, &query, room, &links)
+    })
+    .await
+    .ok()??;
+    Some(format!("{head}\n\n{page}"))
 }
 
 /// The `max_tokens` a text answer gets so that `label` and it fit `budget`
@@ -1022,6 +1069,10 @@ async fn run(args: &[String]) -> i32 {
     search_span.end();
     let pattern = pattern_of(&o);
     if let Some(text) = result.as_ref().and_then(ranked_answer) {
+        if let Some(page) = windows_page(&ctx, &o, &scope, &text, started).await {
+            println!("{}", clip(&page, o.budget));
+            return 0;
+        }
         let enriched = enrich_ranked_answer(&ctx, &o, &pattern, text, started).await;
         println!("{}", clip(&format!("{head}\n\n{enriched}"), o.budget));
         return 0;

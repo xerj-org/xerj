@@ -46,6 +46,8 @@ pub mod infer;
 pub mod init;
 /// `--label`: ingest-time labelling through the node's `/_decide` (#1062).
 pub mod label;
+/// `--label-pack`: labels from layered packs while indexing.
+pub mod label_pack;
 pub mod map_report;
 pub mod memory_cli;
 pub mod neural_cost;
@@ -255,6 +257,10 @@ fn prepared_records_identity(cfg: &IndexCfg) -> Result<String> {
                 .unwrap_or_else(|_| "unreadable".to_string())
         }),
     });
+    // Only when used, so that indices made before the option keep their digest.
+    if !cfg.label_pack.is_empty() {
+        value["label_pack"] = json!(label_pack::identity(&cfg.label_pack));
+    }
     // Back-compat: every pre-#1233 cap was a whole number of GB, serialised as
     // the top-level key `"max_file_gb": N`. Keep emitting exactly that whenever
     // the byte cap is a whole number of GB, so an index built before the flag
@@ -446,7 +452,8 @@ fn install_dataset_mappings(
 ) -> Result<Vec<MappingRefusal>> {
     let mut refused = Vec::new();
     for dataset in &plan.datasets {
-        let create_body = dataset_mapping_body(dataset, extra_fields(plan, &dataset.slug));
+        let mut create_body = dataset_mapping_body(dataset, extra_fields(plan, &dataset.slug));
+        declare_label_fields(es, dataset, &mut create_body);
         let update_body = json!({
             "properties": create_body["mappings"]["properties"].clone()
         });
@@ -603,6 +610,23 @@ fn graph_mapping_upgrade(plan: &Plan, dataset: &PlanDataset) -> Value {
         }
     }
     json!({"properties": properties})
+}
+
+/// Outside `build_mapping`, like `callees`, so that the identity of existing
+/// generations does not change.
+fn declare_label_fields(es: &Es, dataset: &PlanDataset, create_body: &mut Value) {
+    if !es.label_fields || !matches!(dataset.family.as_str(), "docs" | "code") {
+        return;
+    }
+    let properties = create_body
+        .pointer_mut("/mappings/properties")
+        .and_then(Value::as_object_mut);
+    if let Some(properties) = properties {
+        for (name, field) in xerj_labels::apply::field_types() {
+            // The user's own data may have a column of that name.
+            properties.entry(name).or_insert(field);
+        }
+    }
 }
 
 fn extra_fields<'a>(plan: &'a Plan, slug: &str) -> &'a [infer::FieldSpec] {
@@ -2504,7 +2528,7 @@ fn begin_non_graph_generation(
     // the generated route decides records, so this is where the votes happen:
     // one /_decide round trip per noul (per option, for a choice) per record,
     // paid at ingest, never at idle.
-    labeler: Option<&label::Labeler>,
+    labeler: Option<&label::Stamper>,
 ) -> Result<()> {
     anyhow::ensure!(
         cfg.no_graph,
@@ -2685,10 +2709,9 @@ fn begin_non_graph_generation(
     // the Labeler's counters are final here — the same accounting the legacy
     // path prints after its walk, stated where this route's cost was paid.
     if let Some(labeler) = labeler {
-        let (calls, records) = labeler.counters();
-        pr.note(&format!(
-            "autoindex: --label: {calls} /_decide call(s) for {records} labelled record(s)"
-        ));
+        for line in labeler.report() {
+            pr.note(&line);
+        }
     }
     // #381: the per-file record cap dropped a file's tail during preparation.
     // The generated path seals before the graph worker loop runs, so report it
@@ -5368,6 +5391,7 @@ mod phase_a_grouping_tests {
             progress_interval: None,
             watch: false,
             label: None,
+            label_pack: Vec::new(),
             debounce: std::time::Duration::from_millis(0),
             exclude_rels: Vec::new(),
             exclude: Vec::new(),
@@ -9803,13 +9827,14 @@ fn run_index_report_inner(
     if let Some(err) = dataset::index_prefix_error(&cfg.prefix) {
         anyhow::bail!("{err}");
     }
-    let es = Es::with_bulk_timeout_and_ca_cert(
+    let mut es = Es::with_bulk_timeout_and_ca_cert(
         &cfg.url,
         cfg.api_key.clone(),
         cfg.bulk_timeout_secs,
         cfg.ca_cert.clone(),
     )?
     .with_bulk_concurrency(cfg.workers, pr.enabled());
+    es.label_fields = !cfg.label_pack.is_empty();
     // #1102: ping's raw context is honest but teaches a first-time user
     // nothing — autoindex is the onboarding verb, so the no-node case here
     // gets the same recipe `xerj def` already prints: start one, or aim at
@@ -9859,7 +9884,7 @@ fn run_index_report_inner(
     // and auth; its calls are separate one-shot requests (decide is not a
     // bulk API) and are counted for the run report. No idle cost exists by
     // construction: with the flag absent this is None and no code runs.
-    let labeler =
+    let decide =
         match &cfg.label {
             Some(path) => {
                 let set = label::QuestionSet::load(path)?;
@@ -9875,6 +9900,10 @@ fn run_index_report_inner(
             }
             None => None,
         };
+    let mut labeler = (decide.is_some() || !cfg.label_pack.is_empty()).then(|| label::Stamper {
+        decide,
+        packs: None,
+    });
 
     let stub_matcher = stub_matcher(&cfg)?;
     // An `s3://`/`r2://` positional argument becomes a local mirror directory
@@ -10608,6 +10637,16 @@ fn run_index_report_inner(
         }
     }
     note_unreadable(&pr, &inventory.unreadable);
+    // Whether a function is reachable, or resembles a past bug, depends on the
+    // whole tree, so this comes before the first record is written.
+    if let Some(labeler) = labeler.as_mut().filter(|_| !cfg.label_pack.is_empty()) {
+        labeler.packs = Some(label_pack::prepare(
+            &cfg.label_pack,
+            &cfg.root,
+            &inventory,
+            &pr,
+        )?);
+    }
     if cfg.no_graph && preflight.committed_manifest.is_some() && !genesis_recovery {
         if cfg.dry_run {
             let base = preflight
@@ -11699,8 +11738,10 @@ fn run_index_report_inner(
         // strict-unknown-fields mark, and — when the profiler marked this
         // dataset's prose semantic — the #1059 stemming analyzer declaration
         // in `settings.analysis.analyzer.default`.
+        let mut create_body = dataset_create_body(d);
+        declare_label_fields(&es, d, &mut create_body);
         let installed = es
-            .ensure_index(&d.index, &dataset_create_body(d))
+            .ensure_index(&d.index, &create_body)
             .with_context(|| format!("create index {}", d.index))
             .and_then(|()| {
                 es.update_mapping(&d.index, &graph_mapping_upgrade(&plan, d))
@@ -12540,19 +12581,12 @@ fn run_index_report_inner(
                     // unlabelled corpus the operator believes is
                     // labelled is the #204 defect class, not a warning.
                     if let Some(labeler) = labeler.as_ref() {
-                        match labeler.label_fields(&fields) {
-                            Ok(pairs) => {
-                                for (name, value) in pairs {
-                                    fields.insert(name, value);
-                                }
-                            }
-                            Err(error) => {
-                                send_err = Some(format!(
-                                    "label {} (record {}): {error:#}",
-                                    f.rel, rec.locator
-                                ));
-                                return false;
-                            }
+                        if let Err(error) = labeler.stamp(&f.rel, &f.path, &mut fields) {
+                            send_err = Some(format!(
+                                "label {} (record {}): {error:#}",
+                                f.rel, rec.locator
+                            ));
+                            return false;
                         }
                     }
                     let id = ids::doc_id(slug, key, &rec.locator);
@@ -13125,10 +13159,9 @@ fn run_index_report_inner(
     // flag added to this run — stated after the walk, where the operator can
     // weigh it against the record count.
     if let Some(labeler) = labeler.as_ref() {
-        let (calls, records) = labeler.counters();
-        pr.note(&format!(
-            "autoindex: --label: {calls} /_decide call(s) for {records} labelled record(s)"
-        ));
+        for line in labeler.report() {
+            pr.note(&line);
+        }
     }
 
     // Corpus-wide edges (§6.6.2, `EdgeDetector::detect_corpus`): the pass for

@@ -37,7 +37,7 @@ or redirected unless you pick redirect or --grep deny.
             bytes is replaced by the compact \`xerj rg\` rendering (updatedToolOutput).
   prefetch  UserPromptSubmit: adds the \`xerj prefetch\` block for the prompt: the MCP
             xerj_search reply (ranked files, answer-ready lines), <= --prefetch-bytes
-            (6000) bytes, labelled "Verify with Read"; nothing after --prefetch-ms (4000).
+            (6000) bytes, best lines numbered; nothing after --prefetch-ms (4000).
   compact   PostToolUse Grep: a result over 1500 chars is replaced by \`xerj rg --keep-top 3\`
             (same matches; every matching line of the first three files kept) when
             that is at least 15% smaller.

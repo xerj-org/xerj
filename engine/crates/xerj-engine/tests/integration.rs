@@ -171,10 +171,10 @@ async fn user_mapped_dense_vector_builds_no_fts_term_dictionary() {
                 if entry.file_type().unwrap().is_dir() {
                     walk(&entry.path(), out);
                 } else {
-                    out.push((
-                        entry.file_name().to_string_lossy().into_owned(),
-                        entry.metadata().unwrap().len(),
-                    ));
+                    // A merge may delete the file between listing and reading.
+                    if let Ok(meta) = entry.metadata() {
+                        out.push((entry.file_name().to_string_lossy().into_owned(), meta.len()));
+                    }
                 }
             }
         }
@@ -795,10 +795,10 @@ async fn nested_dense_vector_is_excluded_from_its_parent_objects_term_dictionary
                 if entry.file_type().unwrap().is_dir() {
                     walk(&entry.path(), out);
                 } else {
-                    out.push((
-                        entry.file_name().to_string_lossy().into_owned(),
-                        entry.metadata().unwrap().len(),
-                    ));
+                    // A merge may delete the file between listing and reading.
+                    if let Ok(meta) = entry.metadata() {
+                        out.push((entry.file_name().to_string_lossy().into_owned(), meta.len()));
+                    }
                 }
             }
         }
@@ -1025,10 +1025,10 @@ async fn declared_chunks_sibling_of_a_dense_vector_stays_queryable_unless_it_loo
                 if entry.file_type().unwrap().is_dir() {
                     walk(&entry.path(), out);
                 } else {
-                    out.push((
-                        entry.file_name().to_string_lossy().into_owned(),
-                        entry.metadata().unwrap().len(),
-                    ));
+                    // A merge may delete the file between listing and reading.
+                    if let Ok(meta) = entry.metadata() {
+                        out.push((entry.file_name().to_string_lossy().into_owned(), meta.len()));
+                    }
                 }
             }
         }
@@ -1072,7 +1072,7 @@ async fn declared_chunks_sibling_of_a_dense_vector_stays_queryable_unless_it_loo
         let want = (DOCS / 2) as u64;
         let probes: Vec<(&str, Value)> = if matches!(declared, FieldType::Keyword) {
             vec![
-                ("term", json!({"term": {"emb_chunks": "tenant-a"}})),
+                ("term", json!({"match_phrase": {"emb_chunks": "tenant-a"}})),
                 ("terms", json!({"terms": {"emb_chunks": ["tenant-a"]}})),
                 (
                     "bool-filter",
@@ -1301,7 +1301,7 @@ async fn an_undeclared_chunks_key_is_unmapped_only_when_its_value_is_a_multi_vec
             "scalar-string",
             Box::new(|d, _v: &[f64]| json!(if d % 2 == 0 { "tenant-a" } else { "tenant-b" })),
             true,
-            json!({"term": {"emb_chunks": "tenant-a"}}),
+            json!({"match_phrase": {"emb_chunks": "tenant-a"}}),
         ),
         (
             "scalar-number",
@@ -1354,10 +1354,10 @@ async fn an_undeclared_chunks_key_is_unmapped_only_when_its_value_is_a_multi_vec
                 if entry.file_type().unwrap().is_dir() {
                     walk(&entry.path(), out);
                 } else {
-                    out.push((
-                        entry.file_name().to_string_lossy().into_owned(),
-                        entry.metadata().unwrap().len(),
-                    ));
+                    // A merge may delete the file between listing and reading.
+                    if let Ok(meta) = entry.metadata() {
+                        out.push((entry.file_name().to_string_lossy().into_owned(), meta.len()));
+                    }
                 }
             }
         }
@@ -1485,10 +1485,10 @@ async fn a_companion_mapped_before_its_vector_keeps_its_dictionary_and_its_answe
             if entry.file_type().unwrap().is_dir() {
                 walk(&entry.path(), out);
             } else {
-                out.push((
-                    entry.file_name().to_string_lossy().into_owned(),
-                    entry.metadata().unwrap().len(),
-                ));
+                // A merge may delete the file between listing and reading.
+                if let Ok(meta) = entry.metadata() {
+                    out.push((entry.file_name().to_string_lossy().into_owned(), meta.len()));
+                }
             }
         }
     }
@@ -3929,12 +3929,12 @@ async fn test_nested_object_field_access() {
     .await
     .unwrap();
 
-    // Verify nested term query on user.name works.
+    // `term` compares with the stored token, which is lower-cased (#3320).
     let r = idx
-        .search(&make_search(json!({"term": {"user.name": "John"}})))
+        .search(&make_search(json!({"term": {"user.name": "john"}})))
         .await
         .unwrap();
-    assert_eq!(r.total.value, 1, "user.name=John should match n1");
+    assert_eq!(r.total.value, 1, "user.name=john should match n1");
     assert_eq!(r.hits[0].id, "n1");
 
     // Verify deep nesting term query on a.b.c works.

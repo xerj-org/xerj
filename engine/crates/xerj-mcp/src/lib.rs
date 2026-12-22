@@ -166,6 +166,7 @@ mod status;
 mod token_budget;
 mod trace;
 mod vectors;
+mod windows;
 
 pub use batch_cli::run_batch_cli;
 pub use callgraph::CallgraphCliKind;
@@ -1486,6 +1487,37 @@ pub fn served_tool_specs() -> Value {
     } else {
         lean_specs(&full)
     }
+}
+
+/// The page `xerj search` prints for a plain query: the `xerj_search` tool's
+/// own answer, so the shell and MCP rank and print alike. `None` when the call
+/// failed, matched nothing, or the target holds records rather than files.
+pub fn search_page(q: &xerj_autoindex::search::RankedQuestion) -> Option<String> {
+    let client = node_http_builder(q.url)
+        .timeout(REQUEST_TIMEOUT)
+        .build()
+        .ok()?;
+    let ctx = Ctx {
+        client,
+        base_url: q.url.trim_end_matches('/').to_string(),
+        auth: q.api_key.map(|k| format!("ApiKey {k}")),
+    };
+    let mut args = json!({"query": q.query, "index": q.pattern, "size": q.files});
+    if let Some(full) = q.full {
+        args["full"] = json!(full);
+    }
+    let msg = json!({"params": {"name": "xerj_search", "arguments": args}});
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .ok()?;
+    let result = rt.block_on(call_tool_inner(&ctx, &msg));
+    if result["isError"] == true {
+        return None;
+    }
+    let text = result["content"][0]["text"].as_str()?;
+    let found = text.starts_with("ok ") || text.contains("\nok ");
+    found.then(|| text.to_string())
 }
 
 /// CLI entry point for `xerj callers`, `xerj callees`, and `xerj impact` (#1791).

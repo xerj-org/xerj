@@ -694,6 +694,7 @@ fn index_cfg(cfg: &BrainCfg, brain: &str, api_key: Option<String>) -> IndexCfg {
         progress_interval: None,
         watch: false,
         label: None,
+        label_pack: Vec::new(),
         debounce: std::time::Duration::from_millis(0),
         exclude_rels: Vec::new(),
         exclude: Vec::new(),

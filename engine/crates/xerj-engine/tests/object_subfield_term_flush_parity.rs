@@ -41,7 +41,9 @@ async fn term_on_object_subfield_is_flush_invariant() {
         .await
         .expect("index");
 
-    let q = json!({"term":{"meta.owner":"Alpha"}});
+    // A sub-field without a mapping is analysed text, so its token is `alpha`
+    // (#3320).
+    let q = json!({"term":{"meta.owner":"alpha"}});
     let pre = hits(&engine, q.clone()).await;
     idx.refresh().await.expect("refresh");
     let post = hits(&engine, q.clone()).await;
@@ -50,8 +52,5 @@ async fn term_on_object_subfield_is_flush_invariant() {
         pre, post,
         "#677: term on an object sub-field must be flush-invariant"
     );
-    assert_eq!(
-        post, 1,
-        "#677: meta.owner is an indexed keyword sub-field (ES matches)"
-    );
+    assert_eq!(post, 1, "#677: meta.owner is indexed (ES matches)");
 }

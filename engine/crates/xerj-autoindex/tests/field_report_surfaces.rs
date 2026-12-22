@@ -179,10 +179,13 @@ fn homepage_prompt_defers_the_field_report_to_llms_txt() {
             &value[..value.find('"').expect("closing quote")]
         })
         .collect();
-    assert_eq!(
-        copies.len(),
-        1,
-        "one copy button on the home page, the agent prompt: {copies:?}"
+    // The agent prompt first, then the install commands of the CLI tab.
+    assert_eq!(copies.len(), 2, "copy buttons on the home page: {copies:?}");
+    let commands = unescape_html(copies[1]);
+    assert!(
+        commands.starts_with("curl -fsSL https://xerj.org/get | sh")
+            && !commands.contains("feedback"),
+        "{commands:?}"
     );
     let prompt = unescape_html(copies[0]);
     let first = prompt.lines().next().unwrap_or_default();

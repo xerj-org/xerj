@@ -1,0 +1,9 @@
+[
+  {
+    "slug": "freebsd-kernel",
+    "version": "2026.12.21",
+    "url": "https://labels.xerj.org/freebsd-kernel-2026.12.21.xlp",
+    "sha256": "3c30eb270adf413f737643c70817499465c94e8995ae6bd1041193d9f097b3d8",
+    "bytes": 857156
+  }
+]

@@ -125,18 +125,16 @@ async fn count_does_not_overreport_analyzed_token_on_text_field() {
     .await;
 }
 
-/// The exact spelling still counts, and still returns its document — the
-/// fix must not trade the overcount for an undercount.
+/// `term` never analyses its value (#3320): the original spelling misses the
+/// lower-cased token, the token itself matches.
 #[tokio::test]
-async fn count_still_finds_the_exact_text_term() {
+async fn count_follows_the_analyzed_token() {
     let (_dir, idx) = seed().await;
-    let q = json!({"term": {"title": "TestSegmentReader.java"}});
-    assert_count_agrees_with_search(&idx, q.clone(), "exact spelling").await;
-    assert_eq!(
-        count_total(&idx, &q).await,
-        1,
-        "exact-spelling term must still count its document"
-    );
+    for (value, expected) in [("TestSegmentReader.java", 0), ("testsegmentreader.java", 1)] {
+        let q = json!({"term": {"title": value}});
+        assert_count_agrees_with_search(&idx, q.clone(), value).await;
+        assert_eq!(count_total(&idx, &q).await, expected, "{value}");
+    }
 }
 
 /// A `keyword` field keeps its exact, byte-comparing count: that field has

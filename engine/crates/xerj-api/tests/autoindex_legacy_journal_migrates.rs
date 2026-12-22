@@ -108,6 +108,7 @@ fn index_cfg(root: &Path, state_dir: &Path, url: &str, no_graph: bool) -> IndexC
         progress_interval: None,
         watch: false,
         label: None,
+        label_pack: Vec::new(),
         debounce: Duration::from_millis(0),
         exclude_rels: Vec::new(),
         exclude: Vec::new(),

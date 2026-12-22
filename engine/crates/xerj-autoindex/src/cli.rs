@@ -196,6 +196,9 @@ pub struct IndexCfg {
     /// `label_p` (plus per-question `label_<id>` / `label_<id>_p`) onto the
     /// document (#1062). `None` — the default — never constructs a Labeler.
     pub label: Option<PathBuf>,
+    /// `--label-pack <name>`, repeatable: label functions from packs while they
+    /// are indexed. Empty, the default, labels nothing.
+    pub label_pack: Vec<String>,
     /// `--watch`: after the first pass, stay resident and reindex what changes.
     pub watch: bool,
     /// `--watch`'s quiet period. One editor save is several filesystem events,
@@ -608,6 +611,11 @@ pub fn help_text_with(feedback: bool) -> String {
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20still read, as on every walk. The node is still\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20contacted, as with --dry-run. --dry-run itself still\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20hashes, sniffs and prints the plan\n\
+         \x20\x20\x20\x20--label-pack <NAME>  label functions while they are indexed: dangerous calls,\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20how they are reached, resemblance to past bugs.\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20`auto` picks packs from the tree and may download from\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20the Corpus Hub; `builtin` does the same offline; or name\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20packs or files, comma-separated (docs/LABEL_PACKS.md)\n\
          \x20\x20\x20\x20--label <FILE>       label each document at ingest through POST /_decide\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20(#1062): the question-set file's noul/choice questions\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20are rendered against each record's fields and the vote\n\
@@ -1198,6 +1206,7 @@ pub fn parse(args: Vec<String>) -> Result<Cmd, String> {
     // `--label` (#1062): ingest-time decide labelling. Kept in its own
     // variable so the routes that do not label can refuse it by name.
     let mut label: Option<PathBuf> = None;
+    let mut label_pack: Vec<String> = Vec::new();
 
     while let Some(arg) = it.next() {
         match arg.as_str() {
@@ -1306,6 +1315,15 @@ pub fn parse(args: Vec<String>) -> Result<Cmd, String> {
                 label = Some(PathBuf::from(
                     it.next().ok_or("--label needs a question-set file path")?,
                 ))
+            }
+            "--label-pack" => {
+                let value = it
+                    .next()
+                    .ok_or("--label-pack needs a name, a file or `auto`")?;
+                for name in value.split(',').map(str::trim).filter(|n| !n.is_empty()) {
+                    crate::label_pack::check_name(name)?;
+                    label_pack.push(name.to_string());
+                }
             }
             "--follow-symlinks" => follow_symlinks = true,
             "--follow-symlinks-outside-root" => follow_symlinks_outside_root = true,
@@ -1855,6 +1873,13 @@ pub fn parse(args: Vec<String>) -> Result<Cmd, String> {
                     .into(),
             );
         }
+        if !label_pack.is_empty() {
+            return Err(
+                "--label-pack labels records while they are indexed, and `autoindex map \
+                 <folder>` indexes nothing. Drop --label-pack"
+                    .into(),
+            );
+        }
         if approve == Some(Approval::Cancel) {
             return Err(
                 "`autoindex map <folder>` already indexes nothing, so --approve cancel has \
@@ -1905,6 +1930,14 @@ pub fn parse(args: Vec<String>) -> Result<Cmd, String> {
                 "--watch and --label are not combined today: a watcher would have to re-run the \
                  decide votes of every changed record on every pass, and that pass has not been \
                  built. Index once with --label, then start the watcher without it"
+                    .into(),
+            );
+        }
+        if !label_pack.is_empty() {
+            return Err(
+                "--watch and --label-pack are not combined today: a changed file can change the \
+                 labels of functions in other files. Index with --label-pack, and run it again \
+                 after larger changes"
                     .into(),
             );
         }
@@ -2280,6 +2313,7 @@ pub fn parse(args: Vec<String>) -> Result<Cmd, String> {
                 debounce: debounce_ms.is_some(),
                 watch_flags: !watch_flags_used.is_empty(),
                 label: label.is_some(),
+                label_pack: !label_pack.is_empty(),
                 dataset: dataset.is_some(),
                 paging: detail_offset.is_some() || detail_limit.is_some(),
                 progress: progress_explicit,
@@ -2332,6 +2366,9 @@ pub fn parse(args: Vec<String>) -> Result<Cmd, String> {
         )),
         (Some("map"), _) if bulk_timeout_explicit => {
             Err("--bulk-timeout-secs applies only to indexing, not `autoindex map`".into())
+        }
+        (Some("map"), None) | (Some("status"), _) if !label_pack.is_empty() => {
+            Err("--label-pack applies only to indexing. Drop it".into())
         }
         (Some("map"), None) | (Some("status"), _) if label.is_some() => Err(format!(
             "--label labels indexed documents through /_decide; `autoindex {}` reads the node \
@@ -2401,6 +2438,13 @@ pub fn parse(args: Vec<String>) -> Result<Cmd, String> {
                 return Err(
                     "--dry-run and --label contradict each other: a dry run indexes nothing, so \
                      there is nowhere for the decide labels to go. Drop one of the two"
+                        .into(),
+                );
+            }
+            if (dry_run || walk_only) && !label_pack.is_empty() {
+                return Err(
+                    "--label-pack labels records while they are indexed, and --dry-run and \
+                     --walk-only index nothing. Drop one of the two"
                         .into(),
                 );
             }
@@ -2479,6 +2523,7 @@ pub fn parse(args: Vec<String>) -> Result<Cmd, String> {
                 progress,
                 progress_interval,
                 label,
+                label_pack,
                 watch,
                 debounce: Duration::from_millis(
                     debounce_ms.unwrap_or(crate::watch::DEFAULT_DEBOUNCE_MS),
@@ -2532,6 +2577,7 @@ struct RemoveReject {
     debounce: bool,
     watch_flags: bool,
     label: bool,
+    label_pack: bool,
     dataset: bool,
     paging: bool,
     progress: bool,
@@ -2601,6 +2647,7 @@ fn remove_cmd(input: RemoveParse) -> Result<Cmd, String> {
         ("--debounce", reject.debounce),
         ("--poll-interval", reject.watch_flags),
         ("--label", reject.label),
+        ("--label-pack", reject.label_pack),
         ("--dataset", reject.dataset),
         ("--offset", reject.paging),
         ("--progress", reject.progress),
@@ -2815,6 +2862,25 @@ mod tests {
     /// index; `--dry-run` indexes nothing, so there is nowhere for the labels
     /// to go. And the flag without a path is a parse error, not a silently
     /// ignored label.
+    #[test]
+    fn label_pack_takes_lists_and_refuses_unknown_names_and_routes() {
+        let cfg = index(&["data", "--label-pack", "c,python", "--label-pack", "x.xlp"]);
+        assert_eq!(cfg.label_pack, ["c", "python", "x.xlp"]);
+        assert!(index(&["data"]).label_pack.is_empty(), "off by default");
+        assert!(err(&["data", "--label-pack", "cobol"]).contains("no such pack"));
+        for route in [
+            &["data", "--dry-run"][..],
+            &["data", "--walk-only"],
+            &["data", "--watch"],
+            &["status"],
+            &["map"],
+            &["map", "data"],
+        ] {
+            let args = [route, &["--label-pack", "auto"]].concat();
+            assert!(err(&args).contains("--label-pack"), "{args:?}");
+        }
+    }
+
     #[test]
     fn label_is_refused_on_every_route_that_cannot_apply_it() {
         let cases = [

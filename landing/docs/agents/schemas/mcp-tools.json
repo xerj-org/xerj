@@ -66,7 +66,7 @@
     },
     {
       "name": "xerj_references",
-      "description": "Every indexed line that names an exact identifier, excluding its definitions: path, line, the line's text and the enclosing symbol (narrowest declaration around it). Use it for \"where is X used / who calls X\" after xerj_def found the definition. Lexical, not a call graph: finds the files whose text holds `symbol` as a phrase, then scans each file's stored text for it with identifier boundaries, case-sensitive. Comments and strings count; calls through an alias do not; same-named symbols are not told apart. Lines that declare `symbol` (from the file's symbol catalogue) come back in `definitions`, not `references`. A mention inside a section of a long text file that the index stores without a line number comes back in `unlocated` (path, section, text; first 50, counted in `unlocated_total`), never with a guessed line. `total` counts every located reference line; `references` is the page `from`..`from+size`, sorted by path then line. `truncated: true` means more than 2000 matching files and the scan stopped. Indices that map neither `body` nor `text` are skipped. Optional max_tokens trims the page from its end and says so in `budget`.",
+      "description": "Every indexed line that names an exact identifier, excluding its definitions: path, line, the line's text and the enclosing symbol (narrowest declaration around it). Use it for \"where is X used / who calls X\" after xerj_def found the definition. Lexical, not a call graph: finds the files whose text holds `symbol` as a phrase, then scans each file's stored text for it with identifier boundaries, case-sensitive. Comments and strings count; calls through an alias do not; same-named symbols are not told apart. Lines that declare `symbol` (from the file's symbol catalogue) are listed apart as `: def` (JSON: `definitions`). A mention inside a section of a long text file that the index stores without a line number is listed as `path#section`, first 50, never with a guessed line. Compact text, one entry per file, sorted by path then line; `format: \"json\"` returns the full object. The scan stops, and says so, after 2000 matching files. Indices that map neither `body` nor `text` are skipped. Optional max_tokens trims the page from its end and says where to go on.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -96,11 +96,20 @@
             "default": 50,
             "description": "References per page (1..=500, default 50)."
           },
+          "format": {
+            "type": "string",
+            "enum": [
+              "leane",
+              "json"
+            ],
+            "default": "leane",
+            "description": "leane (default): compact text, `ok path:line` then the lines. json: the full result object."
+          },
           "max_tokens": {
             "type": "integer",
             "minimum": 32,
             "default": 4000,
-            "description": "Token budget for the successful JSON result. A token is counted as UTF-8 bytes / 4, rounded up (an estimate of model tokens, not a tokenizer). References are dropped from the end of the page until it fits; `budget.trimmed` says how many and `next_from` continues there. Totals, definitions and unlocated counts are kept. Minimum 32; when omitted the budget is 4000."
+            "description": "Token budget for the successful result. A token is counted as UTF-8 bytes / 4, rounded up (an estimate of model tokens, not a tokenizer). References are dropped from the end of the page until it fits; `next_from` continues there (JSON also counts them in `budget.trimmed`). Totals, definitions and unlocated counts are kept. Minimum 32; when omitted the budget is 4000."
           }
         },
         "required": [
@@ -330,6 +339,15 @@
           "include_vectors": {
             "type": "boolean",
             "description": "Return embedding vectors (dense_vector and semantic_text embedding arrays) in `_source`. Default false: they are dropped from every hit and `_xerj.hints` code `vectors_omitted` names the fields."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "leane",
+              "json"
+            ],
+            "default": "leane",
+            "description": "leane (default): compact text, `ok path:line` then the lines. json: the full result object."
           },
           "max_tokens": {
             "type": "integer",

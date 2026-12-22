@@ -22,9 +22,10 @@
 //! * **Compact rendering.** Files ranked (a file with a definition-shaped
 //!   matching line first; source before docs before tests before data), the
 //!   path printed once, line numbers, indentation dropped, long lines cut
-//!   around the match, a per-file cap with "+N more", and a whole-output
-//!   budget (default 1500 chars) closed by one line that says how many
-//!   matches were not shown and the exact flags that show them.
+//!   around the match. Every match is printed when the output fits the
+//!   budget (default 8000 chars). Only a longer result gets a per-file cap
+//!   with "+N more" and one closing line that says how many matches were not
+//!   shown and the exact flags that show them.
 //! * **Fail open.** A flag this module does not implement, a pattern the
 //!   `regex` crate cannot compile (PCRE look-around, back-references), or
 //!   grep reading stdin runs the real `rg`/`grep` with the original
@@ -37,10 +38,18 @@ use std::sync::Mutex;
 
 use regex::bytes::{Regex, RegexBuilder};
 
-/// Default output budget in characters (≈ 375 tokens at 4 chars/token).
-pub const DEFAULT_BUDGET: usize = 1500;
+/// Default output budget in characters (≈ 2,000 tokens at 4 chars/token).
+///
+/// Every match is printed when they all fit. The budget was 1,500 through
+/// rc.107, which printed 17 of 45 matches on a "how many" question; agents
+/// saw the cut and spent three to six more calls on the rest, and one more
+/// call sends the whole conversation again (15,000+ tokens), many times what
+/// the cut had saved.
+pub const DEFAULT_BUDGET: usize = 8000;
+/// The budget the default per-file caps below are sized for.
+const PER_FILE_BUDGET: usize = 1500;
 /// Longest rendered line, in characters, before it is cut around the match.
-const MAX_LINE_CHARS: usize = 150;
+const MAX_LINE_CHARS: usize = 240;
 /// Files named in the closing "more files:" list.
 const MORE_FILES_LISTED: usize = 6;
 /// Characters kept free for the closing line when the output is capped.
@@ -138,7 +147,7 @@ Supported: -n -i -S -s -w -x -F -v -o -l -c -q -m N -A/-B/-C N -e PAT
 Anything else runs the real rg/grep unchanged.
 
 XERJ FLAGS:
-    --budget N     output budget in characters (default 1500; 0 = no cap)
+    --budget N     output budget in characters (default 8000; 0 = no cap)
     --all          every match: no budget, no per-file cap (still grouped and trimmed)
     --raw          exact rg -n style lines (path:line:text), no ranking or cap
     --per-file N   matching lines shown per file before \"+N more\"
@@ -1381,8 +1390,32 @@ fn file_body_lines(
     body_lines
 }
 
-/// Render ranked hits under the budget.
+/// Render ranked hits: all of them when they fit the budget, else the best.
 pub fn render(
+    flavor: Flavor,
+    s: &Spec,
+    hits: &[FileHits],
+    args: &[String],
+    hl: Option<&Regex>,
+) -> Rendered {
+    if s.budget > 0 && s.per_file.is_none() && !s.quiet && !s.raw {
+        // Cheap bound first: a huge match list is not rendered to be thrown away.
+        let lines: usize = hits.iter().map(|h| h.lines.len()).sum();
+        if lines <= s.budget / 4 {
+            let whole = Spec {
+                budget: 0,
+                ..s.clone()
+            };
+            let whole = render_budgeted(flavor, &whole, hits, args, hl);
+            if whole.text.len() <= s.budget {
+                return whole;
+            }
+        }
+    }
+    render_budgeted(flavor, s, hits, args, hl)
+}
+
+fn render_budgeted(
     flavor: Flavor,
     s: &Spec,
     hits: &[FileHits],
@@ -1451,9 +1484,8 @@ pub fn render(
                 4..=8 => 4,
                 _ => 3,
             };
-            // Scale the default per-file cap when the caller raises `--budget`
-            // above `DEFAULT_BUDGET` while still letting `cap` bound output.
-            let scale = (s.budget / DEFAULT_BUDGET.max(1)).max(1);
+            // The per-file cap grows with the budget; `cap` bounds the output.
+            let scale = (s.budget / PER_FILE_BUDGET).max(1);
             base.saturating_mul(scale)
         }
     });
@@ -2148,12 +2180,13 @@ mod tests {
     #[test]
     fn compact_mode_ranks_caps_and_says_how_to_get_more() {
         let d = fixture();
-        let r = run_in(d.path(), Flavor::Rg, &["needle"]);
-        assert!(
-            r.text.len() <= DEFAULT_BUDGET + 400,
-            "{} bytes",
-            r.text.len()
-        );
+        // Everything fits the default budget: no match is left out.
+        let whole = run_in(d.path(), Flavor::Rg, &["needle"]);
+        assert!(whole.text.len() <= DEFAULT_BUDGET, "{}", whole.text.len());
+        assert!(!whole.text.contains("--budget"), "{}", whole.text);
+        assert!(whole.text.lines().count() > 200, "{}", whole.text);
+        let r = run_in(d.path(), Flavor::Rg, &["--budget", "1500", "needle"]);
+        assert!(r.text.len() <= 1900, "{} bytes", r.text.len());
         let first = r.text.lines().next().unwrap();
         assert!(
             first.ends_with("src/def.rs"),
@@ -2161,7 +2194,7 @@ mod tests {
             r.text
         );
         assert!(r.text.contains("+"), "{}", r.text);
-        assert!(r.text.contains("--budget 6000"), "{}", r.text);
+        assert!(r.text.contains("--budget 32000"), "{}", r.text);
         let all = run_in(d.path(), Flavor::Rg, &["--all", "needle"]);
         assert!(all.text.lines().count() > 20);
         let l = run_in(d.path(), Flavor::Rg, &["-l", "needle"]);
@@ -2173,12 +2206,16 @@ mod tests {
     #[test]
     fn keep_top_shows_every_match_of_the_first_files_and_trims_the_rest() {
         let d = fixture();
-        // Default: src/big.rs (200 matches) is capped.
-        let r = run_in(d.path(), Flavor::Rg, &["needle"]);
+        // Past the budget src/big.rs (200 matches) is capped.
+        let r = run_in(d.path(), Flavor::Rg, &["--budget", "1500", "needle"]);
         assert!(!r.text.contains(" 150: let v149"), "{}", r.text);
         // --keep-top 2: def.rs and big.rs show every matching line, even
         // past the budget; only later files are trimmed.
-        let r = run_in(d.path(), Flavor::Rg, &["--keep-top", "2", "-C1", "needle"]);
+        let r = run_in(
+            d.path(),
+            Flavor::Rg,
+            &["--budget", "1500", "--keep-top", "2", "-C1", "needle"],
+        );
         for i in [0usize, 99, 149, 199] {
             let want = format!(" {}: let v{i} = needle_{i};", i + 1);
             assert!(r.text.contains(&want), "{want} missing:\n{}", r.text);

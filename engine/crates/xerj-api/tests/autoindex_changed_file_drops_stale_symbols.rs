@@ -140,6 +140,7 @@ fn index_cfg(
         progress_interval: None,
         watch: false,
         label: None,
+        label_pack: Vec::new(),
         debounce: Duration::from_millis(0),
         exclude_rels: Vec::new(),
         exclude: Vec::new(),
@@ -423,4 +424,77 @@ async fn reindex_with_fresh(app: &axum::Router, url: &str) {
     let live = prefix_docs(app, prefix).await;
     let oracle = prefix_docs(app, "oraclefresh").await;
     assert_only_current("--fresh reindex", &live, &oracle);
+}
+
+/// `--label-pack` on both indexing routes, against the real engine: the labels
+/// can be filtered on exactly, as `docs/LABEL_PACKS.md` shows.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn label_pack_fields_can_be_filtered_on() {
+    let app = app().await;
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    let served = app.clone();
+    let server = tokio::spawn(async move { axum::serve(listener, served).await });
+    let folder = tempfile::tempdir().unwrap();
+    let write = |name: &str, text: &str| std::fs::write(folder.path().join(name), text).unwrap();
+    write(
+        "a.c",
+        "void copy(char *d, const char *s)\n{\n\tstrcpy(d, s);\n}\n\nint quiet(void)\n{\n\treturn 1;\n}\n",
+    );
+    write("b.py", "import os\n\ndef shell(x):\n    os.system(x)\n");
+    for (prefix, no_graph) in [("lpgraph", false), ("lpnograph", true)] {
+        let state = tempfile::tempdir().unwrap();
+        let mut cfg = index_cfg(folder.path(), state.path(), &url, prefix, no_graph, false);
+        cfg.label_pack = vec!["builtin".into()];
+        let code = tokio::task::spawn_blocking(move || xerj_autoindex::run_index_report(cfg));
+        assert_eq!(code.await.unwrap().unwrap().0, 0, "{prefix}");
+        for (field, value, want) in [
+            ("labels", "memory.copy", vec!["copy"]),
+            ("labels", "injection", vec!["shell"]),
+            ("risk_calls.class", "str-copy-unbounded", vec!["copy"]),
+            ("label_pack", "python@builtin", vec!["shell"]),
+            ("labels", "crypto", vec![]),
+        ] {
+            let query = json!({"query": {"bool": {"filter": [{"term": {field: value}}]}}});
+            let (status, body) = call(&app, "POST", &format!("/{prefix}-*/_search"), query).await;
+            assert_eq!(status, StatusCode::OK, "{body}");
+            let names: Vec<&str> = body["hits"]["hits"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter_map(|h| h["_source"]["name"].as_str())
+                .collect();
+            assert_eq!(names, want, "{prefix}: {field}={value}");
+        }
+        let (_, mapping) = call(&app, "GET", &format!("/{prefix}-*/_mapping"), Value::Null).await;
+        assert!(
+            mapping.as_object().unwrap().values().any(|m| {
+                m.pointer("/mappings/properties/labels/type") == Some(&json!("keyword"))
+            }),
+            "{mapping}"
+        );
+    }
+    server.abort();
+}
+
+/// A nested field is another field than a top-level one of the same name. The
+/// server used to refuse the very mapping it had just accepted.
+#[tokio::test]
+async fn a_nested_field_does_not_block_a_top_level_one_of_the_same_name() {
+    let app = app().await;
+    let mapping = json!({"properties": {
+        "title": {"type": "keyword"},
+        "past": {"properties": {"title": {"type": "text"}}}
+    }});
+    let (status, body) = call(&app, "PUT", "/twice", json!({"mappings": mapping})).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let (status, body) = call(&app, "PUT", "/twice/_mapping", mapping).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let nested = json!({"properties": {"past.title": {"type": "long"}}});
+    let (status, _) = call(&app, "PUT", "/twice/_mapping", nested).await;
+    assert_eq!(
+        status,
+        StatusCode::BAD_REQUEST,
+        "a real change is still refused"
+    );
 }

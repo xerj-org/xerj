@@ -30,6 +30,32 @@ function hasShareRecord() {
   try { return window.sessionStorage.getItem(SHARE_KEY) != null || window.sessionStorage.getItem(ENDED_KEY) != null; } catch { return false; }
 }
 
+/** Is this the code view's route? An empty one is: it is the home page. */
+const isCodeRoute = () => /^#?\/?$|^#\/code(\/|$)/.test(window.location.hash);
+
+/** The indices that hold code; [] when there are none or the engine predates
+ *  the endpoint, and then the console opens as it always has. */
+async function codeSources() {
+  try {
+    const r = await fetch('/_xerj-console/api/v1/code', { credentials: 'same-origin', headers: { accept: 'application/json' } });
+    const list = r.ok ? (await r.json())?.data?.sources : null;
+    return Array.isArray(list) ? list : [];
+  } catch { return []; }
+}
+
+/** The two pages do not share a DOM or a stylesheet: crossing over reloads. */
+async function bootCode(sources) {
+  window.addEventListener('hashchange', () => { if (!isCodeRoute()) window.location.reload(); });
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = 'assets/code.css';
+  await new Promise((done) => { css.onload = done; css.onerror = done; document.head.append(css); });
+  for (const l of document.querySelectorAll('link[href="assets/base.css"],link[href="assets/tokens.css"]')) l.remove();
+  document.getElementById('app').removeAttribute('aria-busy');
+  const { startCode } = await import('./code/app.js');
+  await startCode(sources);
+}
+
 async function bootOperator() {
   try {
     const r = await fetch('/_xerj-console/api/v1/me', {
@@ -53,6 +79,14 @@ async function bootOperator() {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const body = await r.json();
     window.__xerjConsoleMe = body && body.data ? body.data.user : null;
+
+    const code = await codeSources();
+    if (code.length && isCodeRoute()) return await bootCode(code).catch((e) => { console.error('[xerj-console code view]', e); window.location.hash = '#/corpus'; });
+    if (code.length) {
+      // `#/` stays the console's own home once it is open; Code is a link.
+      window.__xerjConsoleHasCode = true;
+      window.addEventListener('hashchange', () => { if (/^#\/code(\/|$)/.test(window.location.hash)) window.location.reload(); });
+    }
 
     // Pull /prefs + /views from the engine and seed localStorage BEFORE
     // app.js boots — app.js reads localStorage at module-load time.

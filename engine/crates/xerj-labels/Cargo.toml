@@ -1,0 +1,29 @@
+[package]
+name = "xerj-labels"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Label packs: layered knowledge about languages and products, applied to code while it is indexed"
+
+[dependencies]
+serde.workspace = true
+serde_json = { workspace = true, features = ["preserve_order"] }
+anyhow.workspace = true
+regex = "1"
+# Pack rules may use look-around, which `regex` refuses. Already in the lockfile.
+fancy-regex = "0.17"
+rayon.workspace = true
+tempfile.workspace = true
+# Shape hashes and substring scans of the C analyser. Both already in the lockfile.
+crc32fast = "1.5"
+memchr = "2"
+zstd.workspace = true
+sha2 = "0.10"
+# Correction dates in advisories, and compressed patches. All three are already in the lockfile.
+chrono.workspace = true
+flate2 = "1"
+lzma-rust2 = { version = "0.15", default-features = false, features = ["std", "xz"] }
+tree-sitter = { workspace = true }
+# Same grammar version as xerj-autoindex and xerj-engine: two versions would both define `tree_sitter_c`.
+tree-sitter-c = "0.23"

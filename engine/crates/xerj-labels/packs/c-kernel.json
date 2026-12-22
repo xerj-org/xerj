@@ -1,0 +1,38 @@
+{
+  "format": "xerj-label-pack/1",
+  "slug": "c-kernel",
+  "title": "C kernel",
+  "extends": ["c"],
+  "languages": ["c"],
+  "classes": {
+    "stack-alloc": null,
+    "command-exec": null,
+    "library-load": null,
+    "temp-file": null,
+    "weak-hash": null,
+    "privilege-change": null,
+    "user-copyin": {"label": "memory.copy.from-user", "cwe": ["CWE-787", "CWE-367"], "why": "Copies from a user address: length must fit the kernel buffer; the source can change between two reads; the return value must be checked."},
+    "user-copyin-str": {"label": "memory.copy.from-user.string", "cwe": ["CWE-170", "CWE-120"], "why": "Copies a user string: check the return for a fault or a string that was cut; on error the buffer may be unterminated."},
+    "user-copyout": {"label": "memory.copy.to-user", "cwe": ["CWE-200", "CWE-908"], "why": "Copies kernel memory to user: uninitialised bytes or structure padding leak; length must not exceed the object."},
+    "user-word": {"label": "memory.copy.user-word", "cwe": ["CWE-367", "CWE-252"], "why": "Reads or writes one value at a user address: a repeated fetch may see another value, and the return value reports a fault."},
+    "refcount-acquire": {"label": "lifetime.reference.acquire", "cwe": ["CWE-911", "CWE-416"], "why": "Takes a reference: safe only if the object is already held or locked."},
+    "refcount-release": {"label": "lifetime.reference.release", "cwe": ["CWE-911", "CWE-416"], "why": "Drops a reference: the object may be freed here, and the last-reference return value must be handled."},
+    "obj-ref": {"label": "lifetime.reference.object", "cwe": ["CWE-911", "CWE-416"], "why": "Object lookup or reference: pair with the release; the lookup may return a locked or held object."},
+    "priv-check": {"label": "privilege.check", "cwe": ["CWE-862", "CWE-863"], "why": "Privilege decision: check that the privilege is the right one, that it precedes the action, and that the result is used."},
+    "phys-map": {"label": "memory.map.physical", "cwe": ["CWE-119", "CWE-20"], "why": "Maps or accesses physical or kernel address space: address and size must be validated against permitted ranges."},
+    "dma-map": {"label": "memory.map.device", "cwe": ["CWE-119", "CWE-367"], "why": "DMA mapping: a device gets access to this memory; check bounds, sync, and whether the device can change data after validation."},
+    "packet-parse": {"label": "input.decode", "cwe": ["CWE-125", "CWE-20"], "why": "Decodes attacker-supplied wire data: check lengths, counts and the NULL or false result."},
+    "panic": {"label": "failure.panic", "cwe": ["CWE-617"], "why": "Kernel panic: a denial of service if input can drive the condition."},
+    "exec": {"label": "privilege.execute", "cwe": ["CWE-863", "CWE-426"], "why": "Replaces a process image, starts kernel code or loads a module: check credentials and the origin of the path."},
+    "weak-random": {"label": "crypto.weak-random", "cwe": ["CWE-338"], "why": "Not a cryptographic generator: do not use for keys, cookies or sequence numbers."}
+  },
+  "calls": [
+    {"name": "copyin", "class": "user-copyin", "user_arg": 0, "kernel_arg": 1, "len_arg": 2, "roles": ["copyin_len", "result_must_check", "sleeps", "taints_dst", "user_fetch"]},
+    {"name": "copyinstr", "class": "user-copyin-str", "user_arg": 0, "kernel_arg": 1, "len_arg": 2, "roles": ["result_must_check", "sleeps", "user_fetch"]},
+    {"name": "copyout", "class": "user-copyout", "src_arg": 0, "user_arg": 1, "len_arg": 2, "roles": ["copyout_src", "result_must_check", "sleeps"]},
+    {"name": "copyoutstr", "class": "user-copyout"},
+    {"name": "panic", "class": "panic", "roles": ["noreturn"]}
+  ],
+  "drop_calls": ["stpcpy", "wcscpy", "wcscat", "wcpcpy", "gets", "lstrcpyA", "lstrcpyW", "lstrcatA", "lstrcatW", "mempcpy", "CopyMemory", "RtlCopyMemory", "wmemcpy", "wmemmove", "scanf", "fscanf", "atoi", "atol", "atoll", "alloca", "_alloca", "__builtin_alloca", "system", "popen", "_popen", "_wsystem", "execl", "execlp", "execle", "execv", "execvp", "execvpe", "CreateProcessA", "CreateProcessW", "ShellExecuteA", "ShellExecuteW", "ShellExecuteExA", "ShellExecuteExW", "WinExec", "wordexp", "dlopen", "LoadLibraryA", "LoadLibraryW", "mktemp", "tmpnam", "tempnam", "MD5_Init", "SHA1_Init", "MD5Init", "SHA1Init", "setuid", "setgid", "seteuid", "setegid", "setreuid", "setregid", "setresuid", "setresgid", "setgroups", "initgroups", "chroot"],
+  "analysis": {"engine": {"check_classes": ["priv-check"], "extra_noreturn": ["BUG"], "taint": {"fetch_label": "copied from user"}}, "features": {"copyin_len_unchecked": {"check": "copy_len_unbounded", "cwe": "CWE-787", "description": "length of a copy from user memory is a parameter or structure field with no earlier bound in this function, the destination was not allocated here with that length, and the function is not a plain wrapper"}, "alloc_size_tainted": {"check": "alloc_size_tainted", "cwe": "CWE-789", "description": "allocation size comes from user or packet data in this function, with no earlier bound"}, "memcpy_len_tainted": {"check": "copy_len_tainted", "cwe": "CWE-787", "description": "length of a raw memory copy comes from user or packet data in this function, with no earlier bound"}, "index_tainted": {"check": "index_tainted", "cwe": "CWE-129", "description": "array subscript comes from user or packet data in this function, with no earlier bound"}, "signed_len_check": {"check": "signed_len", "cwe": "CWE-195", "description": "signed length from user or packet data has an upper bound but no visible negative check before use as a size"}, "malloc_nozero_copyout": {"check": "heap_unzeroed_export", "cwe": "CWE-908", "description": "heap memory that was not zeroed is copied out to the user with no visible full initialisation"}, "struct_stack_copyout_no_bzero": {"check": "stack_unzeroed_export", "cwe": "CWE-908", "description": "local struct is copied out to the user with no visible zeroing, initialiser, whole assignment or call that fills it; padding or unset fields may leak"}, "double_fetch": {"check": "double_fetch", "cwe": "CWE-367", "description": "the same user address is fetched twice on one path"}, "loop_user_bound": {"check": "loop_tainted_bound", "cwe": "CWE-834", "description": "loop limit comes from user or packet data in this function, with no earlier bound"}, "nowait_unchecked": {"check": "alloc_null_unchecked", "cwe": "CWE-476", "description": "allocation that may fail is dereferenced with no NULL test"}, "copy_return_ignored": {"check": "result_ignored", "cwe": "CWE-252", "description": "result of a user memory copy is discarded without a (void) cast"}}}
+}

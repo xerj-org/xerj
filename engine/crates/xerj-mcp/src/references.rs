@@ -25,6 +25,9 @@
 use std::collections::BTreeSet;
 
 use serde_json::{json, Value};
+use xerj_common::xccode::render::{
+    leane_no_line, leane_weak_line, render_answer, AnswerFormat, AnswerHit, AnswerOpts,
+};
 
 use crate::{engine_request, opt_u64, search_index, token_budget, tool_text, Ctx, Method};
 
@@ -49,15 +52,13 @@ pub(crate) fn spec() -> Value {
             "as a phrase, then scans each file's stored text for it with identifier ",
             "boundaries, case-sensitive. Comments and strings count; calls through an alias ",
             "do not; same-named symbols are not told apart. Lines that declare `symbol` ",
-            "(from the file's symbol catalogue) come back in `definitions`, not ",
-            "`references`. A mention inside a section of a long text file that the index ",
-            "stores without a line number comes back in `unlocated` (path, section, text; ",
-            "first 50, counted in `unlocated_total`), never with a guessed line. ",
-            "`total` counts every located reference line; `references` is the ",
-            "page `from`..`from+size`, sorted by path then line. `truncated: true` means more ",
-            "than 2000 matching files and the scan stopped. Indices that map neither `body` nor `text` are ",
+            "(from the file's symbol catalogue) are listed apart as `: def` (JSON: `definitions`). ",
+            "A mention inside a section of a long text file that the index ",
+            "stores without a line number is listed as `path#section`, first 50, never with a guessed line. ",
+            "Compact text, one entry per file, sorted by path then line; `format: \"json\"` ",
+            "returns the full object. The scan stops, and says so, after 2000 matching files. Indices that map neither `body` nor `text` are ",
             "skipped. Optional max_tokens trims the ",
-            "page from its end and says so in `budget`."
+            "page from its end and says where to go on."
         ),
         "inputSchema": {
             "type": "object",
@@ -72,6 +73,7 @@ pub(crate) fn spec() -> Value {
                     "description":"First reference of the page (0-based)."},
                 "size": {"type":"integer", "minimum":1, "maximum":500, "default":50,
                     "description":"References per page (1..=500, default 50)."},
+                "format": crate::answer::json_format_schema(),
                 "max_tokens": max_tokens_schema()
             },
             "required":["symbol"]
@@ -88,9 +90,9 @@ fn max_tokens_schema() -> Value {
         "minimum": token_budget::MIN_MAX_TOKENS,
         "default": token_budget::DEFAULT_JSON_MAX_TOKENS,
         "description": format!(
-            "Token budget for the successful JSON result. A token is counted as {}. References are \
-             dropped from the end of the page until it fits; `budget.trimmed` says how many \
-             and `next_from` continues there. Totals, definitions and unlocated counts are \
+            "Token budget for the successful result. A token is counted as {}. References are \
+             dropped from the end of the page until it fits; `next_from` continues there \
+             (JSON also counts them in `budget.trimmed`). Totals, definitions and unlocated counts are \
              kept. Minimum {}; when omitted the budget is {}.",
             token_budget::TOKENIZER_NAME,
             token_budget::MIN_MAX_TOKENS,
@@ -244,6 +246,150 @@ pub(crate) struct Scan {
     pub refs: Vec<Found>,
     pub defs: Vec<Found>,
     pub unlocated: Vec<Unlocated>,
+}
+
+/// One page of references, as the LEANE answer prints it.
+struct Page<'a> {
+    symbol: &'a str,
+    from: usize,
+    total: usize,
+    refs: &'a [&'a Found],
+    defs: &'a BTreeSet<Found>,
+    unlocated: &'a BTreeSet<Unlocated>,
+    truncated: bool,
+}
+
+/// Characters of one reference line on a LEANE page.
+const LEANE_LINE_CHARS: usize = 160;
+
+fn clip_line(text: &str) -> String {
+    let text = text.trim();
+    match text.char_indices().nth(LEANE_LINE_CHARS) {
+        Some((cut, _)) => format!("{}…", &text[..cut]),
+        None => text.to_string(),
+    }
+}
+
+/// The symbol a reference sits in.
+fn within(found: &Found) -> Option<&str> {
+    found.enclosing.as_ref().map(|(name, _, _)| name.as_str())
+}
+
+/// `found` (sorted by path) as one LEANE block per file: `ok path:12,40`,
+/// then each line with its enclosing symbol, numbered when the file has more
+/// than one.
+fn leane_blocks(found: &[&Found], kind: Option<&str>) -> String {
+    let hits: Vec<AnswerHit> = found
+        .chunk_by(|a, b| a.path == b.path)
+        .map(|rows| AnswerHit {
+            loc: format!("{}:{}", rows[0].path, rows[0].line),
+            path: rows[0].path.clone(),
+            has_line: true,
+            kind: match (kind, rows) {
+                (None, [one]) => within(one).map(|name| format!("in {name}")),
+                _ => kind.map(str::to_string),
+            },
+            more: rows[1..].iter().map(|r| format!(":{}", r.line)).collect(),
+            text: Some(match rows {
+                [one] => clip_line(&one.text),
+                many => many
+                    .iter()
+                    .map(|r| match within(r) {
+                        Some(name) => format!("{} in {name}: {}", r.line, clip_line(&r.text)),
+                        None => format!("{}: {}", r.line, clip_line(&r.text)),
+                    })
+                    .collect::<Vec<_>>()
+                    .join("\n"),
+            }),
+            ..AnswerHit::default()
+        })
+        .collect();
+    render_answer(
+        &hits,
+        &AnswerOpts {
+            format: AnswerFormat::LeanePassage,
+            snippet_chars: usize::MAX,
+            show_score: false,
+            more_hint: None,
+            max_lines: None,
+        },
+    )
+}
+
+/// The page as LEANE text (`tools/xerj-code/LEANE.md`): references per file,
+/// then the definitions, then mentions without a line. A page past `budget`
+/// loses references from its end, and the `mode` line says where to go on.
+fn leane(page: &Page, budget: Option<usize>) -> String {
+    if page.total == 0 && page.defs.is_empty() && page.unlocated.is_empty() {
+        return leane_no_line(page.symbol, "zero-hits");
+    }
+    let build = |refs: &[&Found]| {
+        let mut out = String::new();
+        if page.truncated {
+            out.push_str(&leane_weak_line(
+                "scan stopped at 2000 files, more references exist",
+                None,
+            ));
+        }
+        let next = page.from + refs.len();
+        if page.total == 0 {
+            out.push_str("mode 0 references outside the definition\n");
+        } else if next < page.total || page.from > 0 {
+            out.push_str(&format!(
+                "mode references {}-{next} of {}",
+                page.from + usize::from(!refs.is_empty()),
+                page.total
+            ));
+            if next < page.total {
+                out.push_str(&format!(", next_from={next}"));
+            }
+            out.push('\n');
+        }
+        out.push_str(&leane_blocks(refs, None));
+        out.push_str(&leane_blocks(
+            &page.defs.iter().collect::<Vec<_>>(),
+            Some("def"),
+        ));
+        let unlocated: Vec<AnswerHit> = page
+            .unlocated
+            .iter()
+            .take(MAX_UNLOCATED)
+            .map(|u| AnswerHit {
+                loc: format!("{}#{}", u.path, u.section),
+                path: u.path.clone(),
+                text: Some(clip_line(&u.text)),
+                ..AnswerHit::default()
+            })
+            .collect();
+        if page.unlocated.len() > unlocated.len() {
+            out.push_str(&format!(
+                "mode {} of {} mentions without a line number\n",
+                unlocated.len(),
+                page.unlocated.len()
+            ));
+        }
+        out.push_str(&render_answer(
+            &unlocated,
+            &AnswerOpts {
+                format: AnswerFormat::LeanePassage,
+                snippet_chars: usize::MAX,
+                show_score: false,
+                more_hint: None,
+                max_lines: None,
+            },
+        ));
+        out
+    };
+    let mut kept = page.refs.len();
+    let mut out = build(&page.refs[..kept]);
+    if let Some(max) = budget {
+        while kept > 0 && token_budget::count_tokens(&out) > max {
+            // A page far past the budget is not rebuilt once per reference.
+            kept -= (kept / 8).max(1);
+            out = build(&page.refs[..kept]);
+        }
+    }
+    out
 }
 
 /// Scan one hit's stored text.
@@ -447,9 +593,10 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
             return Err(format!("`size` must be an integer from 1 to {MAX_SIZE}"));
         }
         let budget = token_budget::opt_max_tokens(args)?;
-        Ok((symbol, index, from as usize, size as usize, budget))
+        let as_json = crate::answer::opt_json_format(args)? == Some(true);
+        Ok((symbol, index, from as usize, size as usize, budget, as_json))
     })();
-    let (symbol, index, from, size, budget) = match validated {
+    let (symbol, index, from, size, budget, as_json) = match validated {
         Ok(v) => v,
         Err(e) => return tool_text(e, true),
     };
@@ -532,6 +679,26 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
     }
     let truncated = (scanned as u64) < matched;
     let total = refs.len();
+    if !as_json {
+        let shown: Vec<&Found> = refs.iter().skip(from).take(size).collect();
+        let text = leane(
+            &Page {
+                symbol,
+                from,
+                total,
+                refs: &shown,
+                defs: &defs,
+                unlocated: &unlocated,
+                truncated,
+            },
+            budget,
+        );
+        let hint = crate::search_staleness(ctx, "xerj_references", args).await;
+        let stale = hint
+            .map(|h| xerj_autoindex::search::stale_leane_line(&h))
+            .unwrap_or_default();
+        return tool_text(format!("{stale}{text}"), false);
+    }
     let mut page: Vec<Value> = refs
         .iter()
         .skip(from)
@@ -589,6 +756,55 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_leane_page_groups_by_file_and_says_where_to_go_on() {
+        let found = |path: &str, line, text: &str| Found {
+            path: path.into(),
+            line,
+            text: text.into(),
+            enclosing: None,
+        };
+        let refs = [
+            found("src/a.rs", 3, "  use b::flush;"),
+            found("src/a.rs", 9, "flush(1);"),
+            Found {
+                enclosing: Some(("run".into(), "fn".into(), 2)),
+                ..found("src/c.rs", 4, "flush(2);")
+            },
+        ];
+        let refs: Vec<&Found> = refs.iter().collect();
+        let defs = BTreeSet::from([found("src/b.rs", 1, "pub fn flush(n: u8) {")]);
+        let none = BTreeSet::new();
+        let page = |total, refs| Page {
+            symbol: "flush",
+            from: 0,
+            total,
+            refs,
+            defs: &defs,
+            unlocated: &none,
+            truncated: false,
+        };
+        let whole = leane(&page(3, &refs), None);
+        assert_eq!(xerj_common::xccode::render::leane_check(&whole), Ok(()));
+        for want in [
+            "ok a.rs:3,9\n 3: use b::flush;\n 9: flush(1);\n",
+            "ok c.rs:4 : in run\n flush(2);\n",
+            " : def\n pub fn flush(n: u8) {\n",
+        ] {
+            assert!(whole.contains(want), "{want:?} in {whole}");
+        }
+        assert!(!whole.contains("mode "), "{whole}");
+        assert!(leane(&page(8, &refs), None).contains("mode references 1-3 of 8, next_from=3\n"));
+        let cut = leane(&page(3, &refs), Some(25));
+        assert!(cut.contains("next_from="), "{cut}");
+        assert!(cut.contains(" : def\n"), "{cut}");
+        let empty = Page {
+            defs: &BTreeSet::new(),
+            ..page(0, &[])
+        };
+        assert_eq!(leane(&empty, None), "no \"flush\" : zero-hits\n");
+    }
 
     #[test]
     fn identifier_boundaries_are_respected() {

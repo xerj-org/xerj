@@ -159,17 +159,20 @@ async fn count_does_not_overreport_an_analyzed_token_on_a_text_field() {
     assert_agrees(&app, json!({"term": {"title": "quick"}}), "analyzed token").await;
 }
 
-/// The spelling that does match keeps working: no undercount in exchange.
+/// `term` never analyses its value (#3320), so the original spelling misses the
+/// lower-cased token, the token itself matches, and `match` finds either.
 #[tokio::test]
-async fn count_still_agrees_on_the_exact_text_term() {
+async fn count_follows_the_analyzed_token_of_a_text_field() {
     let (app, _dir) = seeded().await;
-    let query = json!({"term": {"title": "TestSegmentReader.java"}});
-    assert_agrees(&app, query.clone(), "exact spelling").await;
-    let (_, body) = json_req(&app, "POST", "/files/_count", json!({ "query": query })).await;
-    assert_eq!(
-        body["count"], 1,
-        "exact-spelling term must still count its document: {body}"
-    );
+    for (query, expected) in [
+        (json!({"term": {"title": "TestSegmentReader.java"}}), 0),
+        (json!({"term": {"title": "testsegmentreader.java"}}), 1),
+        (json!({"match": {"title": "TestSegmentReader.java"}}), 1),
+    ] {
+        assert_agrees(&app, query.clone(), "token of a text field").await;
+        let (_, body) = json_req(&app, "POST", "/files/_count", json!({ "query": query })).await;
+        assert_eq!(body["count"], expected, "{query}: {body}");
+    }
 }
 
 /// A `keyword` field has doc-values and never took the FTS fallback; it must

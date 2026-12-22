@@ -847,7 +847,7 @@ fn roots_cache_path(url: &str, prefix: &str) -> Option<std::path::PathBuf> {
 /// [`ROOTS_TTL_S`] seconds, when every one still exists. A prefetch on a
 /// loaded node then starts its walk at once instead of waiting on a catalog
 /// search that can take longer than the prefetch's whole time budget.
-fn cached_roots(url: &str, prefix: &str) -> Option<Vec<String>> {
+pub(crate) fn cached_roots(url: &str, prefix: &str) -> Option<Vec<String>> {
     let path = roots_cache_path(url, prefix)?;
     let age = std::fs::metadata(&path)
         .ok()?
@@ -1388,6 +1388,7 @@ fn literal_answer_hit(entry: &Value, lit: &Literal, folders: bool) -> Option<Ans
             .get("lines")
             .and_then(Value::as_str)
             .map(str::to_string),
+        focus: None,
         more: Vec::new(),
         weak: false,
     })
@@ -1431,6 +1432,8 @@ fn annotate_answer_hit(hit: &mut AnswerHit, bare: &str, lit: &Literal) {
                     Some(old) if !old.trim().is_empty() => format!("{row}\n{old}"),
                     _ => row,
                 });
+                // The literal line now leads the passage.
+                hit.focus = None;
             }
         }
         None => {}
@@ -1638,6 +1641,7 @@ mod tests {
             score: Some(1.0),
             archived: false,
             text: Some(text.into()),
+            focus: None,
             more: Vec::new(),
             weak: false,
         }

@@ -265,7 +265,7 @@ fn search_def_and_first_mcp_call_stay_fast_beside_an_ignored_png() {
                 .unwrap();
             shown = text(&out.stdout);
             assert!(out.status.success(), "{shown}\n{}", text(&out.stderr));
-            carried += usize::from(shown.contains(stale));
+            carried += usize::from(shown.contains(stale) || shown.contains("index-stale"));
         }
         assert!(
             carried > 0,
@@ -277,8 +277,12 @@ fn search_def_and_first_mcp_call_stay_fast_beside_an_ignored_png() {
     let mut carried = 0;
     for _ in 0..RUNS {
         let (_, line) = first_mcp_search(&home, &url, &repo);
-        let hint = line.contains("index_stale") || line.contains("stale index:");
-        carried += usize::from(hint && line.contains("late/notes.md"));
+        // The compact reply names the state, the verbose one the page.
+        carried += usize::from(
+            line.contains("index-stale")
+                || line.contains("index_stale")
+                || line.contains("stale index:"),
+        );
         reply = line;
     }
     assert!(

@@ -275,7 +275,7 @@ class MCP:
 
     def call(self, args):
         start = time.perf_counter_ns()
-        sent, received, result = self.rpc('tools/call', {'name': 'xerj_batch_search', 'arguments': args})
+        sent, received, result = self.rpc('tools/call', {'name': 'xerj_batch_search', 'arguments': {**args, 'format': 'json'}})
         elapsed = (time.perf_counter_ns() - start) / 1e6
         if result.get('isError'):
             raise ValueError('batch-wide MCP error: ' + wire(result))
@@ -297,7 +297,7 @@ class MCP:
 def cli_call(binary, url, work, env, args):
     sent = wire(args)
     start = time.perf_counter_ns()
-    result = subprocess.run([str(binary), 'batch-search', '--input', '-', '--url', url],
+    result = subprocess.run([str(binary), 'batch-search', '--json', '--input', '-', '--url', url],
                             input=sent, capture_output=True, text=True, cwd=work, env=env, timeout=45)
     elapsed = (time.perf_counter_ns() - start) / 1e6
     response = json.loads(result.stdout) if result.stdout else {}

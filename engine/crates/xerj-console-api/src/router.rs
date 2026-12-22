@@ -31,8 +31,8 @@ use axum::{
 };
 
 use crate::{
-    auth, cluster, dashboards, data_sources, graph, knowledge, prefs, spa, state::ConsoleState,
-    views,
+    auth, cluster, code, dashboards, data_sources, graph, knowledge, prefs, spa,
+    state::ConsoleState, views,
 };
 
 /// Build the full Xerj Console router. Mount at the root of an axum Router
@@ -156,6 +156,17 @@ pub fn xerj_console_router(state: ConsoleState) -> Router {
         // finishes: how large, which data, what can I do now. See
         // src/knowledge.rs.
         .route("/_xerj-console/api/v1/knowledge", get(knowledge::knowledge))
+        // ── API: the code view (session-authorized) ─
+        // Indexed source as a call graph. See src/code.rs.
+        .route("/_xerj-console/api/v1/code", get(code::sources))
+        .route("/_xerj-console/api/v1/code/:index/map", get(code::map))
+        .route("/_xerj-console/api/v1/code/:index/list", get(code::list))
+        .route("/_xerj-console/api/v1/code/:index/file", get(code::file))
+        .route(
+            "/_xerj-console/api/v1/code/:index/function",
+            get(code::function),
+        )
+        .route("/_xerj-console/api/v1/code/:index/find", get(code::find))
         // ── API: Second-Brain graph reads (session-authorized, issue #936) ─
         // The data plane's /_graph/* routes stay credential-only; these are
         // the console's own role-gated read paths over the same engine
@@ -209,6 +220,12 @@ pub fn known_routes() -> &'static [&'static str] {
         "/_xerj-console/api/v1/data-sources/connections/:id/indices/:name/fields",
         "/_xerj-console/api/v1/data-sources/connections/:id/indices/:name/search",
         "/_xerj-console/api/v1/knowledge",
+        "/_xerj-console/api/v1/code",
+        "/_xerj-console/api/v1/code/:index/map",
+        "/_xerj-console/api/v1/code/:index/list",
+        "/_xerj-console/api/v1/code/:index/file",
+        "/_xerj-console/api/v1/code/:index/function",
+        "/_xerj-console/api/v1/code/:index/find",
         "/_xerj-console/api/v1/graph/brains",
         "/_xerj-console/api/v1/graph/:brain/ego",
         "/_xerj-console/api/v1/graph/:brain/overview",
