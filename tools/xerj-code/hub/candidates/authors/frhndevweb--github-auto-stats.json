@@ -8,15 +8,15 @@
   {
    "repo": "github-auto-stats",
    "url": "https://github.com/frhndevweb/github-auto-stats",
-   "sha": "25db3e16c3408d23dd864866c23afa664eb8c94f",
-   "licence": "author's permission (LICENSE at pin 25db3e16c340: NONE; repository: none)",
+   "sha": "979a4c5308b405bbb2be51394cc8bf8576e87105",
+   "licence": "author's permission (LICENSE at pin 979a4c5308b4: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-16T00:56Z",
     "consent_receipt": "862ee2c410a4",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-16T00:56Z (receipt 862ee2c410a4); pinned to the default-branch head. LICENSE at pin 25db3e16c340: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-16T00:56Z (receipt 862ee2c410a4); pinned to the default-branch head. LICENSE at pin 979a4c5308b4: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]

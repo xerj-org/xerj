@@ -8,15 +8,15 @@
   {
    "repo": "repo-nexus",
    "url": "https://github.com/unoxen/repo-nexus",
-   "sha": "c163af6229b79b7a6d6e550133b693f33bb3bb46",
-   "licence": "Apache-2.0 (LICENSE file at pin c163af6229b7, GitHub licence API 2026-12-20)",
+   "sha": "29ff886af336a16b6c729f45021058097ddfbe11",
+   "licence": "Apache-2.0 (LICENSE file at pin 29ff886af336, GitHub licence API 2026-12-22)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-13T06:44Z",
     "consent_receipt": "6746b9d4e482",
-    "note": "Inclusion consented by the commit author by email at 2026-10-13T06:44Z (receipt 6746b9d4e482); selected commit c163af6229b7: \"fix: cleanly deactivate disabled plugins and gate AGENTS.md routing\". LICENSE file at pin c163af6229b7 detected as Apache-2.0 by the GitHub licence API on 2026-12-20; used under that licence with attribution. Pinned to head c163af6229b7 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-13T06:44Z (receipt 6746b9d4e482); selected commit 29ff886af336: \"fix: cleanly deactivate disabled plugins and gate AGENTS.md routing\". LICENSE file at pin 29ff886af336 detected as Apache-2.0 by the GitHub licence API on 2026-12-22; used under that licence with attribution. Pinned to head 29ff886af336 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

@@ -1,9 +1,9 @@
 {
- "corpus": "deepnar--ice",
+ "corpus": "deepnar--ice-research",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on fastapi, information-retrieval, knowledge-graph queries this for how Deepnar/ice implements it: ICE, a local-first memory layer for any OpenAI-compatible model, and LSREP, a test that replays long real conversations and re-asks each que (selected work: tests, experiments, scripts)",
+ "domain": "an agent working on fastapi, information-retrieval, knowledge-graph queries this for how Deepnar/ice-research implements it: ICE, a local-first memory layer for any OpenAI-compatible model, and LSREP, a test that replays long real conversations and re-asks each que (selected work: tests, experiments, scripts)",
  "repos": [
   {
    "repo": "ice",
