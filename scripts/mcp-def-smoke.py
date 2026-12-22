@@ -89,7 +89,9 @@ def main():
                 assert reply["result"]["isError"] is False, reply
                 mcp = json.loads(reply["result"]["content"][0]["text"])
                 assert len(requests) == 2 and requests[0] == requests[1], requests
-                assert len(catalog_reads) == 2, catalog_reads
+                # One staleness read each, plus the root lookup that checks
+                # local hits on disk (#3818).
+                assert len(catalog_reads) == 3, catalog_reads
                 assert requests[0][0] == "/project-*/_search", requests
                 assert cli == mcp, (cli, mcp)
                 assert [h["_id"] for h in mcp["hits"]["hits"]] == ["real", "alias"], mcp

@@ -5493,11 +5493,17 @@ mod tests {
         // the refusal must be the certificate, not a connect or I/O error.
         let debug = format!("{error:?}");
         assert!(
-            debug.contains("UnknownIssuer"),
+            refused_for_its_certificate(&debug),
             "a non-loopback client must refuse the self-signed certificate, got: {debug}"
         );
 
         server.join().unwrap();
+    }
+
+    /// rustls says `UnknownIssuer`. A `--workspace` build also links
+    /// native-tls through another crate, and OpenSSL words it differently.
+    fn refused_for_its_certificate(debug: &str) -> bool {
+        debug.contains("UnknownIssuer") || debug.contains("self-signed certificate")
     }
 
     /// The `--ca-cert` escape hatch, against the same self-signed server:
@@ -5535,7 +5541,7 @@ mod tests {
                 .unwrap_err()
         );
         assert!(
-            debug.contains("UnknownIssuer"),
+            refused_for_its_certificate(&debug),
             "without the CA cert the handshake must still fail on the issuer, got: {debug}"
         );
 
