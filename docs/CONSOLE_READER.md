@@ -10,10 +10,51 @@ Source: `xerj-ux/src/` (a buildless SPA, embedded into the binary by
 `engine/crates/xerj-console-api/build.rs`). A recorded end-to-end run against a
 real node is in [`docs/usecases/console-reader/`](./usecases/console-reader/README.md).
 
+When the engine holds indexed code, the console opens on the
+[code view](#code-view) instead of the corpus home. Every other page is behind
+its **Console** link.
+
+## Code view
+
+`#/code` draws indexed source as a graph: folders hold files, files hold
+functions, and yellow marks what the selected tab ranks.
+
+| Tab | What it ranks |
+|---|---|
+| Dangerous | Functions that call something on the list in [`code-sinks.json`](../engine/crates/xerj-console-api/rules/code-sinks.json), by kind |
+| Most called | Functions by number of callers |
+| Longest | Functions by lines |
+| Past bugs | Functions that resemble code a security advisory fixed. Only for a corpus loaded by [`tools/sast`](../tools/sast/README.md) |
+
+Clicking a function shows its callers, its calls with the dangerous ones first,
+and its code. Clicking a dangerous call opens the code at that line with the
+reason. `/` searches names, files, dangerous calls and the code itself.
+
+A source is any index `xerj autoindex` wrote functions to, or a `<name>-func`
+index from `tools/sast`. With several, the header has a picker.
+
+Limits:
+
+- **Calls join by name.** The index stores the bare name at a call site, not
+  the function it resolves to. The page says when several functions share a
+  name. "Most called" and the lines between folders use only names defined
+  once.
+- **A dangerous call is a prompt to look, not a finding.** Names that are
+  usually harmless (`run`, `exec` on a JavaScript regular expression) are left
+  out, so some dangerous calls are not marked.
+- The first visit after indexing reads the whole index, and the page shows its
+  progress. The result stays in memory for the two most recent sources. While
+  an index is being written, the page can be 30 seconds or more behind.
+- At most one million functions are read. The heading says so when a source has
+  more.
+- Guests of a shared link do not get this view.
+
+Server: `engine/crates/xerj-console-api/src/code.rs`. Page: `xerj-ux/src/code/`.
+
 ## Corpus home
 
-The console's landing route (an empty hash, or `#/corpus`) answers "what is
-indexed on this engine?".
+The console's landing route when no code is indexed (`#/corpus` always opens it)
+answers "what is indexed on this engine?".
 
 - One card per dataset recorded in the `autoindex-catalog` index — the
   `doc_kind: "dataset"` documents `xerj autoindex` / `xerj brain` write
