@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on arm64, compiler, interpreter queries this for how tarolling/stone implements it: stone: A statically typed, (selected work: src/codegen, src, tests)",
+ "domain": "an agent working on arm64, compiler, interpreter queries this for how tarolling/stone implements it: stone: A statically typed, Python-like language (selected work: src/codegen, src, tests)",
  "repos": [
   {
    "repo": "stone",
