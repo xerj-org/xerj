@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on appetize-alternative, android, ios queries this for how jo-duchan/tapflow implements it: Self-hosted iOS & Android simulator streaming for the whole team (selected work: packages/flow-runner, packages/mcp-server)",
+ "domain": "an agent working on appetize-alternative, android, ios queries this for how jo-duchan/tapflow implements it: Open-source, self-hosted iOS and Android app testing for the whole team, on your own Macs. Manual testing in the browser, AI agent testing t (selected work: packages/flow-runner, packages/mcp-server)",
  "repos": [
   {
    "repo": "tapflow",

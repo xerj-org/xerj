@@ -8,15 +8,15 @@
   {
    "repo": "kalion",
    "url": "https://github.com/kalel1500/kalion",
-   "sha": "0793e65d99724b83fb62b92d75989b49f30547c2",
-   "licence": "MPL-2.0 (LICENSE file at pin 0793e65d9972, GitHub licence API 2026-12-22)",
+   "sha": "0a8b32556c0fa68e0b2a4d5c8c49a04368fd045c",
+   "licence": "MPL-2.0 (LICENSE file at pin 0a8b32556c0f, GitHub licence API 2026-12-22)",
    "review": {
     "spdx": "MPL-2.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-03T17:21Z",
     "consent_receipt": "2582d5fd4a39",
-    "note": "Inclusion consented by the commit author by email at 2026-11-03T17:21Z (receipt 2582d5fd4a39); selected commit 0793e65d9972: \"collections: tipos de retorno nativos, alineaci\u00f3n con Laravel en diff\u2026\". LICENSE file at pin 0793e65d9972 detected as MPL-2.0 by the GitHub licence API on 2026-12-22; used under that licence with attribution. Pinned to head 0793e65d9972 (contains the selected commit): the LICENSE at the selected commit was GPL-3.0."
+    "note": "Inclusion consented by the commit author by email at 2026-11-03T17:21Z (receipt 2582d5fd4a39); selected commit 0a8b32556c0f: \"collections: tipos de retorno nativos, alineaci\u00f3n con Laravel en diff\u2026\". LICENSE file at pin 0a8b32556c0f detected as MPL-2.0 by the GitHub licence API on 2026-12-22; used under that licence with attribution. Pinned to head 0a8b32556c0f (contains the selected commit): the LICENSE at the selected commit was GPL-3.0."
    }
   }
  ]

@@ -2,8 +2,8 @@
  "corpus": "qboard-public--ttnumpy",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how QBoard-public/ttnumpy implements it: QBoard-public/ttnumpy (Python) (selected work: examples, ttnumpy, the project root)",
+ "shelf": "NET",
+ "domain": "an agent working on low-rank-approximation, low-rank-approximation-techiques, low-rank-approximations queries this for how QBoard-public/ttnumpy implements it: Tensor-train toolbox for numerical linear algebra (selected work: examples, ttnumpy, the project root)",
  "repos": [
   {
    "repo": "ttnumpy",

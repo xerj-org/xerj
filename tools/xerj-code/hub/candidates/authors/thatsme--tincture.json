@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "CRYPTO",
- "domain": "an agent working on acroform, beam, elixir queries this for how thatsme/tincture implements it: Typographic-quality PDF generation for Elixir. Zero dependencies \u2014 no Chrome, no wkhtmltopdf. TeX hyphenation, Knuth-Plass line breaking, Tr (selected work: lib/tincture, lib)",
+ "domain": "an agent working on acroform, elixir, erlang queries this for how thatsme/tincture implements it: PDF generation for Elixir with no runtime dependencies: Factur-X / ZUGFeRD electronic invoices, PDF/A and PDF/UA checked with veraPDF in CI, (selected work: lib/tincture, lib)",
  "repos": [
   {
    "repo": "tincture",
