@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XERJ · FreeBSD kernel security map</title>
+<meta name="description" content="The FreeBSD kernel as a graph: 157,194 functions, their dangerous calls, and the code that resembles bugs past security advisories fixed. For people and AI agents.">
+<link rel="canonical" href="https://freebsd.xerj.org/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230b0b0d'/><text x='50' y='68' font-size='60' font-family='Big Shoulders Display,sans-serif' font-weight='900' fill='%23ffc400' text-anchor='middle'>X</text></svg>">
+<script>try{var t=localStorage.getItem("xerj.theme");if(t==="day"||t==="night")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css"><link rel="alternate" type="text/plain" title="For AI agents" href="/llms.txt">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="https://xerj.org/">XERJ</a>
+  <a class="here" href="#/">FreeBSD kernel</a>
+  <form id="search" role="search">
+    <input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" aria-label="Search functions, files, dangerous calls and advisories" placeholder="Search a function, file, dangerous call or advisory" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <kbd aria-hidden="true">/</kbd>
+    <div id="hits" role="listbox" aria-label="Results" hidden></div>
+  </form>
+  <button id="agents-open" class="nav" type="button">For AI agents</button>
+  <a class="nav wide" href="https://github.com/xerj-org/xerj/tree/main/tools/sast">Build it yourself</a>
+  <button id="theme" class="nav" type="button">Night</button>
+</header>
+<main>
+  <section id="rail" aria-label="What to look at">
+    <h1><span id="h-n">157,194</span> functions. <span id="h-m">316</span> resemble a bug FreeBSD already fixed.</h1>
+    <div class="tabs" role="tablist" aria-label="Show">
+      <button role="tab" data-lens="past">Past bugs</button><button role="tab" data-lens="calls">Dangerous calls</button><button role="tab" data-lens="risk">Risk patterns</button>
+    </div>
+    <label class="pick"><span id="pick-l">Bug class</span><select id="cls"></select></label>
+    <p id="why"></p>
+    <p id="scope" hidden></p>
+    <div id="list"></div>
+  </section>
+  <section id="stage" aria-label="Source graph">
+    <nav id="crumbs" aria-label="Location"></nav>
+    <canvas id="map" tabindex="0" aria-label="Map of the kernel source. Arrow keys pan, plus and minus zoom. The list beside it holds the same functions."></canvas>
+    <div id="ego" hidden></div>
+    <p id="legend"></p>
+    <div id="zoom"><button type="button" data-z="1.6" aria-label="Zoom in">+</button><button type="button" data-z="0.625" aria-label="Zoom out">−</button><button type="button" data-z="0">Fit</button></div>
+    <div id="tip" hidden></div>
+  </section>
+  <section id="panel" aria-label="Details" hidden></section>
+</main>
+<nav id="dock" aria-label="Views"><button data-dock="rail">List</button><button data-dock="stage">Graph</button><button data-dock="panel">Details</button></nav>
+<dialog id="agents" aria-labelledby="ag-h">
+  <h2 id="ag-h">Give it to your AI agent</h2>
+  <p>No key needed. The agent gets the same functions, call sites and advisories as this page.</p>
+  <h3>Claude Code</h3><pre>claude mcp add --transport http freebsd https://freebsd.xerj.org/mcp</pre>
+  <h3>Any MCP client</h3><pre>https://freebsd.xerj.org/mcp</pre>
+  <h3>Plain HTTP</h3><pre>curl 'https://freebsd.xerj.org/api/next?class=use-after-free'
+curl https://freebsd.xerj.org/api/func/sys_ptrace</pre>
+  <p>Results are leads from syntactic heuristics, not confirmed vulnerabilities. Report a real one privately to <a href="https://www.freebsd.org/security/">the FreeBSD Security Team</a>. Source files keep their own licences. Not affiliated with the FreeBSD Project. Full reference: <a href="/llms.txt">llms.txt</a>.</p>
+  <button type="button" class="go" id="agents-close">Close</button>
+</dialog>
+</body></html>

@@ -1,0 +1,19 @@
+# FreeBSD kernel security review index
+
+> Every C function in FreeBSD's sys/ with its code, syntax tree, dangerous calls and callers, matched against the functions fixed by past FreeBSD security advisories. Results are candidates for review from syntactic heuristics, not confirmed vulnerabilities.
+
+MCP (Streamable HTTP, no key): https://freebsd.xerj.org/mcp
+Plain text over GET (add format=json for JSON):
+
+- /api/stats : source commit, counts, valid classes, features, entry kinds, subsystems
+- /api/next?class=use-after-free&subsystem=kern&entry=syscall&k=25 : ranked review queue
+- /api/func/NAME?path=sys/kern : code, dangerous calls, callers, past fixes, similar past bugs
+- /api/ast/NAME : syntax tree
+- /api/sinks?callee=copyin&subsystem=netinet : dangerous call sites (or class=)
+- /api/feature/NAME?subsystem=dev/usb : functions with a risk feature (or ?entry=ioctl)
+- /api/bug/SA-26:103 : advisory, fix diffs, current code that resembles the old version
+- /api/search?q=ptrace+signal : keyword search
+
+Suggested loop: next, then func for each hit, then bug for the advisory it resembles; check whether the missing guard is really needed.
+For bulk use, build the same database locally instead: https://github.com/xerj-org/xerj/tree/main/tools/sast
+Report a real vulnerability privately to secteam@FreeBSD.org.
