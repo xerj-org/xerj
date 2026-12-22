@@ -8,15 +8,15 @@
   {
    "repo": "agnostic-planning-skills",
    "url": "https://github.com/igmarin/agnostic-planning-skills",
-   "sha": "cb3f026163cae5da3e39c78301944c057fa89648",
-   "licence": "MIT (LICENSE file at pin cb3f026163ca, GitHub licence API 2026-12-21)",
+   "sha": "ef4c846a48ac3e895bf5972aa9a5255dd2e00eb6",
+   "licence": "MIT (LICENSE file at pin ef4c846a48ac, GitHub licence API 2026-12-22)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:01Z",
     "consent_receipt": "88dff74973d8",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:01Z (receipt 88dff74973d8); pinned to the default-branch head. LICENSE file at pin cb3f026163ca detected as MIT by the GitHub licence API on 2026-12-21; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:01Z (receipt 88dff74973d8); pinned to the default-branch head. LICENSE file at pin ef4c846a48ac detected as MIT by the GitHub licence API on 2026-12-22; used under that licence with attribution."
    }
   }
  ]
