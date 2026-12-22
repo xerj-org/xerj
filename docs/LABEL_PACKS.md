@@ -67,6 +67,10 @@ language; ties go to the pack with more layers. So one repository can use `freeb
 
 `auto` finds a product by its marker files at any depth, then falls back to the language layer.
 
+Index the top folder of a source tree, not a folder inside it. Started on `freebsd-src/sys`, `auto` does not recognise
+FreeBSD and uses the general C layer. Naming `freebsd-kernel` there works, but reports more resemblances than the same
+code indexed from the top (596 against 190 on `kern`, `netinet` and `sys`).
+
 ## Layer file
 
 ```json

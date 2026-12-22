@@ -29,6 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is checked against a hash in the binary. Off by default. `xerj hub labels` lists, checks, builds and exports packs.
   Labels are places to look, never confirmed vulnerabilities. See `docs/LABEL_PACKS.md`.
 
+- Known limit: point `--label-pack auto` at the top folder of a source tree. Started inside FreeBSD's `sys/` it uses
+  the general C layer.
+
 - Call sites are now recorded for PHP, Ruby and C# functions too.
 
 - **`xerj search` ranks like MCP `xerj_search`.** The default output now adds the vector leg for questions, when the
