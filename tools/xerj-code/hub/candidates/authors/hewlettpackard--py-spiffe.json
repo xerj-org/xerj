@@ -2,8 +2,8 @@
  "corpus": "hewlettpackard--py-spiffe",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how HewlettPackard/py-spiffe implements it: Python library for SPIFFE support (selected work: spiffe)",
+ "shelf": "CRYPTO",
+ "domain": "an agent working on authentication, jwt, mtls queries this for how HewlettPackard/py-spiffe implements it: Python packages for SPIFFE workload identity: Workload API client, X.509-SVIDs and JWT-SVIDs, and experimental mutual TLS (mTLS) support (selected work: spiffe)",
  "repos": [
   {
    "repo": "py-spiffe",

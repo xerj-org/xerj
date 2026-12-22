@@ -8,15 +8,15 @@
   {
    "repo": "flutter_classic_bluetooth",
    "url": "https://github.com/almasumdev/flutter_classic_bluetooth",
-   "sha": "8bf2dbe25738312fc8c88e9548f85dde9b9884f9",
-   "licence": "MIT (LICENSE file at pin 8bf2dbe25738, GitHub licence API 2026-12-04)",
+   "sha": "47e639608ff9feb449f83a06642658930f56c4d9",
+   "licence": "MIT (LICENSE file at pin 47e639608ff9, GitHub licence API 2026-12-22)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T21:30Z",
     "consent_receipt": "e4a74d2e4770",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T21:30Z (receipt e4a74d2e4770); pinned to the default-branch head. LICENSE file at pin 8bf2dbe25738 detected as MIT by the GitHub licence API on 2026-12-04; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T21:30Z (receipt e4a74d2e4770); pinned to the default-branch head. LICENSE file at pin 47e639608ff9 detected as MIT by the GitHub licence API on 2026-12-22; used under that licence with attribution."
    }
   }
  ]

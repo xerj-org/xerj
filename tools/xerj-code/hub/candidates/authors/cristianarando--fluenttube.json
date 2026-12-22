@@ -1,0 +1,23 @@
+{
+ "corpus": "cristianarando--fluenttube",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on british-english, english-learning, fastapi queries this for how cristianarando/fluenttube implements it: Local-first English dictation, shadowing, and British phonetics lab powered by on-device Faster-Whisper ASR, Praat acoustic analysis, React,",
+ "repos": [
+  {
+   "repo": "fluenttube",
+   "url": "https://github.com/cristianarando/fluenttube",
+   "sha": "2f708615828c3e8c0c10fcaa06961f7eb9653655",
+   "licence": "author's permission (LICENSE at pin 2f708615828c: NONE; repository: none)",
+   "review": {
+    "spdx": "NONE",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-22T20:17Z",
+    "consent_receipt": "e2fb22a66ea8",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-22T20:17Z (receipt e2fb22a66ea8); pinned to the default-branch head. LICENSE at pin 2f708615828c: NONE (repository: none); used with the author's permission, with attribution."
+   }
+  }
+ ]
+}
