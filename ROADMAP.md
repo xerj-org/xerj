@@ -432,9 +432,7 @@ drops an "or"), [#3021](https://github.com/xerj-org/xerj/issues/3021)
 [#3277](https://github.com/xerj-org/xerj/issues/3277) (the automatic memory
 cap is below what the model needs on small machines). The fourth is
 [#4078](https://github.com/xerj-org/xerj/issues/4078): the rc.107 Linux
-x86_64 files need AVX2 and glibc 2.43. [#1122](https://github.com/xerj-org/xerj/issues/1122)
-and [#1170](https://github.com/xerj-org/xerj/issues/1170), carried here for
-many releases, were closed on 2026-12-13.
+x86_64 files need AVX2 and glibc 2.43.
 **Closed inside the rc.99 window and recorded in the CHANGELOG, not
 carried here:** #1110 (an unreadable corpus source fails the build
 instead of pruning, PR
