@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how dorimommy/Studio.lab implements it: Studio.lab adds response recovery, chat memory management, and workspace controls for long-context workflows. Response Recovery keeps availa (selected work: modules, the project root)",
+ "domain": "an agent working on TypeScript queries this for how dorimommy/Studio.lab implements it: Studio.lab adds response recovery, chat memory management, and workspace controls for long-context workflows. Response Recovery keeps availa (selected work: modules, the project root)",
  "repos": [
   {
    "repo": "Studio.lab",

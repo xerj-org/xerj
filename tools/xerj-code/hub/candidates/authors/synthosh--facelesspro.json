@@ -1,9 +1,9 @@
 {
- "corpus": "sant-0--facelesspro",
+ "corpus": "synthosh--facelesspro",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, ffmpeg, hono queries this for how sanT-0/facelesspro implements it: Self-hostable AI faceless-video studio: script (or voiceover) \u2192 scenes \u2192 narration \u2192 illustrated stills in a style cloned from a reference v (selected work: apps/worker, samples, packages/contracts)",
+ "domain": "an agent working on ai, ffmpeg, hono queries this for how synthosh/facelesspro implements it: Self-hostable AI faceless-video studio: script (or voiceover) \u2192 scenes \u2192 narration \u2192 illustrated stills in a style cloned from a reference v (selected work: apps/worker, samples, packages/contracts)",
  "repos": [
   {
    "repo": "facelesspro",
