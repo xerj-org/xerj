@@ -13,6 +13,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Component, Path};
+use std::sync::OnceLock;
 
 /// Lines in a window.
 const WINDOW: usize = 7;
@@ -294,31 +295,32 @@ pub(crate) fn page(
         .enumerate()
         .map(|(i, w)| (w.as_str(), i))
         .collect();
-    let files: Vec<Loaded> = std::thread::scope(|s| {
-        let jobs: Vec<_> = ranked
-            .iter()
-            .filter(|r| !is_data(&r.path))
-            .enumerate()
-            .map(|(rank, r)| {
-                let stems = &stems;
-                (
-                    rank,
-                    r,
-                    s.spawn(move || read(roots, &r.path).map(|t| load(rank, &t, stems))),
-                )
+    let wanted: Vec<&Ranked> = ranked.iter().filter(|r| !is_data(&r.path)).collect();
+    let slots: Vec<OnceLock<Loaded>> = wanted.iter().map(|_| OnceLock::new()).collect();
+    let fill = |rank: usize| {
+        read(roots, &wanted[rank].path)
+            .map(|t| load(rank, &t, &stems))
+            .unwrap_or(Loaded {
+                rank,
+                lines: Vec::new(),
+                hits: Vec::new(),
             })
-            .collect();
-        jobs.into_iter()
-            .map(|(rank, _, j)| {
-                j.join().ok().flatten().unwrap_or(Loaded {
-                    rank,
-                    lines: Vec::new(),
-                    hits: Vec::new(),
-                })
-            })
-            .collect()
+    };
+    xerj_common::thread_spawn::scope(|scope| {
+        for (rank, slot) in slots.iter().enumerate() {
+            let fill = &fill;
+            // A thread that does not start leaves its slot to the loop below.
+            let _ = scope.spawn("xerj-windows", move || {
+                let _ = slot.set(fill(rank));
+            });
+        }
     });
-    let order: Vec<&Ranked> = ranked.iter().filter(|r| !is_data(&r.path)).collect();
+    let files: Vec<Loaded> = slots
+        .into_iter()
+        .enumerate()
+        .map(|(rank, slot)| slot.into_inner().unwrap_or_else(|| fill(rank)))
+        .collect();
+    let order = wanted;
     // The best file must be here: otherwise its stored passage is worth more
     // than windows of the files below it.
     if files.first().is_none_or(|f| f.lines.is_empty()) {
