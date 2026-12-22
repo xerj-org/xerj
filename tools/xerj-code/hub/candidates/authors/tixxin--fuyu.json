@@ -8,15 +8,15 @@
   {
    "repo": "Fuyu",
    "url": "https://github.com/TixXin/Fuyu",
-   "sha": "88991c5c7d9f3d783f77e20c15ac7b5768a8ee42",
-   "licence": "AGPL-3.0 (LICENSE file at pin 88991c5c7d9f, GitHub licence API 2026-12-22)",
+   "sha": "ee654248f046507aba070801df4f9848b1f11a10",
+   "licence": "AGPL-3.0 (LICENSE file at pin ee654248f046, GitHub licence API 2026-12-22)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-11T11:34Z",
     "consent_receipt": "cf9ba38e58e4",
-    "note": "Inclusion consented by the commit author by email at 2026-11-11T11:34Z (receipt cf9ba38e58e4); selected commit 88991c5c7d9f: \"feat(plugins): the todo ring gets a bar item and a redrawn page\". LICENSE file at pin 88991c5c7d9f detected as AGPL-3.0 by the GitHub licence API on 2026-12-22; used under that licence with attribution. Pinned to head 88991c5c7d9f (contains the selected commit): the LICENSE at the selected commit was GPL-3.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @TixXin, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-11-11T11:34Z (receipt cf9ba38e58e4); selected commit ee654248f046: \"feat(plugins): the todo ring gets a bar item and a redrawn page\". LICENSE file at pin ee654248f046 detected as AGPL-3.0 by the GitHub licence API on 2026-12-22; used under that licence with attribution. Pinned to head ee654248f046 (contains the selected commit): the LICENSE at the selected commit was GPL-3.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @TixXin, who has not added it."
    },
    "paths": [
     "plugins/examples/dev.focusd.todo-ring",

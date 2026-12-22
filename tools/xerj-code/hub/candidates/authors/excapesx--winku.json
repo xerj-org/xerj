@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Kotlin queries this for how Excapesx/WinKu implements it: \u9762\u5411\u5927\u5b66\u751f\u7684\u4e2a\u6027\u5316\u79fb\u52a8\u7aef AI Agent\uff0c\u5185\u7f6e\u5b66\u4e60\u3001\u7ade\u8d5b\u4e0e\u6821\u56ed\u6210\u957f Skills\u3002 (selected work: apps/desktop, apps/android)",
+ "domain": "an agent working on ai-agent, android, education queries this for how Excapesx/WinKu implements it: A multi-model AI agent for university learning, coding, and competitions, on Android and Windows (selected work: apps/desktop, apps/android)",
  "repos": [
   {
    "repo": "WinKu",

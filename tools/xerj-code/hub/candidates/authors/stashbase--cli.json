@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-security, agent-security-tools, claude-code queries this for how stashbase/cli implements it: Open-source access layer for coding agents. Scoped secrets, APIs, tools, files, and dependencies for Claude Code, Codex, Cursor, and more (selected work: src/handlers, docker, src/cmd)",
+ "domain": "an agent working on agent-security, claude-code, codex queries this for how stashbase/cli implements it: Run Claude Code, Codex and other coding agents on their own, without losing control. Open-source CLI to run them on your laptop, a server or (selected work: src/handlers, docker, src/cmd)",
  "repos": [
   {
    "repo": "cli",
