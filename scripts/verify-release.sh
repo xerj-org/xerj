@@ -213,6 +213,9 @@ step "1. download every published asset"
 gh release download "$TAG" --repo "$REPO" --dir "$WORKDIR" --clobber >/dev/null
 ARCHIVES=$(find . -maxdepth 1 -type f \( -name '*.tar.gz' -o -name '*.zip' -o -name '*.deb' \) | sed 's|^\./||' | sort)
 [ -n "$ARCHIVES" ] || { fail "no .tar.gz, .zip or .deb assets on $TAG"; exit 1; }
+# The model bundle is weights, not a program: its checksum is verified, but it
+# has no binary, LICENSE or version banner to look for.
+PROGRAMS=$(printf '%s\n' "$ARCHIVES" | grep -v '^xerj-model-bundle-' || true)
 printf '  %s%s archives%s\n' "$DIM" "$(printf '%s\n' "$ARCHIVES" | wc -l | tr -d ' ')" "$RST"
 
 step "2. every target we ship is present"
@@ -289,7 +292,7 @@ $ARCHIVES"
 fi
 
 step "4. archive contents"
-for a in $ARCHIVES; do
+for a in $PROGRAMS; do
   d="unpack/${a%.tar.gz}"; d="${d%.zip}"; d="${d%.deb}"
   mkdir -p "$d"
   # An archive that matched its published checksum and still will not extract is
@@ -352,7 +355,7 @@ done
 step "5. version string matches the tag, on every target"
 # The rc.10 check. A binary whose banner disagrees with its own filename is the
 # defect; a binary carrying two different versions is a stale-artifact defect.
-for a in $ARCHIVES; do
+for a in $PROGRAMS; do
   d="unpack/${a%.tar.gz}"; d="${d%.zip}"; d="${d%.deb}"
   target=$(printf '%s' "$a" | sed "s/^xerj-$EXPECTED-//; s/\.tar\.gz$//; s/\.zip$//; s/\.deb$//")
   bin=$(find "$d" -type f \( -name xerj -o -name xerj.exe \) 2>/dev/null | head -1 || true)
