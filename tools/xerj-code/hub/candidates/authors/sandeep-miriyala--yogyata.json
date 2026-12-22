@@ -8,15 +8,15 @@
   {
    "repo": "yogyata",
    "url": "https://github.com/sandeep-miriyala/yogyata",
-   "sha": "015d8f9dc903de2d30b7fbea5fb88101026a9f52",
-   "licence": "author's permission (LICENSE at pin 015d8f9dc903: NONE; repository: none)",
+   "sha": "056787476765465471f4e1b9487119dc638bf218",
+   "licence": "author's permission (LICENSE at pin 056787476765: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T18:45Z",
     "consent_receipt": "0fa863644a9b",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:45Z (receipt 0fa863644a9b); pinned to the default-branch head. LICENSE at pin 015d8f9dc903: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:45Z (receipt 0fa863644a9b); pinned to the default-branch head. LICENSE at pin 056787476765: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]

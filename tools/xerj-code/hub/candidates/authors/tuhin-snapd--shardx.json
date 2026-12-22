@@ -8,15 +8,15 @@
   {
    "repo": "shardx",
    "url": "https://github.com/Tuhin-SnapD/shardx",
-   "sha": "31874ae6cf9a00343b705e57c073ddb0cc94fb1b",
-   "licence": "MIT (LICENSE file at pin 31874ae6cf9a, GitHub licence API 2026-12-21)",
+   "sha": "ee9fe584c50ee70f2fa280a9485a1ec77452bcf2",
+   "licence": "MIT (LICENSE file at pin ee9fe584c50e, GitHub licence API 2026-12-22)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-07T19:08Z",
     "consent_receipt": "e6fa29a4d0fc",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-07T19:08Z (receipt e6fa29a4d0fc); pinned to the default-branch head. LICENSE file at pin 31874ae6cf9a detected as MIT by the GitHub licence API on 2026-12-21; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-07T19:08Z (receipt e6fa29a4d0fc); pinned to the default-branch head. LICENSE file at pin ee9fe584c50e detected as MIT by the GitHub licence API on 2026-12-22; used under that licence with attribution."
    }
   }
  ]
