@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 **rc.108: security labels while indexing, from layered packs, and a console that opens on a graph of your code.**
 
+### Security
+
+- Updated dependencies for published advisories: `serde_json` (RUSTSEC-2026-0649, 0650, 0659), `calamine` (0628),
+  `cookie` (0594), `url` (0592), bundled SQLite (0459), `quinn-udp` (0538), `rustix` (0486) and `tokio` (0386).
+
 ### Added
 
 - **Label packs: `xerj autoindex <folder> --label-pack auto`.** While code is indexed, each function record gets labels:

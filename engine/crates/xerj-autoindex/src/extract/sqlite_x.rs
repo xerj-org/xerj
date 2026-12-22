@@ -44,11 +44,7 @@ pub fn extract(path: &Path, per_table_limit: Option<u64>, sink: Sink) -> Result<
         };
         let has_rowid = stmt.1;
         let stmt = &mut stmt.0;
-        let col_names: Vec<String> = stmt
-            .column_names()
-            .iter()
-            .map(|c| sanitize_field_name(c))
-            .collect();
+        let col_names: Vec<String> = stmt.column_names().map(sanitize_field_name).collect();
         let ncols = col_names.len();
         let mut rows = match stmt.query([]) {
             Ok(r) => r,
