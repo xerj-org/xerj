@@ -170,9 +170,12 @@ def transcript(d, agent, arm, qid, rep):
     return f"{d}/runs/{re.sub(r'[^A-Za-z0-9.-]+', '-', agent)}__{arm}__{qid}__r{rep}.jsonl"
 
 
+OUT_OF_QUOTA = set()
+
+
 def one(d, agent, arm, q, rep, timeout):
     out = transcript(d, agent, arm, q["id"], rep)
-    if os.path.exists(out) and os.path.getsize(out):
+    if agent in OUT_OF_QUOTA or (os.path.exists(out) and os.path.getsize(out)):
         return
     argv, stdin, env, cwd = command(d, agent, arm, f"{RULES}\n\nQUESTION: {q['ask']}")
     started = time.time()
@@ -187,7 +190,14 @@ def one(d, agent, arm, q, rep, timeout):
     good = r.returncode == 0 and m["answer"].strip() and m["calls"]
     with open(out if good else out + ".failed", "w", encoding="utf-8") as f:
         f.write(body if good else body + r.stderr)
-    if not good:
+    if good and os.path.exists(out + ".failed"):
+        os.remove(out + ".failed")
+    if not good and re.search(r"FreeUsageLimitError|RESOURCE_EXHAUSTED|usage limit reached", body + r.stderr):
+        # Asking again before the account's window resets only adds refusals.
+        if agent not in OUT_OF_QUOTA:
+            print(f"{agent}: usage limit reached, its other runs are skipped; run again later", flush=True)
+        OUT_OF_QUOTA.add(agent)
+    elif not good:
         print("FAILED", os.path.basename(out), r.returncode, (r.stderr or r.stdout)[-200:], flush=True)
 
 
@@ -229,6 +239,7 @@ def run(a):
     threads = [threading.Thread(target=worker) for _ in range(a.parallel)]
     [t.start() for t in threads]
     [t.join() for t in threads]
+    return 1 if OUT_OF_QUOTA else 0
 
 
 # ---------------------------------------------------------------- measure
