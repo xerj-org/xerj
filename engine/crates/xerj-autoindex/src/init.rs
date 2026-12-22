@@ -135,8 +135,9 @@ for code questions (ranked files with a passage each, at most 6000 bytes, silent
 on conversational prompts, nothing after 4 s), PreToolUse Bash rewrites
 standalone or head-piped rg/grep commands to `xerj rg`/`xerj grep` via
 updatedInput (failing open on unsupported flags, redirects or complex shell
-constructs), and PostToolUse Grep compacts results over 1500 bytes via
-`xerj rg --keep-top 3` when at least 15% smaller. Pass `--mode prefetch` to
+constructs), and PostToolUse Grep groups results over 1500 bytes by file via
+`xerj rg --keep-top 3` when at least 15% smaller (every match is kept up to 8000
+characters). Pass `--mode prefetch` to
 skip rewrite/compact, `--mode compact` for Grep compaction without Bash rewrite,
 or add `memory` to recall notes on UserPromptSubmit and capture edits under
 notes/ on PostToolUse Write|Edit.

@@ -8,8 +8,9 @@
 //!   (the MCP `xerj_search` reply, <= 6000 bytes, nothing after 4 s).
 //! * `compact` (opt-in: round 3 of the agent-vs-grep benchmark found it added
 //!   nothing on top of prefetch except on the docs corpus): PostToolUse Grep: a result over 1500 bytes is replaced by
-//!   `xerj rg --keep-top 3` (same matches from disk, ranked; every matching
-//!   line of the first three files kept) when that is >= 15% smaller.
+//!   `xerj rg --keep-top 3` (same matches from disk, ranked, grouped by file;
+//!   matches are left out only past 8000 characters, never from the first
+//!   three files) when that is >= 15% smaller.
 //! * `rewrite`: `compact` on PostToolUse Grep, plus PreToolUse Bash rewrites
 //!   standalone or `head`-piped `rg`/`grep`/`egrep`/`fgrep` search commands to
 //!   `<xerj> rg`/`grep` via `updatedInput` (matching `hook.cjs`'s safety guards
@@ -256,8 +257,10 @@ const PREFETCH_BYTES: usize = 6000;
 /// `xerj prefetch`'s own default (`xerj_mcp::prefetch`), so a run without
 /// `--timeout-ms` measures what the hooks get.
 pub const PREFETCH_MS: u64 = 4000;
-/// A Grep result at most this long is left alone; also `xerj rg --budget`.
-const COMPACT_BUDGET: usize = 1500;
+/// A Grep result at most this long is left alone. A longer one is grouped by
+/// file and loses matches only past `xerj rg`'s own budget
+/// ([`crate::tinygrep::DEFAULT_BUDGET`]).
+const COMPACT_ABOVE: usize = 1500;
 const KEEP_TOP: &str = "3";
 const RG_MS: u64 = 3500;
 
@@ -1476,13 +1479,13 @@ fn compact(
             })
             .unwrap_or_default(),
     };
-    if orig.len() <= COMPACT_BUDGET || probe(&config).ok().flatten().is_none() {
+    if orig.len() <= COMPACT_ABOVE || probe(&config).ok().flatten().is_none() {
         return Ok(None);
     }
     let mut full: Vec<String> = [
         "rg",
         "--budget",
-        &COMPACT_BUDGET.to_string(),
+        &crate::tinygrep::DEFAULT_BUDGET.to_string(),
         "--keep-top",
         KEEP_TOP,
     ]
@@ -1517,7 +1520,7 @@ fn run_binary(args: &[String], cwd: &Path, timeout: Duration, url: &str) -> Resu
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()?;
-    // Both replies are budgeted (prefetch <= 6000 bytes, rg ~1500 chars), far
+    // Both replies are budgeted (prefetch <= 6000 bytes, rg ~8000 chars), far
     // under a pipe buffer, so stdout is read after exit with no reader thread;
     // a child that fills the pipe just runs into the deadline and abstains.
     let deadline = std::time::Instant::now() + timeout;

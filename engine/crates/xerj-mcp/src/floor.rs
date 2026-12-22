@@ -847,7 +847,7 @@ fn roots_cache_path(url: &str, prefix: &str) -> Option<std::path::PathBuf> {
 /// [`ROOTS_TTL_S`] seconds, when every one still exists. A prefetch on a
 /// loaded node then starts its walk at once instead of waiting on a catalog
 /// search that can take longer than the prefetch's whole time budget.
-fn cached_roots(url: &str, prefix: &str) -> Option<Vec<String>> {
+pub(crate) fn cached_roots(url: &str, prefix: &str) -> Option<Vec<String>> {
     let path = roots_cache_path(url, prefix)?;
     let age = std::fs::metadata(&path)
         .ok()?

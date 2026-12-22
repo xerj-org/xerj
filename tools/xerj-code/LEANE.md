@@ -24,6 +24,7 @@ mode <note>
 4. **Verbatim passages (` <line>`):** Lines starting with a single ASCII space immediately following an `ok` line belong to that hit's passage — zero quoting, zero `\n` escaping, zero BPE token corruption. Weak hits (score below half the page's top score) keep their header and a quarter of their passage budget. A passage too long for its budget is cut around the line the header cites, so that line is always shown; ` …` marks a cut.
 5. **Honest abstention (`no`):** Zero-hit searches emit `no "<query>" : <reason>` (e.g. `zero-hits`, `no-index`, `scope-empty`, `corpus-mismatch`).
 6. **Freshness / caveats (`weak`):** Stale-index notices emit `weak index-stale | fix: <command>` or per-path `weak <path> : index-stale [| fix: <command>]` when a local definition check detects drift inside the mtime grace window.
+7. **Numbered lines (`N: <line>`):** `xerj prefetch` reads the ranked files from disk and prints their best-matching lines as `N: text`, where N is the real line number (common indentation removed, lines cut at 200 characters with `…`). An `ok` line with none below it is a file that also matched.
 
 ### Example
 

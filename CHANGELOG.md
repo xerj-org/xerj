@@ -34,6 +34,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`xerj search` ranks like MCP `xerj_search`.** The default output now adds the vector leg for questions, when the
   index has real embeddings, and the literal search over the files on disk. Other output formats rank as before.
 
+- **The prefetch page shows numbered lines read from disk.** Each ranked file comes with the few windows
+  that hold most of the prompt's rarest words, as `N: text`, so an agent can cite them without opening
+  the file. Data records (`.json`, `.jsonl`, `.csv`, …) no longer take passage slots from code. Files that
+  are not on this machine still print their stored passage.
+- **`xerj rg`, `xerj grep`, `xerj refs` and the Grep hook leave no match out up to 8,000 characters**
+  (1,500 before). Agents saw the cut and searched again, which cost more tokens than the cut saved.
 - **Compact LEANE text by default in `xerj_references`, `xerj_batch_search` and `xerj batch-search`.** Pass
   `format: "json"` (shell: `--json`) for the old JSON. A batch over records rather than files still returns JSON.
 

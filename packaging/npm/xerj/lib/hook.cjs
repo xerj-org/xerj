@@ -78,6 +78,7 @@ const MODES = ['hint', 'augment', 'redirect', 'rewrite', 'prefetch', 'compact', 
 const BINARY_MODES = ['rewrite', 'prefetch', 'compact', 'memory'];
 const PREFETCH_WATCHDOG_MS = 4500; // the modes that spawn the xerj binary
 const XERJ_RUN_MS = 3500;
+const RG_BUDGET = 8000;            // `xerj rg --budget`: matches are dropped only past this
 const PREFETCH_BYTES = 6000;       // `xerj prefetch --budget`
 const PREFETCH_MS = 4000;          // `xerj prefetch --timeout-ms` (cold prompts took 1-3 s, round 3)
 const KEEP_TOP = 3;                // `xerj rg --keep-top`: files that keep every matching line
@@ -1008,7 +1009,7 @@ async function handleRewrite(o, ev, event, tool, input, base, cwd, metrics) {
     // --keep-top: the first files keep every matching line (only their
     // context and later files are trimmed), so the line that answers is not
     // hidden behind "+N more" in a long Markdown file.
-    const r = await runXerj(o, ['rg', '--budget', String(o.budget), '--keep-top', String(KEEP_TOP), ...args], cwd);
+    const r = await runXerj(o, ['rg', '--budget', String(Math.max(o.budget, RG_BUDGET)), '--keep-top', String(KEEP_TOP), ...args], cwd);
     // Replace only for a real saving (>= 15%): a near-equal swap just reorders.
     if (r.code !== 0 || !r.out.trim() || Buffer.byteLength(r.out) > 0.85 * Buffer.byteLength(orig)) return 'not-smaller';
     const out = JSON.stringify({ hookSpecificOutput: { hookEventName: event, updatedToolOutput:

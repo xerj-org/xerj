@@ -946,7 +946,7 @@ fn compact_replaces_a_large_grep_result_only_for_a_real_saving() {
         [
             "rg",
             "--budget",
-            "1500",
+            "8000",
             "--keep-top",
             "3",
             "-i",
