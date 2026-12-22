@@ -65,11 +65,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Small refreshes write fewer files, and shards flush in parallel (#3770). Readers no longer wait for the snapshot fsync
   of a merge (#3351).
 - Memory: indices are flushed before the hard limit is reached (#2427), 429 errors name what holds the memory (#3277),
-  and thread pools shrink under tight caps (#1122, which stays open).
+  and thread pools shrink under tight caps (#1122).
 - Linux binaries need glibc 2.35 or newer (#3689).
 
 ### Fixed
 
+- **Semantic search follows an update.** `_update`, `_update_by_query` and `_bulk` updates that changed a `semantic_text`
+  field kept the vectors of the old text, so the document was still found by what it no longer said. Changed text is
+  embedded again. Documents updated before this release keep the old vectors until they are written again.
+- A document updated after a flush was missing from the one-pass read behind the console's code view and the
+  `significant_text` profile.
 - `_graph` finds the starting notes for a `path` again when that path was mapped as text; since #3320 it found none.
 - Sending an index its own mapping again no longer fails when a nested field has the name of a top-level field of another
   type.
