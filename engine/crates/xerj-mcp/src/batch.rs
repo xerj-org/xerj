@@ -1,6 +1,10 @@
 //! Ordered, read-only batch retrieval over the existing `_msearch` endpoint.
 //! No answer generation or confidence threshold is inferred from a BM25 score.
 use serde_json::{json, Value};
+use xerj_common::xccode::render::{
+    leane_no_line, leane_weak_line, mark_weak_hits, one_hit_per_file, render_answer, AnswerFormat,
+    AnswerOpts,
+};
 
 use crate::{
     build_search_with_mapping, fetch_mapping, search_index, token_budget, tool_text, vectors, Ctx,
@@ -17,6 +21,7 @@ const ENVELOPE_KEYS: &[&str] = &[
     "size",
     "max_tokens",
     "include_vectors",
+    "format",
 ];
 
 pub const MAX_INPUT_BYTES: usize = 1024 * 1024;
@@ -53,6 +58,7 @@ pub(crate) fn spec() -> Value {
                 "prefix":{"type":"string","description":"Autoindex prefix, e.g. project searches project-*. Cannot combine with index."},
                 "size":{"type":"integer","minimum":1,"maximum":50,"default":3,"description":"Maximum hits per item."},
                 "include_vectors":vectors::arg_schema(),
+                "format":crate::answer::json_format_schema(),
                 "max_tokens":{"type":"integer","minimum":32,"default":token_budget::DEFAULT_JSON_MAX_TOKENS,"description":format!("Whole-response budget; a token is counted as {}; minimum 32. Omitted or null defaults to 4000; pass a larger integer for more. A successful response NEVER exceeds it. Preserves ordered item outcomes and at least one citation per matched item, removing raw bodies first. Refuses if that minimum cannot fit; split the batch or increase the budget. Errors are outside this budget.", token_budget::TOKENIZER_NAME)}
             },"required":["queries"]
         }
@@ -126,6 +132,8 @@ pub(super) struct Batch<'a> {
     limit: Option<usize>,
     items: &'a [Value],
     include_vectors: bool,
+    /// `Some(true)` JSON, `Some(false)` LEANE, `None` the default.
+    as_json: Option<bool>,
 }
 
 pub(super) fn envelope(args: &Value) -> Result<Batch<'_>, String> {
@@ -154,6 +162,7 @@ pub(super) fn envelope(args: &Value) -> Result<Batch<'_>, String> {
         limit: budget,
         items: queries,
         include_vectors,
+        as_json: crate::answer::opt_json_format(args)?,
     })
 }
 
@@ -542,13 +551,134 @@ fn checked_budget(response: &Value, limit: usize) -> Result<String, String> {
     }
 }
 
-pub(crate) async fn execute(ctx: &Ctx, args: &Value) -> Result<String, String> {
+/// Does the default answer print as LEANE? Not when the caller asked for
+/// source fields or vectors, and not for records: a record has no file line
+/// to cite, the document is the answer (as in `xerj_search`).
+fn text_by_default(items: &[Value], include_vectors: bool, results: &[Value]) -> bool {
+    !include_vectors
+        && items
+            .iter()
+            .all(|i| i.get("_source").is_none_or(Value::is_null))
+        && results
+            .iter()
+            .filter_map(|r| r["hits"].as_array())
+            .flatten()
+            .all(|h| {
+                ["ax_path", "path"]
+                    .iter()
+                    .any(|k| h["citation"][k].is_string())
+            })
+}
+
+/// The results as LEANE text: one `mode <n> <query>` line per item, then its
+/// files; `no` for an empty result and `weak` for an item that failed.
+/// Passages shrink to fit `limit`, item outcomes and citations never go.
+fn leane(
+    items: &[Value],
+    results: &[Value],
+    batch_error: Option<&str>,
+    limit: Option<usize>,
+) -> Result<String, String> {
+    let build = |chars: usize| {
+        let mut out = batch_error
+            .map(|e| leane_weak_line(e, None))
+            .unwrap_or_default();
+        for (item, result) in items.iter().zip(results) {
+            let words = match (item["query"].as_str(), item["identifier"].as_str()) {
+                (Some(q), _) | (None, Some(q)) => q.to_string(),
+                _ => item["query"].to_string(),
+            };
+            let words = words.split_whitespace().collect::<Vec<_>>().join(" ");
+            let n = result["position"].as_u64().unwrap_or(0);
+            let name = match result["key"].as_str() {
+                Some(key) => format!("{n} {key}"),
+                None => n.to_string(),
+            };
+            out.push_str(&format!("mode {}\n", clean(&format!("{name}: {words}"))));
+            match result["status"].as_str() {
+                Some("hits") => {
+                    let hits: Vec<Value> = result["hits"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .map(|h| h["hit"].clone())
+                        .collect();
+                    let mut answer = one_hit_per_file(
+                        xerj_autoindex::search::answer_hits(&hits, &crate::answer::NO_ROOTS),
+                        hits.len(),
+                    );
+                    mark_weak_hits(&mut answer);
+                    out.push_str(&render_answer(
+                        &answer,
+                        &AnswerOpts {
+                            format: if chars == 0 {
+                                AnswerFormat::Leane
+                            } else {
+                                AnswerFormat::LeanePassage
+                            },
+                            snippet_chars: chars,
+                            show_score: false,
+                            more_hint: None,
+                            max_lines: Some(xerj_autoindex::search::CLI_PASSAGE_LINES),
+                        },
+                    ));
+                }
+                Some("abstain") => out.push_str(&leane_no_line(&words, "zero-hits")),
+                _ => {
+                    let e = &result["error"];
+                    let why = ["message", "details", "reason"]
+                        .iter()
+                        .find_map(|k| e[k].as_str().map(str::to_string))
+                        .or_else(|| e["error"]["reason"].as_str().map(str::to_string))
+                        .unwrap_or_else(|| e.to_string());
+                    out.push_str(&leane_weak_line(&format!("item {n} failed: {why}"), None));
+                }
+            }
+        }
+        out
+    };
+    let Some(limit) = limit else {
+        return Ok(build(LEANE_PASSAGE_CHARS));
+    };
+    let mut need = 0;
+    for chars in [
+        LEANE_PASSAGE_CHARS,
+        LEANE_PASSAGE_CHARS / 2,
+        LEANE_PASSAGE_CHARS / 4,
+        0,
+    ] {
+        let text = build(chars);
+        need = token_budget::count_tokens(&text);
+        if need <= limit {
+            return Ok(text);
+        }
+    }
+    Err(format!("max_tokens {limit} cannot preserve every item outcome and its citations; this response needs at least {need} tokens (4 bytes each). Increase max_tokens or split the batch. Nothing was written."))
+}
+
+/// Characters of one passage in a LEANE batch.
+const LEANE_PASSAGE_CHARS: usize = 400;
+
+fn clean(s: &str) -> String {
+    s.chars()
+        .map(|c| if c.is_control() { ' ' } else { c })
+        .collect()
+}
+
+/// A finished batch: what to print, and whether an item failed.
+pub(crate) struct Reply {
+    pub text: String,
+    pub item_errors: bool,
+}
+
+pub(crate) async fn execute(ctx: &Ctx, args: &Value) -> Result<Reply, String> {
     let Batch {
         index,
         size,
         limit,
         items,
         include_vectors,
+        as_json,
     } = envelope(args)?;
     // #2497: a bare string item is shorthand for {"query": <string>}.
     // #3272: an item `query` string that is a JSON object is the clause.
@@ -636,16 +766,24 @@ pub(crate) async fn execute(ctx: &Ctx, args: &Value) -> Result<String, String> {
             }
         }
     }
+    let item_errors = results.iter().any(|r| r["status"] == "error");
+    if as_json.map_or_else(
+        || text_by_default(&items, include_vectors, &results),
+        |json| !json,
+    ) {
+        return leane(&items, &results, batch_error.as_deref(), limit)
+            .map(|text| Reply { text, item_errors });
+    }
     let mut response = json!({"results":results});
     if let Some(error) = batch_error {
         response["batch_error"] = json!(error);
     }
-    budget(response, limit)
+    budget(response, limit).map(|text| Reply { text, item_errors })
 }
 
 pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
     match execute(ctx, args).await {
-        Ok(text) => tool_text(text, false),
+        Ok(reply) => tool_text(reply.text, false),
         Err(error) => tool_text(error, true),
     }
 }

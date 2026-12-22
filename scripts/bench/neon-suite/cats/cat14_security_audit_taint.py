@@ -156,7 +156,7 @@ def run(xerj_bin: str, repo_root: str, live_url: str | None = None, keep: bool =
             }
             r_batch = run_cli(
                 xerj_bin,
-                ["batch-search", "--url", node.url, "--input", "-"],
+                ["batch-search", "--json", "--url", node.url, "--input", "-"],
                 stdin_text=json.dumps(batch_req),
                 timeout=15.0,
             )

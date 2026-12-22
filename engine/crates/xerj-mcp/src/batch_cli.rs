@@ -1,4 +1,4 @@
-//! JSON-in/JSON-out CLI for the same batch adapter MCP calls.
+//! JSON-in CLI, LEANE or JSON out, for the same batch adapter MCP calls.
 use std::io::Read;
 use std::time::Duration;
 
@@ -6,7 +6,7 @@ use crate::{batch, node_http_builder, resolve_auth, Ctx};
 
 const HELP: &str = "xerj batch-search — ordered batch retrieval (#1801)
 
-USAGE: xerj batch-search --input <file|-> [--url URL] [--auth VALUE]
+USAGE: xerj batch-search --input <file|-> [--json] [--url URL] [--auth VALUE]
 
 Read one JSON object (at most 1 MiB) using the xerj_batch_search schema:
   {\"prefix\":\"project\",\"size\":3,\"queries\":[
@@ -18,14 +18,18 @@ queries: 1..50 objects, each query (text or ES query clause) OR identifier+field
 A plain string item is shorthand for {\"query\": <string>}.
 Exact identifiers require a flat indexed keyword field. index/prefix, size
 (1..50, default 3) and optional max_tokens are shared by all items.
-Output is one JSON object with ordered results; position is zero-based and
-authoritative even for duplicate keys. status is hits, abstain (complete empty
-search only), or error. Hits contain citations and raw evidence, not generated
+Output is LEANE text: a `mode <position> <key>: <query>` line per item, then
+`ok path:line` and the matching lines, `no` for a complete empty search, `weak`
+for an item that failed. --json (or \"format\":\"json\") prints one JSON object
+with ordered results instead, and so does a batch over records rather than
+files, or one that asks for _source fields or vectors. position is zero-based
+and authoritative even for duplicate keys; status is hits, abstain or error.
+Hits contain citations and raw evidence, not generated
 answers or calibrated confidence. A miss does not discard its siblings.
 max_tokens defaults to 4000 when omitted or null; pass a larger integer for more.
-A token is counted as 4 bytes of the entire JSON: an estimate, not a tokenizer.
-It removes raw bodies and then extra hits, retaining every item outcome and
-one citation per matched item; an insufficient budget is an error, not truncation.
+A token is counted as 4 bytes of the entire answer: an estimate, not a tokenizer.
+It shortens passages (JSON: raw bodies, then extra hits), retaining every item
+outcome and a citation per matched item; an insufficient budget is an error, not truncation.
 
 --url / --auth override XERJ_URL / XERJ_AUTH. Default URL: http://localhost:9200.
 Local loopback admin-key discovery is the same as xerj mcp. A node must already
@@ -38,6 +42,7 @@ struct Options {
     input: String,
     url: Option<String>,
     auth: Option<String>,
+    json: bool,
 }
 
 fn options(args: &[String]) -> Result<Options, String> {
@@ -45,6 +50,7 @@ fn options(args: &[String]) -> Result<Options, String> {
         input: String::new(),
         url: None,
         auth: None,
+        json: false,
     };
     let mut it = args.iter();
     while let Some(arg) = it.next() {
@@ -57,6 +63,7 @@ fn options(args: &[String]) -> Result<Options, String> {
                     _ => out.auth = Some(value.clone()),
                 }
             }
+            "--json" => out.json = true,
             xerj_common::feedback::DISABLE_FLAG => {}
             _ => {
                 return Err(format!(
@@ -101,13 +108,16 @@ pub async fn run_batch_cli(args: &[String]) -> i32 {
             return 2;
         }
     };
-    let input = match read_input(&opts.input) {
+    let mut input = match read_input(&opts.input) {
         Ok(v) => v,
         Err(e) => {
             eprintln!("error: {e}");
             return 2;
         }
     };
+    if let Some(object) = input.as_object_mut().filter(|_| opts.json) {
+        object.insert("format".into(), "json".into());
+    }
     if let Err(e) = batch::envelope(&input) {
         eprintln!("error: {e}");
         return 2;
@@ -151,16 +161,9 @@ pub async fn run_batch_cli(args: &[String]) -> i32 {
     )
     .await
     {
-        Ok(text) => {
-            let result: serde_json::Value =
-                serde_json::from_str(&text).expect("batch returns JSON");
-            let errors = result["results"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .any(|r| r["status"] == "error");
-            println!("{text}");
-            if errors {
+        Ok(reply) => {
+            println!("{}", reply.text.trim_end());
+            if reply.item_errors {
                 3
             } else {
                 0

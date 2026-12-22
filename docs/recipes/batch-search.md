@@ -31,7 +31,14 @@ For MCP, call `xerj_batch_search` with that JSON object as `arguments`.
 work as for `xerj mcp`. The node must already be running. `prefix` can replace
 `index`; combining both is an error. With neither, the target is `ax-*`.
 
-The response has one `results` entry for each input, in the same order. Its
+The answer is [LEANE](../../tools/xerj-code/LEANE.md) text, for the shell and for
+MCP: one `mode <position> <key>: <query>` line per input, in the same order, then
+`ok path:line` and the matching lines. An empty result is `no "<query>" : zero-hits`
+and a failed item is `weak item <position> failed: <reason>`. Ask for the full JSON
+with `--json` or `"format": "json"`. A batch whose hits are records rather than files,
+or one that asks for `_source` fields or vectors, returns JSON without being asked.
+
+The JSON has one `results` entry for each input, in the same order. Its
 zero-based `position` is authoritative; optional `key` values may repeat.
 
 | Status | Meaning |
@@ -55,9 +62,9 @@ present, with indexing enabled. Nested fields are outside this first version.
 
 `max_tokens` defaults to 4,000 when omitted or null, for both MCP and
 `xerj batch-search`. Pass a larger integer to request more. It caps the entire
-successful response JSON, counting a token as 4 UTF-8 bytes, the same counter
+successful response, counting a token as 4 UTF-8 bytes, the same counter
 as the other MCP search tools. This is an estimate, **not a tokenizer**.
-If binding, the adapter removes raw `hit` bodies starting at later items,
+If binding, LEANE text shortens its passages. JSON removes raw `hit` bodies starting at later items,
 then extra hits; it retains every item outcome and at least one citation per
 matched item. `hits_omitted` counts omitted hits, and `_token_budget` names the
 counter and limit. A nonbinding budget leaves the response byte-identical.
@@ -67,7 +74,7 @@ or increase the budget. Errors are outside the budget and are never truncated. T
 not a byte cap or a guarantee that output fits a host's display limit.
 
 CLI exit codes: `0` all items completed (including abstentions); `3` one or more
-per-item errors (the JSON still contains all outcomes); `2` invalid CLI/input
+per-item errors (the answer still contains all outcomes); `2` invalid CLI/input
 envelope; `1` a batch-wide execution or budget error. Treat exit `3` as a partial
 result to inspect, not a reason to discard the successful items.
 

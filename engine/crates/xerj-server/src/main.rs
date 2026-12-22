@@ -3938,7 +3938,9 @@ fn main() -> Result<()> {
     // agent-sized grep/find/refs (tinygrep.rs, tiny.rs). Synchronous disk
     // walks (plus at most one loopback search), so off the runtime too.
     match xerj_common::argv::subcommand().as_deref() {
-        Some("search") => std::process::exit(xerj_autoindex::search::run_search_cli()),
+        Some("search") => std::process::exit(xerj_autoindex::search::run_search_cli(Some(
+            xerj_mcp::search_page,
+        ))),
         Some("pack") => std::process::exit(xerj_autoindex::pack::run_pack_cli()),
         Some("def") => std::process::exit(xerj_autoindex::def::run_def_cli()),
         Some("rg") => std::process::exit(xerj_autoindex::tinygrep::run_cli(
@@ -5573,9 +5575,11 @@ async fn async_main(blocking_pool_warm_target: usize) -> Result<()> {
         std::process::exit(code);
     }
     if matches!(argv1.as_deref(), Some("search")) {
-        let code = tokio::task::spawn_blocking(xerj_autoindex::search::run_search_cli)
-            .await
-            .unwrap_or(1);
+        let code = tokio::task::spawn_blocking(|| {
+            xerj_autoindex::search::run_search_cli(Some(xerj_mcp::search_page))
+        })
+        .await
+        .unwrap_or(1);
         std::process::exit(code);
     }
     if matches!(argv1.as_deref(), Some("pack")) {

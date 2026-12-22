@@ -31,6 +31,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Call sites are now recorded for PHP, Ruby and C# functions too.
 
+- **`xerj search` ranks like MCP `xerj_search`.** The default output now adds the vector leg for questions, when the
+  index has real embeddings, and the literal search over the files on disk. Other output formats rank as before.
+
+- **Compact LEANE text by default in `xerj_references`, `xerj_batch_search` and `xerj batch-search`.** Pass
+  `format: "json"` (shell: `--json`) for the old JSON. A batch over records rather than files still returns JSON.
+
+- A passage that has to be cut now always contains the line its header cites.
+
 - **The console opens on a graph of your code.** When `xerj autoindex` has
   indexed source, `/_xerj-console/` shows it as a zoomable map with a call graph
   per function, dangerous calls and resemblances to past bugs marked and explained,

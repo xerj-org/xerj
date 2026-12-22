@@ -1388,6 +1388,7 @@ fn literal_answer_hit(entry: &Value, lit: &Literal, folders: bool) -> Option<Ans
             .get("lines")
             .and_then(Value::as_str)
             .map(str::to_string),
+        focus: None,
         more: Vec::new(),
         weak: false,
     })
@@ -1431,6 +1432,8 @@ fn annotate_answer_hit(hit: &mut AnswerHit, bare: &str, lit: &Literal) {
                     Some(old) if !old.trim().is_empty() => format!("{row}\n{old}"),
                     _ => row,
                 });
+                // The literal line now leads the passage.
+                hit.focus = None;
             }
         }
         None => {}
@@ -1638,6 +1641,7 @@ mod tests {
             score: Some(1.0),
             archived: false,
             text: Some(text.into()),
+            focus: None,
             more: Vec::new(),
             weak: false,
         }

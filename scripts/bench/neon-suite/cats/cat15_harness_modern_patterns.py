@@ -127,7 +127,7 @@ def run(xerj_bin: str, repo_root: str, live_url: str | None = None, keep: bool =
             # --- Check 4: Ordered batch-search with independent abstention ---
             r_bs = run_cli(
                 xerj_bin,
-                ["batch-search", "--url", node.url, "--input", "-"],
+                ["batch-search", "--json", "--url", node.url, "--input", "-"],
                 stdin_text=json.dumps({
                     "prefix": "sk",
                     "queries": [

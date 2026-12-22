@@ -1788,6 +1788,9 @@ pub struct AnswerHit {
     pub archived: bool,
     /// Passage or declaration, uncut.
     pub text: Option<String>,
+    /// The line of `text` (0-based) that `loc` cites. A passage that has to be
+    /// cut is cut around it, so the cited line is always on screen.
+    pub focus: Option<usize>,
     /// Filled by [`one_hit_per_file`]: other matched lines of the same file.
     pub more: Vec<String>,
     /// Filled by [`mark_weak_hits`]: scores well below the page's best hit.
@@ -1934,6 +1937,46 @@ fn lean_snippet(text: &str, chars: usize) -> (String, bool) {
     (cut, was_cut)
 }
 
+/// Where a passage that does not fit starts: at the cited line, moved up while
+/// everything from there to the end still fits. 0 when the text fits whole.
+fn focus_offset(text: &str, focus: Option<usize>, chars: usize, max_lines: usize) -> usize {
+    let Some(focus) = focus.filter(|f| *f > 0 && chars > 0) else {
+        return 0;
+    };
+    // (byte offset, characters with the newline) of every line.
+    let mut at = 0;
+    let lines: Vec<(usize, usize)> = text
+        .split_inclusive('\n')
+        .map(|l| {
+            let here = (at, l.chars().count());
+            at += l.len();
+            here
+        })
+        .collect();
+    let total: usize = lines.iter().map(|l| l.1).sum();
+    if focus >= lines.len() || (total <= chars && lines.len() <= max_lines) {
+        return 0;
+    }
+    let mut start = focus;
+    let mut used: usize = lines[focus..].iter().map(|l| l.1).sum();
+    while start > 0 && used + lines[start - 1].1 <= chars && lines.len() - start < max_lines {
+        start -= 1;
+        used += lines[start].1;
+    }
+    lines[start].0
+}
+
+/// `text` from [`focus_offset`] on, and whether leading lines were left out.
+fn focused<'a>(
+    text: &'a str,
+    focus: Option<usize>,
+    chars: usize,
+    max_lines: Option<usize>,
+) -> (&'a str, bool) {
+    let from = focus_offset(text, focus, chars, max_lines.unwrap_or(usize::MAX));
+    (&text[from..], from > 0)
+}
+
 /// Render the hit blocks of a local-index answer. Headers, snippets, LEANE
 /// blocks and MEATL lines only: the caller adds its own notes and footer.
 pub fn render_answer(hits: &[AnswerHit], opts: &AnswerOpts) -> String {
@@ -2008,7 +2051,10 @@ pub fn render_answer(hits: &[AnswerHit], opts: &AnswerOpts) -> String {
                 if let Some(text) = hit.text.as_deref() {
                     let quarter = |n: usize| if hit.weak { (n / 4).max(n.min(1)) } else { n };
                     let chars = quarter(opts.snippet_chars);
+                    let (text, skipped) =
+                        focused(text, hit.focus, chars, opts.max_lines.map(quarter));
                     let (snippet, mut was_cut) = lean_snippet(text, chars);
+                    was_cut |= skipped;
                     if !snippet.is_empty() {
                         let line_cap = opts.max_lines.map_or(usize::MAX, quarter);
                         for (i, line) in snippet.lines().enumerate() {
@@ -2060,7 +2106,11 @@ pub fn render_answer(hits: &[AnswerHit], opts: &AnswerOpts) -> String {
                 out.push('\n');
                 if let Some(text) = hit.text.as_deref() {
                     let quarter = |n: usize| if hit.weak { (n / 4).max(n.min(1)) } else { n };
-                    let (snippet, mut was_cut) = cut_chars(text, quarter(opts.snippet_chars));
+                    let chars = quarter(opts.snippet_chars);
+                    let (text, skipped) =
+                        focused(text, hit.focus, chars, opts.max_lines.map(quarter));
+                    let (snippet, mut was_cut) = cut_chars(text, chars);
+                    was_cut |= skipped;
                     let lines = opts.max_lines.map_or(usize::MAX, quarter);
                     for (i, line) in snippet.lines().enumerate() {
                         if i == lines {
@@ -2097,7 +2147,9 @@ pub fn render_answer(hits: &[AnswerHit], opts: &AnswerOpts) -> String {
                 };
                 if chars > 0 {
                     if let Some(text) = hit.text.as_deref() {
+                        let (text, skipped) = focused(text, hit.focus, chars, None);
                         let (snippet, was_cut) = lean_snippet(text, chars);
+                        let was_cut = was_cut || skipped;
                         if !snippet.is_empty() {
                             out.push_str(&snippet);
                             out.push_str(if was_cut { "\n…\n" } else { "\n" });
@@ -2114,7 +2166,7 @@ pub fn render_answer(hits: &[AnswerHit], opts: &AnswerOpts) -> String {
                 };
                 let passage = match (opts.format, hit.text.as_deref()) {
                     (AnswerFormat::MeatlPassage, Some(text)) if chars > 0 => {
-                        Some(lean_snippet(text, chars).0)
+                        Some(lean_snippet(focused(text, hit.focus, chars, None).0, chars).0)
                     }
                     _ => None,
                 };
@@ -4081,6 +4133,42 @@ mod tests {
         for line in mlines {
             assert_eq!(meatl_check(line), Ok(()));
         }
+    }
+
+    #[test]
+    fn a_cut_passage_shows_the_line_it_cites() {
+        let text = (1..=40).map(|n| format!("line {n}\n")).collect::<String>();
+        let show = |focus, chars, max_lines| {
+            render_answer(
+                &[AnswerHit {
+                    loc: "a.rs:30".into(),
+                    path: "a.rs".into(),
+                    text: Some(text.clone()),
+                    focus,
+                    ..AnswerHit::default()
+                }],
+                &AnswerOpts {
+                    format: AnswerFormat::LeanePassage,
+                    snippet_chars: chars,
+                    show_score: false,
+                    more_hint: None,
+                    max_lines,
+                },
+            )
+        };
+        let cut = show(Some(29), 600, Some(3));
+        assert_eq!(cut, "ok a.rs:30\n line 30\n line 31\n line 32\n …\n");
+        assert_eq!(leane_check(&cut), Ok(()));
+        // Near the end the room left goes to the lines above.
+        assert_eq!(
+            show(Some(39), 600, Some(3)),
+            "ok a.rs:30\n line 38\n line 39\n line 40\n …\n"
+        );
+        // The same size budget, and nothing moves when the text fits or no
+        // line is known.
+        assert!(show(Some(29), 30, None).contains(" line 30\n"));
+        assert!(show(Some(29), 10_000, None).starts_with("ok a.rs:30\n line 1\n"));
+        assert!(show(None, 600, Some(3)).starts_with("ok a.rs:30\n line 1\n"));
     }
 
     #[test]
