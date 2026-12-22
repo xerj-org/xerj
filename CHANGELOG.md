@@ -107,6 +107,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its old analyzer (#3897).
 - `xerj def` checks a definition on disk right after indexing (#3818).
 - Boolean values match exactly before a flush, and filtered aliases agree (#3487, #3764).
+- A specially nested JSON document could stop the server. It is now refused with an error and the server keeps running.
+- Release binaries: memory namespaces cannot use the reserved `-facts` ending again, and audit entries for facts writes
+  name their namespace again. Both were lost in rc.107.
 - The npm hook installer now passes `--prefetch-bytes` and `--prefetch-ms` to memory recall even without index prefetch. The hook also waits for the configured recall timeout instead of cutting it short at 4.5 seconds (#3960).
 
 ## [1.0.0-rc.107] - 2026-12-12
