@@ -83,6 +83,11 @@ changed functions or hunks from the 308 advisories that touch `sys/`, and 394 lo
 
 ## Hosted site
 
+The page draws the source as a graph: subsystems hold files, files hold functions, and yellow marks code that resembles
+a past bug, or the dangerous call or risk pattern you pick. Click a function for its call graph, code, syntax tree and
+the fix it resembles. `site/public/map.js` is the canvas map, `app.js` the interface, `core.js` the lookups that the
+Worker shares.
+
 `site/` turns the database into static compressed lookup files plus a small Worker. It fits the Cloudflare Workers free
 plan: fewer than 20,000 files, and the web page reads the files directly, so only `/api/*` and `/mcp` count as Worker
 requests.

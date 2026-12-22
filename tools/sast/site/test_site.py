@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """End-to-end check of the site on a tiny fixture: build shards, start `wrangler dev`, query the API and MCP.
 Needs node and wrangler on PATH (or WRANGLER="npx wrangler"). Uses a temporary directory; touches no account."""
-import json, os, shlex, shutil, signal, socket, subprocess, sys, tempfile, time, urllib.error, urllib.request
+import gzip, json, os, shlex, shutil, signal, socket, subprocess, sys, tempfile, time, urllib.error, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 def fixture(d):
@@ -35,7 +35,9 @@ def main():
         def check(path, status, *want, body=None):
             nonlocal n; st, tx = get(path, body); n += 1
             assert st == status and all(w in tx for w in want), (path, st, tx[:600])
-        check("/", 200, "FreeBSD"); check("/core.js", 200, "export")
+        check("/", 200, "FreeBSD"); check("/core.js", 200, "export"); check("/app.js", 200, "SourceMap"); check("/map.js", 200, "class SourceMap"); check("/app.css", 200, "--brand")
+        with urllib.request.urlopen(base + "/d/map.gz", timeout=20) as f: g = json.loads(gzip.decompress(f.read()))
+        assert [s[0] for s in g["subs"]] == ["kern"] and g["files"][0][1] == "sys/kern/t.c" and g["files"][0][4] == 4 and g["marks"][0][2] == "sys_foo", g; n += 1
         check("/api/func/sys_foo", 200, "é <b>", "sink 11 copyin", "SA-26:01.foo", "lacks-from-fix=imin")
         check("/api/func/helper", 200, "callers (by name, 1): sys_foo@"); check("/api/func/nope", 200, "no match")
         check("/api/func/huge", 200, "## sys/kern/t.c:70")

@@ -8,11 +8,12 @@ export class BadRequest extends Error {}
 
 export function client(get) {            // get(path) -> Response
   let man;
-  const manifest = async () => (man ??= await (await get("/d/manifest.json")).json());
+  const gunzip = r => new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json();
+  const manifest = () => (man ??= Promise.resolve(get("/d/manifest.json")).then(r => r.json()).catch(e => { man = null; throw e; }));
   async function shard(ns, n) {
     const r = await get(`/d/${ns}/${n}.gz`);
     if (!r.ok) throw new Error(`shard ${ns}/${n}: HTTP ${r.status}`);
-    return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json();
+    return gunzip(r);
   }
   async function kv(ns, key) {
     const o = await shard(ns, fnv(key) % (await manifest()).shards[ns]);
@@ -81,7 +82,8 @@ export function client(get) {            // get(path) -> Response
     },
     async stats() { const { advisory_ids, by_callee, ...m } = await manifest(); return [m, Object.entries(m).map(([k, v]) => `${k}: ${typeof v === "object" ? Object.entries(v).map(e => e.join("=")).join(" ") : v}`)]; },
   };
-  return async (cmd, args) => { if (!Object.hasOwn(cmds, cmd)) throw new BadRequest(`unknown command ${cmd}`); const [json, lines] = await cmds[cmd](args); return { json, text: lines.length ? lines.join("\n") : "no match" }; };
+  const run = async (cmd, args) => { if (!Object.hasOwn(cmds, cmd)) throw new BadRequest(`unknown command ${cmd}`); const [json, lines] = await cmds[cmd](args); return { json, text: lines.length ? lines.join("\n") : "no match" }; };
+  return Object.assign(run, { kv, manifest, map: async () => gunzip(await get("/d/map.gz")) });
 }
 
 const S = d => ({ type: "string", description: d }), I = d => ({ type: "integer", description: d });

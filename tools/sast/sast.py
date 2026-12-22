@@ -23,7 +23,7 @@ def main():
     R = json.load(open(rules)); src, commit, sub = f"{W}/src", R["source"]["commit"], R["source"]["root"]; pre = R["index_prefix"]
     names = [f"{pre}-{n}.ndjson" for n in ("func", "sink", "ast", "advisory", "vuln", "lookalike")]; hashes = f"{RULES}/{a.stack}-expected.json"
     if a.cmd == "load": return run(sys.executable, f"{HERE}/load.py", data)
-    if a.cmd == "site": return run(sys.executable, f"{HERE}/site/build.py", "--data", data, "--out", f"{HERE}/site/public", "--prefix", pre)
+    if a.cmd == "site": return run(sys.executable, f"{HERE}/site/build.py", "--data", data, "--out", f"{HERE}/site/public", "--prefix", pre, "--rules", rules)
     if a.cmd == "build":
         os.makedirs(data, exist_ok=True); py = f"{W}/venv/bin/python"; git = ("git", "-C", src)
         if not os.path.exists(py): venv.create(f"{W}/venv", with_pip=True)
