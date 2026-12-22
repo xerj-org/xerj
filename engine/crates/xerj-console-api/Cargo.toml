@@ -36,6 +36,7 @@ xerj-common  = { path = "../xerj-common" }
 xerj-engine  = { path = "../xerj-engine" }
 xerj-cluster = { path = "../xerj-cluster" }
 xerj-query   = { path = "../xerj-query" }
+xerj-labels  = { path = "../xerj-labels" }
 
 tokio        = { workspace = true }
 axum         = { workspace = true }

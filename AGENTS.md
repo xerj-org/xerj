@@ -144,6 +144,16 @@ contract, with verbatim samples and the failure modes, is §10 of
 [landing/llms-full.txt](./landing/llms-full.txt)
 (https://xerj.org/llms-full.txt).
 
+## Reviewing code for security
+
+`xerj autoindex <folder> --label-pack auto` labels functions while they are
+indexed: dangerous calls (`risk_calls`, `labels`), and for C also entry points
+(`entry`, `reach`), risky constructs (`risk_patterns`) and resemblance to past
+bugs (`resembles`). Filter on them instead of searching for function names, and
+put the filter in `bool.filter`. `auto` may download a pack from labels.xerj.org;
+`builtin` stays offline. Call a label a place to look, never a vulnerability,
+and never call a function without labels safe. [docs/LABEL_PACKS.md](./docs/LABEL_PACKS.md).
+
 ## Talking to XERJ over MCP
 
 If you cannot run shell commands, you do not need to. XERJ ships a Model

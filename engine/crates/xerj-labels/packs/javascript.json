@@ -1,0 +1,34 @@
+{
+  "format": "xerj-label-pack/1",
+  "slug": "javascript",
+  "title": "JavaScript and TypeScript",
+  "languages": ["javascript", "typescript", "tsx"],
+  "classes": {
+    "command-exec": {"label": "injection.command", "cwe": ["CWE-78"], "why": "Starts a program or a shell. Untrusted text in the command, or in the arguments with a shell, runs as code."},
+    "code-eval": {"label": "injection.code", "cwe": ["CWE-95"], "why": "Turns text into code. Anything that reaches it can run."},
+    "html-raw": {"label": "injection.html", "cwe": ["CWE-79"], "why": "Puts text on a page as markup, so untrusted text can run script. Escape or sanitize it first."}
+  },
+  "calls": [
+    {"name": "execSync", "class": "command-exec", "why": "Runs a command line through the shell. Untrusted text in it runs as code.", "safe_alternative": "execFileSync with an argument array"},
+    {"name": "spawnSync", "class": "command-exec", "why": "Starts a program. Check who controls the path and arguments, and that no shell option is set."},
+    {"name": "execFileSync", "class": "command-exec", "why": "Starts a program. Check who controls the path and arguments, and that no shell option is set."},
+    {"name": "execFile", "class": "command-exec", "why": "Starts a program. Check who controls the path and arguments, and that no shell option is set."},
+    {"name": "eval", "class": "code-eval", "bare": true},
+    {"name": "Function", "class": "code-eval", "bare": true},
+    {"name": "runInNewContext", "class": "code-eval", "why": "Runs text as code. A vm context separates variables; it is not a security sandbox."},
+    {"name": "runInThisContext", "class": "code-eval", "why": "Runs text as code. A vm context separates variables; it is not a security sandbox."},
+    {"name": "runInContext", "class": "code-eval", "why": "Runs text as code. A vm context separates variables; it is not a security sandbox."},
+    {"name": "importScripts", "class": "code-eval", "why": "Loads and runs scripts in a worker. Check that the address is fixed."},
+    {"name": "insertAdjacentHTML", "class": "html-raw", "safe_alternative": "textContent, or a sanitizer"},
+    {"name": "createContextualFragment", "class": "html-raw", "safe_alternative": "textContent, or a sanitizer"},
+    {"name": "setHTMLUnsafe", "class": "html-raw", "safe_alternative": "textContent, or a sanitizer"},
+    {"name": "parseHTMLUnsafe", "class": "html-raw", "safe_alternative": "textContent, or a sanitizer"},
+    {"name": "write", "qualifier": ["document"], "class": "html-raw", "safe_alternative": "textContent, or DOM methods"},
+    {"name": "writeln", "qualifier": ["document"], "class": "html-raw", "safe_alternative": "textContent, or DOM methods"},
+    {"name": "bypassSecurityTrustHtml", "class": "html-raw", "why": "Turns off Angular's sanitizer for this value. It must never hold untrusted text."},
+    {"name": "bypassSecurityTrustScript", "class": "html-raw", "why": "Turns off Angular's sanitizer for this value. It must never hold untrusted text."},
+    {"name": "bypassSecurityTrustStyle", "class": "html-raw", "why": "Turns off Angular's sanitizer for this value. It must never hold untrusted text."},
+    {"name": "bypassSecurityTrustUrl", "class": "html-raw", "why": "Turns off Angular's sanitizer for this value. It must never hold untrusted text."},
+    {"name": "bypassSecurityTrustResourceUrl", "class": "html-raw", "why": "Turns off Angular's sanitizer for this value. It must never hold untrusted text."}
+  ]
+}

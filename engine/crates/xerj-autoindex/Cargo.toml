@@ -61,6 +61,7 @@ notify = "8.2"
 xxhash-rust.workspace = true
 memchr.workspace = true
 rayon.workspace = true
+xerj-labels = { path = "../xerj-labels" }
 libc = "0.2"
 tempfile.workspace = true
 # Phase-B per-file stages are zstd-compressed (#2427, `stage.rs`).

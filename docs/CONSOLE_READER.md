@@ -21,17 +21,17 @@ functions, and yellow marks what the selected tab ranks.
 
 | Tab | What it ranks |
 |---|---|
-| Dangerous | Functions that call something on the list in [`code-sinks.json`](../engine/crates/xerj-console-api/rules/code-sinks.json), by kind |
+| Dangerous | Functions with a dangerous call, by kind. The list comes from the [label pack](./LABEL_PACKS.md) the code was indexed with, else from the pack for its language |
 | Most called | Functions by number of callers |
 | Longest | Functions by lines |
-| Past bugs | Functions that resemble code a security advisory fixed. Only for a corpus loaded by [`tools/sast`](../tools/sast/README.md) |
+| Past bugs | Functions that resemble code a security advisory fixed. Only for code indexed with a label pack that knows past bugs, such as `freebsd-kernel` |
 
 Clicking a function shows its callers, its calls with the dangerous ones first,
 and its code. Clicking a dangerous call opens the code at that line with the
 reason. `/` searches names, files, dangerous calls and the code itself.
 
 A source is any index `xerj autoindex` wrote functions to, or a `<name>-func`
-index from `tools/sast`. With several, the header has a picker.
+security corpus (`<base>-func`, `-sink`, `-vuln`). With several, the header has a picker.
 
 Limits:
 

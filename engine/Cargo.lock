@@ -3355,6 +3355,9 @@ name = "lzma-rust2"
 version = "0.15.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e20f57f9918e5bd7bc58c22cdd70a6afc7375d4dd9683af5f2b34bd3d2bba619"
+dependencies = [
+ "sha2 0.10.9",
+]
 
 [[package]]
 name = "macro_rules_attribute"
@@ -7665,6 +7668,7 @@ dependencies = [
  "xerj-ai",
  "xerj-common",
  "xerj-engine",
+ "xerj-labels",
  "xerj-sources",
  "xerj-wasm",
  "xxhash-rust",
@@ -7769,6 +7773,7 @@ dependencies = [
  "xerj-cluster",
  "xerj-common",
  "xerj-engine",
+ "xerj-labels",
  "xerj-query",
 ]
 
@@ -7877,6 +7882,29 @@ dependencies = [
  "xerj-autoindex",
  "xerj-common",
  "xerj-engine",
+ "xerj-labels",
+ "zstd",
+]
+
+[[package]]
+name = "xerj-labels"
+version = "1.0.0-rc.107"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "crc32fast",
+ "fancy-regex 0.17.0",
+ "flate2",
+ "lzma-rust2",
+ "memchr",
+ "rayon",
+ "regex",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "tree-sitter",
+ "tree-sitter-c",
  "zstd",
 ]
 

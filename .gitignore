@@ -230,7 +230,3 @@ scripts/seo/evidence/
 # RESEARCH records the evidence behind the hook design.
 !packaging/npm/xerj/*.md
 
-# Security-review corpora: documentation is source, generated site shards are not.
-!tools/sast/README.md
-tools/sast/site/public/d/
-tools/sast/site/.wrangler/

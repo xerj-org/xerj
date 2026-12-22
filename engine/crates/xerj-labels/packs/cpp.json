@@ -1,0 +1,20 @@
+{
+  "format": "xerj-label-pack/1",
+  "slug": "cpp",
+  "title": "C++",
+  "extends": ["c"],
+  "languages": ["cpp"],
+  "classes": {
+    "manual-lifetime": {"label": "lifetime.manual", "cwe": ["CWE-415", "CWE-416"], "why": "Starts or ends an object's life by hand. Check that each object is built once and destroyed once."}
+  },
+  "calls": [
+    {"name": "uninitialized_copy", "class": "mem-copy", "why": "Builds objects in raw memory. The destination must have room for every element, and its size is not checked."},
+    {"name": "uninitialized_copy_n", "class": "mem-copy", "why": "Builds objects in raw memory. The destination must have room for every element, and its size is not checked."},
+    {"name": "uninitialized_move", "class": "mem-copy", "why": "Builds objects in raw memory. The destination must have room for every element, and its size is not checked."},
+    {"name": "uninitialized_move_n", "class": "mem-copy", "why": "Builds objects in raw memory. The destination must have room for every element, and its size is not checked."},
+    {"name": "copy_n", "class": "mem-copy", "why": "Copies a given number of elements. The count must fit both ranges; neither is checked.", "safe_alternative": "std::ranges::copy into a sized container, or back_inserter"},
+    {"name": "construct_at", "class": "manual-lifetime"},
+    {"name": "destroy_at", "class": "manual-lifetime"},
+    {"name": "destroy_n", "class": "manual-lifetime"}
+  ]
+}

@@ -4238,11 +4238,6 @@ fn collect_leaf_types(mapping: &Value) -> std::collections::HashMap<String, Stri
             };
             if let Some(ftype) = val.get("type").and_then(Value::as_str) {
                 out.insert(full.clone(), ftype.to_string());
-                // Also register the literal-dotted variant the user may
-                // target from a new put_mapping call.
-                if !key.contains('.') && !prefix.is_empty() {
-                    out.insert(key.clone(), ftype.to_string());
-                }
             }
             if let Some(child) = val.get("properties").and_then(Value::as_object) {
                 walk(child, &full, out);

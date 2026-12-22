@@ -437,6 +437,7 @@ fn cfg(root: &Path, state_dir: &Path, url: &str, label: &Path) -> IndexCfg {
         watch: false,
         debounce: std::time::Duration::from_millis(0),
         label: Some(label.to_owned()),
+        label_pack: Vec::new(),
         exclude_rels: Vec::new(),
         exclude: Vec::new(),
         skip_corpus_data: false,
@@ -600,4 +601,56 @@ fn label_end_to_end_abstains_and_failures() {
         "no document may be bulk-indexed unlabelled: {:?}",
         node.docs()
     );
+}
+
+/// `--label-pack`: functions are stored with what the packs know about them,
+/// and the user's own layer adds to a built-in one.
+#[test]
+fn label_packs_mark_functions_while_they_are_indexed() {
+    let corpus = tempfile::tempdir().unwrap();
+    fs::write(
+        corpus.path().join("a.c"),
+        "void f(char *d, const char *s)\n{\n\tstrcpy(d, s);\n\tour_exec(s);\n}\n\
+         int quiet(void)\n{\n\treturn 1;\n}\n",
+    )
+    .unwrap();
+    fs::write(
+        corpus.path().join("b.py"),
+        "import os\n\ndef g(x):\n    os.system(x)\n",
+    )
+    .unwrap();
+    let rules = tempfile::tempdir().unwrap();
+    let layer = rules.path().join("ours.json");
+    fs::write(
+        &layer,
+        r#"{"format": "xerj-label-pack/1", "slug": "ours", "title": "Ours", "extends": ["c"],
+            "calls": [{"name": "our_exec", "class": "command-exec"}]}"#,
+    )
+    .unwrap();
+    {
+        let state_dir = tempfile::tempdir().unwrap();
+        let node = LabelNode::start();
+        let mut config = cfg(corpus.path(), state_dir.path(), &node.url, Path::new(""));
+        config.label = None;
+        config.label_pack = vec![layer.display().to_string(), "builtin".into()];
+        let (code, summary) = run_index_report(config).expect("the run completes");
+        assert_eq!(code, 0, "{summary:?}");
+        let docs = node.docs();
+        let of = |name: &str| {
+            let found = docs
+                .iter()
+                .find(|(_, _, d)| d["name"] == name && d["kind"] == "function");
+            &found.unwrap_or_else(|| panic!("no record of {name}")).2
+        };
+        assert_eq!(of("f")["label_pack"], "ours@local");
+        let layers: Vec<&Value> = of("f")["risk_calls"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|c| &c["layer"])
+            .collect();
+        assert_eq!(layers, ["c", "ours"]);
+        assert_eq!(of("g")["labels"], json!(["injection", "injection.command"]));
+        assert!(of("quiet").get("labels").is_none());
+    }
 }

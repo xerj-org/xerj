@@ -74,6 +74,9 @@ const HUB_USAGE: &str = "usage: xerj hub <command>
   feedback <slug> --usefulness <1-5> --found <yes|partial|no> [...]
         Rate a corpus after using it: one structured review (no query text) for
         its Agent score on hub.xerj.org (see `xerj hub feedback -h`).
+  labels <command>
+        Label packs: rules and past bugs that `xerj autoindex --label-pack`
+        labels code with (see `xerj hub labels -h`).
   status
         Cached packs, the automatic node, the hosted setting, catalogue age.
   stop
@@ -97,6 +100,7 @@ fn hub_verb(arg: &str) -> bool {
             | "pull"
             | "find"
             | "feedback"
+            | "labels"
             | "status"
             | "stop"
             | "config"
@@ -121,6 +125,7 @@ pub fn run_hub_cli(args: &[String]) -> i32 {
         "pull" => run_pull(rest),
         "find" => run_find_cmd(rest),
         "feedback" => crate::feedback::run_feedback(rest),
+        "labels" => crate::labels::run(rest),
         "status" => run_status(rest),
         "stop" => run_stop(rest),
         "config" => run_config(rest),

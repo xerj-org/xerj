@@ -23,8 +23,9 @@
 //!
 //! - **autoindex**: any index whose mapping has `name`, `kind`, `line`,
 //!   `callees` and `ax_path`, which `xerj autoindex` writes for code.
-//!   Dangerous calls come from `rules/code-sinks.json`.
-//! - **security corpus**: `<base>-func` as `tools/sast` loads it. Dangerous
+//!   Dangerous calls come from the labels `--label-pack` stored, or from the
+//!   language layers of the label packs when there are none.
+//! - **security corpus**: `<base>-func` with one index per kind of record. Dangerous
 //!   calls come from `<base>-sink`, and functions that resemble code an
 //!   advisory fixed from `<base>-lookalike` and `<base>-vuln`.
 //!
@@ -47,6 +48,7 @@ use axum::{
 use serde::Deserialize;
 use serde_json::{json, Value};
 use xerj_engine::Index;
+use xerj_labels::{builtin, Stack};
 
 use crate::auth::sessions::AuthSession;
 use crate::code_layout::{pack, spread};
@@ -68,40 +70,45 @@ const WAIT: Duration = Duration::from_millis(1500);
 // RULES
 // ─────────────────────────────────────────────────────────────────────────────
 
-struct Rules {
-    /// (language family, callee) → index into `classes`.
-    sinks: HashMap<(String, String), u8>,
-    families: HashMap<String, String>,
-    classes: Vec<(String, String)>,
-    common: HashSet<String>,
+/// Names too common for "the only definition" to mean the call goes there.
+fn common_names() -> &'static HashSet<String> {
+    static NAMES: OnceLock<HashSet<String>> = OnceLock::new();
+    NAMES.get_or_init(|| {
+        serde_json::from_str(include_str!("../rules/common-names.json"))
+            .expect("rules/common-names.json is valid JSON (unit-tested)")
+    })
 }
 
-fn rules() -> &'static Rules {
-    static RULES: OnceLock<Rules> = OnceLock::new();
-    RULES.get_or_init(|| {
-        let v: Value = serde_json::from_str(include_str!("../rules/code-sinks.json"))
-            .expect("rules/code-sinks.json is valid JSON (unit-tested)");
-        let mut r = Rules {
-            sinks: HashMap::new(),
-            families: HashMap::new(),
-            classes: Vec::new(),
-            common: strings(&v["common_names"]).into_iter().collect(),
-        };
-        for (lang, family) in v["families"].as_object().into_iter().flatten() {
-            r.families.insert(lang.clone(), text(family));
-        }
-        for (class, spec) in v["classes"].as_object().into_iter().flatten() {
-            let id = r.classes.len() as u8;
-            r.classes.push((class.clone(), text(&spec["why"])));
-            let lists = spec.as_object().into_iter().flatten();
-            for (family, names) in lists.filter(|(k, _)| *k != "why") {
-                for name in strings(names) {
-                    r.sinks.insert((family.clone(), name), id);
-                }
-            }
-        }
-        r
+/// The language layers of the label packs, for code that was indexed without
+/// `--label-pack`.
+fn language_layers() -> &'static [Stack] {
+    static LAYERS: OnceLock<Vec<Stack>> = OnceLock::new();
+    LAYERS.get_or_init(|| {
+        builtin::slugs()
+            .filter_map(|slug| builtin::stack(slug).ok())
+            .filter(|s| s.detect.is_empty() && (s.layers.len() == 1 || s.slug == "cpp"))
+            .collect()
     })
+}
+
+/// The kinds of dangerous call seen so far, with why each is dangerous.
+#[derive(Default)]
+struct Classes {
+    ids: HashMap<String, u8>,
+    all: Vec<(String, String)>,
+}
+
+impl Classes {
+    /// `None` once there are more kinds than a byte can number.
+    fn id(&mut self, class: &str, why: impl FnOnce() -> String) -> Option<u8> {
+        if let Some(&id) = self.ids.get(class) {
+            return Some(id);
+        }
+        let id = u8::try_from(self.all.len()).ok()?;
+        self.all.push((class.to_string(), why()));
+        self.ids.insert(class.to_string(), id);
+        Some(id)
+    }
 }
 
 fn text(v: &Value) -> String {
@@ -236,7 +243,10 @@ struct Dir {
 struct Past {
     fun: u32,
     advisory: String,
+    title: String,
+    url: String,
     class: String,
+    diff: String,
     like: String,
     like_path: String,
     score: f64,
@@ -289,6 +299,7 @@ struct Raw {
     end: u32,
     calls: Vec<(u32, u32)>,
     sinks: Vec<(u32, u32, u8)>,
+    past: Vec<Past>,
 }
 
 /// A C-family prototype: a declaration that ends where a body would start.
@@ -298,7 +309,7 @@ fn is_prototype(doc: &Value) -> bool {
         && body.is_some_and(|b| !b.contains('{'))
 }
 
-fn read_autoindex(doc: &Value, names: &mut Names) -> Option<Raw> {
+fn read_autoindex(doc: &Value, names: &mut Names, classes: &mut Classes) -> Option<Raw> {
     if !matches!(doc["kind"].as_str(), Some("function" | "method")) || is_prototype(doc) {
         return None;
     }
@@ -317,17 +328,28 @@ fn read_autoindex(doc: &Value, names: &mut Names) -> Option<Raw> {
             .map(|c| (names.id(c), 0))
             .collect();
     }
-    let r = rules();
-    let family = doc["language"].as_str().and_then(|l| r.families.get(l));
-    let sinks = family.map_or_else(Vec::new, |f| {
-        calls
-            .iter()
-            .filter_map(|&(c, line)| {
-                let key = (f.clone(), names.all[c as usize].to_string());
-                r.sinks.get(&key).map(|&class| (line, c, class))
-            })
-            .collect()
-    });
+    let sinks = if doc["label_pack"].is_string() {
+        packed_sinks(doc, names, classes)
+    } else {
+        default_sinks(doc, line, &calls, names, classes)
+    };
+    let past = doc["resembles"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|p| Past {
+            fun: 0,
+            advisory: text(&p["advisory"]),
+            title: text(&p["advisory_title"]),
+            url: text(&p["url"]),
+            class: text(&p["bug_class"]),
+            diff: text(&p["diff"]),
+            like: text(&p["function"]),
+            like_path: text(&p["path"]),
+            score: p["score"].as_f64().unwrap_or(0.0),
+            missing: strings(&p["missing_guards"]),
+        })
+        .collect();
     Some(Raw {
         path: path.to_string(),
         name: names.id(name),
@@ -335,7 +357,57 @@ fn read_autoindex(doc: &Value, names: &mut Names) -> Option<Raw> {
         end: number(&doc["end_line"]).max(line),
         calls,
         sinks,
+        past,
     })
+}
+
+/// The dangerous calls a label pack found while the code was indexed.
+fn packed_sinks(doc: &Value, names: &mut Names, classes: &mut Classes) -> Vec<(u32, u32, u8)> {
+    let whys = strings(&doc["risk_why"]);
+    let why = |class: &str| {
+        whys.iter()
+            .find_map(|w| w.strip_prefix(class)?.strip_prefix(": "))
+            .unwrap_or_default()
+            .to_string()
+    };
+    doc["risk_calls"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|c| {
+            let class = c["class"].as_str()?;
+            let id = classes.id(class, || why(class))?;
+            Some((number(&c["line"]), names.id(c["callee"].as_str()?), id))
+        })
+        .collect()
+}
+
+fn default_sinks(
+    doc: &Value,
+    first: u32,
+    calls: &[(u32, u32)],
+    names: &Names,
+    classes: &mut Classes,
+) -> Vec<(u32, u32, u8)> {
+    let Some(language) = doc["language"].as_str() else {
+        return Vec::new();
+    };
+    let Some(layer) = language_layers().iter().find(|s| s.covers(language)) else {
+        return Vec::new();
+    };
+    let body: Vec<&str> = doc["impl"].as_str().unwrap_or_default().lines().collect();
+    calls
+        .iter()
+        .filter_map(|&(c, line)| {
+            // Older indices hold calls without their line.
+            let offset = line.checked_sub(first);
+            let source = offset.and_then(|o| body.get(o as usize)).copied();
+            let hit = layer.call(language, &names.all[c as usize], source)?;
+            // One reason per kind: a call's own reason would describe the others wrongly.
+            let why = || layer.classes[hit.class].why.clone();
+            Some((line, c, classes.id(hit.class, why)?))
+        })
+        .collect()
 }
 
 fn read_corpus(doc: &Value, names: &mut Names) -> Option<Raw> {
@@ -350,6 +422,7 @@ fn read_corpus(doc: &Value, names: &mut Names) -> Option<Raw> {
             .map(|c| (names.id(c), 0))
             .collect(),
         sinks: Vec::new(),
+        past: Vec::new(),
     })
 }
 
@@ -367,6 +440,7 @@ async fn build(
     let mut names = Names::default();
     let mut raw: Vec<Raw> = Vec::new();
     let mut truncated = false;
+    let mut classes = Classes::default();
     let wanted = query(match kind {
         Kind::Autoindex => json!({ "query": { "terms": { "kind": ["function", "method"] } } }),
         Kind::Corpus => json!({ "query": { "match_all": {} } }),
@@ -378,7 +452,7 @@ async fn build(
             return;
         }
         raw.extend(match kind {
-            Kind::Autoindex => read_autoindex(doc, &mut names),
+            Kind::Autoindex => read_autoindex(doc, &mut names, &mut classes),
             Kind::Corpus => read_corpus(doc, &mut names),
         });
     })
@@ -392,12 +466,10 @@ async fn build(
     });
     raw.dedup_by(|a, b| a.path == b.path && a.line == b.line && a.name == b.name);
 
-    let mut classes = if kind == Kind::Autoindex {
-        rules().classes.clone()
-    } else {
-        Vec::new()
-    };
-    let mut past_docs = Vec::new();
+    let mut past_docs: Vec<Past> = Vec::new();
+    for (i, f) in raw.iter_mut().enumerate() {
+        past_docs.extend(f.past.drain(..).map(|p| Past { fun: i as u32, ..p }));
+    }
     if kind == Kind::Corpus {
         let base = index.strip_suffix("-func").unwrap_or(index);
         let all = query(json!({ "query": { "match_all": {} } }))?;
@@ -413,21 +485,15 @@ async fn build(
             })
             .collect();
         if let Ok(sinks) = engine.get_index(&format!("{base}-sink")) {
-            let mut class_ids: HashMap<String, u8> = HashMap::new();
             sinks
                 .fold_match_sources(&all.query, &mut |doc: &Value| {
                     let Some(&i) = doc["func_id"].as_str().and_then(|id| at.get(id)) else {
                         return;
                     };
                     let class = text(&doc["sink_class"]);
-                    let next = class_ids.len();
-                    if next >= usize::from(u8::MAX) && !class_ids.contains_key(&class) {
+                    let Some(id) = classes.id(&class, || text(&doc["why"])) else {
                         return;
-                    }
-                    let id = *class_ids.entry(class.clone()).or_insert_with(|| {
-                        classes.push((class, text(&doc["why"])));
-                        next as u8
-                    });
+                    };
                     let callee = names.id(doc["callee"].as_str().unwrap_or_default());
                     raw[i].sinks.push((number(&doc["line"]), callee, id));
                 })
@@ -440,6 +506,9 @@ async fn build(
                     past_docs.push(Past {
                         fun: i as u32,
                         advisory: text(&doc["advisory"]),
+                        title: String::new(),
+                        url: String::new(),
+                        diff: String::new(),
                         class: text(&doc["bug_class"]),
                         like: text(&doc["vuln_func"]),
                         like_path: text(&doc["vuln_path"]),
@@ -451,7 +520,14 @@ async fn build(
             .await;
         }
     }
-    Ok(assemble(kind, names, raw, classes, past_docs, truncated))
+    Ok(assemble(
+        kind,
+        names,
+        raw,
+        classes.all,
+        past_docs,
+        truncated,
+    ))
 }
 
 /// Name each file's directory: split the heaviest directory into its children
@@ -601,7 +677,7 @@ fn assemble(
             funs: *n,
         });
     }
-    let common = &rules().common;
+    let common = common_names();
     // Only a name with one definition says where a call goes.
     let target = |c: u32| -> Option<u32> {
         let d = &defs[c as usize];
@@ -907,7 +983,7 @@ impl Model {
             .iter()
             .filter(|p| p.fun == i)
             .take(4)
-            .map(|p| json!({ "advisory": p.advisory, "class": p.class, "like": p.like, "like_path": p.like_path, "score": p.score, "missing": p.missing }))
+            .map(|p| json!({ "advisory": p.advisory, "title": p.title, "url": p.url, "diff": p.diff, "class": p.class, "like": p.like, "like_path": p.like_path, "score": p.score, "missing": p.missing }))
             .collect();
         json!({
             "name": self.name(f.name), "path": self.files[f.file as usize].path, "file": f.file, "k": f.k,
@@ -1320,8 +1396,13 @@ pub async fn function(
     let idx = open(&state, &index)?;
     if let Some(src) = record(&idx, m.kind, &name, &path, number(&out["line"])).await? {
         out["language"] = src["language"].clone();
-        out["entry"] = src["entry_kind"].clone();
-        out["features"] = src["features"].clone();
+        let either = |a: &str, b: &str| match &src[a] {
+            Value::Null => src[b].clone(),
+            found => found.clone(),
+        };
+        out["entry"] = either("entry_kind", "entry");
+        out["features"] = either("features", "risk_patterns");
+        out["label_pack"] = src["label_pack"].clone();
         // `impl` starts at `line`; the corpus keeps the return type above it.
         let code = src["impl"]
             .as_str()
@@ -1339,16 +1420,25 @@ mod tests {
     use super::*;
 
     #[test]
-    fn rules_parse_and_every_class_explains_itself() {
-        let r = rules();
-        assert!(r.classes.len() >= 10 && r.classes.iter().all(|c| !c.1.is_empty()));
-        assert!(r.sinks.contains_key(&("c".into(), "strcpy".into())));
-        assert!(r.sinks.contains_key(&("python".into(), "eval".into())));
-        // A family misspelt in the file would switch its rules off silently.
-        let known: HashSet<&String> = r.families.values().collect();
-        for (family, name) in r.sinks.keys() {
-            assert!(known.contains(family), "unknown family {family} for {name}");
+    fn every_language_has_one_default_layer_that_explains_itself() {
+        assert!(common_names().contains("new"));
+        let layers = language_layers();
+        for language in [
+            "c",
+            "cpp",
+            "python",
+            "typescript",
+            "go",
+            "java",
+            "rust",
+            "php",
+        ] {
+            let n = layers.iter().filter(|s| s.covers(language)).count();
+            assert_eq!(n, 1, "{language}");
         }
+        assert!(layers
+            .iter()
+            .all(|s| s.classes.values().all(|c| !c.why.is_empty())));
     }
 
     fn dirs_of(paths: &[(&str, usize)]) -> Vec<String> {

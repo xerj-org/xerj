@@ -33,6 +33,8 @@ pub struct Es {
     /// How long a bulk that has not had a single item accepted keeps
     /// re-asking a parent memory breaker (see [`ZERO_PROGRESS_PATIENCE`]).
     zero_progress_patience: Duration,
+    /// Declare the fields of `--label-pack` in the indices this run writes.
+    pub label_fields: bool,
     /// Most actions this client puts in one `_bulk` request before the server
     /// has said anything about it. See [`BULK_MAX_ACTIONS`]; tests shrink it.
     bulk_max_actions: usize,
@@ -1722,6 +1724,7 @@ impl Es {
             admission: Arc::new(BulkAdmission::off()),
             throttle_patience: THROTTLE_PATIENCE,
             zero_progress_patience: ZERO_PROGRESS_PATIENCE,
+            label_fields: false,
             bulk_max_actions: BULK_MAX_ACTIONS,
             request_size: Arc::new(RequestSizeLedger::default()),
             throttle_ledger: Arc::new(ThrottleLedger::default()),

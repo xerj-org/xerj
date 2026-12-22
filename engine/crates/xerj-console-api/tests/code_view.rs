@@ -198,9 +198,9 @@ async fn the_map_counts_functions_not_prototypes_or_types() {
             .unwrap()
             .clone()
     };
-    assert_eq!(class("unbounded-copy")["calls"], 2);
-    assert_eq!(class("unbounded-copy")["functions"], 1);
-    assert_eq!(class("memory-copy")["calls"], 1);
+    assert_eq!(class("str-copy-unbounded")["calls"], 2);
+    assert_eq!(class("str-copy-unbounded")["functions"], 1);
+    assert_eq!(class("mem-copy")["calls"], 1);
 }
 
 #[tokio::test]
@@ -214,8 +214,8 @@ async fn a_function_names_its_callers_calls_and_dangerous_lines() {
     assert_eq!(
         f["sinks"],
         json!([
-            [13, "strcpy", "unbounded-copy"],
-            [14, "strcpy", "unbounded-copy"]
+            [13, "strcpy", "str-copy-unbounded"],
+            [14, "strcpy", "str-copy-unbounded"]
         ])
     );
     assert_eq!(f["calls"], json!([["helper", [12], 1]]));
@@ -326,4 +326,46 @@ async fn a_security_corpus_brings_its_own_sinks_and_past_bugs() {
     );
     let (_, l) = get(&app, "/k-func/list?lens=past").await;
     assert_eq!(l["rows"][0][1], 90);
+}
+
+/// Code indexed with `--label-pack` is shown with the pack's own labels.
+#[tokio::test]
+async fn labels_stored_while_indexing_replace_the_defaults() {
+    let app = boot().await;
+    let mut labelled = function("sys/a.c", "sys_foo", 10, &[("copyin", 12), ("strcpy", 13)]);
+    labelled["label_pack"] = json!("freebsd-kernel@1");
+    labelled["risk_calls"] = json!([{ "line": 12, "callee": "copyin", "class": "user-copyin" }]);
+    labelled["risk_why"] = json!(["user-copyin: The caller controls the length."]);
+    labelled["entry"] = json!(["syscall"]);
+    labelled["resembles"] = json!([{ "advisory": "SA-1", "advisory_title": "Overflow", "bug_class": "race",
+        "function": "old", "path": "sys/b.c", "score": 0.5, "missing_guards": ["check"], "diff": "+x" }]);
+    let mut plain = function("sys/c.c", "other", 1, &[("strcpy", 3)]);
+    plain.as_object_mut().unwrap().remove("call_sites");
+    put(
+        &app.engine,
+        "ax-docs",
+        autoindex_schema(),
+        vec![labelled, plain],
+    )
+    .await;
+
+    let map = get(&app, "/ax-docs/map").await.1;
+    let kinds: Vec<&str> = map["classes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|c| c["id"].as_str())
+        .collect();
+    assert!(
+        kinds.contains(&"user-copyin") && kinds.len() == 2,
+        "{kinds:?}"
+    );
+    assert_eq!(map["past"], 1);
+    let f = get(&app, "/ax-docs/function?name=sys_foo&path=sys/a.c")
+        .await
+        .1;
+    assert_eq!(f["sinks"], json!([[12, "copyin", "user-copyin"]]));
+    assert_eq!(f["entry"], json!(["syscall"]));
+    assert_eq!(f["past"][0]["title"], "Overflow");
+    assert_eq!(f["past"][0]["diff"], "+x");
 }
