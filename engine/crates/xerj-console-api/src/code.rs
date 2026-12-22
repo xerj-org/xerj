@@ -38,7 +38,7 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::time::{Duration, Instant};
 
 use axum::{
@@ -1082,12 +1082,15 @@ impl Model {
 // CACHE
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Which state of the index a model was built from. The address tells a
-/// deleted and re-created index apart from the one it replaced.
-type Stamp = (usize, u64, u64);
+/// Which state of the index a model was built from: sequence number and live
+/// documents.
+type Stamp = (u64, u64);
 
 struct Built {
     model: Arc<Model>,
+    /// Tells a deleted and re-created index apart from the one it replaced.
+    /// The weak reference keeps the allocation, so its address is not reused.
+    of: Weak<Index>,
     stamp: Stamp,
     at: Instant,
     took: Duration,
@@ -1143,21 +1146,19 @@ async fn model(state: &ConsoleState, index: &str) -> ConsoleResult<Ready> {
     let kind = kind_of(index, &idx)
         .await
         .ok_or_else(|| ConsoleApiError::NotFound(format!("no code in index {index}")))?;
-    let stamp: Stamp = (
-        Arc::as_ptr(&idx) as *const () as usize,
-        idx.current_seq_no(),
-        idx.live_doc_count(),
-    );
+    let stamp: Stamp = (idx.current_seq_no(), idx.live_doc_count());
+    let of = Arc::downgrade(&idx);
     let slot = state.code.slot(index);
     let mut stale = None;
     if let Some(b) = lock(&slot.built).as_ref() {
         // An index being written changes on every document. Serve the last
         // picture and rebuild it no more often than its cost allows.
         let rest = (b.took * 10).max(Duration::from_secs(30));
-        if b.stamp == stamp || (b.stamp.0 == stamp.0 && b.at.elapsed() < rest) {
+        let same = b.of.ptr_eq(&of);
+        if same && (b.stamp == stamp || b.at.elapsed() < rest) {
             return Ok(Ready::Model(Arc::clone(&b.model)));
         }
-        if b.stamp.0 == stamp.0 {
+        if same {
             stale = Some(Arc::clone(&b.model));
         }
     }
@@ -1181,6 +1182,7 @@ async fn model(state: &ConsoleState, index: &str) -> ConsoleResult<Ready> {
                     tracing::info!(%index, functions = model.funs.len(), files = model.files.len(), took_ms = took.as_millis() as u64, "code map built");
                     *lock(&slot.built) = Some(Built {
                         model: Arc::new(model),
+                        of: Arc::downgrade(&idx),
                         stamp,
                         at: Instant::now(),
                         took,
@@ -1196,7 +1198,7 @@ async fn model(state: &ConsoleState, index: &str) -> ConsoleResult<Ready> {
     let t = Instant::now();
     loop {
         let working = slot.building.load(Ordering::Acquire);
-        if let Some(b) = lock(&slot.built).as_ref().filter(|b| b.stamp.0 == stamp.0) {
+        if let Some(b) = lock(&slot.built).as_ref().filter(|b| b.of.ptr_eq(&of)) {
             return Ok(Ready::Model(Arc::clone(&b.model)));
         }
         if !working {
