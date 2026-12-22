@@ -2,8 +2,8 @@
  "corpus": "wenayy--mynotch",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on claude-code, codex, macos queries this for how wenayy/mynotch implements it: Your MacBook notch as a command center: live Claude Code & Codex limits, apps, clipboard, shelf, file converter, notes and more (selected work: Sources, Bridge, the project root)",
+ "shelf": "WEB",
+ "domain": "an agent working on claude-code, codex, macos queries this for how wenayy/mynotch implements it: Your MacBook notch as a command center: your Android phone's calls, messages and files over an encrypted link, plus live Claude Code & Codex (selected work: Sources, Bridge, the project root)",
  "repos": [
   {
    "repo": "mynotch",

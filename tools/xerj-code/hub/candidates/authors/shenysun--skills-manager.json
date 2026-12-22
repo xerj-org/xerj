@@ -1,0 +1,23 @@
+{
+ "corpus": "shenysun--skills-manager",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on agent-skills, ai-agents, claude-code queries this for how shenysun/skills-manager implements it: CLI-first hub for agent skills: one npx install, manage in chat, distribute to 70+ agents (selected work: src/core, tests, src/cli)",
+ "repos": [
+  {
+   "repo": "skills-manager",
+   "url": "https://github.com/shenysun/skills-manager",
+   "sha": "c4639475c7076b917a4d6855f3ee1929aaff965b",
+   "licence": "MIT (LICENSE file at pin c4639475c707, GitHub licence API 2026-12-22)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-22T03:37Z",
+    "consent_receipt": "ce0513c964d9",
+    "note": "Inclusion consented by the commit author by email at 2026-12-22T03:37Z (receipt ce0513c964d9); selected commit c4639475c707: \"feat: install/update security scan MVP (audit security)\". LICENSE file at pin c4639475c707 detected as MIT by the GitHub licence API on 2026-12-22; used under that licence with attribution."
+   }
+  }
+ ]
+}

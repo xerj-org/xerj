@@ -1,0 +1,23 @@
+{
+ "corpus": "hongzhi-pan--cc-monitor",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "OPS",
+ "domain": "an agent working on TypeScript queries this for how hongzhi-pan/cc-monitor implements it: CC-\u76d1\u89c6\u5668\uff0c\u539f\u751fSession\u7684\u4ea4\u4e92\u4f53\u9a8c\u3002\u5728\u624b\u673a\u7b49\u5176\u4ed6\u8bbe\u5907\u4e0a\u901a\u8fc7\u7f51\u9875\uff0c\u53ef\u63a7\u5236\u3001\u53d1\u9001\u3001\u63a5\u6536\u3001\u5173\u95ed\u8fd0\u884c\u5728\u7535\u8111\u4e0a\u7684Session\u3002 (selected work: server, web, cli)",
+ "repos": [
+  {
+   "repo": "cc-monitor",
+   "url": "https://github.com/hongzhi-pan/cc-monitor",
+   "sha": "6c9f6d98c004409452a60abd64fed92843783771",
+   "licence": "MIT (LICENSE file at pin 6c9f6d98c004, GitHub licence API 2026-12-22)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-22T02:19Z",
+    "consent_receipt": "b069e9c79ae1",
+    "note": "Inclusion consented by the commit author by email at 2026-12-22T02:19Z (receipt b069e9c79ae1); selected commit 6c9f6d98c004: \"feat: \u53ea\u8bfb\u4f1a\u8bdd\u53ef\u5728\u624b\u673a\u4e0a\u4e00\u952e\u8f6c\u4e3a\u540e\u53f0\u4f1a\u8bdd\uff1battach \u547d\u4ee4\u4e0d\u5e26\u53c2\u6570\u65f6\u63a5\u5165\u5f53\u524d\u76ee\u5f55\u7684\u540e\u53f0\u4f1a\u8bdd\". LICENSE file at pin 6c9f6d98c004 detected as MIT by the GitHub licence API on 2026-12-22; used under that licence with attribution."
+   }
+  }
+ ]
+}

@@ -8,15 +8,15 @@
   {
    "repo": "ai-agent-utils",
    "url": "https://github.com/rctruta/ai-agent-utils",
-   "sha": "c9e59f5d20fb3def50bd00068b7910a5c2689437",
-   "licence": "author's permission (LICENSE at pin c9e59f5d20fb: NOASSERTION; repository: NOASSERTION)",
+   "sha": "99acbb480577adce98b93ff18bfc383cfce5655b",
+   "licence": "author's permission (LICENSE at pin 99acbb480577: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-19T05:45Z",
     "consent_receipt": "b883566ad96b",
-    "note": "Inclusion consented by the commit author by email at 2026-10-19T05:45Z (receipt b883566ad96b); pinned to the default-branch head. LICENSE at pin c9e59f5d20fb: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-19T05:45Z (receipt b883566ad96b); pinned to the default-branch head. LICENSE at pin 99acbb480577: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]
