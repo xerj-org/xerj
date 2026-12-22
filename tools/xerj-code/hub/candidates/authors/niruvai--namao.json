@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on chrome-extension, download-manager-app, download-manager-free queries this for how niruvai/namao implements it: ODM \u2014 Open Source Download Manager for macOS. Fast multi-connection downloads, Chrome extension and video downloads, by Nirob Islam (selected work: Sources, ChromeExtension)",
+ "domain": "an agent working on chrome-extension, download-manager-app, download-manager-free queries this for how niruvai/namao implements it: Namao (formerly ODM): free download manager for Mac. Fast multi-connection downloads, a Chrome extension and video downloads, by Nirob Islam (selected work: Sources, ChromeExtension)",
  "repos": [
   {
    "repo": "odm",

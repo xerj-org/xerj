@@ -8,15 +8,15 @@
   {
    "repo": "hactl-companion",
    "url": "https://github.com/hemm-ems/hactl-companion",
-   "sha": "0a9bfd3690059a7133c47c0a8d1605957a18544a",
-   "licence": "MIT (LICENSE file at pin 0a9bfd369005, GitHub licence API 2026-12-22)",
+   "sha": "479c5b2c338029ac645ced7b7197a3344a2fac66",
+   "licence": "MIT (LICENSE file at pin 479c5b2c3380, GitHub licence API 2026-12-22)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-13T09:21Z",
     "consent_receipt": "9e52183c3ed5",
-    "note": "Inclusion consented by the commit author by email at 2026-10-13T09:21Z (receipt 9e52183c3ed5); selected commit 0a9bfd369005: \"fix(resolver): !include_dir_* reads the files HA reads, merged the wa\u2026\". LICENSE file at pin 0a9bfd369005 detected as MIT by the GitHub licence API on 2026-12-22; used under that licence with attribution. Pinned to head 0a9bfd369005 (contains the selected commit): the LICENSE at the selected commit was NONE. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @hemm-ems, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-13T09:21Z (receipt 9e52183c3ed5); selected commit 479c5b2c3380: \"fix(resolver): !include_dir_* reads the files HA reads, merged the wa\u2026\". LICENSE file at pin 479c5b2c3380 detected as MIT by the GitHub licence API on 2026-12-22; used under that licence with attribution. Pinned to head 479c5b2c3380 (contains the selected commit): the LICENSE at the selected commit was NONE. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @hemm-ems, who has not added it."
    },
    "paths": [
     "docs",
