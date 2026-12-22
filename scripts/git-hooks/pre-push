@@ -1,0 +1,80 @@
+#!/bin/sh
+# XERJ identity guard — pre-push hook.
+#
+# FOR xerj-org AGENT-FLEET MACHINES ONLY. Do not install on a personal
+# contributor checkout; it enforces the xerj-org committer identity on
+# pushes to main.
+#
+# Why this exists: pre-commit refuses a leaked identity at `git commit`
+# time, but it does not run on rebase/cherry-pick continuation commits,
+# and a checkout where the hooks were never installed has no guard at
+# all. Issue #3975 is the result: 43 direct commits reached main with an
+# external contributor's identity as committer after the shared
+# .git/config was mutated. This hook is the backstop at the last point
+# where the leak can still be stopped: the push to main.
+#
+# What it checks: for every commit the push would add to
+# refs/heads/main, the committer ident must be a sanctioned xerj-org
+# identity (or GitHub's web-merge committer). The author is NOT
+# checked: landing a community contribution preserves the contributor
+# as author while the fleet committer stays xerj-org. Pushes to any
+# other ref are not guarded — feature branches carry contributor
+# identities legitimately.
+#
+# Coverage note (honest): `git push --no-verify` bypasses this, and it
+# only guards clones where install.sh has run. It is a guard rail, not
+# a security boundary.
+
+allowed_1='xerj-org <git@xerj.org>'
+allowed_2='xerj-org <xerj-org@users.noreply.github.com>'
+allowed_3='GitHub <noreply@github.com>'
+zero='0000000000000000000000000000000000000000'
+
+fail=0
+while read -r _local_ref local_sha remote_ref remote_sha; do
+    [ "$remote_ref" = "refs/heads/main" ] || continue
+    # Branch deletion: nothing is being added.
+    [ "$local_sha" = "$zero" ] && continue
+    if [ "$remote_sha" = "$zero" ]; then
+        # Creating main: check only commits not already on another
+        # remote ref, so pre-existing history is not re-litigated.
+        range="$local_sha --not --remotes"
+    else
+        range="$remote_sha..$local_sha"
+    fi
+    # shellcheck disable=SC2086 # $range is a deliberate word list.
+    if ! commits=$(git rev-list $range); then
+        echo "identity-guard: refusing push to main — cannot list" >&2
+        echo "identity-guard:   $range to verify committer identities" >&2
+        fail=1
+        continue
+    fi
+    for commit in $commits; do
+        committer=$(git show -s --format='%cn <%ce>' "$commit")
+        case "$committer" in
+            "$allowed_1"|"$allowed_2"|"$allowed_3") ;;
+            *)
+                echo "identity-guard: refusing push to main — commit $commit" >&2
+                echo "identity-guard:   committer is '$committer'" >&2
+                fail=1
+                ;;
+        esac
+    done
+done
+
+if [ "$fail" -ne 0 ]; then
+    cat >&2 <<'EOF'
+identity-guard: commits pushed to main must be committed as
+identity-guard:   xerj-org <git@xerj.org>
+identity-guard: the shared .git/config identity has probably leaked
+identity-guard: (issue #3975). Fix the config, then rewrite the
+identity-guard: offending commits' committer before pushing, e.g.:
+identity-guard:   git config user.name xerj-org
+identity-guard:   git config user.email git@xerj.org
+identity-guard: then rewrite each offending commit's committer (the
+identity-guard: author is preserved), e.g. over the unpushed range:
+identity-guard:   git rebase --exec 'git commit --amend --no-edit' <base>
+EOF
+    exit 1
+fi
+exit 0
