@@ -8,15 +8,15 @@
   {
    "repo": "DistroSentinel",
    "url": "https://github.com/neosoda/DistroSentinel",
-   "sha": "89582a7c77c3773d33d625c1a922d88b88d92207",
-   "licence": "ISC (LICENSE file at pin 89582a7c77c3, GitHub licence API 2026-12-12)",
+   "sha": "c23283d3972c44a236d5d9eccf983a8ac5f18ea3",
+   "licence": "ISC (LICENSE file at pin c23283d3972c, GitHub licence API 2026-12-22)",
    "review": {
     "spdx": "ISC",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T11:27Z",
     "consent_receipt": "2c43375459f1",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T11:27Z (receipt 2c43375459f1); pinned to the default-branch head. LICENSE file at pin 89582a7c77c3 detected as ISC by the GitHub licence API on 2026-12-12; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T11:27Z (receipt 2c43375459f1); pinned to the default-branch head. LICENSE file at pin c23283d3972c detected as ISC by the GitHub licence API on 2026-12-22; used under that licence with attribution."
    }
   }
  ]

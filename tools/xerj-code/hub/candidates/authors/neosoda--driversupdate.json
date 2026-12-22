@@ -8,15 +8,15 @@
   {
    "repo": "DriversUpdate",
    "url": "https://github.com/neosoda/DriversUpdate",
-   "sha": "2fb31b644d12ea20dd54a19bc004500d762951c7",
-   "licence": "MIT (LICENSE file at pin 2fb31b644d12, GitHub licence API 2026-11-03)",
+   "sha": "6f0ae54132ec28c930c1b9bc98d9584f8826b5d1",
+   "licence": "MIT (LICENSE file at pin 6f0ae54132ec, GitHub licence API 2026-12-22)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T11:27Z",
     "consent_receipt": "c74915a6b940",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T11:27Z (receipt c74915a6b940); pinned to the default-branch head. LICENSE file at pin 2fb31b644d12 detected as MIT by the GitHub licence API on 2026-11-03; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T11:27Z (receipt c74915a6b940); pinned to the default-branch head. LICENSE file at pin 6f0ae54132ec detected as MIT by the GitHub licence API on 2026-12-22; used under that licence with attribution."
    }
   }
  ]

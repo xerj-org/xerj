@@ -9,14 +9,14 @@
    "repo": "Studio.lab",
    "url": "https://github.com/dorimommy/Studio.lab",
    "sha": "8ac7261657ce359436e0019bf5e4f55135d3e446",
-   "licence": "Apache-2.0 (LICENSE file at pin 8ac7261657ce, GitHub licence API 2026-10-25)",
+   "licence": "author's permission (LICENSE at pin 8ac7261657ce: Apache-2.0; repository: NOASSERTION)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-18T17:31Z",
     "consent_receipt": "4c73879e53b1",
-    "note": "Inclusion consented by the commit author by email at 2026-10-18T17:31Z (receipt 4c73879e53b1); selected commit 8ac7261657ce: \"v2.1 RELEASE\". LICENSE file at pin 8ac7261657ce detected as Apache-2.0 by the GitHub licence API on 2026-10-25; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-18T17:31Z (receipt 4c73879e53b1); selected commit 8ac7261657ce: \"v2.1 RELEASE\". LICENSE at pin 8ac7261657ce: Apache-2.0 (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]
