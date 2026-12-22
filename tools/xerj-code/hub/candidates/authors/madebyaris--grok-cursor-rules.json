@@ -8,15 +8,15 @@
   {
    "repo": "grok-cursor-rules",
    "url": "https://github.com/madebyaris/grok-cursor-rules",
-   "sha": "cbfeb0d4dfdaf053a562b8adf558ada9c7e9f19b",
-   "licence": "MIT (LICENSE file at pin cbfeb0d4dfda, GitHub licence API 2026-11-02)",
+   "sha": "2753c80caab57ba8e02da3ddc2e094e82b196b7a",
+   "licence": "MIT (LICENSE file at pin 2753c80caab5, GitHub licence API 2026-12-22)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-02T05:22Z",
     "consent_receipt": "90e85f626e32",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-02T05:22Z (receipt 90e85f626e32); pinned to the default-branch head. LICENSE file at pin cbfeb0d4dfda detected as MIT by the GitHub licence API on 2026-11-02; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-02T05:22Z (receipt 90e85f626e32); pinned to the default-branch head. LICENSE file at pin 2753c80caab5 detected as MIT by the GitHub licence API on 2026-12-22; used under that licence with attribution."
    }
   }
  ]

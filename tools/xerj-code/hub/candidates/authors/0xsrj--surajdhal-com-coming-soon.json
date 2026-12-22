@@ -1,9 +1,9 @@
 {
- "corpus": "suraj-dhal--surajdhal-com-coming-soon",
+ "corpus": "0xsrj--surajdhal-com-coming-soon",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how Suraj-Dhal/surajdhal-com-coming-soon implements it: Suraj-Dhal/surajdhal-com-coming-soon (TypeScript) (selected work: app, components, the project root)",
+ "domain": "an agent working on TypeScript queries this for how 0xsrj/surajdhal-com-coming-soon implements it: 0xsrj/surajdhal-com-coming-soon (TypeScript) (selected work: app, components, the project root)",
  "repos": [
   {
    "repo": "surajdhal-com-coming-soon",

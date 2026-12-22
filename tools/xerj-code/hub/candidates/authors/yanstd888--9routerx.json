@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-gateway, golang, llm-gateway queries this for how yanstd888/9routerx implements it: Self-hosted LLM gateway in one Go binary: 416 providers, 245 free models. Use Claude Code, Cursor, Codex & Cline: auto-failover, token saver",
+ "domain": "an agent working on ai-gateway, golang, llm-gateway queries this for how yanstd888/9routerx implements it: Self-hosted LLM gateway in one Go binary: 416 providers, 248 free models. Use Claude Code, Cursor, Codex & Cline: auto-failover, token saver",
  "repos": [
   {
    "repo": "9routerx",
    "url": "https://github.com/yanstd888/9routerx",
-   "sha": "84838e1b93bc4d3cf9cf57908b1ab64c7908ece4",
-   "licence": "MIT (LICENSE file at pin 84838e1b93bc, GitHub licence API 2026-12-22)",
+   "sha": "08aea387184ffba567f5dce0b3cd1d130455f2ea",
+   "licence": "MIT (LICENSE file at pin 08aea387184f, GitHub licence API 2026-12-22)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-11T16:48Z",
     "consent_receipt": "47269655cd14",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-11T16:48Z (receipt 47269655cd14); pinned to the default-branch head. LICENSE file at pin 84838e1b93bc detected as MIT by the GitHub licence API on 2026-12-22; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-11T16:48Z (receipt 47269655cd14); pinned to the default-branch head. LICENSE file at pin 08aea387184f detected as MIT by the GitHub licence API on 2026-12-22; used under that licence with attribution."
    }
   }
  ]
