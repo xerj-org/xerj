@@ -9,14 +9,14 @@
    "repo": "allcode",
    "url": "https://github.com/itsramananshul/allcode",
    "sha": "57dcf38885cd1fafa5cca56b81bfd0dc7e7cdd5e",
-   "licence": "MIT (LICENSE file at pin 57dcf38885cd, GitHub licence API 2026-10-24)",
+   "licence": "author's permission (LICENSE at pin 57dcf38885cd: MIT; repository: NOASSERTION)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-13T23:01Z",
     "consent_receipt": "27584036f79a",
-    "note": "Inclusion consented by the commit author by email at 2026-10-13T23:01Z (receipt 27584036f79a); selected commit 57dcf38885cd: \"Show live agent activity and enable transcript scrolling\". LICENSE file at pin 57dcf38885cd detected as MIT by the GitHub licence API on 2026-10-24; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-13T23:01Z (receipt 27584036f79a); selected commit 57dcf38885cd: \"Show live agent activity and enable transcript scrolling\". LICENSE at pin 57dcf38885cd: MIT (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]
