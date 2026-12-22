@@ -2,8 +2,8 @@
  "corpus": "vincent-abel--anni",
  "cloned_at": null,
  "status": "draft",
- "shelf": "NET",
- "domain": "an agent working on C queries this for how vincent-abel/ANNI implements it: Artificial Neural Network (selected work: num, lang, tests)",
+ "shelf": "AI",
+ "domain": "an agent working on backpropagation, c, cuda queries this for how vincent-abel/ANNI implements it: A Transformer language model you can chat with, written from scratch in C and CUDA, without any machine-learning framework (selected work: num, lang, tests)",
  "repos": [
   {
    "repo": "ANNI",

@@ -8,15 +8,15 @@
   {
    "repo": "dotfiles",
    "url": "https://github.com/igmarin/dotfiles",
-   "sha": "b47e09024766cb3ad73bca368942a92d3a84064e",
-   "licence": "author's permission (LICENSE at pin b47e09024766: NONE; repository: none)",
+   "sha": "38098cf0012d0a516ccdd9292043574776c62600",
+   "licence": "author's permission (LICENSE at pin 38098cf0012d: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:02Z",
     "consent_receipt": "86631123fd76",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:02Z (receipt 86631123fd76); pinned to the default-branch head. LICENSE at pin b47e09024766: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:02Z (receipt 86631123fd76); pinned to the default-branch head. LICENSE at pin 38098cf0012d: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]
