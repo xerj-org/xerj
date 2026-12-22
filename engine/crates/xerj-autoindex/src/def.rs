@@ -894,7 +894,7 @@ fn verify_single_hit_on_disk(
         if let Some(sig) = crate::freshness::signature_line(code, sym) {
             let lo = line_no.saturating_sub(3).min(lines.len());
             let hi = (line_no + 2).min(lines.len());
-            if lines[lo..hi].iter().any(|l| l.trim() == sig) {
+            if lines[lo..hi].iter().any(|l| same_declaration(l, sig, sym)) {
                 return HitDiskStatus::Intact;
             }
         } else if hit_name.is_none()
@@ -993,6 +993,28 @@ fn verify_single_hit_on_disk(
         }
     }
     HitDiskStatus::Intact
+}
+
+/// Whether the disk line still holds the declaration `sig` of `sym`: the same
+/// text, or the same text up to and including the name. The index stores a
+/// signature without its body brace and joins one that spans lines, so
+/// equality alone sent almost every function to the extractor, which compiles
+/// a whole grammar (~130 ms of CPU for each `xerj def`). A name with no
+/// keyword before it (`foo() {` in a class) could also be a call, so that
+/// needs the full text.
+fn same_declaration(line: &str, sig: &str, sym: &str) -> bool {
+    let line = line.trim();
+    if line == sig {
+        return true;
+    }
+    let continues = |head: &str| {
+        line.strip_prefix(head)
+            .is_some_and(|rest| !rest.starts_with(|c: char| c.is_alphanumeric() || c == '_'))
+    };
+    match sig.find(sym) {
+        Some(at) if !sig[..at].trim().is_empty() => continues(&sig[..at + sym.len()]),
+        _ => false,
+    }
 }
 
 /// Verify local-file definition hits against current files on disk (#3818).
@@ -1504,6 +1526,27 @@ fn unique_locations(hits: Vec<Value>) -> Vec<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_stored_signature_matches_its_line_with_the_body_brace_or_split_arguments() {
+        let same = same_declaration;
+        assert!(same(
+            "fn a_router() -> Router {",
+            "fn a_router() -> Router",
+            "a_router"
+        ));
+        assert!(same(
+            "    pub fn build(",
+            "pub fn build(a: A, b: B) -> C",
+            "build"
+        ));
+        assert!(same("class Cache:", "class Cache:", "Cache"));
+        // Another symbol, a comment, a call and a bare method name do not count.
+        assert!(!same("fn a_router_v2() {", "fn a_router()", "a_router"));
+        assert!(!same("// fn a_router() {", "fn a_router()", "a_router"));
+        assert!(!same("let r = a_router();", "fn a_router()", "a_router"));
+        assert!(!same("render(now);", "render(at) {", "render"));
+    }
 
     #[test]
     fn help_says_the_default_ranking_is_lexical() {
