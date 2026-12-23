@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, chartjs, claude-code queries this for how floorianmb/prism-viz implements it: Prism: sandboxed, themed, interactive visualizations in Obsidian notes (selected work: src/runtime, src, the project root)",
+ "domain": "an agent working on ai-agents, chartjs, claude-code queries this for how floorianmb/prism-viz implements it: Create interactive charts, dashboards, heatmaps, Gantt timelines and Mermaid diagrams from your tables, notes and CSV files. Works without c (selected work: src/runtime, src, the project root)",
  "repos": [
   {
    "repo": "prism-viz",

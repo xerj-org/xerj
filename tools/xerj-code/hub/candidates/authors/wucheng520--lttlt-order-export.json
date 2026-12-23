@@ -8,15 +8,15 @@
   {
    "repo": "LTTLT-order-export",
    "url": "https://github.com/wucheng520/LTTLT-order-export",
-   "sha": "a8ea8eb98410e47e2c4327a552d95b4d9cd64630",
-   "licence": "MIT (LICENSE file at pin a8ea8eb98410, GitHub licence API 2026-12-10)",
+   "sha": "976c45b8f0183875089148f8670ad718e815a7c1",
+   "licence": "MIT (LICENSE file at pin 976c45b8f018, GitHub licence API 2026-12-23)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-06T08:36Z",
     "consent_receipt": "e941ae5bf834",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T08:36Z (receipt e941ae5bf834); pinned to the default-branch head. LICENSE file at pin a8ea8eb98410 detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T08:36Z (receipt e941ae5bf834); pinned to the default-branch head. LICENSE file at pin 976c45b8f018 detected as MIT by the GitHub licence API on 2026-12-23; used under that licence with attribution."
    }
   }
  ]

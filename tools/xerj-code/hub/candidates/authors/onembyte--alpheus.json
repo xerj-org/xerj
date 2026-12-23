@@ -8,15 +8,15 @@
   {
    "repo": "alpheus",
    "url": "https://github.com/onembyte/alpheus",
-   "sha": "1a443106df553635078b472a3895fd0937ae0acf",
-   "licence": "MIT (LICENSE file at pin 1a443106df55, GitHub licence API 2026-10-29)",
+   "sha": "4b6e67d498555f754cacbfa4fff4393c23b025f7",
+   "licence": "MIT (LICENSE file at pin 4b6e67d49855, GitHub licence API 2026-12-23)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T12:55Z",
     "consent_receipt": "c3c40b5825a9",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T12:55Z (receipt c3c40b5825a9); pinned to the default-branch head. LICENSE file at pin 1a443106df55 detected as MIT by the GitHub licence API on 2026-10-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T12:55Z (receipt c3c40b5825a9); pinned to the default-branch head. LICENSE file at pin 4b6e67d49855 detected as MIT by the GitHub licence API on 2026-12-23; used under that licence with attribution."
    }
   }
  ]

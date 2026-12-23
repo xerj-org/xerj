@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on c, cmake, conan queries this for how cooldood155/QCDX implements it: QCDX (Quadruple 'C', Double 'X') is used for managing CMake projects using C and/or C++ as its core language and Conan as its main package m (selected work: cmake, tests, src/qcdx)",
+ "domain": "an agent working on c, cmake, conan queries this for how cooldood155/QCDX implements it: Sets up C and C++ projects and runs them: build, test, cross-compile, package, release. Plain CMake underneath (selected work: cmake, tests, src/qcdx)",
  "repos": [
   {
    "repo": "QCDX",

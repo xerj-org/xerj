@@ -8,15 +8,15 @@
   {
    "repo": "apex-v3-web",
    "url": "https://github.com/xiong1915/apex-v3-web",
-   "sha": "38199bfb21aef4928f7e4fcfd7c656ae710344b3",
-   "licence": "MIT (LICENSE file at pin 38199bfb21ae, GitHub licence API 2026-12-22)",
+   "sha": "0e99c621d8072944557dd2cf556f54114d8c8df8",
+   "licence": "MIT (LICENSE file at pin 0e99c621d807, GitHub licence API 2026-12-23)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-24T10:57Z",
     "consent_receipt": "5fc28dbbf631",
-    "note": "Inclusion consented by the commit author by email at 2026-10-24T10:57Z (receipt 5fc28dbbf631); selected commit 38199bfb21ae: \"Add private cloud AI conversations and operations monitoring (#6)\". LICENSE file at pin 38199bfb21ae detected as MIT by the GitHub licence API on 2026-12-22; used under that licence with attribution. Pinned to head 38199bfb21ae (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-24T10:57Z (receipt 5fc28dbbf631); selected commit 0e99c621d807: \"Add private cloud AI conversations and operations monitoring (#6)\". LICENSE file at pin 0e99c621d807 detected as MIT by the GitHub licence API on 2026-12-23; used under that licence with attribution. Pinned to head 0e99c621d807 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
