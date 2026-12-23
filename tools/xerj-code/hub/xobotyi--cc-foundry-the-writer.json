@@ -1,15 +1,15 @@
 {
   "corpus": "xobotyi--cc-foundry-the-writer",
-  "cloned_at": "2026-12-03T11:42:44Z",
+  "cloned_at": "2026-12-23T07:49:27Z",
   "own": true,
   "repos": [
     {
       "repo": "cc-foundry",
       "url": "https://github.com/xobotyi/cc-foundry.git",
       "licence": "NONE-FOUND",
-      "sha": "71c50fd5fec27b38c9a627e01bce8916f12db935",
+      "sha": "a112645863b7423438173367b3f8d8b1c3471b09",
       "files": 4,
-      "bytes": 44522,
+      "bytes": 57217,
       "paths": [
         "plugins/the-writer/skills"
       ],
@@ -17,8 +17,8 @@
         "spdx": "MIT",
         "use": "adapt-with-attribution",
         "by": "@xobotyi",
-        "at": "2026-12-03",
-        "note": "First-party code by the commit author. The repository LICENSE at pin 71c50fd5fec2 is byte-identical to the one reviewed at pin b9f5057a2ac6 (MIT, Copyright (c) 2026 Anton Zinovyev), and each plugin directory carries an identical copy. The xerj detector reports NONE-FOUND because no licence file sits inside the harvested paths. Pinned commit 71c50fd5fec2: \"[the-writer] bump to 2.1.0\"."
+        "at": "2026-12-23",
+        "note": "First-party code by the commit author. The repository LICENSE at pin a112645863b7 is byte-identical to the one reviewed at pin 71c50fd5fec2 (MIT, Copyright (c) 2026 Anton Zinovyev), and each plugin directory carries an identical copy. The xerj detector reports NONE-FOUND because no licence file sits inside the harvested paths. Pinned commit a112645863b7: \"[the-writer] bump to 2.2.0\"."
       }
     }
   ]
