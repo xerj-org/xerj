@@ -1,0 +1,23 @@
+{
+ "corpus": "mohammadalinekouie--jlink-rtt-terminal",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on TypeScript queries this for how MohammadAliNekouie/jlink-rtt-terminal implements it: an open source RTT teminal and Flasher for andriod OS (selected work: src, tests, src/flash)",
+ "repos": [
+  {
+   "repo": "jlink-rtt-terminal",
+   "url": "https://github.com/MohammadAliNekouie/jlink-rtt-terminal",
+   "sha": "e812fc56fa223e1dce3f35982211de9108dc8bc9",
+   "licence": "MIT (LICENSE file at pin e812fc56fa22, GitHub licence API 2026-12-23)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-23T15:57Z",
+    "consent_receipt": "8cf33dd7014c",
+    "note": "Inclusion consented by the commit author by email at 2026-12-23T15:57Z (receipt 8cf33dd7014c); selected commit e812fc56fa22: \"now it work with J-LINK OB 2012, also flash Lock added and SWD speed \u2026\". LICENSE file at pin e812fc56fa22 detected as MIT by the GitHub licence API on 2026-12-23; used under that licence with attribution."
+   }
+  }
+ ]
+}
