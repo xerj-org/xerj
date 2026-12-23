@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agent, automation, desktop-app queries this for how VyomKulshrestha/Heliox-OS implements it: Open-source, local-first desktop AI agent for voice, gesture, gaze, browser and system automation with permission gates and verification (selected work: tauri-app)",
+ "domain": "an agent working on ai-agent, automation, desktop-app queries this for how VyomKulshrestha/Heliox-OS implements it: Tell Heliox what you want done on your computer. It shows the plan, has it checked before it acts, and can put things back afterwards. Open- (selected work: tauri-app)",
  "repos": [
   {
    "repo": "Heliox-OS",

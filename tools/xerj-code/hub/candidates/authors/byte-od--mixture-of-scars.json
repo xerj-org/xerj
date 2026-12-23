@@ -8,15 +8,15 @@
   {
    "repo": "mixture-of-scars",
    "url": "https://github.com/byte-od/mixture-of-scars",
-   "sha": "8477a08b8ebd5709856ca229b8f03fbeca04384d",
-   "licence": "Apache-2.0 (LICENSE file at pin 8477a08b8ebd, GitHub licence API 2026-12-23)",
+   "sha": "ab98f05dc9cfef738962b76c3974b0cfda7d3e60",
+   "licence": "Apache-2.0 (LICENSE file at pin ab98f05dc9cf, GitHub licence API 2026-12-23)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-08T13:09Z",
     "consent_receipt": "4a628edfbcf0",
-    "note": "Inclusion consented by the commit author by email at 2026-11-08T13:09Z (receipt 4a628edfbcf0); selected commit 8477a08b8ebd: \"feat(hf): transplant SCache into HuggingFace LLM (SmolLM2-135M) via S\u2026\". LICENSE file at pin 8477a08b8ebd detected as Apache-2.0 by the GitHub licence API on 2026-12-23; used under that licence with attribution. Pinned to head 8477a08b8ebd (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-11-08T13:09Z (receipt 4a628edfbcf0); selected commit ab98f05dc9cf: \"feat(hf): transplant SCache into HuggingFace LLM (SmolLM2-135M) via S\u2026\". LICENSE file at pin ab98f05dc9cf detected as Apache-2.0 by the GitHub licence API on 2026-12-23; used under that licence with attribution. Pinned to head ab98f05dc9cf (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

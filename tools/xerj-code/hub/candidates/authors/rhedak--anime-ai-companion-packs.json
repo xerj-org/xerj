@@ -8,15 +8,15 @@
   {
    "repo": "anime_ai_companion-packs",
    "url": "https://github.com/rhedak/anime_ai_companion-packs",
-   "sha": "c3a7900049e94aca70386ef859c27e1719bdba4c",
-   "licence": "MIT (LICENSE file at pin c3a7900049e9, GitHub licence API 2026-12-23)",
+   "sha": "d6e014573f45a9c76203a07ae0da8d32b01208da",
+   "licence": "MIT (LICENSE file at pin d6e014573f45, GitHub licence API 2026-12-23)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-01T05:39Z",
     "consent_receipt": "4652bc24ceff",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T05:39Z (receipt 4652bc24ceff); pinned to the default-branch head. LICENSE file at pin c3a7900049e9 detected as MIT by the GitHub licence API on 2026-12-23; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T05:39Z (receipt 4652bc24ceff); pinned to the default-branch head. LICENSE file at pin d6e014573f45 detected as MIT by the GitHub licence API on 2026-12-23; used under that licence with attribution."
    }
   }
  ]

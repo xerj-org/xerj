@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on bare-metal, freestanding, kernel queries this for how WuXiaoMuer/muos implements it: A 32-bit x86 bare-metal OS with a VBE desktop and BIOS-bootable ISO (selected work: src, user, include)",
+ "domain": "an agent working on bare-metal, freestanding, kernel queries this for how WuXiaoMuer/muos implements it: A 32-bit x86 operating system with a graphical desktop, BIOS live ISO and a preinstalled QEMU disk (selected work: src, user, include)",
  "repos": [
   {
    "repo": "muos",
