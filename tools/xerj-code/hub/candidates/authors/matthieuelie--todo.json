@@ -1,9 +1,9 @@
 {
- "corpus": "matthieuelie--rust-todo",
+ "corpus": "matthieuelie--todo",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on catppuccin, cli, herdr queries this for how MatthieuELIE/rust-todo implements it: A small todo.txt editor: a command line and a full-screen list for a herdr popup (selected work: src, tests, the project root)",
+ "domain": "an agent working on catppuccin, cli, herdr queries this for how MatthieuELIE/todo implements it: A small todo.txt editor: a command line and a full-screen list for a herdr popup (selected work: src, tests, the project root)",
  "repos": [
   {
    "repo": "rust-todo",

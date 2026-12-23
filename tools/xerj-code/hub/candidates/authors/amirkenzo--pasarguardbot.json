@@ -2,8 +2,8 @@
  "corpus": "amirkenzo--pasarguardbot",
  "cloned_at": null,
  "status": "draft",
- "shelf": "DB",
- "domain": "an agent working on docker, pasarguard, python queries this for how AmirKenzo/PasarguardBot implements it: Telegram VPN sales bot for PasarGuard panel \u2014 wallets, crypto payments, resellers and a Mini App dashboard (selected work: app/telegram, app/db, frontend)",
+ "shelf": "NET",
+ "domain": "an agent working on docker, pasarguard, mtproto queries this for how AmirKenzo/PasarguardBot implements it: Telegram VPN sales bot for PasarGuard panel \u2014 wallets, crypto payments, resellers and a Mini App dashboard (selected work: app/telegram, app/db, frontend)",
  "repos": [
   {
    "repo": "PasarguardBot",

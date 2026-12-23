@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-based-modeling, artificial-life, complex-systems queries this for how donovan-dev-web/LIVEX implements it: Peut-on construire un environnement virtuel r\u00e9gi par des lois fondamentales, au sein duquel des entit\u00e9s autonomes peuvent produire des compo (selected work: installer, scripts, launcher)",
+ "domain": "an agent working on agent-based-modeling, artificial-life, complex-systems queries this for how donovan-dev-web/LIVEX implements it: Is it possible to construct a virtual environment governed by fundamental laws, within which autonomous entities can produce behaviors and s (selected work: installer, scripts, launcher)",
  "repos": [
   {
    "repo": "LIVEX",
