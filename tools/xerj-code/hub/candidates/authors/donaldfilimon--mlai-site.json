@@ -8,15 +8,15 @@
   {
    "repo": "mlai-site",
    "url": "https://github.com/donaldfilimon/mlai-site",
-   "sha": "fcb64c165f5d50228137e12fb87706ded6c57da5",
-   "licence": "author's permission (LICENSE at pin fcb64c165f5d: NONE; repository: none)",
+   "sha": "32a272c28b94d2d2d2f8b4eb53cee6e71531fd2e",
+   "licence": "author's permission (LICENSE at pin 32a272c28b94: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-11T06:47Z",
     "consent_receipt": "2423079d5574",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-11T06:47Z (receipt 2423079d5574); pinned to the default-branch head. LICENSE at pin fcb64c165f5d: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-11T06:47Z (receipt 2423079d5574); pinned to the default-branch head. LICENSE at pin 32a272c28b94: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]
