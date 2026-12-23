@@ -2,8 +2,8 @@
  "corpus": "theodoreiulian--set-engine",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on JavaScript queries this for how theodoreiulian/set-engine implements it: Download tracks and playlists as MP3s from an embedded browser. Built-in BPM/key detection, harmonic matching, and setlist builder turn your (selected work: scripts, src/main, src/renderer)",
+ "shelf": "API",
+ "domain": "an agent working on JavaScript queries this for how theodoreiulian/set-engine implements it: A desktop toolkit for DJs: download tracks, detect BPM and key, and build setlists (selected work: scripts, src/main, src/renderer)",
  "repos": [
   {
    "repo": "set-engine",

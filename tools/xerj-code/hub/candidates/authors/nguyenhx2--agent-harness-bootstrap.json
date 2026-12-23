@@ -8,15 +8,15 @@
   {
    "repo": "agent-harness-bootstrap",
    "url": "https://github.com/nguyenhx2/agent-harness-bootstrap",
-   "sha": "0a2fbc354ff1e71a7b164dc7ed35030417832e19",
-   "licence": "AGPL-3.0 (LICENSE file at pin 0a2fbc354ff1, GitHub licence API 2026-12-22)",
+   "sha": "8f117fccdf02f5cd4487da808918d42872053128",
+   "licence": "AGPL-3.0 (LICENSE file at pin 8f117fccdf02, GitHub licence API 2026-12-23)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-14T16:00Z",
     "consent_receipt": "6ceb6c679e5a",
-    "note": "Inclusion consented by the commit author by email at 2026-10-14T16:00Z (receipt 6ceb6c679e5a); selected commit 0a2fbc354ff1: \"harness-view: read the wiring out of the files, not out of a table (#41)\". LICENSE file at pin 0a2fbc354ff1 detected as AGPL-3.0 by the GitHub licence API on 2026-12-22; used under that licence with attribution. Pinned to head 0a2fbc354ff1 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
+    "note": "Inclusion consented by the commit author by email at 2026-10-14T16:00Z (receipt 6ceb6c679e5a); selected commit 8f117fccdf02: \"harness-view: read the wiring out of the files, not out of a table (#41)\". LICENSE file at pin 8f117fccdf02 detected as AGPL-3.0 by the GitHub licence API on 2026-12-23; used under that licence with attribution. Pinned to head 8f117fccdf02 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
    }
   }
  ]

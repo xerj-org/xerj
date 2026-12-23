@@ -8,15 +8,15 @@
   {
    "repo": "llm-shared",
    "url": "https://github.com/VonC/llm-shared",
-   "sha": "a97783f9c62d242477928610ae12a52387e74260",
-   "licence": "MIT (LICENSE file at pin a97783f9c62d, GitHub licence API 2026-12-22)",
+   "sha": "dd3a84e8338e207313bff4eb5039f63cf68900dd",
+   "licence": "MIT (LICENSE file at pin dd3a84e8338e, GitHub licence API 2026-12-23)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-26T13:51Z",
     "consent_receipt": "76a8e4e12def",
-    "note": "Inclusion consented by the commit author by email at 2026-10-26T13:51Z (receipt 76a8e4e12def); selected commit a97783f9c62d: \"fix(review-resume): detect the shared skill host\". LICENSE file at pin a97783f9c62d detected as MIT by the GitHub licence API on 2026-12-22; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-26T13:51Z (receipt 76a8e4e12def); selected commit dd3a84e8338e: \"fix(deps): update pip and guard Pillow imports\". LICENSE file at pin dd3a84e8338e detected as MIT by the GitHub licence API on 2026-12-23; used under that licence with attribution."
    }
   }
  ]

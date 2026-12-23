@@ -2,8 +2,8 @@
  "corpus": "wuxiaomuer--muos",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on C queries this for how WuXiaoMuer/muos implements it: Minimal Operating User System is a lightweight bare-metal operating system kernel designed for educational and experimental purposes (selected work: src, user, include)",
+ "shelf": "WEB",
+ "domain": "an agent working on bare-metal, freestanding, kernel queries this for how WuXiaoMuer/muos implements it: A 32-bit x86 bare-metal OS with a VBE desktop and BIOS-bootable ISO (selected work: src, user, include)",
  "repos": [
   {
    "repo": "muos",
