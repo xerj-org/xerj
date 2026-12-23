@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on adguard, dns, dns-over-https queries this for how anubhavlal07/hydra implements it: Pool several free AdGuard DNS accounts behind one private DoH/DoT/DoQ resolver, with one dashboard for every device and rule (selected work: dashboard)",
+ "domain": "an agent working on adguard, dns, dns-over-https queries this for how anubhavlal07/hydra implements it: Pool free AdGuard DNS accounts behind one private DoH/DoT/DoQ resolver, with a single dashboard and one filtering policy for every device (selected work: dashboard)",
  "repos": [
   {
    "repo": "hydra",

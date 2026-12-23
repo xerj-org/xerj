@@ -8,15 +8,15 @@
   {
    "repo": "RUDRA",
    "url": "https://github.com/FXTD-Studios/RUDRA",
-   "sha": "ab2016f3b3f8180d1298cf6878f432796cfd4560",
-   "licence": "AGPL-3.0 (LICENSE file at pin ab2016f3b3f8, GitHub licence API 2026-12-16)",
+   "sha": "0274c6bf82f5d146d7afe18440c0358b4150b81d",
+   "licence": "AGPL-3.0 (LICENSE file at pin 0274c6bf82f5, GitHub licence API 2026-12-23)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-10T14:02Z",
     "consent_receipt": "fdc1df342c64",
-    "note": "Inclusion consented by the commit author by email at 2026-11-10T14:02Z (receipt fdc1df342c64); selected commit ab2016f3b3f8: \"AI fill v4, region re-render: the clip recipe, the runtime mode and t\u2026\". LICENSE file at pin ab2016f3b3f8 detected as AGPL-3.0 by the GitHub licence API on 2026-12-16; used under that licence with attribution. Pinned to head ab2016f3b3f8 (contains the selected commit): the LICENSE at the selected commit was Apache-2.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @FXTD-Studios, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-11-10T14:02Z (receipt fdc1df342c64); selected commit 0274c6bf82f5: \"AI fill v4, region re-render: the clip recipe, the runtime mode and t\u2026\". LICENSE file at pin 0274c6bf82f5 detected as AGPL-3.0 by the GitHub licence API on 2026-12-23; used under that licence with attribution. Pinned to head 0274c6bf82f5 (contains the selected commit): the LICENSE at the selected commit was Apache-2.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @FXTD-Studios, who has not added it."
    },
    "paths": [
     "archive/docs",

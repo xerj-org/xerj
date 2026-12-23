@@ -2,8 +2,8 @@
  "corpus": "gittrahan--support-fins",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how gittrahan/support-fins implements it: gittrahan/support-fins (JavaScript) (selected work: web, tests)",
+ "shelf": "WEB",
+ "domain": "an agent working on 3d-printing, 3mf, fdm queries this for how gittrahan/support-fins implements it: Free browser tool that adds snap-off support fins to STL and 3MF models before 3D printing (selected work: web, tests)",
  "repos": [
   {
    "repo": "support-fins",

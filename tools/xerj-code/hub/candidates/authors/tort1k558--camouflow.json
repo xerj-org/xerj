@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on antidetect-browser, browser-automation, camoufox queries this for how Tort1k558/Camouflow implements it: Local-first anti-detect browser workspace: isolated profiles, AI agents, visual automation, Record & Replay, proxies and team workflows. Pow (selected work: app/qml, tests, app/ui)",
+ "domain": "an agent working on antidetect-browser, browser-automation, camoufox queries this for how Tort1k558/Camouflow implements it: Show a browser task once and it repeats on every profile. Free antidetect browser manager with an action recorder, AI agent, visual scenario (selected work: app/qml, tests, app/ui)",
  "repos": [
   {
    "repo": "Camouflow",
