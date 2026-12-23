@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on accessibility, assistive-technology, audio-feedback queries this for how ahmedthebest31/navsounds implements it: An NVDA add-on that plays a sound for each element you move to and a keyboard sound as you type, with sound packs you can swap (selected work: tests, navsounds)",
+ "domain": "an agent working on accessibility, assistive-technology, audio-feedback queries this for how ahmedthebest31/navsounds implements it: Scan a page or an app by ear: every element plays a sound for its type and its state, so you know where you are in a fraction of a second in (selected work: tests, navsounds)",
  "repos": [
   {
    "repo": "navsounds",

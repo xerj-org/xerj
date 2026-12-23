@@ -8,15 +8,15 @@
   {
    "repo": "agent-lint",
    "url": "https://github.com/AreteDriver/agent-lint",
-   "sha": "1ba6cbef9816e55e179faad6fd74142a183338fe",
-   "licence": "author's permission (LICENSE at pin 1ba6cbef9816: NOASSERTION; repository: NOASSERTION)",
+   "sha": "884c68d2e8665bdc8b9ccf830a37529bd520e8f2",
+   "licence": "author's permission (LICENSE at pin 884c68d2e866: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T09:45Z",
     "consent_receipt": "9683973c9eb8",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T09:45Z (receipt 9683973c9eb8); pinned to the default-branch head. LICENSE at pin 1ba6cbef9816: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T09:45Z (receipt 9683973c9eb8); pinned to the default-branch head. LICENSE at pin 884c68d2e866: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]
