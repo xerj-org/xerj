@@ -8,15 +8,15 @@
   {
    "repo": "Deubaso-Composifity",
    "url": "https://github.com/Vakkydex-JC/Deubaso-Composifity",
-   "sha": "7bb6febd6a5ddab8bc2a85082c9b7e0da226b283",
-   "licence": "MIT (LICENSE file at pin 7bb6febd6a5d, GitHub licence API 2026-12-21)",
+   "sha": "88b2bfe9b19192a6e27d6f0bb16e29eb9cfb625a",
+   "licence": "MIT (LICENSE file at pin 88b2bfe9b191, GitHub licence API 2026-12-23)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-21T01:32Z",
     "consent_receipt": "d0774b26ed52",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-21T01:32Z (receipt d0774b26ed52); pinned to the default-branch head. LICENSE file at pin 7bb6febd6a5d detected as MIT by the GitHub licence API on 2026-12-21; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-21T01:32Z (receipt d0774b26ed52); pinned to the default-branch head. LICENSE file at pin 88b2bfe9b191 detected as MIT by the GitHub licence API on 2026-12-23; used under that licence with attribution."
    }
   }
  ]

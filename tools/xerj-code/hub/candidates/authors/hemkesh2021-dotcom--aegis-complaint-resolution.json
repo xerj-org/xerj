@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agentic-ai, distilbert, fintech queries this for how hemkesh2021-dotcom/AEGIS-complaint-resolution implements it: Banking complaint resolution that verifies its own AI: Spring Boot + DistilBERT + pgvector RAG + LLM drafting behind a grounding gate and PI (selected work: api)",
+ "domain": "an agent working on agentic-ai, distilbert, fintech queries this for how hemkesh2021-dotcom/AEGIS-complaint-resolution implements it: Self-hosted banking complaint management with Spring Boot and FastAPI. Local DistilBERT classifies 11 CFPB product categories. Hybrid RAG (p (selected work: api)",
  "repos": [
   {
    "repo": "AEGIS-complaint-resolution",

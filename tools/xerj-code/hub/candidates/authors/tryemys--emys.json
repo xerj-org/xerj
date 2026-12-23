@@ -1,9 +1,9 @@
 {
- "corpus": "dariasmyr--fts-engine",
+ "corpus": "tryemys--emys",
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on trie, approximate-matching, data-structures queries this for how dariasmyr/fts-engine implements it: An embeddable search engine written in Go, supporting full-text and semantic search with BM25 ranking, HNSW vector indexes, and optional on- (selected work: pkg/fts, pkg/segmentbundle, pkg/segment)",
+ "domain": "an agent working on trie, approximate-matching, data-structures queries this for how tryemys/emys implements it: An embeddable search engine written in Go, supporting full-text and semantic search with BM25 ranking, HNSW vector indexes, and optional on- (selected work: pkg/fts, pkg/segmentbundle, pkg/segment)",
  "repos": [
   {
    "repo": "fts-engine",

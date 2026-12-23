@@ -8,15 +8,15 @@
   {
    "repo": "Agent_Guru",
    "url": "https://github.com/Surajsharma0804/Agent_Guru",
-   "sha": "1c6e4f5f50a5a200a232f51e1084788fb913a0e4",
-   "licence": "Apache-2.0 (LICENSE file at pin 1c6e4f5f50a5, GitHub licence API 2026-12-23)",
+   "sha": "005e5a6867b19317f8f43afeec81dd56ced9f9cd",
+   "licence": "Apache-2.0 (LICENSE file at pin 005e5a6867b1, GitHub licence API 2026-12-23)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-17T01:46Z",
     "consent_receipt": "c9e80be32b68",
-    "note": "Inclusion consented by the commit author by email at 2026-10-17T01:46Z (receipt c9e80be32b68); selected commit 1c6e4f5f50a5: \"feat(cli): list installed models and apply recipes of settings\". LICENSE file at pin 1c6e4f5f50a5 detected as Apache-2.0 by the GitHub licence API on 2026-12-23; used under that licence with attribution. Pinned to head 1c6e4f5f50a5 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-17T01:46Z (receipt c9e80be32b68); selected commit 005e5a6867b1: \"feat(cli): list installed models and apply recipes of settings\". LICENSE file at pin 005e5a6867b1 detected as Apache-2.0 by the GitHub licence API on 2026-12-23; used under that licence with attribution. Pinned to head 005e5a6867b1 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]
