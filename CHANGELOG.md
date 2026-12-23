@@ -84,6 +84,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **OpenCode gets the search with the prompt.** `xerj init` writes `.opencode/plugins/xerj.js`, which adds the matching
+  lines from the index to each prompt, as the Claude Code hook does. Before, OpenCode only had the MCP tools and often
+  did not call them. Works with OpenCode 2 and 1.18.29 or newer. Run `xerj init` again to get it.
 - Small refreshes write fewer files, and shards flush in parallel (#3770). Readers no longer wait for the snapshot fsync
   of a merge (#3351).
 - Memory: indices are flushed before the hard limit is reached (#2427), 429 errors name what holds the memory (#3277),
@@ -106,6 +109,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   they are indexed (#3805), handles files that split from a shared copy (#3876), and says when an existing index keeps
   its old analyzer (#3897).
 - `xerj def` checks a definition on disk right after indexing (#3818).
+- An `opencode.json` written by `xerj init` after indexing no longer makes every search say the index is stale.
 - Boolean values match exactly before a flush, and filtered aliases agree (#3487, #3764).
 - A specially nested JSON document could stop the server. It is now refused with an error and the server keeps running.
 - Release binaries: memory namespaces cannot use the reserved `-facts` ending again, and audit entries for facts writes

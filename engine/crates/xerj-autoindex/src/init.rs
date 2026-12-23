@@ -65,6 +65,8 @@ AGENTS.md get none: init changes only its own marked section there):
                                  trusted projects only; other servers kept)
     opencode.json                register `xerj mcp` for OpenCode (if
                                  opencode.json, opencode.jsonc, or .opencode/)
+    .opencode/plugins/xerj.js    add the index search to each OpenCode prompt
+                                 (same condition; delete the file to stop it)
     .gemini/settings.json        register `xerj mcp` for Gemini CLI (if .gemini/)
     .qwen/settings.json          register `xerj mcp` for Qwen Code (if .qwen/)
     .kiro/settings/mcp.json      register `xerj mcp` for Kiro (if .kiro/)
@@ -1034,6 +1036,40 @@ fn hook_command_for(cwd: &Path) -> String {
     )
 }
 
+/// The OpenCode plugin that adds the index search to each prompt, as the
+/// Claude Code UserPromptSubmit hook does. OpenCode loads `.opencode/plugins/`
+/// by itself. A file that does not start with init's header is the user's.
+fn write_opencode_plugin(cwd: &Path, dry: bool) -> Result<String, String> {
+    let template = include_str!("init/opencode_plugin.js");
+    let js = |text: &str| Value::from(text).to_string();
+    let body = template
+        .replace("__XERJ__", &js(&self_bin()))
+        .replace("__PROJECT__", &js(&cwd.display().to_string()));
+    let path = cwd.join(".opencode/plugins/xerj.js");
+    let action = match read_optional_file(&path)? {
+        None => "wrote",
+        Some(old) if old != body && old.lines().next() == template.lines().next() => {
+            backup(&path, dry)?;
+            "updated"
+        }
+        Some(_) => return Ok(report("kept", &path, dry)),
+    };
+    write_file(&path, &body, dry).map_err(|e| e.to_string())?;
+    Ok(report(action, &path, dry))
+}
+
+/// True when an `opencode.json` holds only what init writes: the xerj server.
+pub(crate) fn holds_only_opencode_mcp(text: &str) -> bool {
+    let Ok(root) = serde_json::from_str::<Value>(text) else {
+        return false;
+    };
+    let only = |v: &Value, key: &str| {
+        v.as_object()
+            .is_some_and(|o| o.len() == 1 && o.contains_key(key))
+    };
+    only(&root, "mcp") && only(&root["mcp"], "servers") && only(&root["mcp"]["servers"], "xerj")
+}
+
 /// Merge Claude-compatible `PreToolUse` Bash rewrite + `PostToolUse` Grep
 /// compaction hooks into Qwen Code's `.qwen/settings.json` without touching
 /// `mcpServers` or other user settings.
@@ -1581,6 +1617,7 @@ pub(crate) fn run_init_with_platforms(
         || cwd.join(".opencode").is_dir();
     if opencode_present || force(Platform::OpenCode) {
         out.push(register_opencode_mcp(&cwd.join("opencode.json"), url, dry)?);
+        out.push(write_opencode_plugin(cwd, dry)?);
     }
     if cwd.join(".gemini").is_dir() || force(Platform::Gemini) {
         out.push(register_mcp(&cwd.join(".gemini/settings.json"), url, dry)?);
@@ -1933,6 +1970,49 @@ mod tests {
                 "init must not create {absent} on a bare project"
             );
         }
+    }
+
+    /// The plugin is written with this binary and folder, refreshed when they
+    /// change, and never replaces a file the user wrote.
+    #[test]
+    fn opencode_plugin_is_written_refreshed_and_never_clobbers() {
+        let d = tmp();
+        fs::create_dir(d.path().join(".opencode")).unwrap();
+        let path = d.path().join(".opencode/plugins/xerj.js");
+        run_init_in(d.path(), "http://x:1", true).unwrap();
+        assert!(!path.exists(), "a dry run writes nothing");
+        let lines = run_init_in(d.path(), "http://x:1", false).unwrap();
+        assert!(has_report(&lines, "wrote", "plugins/xerj.js"), "{lines:?}");
+        let text = fs::read_to_string(&path).unwrap();
+        assert!(!text.contains("__"), "{text}");
+        let project = Value::from(d.path().display().to_string()).to_string();
+        assert!(
+            text.contains(&format!("const PROJECT = {project}\n")),
+            "{text}"
+        );
+
+        let again = run_init_in(d.path(), "http://x:1", false).unwrap();
+        assert!(has_report(&again, "kept", "plugins/xerj.js"), "{again:?}");
+        fs::write(&path, text.replace("const XERJ = ", "const XERJ = 0 || ")).unwrap();
+        let moved = run_init_in(d.path(), "http://x:1", false).unwrap();
+        assert!(
+            has_report(&moved, "updated", "plugins/xerj.js"),
+            "{moved:?}"
+        );
+        assert_eq!(fs::read_to_string(&path).unwrap(), text);
+
+        fs::write(&path, "export default {}\n").unwrap();
+        let own = run_init_in(d.path(), "http://x:1", false).unwrap();
+        assert!(has_report(&own, "kept", "plugins/xerj.js"), "{own:?}");
+        assert_eq!(fs::read_to_string(&path).unwrap(), "export default {}\n");
+        // init's own opencode.json is not a page the index is missing.
+        let config = fs::read_to_string(d.path().join("opencode.json")).unwrap();
+        assert!(super::holds_only_opencode_mcp(&config), "{config}");
+        assert!(!super::holds_only_opencode_mcp(&config.replacen(
+            '{',
+            "{\"model\": \"a/b\",",
+            1
+        )));
     }
 
     /// OpenCode reads `mcp.servers.<name>` in `opencode.json` (type: "local",
