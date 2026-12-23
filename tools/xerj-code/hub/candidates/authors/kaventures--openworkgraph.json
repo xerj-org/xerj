@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, context-engineering, enterprise-ai queries this for how KAVentures/openworkgraph implements it: Open-source, local-first work context infrastructure for AI agents. Privacy-hardened workflow evidence via REST and MCP (selected work: gateway, tests)",
+ "domain": "an agent working on ai-agents, context-engineering, enterprise-ai queries this for how KAVentures/openworkgraph implements it: Records how your work happens, on your own computer, so the AI apps you choose can use it. Open source, local-first, works over MCP (selected work: gateway, tests)",
  "repos": [
   {
    "repo": "openworkgraph",

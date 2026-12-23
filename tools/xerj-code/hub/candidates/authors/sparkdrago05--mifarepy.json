@@ -8,15 +8,15 @@
   {
    "repo": "mifarepy",
    "url": "https://github.com/SparkDrago05/mifarepy",
-   "sha": "eacd7cd70f12226dbb33927549f77da6a44fff0a",
-   "licence": "author's permission (LICENSE at pin eacd7cd70f12: NOASSERTION; repository: LGPL-3.0)",
+   "sha": "bddef14264ecb6cd5b51915068b014896d46283c",
+   "licence": "author's permission (LICENSE at pin bddef14264ec: NOASSERTION; repository: LGPL-3.0)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-31T06:31Z",
     "consent_receipt": "90bcbc6783a5",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T06:31Z (receipt 90bcbc6783a5); pinned to the default-branch head. LICENSE at pin eacd7cd70f12: NOASSERTION (repository: LGPL-3.0); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T06:31Z (receipt 90bcbc6783a5); pinned to the default-branch head. LICENSE at pin bddef14264ec: NOASSERTION (repository: LGPL-3.0); used with the author's permission, with attribution."
    }
   }
  ]

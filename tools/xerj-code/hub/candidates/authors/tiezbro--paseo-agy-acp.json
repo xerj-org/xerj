@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on acp, agent, antigravity queries this for how tiezbro/paseo-agy-acp implements it: Independent Paseo ACP provider for Antigravity Pro/Max: pinned official antigravity-cli 1.5.29, mandatory 4-layer multi-account isolation, - (selected work: tests, ACP Connector)",
+ "domain": "an agent working on acp, agent, antigravity queries this for how tiezbro/paseo-agy-acp implements it: Independent Paseo ACP provider for Antigravity Pro/Max: pinned official antigravity-cli 1.6.2, mandatory 4-layer multi-account isolation, -- (selected work: tests, ACP Connector)",
  "repos": [
   {
    "repo": "paseo-agy-acp",

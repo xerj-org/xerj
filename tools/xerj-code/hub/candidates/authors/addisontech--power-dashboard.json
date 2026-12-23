@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on alarm-management, data-center, epms queries this for how AddisonTech/power-dashboard implements it: Real-time electrical power monitoring dashboard with Modbus data collection, alarm management, and historical trending (selected work: frontend)",
+ "domain": "an agent working on alarm-management, data-center, epms queries this for how AddisonTech/power_dashboard implements it: Real-time electrical power monitoring dashboard with Modbus data collection, alarm management, and historical trending (selected work: frontend)",
  "repos": [
   {
    "repo": "power-dashboard",
