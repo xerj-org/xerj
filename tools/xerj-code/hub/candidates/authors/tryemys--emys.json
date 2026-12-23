@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on trie, approximate-matching, data-structures queries this for how tryemys/emys implements it: An embeddable search engine written in Go, supporting full-text and semantic search with BM25 ranking, HNSW vector indexes, and optional on- (selected work: pkg/fts, pkg/segmentbundle, pkg/segment)",
+ "domain": "an agent working on golang, information-retrieval, search-engine queries this for how tryemys/emys implements it: An embeddable search engine for Go with full-text and semantic search, BM25 ranking, HNSW vector indexes, and optional on-disk persistence (selected work: pkg/fts, pkg/segmentbundle, pkg/segment)",
  "repos": [
   {
    "repo": "fts-engine",
    "url": "https://github.com/dariasmyr/fts-engine",
    "sha": "5d5212ed0eeb56e3d34c27307fb5b33cdbe32a5f",
-   "licence": "MIT (LICENSE file at pin 5d5212ed0eeb, GitHub licence API 2026-10-24)",
+   "licence": "author's permission (LICENSE at pin 5d5212ed0eeb: MIT; repository: NOASSERTION)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-11T06:30Z",
     "consent_receipt": "0ab0e1829cc6",
-    "note": "Inclusion consented by the commit author by email at 2026-10-11T06:30Z (receipt 0ab0e1829cc6); selected commit 5d5212ed0eeb: \"feat: add self-validating persistence metadata\". LICENSE file at pin 5d5212ed0eeb detected as MIT by the GitHub licence API on 2026-10-24; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-11T06:30Z (receipt 0ab0e1829cc6); selected commit 5d5212ed0eeb: \"feat: add self-validating persistence metadata\". LICENSE at pin 5d5212ed0eeb: MIT (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

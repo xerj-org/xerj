@@ -2,8 +2,8 @@
  "corpus": "gt-drehmal--avsys",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Go queries this for how GT-Drehmal/avSYS implements it: Minecraft server control system for GT Drehmal (Not affiliated with Primordial Team) (selected work: internal/api, web, hack)",
+ "shelf": "OPS",
+ "domain": "an agent working on homelab, kubernetes, minecraft queries this for how GT-Drehmal/avSYS implements it: Open source Minecraft server panel that runs your servers on Kubernetes (selected work: internal/api, web, hack)",
  "repos": [
   {
    "repo": "avSYS",

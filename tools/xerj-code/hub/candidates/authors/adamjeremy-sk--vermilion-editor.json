@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on code-editor, cpp17, desktop-app queries this for how adamjeremy-sk/Vermilion-Editor implements it: All of the editor, none of the platform. Native GTK 4, C++17, 0.2 s start, Linux only. No Electron, no telemetry (selected work: tests, src/core, src/ui)",
+ "domain": "an agent working on code-editor, cpp17, desktop-app queries this for how adamjeremy-sk/Vermilion-Editor implements it: Vermilion is what happens when someone gets sufficiently annoyed with modern text-editor interfaces, knows exactly what they would rather us (selected work: tests, src/core, src/ui)",
  "repos": [
   {
    "repo": "Vermilion-Editor",

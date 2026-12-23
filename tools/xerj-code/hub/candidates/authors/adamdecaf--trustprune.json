@@ -8,15 +8,15 @@
   {
    "repo": "trustprune",
    "url": "https://github.com/adamdecaf/trustprune",
-   "sha": "dd65a250f6aa6dbb52a73ae976ef5b844e47816c",
-   "licence": "GPL-3.0 (LICENSE file at pin dd65a250f6aa, GitHub licence API 2026-12-23)",
+   "sha": "6ad18e87da6a0e5bedab2e3b62ff81cc760dec3e",
+   "licence": "GPL-3.0 (LICENSE file at pin 6ad18e87da6a, GitHub licence API 2026-12-23)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-29T03:40Z",
     "consent_receipt": "ee54b79b14ec",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T03:40Z (receipt ee54b79b14ec); pinned to the default-branch head. LICENSE file at pin dd65a250f6aa detected as GPL-3.0 by the GitHub licence API on 2026-12-23; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T03:40Z (receipt ee54b79b14ec); pinned to the default-branch head. LICENSE file at pin 6ad18e87da6a detected as GPL-3.0 by the GitHub licence API on 2026-12-23; used under that licence with attribution."
    }
   }
  ]
