@@ -8,15 +8,15 @@
   {
    "repo": "pereval",
    "url": "https://github.com/amak-tech/pereval",
-   "sha": "0a94d4e7f9513ad5db93e1f37dbbe20c12411f78",
-   "licence": "Apache-2.0 (LICENSE file at pin 0a94d4e7f951, GitHub licence API 2026-12-23)",
+   "sha": "9d748ab1d8bad56d3b631146f8f664815814445f",
+   "licence": "Apache-2.0 (LICENSE file at pin 9d748ab1d8ba, GitHub licence API 2026-12-23)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-08T18:57Z",
     "consent_receipt": "9a1989e35254",
-    "note": "Inclusion consented by the commit author by email at 2026-11-08T18:57Z (receipt 9a1989e35254); selected commit 0a94d4e7f951: \"extended-services (#12)\". LICENSE file at pin 0a94d4e7f951 detected as Apache-2.0 by the GitHub licence API on 2026-12-23; used under that licence with attribution. Pinned to head 0a94d4e7f951 (contains the selected commit): the LICENSE at the selected commit was NONE. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @amak-tech, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-11-08T18:57Z (receipt 9a1989e35254); selected commit 9d748ab1d8ba: \"extended-services (#12)\". LICENSE file at pin 9d748ab1d8ba detected as Apache-2.0 by the GitHub licence API on 2026-12-23; used under that licence with attribution. Pinned to head 9d748ab1d8ba (contains the selected commit): the LICENSE at the selected commit was NONE. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @amak-tech, who has not added it."
    },
    "paths": [
     ".github/workflows",
