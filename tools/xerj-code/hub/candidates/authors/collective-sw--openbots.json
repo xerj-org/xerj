@@ -1,9 +1,9 @@
 {
- "corpus": "danielpang--openbots",
+ "corpus": "collective-sw--openbots",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how danielpang/OpenBots implements it: danielpang/OpenBots (TypeScript) (selected work: apps/computer-agent, apps/server, apps/web)",
+ "domain": "an agent working on TypeScript queries this for how collective-sw/OpenBots implements it: collective-sw/OpenBots (TypeScript) (selected work: apps/computer-agent, apps/server, apps/web)",
  "repos": [
   {
    "repo": "OpenBots",

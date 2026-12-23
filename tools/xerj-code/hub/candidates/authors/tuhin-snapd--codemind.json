@@ -8,15 +8,15 @@
   {
    "repo": "codemind",
    "url": "https://github.com/Tuhin-SnapD/codemind",
-   "sha": "b0e0a8416ef0472ad6b266b06f952d666b8bb254",
-   "licence": "MIT (LICENSE file at pin b0e0a8416ef0, GitHub licence API 2026-12-22)",
+   "sha": "db7dfcc17a344849a13cd3768d7f3bcf413886f5",
+   "licence": "MIT (LICENSE file at pin db7dfcc17a34, GitHub licence API 2026-12-23)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-07T19:08Z",
     "consent_receipt": "3128d8310b4e",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-07T19:08Z (receipt 3128d8310b4e); pinned to the default-branch head. LICENSE file at pin b0e0a8416ef0 detected as MIT by the GitHub licence API on 2026-12-22; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-07T19:08Z (receipt 3128d8310b4e); pinned to the default-branch head. LICENSE file at pin db7dfcc17a34 detected as MIT by the GitHub licence API on 2026-12-23; used under that licence with attribution."
    }
   }
  ]

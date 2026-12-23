@@ -8,15 +8,15 @@
   {
    "repo": "opencode-mobile",
    "url": "https://github.com/mistqkw/opencode-mobile",
-   "sha": "511129022be8df51aef4860e67dfcc5724c9fbfd",
-   "licence": "MIT (LICENSE file at pin 511129022be8, GitHub licence API 2026-12-21)",
+   "sha": "9cae82add5d704adcaaf73063f78806a2757e96f",
+   "licence": "MIT (LICENSE file at pin 9cae82add5d7, GitHub licence API 2026-12-23)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-01T00:13Z",
     "consent_receipt": "e79e11d91c76",
-    "note": "Inclusion consented by the commit author by email at 2026-11-01T00:13Z (receipt e79e11d91c76); selected commit 511129022be8: \"Editions (Claude / OpenCode Terminal / OpenCode Desktop), wordmark ea\u2026\". LICENSE file at pin 511129022be8 detected as MIT by the GitHub licence API on 2026-12-21; used under that licence with attribution. Pinned to head 511129022be8 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-01T00:13Z (receipt e79e11d91c76); selected commit 9cae82add5d7: \"Editions (Claude / OpenCode Terminal / OpenCode Desktop), wordmark ea\u2026\". LICENSE file at pin 9cae82add5d7 detected as MIT by the GitHub licence API on 2026-12-23; used under that licence with attribution. Pinned to head 9cae82add5d7 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

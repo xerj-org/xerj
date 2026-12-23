@@ -8,15 +8,15 @@
   {
    "repo": "crap4ts",
    "url": "https://github.com/graffhyrum/crap4ts",
-   "sha": "ded63dd4f05c070d172fa8738a80a7d6c0267164",
-   "licence": "MIT (LICENSE file at pin ded63dd4f05c, GitHub licence API 2026-12-23)",
+   "sha": "b6c8702254fb58b38ca3791fda9bfaa5fe2fa6da",
+   "licence": "MIT (LICENSE file at pin b6c8702254fb, GitHub licence API 2026-12-23)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T01:58Z",
     "consent_receipt": "95d4360250f4",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T01:58Z (receipt 95d4360250f4); pinned to the default-branch head. LICENSE file at pin ded63dd4f05c detected as MIT by the GitHub licence API on 2026-12-23; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T01:58Z (receipt 95d4360250f4); pinned to the default-branch head. LICENSE file at pin b6c8702254fb detected as MIT by the GitHub licence API on 2026-12-23; used under that licence with attribution."
    }
   }
  ]

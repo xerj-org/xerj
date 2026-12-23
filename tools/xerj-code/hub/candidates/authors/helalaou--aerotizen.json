@@ -2,8 +2,8 @@
  "corpus": "helalaou--aerotizen",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on debloat, launcher, samsung queries this for how helalaou/AeroTizen implements it: A streamlined launcher/user interface for Samsung TVs + debloat tools (selected work: launcher, tests)",
+ "shelf": "WEB",
+ "domain": "an agent working on debloat, launcher, samsung queries this for how helalaou/AeroTizen implements it: A modern, lightweight UI overhaul for Samsung Smart TVs with extensive customization, debloating, and system optimization tools (selected work: launcher, tests)",
  "repos": [
   {
    "repo": "AeroTizen",
