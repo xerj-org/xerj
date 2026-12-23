@@ -8,15 +8,15 @@
   {
    "repo": "NGR-AssetPilot-App",
    "url": "https://github.com/wucheng520/NGR-AssetPilot-App",
-   "sha": "da0d533ba5031f2a1c4ba0df12721759ad6b7b86",
-   "licence": "MIT (LICENSE file at pin da0d533ba503, GitHub licence API 2026-12-11)",
+   "sha": "4811dbc47644d5853bdf84a8145455d281fb2636",
+   "licence": "MIT (LICENSE file at pin 4811dbc47644, GitHub licence API 2026-12-23)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-06T08:36Z",
     "consent_receipt": "36a57c6765a8",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T08:36Z (receipt 36a57c6765a8); pinned to the default-branch head. LICENSE file at pin da0d533ba503 detected as MIT by the GitHub licence API on 2026-12-11; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T08:36Z (receipt 36a57c6765a8); pinned to the default-branch head. LICENSE file at pin 4811dbc47644 detected as MIT by the GitHub licence API on 2026-12-23; used under that licence with attribution."
    }
   }
  ]

@@ -1,9 +1,9 @@
 {
- "corpus": "zerotang05--videoadguard",
+ "corpus": "videoaiguard--plugin",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on bilibili, llm, extension queries this for how ZeroTang05/VideoAdGuard implements it: \u54d4\u54e9\u54d4\u54e9 AI \u5185\u5bb9\u68c0\u6d4b\u6d4f\u89c8\u5668\u63d2\u4ef6\uff1a\u57fa\u4e8e\u5927\u8bed\u8a00\u6a21\u578b\u8bc6\u522b\u89c6\u9891 AI \u6587\u6848\u4e0e\u8bc4\u5206\u6807\u6ce8\uff0c\u4e00\u952e\u6298\u53e0\u5c4f\u853d\u7591\u4f3c AI \u8bc4\u8bba (selected work: src/services, src/utils, src)",
+ "domain": "an agent working on bilibili, llm, chrome-extension queries this for how VideoAIGuard/plugin implements it: \u9762\u5411 B \u7ad9\u3001\u6296\u97f3\u4e0e\u5c0f\u7ea2\u4e66\u7684 AI \u5185\u5bb9\u6cbb\u7406\u6d4f\u89c8\u5668\u6269\u5c55\uff1aAI \u6587\u6848\u8bc4\u5206\u6807\u6ce8\u3001\u5341\u4e07\u7ea7\u5916\u90e8\u9ed1\u540d\u5355\u4e0e\u793e\u533a\u5171\u4eab\u8bc4\u8bba\u5c4f\u853d\u6c60 (selected work: src/services, src/utils, src)",
  "repos": [
   {
    "repo": "VideoAdGuard",

@@ -1,9 +1,9 @@
 {
- "corpus": "deeray-ltd--gigaam-v3-runtime",
+ "corpus": "deeray-ltd--gigaam-runtime",
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on asr, gigaam, onnxruntime queries this for how deeray-ltd/gigaam-v3-runtime implements it: GigaAM v3 speech-recognition runtime in Rust: HTTP and WebSocket service, CLI, and CPU, CUDA, and TensorRT images (selected work: crates/recognition, crates/cli, crates/model-package)",
+ "domain": "an agent working on asr, gigaam, onnxruntime queries this for how deeray-ltd/gigaam-runtime implements it: GigaAM v3 speech-recognition runtime in Rust: HTTP and WebSocket service, CLI, and CPU, CUDA, and TensorRT images (selected work: crates/recognition, crates/cli, crates/model-package)",
  "repos": [
   {
    "repo": "gigaam-v3-runtime",
