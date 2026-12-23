@@ -8,15 +8,15 @@
   {
    "repo": "kertonex",
    "url": "https://github.com/kertonex/kertonex",
-   "sha": "4c12731483aa619f69fb2561832540f0d2ddf8ec",
-   "licence": "author's permission (LICENSE at pin 4c12731483aa: NONE; repository: none)",
+   "sha": "8781ed717c10436755f0db3cf4cd2b7500dc6066",
+   "licence": "author's permission (LICENSE at pin 8781ed717c10: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-16T17:41Z",
     "consent_receipt": "e7286f1bd6e7",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-16T17:41Z (receipt e7286f1bd6e7); pinned to the default-branch head. LICENSE at pin 4c12731483aa: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-16T17:41Z (receipt e7286f1bd6e7); pinned to the default-branch head. LICENSE at pin 8781ed717c10: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]

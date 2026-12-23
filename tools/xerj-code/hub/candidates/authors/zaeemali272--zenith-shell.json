@@ -8,15 +8,15 @@
   {
    "repo": "zenith-shell",
    "url": "https://github.com/zaeemali272/zenith-shell",
-   "sha": "5a27fe4ebeb3f5220d787aac7fc1fc8cfe457507",
-   "licence": "MIT (LICENSE file at pin 5a27fe4ebeb3, GitHub licence API 2026-12-23)",
+   "sha": "f2423192042a19116e59f3f818bccc8d223eeb58",
+   "licence": "MIT (LICENSE file at pin f2423192042a, GitHub licence API 2026-12-23)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-01T17:15Z",
     "consent_receipt": "315f6b267d1c",
-    "note": "Inclusion consented by the commit author by email at 2026-11-01T17:15Z (receipt 315f6b267d1c); selected commit 5a27fe4ebeb3: \"bug fixes\". LICENSE file at pin 5a27fe4ebeb3 detected as MIT by the GitHub licence API on 2026-12-23; used under that licence with attribution. Pinned to head 5a27fe4ebeb3 (contains the selected commit): the LICENSE at the selected commit was Unlicense."
+    "note": "Inclusion consented by the commit author by email at 2026-11-01T17:15Z (receipt 315f6b267d1c); selected commit f2423192042a: \"bug fixes\". LICENSE file at pin f2423192042a detected as MIT by the GitHub licence API on 2026-12-23; used under that licence with attribution. Pinned to head f2423192042a (contains the selected commit): the LICENSE at the selected commit was Unlicense."
    }
   }
  ]

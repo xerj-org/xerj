@@ -2,8 +2,8 @@
  "corpus": "vanshaj-pahwa--sonora",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Kotlin queries this for how vanshaj-pahwa/sonora implements it: vanshaj-pahwa/sonora (Kotlin) (selected work: composeApp, core/data, core/domain)",
+ "shelf": "WEB",
+ "domain": "an agent working on ad-free, android, android-auto queries this for how vanshaj-pahwa/sonora implements it: Play anything from YouTube Music without ads. Offline downloads, word-by-word lyrics, crossfade and Android Auto, with no sign-in required (selected work: composeApp, core/data, core/domain)",
  "repos": [
   {
    "repo": "sonora",
