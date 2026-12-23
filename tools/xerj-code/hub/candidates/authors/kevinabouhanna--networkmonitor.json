@@ -8,15 +8,15 @@
   {
    "repo": "NetworkMonitor",
    "url": "https://github.com/kevinabouhanna/NetworkMonitor",
-   "sha": "a18d85358e08a1ea341b78ccdb319012e22710a7",
-   "licence": "Apache-2.0 (LICENSE file at pin a18d85358e08, GitHub licence API 2026-12-22)",
+   "sha": "0c08cd66b5a44b79955f8fa125b33afa3c46054f",
+   "licence": "Apache-2.0 (LICENSE file at pin 0c08cd66b5a4, GitHub licence API 2026-12-23)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-31T20:25Z",
     "consent_receipt": "a8125290db91",
-    "note": "Inclusion consented by the commit author by email at 2026-10-31T20:25Z (receipt a8125290db91); selected commit a18d85358e08: \"Restart a stalled nettop, test the sample merge, and bring the archit\u2026\". LICENSE file at pin a18d85358e08 detected as Apache-2.0 by the GitHub licence API on 2026-12-22; used under that licence with attribution. Pinned to head a18d85358e08 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-31T20:25Z (receipt a8125290db91); selected commit 0c08cd66b5a4: \"Restart a stalled nettop, test the sample merge, and bring the archit\u2026\". LICENSE file at pin 0c08cd66b5a4 detected as Apache-2.0 by the GitHub licence API on 2026-12-23; used under that licence with attribution. Pinned to head 0c08cd66b5a4 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]
