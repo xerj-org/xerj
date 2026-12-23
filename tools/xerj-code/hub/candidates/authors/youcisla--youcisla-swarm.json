@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-skills, ai-agents, ai-coding-assistant queries this for how youcisla/Youcisla-Swarm implements it: Agent Foundry - MIT-licensed skill runtime for AI coding assistants (Claude Code, Codex, Cursor). 41 original skills, 3 agents, local daemon (selected work: agent_foundry, tests, web)",
+ "domain": "an agent working on agent-skills, ai-agents, ai-coding-assistant queries this for how youcisla/Youcisla-Swarm implements it: Youcisla Swarm - MIT-licensed skill runtime for AI coding assistants (Claude Code, Codex, Cursor). 41 original skills, 3 agents, local daemo (selected work: agent_foundry, tests, web)",
  "repos": [
   {
    "repo": "Agent-Foundry",
