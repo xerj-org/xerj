@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on bacnet, industrial-iot, iot-gateway queries this for how suoten/ProtoForge implements it: Zero-hardware simulator for 39 industrial protocols \u2014 Modbus TCP/RTU, Siemens S7, OPC-UA, IEC 104/61850, DNP3, BACnet, FANUC, GB28181. 138+  (selected work: protoforge, tests, the project root)",
+ "domain": "an agent working on bacnet, industrial-iot, mqtt queries this for how suoten/ProtoForge implements it: Zero-hardware simulator for 39 industrial protocols \u2014 Modbus TCP/RTU, Siemens S7, OPC-UA, IEC 104/61850, DNP3, BACnet, FANUC, GB28181. 138+  (selected work: protoforge, tests, the project root)",
  "repos": [
   {
    "repo": "ProtoForge",

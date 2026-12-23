@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on architecture-review, code-quality, code-review queries this for how hyhmrright/brooks-lint implements it: Portable AI code quality reviews for Codex, Cursor, Copilot and other coding agents: Agent Skills for architecture, technical debt, tests, r (selected work: scripts, bin, the project root)",
+ "domain": "an agent working on architecture-review, code-quality, code-review queries this for how hyhmrright/brooks-lint implements it: Six Agent Skills for AI code review, architecture, technical debt, test quality and project health, plus Lean 4 proofs and counterexamples.  (selected work: scripts, bin, the project root)",
  "repos": [
   {
    "repo": "brooks-lint",

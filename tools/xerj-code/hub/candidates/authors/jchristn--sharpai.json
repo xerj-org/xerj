@@ -8,15 +8,15 @@
   {
    "repo": "SharpAI",
    "url": "https://github.com/jchristn/SharpAI",
-   "sha": "b053c5693aa0e5063b4768daedf5f1f75ad4fa17",
-   "licence": "MIT (LICENSE file at pin b053c5693aa0, GitHub licence API 2026-12-21)",
+   "sha": "466935343fb6c5d76f42f7c157a7c4498249ba4c",
+   "licence": "MIT (LICENSE file at pin 466935343fb6, GitHub licence API 2026-12-23)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:23Z",
     "consent_receipt": "0bcf711efa22",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:23Z (receipt 0bcf711efa22); pinned to the default-branch head. LICENSE file at pin b053c5693aa0 detected as MIT by the GitHub licence API on 2026-12-21; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:23Z (receipt 0bcf711efa22); pinned to the default-branch head. LICENSE file at pin 466935343fb6 detected as MIT by the GitHub licence API on 2026-12-23; used under that licence with attribution."
    }
   }
  ]
