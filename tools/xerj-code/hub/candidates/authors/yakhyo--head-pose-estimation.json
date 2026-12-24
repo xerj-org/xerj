@@ -8,15 +8,15 @@
   {
    "repo": "head-pose-estimation",
    "url": "https://github.com/yakhyo/head-pose-estimation",
-   "sha": "42556cb18b0c7dd72bb8c0416e6854f88325094a",
-   "licence": "MIT (LICENSE file at pin 42556cb18b0c, GitHub licence API 2026-11-10)",
+   "sha": "0a80c02ccc3a554c5feb3651d3fb833aead00e02",
+   "licence": "MIT (LICENSE file at pin 0a80c02ccc3a, GitHub licence API 2026-12-24)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T17:49Z",
     "consent_receipt": "122bfa8b484a",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T17:49Z (receipt 122bfa8b484a); pinned to the default-branch head. LICENSE file at pin 42556cb18b0c detected as MIT by the GitHub licence API on 2026-11-10; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T17:49Z (receipt 122bfa8b484a); pinned to the default-branch head. LICENSE file at pin 0a80c02ccc3a detected as MIT by the GitHub licence API on 2026-12-24; used under that licence with attribution."
    }
   }
  ]
