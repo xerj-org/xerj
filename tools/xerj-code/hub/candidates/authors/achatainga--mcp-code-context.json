@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on TypeScript queries this for how achatainga/mcp-code-context implements it: MCP server that compresses any codebase into LLM-ready semantic context. AST-based compression for TypeScript, JavaScript, PHP, Dart & Pytho (selected work: src/operations)",
+ "domain": "an agent working on ai-agents, ast, claude queries this for how achatainga/mcp-code-context implements it: Polyglot AST MCP server (v7.0.1) with 53 Tree-sitter WASM tools across 11 languages \u2014 zero native deps, 73-85% LLM token savings, 2-phase su (selected work: src/operations)",
  "repos": [
   {
    "repo": "mcp-code-context",
