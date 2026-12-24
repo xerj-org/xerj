@@ -8,15 +8,15 @@
   {
    "repo": "odf-agent-team",
    "url": "https://github.com/antoniodavid/odf-agent-team",
-   "sha": "b2887f5c74df3551ff28f291f0fd973e5314ce88",
-   "licence": "MIT (LICENSE file at pin b2887f5c74df, GitHub licence API 2026-12-24)",
+   "sha": "5f8c32d09e0b1105530e9f9dbdb339c6976f69f5",
+   "licence": "MIT (LICENSE file at pin 5f8c32d09e0b, GitHub licence API 2026-12-24)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-31T16:00Z",
     "consent_receipt": "2cafd76a46aa",
-    "note": "Inclusion consented by the commit author by email at 2026-10-31T16:00Z (receipt 2cafd76a46aa); selected commit b2887f5c74df: \"feat(skills): validate Agent Skills spec and regenerate rules (#182)\". LICENSE file at pin b2887f5c74df detected as MIT by the GitHub licence API on 2026-12-24; used under that licence with attribution. Pinned to head b2887f5c74df (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-31T16:00Z (receipt 2cafd76a46aa); selected commit 5f8c32d09e0b: \"feat(skills): validate Agent Skills spec and regenerate rules (#182)\". LICENSE file at pin 5f8c32d09e0b detected as MIT by the GitHub licence API on 2026-12-24; used under that licence with attribution. Pinned to head 5f8c32d09e0b (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

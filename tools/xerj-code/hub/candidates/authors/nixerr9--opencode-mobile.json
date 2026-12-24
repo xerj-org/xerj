@@ -1,9 +1,9 @@
 {
- "corpus": "adrianfilitos--opencode-mobile",
+ "corpus": "nixerr9--opencode-mobile",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on TypeScript queries this for how adrianfilitos/opencode-mobile implements it: Cliente iOS (Expo) para mi servidor OpenCode + helper de Windows (selected work: src/components, src/app, src/lib)",
+ "domain": "an agent working on TypeScript queries this for how Nixerr9/opencode-mobile implements it: Cliente iOS (Expo) para mi servidor OpenCode + helper de Windows (selected work: src/components, src/app, src/lib)",
  "repos": [
   {
    "repo": "opencode-mobile",
