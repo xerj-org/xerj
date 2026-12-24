@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on charles-alternative, cross-platform, debugging queries this for how small-dream/AIProxy implements it: A modern, cross-platform proxy debugging tool for developers (selected work: apps/desktop, the project root, packages/shared-types)",
+ "domain": "an agent working on charles-alternative, cross-platform, debugging queries this for how small-dream/AIProxy implements it: Open-source, local-first proxy debugger for HTTP/2, WebSocket & gRPC \u2014 built-in MCP lets Claude Code, Codex and Cursor debug real traffic wi (selected work: apps/desktop, the project root, packages/shared-types)",
  "repos": [
   {
    "repo": "AIProxy",

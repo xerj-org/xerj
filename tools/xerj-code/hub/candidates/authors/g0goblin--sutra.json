@@ -8,15 +8,15 @@
   {
    "repo": "sutra",
    "url": "https://github.com/g0GobliN/sutra",
-   "sha": "370e3813129b7b3399b76ab43987cc9f8afdf4a4",
-   "licence": "Apache-2.0 (LICENSE file at pin 370e3813129b, GitHub licence API 2026-12-24)",
+   "sha": "4adb929f574521c1f0a0627cd725d5831fec2787",
+   "licence": "Apache-2.0 (LICENSE file at pin 4adb929f5745, GitHub licence API 2026-12-24)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-27T08:25Z",
     "consent_receipt": "88248652af31",
-    "note": "Inclusion consented by the commit author by email at 2026-10-27T08:25Z (receipt 88248652af31); selected commit 370e3813129b: \"spike: SUTRA x OpenCode feasibility \u2014 GO (two independent proofs, for\u2026\". LICENSE file at pin 370e3813129b detected as Apache-2.0 by the GitHub licence API on 2026-12-24; used under that licence with attribution. Pinned to head 370e3813129b (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-27T08:25Z (receipt 88248652af31); selected commit 4adb929f5745: \"spike: SUTRA x OpenCode feasibility \u2014 GO (two independent proofs, for\u2026\". LICENSE file at pin 4adb929f5745 detected as Apache-2.0 by the GitHub licence API on 2026-12-24; used under that licence with attribution. Pinned to head 4adb929f5745 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]
