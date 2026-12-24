@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, agent-workspace, agentic-workspace queries this for how CherryHQ/cherry-studio implements it: Your AI workspace for models, agents, and productivity (selected work: src/renderer)",
+ "domain": "an agent working on agent-workspace, ai-workspace, agent-skills queries this for how CherryHQ/cherry-studio implements it: Open-source AI workspace for multi-model chat and workflow automation. Build AI agents with Skills, MCP, and computer use (selected work: src/renderer)",
  "repos": [
   {
    "repo": "cherry-studio",
