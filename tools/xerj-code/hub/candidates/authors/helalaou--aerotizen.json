@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on debloat, launcher, samsung queries this for how helalaou/AeroTizen implements it: A modern, lightweight UI overhaul for Samsung Smart TVs with extensive customization, debloating, and system optimization tools (selected work: launcher, tests)",
+ "domain": "an agent working on debloat, launcher, samsung queries this for how helalaou/AeroTizen implements it: A modern, lightweight, open-source UI overhaul for Samsung Smart TVs, with an ad-free home screen, Continue Watching, HDMI inputs, extensive (selected work: launcher, tests)",
  "repos": [
   {
    "repo": "AeroTizen",
