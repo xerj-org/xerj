@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C++ queries this for how wahabkhan000/Operating-System-Simulator implements it: A C++ simulation of process management, CPU scheduling, paging, and physical memory management (selected work: Operating_System)",
+ "domain": "an agent working on cpu-scheduling, memory-management, os-simulator queries this for how wahabkhan000/Operating-System-Simulator implements it: Interactive C++ Operating System Simulator modeling low-level kernel mechanics, featuring process lifecycle management, CPU scheduling algor (selected work: Operating_System)",
  "repos": [
   {
    "repo": "Operating-System-Simulator",
