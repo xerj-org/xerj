@@ -8,15 +8,15 @@
   {
    "repo": "gravion-ux",
    "url": "https://github.com/gravion-ux/gravion-ux",
-   "sha": "c97636aaf6a92719c94ab81f1d181c562fb5ca41",
-   "licence": "MIT (LICENSE file at pin c97636aaf6a9, GitHub licence API 2026-12-24)",
+   "sha": "f66372c07713043818787f80f61a16a9126786b1",
+   "licence": "MIT (LICENSE file at pin f66372c07713, GitHub licence API 2026-12-24)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-04T08:03Z",
     "consent_receipt": "c3b67f5b1353",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt c3b67f5b1353); pinned to the default-branch head. LICENSE file at pin c97636aaf6a9 detected as MIT by the GitHub licence API on 2026-12-24; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt c3b67f5b1353); pinned to the default-branch head. LICENSE file at pin f66372c07713 detected as MIT by the GitHub licence API on 2026-12-24; used under that licence with attribution."
    }
   }
  ]
