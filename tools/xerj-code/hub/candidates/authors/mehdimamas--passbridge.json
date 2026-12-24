@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on apple-passwords, autofill, chrome-extension queries this for how MehdiMamas/passbridge implements it: Chrome extension for Apple Passwords on macOS and Windows. Based on Open Passwords. Not affiliated with Apple or Bitwarden (selected work: src, test-harness, src/ui)",
+ "domain": "an agent working on apple-passwords, autofill, chrome-extension queries this for how MehdiMamas/passbridge implements it: Retired: I moved to Better Passwords (github.com/fanckush/better-passwords-extension). Chrome extension for Apple Passwords. Free to reuse u (selected work: src, test-harness, src/ui)",
  "repos": [
   {
    "repo": "passbridge",
