@@ -8,15 +8,15 @@
   {
    "repo": "NeoGet",
    "url": "https://github.com/neosoda/NeoGet",
-   "sha": "20f880d2a90ac898c870ea91d4bb3af1b1f9269f",
-   "licence": "author's permission (LICENSE at pin 20f880d2a90a: NOASSERTION; repository: NOASSERTION)",
+   "sha": "376c11f05c6baecfb7928c785a3146d5c185c0fc",
+   "licence": "author's permission (LICENSE at pin 376c11f05c6b: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T11:35Z",
     "consent_receipt": "8a5fd59d574e",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T11:35Z (receipt 8a5fd59d574e); pinned to the default-branch head. LICENSE at pin 20f880d2a90a: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T11:35Z (receipt 8a5fd59d574e); pinned to the default-branch head. LICENSE at pin 376c11f05c6b: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

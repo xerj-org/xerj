@@ -2,8 +2,8 @@
  "corpus": "ismael-sallami--murmur",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on portfolio queries this for how Ismael-Sallami/murmur implements it: Ismael-Sallami/murmur (Python) (selected work: web, the project root, murmur)",
+ "shelf": "AI",
+ "domain": "an agent working on portfolio, fastapi, mcp queries this for how Ismael-Sallami/murmur implements it: Records lectures, transcribes them with Whisper and turns them into notes for Notion, Obsidian or LaTeX (selected work: web, the project root, murmur)",
  "repos": [
   {
    "repo": "murmur",
