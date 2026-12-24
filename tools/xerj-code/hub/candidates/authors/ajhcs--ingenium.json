@@ -8,15 +8,15 @@
   {
    "repo": "Ingenium",
    "url": "https://github.com/ajhcs/Ingenium",
-   "sha": "0499be8ee7124765d19bc9346e4191ca244816e0",
-   "licence": "MIT (LICENSE file at pin 0499be8ee712, GitHub licence API 2026-12-12)",
+   "sha": "ec10d8e457f0a335aa8cea2d76489d758f7b2629",
+   "licence": "MIT (LICENSE file at pin ec10d8e457f0, GitHub licence API 2026-12-24)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T23:53Z",
     "consent_receipt": "c39ce64dfc9f",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T23:53Z (receipt c39ce64dfc9f); pinned to the default-branch head. LICENSE file at pin 0499be8ee712 detected as MIT by the GitHub licence API on 2026-12-12; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T23:53Z (receipt c39ce64dfc9f); pinned to the default-branch head. LICENSE file at pin ec10d8e457f0 detected as MIT by the GitHub licence API on 2026-12-24; used under that licence with attribution."
    }
   }
  ]

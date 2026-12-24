@@ -8,15 +8,15 @@
   {
    "repo": "rust-smallvec",
    "url": "https://github.com/servo/rust-smallvec",
-   "sha": "58c1f3dfa25257d8c8f35919826dca757bd72fb6",
-   "licence": "MIT (LICENSE file at pin 58c1f3dfa252, GitHub licence API 2026-12-24)",
+   "sha": "f64483fac0461f3df2601b04e6836f8e8d1a0c0f",
+   "licence": "MIT (LICENSE file at pin f64483fac046, GitHub licence API 2026-12-24)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-31T15:22Z",
     "consent_receipt": "844d8d0172b4",
-    "note": "Inclusion consented by the commit author by email at 2026-10-31T15:22Z (receipt 844d8d0172b4); selected commit 58c1f3dfa252: \"Replace into_raw_parts/from_raw_parts with into_parts/from_parts (#821)\". LICENSE file at pin 58c1f3dfa252 detected as MIT by the GitHub licence API on 2026-12-24; used under that licence with attribution. Pinned to head 58c1f3dfa252 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @servo, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-31T15:22Z (receipt 844d8d0172b4); selected commit f64483fac046: \"Replace into_raw_parts/from_raw_parts with into_parts/from_parts (#821)\". LICENSE file at pin f64483fac046 detected as MIT by the GitHub licence API on 2026-12-24; used under that licence with attribution. Pinned to head f64483fac046 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @servo, who has not added it."
    },
    "paths": [
     "src",

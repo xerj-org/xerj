@@ -8,15 +8,15 @@
   {
    "repo": "stata-research-guard",
    "url": "https://github.com/Plokies-2/stata-research-guard",
-   "sha": "f87f1b5ca3a0b64ccb091f385dbdeae9a142ce1c",
-   "licence": "MIT (LICENSE file at pin f87f1b5ca3a0, GitHub licence API 2026-12-24)",
+   "sha": "d085a76a345e9ad2a8604310e6eaefe9a2fc9639",
+   "licence": "MIT (LICENSE file at pin d085a76a345e, GitHub licence API 2026-12-24)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T03:33Z",
     "consent_receipt": "b9578bfd7874",
-    "note": "Inclusion consented by the commit author by email at 2026-10-30T03:33Z (receipt b9578bfd7874); selected commit f87f1b5ca3a0: \"Refresh README with independent workflow examples\". LICENSE file at pin f87f1b5ca3a0 detected as MIT by the GitHub licence API on 2026-12-24; used under that licence with attribution. Pinned to head f87f1b5ca3a0 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-30T03:33Z (receipt b9578bfd7874); selected commit d085a76a345e: \"Refresh README with independent workflow examples\". LICENSE file at pin d085a76a345e detected as MIT by the GitHub licence API on 2026-12-24; used under that licence with attribution. Pinned to head d085a76a345e (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
