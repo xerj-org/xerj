@@ -8,15 +8,15 @@
   {
    "repo": "TermAl",
    "url": "https://github.com/grlap/TermAl",
-   "sha": "e973ceb8c62b9c4307d3bfcd8a199d0fdbe9baaf",
-   "licence": "Apache-2.0 (LICENSE file at pin e973ceb8c62b, GitHub licence API 2026-12-24)",
+   "sha": "5c589603cc043d7040880b549c621d0bbb7d1a6d",
+   "licence": "Apache-2.0 (LICENSE file at pin 5c589603cc04, GitHub licence API 2026-12-24)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-15T18:06Z",
     "consent_receipt": "82646a50e3bc",
-    "note": "Inclusion consented by the commit author by email at 2026-10-15T18:06Z (receipt 82646a50e3bc); selected commit e973ceb8c62b: \"Add durable admission fence for queued prompts\". LICENSE file at pin e973ceb8c62b detected as Apache-2.0 by the GitHub licence API on 2026-12-24; used under that licence with attribution. Pinned to head e973ceb8c62b (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-15T18:06Z (receipt 82646a50e3bc); selected commit 5c589603cc04: \"Add durable admission fence for queued prompts\". LICENSE file at pin 5c589603cc04 detected as Apache-2.0 by the GitHub licence API on 2026-12-24; used under that licence with attribution. Pinned to head 5c589603cc04 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

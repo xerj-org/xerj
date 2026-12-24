@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on cli, password-manager, privacy queries this for how apms-org/cli implements it: A local password manager for everyone (selected work: internal/tty, the project root, tests)",
+ "domain": "an agent working on cli, password-manager, privacy queries this for how apms-org/cli implements it: The password manager suite for everyone (selected work: internal/tty, the project root, tests)",
  "repos": [
   {
    "repo": "cli",
