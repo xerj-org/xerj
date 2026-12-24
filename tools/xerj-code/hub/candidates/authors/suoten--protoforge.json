@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on bacnet, industrial-iot, mqtt queries this for how suoten/ProtoForge implements it: Open-source (MIT) zero-hardware industrial protocol simulator: 39 protocols (Modbus, OPC UA, S7, IEC 104, DNP3, BACnet, MQTT) to test SCADA/ (selected work: protoforge, tests, the project root)",
+ "domain": "an agent working on bacnet, industrial-iot, mqtt queries this for how suoten/ProtoForge implements it: MIT zero-hardware industrial protocol simulator (39 protocols: Modbus, OPC UA, S7, IEC 104, DNP3, BACnet, MQTT) with 138+ templates, fault i (selected work: protoforge, tests, the project root)",
  "repos": [
   {
    "repo": "ProtoForge",
