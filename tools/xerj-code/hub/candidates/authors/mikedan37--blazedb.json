@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on database, embedded-database, swift queries this for how Mikedan37/BlazeDB implements it: BlazeDB is a private, encrypted embedded database for Swift applications that runs without a separate server. It supports Apple platforms an (selected work: BlazeDB, BlazeDBTests)",
+ "domain": "an agent working on database, embedded-database, swift queries this for how Mikedan37/BlazeDB implements it: Encrypted embedded database for Swift. Save Codable structs to a local AES-256 file, query them in plain Swift, and keep SwiftUI lists live. (selected work: BlazeDB, BlazeDBTests)",
  "repos": [
   {
    "repo": "BlazeDB",
