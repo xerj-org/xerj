@@ -9,14 +9,14 @@
    "repo": "qublack",
    "url": "https://github.com/gjuoun/qublack",
    "sha": "8a5f0bd6ea6cd6a2204ac283479df5c8c8f9f35e",
-   "licence": "author's permission (LICENSE at pin 8a5f0bd6ea6c: NOASSERTION; repository: MIT)",
+   "licence": "author's permission (LICENSE at pin 8a5f0bd6ea6c: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-24T21:03Z",
     "consent_receipt": "384bb7cd7f50",
-    "note": "Inclusion consented by the commit author by email at 2026-10-24T21:03Z (receipt 384bb7cd7f50); selected commit 8a5f0bd6ea6c: \"feat(vf): build the wght-axis variable faces\". LICENSE at pin 8a5f0bd6ea6c: NOASSERTION (repository: MIT); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-24T21:03Z (receipt 384bb7cd7f50); selected commit 8a5f0bd6ea6c: \"feat(vf): build the wght-axis variable faces\". LICENSE at pin 8a5f0bd6ea6c: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

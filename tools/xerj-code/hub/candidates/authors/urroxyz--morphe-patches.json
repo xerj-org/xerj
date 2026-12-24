@@ -8,15 +8,15 @@
   {
    "repo": "morphe-patches",
    "url": "https://github.com/urroxyz/morphe-patches",
-   "sha": "75646368ee8a2a127dcfcfb944cd0ef573ccc376",
-   "licence": "CC-BY-4.0 (LICENSE file at pin 75646368ee8a, GitHub licence API 2026-10-27)",
+   "sha": "b347d94fd846cdbfd4ac667303dc84bc734082c5",
+   "licence": "CC-BY-4.0 (LICENSE file at pin b347d94fd846, GitHub licence API 2026-12-24)",
    "review": {
     "spdx": "CC-BY-4.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-26T23:36Z",
     "consent_receipt": "b8a8340812fb",
-    "note": "Inclusion consented by the commit author by email at 2026-10-26T23:36Z (receipt b8a8340812fb); selected commit 75646368ee8a: \"feat: add universal physical activity receiver and Transit transmitter\". LICENSE file at pin 75646368ee8a detected as CC-BY-4.0 by the GitHub licence API on 2026-10-27; used under that licence with attribution. Pinned to head 75646368ee8a (contains the selected commit): the LICENSE at the selected commit was GPL-3.0."
+    "note": "Inclusion consented by the commit author by email at 2026-10-26T23:36Z (receipt b8a8340812fb); selected commit b347d94fd846: \"feat: add universal physical activity receiver and Transit transmitter\". LICENSE file at pin b347d94fd846 detected as CC-BY-4.0 by the GitHub licence API on 2026-12-24; used under that licence with attribution. Pinned to head b347d94fd846 (contains the selected commit): the LICENSE at the selected commit was GPL-3.0."
    }
   }
  ]

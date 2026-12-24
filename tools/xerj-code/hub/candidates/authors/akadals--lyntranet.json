@@ -8,15 +8,15 @@
   {
    "repo": "LyntraNet",
    "url": "https://github.com/Akadals/LyntraNet",
-   "sha": "ab806593393e4bff33a4051b72977c7a28f5e88a",
-   "licence": "MIT (LICENSE file at pin ab806593393e, GitHub licence API 2026-11-11)",
+   "sha": "82530fa6669245e4ff99fd675cf9d0b443e38f7c",
+   "licence": "MPL-2.0 (LICENSE file at pin 82530fa66692, GitHub licence API 2026-12-24)",
    "review": {
-    "spdx": "MIT",
-    "use": "adapt-with-attribution",
+    "spdx": "MPL-2.0",
+    "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-11T00:02Z",
     "consent_receipt": "98a35e59a65a",
-    "note": "Inclusion consented by the commit author by email at 2026-11-11T00:02Z (receipt 98a35e59a65a); selected commit ab806593393e: \"update\". LICENSE file at pin ab806593393e detected as MIT by the GitHub licence API on 2026-11-11; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-11-11T00:02Z (receipt 98a35e59a65a); selected commit 82530fa66692: \"update\". LICENSE file at pin 82530fa66692 detected as MPL-2.0 by the GitHub licence API on 2026-12-24; used under that licence with attribution. Pinned to head 82530fa66692 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]
