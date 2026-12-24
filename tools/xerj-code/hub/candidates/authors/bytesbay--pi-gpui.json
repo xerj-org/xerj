@@ -8,15 +8,15 @@
   {
    "repo": "pi-gpui",
    "url": "https://github.com/bytesbay/pi-gpui",
-   "sha": "334921e84d6926f7d60ef1e7936a7ec894279e89",
-   "licence": "MIT (LICENSE file at pin 334921e84d69, GitHub licence API 2026-12-24)",
+   "sha": "cc430da3afe5676114ec9415fa466f79e2a3eee5",
+   "licence": "MIT (LICENSE file at pin cc430da3afe5, GitHub licence API 2026-12-24)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-06T12:05Z",
     "consent_receipt": "cf6c64e992e9",
-    "note": "Inclusion consented by the commit author by email at 2026-11-06T12:05Z (receipt cf6c64e992e9); selected commit 334921e84d69: \"feat(plugins): prompt fields in tool calls, secrets plugin\". LICENSE file at pin 334921e84d69 detected as MIT by the GitHub licence API on 2026-12-24; used under that licence with attribution. Pinned to head 334921e84d69 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-06T12:05Z (receipt cf6c64e992e9); selected commit cc430da3afe5: \"feat(plugins): prompt fields in tool calls, secrets plugin\". LICENSE file at pin cc430da3afe5 detected as MIT by the GitHub licence API on 2026-12-24; used under that licence with attribution. Pinned to head cc430da3afe5 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
