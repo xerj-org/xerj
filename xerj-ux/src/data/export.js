@@ -13,11 +13,21 @@
 /**
  * Build a CSV string from a header row and a body of rows.
  * Cells are escaped per RFC 4180: quoted if they contain
- * comma / quote / newline; embedded quotes doubled.
+ * comma / quote / newline; embedded quotes doubled. A cell a
+ * spreadsheet could read as a formula (leading =, +, -, @, | or %,
+ * optionally after spaces/tabs) is prefixed with an apostrophe so
+ * exported document text stays text when the file is opened;
+ * plain signed numbers are left alone so numeric columns stay numeric.
  */
 export function toCsv(headers, rows) {
   const escape = (cell) => {
-    const s = cell == null ? '' : String(cell);
+    let s = cell == null ? '' : String(cell);
+    if (
+      /^[ \t\r]*[=+\-@|%]/.test(s) &&
+      !/^[+-]?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(s.trim())
+    ) {
+      s = "'" + s;
+    }
     if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
     return s;
   };
