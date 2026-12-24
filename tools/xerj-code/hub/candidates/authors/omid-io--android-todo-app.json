@@ -8,15 +8,15 @@
   {
    "repo": "Android-Todo-App",
    "url": "https://github.com/omid-io/Android-Todo-App",
-   "sha": "d6e5e3ac1405183a8d84f263ad725f0908af6714",
-   "licence": "author's permission (LICENSE at pin d6e5e3ac1405: NONE; repository: none)",
+   "sha": "2b1fadd67e8916166e8fa89a716705f74a3841b4",
+   "licence": "author's permission (LICENSE at pin 2b1fadd67e89: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T03:06Z",
     "consent_receipt": "4076831f6d13",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T03:06Z (receipt 4076831f6d13); pinned to the default-branch head. LICENSE at pin d6e5e3ac1405: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T03:06Z (receipt 4076831f6d13); pinned to the default-branch head. LICENSE at pin 2b1fadd67e89: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]

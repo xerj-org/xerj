@@ -8,15 +8,15 @@
   {
    "repo": "altcha-rs",
    "url": "https://github.com/sagikazarmark/altcha-rs",
-   "sha": "793c744921e3c35962632529d7e4ab89280a45dc",
-   "licence": "author's permission (LICENSE at pin 793c744921e3: NOASSERTION; repository: Apache-2.0)",
+   "sha": "b38e053bac936e224e57e9dcf2271883b3d20efa",
+   "licence": "author's permission (LICENSE at pin b38e053bac93: NOASSERTION; repository: Apache-2.0)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-25T15:00Z",
     "consent_receipt": "630917b906f5",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T15:00Z (receipt 630917b906f5); pinned to the default-branch head. LICENSE at pin 793c744921e3: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T15:00Z (receipt 630917b906f5); pinned to the default-branch head. LICENSE at pin b38e053bac93: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
    }
   }
  ]
