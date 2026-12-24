@@ -2,8 +2,8 @@
  "corpus": "plumix-net--plumix",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on C# queries this for how Plumix-Net/Plumix implements it: Plumix-Net/Plumix (C#) (selected work: src/Plumix, src/Plumix.Tests, src/Sample)",
+ "shelf": "WEB",
+ "domain": "an agent working on android, avalonia, cross-platform queries this for how Plumix-Net/Plumix implements it: Flutter-inspired UI framework for .NET. Write declarative, widget-based UIs in C# with Flutter's Widget/Element/RenderObject architecture \u2014  (selected work: src/Plumix, src/Plumix.Tests, src/Sample)",
  "repos": [
   {
    "repo": "Plumix",

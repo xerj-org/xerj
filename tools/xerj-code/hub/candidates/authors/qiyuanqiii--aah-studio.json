@@ -8,15 +8,15 @@
   {
    "repo": "aah-studio",
    "url": "https://github.com/Qiyuanqiii/aah-studio",
-   "sha": "78c14ad038648b0211b1d5ffe551c77dd1e0a652",
-   "licence": "MIT (LICENSE file at pin 78c14ad03864, GitHub licence API 2026-12-20)",
+   "sha": "f24ec3a0bf231ebd3e6f74db7aa6b8bbe8b1d6de",
+   "licence": "MIT (LICENSE file at pin f24ec3a0bf23, GitHub licence API 2026-12-24)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-18T18:38Z",
     "consent_receipt": "ecffb92d9a46",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-18T18:38Z (receipt ecffb92d9a46); pinned to the default-branch head. LICENSE file at pin 78c14ad03864 detected as MIT by the GitHub licence API on 2026-12-20; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-18T18:38Z (receipt ecffb92d9a46); pinned to the default-branch head. LICENSE file at pin f24ec3a0bf23 detected as MIT by the GitHub licence API on 2026-12-24; used under that licence with attribution."
    }
   }
  ]
