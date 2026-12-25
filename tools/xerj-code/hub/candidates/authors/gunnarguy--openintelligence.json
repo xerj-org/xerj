@@ -2,8 +2,8 @@
  "corpus": "gunnarguy--openintelligence",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on apple-intelligence, document-ai, document-intelligence queries this for how Gunnarguy/OpenIntelligence implements it: Apple-native iOS/macOS app for document intelligence, OCR, cited answers, and source-backed retrieval over PDFs, scans, and user-controlled  (selected work: OpenIntelligence, OpenIntelligenceTests)",
+ "shelf": "AI",
+ "domain": "an agent working on apple-intelligence, document-ai, document-intelligence queries this for how Gunnarguy/OpenIntelligence implements it: On-device RAG app for iPhone, iPad and Mac, built on Apple Intelligence and Foundation Models. Ask about your own PDFs, scans, Office files, (selected work: OpenIntelligence, OpenIntelligenceTests)",
  "repos": [
   {
    "repo": "OpenIntelligence",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on hq, main, website queries this for how f-ai-labs/F-AI_HQ implements it: Main HQ (selected work: components, src/lib, the project root)",
+ "domain": "an agent working on hq, main, website queries this for how f-ai-labs/F-AI_HQ implements it: Website for F-AI (selected work: components, src/lib, the project root)",
  "repos": [
   {
    "repo": "ForgeHQ",

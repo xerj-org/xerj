@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "CRYPTO",
- "domain": "an agent working on p2pool, c2pool, mining queries this for how frstrtr/c2pool implements it: C2pool: decentralized, DoS-resistant, Hop-Proof PoW mining pool (selected work: test, src/impl)",
+ "domain": "an agent working on p2pool, c2pool, mining queries this for how frstrtr/c2pool implements it: P2Pool in C++: a decentralized mining pool. No pool operator holds your coins: every block pays the miners directly in its coinbase. No coin (selected work: test, src/impl)",
  "repos": [
   {
    "repo": "c2pool",
