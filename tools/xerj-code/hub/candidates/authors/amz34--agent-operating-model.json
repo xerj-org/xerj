@@ -8,15 +8,15 @@
   {
    "repo": "agent-operating-model",
    "url": "https://github.com/Amz34/agent-operating-model",
-   "sha": "183aee82eab7949abefd80832e28ea45df9671a7",
-   "licence": "MIT (LICENSE file at pin 183aee82eab7, GitHub licence API 2026-12-23)",
+   "sha": "088b4b0023e7790e52c3267437f708f413516225",
+   "licence": "MIT (LICENSE file at pin 088b4b0023e7, GitHub licence API 2026-12-25)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T10:21Z",
     "consent_receipt": "a2db45c43710",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T10:21Z (receipt a2db45c43710); pinned to the default-branch head. LICENSE file at pin 183aee82eab7 detected as MIT by the GitHub licence API on 2026-12-23; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T10:21Z (receipt a2db45c43710); pinned to the default-branch head. LICENSE file at pin 088b4b0023e7 detected as MIT by the GitHub licence API on 2026-12-25; used under that licence with attribution."
    }
   }
  ]

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "SEC",
- "domain": "an agent working on cybersecurity, security-tools, grc queries this for how opendefender/Risk implements it: Open-source risk register and GRC platform where every score shows its arithmetic. Self-hosted or hosted. COBAC, BCEAO, ISO 27001, NIST CSF, (selected work: backend)",
+ "domain": "an agent working on cybersecurity, security-tools, grc queries this for how opendefender/Risk implements it: Open-source GRC platform connecting risks, assets, controls and evidence. Self-hosted today, hosted beta on 18 January 2027. COBAC, BCEAO, I (selected work: backend)",
  "repos": [
   {
    "repo": "OpenRisk",

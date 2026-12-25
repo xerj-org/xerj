@@ -2,8 +2,8 @@
  "corpus": "pomerado--pomerado",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how Pomerado/pomerado implements it: YC F26. Turn any website into an API / MCP in minutes. Open source core integration minting harness. MIT (selected work: typescript)",
+ "shelf": "AI",
+ "domain": "an agent working on ai-agents, api, browser-automation queries this for how Pomerado/pomerado implements it: YC F26. Turn any website into an API / MCP in minutes. Open source core integration minting harness. MIT (selected work: typescript)",
  "repos": [
   {
    "repo": "pomerado",
