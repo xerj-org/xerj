@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-coding, electron, local-first queries this for how owlCoder/kova implements it: Open-source, local-first AI coding workspace for macOS, Windows, Linux and VS Code. Ollama, compatible AI providers, tools, MCP and an integ (selected work: webview, tests, packages/vscode)",
+ "domain": "an agent working on ai-coding, local-first, mcp queries this for how owlCoder/kova implements it: Open-source, local-first AI coding agent for VS Code. Ollama and compatible AI providers, approval before changes, MCP (selected work: webview, tests, packages/vscode)",
  "repos": [
   {
    "repo": "kova",
