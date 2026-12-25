@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on android, jetpack-compose, kotlin queries this for how kaajjo/LibreSudoku implements it: LibreSudoku - Sudoku app for android built with Kotlin + Jetpack Compose + Material3 (selected work: app/src, gradle, app)",
+ "domain": "an agent working on android, jetpack-compose, kotlin queries this for how kaajjo/LibreSudoku implements it: LibreSudoku - Sudoku app for Android built with Kotlin + Jetpack Compose + Material 3 (selected work: app/src, gradle, app)",
  "repos": [
   {
    "repo": "LibreSudoku",

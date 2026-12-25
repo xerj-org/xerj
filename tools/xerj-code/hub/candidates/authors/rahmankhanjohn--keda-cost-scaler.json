@@ -1,0 +1,23 @@
+{
+ "corpus": "rahmankhanjohn--keda-cost-scaler",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "OPS",
+ "domain": "an agent working on autoscaling, finops, keda queries this for how rahmankhanjohn/keda-cost-scaler implements it: KEDA external-metric scaler that scales based on OpenCost/Prometheus cost metrics (USD/hour)",
+ "repos": [
+  {
+   "repo": "keda-cost-scaler",
+   "url": "https://github.com/rahmankhanjohn/keda-cost-scaler",
+   "sha": "1f5e9e77236cee2cb24ea03092fee012d97496e2",
+   "licence": "MIT (LICENSE file at pin 1f5e9e77236c, GitHub licence API 2026-12-25)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-25T20:58Z",
+    "consent_receipt": "575d5525e692",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-25T20:58Z (receipt 575d5525e692); pinned to the default-branch head. LICENSE file at pin 1f5e9e77236c detected as MIT by the GitHub licence API on 2026-12-25; used under that licence with attribution."
+   }
+  }
+ ]
+}
