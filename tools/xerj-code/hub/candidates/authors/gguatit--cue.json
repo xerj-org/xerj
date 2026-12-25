@@ -8,15 +8,15 @@
   {
    "repo": "cue",
    "url": "https://github.com/gguatit/cue",
-   "sha": "c9201784d52e44289b470268fbeff840446c0a30",
-   "licence": "MIT (LICENSE file at pin c9201784d52e, GitHub licence API 2026-12-25)",
+   "sha": "152bad562945b15730c2571193f9323d5717f111",
+   "licence": "MIT (LICENSE file at pin 152bad562945, GitHub licence API 2026-12-25)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-13T05:07Z",
     "consent_receipt": "d84a0cc134bc",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-13T05:07Z (receipt d84a0cc134bc); pinned to the default-branch head. LICENSE file at pin c9201784d52e detected as MIT by the GitHub licence API on 2026-12-25; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-13T05:07Z (receipt d84a0cc134bc); pinned to the default-branch head. LICENSE file at pin 152bad562945 detected as MIT by the GitHub licence API on 2026-12-25; used under that licence with attribution."
    }
   }
  ]

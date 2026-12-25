@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-governance, ai-agents, coding-agents queries this for how mairp/specstride-core implements it: The Specstride engine: loop engineering and governance for coding agents. Independent critic per phase, signed approvals, one commit per app (selected work: packages/cli, packages/pipeline, packages/contracts)",
+ "domain": "an agent working on agent-governance, ai-agents, coding-agents queries this for how mairp/specstride-core implements it: The Specstride engine: loop engineering and governance for coding agents. An independent reviewer per phase, signed approvals, one commit pe (selected work: packages/cli, packages/pipeline, packages/contracts)",
  "repos": [
   {
    "repo": "specstride-core",
