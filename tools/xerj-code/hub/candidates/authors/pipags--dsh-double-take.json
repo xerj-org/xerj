@@ -1,9 +1,9 @@
 {
- "corpus": "pipags--dsh-you-should-know",
+ "corpus": "pipags--dsh-double-take",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on JavaScript queries this for how PipaGs/dsh-you-should-know implements it: Quiet independent reviewer plugin for DeepSeek Harness, inspired by Claude Code's You Should Know (selected work: test, lib)",
+ "domain": "an agent working on JavaScript queries this for how PipaGs/dsh-double-take implements it: Quiet independent reviewer plugin for DeepSeek Harness, inspired by Claude Code's You Should Know (selected work: test, lib)",
  "repos": [
   {
    "repo": "dsh-you-should-know",

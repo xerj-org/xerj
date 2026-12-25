@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on dns, failover, gslb queries this for how rahmankhanjohn/failover-budget implements it: Measure what DNS and GSLB failover actually costs, in the only unit that matters: what your users experience (selected work: the project root)",
+ "domain": "an agent working on dns, failover, gslb queries this for how rahmankhanjohn/failover-budget implements it: Failover budget: calculates DNS/GSLB failover recovery budget - probe detection + remaining TTL + cache propagation = user-visible recovery  (selected work: the project root)",
  "repos": [
   {
    "repo": "failover-budget",
