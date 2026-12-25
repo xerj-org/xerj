@@ -8,15 +8,15 @@
   {
    "repo": "Nasib",
    "url": "https://github.com/ArefMozafari/Nasib",
-   "sha": "531af44909f8cb9e365322deb1402355f375ea25",
-   "licence": "MIT (LICENSE file at pin 531af44909f8, GitHub licence API 2026-10-26)",
+   "sha": "63cb148e6904e56ce59f2d5e8c419868038cb095",
+   "licence": "MIT (LICENSE file at pin 63cb148e6904, GitHub licence API 2026-12-25)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-26T09:54Z",
     "consent_receipt": "90186291bd0e",
-    "note": "Inclusion consented by the commit author by email at 2026-10-26T09:54Z (receipt 90186291bd0e); selected commit 531af44909f8: \"feat: add Settings tab for cities and protocol order\". LICENSE file at pin 531af44909f8 detected as MIT by the GitHub licence API on 2026-10-26; used under that licence with attribution. Pinned to head 531af44909f8 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-26T09:54Z (receipt 90186291bd0e); selected commit 63cb148e6904: \"feat: add Settings tab for cities and protocol order\". LICENSE file at pin 63cb148e6904 detected as MIT by the GitHub licence API on 2026-12-25; used under that licence with attribution. Pinned to head 63cb148e6904 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
