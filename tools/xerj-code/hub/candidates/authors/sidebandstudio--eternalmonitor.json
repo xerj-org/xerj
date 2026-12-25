@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on apple-pencil, extended-display, ipad queries this for how sidebandstudio/EternalMonitor implements it: Use your iPad as a second screen for Windows. Mirror or extend over Wi-Fi or USB, with touch, keyboard, Apple Pencil and PC audio (selected work: host, ios, scripts)",
+ "domain": "an agent working on apple-pencil, extended-display, ipad queries this for how sidebandstudio/EternalMonitor implements it: Use your iPad or iPhone as a second screen for Windows and Mac, over Wi-Fi or USB. Free forever, open source (selected work: host, ios, scripts)",
  "repos": [
   {
    "repo": "EternalMonitor",
