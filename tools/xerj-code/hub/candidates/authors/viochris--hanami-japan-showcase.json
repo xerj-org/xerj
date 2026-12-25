@@ -8,15 +8,15 @@
   {
    "repo": "hanami-japan-showcase",
    "url": "https://github.com/viochris/hanami-japan-showcase",
-   "sha": "331c7cea1e4c8b8e30d1ebc9c53eb03a745dad48",
-   "licence": "author's permission (LICENSE at pin 331c7cea1e4c: NONE; repository: none)",
+   "sha": "ad13458fb46cf75f3256616d2353a7f188d2a986",
+   "licence": "author's permission (LICENSE at pin ad13458fb46c: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-06T13:12Z",
     "consent_receipt": "f74debf6378e",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T13:12Z (receipt f74debf6378e); pinned to the default-branch head. LICENSE at pin 331c7cea1e4c: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T13:12Z (receipt f74debf6378e); pinned to the default-branch head. LICENSE at pin ad13458fb46c: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]

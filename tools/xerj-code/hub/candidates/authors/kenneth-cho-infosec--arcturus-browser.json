@@ -1,9 +1,9 @@
 {
- "corpus": "kenneth-cho-infosec--solipsism",
+ "corpus": "kenneth-cho-infosec--arcturus-browser",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on android-application, android-package, browser queries this for how Kenneth-Cho-InfoSec/Solipsism implements it: Innovative Android browser. Built-in adblock, antivirus, servo & more (selected work: app/src, fdroid, app)",
+ "domain": "an agent working on android-application, android-package, browser queries this for how Kenneth-Cho-InfoSec/Arcturus-Browser implements it: Innovative Android browser. Built-in adblock, antivirus, servo & more (selected work: app/src, fdroid, app)",
  "repos": [
   {
    "repo": "Solipsism",

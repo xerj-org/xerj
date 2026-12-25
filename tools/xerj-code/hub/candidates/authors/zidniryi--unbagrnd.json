@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, ai-tools, background-removal queries this for how zidniryi/unbagrnd implements it: Unbagrnd - Free, Fast & Open-source AI-powered background remover for Windows, macOS, Linux and Android (selected work: src-tauri, src, api)",
+ "domain": "an agent working on ai, ai-tools, background-removal queries this for how zidniryi/unbagrnd implements it: Unbagrnd - Free, Fast & Open-source AI-powered background remover and upscale for Windows, macOS, Linux and Android (selected work: src-tauri, src, api)",
  "repos": [
   {
    "repo": "unbagrnd",
