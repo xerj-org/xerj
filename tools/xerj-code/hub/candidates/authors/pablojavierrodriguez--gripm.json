@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on JavaScript queries this for how pablojavierrodriguez/gripm implements it: Agile engineering & Product Management cockpit for AI pair programming: Markdown-backed backlog, MCP server and CLI for developers and auton (selected work: bin, server, scripts)",
+ "domain": "an agent working on ai-agents, antigravity, backlog queries this for how pablojavierrodriguez/gripm implements it: Verified Delivery Cockpit for Tech Leads & AI Builders - local-first Git backlog, MCP server, and CLI (@gripm/board) (selected work: bin, server, scripts)",
  "repos": [
   {
    "repo": "gripm",
