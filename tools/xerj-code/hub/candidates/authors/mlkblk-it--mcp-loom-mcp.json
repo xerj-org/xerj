@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on context-engineering, local-first, mcp queries this for how MlkBlk-IT/mcp-loom-mcp implements it: A portable SQLite and FTS5 context-server prototype; superseded by Unified-Memory-MCP (selected work: src/loom, the project root, bin)",
+ "domain": "an agent working on context-engineering, local-first, mcp queries this for how MlkBlk-IT/mcp-loom-mcp implements it: [LEGACY / ARCHIVED] Portable SQLite FTS5 context-server prototype; superseded by Unified-Memory-MCP (selected work: src/loom, the project root, bin)",
  "repos": [
   {
    "repo": "mcp-loom-mcp",

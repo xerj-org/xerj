@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on code-editor, cross-platform, dap queries this for how l0ng-ai/openidea implements it: The IDE you know, rebuilt in Rust. IntelliJ IDEA\u2013style keymap, tool windows and search-everywhere in a fast native app: editor, code insight (selected work: src/features, src/platform, src-tauri)",
+ "domain": "an agent working on code-editor, cross-platform, dap queries this for how l0ng-ai/openidea implements it: Open-source IDE with a workspace for running coding agents in parallel. Code intelligence, debugger, Git, database and HTTP clients for 60+  (selected work: src/features, src/platform, src-tauri)",
  "repos": [
   {
    "repo": "openidea",
