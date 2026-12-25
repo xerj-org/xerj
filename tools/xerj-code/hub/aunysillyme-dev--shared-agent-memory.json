@@ -1,0 +1,22 @@
+{
+  "corpus": "aunysillyme-dev--shared-agent-memory",
+  "cloned_at": "2026-12-25T07:16:04Z",
+  "own": true,
+  "repos": [
+    {
+      "repo": "shared-agent-memory",
+      "url": "https://github.com/aunysillyme-dev/shared-agent-memory",
+      "licence": "MIT",
+      "sha": "b361bf05eb81429e91fbfeadb7638ed04a6e6aa9",
+      "files": 210,
+      "bytes": 5606612,
+      "review": {
+        "spdx": "MIT",
+        "use": "adapt-with-attribution",
+        "by": "@aunysillyme",
+        "at": "2026-12-25",
+        "note": "Manifest built with xerj v1.0.0-rc.105 `corpus add --own`; the detector read MIT. First-party code, human commits by @aunysillyme (the rest are dependabot). LICENSE opened at pin b361bf05eb81: verbatim MIT License, 'Copyright (c) Auny LLC and contributors', no added clauses; package.json also declares MIT. Supersedes the 2026-12-10 pin bb561f4d8da4 landed on main in 791aa594e."
+      }
+    }
+  ]
+}
