@@ -1,15 +1,15 @@
 {
   "corpus": "xobotyi--cc-foundry-the-blueprint",
-  "cloned_at": "2026-12-16T14:43:18Z",
+  "cloned_at": "2026-12-25T19:19:06Z",
   "own": true,
   "repos": [
     {
       "repo": "cc-foundry",
       "url": "https://github.com/xobotyi/cc-foundry.git",
-      "licence": "NONE-FOUND",
-      "sha": "a0a2903aef0744aa7697ba9124314e876dfcf9ec",
+      "licence": "MIT",
+      "sha": "e76aeea4c47507d7cc47f8eb2942c5c701911030",
       "files": 21,
-      "bytes": 199791,
+      "bytes": 200744,
       "paths": [
         "plugins/the-blueprint/skills",
         "plugins/the-blueprint/agents"
@@ -18,8 +18,8 @@
         "spdx": "MIT",
         "use": "adapt-with-attribution",
         "by": "@xobotyi",
-        "at": "2026-12-16",
-        "note": "First-party code by the commit author. The repository LICENSE at pin a0a2903aef07 is byte-identical to the one reviewed at pin b9f5057a2ac6 (MIT, Copyright (c) 2026 Anton Zinovyev), and each plugin directory carries an identical copy. The xerj detector reports NONE-FOUND because no licence file sits inside the harvested paths. Pinned commit a0a2903aef07: \"[the-blueprint] bump to 2.7.1\"."
+        "at": "2026-12-25",
+        "note": "First-party code by the commit author. The repository LICENSE at pin e76aeea4c475 is byte-identical to the one reviewed at pin a0a2903aef07 (MIT, Copyright (c) 2026 Anton Zinovyev), and each plugin directory carries an identical copy. The xerj detector reports MIT. Pinned commit e76aeea4c475: \"[git-commit] bump to 2.1.3\"."
       }
     }
   ]
