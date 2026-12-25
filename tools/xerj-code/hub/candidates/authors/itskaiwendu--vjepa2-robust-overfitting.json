@@ -1,9 +1,9 @@
 {
- "corpus": "itskaiwendu--v-jepa-robust-overfitting",
+ "corpus": "itskaiwendu--vjepa2-robust-overfitting",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Python queries this for how ItsKaiwenDu/V-JEPA-Robust-Overfitting implements it: Investigating robust overfitting during adversarial fine-tuning of V-JEPA 2 with its native latent prediction objective (selected work: report, models, tests)",
+ "domain": "an agent working on Python queries this for how ItsKaiwenDu/vjepa2-robust-overfitting implements it: Investigating robust overfitting during adversarial fine-tuning of V-JEPA 2 with its native latent prediction objective (selected work: report, models, tests)",
  "repos": [
   {
    "repo": "V-JEPA-Robust-Overfitting",

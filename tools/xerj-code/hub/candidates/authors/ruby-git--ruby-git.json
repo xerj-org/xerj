@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Ruby queries this for how ruby-git/ruby-git implements it: Ruby/Git is a Ruby library that can be used to create, read and manipulate Git repositories by wrapping system calls to the git binary (selected work: lib/git, spec)",
+ "domain": "an agent working on git, git-client, ruby queries this for how ruby-git/ruby-git implements it: Create, read, and change Git repositories from Ruby by calling the git command line (selected work: lib/git, spec)",
  "repos": [
   {
    "repo": "ruby-git",
