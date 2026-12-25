@@ -15032,6 +15032,54 @@
      "typescript"
     ]
    }
+  },
+  {
+   "cat": "AI",
+   "domain": "an agent building audio or video transcription queries this for how aunysillyme-dev/aurascribe turns files, YouTube links and X Spaces into speaker-named transcripts and synced lyrics (LRC, SRT) with the Gemini API, and searches them locally with SQLite FTS5 plus vectors, across a Rust CLI, a web app and an MCP server",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "aunysillyme-dev--aurascribe",
+   "sources": [
+    {
+     "licence_hint": "MIT (per-repo review block in the manifest)",
+     "url": "see hub/aunysillyme-dev--aurascribe.json"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "transcription",
+     "speaker-diarization",
+     "rust",
+     "mcp",
+     "sqlite-fts5"
+    ]
+   }
+  },
+  {
+   "cat": "AI",
+   "domain": "an agent setting up memory shared across coding CLIs queries this for how aunysillyme-dev/shared-agent-memory collects Claude Code, Codex CLI and Gemini CLI memory files, scans them for secrets, stores them in a local SQLite vector store (sqlite-vec) and serves them through one MCP search tool",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "aunysillyme-dev--shared-agent-memory",
+   "sources": [
+    {
+     "licence_hint": "MIT (per-repo review block in the manifest)",
+     "url": "see hub/aunysillyme-dev--shared-agent-memory.json"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "agent-memory",
+     "mcp",
+     "sqlite-vec",
+     "claude-code",
+     "local-first"
+    ]
+   }
   }
  ],
  "lanes": [
