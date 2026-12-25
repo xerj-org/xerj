@@ -8,15 +8,15 @@
   {
    "repo": "test-mandi",
    "url": "https://github.com/flawsom/test-mandi",
-   "sha": "c138a5afd8a1ad88736d20cbd57b27ed3b6cf99c",
-   "licence": "MIT (LICENSE file at pin c138a5afd8a1, GitHub licence API 2026-12-25)",
+   "sha": "87361e738bf718cb5c3b85d0a02f5e9c33bf8397",
+   "licence": "MIT (LICENSE file at pin 87361e738bf7, GitHub licence API 2026-12-25)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-01T13:44Z",
     "consent_receipt": "972c1eadb09b",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T13:44Z (receipt 972c1eadb09b); pinned to the default-branch head. LICENSE file at pin c138a5afd8a1 detected as MIT by the GitHub licence API on 2026-12-25; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T13:44Z (receipt 972c1eadb09b); pinned to the default-branch head. LICENSE file at pin 87361e738bf7 detected as MIT by the GitHub licence API on 2026-12-25; used under that licence with attribution."
    }
   }
  ]

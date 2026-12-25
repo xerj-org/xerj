@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on ai-agent, mosh, rdp queries this for how ys-ll/uniterm implements it: The All-in-One Terminal with a Built-in AI Agent. SSH, SFTP, RDP, VNC, serial, databases, Kubernetes \u2014 30+ protocols in total (selected work: backend, frontend)",
+ "domain": "an agent working on ai-agent, mosh, rdp queries this for how ys-ll/uniterm implements it: The All-in-One Terminal with a Built-in AI Agent. SSH, SFTP, RDP, VNC, serial, databases, Kubernetes \u2014 40+ protocols in total (selected work: backend, frontend)",
  "repos": [
   {
    "repo": "uniterm",

@@ -8,15 +8,15 @@
   {
    "repo": "quorum",
    "url": "https://github.com/DanilChizhikov/quorum",
-   "sha": "5ef9e0087f18cd21bb48395d4a51f91d3e186990",
-   "licence": "author's permission (LICENSE at pin 5ef9e0087f18: NOASSERTION; repository: MIT)",
+   "sha": "6a1e5153839859694dc151a1e77bc5b07400756d",
+   "licence": "author's permission (LICENSE at pin 6a1e51538398: NOASSERTION; repository: MIT)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-13T17:03Z",
     "consent_receipt": "439ea4cc1d68",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-13T17:03Z (receipt 439ea4cc1d68); pinned to the default-branch head. LICENSE at pin 5ef9e0087f18: NOASSERTION (repository: MIT); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-13T17:03Z (receipt 439ea4cc1d68); pinned to the default-branch head. LICENSE at pin 6a1e51538398: NOASSERTION (repository: MIT); used with the author's permission, with attribution."
    }
   }
  ]

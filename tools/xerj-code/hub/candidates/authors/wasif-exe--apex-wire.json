@@ -8,15 +8,15 @@
   {
    "repo": "Apex-Wire",
    "url": "https://github.com/wasif-exe/Apex-Wire",
-   "sha": "9a8e3d7466a411232a68698bba0e80de1d1060d0",
-   "licence": "MIT (LICENSE file at pin 9a8e3d7466a4, GitHub licence API 2026-12-24)",
+   "sha": "9bdef7dcc90f9567b88a0aeeae48529e52d13460",
+   "licence": "MIT (LICENSE file at pin 9bdef7dcc90f, GitHub licence API 2026-12-25)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T00:56Z",
     "consent_receipt": "ac423289dda5",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T00:56Z (receipt ac423289dda5); pinned to the default-branch head. LICENSE file at pin 9a8e3d7466a4 detected as MIT by the GitHub licence API on 2026-12-24; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T00:56Z (receipt ac423289dda5); pinned to the default-branch head. LICENSE file at pin 9bdef7dcc90f detected as MIT by the GitHub licence API on 2026-12-25; used under that licence with attribution."
    }
   }
  ]
