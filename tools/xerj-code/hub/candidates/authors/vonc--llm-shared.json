@@ -8,15 +8,15 @@
   {
    "repo": "llm-shared",
    "url": "https://github.com/VonC/llm-shared",
-   "sha": "dd3a84e8338e207313bff4eb5039f63cf68900dd",
-   "licence": "MIT (LICENSE file at pin dd3a84e8338e, GitHub licence API 2026-12-23)",
+   "sha": "af861434eccea1c328a597708e69b7b9e2a1f617",
+   "licence": "MIT (LICENSE file at pin af861434ecce, GitHub licence API 2026-12-25)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-26T13:51Z",
     "consent_receipt": "76a8e4e12def",
-    "note": "Inclusion consented by the commit author by email at 2026-10-26T13:51Z (receipt 76a8e4e12def); selected commit dd3a84e8338e: \"fix(deps): update pip and guard Pillow imports\". LICENSE file at pin dd3a84e8338e detected as MIT by the GitHub licence API on 2026-12-23; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-26T13:51Z (receipt 76a8e4e12def); selected commit af861434ecce: \"feat(reviews): add toolbox snapshots and overlay restoration\". LICENSE file at pin af861434ecce detected as MIT by the GitHub licence API on 2026-12-25; used under that licence with attribution."
    }
   }
  ]

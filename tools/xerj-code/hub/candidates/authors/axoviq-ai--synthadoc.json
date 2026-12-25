@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-skills, agentic-ai, cli-tool queries this for how axoviq-ai/synthadoc implements it: Synthadoc: An open-source LLM knowledge compilation engine that turns raw documents into structured, local-first wikis. A transparent, human (selected work: tests, synthadoc)",
+ "domain": "an agent working on agent-skills, agentic-ai, cli-tool queries this for how axoviq-ai/synthadoc implements it: Synthadoc: an open-source, self-hosted, self-improving LLM wiki and knowledge compiler. Turns PDFs, Office files, web pages and video into a (selected work: tests, synthadoc)",
  "repos": [
   {
    "repo": "synthadoc",
