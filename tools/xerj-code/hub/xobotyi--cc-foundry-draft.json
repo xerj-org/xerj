@@ -1,0 +1,26 @@
+{
+  "corpus": "xobotyi--cc-foundry-draft",
+  "cloned_at": "2026-12-25T20:25:43Z",
+  "own": true,
+  "repos": [
+    {
+      "repo": "cc-foundry",
+      "url": "https://github.com/xobotyi/cc-foundry.git",
+      "licence": "MIT",
+      "sha": "f4d83416ef7617db69cb3e52589c69e5194ae8e1",
+      "files": 11,
+      "bytes": 110053,
+      "paths": [
+        "plugins/draft/skills",
+        "plugins/draft/agents"
+      ],
+      "review": {
+        "spdx": "MIT",
+        "use": "adapt-with-attribution",
+        "by": "@xobotyi",
+        "at": "2026-12-25",
+        "note": "First-party code by the commit author. The repository LICENSE at pin f4d83416ef76 is byte-identical to the one reviewed at pin e76aeea4c475 (MIT, Copyright (c) 2026 Anton Zinovyev), and each plugin directory carries an identical copy. The xerj detector reports MIT. Pinned commit f4d83416ef76: \"[draft] bump to 3.0.0\"."
+      }
+    }
+  ]
+}

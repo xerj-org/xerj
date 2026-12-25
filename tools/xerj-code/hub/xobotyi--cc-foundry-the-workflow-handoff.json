@@ -1,13 +1,13 @@
 {
   "corpus": "xobotyi--cc-foundry-the-workflow-handoff",
-  "cloned_at": "2026-12-16T14:43:20Z",
+  "cloned_at": "2026-12-25T20:25:43Z",
   "own": true,
   "repos": [
     {
       "repo": "cc-foundry",
       "url": "https://github.com/xobotyi/cc-foundry.git",
-      "licence": "NONE-FOUND",
-      "sha": "fc5db634e383ba97320ac6ee56a98b54adf703be",
+      "licence": "MIT",
+      "sha": "f4d83416ef7617db69cb3e52589c69e5194ae8e1",
       "files": 1,
       "bytes": 7404,
       "paths": [
@@ -17,8 +17,8 @@
         "spdx": "MIT",
         "use": "adapt-with-attribution",
         "by": "@xobotyi",
-        "at": "2026-12-16",
-        "note": "First-party code by the commit author. The repository LICENSE at pin fc5db634e383 is byte-identical to the one reviewed at pin b9f5057a2ac6 (MIT, Copyright (c) 2026 Anton Zinovyev), and each plugin directory carries an identical copy. The xerj detector reports NONE-FOUND because no licence file sits inside the harvested paths. Pinned commit fc5db634e383: \"[the-workflow] bump to 2.1.1\"."
+        "at": "2026-12-25",
+        "note": "First-party code by the commit author. The repository LICENSE at pin f4d83416ef76 is byte-identical to the one reviewed at pin fc5db634e383 (MIT, Copyright (c) 2026 Anton Zinovyev), and each plugin directory carries an identical copy. The xerj detector reports MIT. Pinned commit f4d83416ef76: \"[draft] bump to 3.0.0\"."
       }
     }
   ]
