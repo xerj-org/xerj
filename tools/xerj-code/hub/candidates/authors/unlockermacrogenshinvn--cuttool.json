@@ -8,15 +8,15 @@
   {
    "repo": "CUTTOOL",
    "url": "https://github.com/UnlockerMacroGenshinVN/CUTTOOL",
-   "sha": "a870cda033e16b729c403fd87c8efe2306c6f7e8",
-   "licence": "MIT (LICENSE file at pin a870cda033e1, GitHub licence API 2026-12-23)",
+   "sha": "a0014fefa044ea129f5c4a9edbf8ec20b818c5c9",
+   "licence": "MIT (LICENSE file at pin a0014fefa044, GitHub licence API 2026-12-25)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-04T12:55Z",
     "consent_receipt": "9cdd1175e230",
-    "note": "Inclusion consented by the commit author by email at 2026-11-04T12:55Z (receipt 9cdd1175e230); selected commit a870cda033e1: \"Refactor code structure for improved readability and maintainability\". LICENSE file at pin a870cda033e1 detected as MIT by the GitHub licence API on 2026-12-23; used under that licence with attribution. Pinned to head a870cda033e1 (contains the selected commit): the LICENSE at the selected commit was NONE. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @UnlockerMacroGenshinVN, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-11-04T12:55Z (receipt 9cdd1175e230); selected commit a0014fefa044: \"Refactor code structure for improved readability and maintainability\". LICENSE file at pin a0014fefa044 detected as MIT by the GitHub licence API on 2026-12-25; used under that licence with attribution. Pinned to head a0014fefa044 (contains the selected commit): the LICENSE at the selected commit was NONE. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @UnlockerMacroGenshinVN, who has not added it."
    },
    "paths": [
     "src/UI"
