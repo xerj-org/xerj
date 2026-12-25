@@ -1,9 +1,9 @@
 {
- "corpus": "altrace-dev-role--rashomon",
+ "corpus": "altrace-ai--rashomon",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on audit, audit-logging, audit-trail queries this for how altrace-dev-role/rashomon implements it: Verify what your Claude Code agent actually did. Rashomon keeps an independent record of every tool call, subagent, failed command, and flag (selected work: internal/verify, test, internal/budget)",
+ "domain": "an agent working on audit, audit-logging, audit-trail queries this for how altrace-ai/rashomon implements it: Verify what your Claude Code agent actually did. Rashomon keeps an independent record of every tool call, subagent, failed command, and flag (selected work: internal/verify, test, internal/budget)",
  "repos": [
   {
    "repo": "rashomon",

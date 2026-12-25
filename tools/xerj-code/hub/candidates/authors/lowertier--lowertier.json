@@ -2,8 +2,8 @@
  "corpus": "lowertier--lowertier",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Rust queries this for how lowertier/lowerTier implements it: L2 fork of Easytier (selected work: lowertier)",
+ "shelf": "NET",
+ "domain": "an agent working on Rust queries this for how lowertier/lowerTier implements it: L2 VPN, camouflaged as QUIC/WebSocket. NO central plane. rendezvous via public tracker! (selected work: lowertier)",
  "repos": [
   {
    "repo": "lowerTier",

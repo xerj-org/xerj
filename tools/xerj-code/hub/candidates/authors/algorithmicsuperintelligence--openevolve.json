@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on alphacode, coding-agent, deepmind queries this for how algorithmicsuperintelligence/openevolve implements it: Open-source implementation of AlphaEvolve (selected work: tests, openevolve, examples)",
+ "domain": "an agent working on coding-agent, deepmind, evolutionary-algorithms queries this for how algorithmicsuperintelligence/openevolve implements it: Open-source implementation of AlphaEvolve: an evolutionary coding agent that uses LLMs to discover and optimize algorithms for any problem y (selected work: tests, openevolve, examples)",
  "repos": [
   {
    "repo": "openevolve",
