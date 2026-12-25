@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on chaoxing, javascript, xuexitong queries this for how unraous/uxuescript implements it: \u5b66\u4e60\u901a\u5168\u81ea\u52a8\u5237\u8bfe/\u9898\u5ba2\u6237\u7aef (selected work: src-tauri, the project root)",
+ "domain": "an agent working on chaoxing, xuexitong, education queries this for how unraous/uxuescript implements it: \u5b66\u4e60\u901a\u5168\u81ea\u52a8\u5237\u8bfe/\u9898\u5ba2\u6237\u7aef (selected work: src-tauri, the project root)",
  "repos": [
   {
    "repo": "uxuescript",
