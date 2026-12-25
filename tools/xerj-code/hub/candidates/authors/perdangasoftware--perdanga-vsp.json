@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on libmpv, lightweight, media-player queries this for how PerdangaSoftware/Perdanga-VSP implements it: Native C++ media player built with libmpv and D3D11 hardware rendering (selected work: ui, src, the project root)",
+ "domain": "an agent working on libmpv, lightweight, media-player queries this for how PerdangaSoftware/Perdanga-VSP implements it: Media player built with libmpv and D3D11 hardware rendering (selected work: ui, src, the project root)",
  "repos": [
   {
    "repo": "Perdanga-VSP",

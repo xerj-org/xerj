@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, blockchain, buildathon queries this for how sneldao/ligis implements it: Ligis is the portable identity and credential layer for AI agents on the Pharos Network (selected work: web, test, packages/contracts-evm)",
+ "domain": "an agent working on ai-agents, blockchain, buildathon queries this for how sneldao/ligis implements it: Payment control for finance agents. Ligis checks invoices against approved orders and payment history before authorizing a payout (selected work: web, test, packages/contracts-evm)",
  "repos": [
   {
    "repo": "ligis",

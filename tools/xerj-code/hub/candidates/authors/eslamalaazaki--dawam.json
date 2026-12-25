@@ -8,15 +8,15 @@
   {
    "repo": "dawam",
    "url": "https://github.com/EslamAlaaZaki/dawam",
-   "sha": "75b0e1008300bd3d19e2d3fee77f05396fc1262f",
-   "licence": "AGPL-3.0 (LICENSE file at pin 75b0e1008300, GitHub licence API 2026-12-25)",
+   "sha": "07202f251d99d22373c19433cc399b604c6ef36e",
+   "licence": "AGPL-3.0 (LICENSE file at pin 07202f251d99, GitHub licence API 2026-12-25)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-25T19:46Z",
     "consent_receipt": "ecc9cba36402",
-    "note": "Inclusion consented by the commit author by email at 2026-10-25T19:46Z (receipt ecc9cba36402); selected commit 75b0e1008300: \"feat: monthly AI budgets in currency beside token budgets (#358)\". LICENSE file at pin 75b0e1008300 detected as AGPL-3.0 by the GitHub licence API on 2026-12-25; used under that licence with attribution. Pinned to head 75b0e1008300 (contains the selected commit): the LICENSE at the selected commit was Apache-2.0."
+    "note": "Inclusion consented by the commit author by email at 2026-10-25T19:46Z (receipt ecc9cba36402); selected commit 07202f251d99: \"feat: monthly AI budgets in currency beside token budgets (#358)\". LICENSE file at pin 07202f251d99 detected as AGPL-3.0 by the GitHub licence API on 2026-12-25; used under that licence with attribution. Pinned to head 07202f251d99 (contains the selected commit): the LICENSE at the selected commit was Apache-2.0."
    }
   }
  ]

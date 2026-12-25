@@ -8,15 +8,15 @@
   {
    "repo": "accapo",
    "url": "https://github.com/vitofico/accapo",
-   "sha": "fd0d6e963659f14938c34c16d3cadc6921bc3d26",
-   "licence": "AGPL-3.0 (LICENSE file at pin fd0d6e963659, GitHub licence API 2026-12-25)",
+   "sha": "c7ae5c9adb87b9e1e58515c28c771436e81c7244",
+   "licence": "AGPL-3.0 (LICENSE file at pin c7ae5c9adb87, GitHub licence API 2026-12-25)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-24T10:44Z",
     "consent_receipt": "94da7f6e129b",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-24T10:44Z (receipt 94da7f6e129b); pinned to the default-branch head. LICENSE file at pin fd0d6e963659 detected as AGPL-3.0 by the GitHub licence API on 2026-12-25; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-24T10:44Z (receipt 94da7f6e129b); pinned to the default-branch head. LICENSE file at pin c7ae5c9adb87 detected as AGPL-3.0 by the GitHub licence API on 2026-12-25; used under that licence with attribution."
    }
   }
  ]
