@@ -8,15 +8,15 @@
   {
    "repo": "ShogunAi",
    "url": "https://github.com/LuxionServer/ShogunAi",
-   "sha": "a2bc9c0ac6c3e4516fc97df86d41a43b67b93b61",
-   "licence": "Apache-2.0 (LICENSE file at pin a2bc9c0ac6c3, GitHub licence API 2026-12-24)",
+   "sha": "db8526befa6e925c722e99ed79cef41984d195c0",
+   "licence": "Apache-2.0 (LICENSE file at pin db8526befa6e, GitHub licence API 2026-12-25)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-17T14:01Z",
     "consent_receipt": "313fff2e3efd",
-    "note": "Inclusion consented by the commit author by email at 2026-10-17T14:01Z (receipt 313fff2e3efd); selected commit a2bc9c0ac6c3: \"Show and clean up Xcode DerivedData per worktree with the Xcode provider\". LICENSE file at pin a2bc9c0ac6c3 detected as Apache-2.0 by the GitHub licence API on 2026-12-24; used under that licence with attribution. Pinned to head a2bc9c0ac6c3 (contains the selected commit): the LICENSE at the selected commit was GPL-3.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @LuxionServer, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-17T14:01Z (receipt 313fff2e3efd); selected commit db8526befa6e: \"Show and clean up Xcode DerivedData per worktree with the Xcode provider\". LICENSE file at pin db8526befa6e detected as Apache-2.0 by the GitHub licence API on 2026-12-25; used under that licence with attribution. Pinned to head db8526befa6e (contains the selected commit): the LICENSE at the selected commit was GPL-3.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @LuxionServer, who has not added it."
    },
    "paths": [
     "cli/src/main/kotlin/app/luxion/shogunai/cli",
