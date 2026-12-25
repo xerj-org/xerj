@@ -2,8 +2,8 @@
  "corpus": "raresney--huntkit",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how Raresney/HuntKit implements it: Local bug bounty recon & methodology copilot \u2014 orchestrates the Kali toolchain, organises findings per program, and suggests where to dig ne (selected work: huntkit)",
+ "shelf": "AI",
+ "domain": "an agent working on Python queries this for how Raresney/HuntKit implements it: Local-first, open-source bug bounty framework. Standard: orchestrates the recon/scan toolchain per program and scores the surface. God Mode: (selected work: huntkit)",
  "repos": [
   {
    "repo": "HuntKit",

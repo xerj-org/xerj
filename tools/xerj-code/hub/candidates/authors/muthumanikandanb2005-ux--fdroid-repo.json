@@ -8,15 +8,15 @@
   {
    "repo": "fdroid-repo",
    "url": "https://github.com/muthumanikandanb2005-ux/fdroid-repo",
-   "sha": "7fa26e0a218c97e5a0d725bc5804e31a4604e3ba",
-   "licence": "author's permission (LICENSE at pin 7fa26e0a218c: NONE; repository: none)",
+   "sha": "68bc246fe57798cad4b85e729a33c7c358e77143",
+   "licence": "author's permission (LICENSE at pin 68bc246fe577: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T02:25Z",
     "consent_receipt": "2d66617c5d9d",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T02:25Z (receipt 2d66617c5d9d); pinned to the default-branch head. LICENSE at pin 7fa26e0a218c: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T02:25Z (receipt 2d66617c5d9d); pinned to the default-branch head. LICENSE at pin 68bc246fe577: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]

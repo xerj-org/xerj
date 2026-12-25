@@ -8,15 +8,15 @@
   {
    "repo": "TimeReport",
    "url": "https://github.com/RogerBergling/TimeReport",
-   "sha": "f812352d4eb731d8f7f0741d95c73c8f97015bba",
-   "licence": "MIT (LICENSE file at pin f812352d4eb7, GitHub licence API 2026-12-25)",
+   "sha": "fd7971ce47557588d18bfc68c4544732b10106de",
+   "licence": "MIT (LICENSE file at pin fd7971ce4755, GitHub licence API 2026-12-25)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-31T21:08Z",
     "consent_receipt": "57ca0862be89",
-    "note": "Inclusion consented by the commit author by email at 2026-10-31T21:08Z (receipt 57ca0862be89); selected commit f812352d4eb7: \"Add dynamic Excel export and release v2.4.0\". LICENSE file at pin f812352d4eb7 detected as MIT by the GitHub licence API on 2026-12-25; used under that licence with attribution. Pinned to head f812352d4eb7 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-31T21:08Z (receipt 57ca0862be89); selected commit fd7971ce4755: \"Add dynamic Excel export and release v2.4.0\". LICENSE file at pin fd7971ce4755 detected as MIT by the GitHub licence API on 2026-12-25; used under that licence with attribution. Pinned to head fd7971ce4755 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

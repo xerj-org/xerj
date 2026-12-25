@@ -8,15 +8,15 @@
   {
    "repo": "llama-proxy-cache",
    "url": "https://github.com/kokleong98/llama-proxy-cache",
-   "sha": "856d140a2964964c52e8c8764d4b84112b5f5980",
-   "licence": "MIT (LICENSE file at pin 856d140a2964, GitHub licence API 2026-12-13)",
+   "sha": "a2936311056fcf01d4e4956ecb299ed6d948d738",
+   "licence": "MIT (LICENSE file at pin a2936311056f, GitHub licence API 2026-12-25)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-03T02:52Z",
     "consent_receipt": "f74e54b106a4",
-    "note": "Inclusion consented by the commit author by email at 2026-11-03T02:52Z (receipt f74e54b106a4); selected commit 856d140a2964: \"Add W3C like request log statistic plugins\". LICENSE file at pin 856d140a2964 detected as MIT by the GitHub licence API on 2026-12-13; used under that licence with attribution. Pinned to head 856d140a2964 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-03T02:52Z (receipt f74e54b106a4); selected commit a2936311056f: \"Add W3C like request log statistic plugins\". LICENSE file at pin a2936311056f detected as MIT by the GitHub licence API on 2026-12-25; used under that licence with attribution. Pinned to head a2936311056f (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
