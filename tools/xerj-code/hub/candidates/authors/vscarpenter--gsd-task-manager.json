@@ -2,8 +2,8 @@
  "corpus": "vscarpenter--gsd-task-manager",
  "cloned_at": null,
  "status": "draft",
- "shelf": "NET",
- "domain": "an agent working on eisenhower-matrix, mcp-server, model-context-protocol queries this for how vscarpenter/gsd-task-manager implements it: Stop juggling, start finishing. GSD Task Manager makes it easy to sort your to-dos into what\u2019s urgent and what\u2019s important, so you can final (selected work: components, tests, lib/sync)",
+ "shelf": "AI",
+ "domain": "an agent working on eisenhower-matrix, mcp-server, model-context-protocol queries this for how vscarpenter/gsd-task-manager implements it: Local-first Eisenhower matrix (IndexedDB PWA) with optional Docker/PocketBase sync and a 20-tool MCP server with dry-run writes (selected work: components, tests, lib/sync)",
  "repos": [
   {
    "repo": "gsd-task-manager",

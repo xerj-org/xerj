@@ -8,15 +8,15 @@
   {
    "repo": "openlaunch-sdk",
    "url": "https://github.com/kobyldav/openlaunch-sdk",
-   "sha": "578281021e73696ebc5a5112ef2596c3fc6ff787",
-   "licence": "MIT (LICENSE file at pin 578281021e73, GitHub licence API 2026-11-22)",
+   "sha": "2c2fdeeca61f456ea2dcfa8fbe0770e3b0cfeda9",
+   "licence": "MIT (LICENSE file at pin 2c2fdeeca61f, GitHub licence API 2026-12-26)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-05T15:32Z",
     "consent_receipt": "b15879213412",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-05T15:32Z (receipt b15879213412); pinned to the default-branch head. LICENSE file at pin 578281021e73 detected as MIT by the GitHub licence API on 2026-11-22; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-05T15:32Z (receipt b15879213412); pinned to the default-branch head. LICENSE file at pin 2c2fdeeca61f detected as MIT by the GitHub licence API on 2026-12-26; used under that licence with attribution."
    }
   }
  ]

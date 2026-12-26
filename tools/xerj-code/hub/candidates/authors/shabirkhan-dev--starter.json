@@ -1,9 +1,9 @@
 {
- "corpus": "rabtx--starter",
+ "corpus": "shabirkhan-dev--starter",
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on starter-kit, boilerplate, turborepo queries this for how Rabtx/starter implements it: Production Bun + Turborepo monorepo starter: Next.js, Expo, NestJS, Fumadocs, shared UI, auth/billing, CI, Docker, and Dev Container (selected work: apps/web)",
+ "domain": "an agent working on starter-kit, boilerplate, turborepo queries this for how shabirkhan-dev/starter implements it: Production Bun + Turborepo monorepo starter: Next.js, Expo, NestJS, Fumadocs, shared UI, auth/billing, CI, Docker, and Dev Container (selected work: apps/web)",
  "repos": [
   {
    "repo": "starter",
