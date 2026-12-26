@@ -8,15 +8,15 @@
   {
    "repo": "Metatagging-data-for-a-Quantum-universe",
    "url": "https://github.com/JesseBrown1980/Metatagging-data-for-a-Quantum-universe",
-   "sha": "ff8a58a309b43c20b48ac4b8880fd80ae7478078",
-   "licence": "MIT (LICENSE file at pin ff8a58a309b4, GitHub licence API 2026-12-26)",
+   "sha": "16a323200db1e6da5b0e3e30ea2827a2b0145737",
+   "licence": "MIT (LICENSE file at pin 16a323200db1, GitHub licence API 2026-12-26)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-05T14:53Z",
     "consent_receipt": "36d1f1399c5e",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-05T14:53Z (receipt 36d1f1399c5e); pinned to the default-branch head. LICENSE file at pin ff8a58a309b4 detected as MIT by the GitHub licence API on 2026-12-26; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-05T14:53Z (receipt 36d1f1399c5e); pinned to the default-branch head. LICENSE file at pin 16a323200db1 detected as MIT by the GitHub licence API on 2026-12-26; used under that licence with attribution."
    }
   }
  ]
