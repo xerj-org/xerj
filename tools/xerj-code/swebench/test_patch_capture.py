@@ -63,6 +63,19 @@ class PatchCaptureTests(unittest.TestCase):
         self.assertFalse((clean / "removed.py").exists())
         self.assertEqual((clean / "data.bin").read_bytes(), b"\x00fixture\xff")
 
+    def test_crlf_patch_applies_to_the_original_bytes(self):
+        source = self.repo / "existing.py"
+        git(self.repo, "config", "core.autocrlf", "false")
+        source.write_bytes(b"value = 'before'\r\n")
+        git(self.repo, "-c", "commit.gpgsign=false", "commit", "-qam", "CRLF source")
+        clean = self.root / "clean"
+        git(self.root, "clone", "--quiet", "-c", "core.autocrlf=false", str(self.repo), str(clean))
+
+        expected = b"value = 'after'\r\n"
+        diff = self.run_recording_agent(lambda: source.write_bytes(expected))
+        _REAL_RUN(["git", "apply", "-"], cwd=clean, input=diff.encode("utf-8"), check=True)
+        self.assertEqual((clean / "existing.py").read_bytes(), expected)
+
     def test_agent_commits_are_compared_with_the_original_base(self):
         def edit():
             (self.repo / "existing.py").write_text("value = 'committed fix'\n")
