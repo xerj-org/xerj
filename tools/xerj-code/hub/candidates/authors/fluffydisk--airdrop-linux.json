@@ -2,8 +2,8 @@
  "corpus": "fluffydisk--airdrop-linux",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how fluffydisk/airdrop-linux implements it: fluffydisk/airdrop-linux (JavaScript) (selected work: scripts)",
+ "shelf": "NET",
+ "domain": "an agent working on JavaScript queries this for how fluffydisk/airdrop-linux implements it: Open-source local network file transfer between Linux and Android (Quick Share / Nearby Share, Rust & Flatpak) (selected work: scripts)",
  "repos": [
   {
    "repo": "airdrop-linux",

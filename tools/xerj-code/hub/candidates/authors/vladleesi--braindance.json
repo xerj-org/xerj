@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on android, compose-multiplatform, ios queries this for how vladleesi/braindance implements it: Find what to play next. Discover trending games, upcoming releases, and free giveaways. Open-source clients for Android, iOS, and Web. Built (selected work: backend, shared, the project root)",
+ "domain": "an agent working on android, compose-multiplatform, ios queries this for how vladleesi/braindance implements it: Find what to play next. Discover trending games, upcoming releases, and free giveaways. Clients for Android, iOS, and Web. Built with Kotlin (selected work: backend, shared, the project root)",
  "repos": [
   {
    "repo": "braindance",

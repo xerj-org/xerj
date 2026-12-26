@@ -8,15 +8,15 @@
   {
    "repo": "WolfGate",
    "url": "https://github.com/AyoubElleuch/WolfGate",
-   "sha": "a6062ae07b35a83a13617193e64c67eadef2de0b",
-   "licence": "MIT (LICENSE file at pin a6062ae07b35, GitHub licence API 2026-12-25)",
+   "sha": "1ff10f08f1bdd6ba73fb5afcd79c9436c1d32b29",
+   "licence": "MIT (LICENSE file at pin 1ff10f08f1bd, GitHub licence API 2026-12-26)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-24T19:48Z",
     "consent_receipt": "66bbf9be0887",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-24T19:48Z (receipt 66bbf9be0887); pinned to the default-branch head. LICENSE file at pin a6062ae07b35 detected as MIT by the GitHub licence API on 2026-12-25; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-24T19:48Z (receipt 66bbf9be0887); pinned to the default-branch head. LICENSE file at pin 1ff10f08f1bd detected as MIT by the GitHub licence API on 2026-12-26; used under that licence with attribution."
    }
   }
  ]
