@@ -99,6 +99,14 @@ def parse_sha256sums(text: str, source: str = "SHA256SUMS") -> dict[str, str]:
     return sums
 
 
+def load_sha256sums(path: Path | None) -> dict[str, str]:
+    if path is None:
+        return {}
+    if not path.is_file():
+        raise ManifestError(f"--sha256sums file not found: {path}")
+    return parse_sha256sums(path.read_text(encoding="utf-8"), str(path))
+
+
 def _is_https_url(value: Any) -> bool:
     if not isinstance(value, str) or not value:
         return False
@@ -540,11 +548,7 @@ def sync_manifests(
 ) -> dict[str, Any]:
     version = normalize_version(tag)
     resolved_upload_tag = upload_tag or f"mcpb-v{version}"
-    sums: dict[str, str] = {}
-    if sha256sums_path is not None:
-        if not sha256sums_path.is_file():
-            raise ManifestError(f"--sha256sums file not found: {sha256sums_path}")
-        sums = parse_sha256sums(sha256sums_path.read_text(encoding="utf-8"), str(sha256sums_path))
+    sums = load_sha256sums(sha256sums_path)
 
     digest = resolve_mcpb_sha256(
         version=version,
@@ -638,20 +642,15 @@ def main(argv: list[str] | None = None) -> int:
             _, docs = load_manifests(args.root)
             expected_version = normalize_version(args.tag) if args.tag else None
             expected_digest: str | None = None
-            if args.mcpb_file or args.mcpb_sha256 or (args.sha256sums and expected_version):
-                sums = (
-                    parse_sha256sums(args.sha256sums.read_text(encoding="utf-8"), str(args.sha256sums))
-                    if args.sha256sums
-                    else {}
+            sums = load_sha256sums(args.sha256sums)
+            ver = expected_version or str(docs["server"].get("version", ""))
+            if args.mcpb_file or args.mcpb_sha256 or f"xerj-mcp-{ver}.mcpb" in sums:
+                expected_digest = resolve_mcpb_sha256(
+                    version=ver,
+                    sums=sums,
+                    mcpb_sha256=args.mcpb_sha256,
+                    mcpb_file=args.mcpb_file,
                 )
-                ver = expected_version or str(docs["server"].get("version", ""))
-                if args.mcpb_file or args.mcpb_sha256 or f"xerj-mcp-{ver}.mcpb" in sums:
-                    expected_digest = resolve_mcpb_sha256(
-                        version=ver,
-                        sums=sums,
-                        mcpb_sha256=args.mcpb_sha256,
-                        mcpb_file=args.mcpb_file,
-                    )
             errors = validate_all(
                 docs,
                 expected_version=expected_version,

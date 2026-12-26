@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import io
 import json
 import os
 import shutil
@@ -175,6 +176,28 @@ class TestSyncAndValidation(unittest.TestCase):
         # CLI --check passes after sync
         rc = srm.main(["--root", str(self.repo), "--check", "--tag", "v1.0.0-rc.107", "--sha256sums", str(sums_path)])
         self.assertEqual(rc, 0)
+
+    def test_check_uses_manifest_version_for_checksums_without_tag(self) -> None:
+        version = "1.2.3"
+        srm.sync_manifests(root=self.repo, tag=version, mcpb_sha256=SAMPLE_HASH)
+        sums = self.tmp / "SHA256SUMS"
+        args = ["--root", str(self.repo), "--check", "--sha256sums", str(sums)]
+        bundle = f"xerj-mcp-{version}.mcpb"
+        server = self.repo / "server.json"
+        original = server.read_bytes()
+
+        with mock.patch("sys.stderr", new_callable=io.StringIO) as errors:
+            self.assertEqual(srm.main(args), 1)
+        self.assertIn("--sha256sums file not found", errors.getvalue())
+
+        sums.write_text(f"{SAMPLE_HASH_2}  {bundle}\n", encoding="utf-8")
+        with mock.patch("sys.stderr", new_callable=io.StringIO) as errors:
+            self.assertEqual(srm.main(args), 1)
+        self.assertIn("fileSha256 mismatch", errors.getvalue())
+        self.assertEqual(server.read_bytes(), original)
+
+        sums.write_text(f"{SAMPLE_HASH}  {bundle}\n", encoding="utf-8")
+        self.assertEqual(srm.main(args), 0)
 
     def test_sync_from_mcpb_file_computes_hash_and_detects_mismatch(self) -> None:
         bundle = self.tmp / "xerj-mcp-1.0.0-rc.107.mcpb"
