@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on C# queries this for how j46871417-ui/Dagami-Agent-Proxy implements it: Universal proxy injector and switcher for Cursor, VS Code, Windsurf, VSCodium, Git and Terminals (selected work: tools, the project root)",
+ "domain": "an agent working on antigravity, csharp, cursor queries this for how j46871417-ui/Dagami-Agent-Proxy implements it: Universal proxy injector and switcher for Cursor, VS Code, Windsurf, VSCodium, Git and Terminals (selected work: tools, the project root)",
  "repos": [
   {
    "repo": "Dagami-Agent-Proxy",
    "url": "https://github.com/j46871417-ui/Dagami-Agent-Proxy",
-   "sha": "0f3cb9ba236a4bbd8e3dad7217a09bec01e15637",
-   "licence": "MIT (LICENSE file at pin 0f3cb9ba236a, GitHub licence API 2026-12-25)",
+   "sha": "1293cbbc3ea177d6df0137f444bc71c80be70be3",
+   "licence": "MIT (LICENSE file at pin 1293cbbc3ea1, GitHub licence API 2026-12-26)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T10:57Z",
     "consent_receipt": "90b5b71a2be3",
-    "note": "Inclusion consented by the commit author by email at 2026-10-28T10:57Z (receipt 90b5b71a2be3); selected commit 0f3cb9ba236a: \"Clean sources while preserving the latest DNS release\". LICENSE file at pin 0f3cb9ba236a detected as MIT by the GitHub licence API on 2026-12-25; used under that licence with attribution. Pinned to head 0f3cb9ba236a (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
+    "note": "Inclusion consented by the commit author by email at 2026-10-28T10:57Z (receipt 90b5b71a2be3); selected commit 1293cbbc3ea1: \"Clean sources while preserving the latest DNS release\". LICENSE file at pin 1293cbbc3ea1 detected as MIT by the GitHub licence API on 2026-12-26; used under that licence with attribution. Pinned to head 1293cbbc3ea1 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
    }
   }
  ]

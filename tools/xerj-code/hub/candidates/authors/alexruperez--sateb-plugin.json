@@ -8,15 +8,15 @@
   {
    "repo": "sateb-plugin",
    "url": "https://github.com/alexruperez/sateb-plugin",
-   "sha": "b2f6766637554733c43a87811cb3028a8ac2045e",
-   "licence": "author's permission (LICENSE at pin b2f676663755: NONE; repository: none)",
+   "sha": "5ccc36fc57c02b60d5b700d23f00e2befd8f524f",
+   "licence": "author's permission (LICENSE at pin 5ccc36fc57c0: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T18:13Z",
     "consent_receipt": "a3a0fbdceb76",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T18:13Z (receipt a3a0fbdceb76); pinned to the default-branch head. LICENSE at pin b2f676663755: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T18:13Z (receipt a3a0fbdceb76); pinned to the default-branch head. LICENSE at pin 5ccc36fc57c0: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]

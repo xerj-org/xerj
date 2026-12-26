@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on bytecode, cmake, compiler queries this for how exec-software/exec-nil-framework implements it: Shared compiler, runtime, standard library, and development tools for Ny and Matrix (selected work: tests, vscode, nilcompiler)",
+ "domain": "an agent working on bytecode, cmake, compiler queries this for how exec-software/exec-nil-framework implements it: Compiler, virtual machine, LLVM backend and standard library for Ny and Matrix, with a debugger, test runner and VS Code extension (selected work: tests, vscode, nilcompiler)",
  "repos": [
   {
    "repo": "exec-nil-framework",
