@@ -8,15 +8,15 @@
   {
    "repo": "octoevents",
    "url": "https://github.com/sagikazarmark/octoevents",
-   "sha": "416de0994382a881b149dc939f7dc1403ca47b30",
-   "licence": "author's permission (LICENSE at pin 416de0994382: NOASSERTION; repository: Apache-2.0)",
+   "sha": "b27666811a2b4d805a28d86d3b639d1e2a34a75d",
+   "licence": "author's permission (LICENSE at pin b27666811a2b: NOASSERTION; repository: Apache-2.0)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-25T15:00Z",
     "consent_receipt": "04271438024c",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T15:00Z (receipt 04271438024c); pinned to the default-branch head. LICENSE at pin 416de0994382: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T15:00Z (receipt 04271438024c); pinned to the default-branch head. LICENSE at pin b27666811a2b: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
    }
   }
  ]

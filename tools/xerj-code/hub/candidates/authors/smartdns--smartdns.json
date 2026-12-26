@@ -1,9 +1,9 @@
 {
- "corpus": "pymumu--smartdns",
+ "corpus": "smartdns--smartdns",
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on smartdns, openwrt-package, dns-server queries this for how pymumu/smartdns implements it: A local DNS server to obtain the fastest website IP for the best Internet experience, support DoT, DoH, DoQ. \u4e00\u4e2a\u672c\u5730DNS\u670d\u52a1\u5668\uff0c\u83b7\u53d6\u6700\u5feb\u7684\u7f51\u7ad9IP\uff0c\u83b7\u5f97\u6700\u4f73\u4e0a\u7f51\u4f53\u9a8c\uff0c\u652f (selected work: src/dns_client, test, src/http_parse)",
+ "domain": "an agent working on smartdns, openwrt-package, dns-server queries this for how smartdns/smartdns implements it: A local DNS server to obtain the fastest website IP for the best Internet experience, support DoT, DoH, DoQ. \u4e00\u4e2a\u672c\u5730DNS\u670d\u52a1\u5668\uff0c\u83b7\u53d6\u6700\u5feb\u7684\u7f51\u7ad9IP\uff0c\u83b7\u5f97\u6700\u4f73\u4e0a\u7f51\u4f53\u9a8c\uff0c\u652f (selected work: src/dns_client, test, src/http_parse)",
  "repos": [
   {
    "repo": "smartdns",

@@ -2,8 +2,8 @@
  "corpus": "dodaskot--a22x-mainline",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on galaxy-a22, linux, linux-mainline queries this for how Dodaskot/a22x-mainline implements it: Mainline Linux 7.2 port for Samsung Galaxy A22 5G (SM-A226B, MT6833 / Dimensity 700). AI-assisted, hardware-tested. Mirror of gitlab.com/pes (selected work: tools, firmware)",
+ "shelf": "WEB",
+ "domain": "an agent working on galaxy-a22, linux, linux-mainline queries this for how Dodaskot/a22x-mainline implements it: Mainline Linux 7.2 for the Samsung Galaxy A22 5G (SM-A226B, MT6833 / Dimensity 700): calls, SMS, mobile data and two SIM cards work out of t (selected work: tools, firmware)",
  "repos": [
   {
    "repo": "a22x-mainline",
