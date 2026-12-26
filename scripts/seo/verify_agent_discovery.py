@@ -129,6 +129,10 @@ def verify(base: str, *, skills: bool = False, timeout: float = 15) -> list[dict
         if status == 200 and media and (len(headers.get_all("Content-Type", [])) != 1
                                         or headers.get_content_type() != media):
             failures.append(f"Content-Type {headers.get('Content-Type')!r}; expected {media}")
+        if status == 200 and path in (SKILL_INDEX, SKILL_FILE):
+            # Browsers reject multiple allow-origin values, even two wildcards.
+            if headers.get_all("Access-Control-Allow-Origin") != ["*"]:
+                failures.append("expected exactly one Access-Control-Allow-Origin: *")
         row = {"method": method, "url": base + path, "status": status,
                "failures": failures}
         results.append(row)
@@ -157,10 +161,7 @@ def verify(base: str, *, skills: bool = False, timeout: float = 15) -> list[dict
                 row["failures"].append(f"invalid OpenAPI JSON: {exc}")
 
     if skills:
-        row, headers, body = request(SKILL_INDEX, media="application/json")
-        for key, expected in (("Access-Control-Allow-Origin", "*"),):
-            if row["status"] == 200 and headers.get(key) != expected:
-                row["failures"].append(f"{key} must be {expected}")
+        row, _, body = request(SKILL_INDEX, media="application/json")
         digest = None
         if not row["failures"]:
             try:
@@ -184,10 +185,8 @@ def verify(base: str, *, skills: bool = False, timeout: float = 15) -> list[dict
             except (ValueError, UnicodeError) as exc:
                 row["failures"].append(f"invalid skill index: {exc}")
         if digest is not None:
-            row, headers, body = request(SKILL_FILE, media="text/markdown")
+            row, _, body = request(SKILL_FILE, media="text/markdown")
             if row["status"] == 200:
-                if headers.get("Access-Control-Allow-Origin") != "*":
-                    row["failures"].append("Access-Control-Allow-Origin must be *")
                 if "sha256:" + hashlib.sha256(body).hexdigest() != digest:
                     row["failures"].append("skill bytes do not match the index SHA-256")
 
