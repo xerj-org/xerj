@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on risc-v, soft-core, vhdl queries this for how stnolting/neorv32 implements it: \ud83d\udda5\ufe0f A small, customizable and extensible MCU-class 32-bit RISC-V soft-core CPU and microcontroller-like SoC written in platform-independent V (selected work: sw)",
+ "domain": "an agent working on risc-v, soft-core, vhdl queries this for how stnolting/neorv32 implements it: \ud83d\udda5\ufe0f A size-optimized, customizable and extensible MCU-class 32-bit RISC-V soft-core CPU and microcontroller-like SoC written in platform-inde (selected work: sw)",
  "repos": [
   {
    "repo": "neorv32",
