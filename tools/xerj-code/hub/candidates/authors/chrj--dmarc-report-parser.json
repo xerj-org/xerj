@@ -8,15 +8,15 @@
   {
    "repo": "dmarc-report-parser",
    "url": "https://github.com/chrj/dmarc-report-parser",
-   "sha": "d8092f311f3f3fcde51559d2aa85b59207c6be66",
-   "licence": "MIT (LICENSE file at pin d8092f311f3f, GitHub licence API 2026-12-24)",
+   "sha": "37181eb1e1941c5bdc6bd78deabee8f7ad8afc45",
+   "licence": "MIT (LICENSE file at pin 37181eb1e194, GitHub licence API 2026-12-26)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T22:51Z",
     "consent_receipt": "4e28408491a3",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T22:51Z (receipt 4e28408491a3); pinned to the default-branch head. LICENSE file at pin d8092f311f3f detected as MIT by the GitHub licence API on 2026-12-24; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T22:51Z (receipt 4e28408491a3); pinned to the default-branch head. LICENSE file at pin 37181eb1e194 detected as MIT by the GitHub licence API on 2026-12-26; used under that licence with attribution."
    }
   }
  ]

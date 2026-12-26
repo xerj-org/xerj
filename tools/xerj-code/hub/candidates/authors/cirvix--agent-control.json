@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-safety, ai-agents, ai-security queries this for how CIRVIX/agent-control implements it: Runtime authorization infrastructure for AI agents. Every tool call, API action, and credential request is evaluated against identity, polic (selected work: packages/agent-control)",
+ "domain": "an agent working on discontinued queries this for how CIRVIX/agent-control implements it: Discontinued. Cirvix AgentControl gets no more updates. Cirvix is now an AI code reviewer for pull requests (selected work: packages/agent-control)",
  "repos": [
   {
    "repo": "agent-control",
