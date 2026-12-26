@@ -8,15 +8,15 @@
   {
    "repo": "agent-commerce",
    "url": "https://github.com/devlab-group/agent-commerce",
-   "sha": "c8fa77a6f53efe186db8992b1351bc275562f29f",
-   "licence": "Apache-2.0 (LICENSE file at pin c8fa77a6f53e, GitHub licence API 2026-12-25)",
+   "sha": "0a5ba41d438bbcd16a55b4bb060a22afeb4e0def",
+   "licence": "Apache-2.0 (LICENSE file at pin 0a5ba41d438b, GitHub licence API 2026-12-26)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-10T11:21Z",
     "consent_receipt": "7beaf8a043a5",
-    "note": "Inclusion consented by the commit author by email at 2026-10-10T11:21Z (receipt 7beaf8a043a5); selected commit c8fa77a6f53e: \"fix: ACP body schema check, import output dirs and example run steps\". LICENSE file at pin c8fa77a6f53e detected as Apache-2.0 by the GitHub licence API on 2026-12-25; used under that licence with attribution. Pinned to head c8fa77a6f53e (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @devlab-group, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-10T11:21Z (receipt 7beaf8a043a5); selected commit 0a5ba41d438b: \"fix: ACP body schema check, import output dirs and example run steps\". LICENSE file at pin 0a5ba41d438b detected as Apache-2.0 by the GitHub licence API on 2026-12-26; used under that licence with attribution. Pinned to head 0a5ba41d438b (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @devlab-group, who has not added it."
    },
    "paths": [
     "docs",
