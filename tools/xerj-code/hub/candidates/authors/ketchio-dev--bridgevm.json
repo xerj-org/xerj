@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on apple-silicon, hypervisor, macos queries this for how Ketchio-dev/bridgevm implements it: Mac-native virtualization for Apple silicon \u2014 a QEMU-free Windows 11 Arm VMM built directly on Hypervisor.framework, plus Apple VZ and QEMU  (selected work: tests, scripts)",
+ "domain": "an agent working on apple-silicon, hypervisor, macos queries this for how Ketchio-dev/bridgevm implements it: Run Windows 11 Arm on Apple silicon in a native Mac app. Built in Rust and Swift on Hypervisor.framework, without QEMU. Experimental ARM64 L (selected work: tests, scripts)",
  "repos": [
   {
    "repo": "bridgevm",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "HEALTH",
- "domain": "an agent working on Python queries this for how psehgaft/openshift-health-check implements it: Ansible-based OpenShift cluster health reporting tool. It uses the current oc session to collect cluster data, analyze health, risk, configu (selected work: toolkits, tools, playbooks)",
+ "domain": "an agent working on ansible, cluster-health, health-check queries this for how psehgaft/openshift-health-check implements it: Ansible-based OpenShift cluster health reporting tool. It uses the current oc session to collect cluster data, analyze health, risk, configu (selected work: toolkits, tools, playbooks)",
  "repos": [
   {
    "repo": "openshift-health-check",
