@@ -2,8 +2,8 @@
  "corpus": "thisisnsh--cuecard",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Swift queries this for how thisisnsh/cuecard implements it: 30K+ downloads. Teleprompter that stays on top. Read your script over the apps you film in on iPhone and iPad. On Mac and Windows, keep spea (selected work: cuecard-mobile)",
+ "shelf": "WEB",
+ "domain": "an agent working on browser-extension, content-creation, cue-cards queries this for how thisisnsh/cuecard implements it: 30K+ downloads. Teleprompter that stays on top. Read your script over the apps you film in on iPhone and iPad. On Mac and Windows, keep spea (selected work: cuecard-mobile)",
  "repos": [
   {
    "repo": "cuecard",

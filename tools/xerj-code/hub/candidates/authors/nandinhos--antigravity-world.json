@@ -8,15 +8,15 @@
   {
    "repo": "antigravity_world",
    "url": "https://github.com/nandinhos/antigravity_world",
-   "sha": "2ac50e98101be3221e1ea64dd967b152f08e5392",
-   "licence": "MIT (LICENSE file at pin 2ac50e98101b, GitHub licence API 2026-12-24)",
+   "sha": "b5dc4f0f7390af1874b2e259dd799815321681b0",
+   "licence": "MIT (LICENSE file at pin b5dc4f0f7390, GitHub licence API 2026-12-26)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-09T05:28Z",
     "consent_receipt": "9013248653f7",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-09T05:28Z (receipt 9013248653f7); pinned to the default-branch head. LICENSE file at pin 2ac50e98101b detected as MIT by the GitHub licence API on 2026-12-24; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-09T05:28Z (receipt 9013248653f7); pinned to the default-branch head. LICENSE file at pin b5dc4f0f7390 detected as MIT by the GitHub licence API on 2026-12-26; used under that licence with attribution."
    }
   }
  ]
