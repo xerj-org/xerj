@@ -457,7 +457,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("--budget", type=Path, help="apply versioned absolute/relational ceilings")
-    parser.add_argument("--write-baseline-budget", type=Path)
+    parser.add_argument(
+        "--write-baseline-budget",
+        type=Path,
+        help="write a baseline only if the run and any supplied budget checks pass",
+    )
     parser.add_argument(
         "--budget-headroom",
         type=float,
@@ -473,14 +477,14 @@ def main() -> int:
         result["problems"].extend(f"budget: {problem}" for problem in budget_problems)
         if budget_problems:
             result["status"] = "FAIL"
-    if args.write_baseline_budget:
-        if args.budget_headroom <= 0:
-            parser.error("--budget-headroom must be positive")
+    if args.write_baseline_budget and args.budget_headroom <= 0:
+        parser.error("--budget-headroom must be positive")
+    if args.write_baseline_budget and result["status"] == "PASS":
         budget = make_budget(result, manifest, args.budget_headroom)
-        args.write_baseline_budget.write_text(
-            json.dumps(budget, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        write_private(
+            args.write_baseline_budget,
+            json.dumps(budget, indent=2, sort_keys=True) + "\n",
         )
-        args.write_baseline_budget.chmod(0o600)
     write_private(
         args.run / "analysis.json",
         json.dumps(result, indent=2, sort_keys=True) + "\n",
