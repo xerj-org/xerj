@@ -1,9 +1,9 @@
 {
- "corpus": "philippelhaus--codex-decision",
+ "corpus": "elhaus-tools--codex-decision",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on codex, jev, plugin queries this for how PhilippElhaus/Codex-Decision implements it: Local Codex tool-output filtering with OpenAI Decisions by default and optional TypeSafe Jev support (selected work: rust, scripts, tests)",
+ "domain": "an agent working on codex, jev, plugin queries this for how elhaus-tools/Codex-Decision implements it: Local Codex tool-output filtering with OpenAI Decisions by default and optional TypeSafe Jev support (selected work: rust, scripts, tests)",
  "repos": [
   {
    "repo": "Codex-Decision",
