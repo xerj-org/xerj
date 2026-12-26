@@ -1,9 +1,9 @@
 {
- "corpus": "danton-org--mendel",
+ "corpus": "dietia-org--mendel",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on chat-interface, developer-tools, evolution-api queries this for how Danton-org/mendel implements it: Chat interface for Evolution API testing (selected work: src, src/ui, src/server)",
+ "domain": "an agent working on chat-interface, developer-tools, evolution-api queries this for how DietIA-org/mendel implements it: Chat interface for Evolution API testing (selected work: src, src/ui, src/server)",
  "repos": [
   {
    "repo": "mendel",
