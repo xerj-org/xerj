@@ -8,15 +8,15 @@
   {
    "repo": "APIAuto",
    "url": "https://github.com/TommyLemon/APIAuto",
-   "sha": "01059ed97c09f340974d1faa0e81e9746fb25ec7",
-   "licence": "Apache-2.0 (LICENSE file at pin 01059ed97c09, GitHub licence API 2026-12-13)",
+   "sha": "b15854e59d91328d58a82887474266914b42937f",
+   "licence": "Apache-2.0 (LICENSE file at pin b15854e59d91, GitHub licence API 2026-12-26)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-06T16:08Z",
     "consent_receipt": "6208e6d7f933",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-06T16:08Z (receipt 6208e6d7f933); pinned to the default-branch head. LICENSE file at pin 01059ed97c09 detected as Apache-2.0 by the GitHub licence API on 2026-12-13; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-06T16:08Z (receipt 6208e6d7f933); pinned to the default-branch head. LICENSE file at pin b15854e59d91 detected as Apache-2.0 by the GitHub licence API on 2026-12-26; used under that licence with attribution."
    }
   }
  ]

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-assistant, developer-tools, electron queries this for how vectora-company/vectora implements it: Assistente de IA local-first para desenvolvimento de software, com agente nativo, ferramentas, workbenches e mem\u00f3ria de workspace (selected work: tests, backend)",
+ "domain": "an agent working on ai-assistant, developer-tools queries this for how vectora-company/vectora implements it: Assistente de IA local-first para desenvolvimento de software, com agente nativo, ferramentas, workbenches e mem\u00f3ria de workspace (selected work: tests, backend)",
  "repos": [
   {
    "repo": "vectora",

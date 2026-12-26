@@ -8,15 +8,15 @@
   {
    "repo": "awapi-compare",
    "url": "https://github.com/awapi/awapi-compare",
-   "sha": "227dc75b97b042ea3556fbd7ffc13d8066b683b5",
-   "licence": "Apache-2.0 (LICENSE file at pin 227dc75b97b0, GitHub licence API 2026-12-26)",
+   "sha": "4d8cfc559b6142580ba0c042731642fc29c26479",
+   "licence": "Apache-2.0 (LICENSE file at pin 4d8cfc559b61, GitHub licence API 2026-12-26)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-19T02:48Z",
     "consent_receipt": "5255434022b0",
-    "note": "Inclusion consented by the commit author by email at 2026-10-19T02:48Z (receipt 5255434022b0); selected commit 227dc75b97b0: \"Fixing context menu on windows\". LICENSE file at pin 227dc75b97b0 detected as Apache-2.0 by the GitHub licence API on 2026-12-26; used under that licence with attribution. Pinned to head 227dc75b97b0 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @awapi, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-19T02:48Z (receipt 5255434022b0); selected commit 4d8cfc559b61: \"Fixing context menu on windows\". LICENSE file at pin 4d8cfc559b61 detected as Apache-2.0 by the GitHub licence API on 2026-12-26; used under that licence with attribution. Pinned to head 4d8cfc559b61 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @awapi, who has not added it."
    },
    "paths": [
     ".github/workflows",
