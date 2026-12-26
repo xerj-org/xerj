@@ -1,9 +1,9 @@
 {
- "corpus": "darkstussy--aioscraper",
+ "corpus": "darkstussy--recadero",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on asyncio, python, scraper queries this for how DarkStussy/aioscraper implements it: Async Python framework for large-scale API data collection: JSON/REST fan-out with adaptive rate limiting, retries, priority queues and pipe (selected work: aioscraper, tests)",
+ "shelf": "NET",
+ "domain": "an agent working on asyncio, python, data-collection queries this for how DarkStussy/recadero implements it: Async Python framework for large-scale data collection from HTTP APIs, with adaptive rate limiting, automatic retries and configurable concu (selected work: aioscraper, tests)",
  "repos": [
   {
    "repo": "aioscraper",

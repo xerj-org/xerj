@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on claude, claude-code, codex queries this for how deepcoldy/botmux implements it: Bridge Feishu/Lark to AI coding CLIs \u2014 Claude Code, Codex, Antigravity, Grok, Pi, OpenCode\u2026 every DM, group or topic spawns its own live-str (selected work: test, src/dashboard, src/core)",
+ "domain": "an agent working on claude, codex, feishu queries this for how deepcoldy/botmux implements it: Bridge Feishu/Lark to AI coding CLIs \u2014 Claude Code, Codex, Antigravity, Grok, Pi, OpenCode\u2026 every DM, group or topic spawns its own live-str (selected work: test, src/dashboard, src/core)",
  "repos": [
   {
    "repo": "botmux",

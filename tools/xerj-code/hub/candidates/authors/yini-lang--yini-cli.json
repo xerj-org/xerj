@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on cli, yini, configuration queries this for how YINI-lang/yini-cli implements it: Check and convert YINI config format files from the command line (selected work: tests, src/commands, src)",
+ "domain": "an agent working on cli, yini, configuration queries this for how YINI-lang/yini-cli implements it: CLI for checking and converterting YINI config format files from the command line (selected work: tests, src/commands, src)",
  "repos": [
   {
    "repo": "yini-cli",

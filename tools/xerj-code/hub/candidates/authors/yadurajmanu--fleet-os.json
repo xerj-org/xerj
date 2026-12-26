@@ -8,15 +8,15 @@
   {
    "repo": "fleet-os",
    "url": "https://github.com/YadurajManu/fleet-os",
-   "sha": "40ef65ccae5134b167acea78122a5b266f5903d3",
-   "licence": "Apache-2.0 (LICENSE file at pin 40ef65ccae51, GitHub licence API 2026-12-25)",
+   "sha": "c4e45d6664fd2169c4a2ed5f244a1d0ff95142d3",
+   "licence": "Apache-2.0 (LICENSE file at pin c4e45d6664fd, GitHub licence API 2026-12-26)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-12T06:23Z",
     "consent_receipt": "c1a0c9ed3192",
-    "note": "Inclusion consented by the commit author by email at 2026-11-12T06:23Z (receipt c1a0c9ed3192); selected commit 40ef65ccae51: \"fix: improve pairing recovery, node management, secrets and build memory\". LICENSE file at pin 40ef65ccae51 detected as Apache-2.0 by the GitHub licence API on 2026-12-25; used under that licence with attribution. Pinned to head 40ef65ccae51 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-11-12T06:23Z (receipt c1a0c9ed3192); selected commit c4e45d6664fd: \"fix: improve pairing recovery, node management, secrets and build memory\". LICENSE file at pin c4e45d6664fd detected as Apache-2.0 by the GitHub licence API on 2026-12-26; used under that licence with attribution. Pinned to head c4e45d6664fd (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]
