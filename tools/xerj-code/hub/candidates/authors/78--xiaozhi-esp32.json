@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on chatbot, esp32, mcp queries this for how 78/xiaozhi-esp32 implements it: An MCP-based chatbot | \u4e00\u4e2a\u57fa\u4e8eMCP\u7684\u804a\u5929\u673a\u5668\u4eba (selected work: main, scripts)",
+ "domain": "an agent working on chatbot, esp32, mcp queries this for how 78/xiaozhi-esp32 implements it: XiaoZhi AI \u00b7 Real-time voice & multimodal AI interaction system for smart hardware \u2014 open-source ESP32 implementation & open protocols (comp (selected work: main, scripts)",
  "repos": [
   {
    "repo": "xiaozhi-esp32",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on stm32, interrupt, non-blocking queries this for how nimaltd/sequencer implements it: Non-blocking state sequencer and interrupt-safe task queue for STM32, no RTOS needed (selected work: test, src)",
+ "domain": "an agent working on stm32, interrupt, non-blocking queries this for how nimaltd/sequencer implements it: Non-blocking state sequencer and task queue for STM32 (selected work: test, src)",
  "repos": [
   {
    "repo": "seq",
