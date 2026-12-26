@@ -8,15 +8,15 @@
   {
    "repo": "oura-platform",
    "url": "https://github.com/Egoushka/oura-platform",
-   "sha": "bc3e58b01aa287b5c452d80ad1f1e6412e2b6f31",
-   "licence": "Apache-2.0 (LICENSE file at pin bc3e58b01aa2, GitHub licence API 2026-12-26)",
+   "sha": "b5c2522112545d7077d574800a2f26838be12205",
+   "licence": "Apache-2.0 (LICENSE file at pin b5c252211254, GitHub licence API 2026-12-26)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T15:00Z",
     "consent_receipt": "571f511ba2dc",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 571f511ba2dc); pinned to the default-branch head. LICENSE file at pin bc3e58b01aa2 detected as Apache-2.0 by the GitHub licence API on 2026-12-26; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 571f511ba2dc); pinned to the default-branch head. LICENSE file at pin b5c252211254 detected as Apache-2.0 by the GitHub licence API on 2026-12-26; used under that licence with attribution."
    }
   }
  ]

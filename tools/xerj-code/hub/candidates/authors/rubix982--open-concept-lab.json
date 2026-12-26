@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, research queries this for how Rubix982/open-concept-lab implements it: Personal research work (selected work: systems)",
+ "domain": "an agent working on ai, research, ai-safety queries this for how Rubix982/open-concept-lab implements it: Research done in the open: knowledge editing, interpretability and AI safety, checks of public claims about AI, and the tools built along th (selected work: systems)",
  "repos": [
   {
    "repo": "open-concept-lab",

@@ -8,15 +8,15 @@
   {
    "repo": "failover-budget-go",
    "url": "https://github.com/rahmankhanjohn/failover-budget-go",
-   "sha": "15fe6ec1de8788cee473645d2588c070389308ac",
-   "licence": "MIT (LICENSE file at pin 15fe6ec1de87, GitHub licence API 2026-12-25)",
+   "sha": "ffa39cb595bf401e811357a553cfdf967155bc20",
+   "licence": "MIT (LICENSE file at pin ffa39cb595bf, GitHub licence API 2026-12-26)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-25T20:58Z",
     "consent_receipt": "e4824d204b34",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-25T20:58Z (receipt e4824d204b34); pinned to the default-branch head. LICENSE file at pin 15fe6ec1de87 detected as MIT by the GitHub licence API on 2026-12-25; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-25T20:58Z (receipt e4824d204b34); pinned to the default-branch head. LICENSE file at pin ffa39cb595bf detected as MIT by the GitHub licence API on 2026-12-26; used under that licence with attribution."
    }
   }
  ]
