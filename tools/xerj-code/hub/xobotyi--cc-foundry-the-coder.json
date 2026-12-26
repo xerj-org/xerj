@@ -1,15 +1,15 @@
 {
   "corpus": "xobotyi--cc-foundry-the-coder",
-  "cloned_at": "2026-12-25T22:45:21Z",
+  "cloned_at": "2026-12-26T00:09:04Z",
   "own": true,
   "repos": [
     {
       "repo": "cc-foundry",
       "url": "https://github.com/xobotyi/cc-foundry.git",
       "licence": "MIT",
-      "sha": "b1c6bf1a3b4257ca0020f6b64113e01cb0c02983",
+      "sha": "b1fcc416eeb420d80c36b9ba6f6653e988a64e5e",
       "files": 9,
-      "bytes": 88070,
+      "bytes": 88302,
       "paths": [
         "plugins/the-coder/skills",
         "plugins/the-coder/output-styles"
@@ -18,8 +18,8 @@
         "spdx": "MIT",
         "use": "adapt-with-attribution",
         "by": "@xobotyi",
-        "at": "2026-12-25",
-        "note": "First-party code by the commit author. The repository LICENSE at pin b1c6bf1a3b42 is byte-identical to the one reviewed at pin e419cfb3758b (MIT, Copyright (c) 2026 Anton Zinovyev), and each plugin directory carries an identical copy. The xerj detector reports MIT. Pinned commit b1c6bf1a3b42: \"[the-coder] bump to 1.20.0\"."
+        "at": "2026-12-26",
+        "note": "First-party code by the commit author. The repository LICENSE at pin b1fcc416eeb4 is byte-identical to the one reviewed at pin b1c6bf1a3b42 (MIT, Copyright (c) 2026 Anton Zinovyev), and each plugin directory carries an identical copy. The xerj detector reports MIT. Pinned commit b1fcc416eeb4: \"[the-coder] bump to 1.20.1\"."
       }
     }
   ]
