@@ -2,8 +2,8 @@
  "corpus": "nidhal-khazene--homespace-real-estate",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on Dart queries this for how Nidhal-Khazene/HomeSpace-Real-Estate implements it: HomeSpace is a feature-rich real estate mobile application built with Flutter. It provides a modern, clean UI for users to discover, save, a (selected work: lib/features, test, lib/shared)",
+ "shelf": "API",
+ "domain": "an agent working on Dart queries this for how Nidhal-Khazene/HomeSpace-Real-Estate implements it: HomeSpace is a feature-rich real estate mobile application. Flutter \u2022 Clean Architecture \u2022 Feature First \u2022 Cubit \u2022 Local First \u2022 Rest API (selected work: lib/features, test, lib/shared)",
  "repos": [
   {
    "repo": "HomeSpace-Real-Estate",
