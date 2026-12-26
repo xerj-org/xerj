@@ -8,15 +8,15 @@
   {
    "repo": "StaadPro.Interop",
    "url": "https://github.com/StruXllence/StaadPro.Interop",
-   "sha": "e4839b96e1d6d71c4c6e3124459476c0808df782",
-   "licence": "Apache-2.0 (LICENSE file at pin e4839b96e1d6, GitHub licence API 2026-12-26)",
+   "sha": "d9fe3462439fec8c4a2ebc0b5a8078334c73133e",
+   "licence": "Apache-2.0 (LICENSE file at pin d9fe3462439f, GitHub licence API 2026-12-26)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-02T11:35Z",
     "consent_receipt": "280b4be66896",
-    "note": "Inclusion consented by the commit author by email at 2026-11-02T11:35Z (receipt 280b4be66896); selected commit e4839b96e1d6: \"feat(view): Added rear and left orientation requests\". LICENSE file at pin e4839b96e1d6 detected as Apache-2.0 by the GitHub licence API on 2026-12-26; used under that licence with attribution. Pinned to head e4839b96e1d6 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @StruXllence, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-11-02T11:35Z (receipt 280b4be66896); selected commit d9fe3462439f: \"feat(view): Added rear and left orientation requests\". LICENSE file at pin d9fe3462439f detected as Apache-2.0 by the GitHub licence API on 2026-12-26; used under that licence with attribution. Pinned to head d9fe3462439f (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @StruXllence, who has not added it."
    },
    "paths": [
     "docs",

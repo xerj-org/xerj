@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on desktop-app, golang, gui queries this for how margbug01/MySpotify implements it: Unofficial Spotify desktop client for Windows/macOS: native Go UI, synced lyrics, music videos. Read the account risks before use. \u975e\u5b98\u65b9 Spoti (selected work: internal/app)",
+ "domain": "an agent working on desktop-app, golang, gui queries this for how margbug01/MySpotify implements it: The best Spotify desktop client for Windows & macOS: native Go UI, floating desktop lyrics, music videos. \u6700\u597d\u7528\u7684 Spotify \u684c\u9762\u5ba2\u6237\u7aef\uff1a\u539f\u751f\u754c\u9762\u3001\u684c\u9762\u6b4c\u8bcd\u4e0e MV\u3002 (selected work: internal/app)",
  "repos": [
   {
    "repo": "MySpotify",

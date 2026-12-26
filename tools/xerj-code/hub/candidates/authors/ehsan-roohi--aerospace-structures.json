@@ -8,15 +8,15 @@
   {
    "repo": "Aerospace-Structures",
    "url": "https://github.com/Ehsan-Roohi/Aerospace-Structures",
-   "sha": "f537671895218c794bab6871ff54321ea153a042",
-   "licence": "author's permission (LICENSE at pin f53767189521: NONE; repository: none)",
+   "sha": "528fe1e2e8b82005d9a035fa4baf7d0868caa6b7",
+   "licence": "author's permission (LICENSE at pin 528fe1e2e8b8: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T21:31Z",
     "consent_receipt": "a47527c597f3",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T21:31Z (receipt a47527c597f3); pinned to the default-branch head. LICENSE at pin f53767189521: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T21:31Z (receipt a47527c597f3); pinned to the default-branch head. LICENSE at pin 528fe1e2e8b8: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]

@@ -8,15 +8,15 @@
   {
    "repo": "OrarioScuola",
    "url": "https://github.com/John-Hole/OrarioScuola",
-   "sha": "d104b522199c72bc33bc0542cfcee740cf4a2074",
-   "licence": "MIT (LICENSE file at pin d104b522199c, GitHub licence API 2026-12-19)",
+   "sha": "8e36f4bcd1a78e4094ea3fa7d1a1723ee73a39f2",
+   "licence": "MIT (LICENSE file at pin 8e36f4bcd1a7, GitHub licence API 2026-12-26)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-24T08:37Z",
     "consent_receipt": "9e4da282b2ed",
-    "note": "Inclusion consented by the commit author by email at 2026-10-24T08:37Z (receipt 9e4da282b2ed); selected commit d104b522199c: \"feat(filter): spostamento selettore materia nel drawer laterale e fil\u2026\". LICENSE file at pin d104b522199c detected as MIT by the GitHub licence API on 2026-12-19; used under that licence with attribution. Pinned to head d104b522199c (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-24T08:37Z (receipt 9e4da282b2ed); selected commit 8e36f4bcd1a7: \"feat(filter): spostamento selettore materia nel drawer laterale e fil\u2026\". LICENSE file at pin 8e36f4bcd1a7 detected as MIT by the GitHub licence API on 2026-12-26; used under that licence with attribution. Pinned to head 8e36f4bcd1a7 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

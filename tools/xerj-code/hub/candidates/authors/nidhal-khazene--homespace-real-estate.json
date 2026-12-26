@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Dart queries this for how Nidhal-Khazene/HomeSpace-Real-Estate implements it: HomeSpace is a feature-rich real estate mobile application. Flutter \u2022 Clean Architecture \u2022 Feature First \u2022 Cubit \u2022 Local First \u2022 Rest API (selected work: lib/features, test, lib/shared)",
+ "domain": "an agent working on Dart queries this for how Nidhal-Khazene/HomeSpace-Real-Estate implements it: HomeSpace is a feature-rich real estate mobile application. Flutter \u2022 Clean Architecture \u2022 Feature First \u2022 Cubit \u2022 Local First \u2022 Rest API \u2022  (selected work: lib/features, test, lib/shared)",
  "repos": [
   {
    "repo": "HomeSpace-Real-Estate",

@@ -2,8 +2,8 @@
  "corpus": "tilo-ui--content-kit",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how tilo-ui/content-kit implements it: Tilo \u5185\u5bb9\u6e32\u67d3\u4e0e\u7f16\u8f91 SDK\uff1aMarkdown \u6e32\u67d3\u3001\u5185\u5bb9\u8f6c\u6362\u3001Tiptap \u6269\u5c55\u3001Yjs \u534f\u540c (selected work: demo)",
+ "shelf": "AI",
+ "domain": "an agent working on ai-agent, legal-tech, markdown queries this for how tilo-ui/content-kit implements it: Tilo \u5185\u5bb9\u6e32\u67d3\u4e0e\u7f16\u8f91 SDK\uff1aSSE \u6d41\u5f0f Markdown\u3001HTML\u21c4Markdown \u8f6c\u6362\u3001Tiptap \u5bcc\u6587\u672c\u4e0e\u8868\u683c\u6269\u5c55\u3001Yjs \u534f\u540c\u4e0e\u4e2d\u6587\u6cd5\u5f8b\u6587\u4e66\u89c4\u5219 (AI-agent content toolkit) (selected work: demo)",
  "repos": [
   {
    "repo": "tilo-content-kit",

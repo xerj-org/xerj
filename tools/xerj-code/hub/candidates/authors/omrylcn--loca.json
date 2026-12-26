@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Rust queries this for how omrylcn/loca implements it: Loca, a shared place for humans and AI agents to work together (selected work: skill, scripts, the project root)",
+ "domain": "an agent working on ai-agents, chat, claude-code queries this for how omrylcn/loca implements it: Loca, a shared place for humans and AI agents to work together (selected work: skill, scripts, the project root)",
  "repos": [
   {
    "repo": "loca",
