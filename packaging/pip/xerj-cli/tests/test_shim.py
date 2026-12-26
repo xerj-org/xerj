@@ -267,6 +267,25 @@ class TestXerjCliShim(unittest.TestCase):
         resolved = xerj_cli.ensure_binary(env={"XERJ_BIN": str(custom)})
         self.assertEqual(resolved, custom)
 
+    @unittest.skipUnless(os.name == "posix", "uses POSIX executable lookup")
+    def test_relative_override_runs_local_binary_even_with_another_xerj_on_path(self) -> None:
+        other = self.tmp / "bin"
+        other.mkdir()
+        for directory, label in ((self.tmp, "local"), (other, "other")):
+            binary = directory / "xerj"
+            binary.write_text(f'#!/bin/sh\necho {label} "$@"\n', encoding="utf-8")
+            binary.chmod(stat.S_IRWXU)
+
+        result = subprocess.run(
+            [sys.executable, "-c", "import xerj_cli; xerj_cli.main()", "--version"],
+            cwd=self.tmp,
+            env={"PYTHONPATH": str(SRC_DIR), "XERJ_BIN": "./xerj", "PATH": str(other)},
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        self.assertEqual(result.stdout.strip(), "local --version")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
