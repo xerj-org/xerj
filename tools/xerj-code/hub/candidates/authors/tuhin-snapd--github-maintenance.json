@@ -2,7 +2,7 @@
  "corpus": "tuhin-snapd--github-maintenance",
  "cloned_at": null,
  "status": "draft",
- "shelf": "HEALTH",
+ "shelf": "SEC",
  "domain": "an agent working on ci-cd, codeql, dependabot queries this for how Tuhin-SnapD/github-maintenance implements it: Reusable GitHub Actions pipelines, dependency and security scanning, and a portfolio health dashboard for my own repositories",
  "repos": [
   {

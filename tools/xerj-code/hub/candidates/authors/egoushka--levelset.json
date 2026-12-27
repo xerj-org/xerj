@@ -8,15 +8,15 @@
   {
    "repo": "levelset",
    "url": "https://github.com/Egoushka/levelset",
-   "sha": "2100a7057ed640dce24f5c09c4f0824ba01c18d1",
-   "licence": "author's permission (LICENSE at pin 2100a7057ed6: NOASSERTION; repository: NOASSERTION)",
+   "sha": "0bb0b5763a29d6ad59e5f2ceff5ed1f614f9b31a",
+   "licence": "author's permission (LICENSE at pin 0bb0b5763a29: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-29T10:20Z",
     "consent_receipt": "934b9226a331",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:20Z (receipt 934b9226a331); pinned to the default-branch head. LICENSE at pin 2100a7057ed6: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:20Z (receipt 934b9226a331); pinned to the default-branch head. LICENSE at pin 0bb0b5763a29: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

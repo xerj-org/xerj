@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on cli, powershell, powershell-script queries this for how fcreme/TerminalStyles implements it: Live terminal theme switcher with themes, instant previews, and support for Windows, macOS & Linux (selected work: lib, tests, the project root)",
+ "domain": "an agent working on cli, powershell, powershell-script queries this for how fcreme/TerminalStyles implements it: Preview and switch 20 terminal themes in your current tab. Keep your prompt or change the whole look on Windows, macOS and Linux (selected work: lib, tests, the project root)",
  "repos": [
   {
    "repo": "TerminalStyles",

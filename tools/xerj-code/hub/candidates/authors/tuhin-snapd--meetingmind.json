@@ -2,7 +2,7 @@
  "corpus": "tuhin-snapd--meetingmind",
  "cloned_at": null,
  "status": "draft",
- "shelf": "OPS",
+ "shelf": "WEB",
  "domain": "an agent working on docker, fastapi, jira queries this for how Tuhin-SnapD/MeetingMind implements it: Local-first meeting assistant: real-time transcription, structured minutes, and email and Teams triage. Bring your own API keys",
  "repos": [
   {
