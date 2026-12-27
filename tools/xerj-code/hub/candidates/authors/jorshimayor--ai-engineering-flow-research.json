@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Jupyter Notebook queries this for how jorshimayor/AI-Engineering-Flow_Research implements it: jorshimayor/AI-Engineering-Flow_Research (Jupyter Notebook) (selected work: submissions, results, src)",
+ "domain": "an agent working on agents, ai-engineering, evaluation queries this for how jorshimayor/AI-Engineering-Flow_Research implements it: Applied AI engineering experiments with the raw results left in, including the runs that failed (selected work: submissions, results, src)",
  "repos": [
   {
    "repo": "AI-Engineering-Flow_Research",
