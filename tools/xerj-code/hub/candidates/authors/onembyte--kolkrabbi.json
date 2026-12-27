@@ -8,15 +8,15 @@
   {
    "repo": "kolkrabbi",
    "url": "https://github.com/onembyte/kolkrabbi",
-   "sha": "7de893b1a19ad15db226cbce8cc533591b24a5b5",
-   "licence": "Apache-2.0 (LICENSE file at pin 7de893b1a19a, GitHub licence API 2026-12-26)",
+   "sha": "9ca97250ba43d62a1d9dd40846f0e1e939d0b304",
+   "licence": "Apache-2.0 (LICENSE file at pin 9ca97250ba43, GitHub licence API 2026-12-27)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T12:55Z",
     "consent_receipt": "2b76acd8ebe9",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T12:55Z (receipt 2b76acd8ebe9); pinned to the default-branch head. LICENSE file at pin 7de893b1a19a detected as Apache-2.0 by the GitHub licence API on 2026-12-26; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T12:55Z (receipt 2b76acd8ebe9); pinned to the default-branch head. LICENSE file at pin 9ca97250ba43 detected as Apache-2.0 by the GitHub licence API on 2026-12-27; used under that licence with attribution."
    }
   }
  ]

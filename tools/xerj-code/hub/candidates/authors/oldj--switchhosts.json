@@ -2,8 +2,8 @@
  "corpus": "oldj--switchhosts",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on electron, hosts, hostsfile queries this for how oldj/SwitchHosts implements it: Switch hosts quickly! (selected work: src-tauri, the project root)",
+ "shelf": "NET",
+ "domain": "an agent working on hosts, hostsfile, hostseditor queries this for how oldj/SwitchHosts implements it: Switch hosts quickly! (selected work: src-tauri, the project root)",
  "repos": [
   {
    "repo": "SwitchHosts",
