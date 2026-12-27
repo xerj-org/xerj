@@ -1,0 +1,23 @@
+{
+ "corpus": "endymi0n74--twouichtv",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on Python queries this for how Endymi0n74/TwouichTV implements it: Endymi0n74/TwouichTV (Python)",
+ "repos": [
+  {
+   "repo": "TwouichTV",
+   "url": "https://github.com/Endymi0n74/TwouichTV",
+   "sha": "a402519f0299d808547ab5fa1525cd40131190f2",
+   "licence": "author's permission (LICENSE at pin a402519f0299: NONE; repository: none)",
+   "review": {
+    "spdx": "NONE",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-10-28T18:20Z",
+    "consent_receipt": "ddf1268f59dc",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T18:20Z (receipt ddf1268f59dc); pinned to the default-branch head. LICENSE at pin a402519f0299: NONE (repository: none); used with the author's permission, with attribution."
+   }
+  }
+ ]
+}
