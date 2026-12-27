@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agent, automation, autonomous-agent queries this for how noxgle/one implements it: one for everyone \u2014 autonomous terminal agent (Python): headless/REPL/TUI/RPC, cooperation mode, MCP, multimodal input (selected work: one, tests, scripts)",
+ "domain": "an agent working on ai-agent, autonomous-agent, cli queries this for how noxgle/one implements it: one \u2014 local-first autonomous terminal agent in Python: TUI, text/JSON, headless runs and JSON-lines RPC; fone (services/fone) puts it behind (selected work: one, tests, scripts)",
  "repos": [
   {
    "repo": "one",

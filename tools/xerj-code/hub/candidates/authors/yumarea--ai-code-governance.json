@@ -1,0 +1,23 @@
+{
+ "corpus": "yumarea--ai-code-governance",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on JavaScript queries this for how yumarea/ai-code-governance implements it: Adaptive, cross-platform AI code governance for new and legacy projects\u2014repository discovery, context routing, machine gates, and continuous (selected work: src/modules, test, src/cli)",
+ "repos": [
+  {
+   "repo": "ai-code-governance",
+   "url": "https://github.com/YangYuHai-7/ai-code-governance",
+   "sha": "f9c0550881903545275641db4fa083ac5f0653c4",
+   "licence": "Apache-2.0 (LICENSE file at pin f9c055088190, GitHub licence API 2026-12-27)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-12T12:58Z",
+    "consent_receipt": "fc9758d2eca6",
+    "note": "Inclusion consented by the commit author by email at 2026-11-12T12:58Z (receipt fc9758d2eca6); selected commit f9c055088190: \"feat: enable automatic task teams and role disclosure\". LICENSE file at pin f9c055088190 detected as Apache-2.0 by the GitHub licence API on 2026-12-27; used under that licence with attribution."
+   }
+  }
+ ]
+}
