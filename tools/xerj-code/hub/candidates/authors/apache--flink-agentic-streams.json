@@ -1,9 +1,9 @@
 {
- "corpus": "apache--flink-agents",
+ "corpus": "apache--flink-agentic-streams",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent, agentic-ai, agentic-framework queries this for how apache/flink-agents implements it: Flink Agents is an Agentic AI framework based on Apache Flink (selected work: integrations, e2e-test, tools)",
+ "domain": "an agent working on agent, agentic-ai, agentic-framework queries this for how apache/flink-agentic-streams implements it: Flink Agents is an Agentic AI framework based on Apache Flink (selected work: integrations, e2e-test, tools)",
  "repos": [
   {
    "repo": "flink-agents",

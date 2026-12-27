@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Python queries this for how lifeiteng/fitskills implements it: \u673a\u5668\u5b66\u4e60\u4e0e\u5927\u6a21\u578b\u5de5\u7a0b AI Skills\uff1a/fit \u8c03\u5ea6\u5165\u53e3\uff0cfit-bitexact \u8de8 GPU / \u8de8\u5f15\u64ce\u9010\u4f4d\u5bf9\u9f50 (selected work: skills)",
+ "domain": "an agent working on agent-skills, bit-exact, claude-code queries this for how lifeiteng/fitskills implements it: Claude Code and Codex skills for bit-exact LLM inference and PyTorch training optimization (selected work: skills)",
  "repos": [
   {
    "repo": "fitskills",
