@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on beam, compiler, functional queries this for how kexhq/kex implements it: Pragmatically functional BEAM language (selected work: spec, src/semantic, src/ir)",
+ "domain": "an agent working on beam, compiler, functional queries this for how kexhq/kex implements it: Pragmatically functional (selected work: spec, src/semantic, src/ir)",
  "repos": [
   {
    "repo": "kex",

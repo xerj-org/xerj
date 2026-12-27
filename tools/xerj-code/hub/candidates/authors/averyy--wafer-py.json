@@ -1,9 +1,9 @@
 {
- "corpus": "averyy--wafer",
+ "corpus": "averyy--wafer-py",
  "cloned_at": null,
  "status": "draft",
- "shelf": "SEC",
- "domain": "an agent working on Python queries this for how Averyy/wafer implements it: Anti-detection HTTP client for Python that handles TLS fingerprinting, WAF challenge solving, and cookie management (selected work: tests, wafer)",
+ "shelf": "CRYPTO",
+ "domain": "an agent working on anti-detection, cloudflare, http-client queries this for how Averyy/wafer-py implements it: Anti-detection HTTP client for Python that handles TLS fingerprinting, WAF challenge solving, and cookie management (selected work: tests, wafer)",
  "repos": [
   {
    "repo": "wafer",

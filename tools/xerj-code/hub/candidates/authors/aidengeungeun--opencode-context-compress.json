@@ -2,8 +2,8 @@
  "corpus": "aidengeungeun--opencode-context-compress",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how AidenGeunGeun/opencode-context-compress implements it: Durable context compression for OpenCode 2. Replaces native auto-compaction: folds old history into compressed blocks, keeps a recent workin (selected work: tests, lib/messages)",
+ "shelf": "DB",
+ "domain": "an agent working on TypeScript queries this for how AidenGeunGeun/opencode-context-compress implements it: Keeps long OpenCode 2 sessions small: the working agent writes its own handoff, and stale tool output is cleared only when it pays for the p (selected work: tests, lib/messages)",
  "repos": [
   {
    "repo": "opencode-context-compress",
