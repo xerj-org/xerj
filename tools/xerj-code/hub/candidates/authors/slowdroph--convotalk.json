@@ -2,8 +2,8 @@
  "corpus": "slowdroph--convotalk",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how slowdroph/ConvoTalk implements it: slowdroph/ConvoTalk (TypeScript) (selected work: client, server)",
+ "shelf": "WEB",
+ "domain": "an agent working on chat-application, express, full-stack queries this for how slowdroph/ConvoTalk implements it: Full-stack real-time chat and social app with audio/video calls, built with React, TypeScript, Node.js, Socket.IO and MongoDB. Live in produ (selected work: client, server)",
  "repos": [
   {
    "repo": "ConvoTalk",

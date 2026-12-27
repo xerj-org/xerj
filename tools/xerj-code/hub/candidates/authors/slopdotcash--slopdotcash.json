@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "SEC",
- "domain": "an agent working on coding-agents, open-source, open-source-funding queries this for how SlopDotCash/slopdotcash implements it: Make money shipping and securing open source. Funded project pools, prizes and private security reporting for open-source repos. Runs slop.c (selected work: src, tests)",
+ "domain": "an agent working on coding-agents, open-source, open-source-funding queries this for how SlopDotCash/slopdotcash implements it: People help build your open-source project, and you get paid. Slopbot for pull requests, private security reports, prizes and funded project (selected work: src, tests)",
  "repos": [
   {
    "repo": "slopdotcash",
