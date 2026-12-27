@@ -8,15 +8,15 @@
   {
    "repo": "TimeKeeper",
    "url": "https://github.com/roshang1t/TimeKeeper",
-   "sha": "b5a1b712847b5ee9b1ec333a979aca5392657c99",
-   "licence": "Apache-2.0 (LICENSE file at pin b5a1b712847b, GitHub licence API 2026-12-04)",
+   "sha": "29064b41305e4ae31ccce867d8dcf7183295a1ab",
+   "licence": "Apache-2.0 (LICENSE file at pin 29064b41305e, GitHub licence API 2026-12-27)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T05:19Z",
     "consent_receipt": "d55947dac8c2",
-    "note": "Inclusion consented by the commit author by email at 2026-10-28T05:19Z (receipt d55947dac8c2); selected commit b5a1b712847b: \"other ui changes\". LICENSE file at pin b5a1b712847b detected as Apache-2.0 by the GitHub licence API on 2026-12-04; used under that licence with attribution. Pinned to head b5a1b712847b (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-28T05:19Z (receipt d55947dac8c2); selected commit 29064b41305e: \"other ui changes\". LICENSE file at pin 29064b41305e detected as Apache-2.0 by the GitHub licence API on 2026-12-27; used under that licence with attribution. Pinned to head 29064b41305e (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

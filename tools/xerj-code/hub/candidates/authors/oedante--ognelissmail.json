@@ -2,21 +2,21 @@
  "corpus": "oedante--ognelissmail",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Dart queries this for how oedante/OgnelissMail implements it: OgnelissMail",
+ "shelf": "WEB",
+ "domain": "an agent working on activesync, android, caldav queries this for how oedante/OgnelissMail implements it: Free open-source mail, calendar, contacts and tasks for Microsoft Exchange (ActiveSync, EWS), Gmail and any IMAP mailbox. Android, iPhone, i",
  "repos": [
   {
    "repo": "OgnelissMail",
    "url": "https://github.com/oedante/OgnelissMail",
-   "sha": "f87d1c00e5990c831605cb84c57c9b132fef5ece",
-   "licence": "Apache-2.0 (LICENSE file at pin f87d1c00e599, GitHub licence API 2026-12-27)",
+   "sha": "ec86be1d28366ad7beba000332d6b90d890583c4",
+   "licence": "Apache-2.0 (LICENSE file at pin ec86be1d2836, GitHub licence API 2026-12-27)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-31T05:13Z",
     "consent_receipt": "02248a10ef66",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T05:13Z (receipt 02248a10ef66); pinned to the default-branch head. LICENSE file at pin f87d1c00e599 detected as Apache-2.0 by the GitHub licence API on 2026-12-27; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T05:13Z (receipt 02248a10ef66); pinned to the default-branch head. LICENSE file at pin ec86be1d2836 detected as Apache-2.0 by the GitHub licence API on 2026-12-27; used under that licence with attribution."
    }
   }
  ]

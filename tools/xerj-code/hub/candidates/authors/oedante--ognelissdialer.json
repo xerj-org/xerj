@@ -2,8 +2,8 @@
  "corpus": "oedante--ognelissdialer",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Kotlin queries this for how oedante/OgnelissDialer implements it: OgnelissDialer (selected work: app/src, scripts)",
+ "shelf": "WEB",
+ "domain": "an agent working on android, dialer, jetpack-compose queries this for how oedante/OgnelissDialer implements it: \u0417\u0432\u043e\u043d\u043a\u0438, \u043a\u043e\u043d\u0442\u0430\u043a\u0442\u044b \u0438 SMS \u0434\u043b\u044f Android \u2014 \u0431\u0435\u0437 \u0438\u043d\u0442\u0435\u0440\u043d\u0435\u0442\u0430 \u0438 \u0440\u0435\u043a\u043b\u0430\u043c\u044b. Offline phone dialer and SMS app for Android: no internet permission, no ads (selected work: app/src, scripts)",
  "repos": [
   {
    "repo": "OgnelissDialer",
