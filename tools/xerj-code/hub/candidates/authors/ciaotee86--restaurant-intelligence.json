@@ -8,15 +8,15 @@
   {
    "repo": "restaurant-intelligence",
    "url": "https://github.com/ciaotee86/restaurant-intelligence",
-   "sha": "fc302932fb456e0f8d3f4eea58cf7173a5a76b28",
-   "licence": "MIT (LICENSE file at pin fc302932fb45, GitHub licence API 2026-12-26)",
+   "sha": "b3e5b77b0f631d04ddf1a17924a2b86cbdc48e1a",
+   "licence": "MIT (LICENSE file at pin b3e5b77b0f63, GitHub licence API 2026-12-27)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T06:56Z",
     "consent_receipt": "b93d4ae0cae0",
-    "note": "Inclusion consented by the commit author by email at 2026-11-10T06:56Z (receipt b93d4ae0cae0); selected commit fc302932fb45: \"feat(gemini-crawler): enhance gemini json extraction, dynamic review \u2026\". LICENSE file at pin fc302932fb45 detected as MIT by the GitHub licence API on 2026-12-26; used under that licence with attribution. Pinned to head fc302932fb45 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-10T06:56Z (receipt b93d4ae0cae0); selected commit b3e5b77b0f63: \"feat(gemini-crawler): enhance gemini json extraction, dynamic review \u2026\". LICENSE file at pin b3e5b77b0f63 detected as MIT by the GitHub licence API on 2026-12-27; used under that licence with attribution. Pinned to head b3e5b77b0f63 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

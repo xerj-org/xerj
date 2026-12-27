@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Perl queries this for how HugoCornelis/workflow-automation-engine implements it: Neurospaces workflow-automation-engine (selected work: vigilia)",
+ "domain": "an agent working on Python queries this for how HugoCornelis/workflow-automation-engine implements it: Neurospaces workflow-automation-engine (selected work: vigilia)",
  "repos": [
   {
    "repo": "workflow-automation-engine",

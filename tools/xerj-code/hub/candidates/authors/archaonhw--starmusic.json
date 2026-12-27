@@ -8,15 +8,15 @@
   {
    "repo": "StarMusic",
    "url": "https://github.com/ArchaonHW/StarMusic",
-   "sha": "3cfef474be7233a649a2a19120e068a41706e580",
-   "licence": "MIT (LICENSE file at pin 3cfef474be72, GitHub licence API 2026-12-24)",
+   "sha": "87f3294d6f38c295b0d2168501de1e91adb0514f",
+   "licence": "MIT (LICENSE file at pin 87f3294d6f38, GitHub licence API 2026-12-27)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T19:53Z",
     "consent_receipt": "a43e4205b9fd",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:53Z (receipt a43e4205b9fd); pinned to the default-branch head. LICENSE file at pin 3cfef474be72 detected as MIT by the GitHub licence API on 2026-12-24; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:53Z (receipt a43e4205b9fd); pinned to the default-branch head. LICENSE file at pin 87f3294d6f38 detected as MIT by the GitHub licence API on 2026-12-27; used under that licence with attribution."
    }
   }
  ]

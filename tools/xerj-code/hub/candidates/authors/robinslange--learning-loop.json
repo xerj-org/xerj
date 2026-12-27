@@ -2,8 +2,8 @@
  "corpus": "robinslange--learning-loop",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on JavaScript queries this for how robinslange/learning-loop implements it: Self-improving learning loop plugin for Claude Code (selected work: tests, plugin)",
+ "shelf": "API",
+ "domain": "an agent working on JavaScript queries this for how robinslange/learning-loop implements it: Deprecated. Use brain: https://github.com/omit-nz/brain (selected work: tests, plugin)",
  "repos": [
   {
    "repo": "learning-loop",
