@@ -1,9 +1,9 @@
 {
- "corpus": "emanuelnorsk--turnleaf",
+ "corpus": "therealexistentialist--turnleaf",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on compatibility, folia, folia-plugin queries this for how EmanuelNorsk/turnleaf implements it: A way to transform paper plugins into folia compatible plugins (selected work: scripts, src-tauri, src/gui)",
+ "domain": "an agent working on compatibility, folia, folia-plugin queries this for how TheRealExistentialist/turnleaf implements it: A way to transform paper plugins into folia compatible plugins (selected work: scripts, src-tauri, src/gui)",
  "repos": [
   {
    "repo": "turnleaf",
