@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Rust queries this for how coulsontl/ai-toolbox implements it: Personal AI Toolbox (selected work: tauri, web, scripts)",
+ "domain": "an agent working on Rust queries this for how coulsontl/ai-toolbox implements it: Cross-platform multi-agent manager & local proxy gateway with full Magpie plugin support \u2014 replace any tab to build your personal AI workben (selected work: tauri, web, scripts)",
  "repos": [
   {
    "repo": "ai-toolbox",
