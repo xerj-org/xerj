@@ -8,15 +8,15 @@
   {
    "repo": "ThullaCounter",
    "url": "https://github.com/H0NEYP0T-466/ThullaCounter",
-   "sha": "f3d997b5baa5cbe5b8d2607ef0ccb7455dce47f1",
-   "licence": "MIT (LICENSE file at pin f3d997b5baa5, GitHub licence API 2026-12-27)",
+   "sha": "269d3e79307a1f4e0dfe159efcb88e8e561a34a3",
+   "licence": "MIT (LICENSE file at pin 269d3e79307a, GitHub licence API 2026-12-27)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-19T14:02Z",
     "consent_receipt": "d0080d0d50cd",
-    "note": "Inclusion consented by the commit author by email at 2026-10-19T14:02Z (receipt d0080d0d50cd); selected commit f3d997b5baa5: \"minnorFIXES\". LICENSE file at pin f3d997b5baa5 detected as MIT by the GitHub licence API on 2026-12-27; used under that licence with attribution. Pinned to head f3d997b5baa5 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-19T14:02Z (receipt d0080d0d50cd); selected commit 269d3e79307a: \"minnorFIXES\". LICENSE file at pin 269d3e79307a detected as MIT by the GitHub licence API on 2026-12-27; used under that licence with attribution. Pinned to head 269d3e79307a (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

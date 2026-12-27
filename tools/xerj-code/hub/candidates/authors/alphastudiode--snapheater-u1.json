@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on android, chamber-heater, esp32-c3 queries this for how AlphaStudioDE/SnapHeater-U1 implements it: Open Panda Breath firmware with Android control, autonomous Snapmaker U1 workflows, history and chamber ventilation. 0.9.9 experimental test (selected work: main, tests, apps/android)",
+ "domain": "an agent working on android, chamber-heater, esp32-c3 queries this for how AlphaStudioDE/SnapHeater-U1 implements it: Custom firmware for Panda Breath with Android control, Snapmaker U1 integration, FluidU1 support, temperature history and chamber ventilatio (selected work: main, tests, apps/android)",
  "repos": [
   {
    "repo": "SnapHeater-U1",
