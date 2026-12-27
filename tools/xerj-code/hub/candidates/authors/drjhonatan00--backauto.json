@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C# queries this for how drJhonatan00/BackAuto implements it: BackAuto is a modern, lightweight, and efficient automated backup utility built with .NET 8 and Windows Forms. Designed for performance and ",
+ "domain": "an agent working on backup, backup-tool, tool queries this for how drJhonatan00/BackAuto implements it: BackAuto is a modern, lightweight, and efficient automated backup utility built with .NET 8 and Windows Forms. Designed for performance and ",
  "repos": [
   {
    "repo": "BackAuto",

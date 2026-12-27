@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C# queries this for how drJhonatan00/PKMN-ED implements it: A lightweight C# utility built on top of pk3DS.Core to seamlessly extract Gen 6 and Gen 7 Pok\u00e9mon 3D models, textures, and animations direct (selected work: PKMNED.Core)",
+ "domain": "an agent working on 3ds, editor, nintendo queries this for how drJhonatan00/PKMN-ED implements it: A lightweight C# utility built on top of pk3DS.Core to seamlessly extract Gen 6 and Gen 7 Pok\u00e9mon 3D models, textures, and animations direct (selected work: PKMNED.Core)",
  "repos": [
   {
    "repo": "PKMN-ED",

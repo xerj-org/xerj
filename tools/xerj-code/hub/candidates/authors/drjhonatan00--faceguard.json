@@ -2,8 +2,8 @@
  "corpus": "drjhonatan00--faceguard",
  "cloned_at": null,
  "status": "draft",
- "shelf": "DB",
- "domain": "an agent working on PHP queries this for how drJhonatan00/FaceGuard implements it: Enterprise-ready, privacy-first real-time face recognition authentication using client-side AI and a zero-dependency PHP flat-file storage e",
+ "shelf": "AI",
+ "domain": "an agent working on ai-security, ai-tools, facial-recognition queries this for how drJhonatan00/FaceGuard implements it: Enterprise-ready, privacy-first real-time face recognition authentication using client-side AI and a zero-dependency PHP flat-file storage e",
  "repos": [
   {
    "repo": "FaceGuard",

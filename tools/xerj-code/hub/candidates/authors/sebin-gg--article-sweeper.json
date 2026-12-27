@@ -8,15 +8,15 @@
   {
    "repo": "article-sweeper",
    "url": "https://github.com/sebin-gg/article-sweeper",
-   "sha": "ba171f61fd7039dc43775452e66ea782b42d467a",
-   "licence": "MIT (LICENSE file at pin ba171f61fd70, GitHub licence API 2026-12-24)",
+   "sha": "4bbf8afd2090ac12b9f6235a2963f5caca85f843",
+   "licence": "MIT (LICENSE file at pin 4bbf8afd2090, GitHub licence API 2026-12-27)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-02T15:14Z",
     "consent_receipt": "d71034d5fbb6",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-02T15:14Z (receipt d71034d5fbb6); pinned to the default-branch head. LICENSE file at pin ba171f61fd70 detected as MIT by the GitHub licence API on 2026-12-24; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-02T15:14Z (receipt d71034d5fbb6); pinned to the default-branch head. LICENSE file at pin 4bbf8afd2090 detected as MIT by the GitHub licence API on 2026-12-27; used under that licence with attribution."
    }
   }
  ]
