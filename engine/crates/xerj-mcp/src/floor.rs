@@ -1388,6 +1388,7 @@ fn literal_answer_hit(entry: &Value, lit: &Literal, folders: bool) -> Option<Ans
             .get("lines")
             .and_then(Value::as_str)
             .map(str::to_string),
+        passage_start_line: line.map(|n| n as u64),
         more: Vec::new(),
         weak: false,
     })
@@ -1638,8 +1639,7 @@ mod tests {
             score: Some(1.0),
             archived: false,
             text: Some(text.into()),
-            more: Vec::new(),
-            weak: false,
+            ..AnswerHit::default()
         }
     }
 
