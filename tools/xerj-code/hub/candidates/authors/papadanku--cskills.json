@@ -8,15 +8,15 @@
   {
    "repo": "CSkills",
    "url": "https://github.com/papadanku/CSkills",
-   "sha": "8f79374ef94d0987f5944e30bb85b5945f4b9794",
-   "licence": "author's permission (LICENSE at pin 8f79374ef94d: NOASSERTION; repository: BSD-3-Clause)",
+   "sha": "da5997d6b3bcea7cab59f08ccf72728c22f2f94a",
+   "licence": "author's permission (LICENSE at pin da5997d6b3bc: NOASSERTION; repository: BSD-3-Clause)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T19:50Z",
     "consent_receipt": "fc11b1cb1d30",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:50Z (receipt fc11b1cb1d30); pinned to the default-branch head. LICENSE at pin 8f79374ef94d: NOASSERTION (repository: BSD-3-Clause); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:50Z (receipt fc11b1cb1d30); pinned to the default-branch head. LICENSE at pin da5997d6b3bc: NOASSERTION (repository: BSD-3-Clause); used with the author's permission, with attribution."
    }
   }
  ]
