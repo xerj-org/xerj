@@ -8,15 +8,15 @@
   {
    "repo": "website-build-skill",
    "url": "https://github.com/aunysillyme/website-build-skill",
-   "sha": "746b0093896eb0499eff92867da938346a1067ad",
-   "licence": "MIT (LICENSE file at pin 746b0093896e, GitHub licence API 2026-12-17)",
+   "sha": "b23c054e6efdb6355598eee9add81fcc34e4b54a",
+   "licence": "MIT (LICENSE file at pin b23c054e6efd, GitHub licence API 2026-12-27)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-10T18:37Z",
     "consent_receipt": "36969b7c4ae7",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-10T18:37Z (receipt 36969b7c4ae7); pinned to the default-branch head. LICENSE file at pin 746b0093896e detected as MIT by the GitHub licence API on 2026-12-17; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-10T18:37Z (receipt 36969b7c4ae7); pinned to the default-branch head. LICENSE file at pin b23c054e6efd detected as MIT by the GitHub licence API on 2026-12-27; used under that licence with attribution."
    }
   }
  ]
