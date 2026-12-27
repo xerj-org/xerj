@@ -2,8 +2,8 @@
  "corpus": "drjhonatan00--zenforms",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on C# queries this for how drJhonatan00/ZenForms implements it: Collection of individually implemented Windows Forms controls. It combines themed replacements for everyday WinForms widgets with experiment",
+ "shelf": "WEB",
+ "domain": "an agent working on dll, dll-plugin, library queries this for how drJhonatan00/ZenForms implements it: Collection of individually implemented Windows Forms controls. It combines themed replacements for everyday WinForms widgets with experiment",
  "repos": [
   {
    "repo": "ZenForms",

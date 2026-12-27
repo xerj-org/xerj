@@ -8,15 +8,15 @@
   {
    "repo": "strata",
    "url": "https://github.com/mexirica/strata",
-   "sha": "1b4ad1403ccd84bb23eef8fb40591610c050e698",
-   "licence": "MIT (LICENSE file at pin 1b4ad1403ccd, GitHub licence API 2026-12-16)",
+   "sha": "ca881b6aa88ec5217aa7a989b7f5eeeacf642077",
+   "licence": "MIT (LICENSE file at pin ca881b6aa88e, GitHub licence API 2026-12-27)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-13T10:07Z",
     "consent_receipt": "3bfc49f815dd",
-    "note": "Inclusion consented by the commit author by email at 2026-10-13T10:07Z (receipt 3bfc49f815dd); selected commit 1b4ad1403ccd: \"Add cli entry point, docs and pipeline\". LICENSE file at pin 1b4ad1403ccd detected as MIT by the GitHub licence API on 2026-12-16; used under that licence with attribution. Pinned to head 1b4ad1403ccd (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-13T10:07Z (receipt 3bfc49f815dd); selected commit ca881b6aa88e: \"Add cli entry point, docs and pipeline\". LICENSE file at pin ca881b6aa88e detected as MIT by the GitHub licence API on 2026-12-27; used under that licence with attribution. Pinned to head ca881b6aa88e (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

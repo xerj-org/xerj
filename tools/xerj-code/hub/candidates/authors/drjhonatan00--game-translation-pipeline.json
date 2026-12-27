@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WRITE",
- "domain": "an agent working on Python queries this for how drJhonatan00/Game_Translation_Pipeline implements it: A high-performance, offline game translation framework built in Python. Powered by CTranslate2 (INT8 quantization) and Helsinki-NLP neural m",
+ "domain": "an agent working on game, game-translation, python queries this for how drJhonatan00/Game_Translation_Pipeline implements it: A high-performance, offline game translation framework built in Python. Powered by CTranslate2 (INT8 quantization) and Helsinki-NLP neural m",
  "repos": [
   {
    "repo": "Game_Translation_Pipeline",

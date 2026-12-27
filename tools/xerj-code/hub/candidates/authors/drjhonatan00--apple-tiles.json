@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Rust queries this for how drJhonatan00/Apple-Tiles implements it: A recreation of the classic **Bad Apple!!** effect rendered as an animated mosaic of apples, using multiple synchronised Win32 windows",
+ "domain": "an agent working on badapple, funny, windows queries this for how drJhonatan00/Apple-Tiles implements it: A recreation of the classic **Bad Apple!!** effect rendered as an animated mosaic of apples, using multiple synchronised Win32 windows",
  "repos": [
   {
    "repo": "Apple-Tiles",
