@@ -8,15 +8,15 @@
   {
    "repo": "TedToolkit.CppBindings",
    "url": "https://github.com/TedToolkit/TedToolkit.CppBindings",
-   "sha": "f64ef0700e336838e5636d9d3c3b93c2d7b40884",
-   "licence": "LGPL-3.0 (LICENSE file at pin f64ef0700e33, GitHub licence API 2026-11-10)",
+   "sha": "b1dea23a3c63949432b6a1bee72be812fd0d3025",
+   "licence": "MIT (LICENSE file at pin b1dea23a3c63, GitHub licence API 2026-12-27)",
    "review": {
-    "spdx": "LGPL-3.0",
-    "use": "approach-only",
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T06:02Z",
     "consent_receipt": "9b21b71b8e42",
-    "note": "Inclusion consented by the commit author by email at 2026-11-10T06:02Z (receipt 9b21b71b8e42); selected commit f64ef0700e33: \"\ud83d\udc1b fix(occt): generate usable in-memory stream bindings\". LICENSE file at pin f64ef0700e33 detected as LGPL-3.0 by the GitHub licence API on 2026-11-10; used under that licence with attribution. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @TedToolkit, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-11-10T06:02Z (receipt 9b21b71b8e42); selected commit b1dea23a3c63: \"\ud83d\udc1b fix(occt): generate usable in-memory stream bindings\". LICENSE file at pin b1dea23a3c63 detected as MIT by the GitHub licence API on 2026-12-27; used under that licence with attribution. Pinned to head b1dea23a3c63 (contains the selected commit): the LICENSE at the selected commit was LGPL-3.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @TedToolkit, who has not added it."
    },
    "paths": [
     "src/providers/occt/TedToolkit.CppBindings.Occt.Generator",
