@@ -8,15 +8,15 @@
   {
    "repo": "open-ampp",
    "url": "https://github.com/Jmzp/open-ampp",
-   "sha": "c6547e14b6600e507bd8c01db8b27d9b7639209c",
-   "licence": "MIT (LICENSE file at pin c6547e14b660, GitHub licence API 2026-12-27)",
+   "sha": "6c752586b768bc2a6530c1bb0deefd0fea198e19",
+   "licence": "MIT (LICENSE file at pin 6c752586b768, GitHub licence API 2026-12-27)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-24T00:43Z",
     "consent_receipt": "c5f9bc676a68",
-    "note": "Inclusion consented by the commit author by email at 2026-10-24T00:43Z (receipt c5f9bc676a68); selected commit c6547e14b660: \"Tests: cover the service supervisor, the CLI and the remaining core m\u2026\". LICENSE file at pin c6547e14b660 detected as MIT by the GitHub licence API on 2026-12-27; used under that licence with attribution. Pinned to head c6547e14b660 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-24T00:43Z (receipt c5f9bc676a68); selected commit 6c752586b768: \"Tests: cover the service supervisor, the CLI and the remaining core m\u2026\". LICENSE file at pin 6c752586b768 detected as MIT by the GitHub licence API on 2026-12-27; used under that licence with attribution. Pinned to head 6c752586b768 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

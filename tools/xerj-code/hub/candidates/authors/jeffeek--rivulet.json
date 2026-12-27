@@ -2,8 +2,8 @@
  "corpus": "jeffeek--rivulet",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on C# queries this for how Jeffeek/Rivulet implements it: Safe, async-first parallel operators with bounded concurrency, retries, and backpressure for I/O-heavy workloads (selected work: tests, src/Rivulet.Csv, samples)",
+ "shelf": "DB",
+ "domain": "an agent working on async, backpressure, batching queries this for how Jeffeek/Rivulet implements it: Safe, async-first parallel operators with bounded concurrency, retries, and backpressure for I/O-heavy workloads (selected work: tests, src/Rivulet.Csv, samples)",
  "repos": [
   {
    "repo": "Rivulet",

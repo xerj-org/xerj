@@ -2,8 +2,8 @@
  "corpus": "nawww83--allpass",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on C++ queries this for how nawww83/AllPass implements it: Password manager (selected work: AppCore, packaging, the project root)",
+ "shelf": "SEC",
+ "domain": "an agent working on cpp20, password-generator, password-manager queries this for how nawww83/AllPass implements it: Password manager (selected work: AppCore, packaging, the project root)",
  "repos": [
   {
    "repo": "AllPass",

@@ -8,15 +8,15 @@
   {
    "repo": "GoProxy",
    "url": "https://github.com/Tuhin-SnapD/GoProxy",
-   "sha": "88310a37840802c5046fc319931fcfc54d4a7f39",
-   "licence": "MIT (LICENSE file at pin 88310a378408, GitHub licence API 2026-12-26)",
+   "sha": "3bd42b244f5e86c7d42d278c3f5fd6ab2f813861",
+   "licence": "MIT (LICENSE file at pin 3bd42b244f5e, GitHub licence API 2026-12-27)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T18:29Z",
     "consent_receipt": "6655ef720c0f",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:29Z (receipt 6655ef720c0f); pinned to the default-branch head. LICENSE file at pin 88310a378408 detected as MIT by the GitHub licence API on 2026-12-26; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:29Z (receipt 6655ef720c0f); pinned to the default-branch head. LICENSE file at pin 3bd42b244f5e detected as MIT by the GitHub licence API on 2026-12-27; used under that licence with attribution."
    }
   }
  ]
