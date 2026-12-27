@@ -2,8 +2,8 @@
  "corpus": "pl-play--power-loop",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how PL-play/power-loop implements it: PL-play/power-loop (Python) (selected work: tests, power_loop)",
+ "shelf": "AI",
+ "domain": "an agent working on agent-kernel, ai-agents, durable-execution queries this for how PL-play/power-loop implements it: Embeddable, SQL-backed durable execution kernel for AI agents in Python \u2014 6 tables (SQLite / PostgreSQL 16 / MySQL 8.4), owner_epoch lease f (selected work: tests, power_loop)",
  "repos": [
   {
    "repo": "power-loop",

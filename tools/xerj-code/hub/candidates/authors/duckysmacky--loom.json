@@ -2,8 +2,8 @@
  "corpus": "duckysmacky--loom",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Rust queries this for how duckysmacky/loom implements it: A flexible self-hosted manager for everything you're building, studying, and dreaming up (selected work: frontend, backend)",
+ "shelf": "AI",
+ "domain": "an agent working on agent-skills, antigravity-plugin, claude-code-plugin queries this for how duckysmacky/loom implements it: A flexible self-hosted manager for everything you're building, studying, and dreaming up (selected work: frontend, backend)",
  "repos": [
   {
    "repo": "loom",

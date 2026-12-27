@@ -8,15 +8,15 @@
   {
    "repo": "opencode-mobile",
    "url": "https://github.com/mistqkw/opencode-mobile",
-   "sha": "ed379ad535167e19faa3387aa3f560b31c8a1af5",
-   "licence": "GPL-3.0 (LICENSE file at pin ed379ad53516, GitHub licence API 2026-12-27)",
+   "sha": "563dbd267d01fc5720ab3786db1f4c0503deb156",
+   "licence": "GPL-3.0 (LICENSE file at pin 563dbd267d01, GitHub licence API 2026-12-27)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-01T00:13Z",
     "consent_receipt": "e79e11d91c76",
-    "note": "Inclusion consented by the commit author by email at 2026-11-01T00:13Z (receipt e79e11d91c76); selected commit ed379ad53516: \"Editions (Claude / OpenCode Terminal / OpenCode Desktop), wordmark ea\u2026\". LICENSE file at pin ed379ad53516 detected as GPL-3.0 by the GitHub licence API on 2026-12-27; used under that licence with attribution. Pinned to head ed379ad53516 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-01T00:13Z (receipt e79e11d91c76); selected commit 563dbd267d01: \"Editions (Claude / OpenCode Terminal / OpenCode Desktop), wordmark ea\u2026\". LICENSE file at pin 563dbd267d01 detected as GPL-3.0 by the GitHub licence API on 2026-12-27; used under that licence with attribution. Pinned to head 563dbd267d01 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

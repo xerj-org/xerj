@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on Python queries this for how aldanedev-create/teloce-py implements it: Python-native Teloce .vel compiler for Flask, FastAPI, Django, Flaxon, and other Python web frameworks (selected work: scripts, tests, the project root)",
+ "domain": "an agent working on complier, django, easy queries this for how aldanedev-create/teloce-py implements it: Python-native Teloce .vel compiler for Flask, FastAPI, Django, Flaxon, and other Python web frameworks (selected work: scripts, tests, the project root)",
  "repos": [
   {
    "repo": "teloce-py",
