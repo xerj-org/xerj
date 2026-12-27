@@ -2,8 +2,8 @@
  "corpus": "mmalmi--nostr-vpn",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on agent-skills, ai-agents, mesh-network queries this for how mmalmi/nostr-vpn implements it: Private mesh VPN for humans and agents. Local keys, signed enrollment, no provider account. Native apps and CLI (selected work: crates/nostr-vpn-cli, crates/nostr-vpn-core)",
+ "shelf": "NET",
+ "domain": "an agent working on agent-skills, ai-agents, mesh-network queries this for how mmalmi/nostr-vpn implements it: Open-source Tailscale alternative and private mesh VPN for humans and agents. Local keys, signed enrollment, no provider account or control  (selected work: crates/nostr-vpn-cli, crates/nostr-vpn-core)",
  "repos": [
   {
    "repo": "nostr-vpn",
