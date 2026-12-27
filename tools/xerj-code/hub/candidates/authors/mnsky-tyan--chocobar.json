@@ -2,8 +2,8 @@
  "corpus": "mnsky-tyan--chocobar",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on C queries this for how mnsky-tyan/chocobar implements it: Slim acrylic Windows status bar with cross-CLI token usage tracking (selected work: native, scripts)",
+ "shelf": "AI",
+ "domain": "an agent working on cross-platform, linux, macos queries this for how mnsky-tyan/chocobar implements it: Lightweight floating status bar for Windows, Linux, and macOS with AI token tracking and quota rings (selected work: native, scripts)",
  "repos": [
   {
    "repo": "chocobar",
