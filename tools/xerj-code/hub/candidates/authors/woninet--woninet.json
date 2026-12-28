@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on network-monitoring, networking, networking-in-python queries this for how woninet/woninet implements it: A local network monitoring system that detects network hosts, tracks their availability, and measures latency, packet loss, and jitter. It c (selected work: woninet)",
+ "domain": "an agent working on network-monitoring, networking, networking-in-python queries this for how woninet/woninet implements it: A local network monitoring tool that discovers hosts, tracks availability, and monitors network performance (selected work: woninet)",
  "repos": [
   {
    "repo": "woninet",

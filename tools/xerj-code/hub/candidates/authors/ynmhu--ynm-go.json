@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Go queries this for how ynmhu/YnM-Go implements it: YnM-Go: Modular, Go-based IRC bot with plugins, automation, external service integrations, API access, webhooks, and a web-based interface.  (selected work: YnMPlugins, YnMModuls, YnMAdmin)",
+ "domain": "an agent working on automation, bot, chatbot queries this for how ynmhu/YnM-Go implements it: Modern modular IRC bot in Go \u2014 multi-network slave bots, web panel, REST API, Jellyfin, Discord, Telegram, WhatsApp bridges, Docker, HU/RO/E (selected work: YnMPlugins, YnMModuls, YnMAdmin)",
  "repos": [
   {
    "repo": "YnM-Go",
