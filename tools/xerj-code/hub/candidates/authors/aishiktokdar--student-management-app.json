@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how AishikTokdar/Student-Management-App implements it: Student Management Web App for managing student data using AWS DynamoDB. It supports CRUD operations (Create, Read, Update, Delete) via a RE",
+ "domain": "an agent working on aws, dynamodb, express queries this for how AishikTokdar/Student-Management-App implements it: A student records app with a Node.js and Express REST API. Create, retrieve, edit and delete records in Amazon DynamoDB, with AWS IAM contro",
  "repos": [
   {
    "repo": "Student-Management-App",

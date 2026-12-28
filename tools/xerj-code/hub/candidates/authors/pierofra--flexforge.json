@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on animation, blender, blender-addon queries this for how PieroFra/FlexForge implements it: FlexForge (Alpha) - Pose-driven anatomical muscles, corrective shape keys, skin bounce, and weight tools for Blender 4.2-5.3",
+ "domain": "an agent working on animation, blender, blender-addon queries this for how PieroFra/FlexForge implements it: FlexForge - Pose-driven anatomical muscles, corrective shape keys, skin bounce, and weight tools for Blender 4.2-5.3",
  "repos": [
   {
    "repo": "FlexForge",

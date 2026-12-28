@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on audio-filtering, audio-processing, signal-processing queries this for how AishikTokdar/Audio-Signal-Processing-and-Filtering-using-MATLAB implements it: The Audio Signal Processing and Filtering project demonstrates the implementation and effects of a range of filters, including low-pass, hig",
+ "domain": "an agent working on audio-filtering, audio-processing, signal-processing queries this for how AishikTokdar/Audio-Signal-Processing-and-Filtering-using-MATLAB implements it: MATLAB experiments with synthesized signals and noisy audio recordings. Compare low-pass, high-pass, band-pass, band-stop, peak and notch fi",
  "repos": [
   {
    "repo": "Audio-Signal-Processing-and-Filtering-using-MATLAB",

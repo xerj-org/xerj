@@ -2,8 +2,8 @@
  "corpus": "aishiktokdar--taxi-fare-prediction",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on R queries this for how AishikTokdar/Taxi-Fare-Prediction implements it: AishikTokdar/Taxi-Fare-Prediction (R)",
+ "shelf": "AI",
+ "domain": "an agent working on data-analysis, fare-prediction, r queries this for how AishikTokdar/Taxi-Fare-Prediction implements it: An R study of taxi fares, distance, tips and surge pricing. Includes data cleaning, exploratory plots, hypothesis tests and multiple regress",
  "repos": [
   {
    "repo": "Taxi-Fare-Prediction",

@@ -2,8 +2,8 @@
  "corpus": "aishiktokdar--documentrag",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on Python queries this for how AishikTokdar/DocumentRAG implements it: DocumentRAG is a state-of-the-art, open-source Retrieval-Augmented Generation (RAG) platform designed for multi-document indexing, intellige",
+ "shelf": "DB",
+ "domain": "an agent working on faiss, pdf, python queries this for how AishikTokdar/DocumentRAG implements it: Ask questions across up to five PDFs and open the source pages behind each answer. FastAPI combines FAISS vector search with BM25 keyword re",
  "repos": [
   {
    "repo": "DocumentRAG",

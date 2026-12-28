@@ -2,8 +2,8 @@
  "corpus": "aishiktokdar--hybrid-quantum-optical-key-generation",
  "cloned_at": null,
  "status": "draft",
- "shelf": "SEC",
- "domain": "an agent working on Python queries this for how AishikTokdar/Hybrid-Quantum-Optical-Key-Generation implements it: A research implementation combining Quantum Key Distribution (BB84 protocol via Qiskit) with Optical Physical Layer Key Generation (PLKG) to",
+ "shelf": "API",
+ "domain": "an agent working on optical-communications, python, qiskit queries this for how AishikTokdar/Hybrid-Quantum-Optical-Key-Generation implements it: Simulates two approaches to key generation over optical fiber. The Python project pairs a Qiskit model of decoy-state BB84 with an optical p",
  "repos": [
   {
    "repo": "Hybrid-Quantum-Optical-Key-Generation",

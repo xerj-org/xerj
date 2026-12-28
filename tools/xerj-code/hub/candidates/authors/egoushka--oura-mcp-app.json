@@ -8,15 +8,15 @@
   {
    "repo": "oura-mcp-app",
    "url": "https://github.com/Egoushka/oura-mcp-app",
-   "sha": "3fc87bb102d7829aed6e6c4b745485335ff6ed2b",
-   "licence": "Apache-2.0 (LICENSE file at pin 3fc87bb102d7, GitHub licence API 2026-12-28)",
+   "sha": "1a877354c3209f9da7958064cc2b485b7c4e4c6b",
+   "licence": "Apache-2.0 (LICENSE file at pin 1a877354c320, GitHub licence API 2026-12-28)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T15:00Z",
     "consent_receipt": "1cada3200381",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 1cada3200381); pinned to the default-branch head. LICENSE file at pin 3fc87bb102d7 detected as Apache-2.0 by the GitHub licence API on 2026-12-28; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 1cada3200381); pinned to the default-branch head. LICENSE file at pin 1a877354c320 detected as Apache-2.0 by the GitHub licence API on 2026-12-28; used under that licence with attribution."
    }
   }
  ]

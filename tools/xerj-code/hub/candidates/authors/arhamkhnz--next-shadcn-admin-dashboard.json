@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on admin-dashboard, shadcn-admin, nextjs-admin queries this for how arhamkhnz/next-shadcn-admin-dashboard implements it: Modern Admin Dashboard Template built with Shadcn UI and Next.js 16 (selected work: src/app, src/navigation)",
+ "domain": "an agent working on admin-dashboard, shadcn-admin, nextjs-admin queries this for how arhamkhnz/next-shadcn-admin-dashboard implements it: A free, open-source admin dashboard template built with Next.js, shadcn/ui, Radix UI, Tailwind CSS, and TypeScript. Customizable themes, fon (selected work: src/app, src/navigation)",
  "repos": [
   {
    "repo": "next-shadcn-admin-dashboard",

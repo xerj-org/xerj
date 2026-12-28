@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, api-gateway, authentication queries this for how dickyj-grc/Amoeba implements it: Let AI build and deploy your internal apps, safely. One binary, no Kubernetes, idle apps cost nothing (selected work: src/apps, web, src/lifecycle)",
+ "domain": "an agent working on ai, api-gateway, authentication queries this for how dickyj-grc/Amoeba implements it: One safe door between AI and your company's skills, APIs, data and apps. One binary, no Kubernetes, idle apps cost nothing (selected work: src/apps, web, src/lifecycle)",
  "repos": [
   {
    "repo": "Amoeba",

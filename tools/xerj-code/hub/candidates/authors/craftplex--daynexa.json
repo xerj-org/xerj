@@ -1,9 +1,9 @@
 {
- "corpus": "craftplex--deynexa",
+ "corpus": "craftplex--daynexa",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Kotlin queries this for how craftplex/Deynexa implements it: Daynexa \u2014 Build Better Days (selected work: android, the project root)",
+ "domain": "an agent working on Kotlin queries this for how craftplex/Daynexa implements it: Daynexa \u2014 Build Better Days (selected work: android, the project root)",
  "repos": [
   {
    "repo": "Deynexa",

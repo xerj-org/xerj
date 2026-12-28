@@ -2,8 +2,8 @@
  "corpus": "karnauhov--revelation",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on bible-study, religion queries this for how karnauhov/Revelation implements it: Revelation Study app (selected work: test, lib/l10n, integration_test)",
+ "shelf": "WEB",
+ "domain": "an agent working on bible-study, religion queries this for how karnauhov/Revelation implements it: Open-source Flutter study app for the Book of Revelation with primary-source manuscripts, Greek interlinear reading, and Old Testament cross (selected work: test, lib/l10n, integration_test)",
  "repos": [
   {
    "repo": "Revelation",

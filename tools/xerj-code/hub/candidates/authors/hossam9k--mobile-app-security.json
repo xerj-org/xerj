@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on android, application-security, book queries this for how hossam9k/mobile-app-security implements it: A verified study book on Android, iOS and Kotlin Multiplatform application security. 300+ pages, OWASP-aligned, with its own audit log",
+ "domain": "an agent working on android, application-security, book queries this for how hossam9k/mobile-app-security implements it: Free, verified study book on mobile app security: Android, iOS, Kotlin Multiplatform, React Native, Flutter, and point of sale. 450 pages, O",
  "repos": [
   {
    "repo": "mobile-app-security",
    "url": "https://github.com/hossam9k/mobile-app-security",
-   "sha": "bf4d2a8183304508266a632928870b89ac563c79",
-   "licence": "author's permission (LICENSE at pin bf4d2a818330: NOASSERTION; repository: NOASSERTION)",
+   "sha": "c150099d07b99aaaccb05c70f27f97310c21ca84",
+   "licence": "author's permission (LICENSE at pin c150099d07b9: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T10:22Z",
     "consent_receipt": "bc6e3e11bbd3",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T10:22Z (receipt bc6e3e11bbd3); pinned to the default-branch head. LICENSE at pin bf4d2a818330: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T10:22Z (receipt bc6e3e11bbd3); pinned to the default-branch head. LICENSE at pin c150099d07b9: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

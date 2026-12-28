@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Jupyter Notebook queries this for how AishikTokdar/Abstractive-Text-Summarizer implements it: Transformer-based abstractive text summarizer fine-tuned on CNN/DailyMail and XSUM datasets using BART, with pretrained models available on ",
+ "domain": "an agent working on bart, huggingface, nlp queries this for how AishikTokdar/Abstractive-Text-Summarizer implements it: Fine-tunes two BART models for abstractive news summarization. Compare multi-sentence summaries trained on CNN/DailyMail with the shorter st",
  "repos": [
   {
    "repo": "Abstractive-Text-Summarizer",

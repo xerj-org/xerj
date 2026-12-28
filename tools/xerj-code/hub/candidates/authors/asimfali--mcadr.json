@@ -2,8 +2,8 @@
  "corpus": "asimfali--mcadr",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on b-rep, cad, deterministic queries this for how asimfali/mcadr implements it: Datum \u2014 Design Automation Toolkit for Universal Modeling. Parallel-first, deterministic B-rep CAD kernel in Rust (selected work: crates/datum-view)",
+ "shelf": "AI",
+ "domain": "an agent working on b-rep, cad, deterministic queries this for how asimfali/mcadr implements it: MCADR \u2014 Multi-Core CAD in Rust. Parallel, deterministic parametric 3D CAD/CAM with sheet metal, bending, nesting, engineering drawings, and  (selected work: crates/datum-view)",
  "repos": [
   {
    "repo": "datum",

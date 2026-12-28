@@ -8,15 +8,15 @@
   {
    "repo": "spero",
    "url": "https://github.com/altikva/spero",
-   "sha": "a548f8b9e099c1d8356630026ce4826d283de498",
-   "licence": "Apache-2.0 (LICENSE file at pin a548f8b9e099, GitHub licence API 2026-12-27)",
+   "sha": "aca3169b8f4abc854d586b68c6716a7fec98c047",
+   "licence": "Apache-2.0 (LICENSE file at pin aca3169b8f4a, GitHub licence API 2026-12-28)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-08T13:55Z",
     "consent_receipt": "ec86454692f2",
-    "note": "Inclusion consented by the commit author by email at 2026-11-08T13:55Z (receipt ec86454692f2); selected commit a548f8b9e099: \"Reload the policy in a running spero watch (#46)\". LICENSE file at pin a548f8b9e099 detected as Apache-2.0 by the GitHub licence API on 2026-12-27; used under that licence with attribution. Pinned to head a548f8b9e099 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @altikva, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-11-08T13:55Z (receipt ec86454692f2); selected commit aca3169b8f4a: \"Reload the policy in a running spero watch (#46)\". LICENSE file at pin aca3169b8f4a detected as Apache-2.0 by the GitHub licence API on 2026-12-28; used under that licence with attribution. Pinned to head aca3169b8f4a (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @altikva, who has not added it."
    },
    "paths": [
     "src/spero",

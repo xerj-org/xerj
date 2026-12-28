@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "HEALTH",
- "domain": "an agent working on JavaScript queries this for how AishikTokdar/HealthCareAppointment_Unthinkable implements it: A comprehensive full-stack healthcare appointment and follow-up management platform built with separate portals for Patients, Doctors, and A",
+ "domain": "an agent working on appointment-scheduling, full-stack, healthcare queries this for how AishikTokdar/HealthCareAppointment_Unthinkable implements it: A healthcare appointment and follow-up app with React portals for patients, doctors and administrators. Patients book visits and submit symp",
  "repos": [
   {
    "repo": "HealthCareAppointment_Unthinkable",

@@ -1,9 +1,9 @@
 {
- "corpus": "ne-app-research--ll-m",
+ "corpus": "ne-app-research--ll-m2",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on lean4, proof-assistant, proof-writing queries this for how ne-app-research/ll-m implements it: Main-line Open-Access LL-M Model. (https://src.ne-app.eu) Designed for Formal Reasoning (selected work: private, lil, the project root)",
+ "domain": "an agent working on lean4, proof-assistant, proof-writing queries this for how ne-app-research/ll-m2 implements it: Main-line open-access LL-M2 Base Model. (https://src.ne-app.eu) Designed for Formal Reasoning (selected work: private, lil, the project root)",
  "repos": [
   {
    "repo": "little_learner",

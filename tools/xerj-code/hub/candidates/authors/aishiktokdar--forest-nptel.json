@@ -2,8 +2,8 @@
  "corpus": "aishiktokdar--forest-nptel",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how AishikTokdar/forest-nptel implements it: NPTEL Practice website for Wildlife Ecology",
+ "shelf": "WEB",
+ "domain": "an agent working on ecology, nextjs, nptel queries this for how AishikTokdar/forest-nptel implements it: Practice NPTEL wildlife ecology questions in timed Next.js quizzes. The app tracks progress and scores during each session and offers a resp",
  "repos": [
   {
    "repo": "forest-nptel",

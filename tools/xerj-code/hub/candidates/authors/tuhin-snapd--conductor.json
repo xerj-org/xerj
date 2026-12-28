@@ -1,0 +1,23 @@
+{
+ "corpus": "tuhin-snapd--conductor",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on adr, architecture, design-document queries this for how Tuhin-SnapD/conductor implements it: Design-stage multi-agent orchestration platform: architecture documents and ADRs, no implementation yet",
+ "repos": [
+  {
+   "repo": "conductor",
+   "url": "https://github.com/Tuhin-SnapD/conductor",
+   "sha": "d8a97ae42b5ec0dbb68cf154af05b892fc78ea03",
+   "licence": "author's permission (LICENSE at pin d8a97ae42b5e: NONE; repository: none)",
+   "review": {
+    "spdx": "NONE",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-28T15:49Z",
+    "consent_receipt": "8b8c1e52bcd4",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-28T15:49Z (receipt 8b8c1e52bcd4); pinned to the default-branch head. LICENSE at pin d8a97ae42b5e: NONE (repository: none); used with the author's permission, with attribution."
+   }
+  }
+ ]
+}

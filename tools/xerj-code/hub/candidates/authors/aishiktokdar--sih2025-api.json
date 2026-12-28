@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Python queries this for how AishikTokdar/SIH2025-API implements it: API for SIH Project",
+ "domain": "an agent working on agriculture, crop-recommendation, fastapi queries this for how AishikTokdar/SIH2025-API implements it: A FastAPI service that estimates crop yield and ranks crops using soil and weather inputs. Includes separate model endpoints, interactive AP",
  "repos": [
   {
    "repo": "SIH2025-API",

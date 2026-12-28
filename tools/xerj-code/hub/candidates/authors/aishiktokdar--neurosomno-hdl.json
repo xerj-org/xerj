@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Python queries this for how AishikTokdar/NeuroSomno-HDL implements it: Architected NeuroSomno-HDL, an edge-AI FPGA accelerator for EEG sleep apnea detection. Quantized a MATLAB 1D-CNN (99.62% acc) into 16-bit Q3",
+ "domain": "an agent working on eeg, fixed-point, fpga queries this for how AishikTokdar/NeuroSomno-HDL implements it: Experimental EEG classifier for sleep apnea with signed 16-bit fixed-point inference in Verilog. The testbench checks neuron outputs against",
  "repos": [
   {
    "repo": "NeuroSomno-HDL",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on crdt, knowledge-graph, local-first queries this for how sequico/server-noonien implements it: Shared agent memory with safe transactions: a serverless, conflict-free drop-in for the MCP memory knowledge graph across your machines, wit (selected work: test, src/graph, src/sync)",
+ "domain": "an agent working on crdt, knowledge-graph, local-first queries this for how sequico/server-noonien implements it: Shared agent memory with safe transactions: serverless, conflict-free MCP knowledge graph (selected work: test, src/graph, src/sync)",
  "repos": [
   {
    "repo": "server-noonien",

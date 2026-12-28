@@ -2,8 +2,8 @@
  "corpus": "li-rui-zhe--layoutsculpt",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how Li-Rui-Zhe/LayoutSculpt implements it: \u652f\u6301 Codex \u4e0e API \u63a5\u5165\u7684\u5f00\u6e90 AI \u7a7a\u95f4\u8bbe\u8ba1\u5de5\u4f5c\u53f0\uff0c\u6db5\u76d6\u6237\u578b\u8bc6\u522b\u3001\u4ea4\u4e92\u5f0f 3D \u7f16\u8f91\u3001\u5efa\u7b51\u6784\u4ef6\u4e0e\u706f\u5177\u3001\u5bb6\u5177\u4e0e\u5899\u5730\u9762 DIY\u3001\u7d20\u6750\u7ba1\u7406\u53ca GLB \u5bfc\u51fa\u3002 (selected work: frontend, scripts, backend)",
+ "shelf": "AI",
+ "domain": "an agent working on JavaScript queries this for how Li-Rui-Zhe/LayoutSculpt implements it: AI-powered home design, from floor plans to interactive 3D living spaces. \ud83c\udfe0 AI \u5bb6\u5c45\u8bbe\u8ba1\uff0c\u4ece\u4e00\u5f20\u6237\u578b\u56fe\u5230\u53ef\u4ea4\u4e92\u7684 3D \u5bb6\u5c45\u7a7a\u95f4\u3002 (selected work: frontend, scripts, backend)",
  "repos": [
   {
    "repo": "LayoutSculpt",
