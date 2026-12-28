@@ -8,15 +8,15 @@
   {
    "repo": "prometheus-dnssec-exporter",
    "url": "https://github.com/chrj/prometheus-dnssec-exporter",
-   "sha": "8f828418b3b5357ad3a73a51b685be9ea92bc694",
-   "licence": "MIT (LICENSE file at pin 8f828418b3b5, GitHub licence API 2026-12-14)",
+   "sha": "4b91535c534be1b6d0eaab848b8869ae37446b29",
+   "licence": "MIT (LICENSE file at pin 4b91535c534b, GitHub licence API 2026-12-28)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T22:51Z",
     "consent_receipt": "af40b83d02f2",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T22:51Z (receipt af40b83d02f2); pinned to the default-branch head. LICENSE file at pin 8f828418b3b5 detected as MIT by the GitHub licence API on 2026-12-14; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T22:51Z (receipt af40b83d02f2); pinned to the default-branch head. LICENSE file at pin 4b91535c534b detected as MIT by the GitHub licence API on 2026-12-28; used under that licence with attribution."
    }
   }
  ]
