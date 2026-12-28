@@ -2,8 +2,8 @@
  "corpus": "celer-brasil--celeros",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on C queries this for how Celer-Brasil/CelerOS implements it: CelerOS - lightweight GUI operating system and JavaScript app runtime for ESP32 (SmartDisplay 4-inch and CYD boards) (selected work: main, test, tools)",
+ "shelf": "API",
+ "domain": "an agent working on celeros, duktape, embedded queries this for how Celer-Brasil/CelerOS implements it: Open-source operating system for ESP32 boards, touchscreens and watches. Run JavaScript apps, install them from the Store and explore 3D on  (selected work: main, test, tools)",
  "repos": [
   {
    "repo": "CelerOS",

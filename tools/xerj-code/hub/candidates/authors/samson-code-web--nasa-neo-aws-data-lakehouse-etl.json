@@ -1,9 +1,9 @@
 {
- "corpus": "samson-code-web--etl",
+ "corpus": "samson-code-web--nasa-neo-aws-data-lakehouse-etl",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Python queries this for how samson-code-web/ETL implements it: samson-code-web/ETL (Python) (selected work: the project root)",
+ "domain": "an agent working on Python queries this for how samson-code-web/nasa-neo-aws-data-lakehouse-etl implements it: samson-code-web/nasa-neo-aws-data-lakehouse-etl (Python) (selected work: the project root)",
  "repos": [
   {
    "repo": "ETL",
