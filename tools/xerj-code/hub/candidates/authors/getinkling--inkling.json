@@ -1,9 +1,9 @@
 {
- "corpus": "squidys-tools--inkling",
+ "corpus": "getinkling--inkling",
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on TypeScript queries this for how Squidys-Tools/inkling implements it: A private visual library for saving and rediscovering ideas (selected work: scripts, src)",
+ "domain": "an agent working on Rust queries this for how getinkling/inkling implements it: A private visual library for saving and rediscovering ideas (selected work: scripts, src)",
  "repos": [
   {
    "repo": "inkling",

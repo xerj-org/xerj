@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on dummy-data, liferay, debugging-tool queries this for how yasuflatland-lf/liferay-dummy-factory implements it: \ud83c\udfed Generate realistic dummy data for Liferay DXP (selected work: modules/liferay-dummy-factory, integration-test)",
+ "domain": "an agent working on dummy-data, liferay, debugging-tool queries this for how yasuflatland-lf/liferay-dummy-factory implements it: \ud83c\udfed Generate realistic test data for Liferay DXP \u2014 users, sites, web content, documents and more \u2014 from a Control Panel app, JSON workflows or (selected work: modules/liferay-dummy-factory, integration-test)",
  "repos": [
   {
    "repo": "liferay-dummy-factory",
