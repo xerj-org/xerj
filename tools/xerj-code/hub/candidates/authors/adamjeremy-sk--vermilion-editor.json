@@ -2,8 +2,8 @@
  "corpus": "adamjeremy-sk--vermilion-editor",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on code-editor, cpp17, desktop-app queries this for how adamjeremy-sk/Vermilion-Editor implements it: Vermilion is what happens when someone gets sufficiently annoyed with modern text-editor interfaces, knows exactly what they would rather us (selected work: tests, src/core, src/ui)",
+ "shelf": "API",
+ "domain": "an agent working on atomic, code, compare queries this for how adamjeremy-sk/Vermilion-Editor implements it: Vermilion is what happens when someone gets sufficiently annoyed with modern text-editor interfaces, knows exactly what they would rather us (selected work: tests, src/core, src/ui)",
  "repos": [
   {
    "repo": "Vermilion-Editor",

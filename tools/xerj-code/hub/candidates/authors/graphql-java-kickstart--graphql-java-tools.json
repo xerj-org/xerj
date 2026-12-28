@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on graphql, graphql-java, java queries this for how graphql-java-kickstart/graphql-java-tools implements it: A schema-first tool for graphql-java inspired by graphql-tools for JS (selected work: src/main, src/test)",
+ "domain": "an agent working on graphql, graphql-java, java queries this for how graphql-java-kickstart/graphql-java-tools implements it: A schema-first tool for graphql-java (selected work: src/main, src/test)",
  "repos": [
   {
    "repo": "graphql-java-tools",

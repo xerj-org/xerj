@@ -2,21 +2,21 @@
  "corpus": "tuhin-snapd--groundline",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on adr, architecture, design-document queries this for how Tuhin-SnapD/groundline implements it: Design-stage enterprise RAG and knowledge platform: architecture documents and ADRs, no implementation yet",
+ "shelf": "SEC",
+ "domain": "an agent working on adr, architecture, design-document queries this for how Tuhin-SnapD/groundline implements it: Multi-tenant enterprise RAG platform. Platform layer built: FastAPI control plane, JWT and argon2 auth, RBAC, audit log, PostgreSQL FORCE RL",
  "repos": [
   {
    "repo": "groundline",
    "url": "https://github.com/Tuhin-SnapD/groundline",
-   "sha": "e7ee164057f05200c432b947c61a5a57432644a5",
-   "licence": "author's permission (LICENSE at pin e7ee164057f0: NOASSERTION; repository: NOASSERTION)",
+   "sha": "e39b510b6bc16afcf7bf99c458da840ae081ff25",
+   "licence": "author's permission (LICENSE at pin e39b510b6bc1: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-28T15:49Z",
     "consent_receipt": "2694a81419f8",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-28T15:49Z (receipt 2694a81419f8); pinned to the default-branch head. LICENSE at pin e7ee164057f0: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-28T15:49Z (receipt 2694a81419f8); pinned to the default-branch head. LICENSE at pin e39b510b6bc1: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

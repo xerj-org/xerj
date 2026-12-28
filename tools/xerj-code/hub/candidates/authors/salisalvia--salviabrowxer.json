@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on Kotlin queries this for how SaliSalvia/SalviaBrowxer implements it: Android pro Browser (selected work: app/src, scripts, app)",
+ "domain": "an agent working on android, browser, downloader queries this for how SaliSalvia/SalviaBrowxer implements it: Fast native Android browser (Kotlin/Compose) with a media-sniffing engine, HLS/DASH downloader and privacy tools (selected work: app/src, scripts, app)",
  "repos": [
   {
    "repo": "SalviaBrowxer",
    "url": "https://github.com/SaliSalvia/SalviaBrowxer",
-   "sha": "01591670eb3387d96a5d95e8c4621d3f36b2420b",
-   "licence": "author's permission (LICENSE at pin 01591670eb33: GPL-3.0; repository: none)",
+   "sha": "55553132a80414cb9d1dc25e5d61b85023637dae",
+   "licence": "MIT (LICENSE file at pin 55553132a804, GitHub licence API 2026-12-28)",
    "review": {
-    "spdx": "GPL-3.0",
+    "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-14T12:04Z",
     "consent_receipt": "b7cefc522a63",
-    "note": "Inclusion consented by the commit author by email at 2026-10-14T12:04Z (receipt b7cefc522a63); selected commit 01591670eb33: \"feat: wire session, source-attributed detection, recording and the do\u2026\". LICENSE at pin 01591670eb33: GPL-3.0 (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-14T12:04Z (receipt b7cefc522a63); selected commit 55553132a804: \"feat: wire session, source-attributed detection, recording and the do\u2026\". LICENSE file at pin 55553132a804 detected as MIT by the GitHub licence API on 2026-12-28; used under that licence with attribution. Pinned to head 55553132a804 (contains the selected commit): the LICENSE at the selected commit was GPL-3.0."
    }
   }
  ]

@@ -1,9 +1,9 @@
 {
- "corpus": "blvckpanda--energy-data-dashboard",
+ "corpus": "blvckpanda--almanac",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Python queries this for how Blvckpanda/energy-data-dashboard implements it: Python script to ingest, clean and analyze operational data from CSV datasets, generating summary statistics and trend reports exported to E (selected work: the project root, tests)",
+ "domain": "an agent working on Python queries this for how Blvckpanda/Almanac implements it: Python script to ingest, clean and analyze operational data from CSV datasets, generating summary statistics and trend reports exported to E (selected work: the project root, tests)",
  "repos": [
   {
    "repo": "energy-data-dashboard",
