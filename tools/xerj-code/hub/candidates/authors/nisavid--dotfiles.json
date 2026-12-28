@@ -8,15 +8,15 @@
   {
    "repo": "dotfiles",
    "url": "https://github.com/nisavid/dotfiles",
-   "sha": "7a71bee12b636fdea972be094c9cea770a9a406f",
-   "licence": "Unlicense (LICENSE file at pin 7a71bee12b63, GitHub licence API 2026-12-28)",
+   "sha": "060f558f3c0a04a3de26dd236f1ee7100ec14476",
+   "licence": "Unlicense (LICENSE file at pin 060f558f3c0a, GitHub licence API 2026-12-28)",
    "review": {
     "spdx": "Unlicense",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-06T21:16Z",
     "consent_receipt": "27d25159a2c2",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T21:16Z (receipt 27d25159a2c2); pinned to the default-branch head. LICENSE file at pin 7a71bee12b63 detected as Unlicense by the GitHub licence API on 2026-12-28; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T21:16Z (receipt 27d25159a2c2); pinned to the default-branch head. LICENSE file at pin 060f558f3c0a detected as Unlicense by the GitHub licence API on 2026-12-28; used under that licence with attribution."
    }
   }
  ]

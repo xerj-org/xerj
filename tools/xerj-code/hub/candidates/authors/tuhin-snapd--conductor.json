@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on adr, architecture, design-document queries this for how Tuhin-SnapD/conductor implements it: Design-stage multi-agent orchestration platform: architecture documents and ADRs, no implementation yet",
+ "domain": "an agent working on adr, architecture, design-document queries this for how Tuhin-SnapD/conductor implements it: Multi-agent orchestration control plane: durable checkpoints, policy and LLM gateways, hash-bound human approvals, memory and trace store. M",
  "repos": [
   {
    "repo": "conductor",
