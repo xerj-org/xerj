@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on automation, claude-code, codex queries this for how babo-jeonguk/paseo-usage-auto-resume implements it: Paseo plugin to automatically resume Claude and Codex after usage limits reset, with configurable provider IDs (selected work: server, client, shared)",
+ "domain": "an agent working on automation, claude-code, codex queries this for how babo-jeonguk/paseo-usage-auto-resume implements it: Automatically resume Codex, Claude Code, Antigravity, and OpenCode agents in Paseo when usage limits reset (selected work: server, client, shared)",
  "repos": [
   {
    "repo": "paseo-usage-auto-resume",

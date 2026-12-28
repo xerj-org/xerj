@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on action-server, behaviortree-cpp, can-bus queries this for how Quchaosheng/embodied-agent-runtime implements it: ROS 2 task runtime where cancel and device-ACK are non-bypassable: CAN send success and device confirmation are separate states. 11 packages (selected work: ros2_ws, scripts)",
+ "domain": "an agent working on action-server, behaviortree-cpp, can-bus queries this for how Quchaosheng/embodied-agent-runtime implements it: ROS 2 task runtime with fixed reviewable workflows, BehaviorTree.CPP orchestration, SocketCAN device bridge, runtime diagnostics, and SQLite (selected work: ros2_ws, scripts)",
  "repos": [
   {
    "repo": "embodied-agent-runtime",
