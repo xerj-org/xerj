@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Jupyter Notebook queries this for how AishikTokdar/Speech-Emotion-Recognition-DL implements it: This is a Speech Emotion Recognition system that classifies emotions from speech samples using deep learning models. The project uses four d",
+ "domain": "an agent working on audio-classification, cnn, deep-learning queries this for how AishikTokdar/Speech-Emotion-Recognition-DL implements it: Compares convolutional, recurrent and combined neural networks for recognizing emotion in speech. Includes feature extraction and audio augm",
  "repos": [
   {
    "repo": "Speech-Emotion-Recognition-DL",

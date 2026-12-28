@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WRITE",
- "domain": "an agent working on Python queries this for how nosliwhtes/convert-anything-to-markdown implements it: Convert PDFs, Office files, OpenDocument files, images, and web pages to clean Markdown. Routes each format to the best extractor with autom (selected work: src/tests, src/convert_anything_md)",
+ "domain": "an agent working on Python queries this for how nosliwhtes/convert-anything-to-markdown implements it: Convert PDFs, Office files, OpenDocument files, images, and web pages to clean Markdown. Native Blood binary (v2.0), automatic fallback chai (selected work: src/tests, src/convert_anything_md)",
  "repos": [
   {
    "repo": "convert-anything-to-markdown",

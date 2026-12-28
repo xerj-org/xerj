@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on android-app, android-studio, gallery queries this for how TheTechnoLegacy/HoloGallery implements it: HoloGallery is a lightweight Gallery app for Android 4.0+ (selected work: app/src)",
+ "domain": "an agent working on android-app, android-studio, gallery queries this for how TheTechnoLegacy/HoloGallery implements it: HoloGallery is a lightweight Gallery app for Android 4.2+ (selected work: app/src)",
  "repos": [
   {
    "repo": "TechnoGallery",

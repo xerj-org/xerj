@@ -2,8 +2,8 @@
  "corpus": "aishiktokdar--researchpaperrag",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on Python queries this for how AishikTokdar/ResearchPaperRAG implements it: ResearchPaperRAG is an open-source Retrieval-Augmented Generation (RAG) platform designed for researchers, computer scientists, academics, a",
+ "shelf": "DB",
+ "domain": "an agent working on academic-search, citation-analysis, fastapi queries this for how AishikTokdar/ResearchPaperRAG implements it: Search six academic databases, compare papers and inspect the sources behind a research gap report. The FastAPI backend combines keyword and",
  "repos": [
   {
    "repo": "ResearchPaperRAG",

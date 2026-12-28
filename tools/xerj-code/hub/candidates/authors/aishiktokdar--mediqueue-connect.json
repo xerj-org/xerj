@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on chat-application, computer-networks, healthcare queries this for how AishikTokdar/MediQueue-Connect implements it: Socket-based healthcare appointment and consultation system using TCP for control flows and UDP for real-time doctor-patient chat, built as ",
+ "domain": "an agent working on computer-networks, healthcare, python queries this for how AishikTokdar/MediQueue-Connect implements it: A hospital queue simulator with doctor discovery, appointment booking and live consultations. TCP handles booking requests, UDP carries chat",
  "repos": [
   {
    "repo": "MediQueue-Connect",

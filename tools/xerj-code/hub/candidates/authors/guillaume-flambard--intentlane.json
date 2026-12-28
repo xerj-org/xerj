@@ -1,9 +1,9 @@
 {
- "corpus": "memolabs-dev--intentlane",
+ "corpus": "guillaume-flambard--intentlane",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on app-intents, apple-intelligence, codegen queries this for how memolabs-dev/intentlane implements it: Audit an iOS or macOS app's Siri and App Intents surface, then generate the native code (selected work: pilots)",
+ "domain": "an agent working on app-intents, apple-intelligence, codegen queries this for how guillaume-flambard/intentlane implements it: Audit an iOS or macOS app's Siri and App Intents surface, then generate the native code (selected work: pilots)",
  "repos": [
   {
    "repo": "intentlane",

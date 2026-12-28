@@ -2,8 +2,8 @@
  "corpus": "aishiktokdar--real-time-motor-health-monitoring-and-predictive-fault-detection",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on blynk, edge-ai, esp32 queries this for how AishikTokdar/Real-Time-Motor-Health-Monitoring-and-Predictive-Fault-Detection implements it: An ESP32-based Edge AI system for real-time electric motor health monitoring and predictive fault detection. Features local multi-sensor fus",
+ "shelf": "OPS",
+ "domain": "an agent working on blynk, edge-ai, esp32 queries this for how AishikTokdar/Real-Time-Motor-Health-Monitoring-and-Predictive-Fault-Detection implements it: An ESP32 bench prototype that classifies five motor states from vibration, current, temperature and shaft speed. An on-device decision tree ",
  "repos": [
   {
    "repo": "Real-Time-Motor-Health-Monitoring-and-Predictive-Fault-Detection",

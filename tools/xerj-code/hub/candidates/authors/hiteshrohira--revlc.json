@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on libvlc, macos, media-player queries this for how HiteshRohira/ReVLC implements it: A modern, lightweight media player built on libVLC, working toward full VLC feature parity. Rust + Tauri + Svelte (selected work: src-tauri, scripts, ui)",
+ "domain": "an agent working on libvlc, macos, media-player queries this for how HiteshRohira/ReVLC implements it: A modern, lightweight media player built on libVLC, with a cleaner, faster interface. Rust + Tauri + Svelte (selected work: src-tauri, scripts, ui)",
  "repos": [
   {
    "repo": "ReVLC",

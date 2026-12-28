@@ -2,8 +2,8 @@
  "corpus": "siralfry--retro-arcade-collection-phaser",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how sirAlfry/retro-arcade-collection-phaser implements it: sirAlfry/retro-arcade-collection-phaser (JavaScript) (selected work: src/scenes, src/ui, the project root)",
+ "shelf": "WEB",
+ "domain": "an agent working on JavaScript queries this for how sirAlfry/retro-arcade-collection-phaser implements it: 9 giochi arcade nel browser: JavaScript, Phaser 4, PWA offline (selected work: src/scenes, src/ui, the project root)",
  "repos": [
   {
    "repo": "retro-arcade-collection-phaser",

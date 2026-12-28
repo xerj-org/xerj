@@ -1,0 +1,23 @@
+{
+ "corpus": "tuhin-snapd--weft",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "DB",
+ "domain": "an agent working on analytics-engineering, data-engineering, duckdb queries this for how Tuhin-SnapD/weft implements it: A local ELT pipeline over trip data: typed idempotent loads into DuckDB, SQL models in dependency order, a quarantine layer that reconciles,",
+ "repos": [
+  {
+   "repo": "weft",
+   "url": "https://github.com/Tuhin-SnapD/weft",
+   "sha": "2ef398ce4ae24ebad7f93bf6918eb9ab57ec105d",
+   "licence": "MIT (LICENSE file at pin 2ef398ce4ae2, GitHub licence API 2026-12-28)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-28T15:49Z",
+    "consent_receipt": "4ab477c3c381",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-28T15:49Z (receipt 4ab477c3c381); pinned to the default-branch head. LICENSE file at pin 2ef398ce4ae2 detected as MIT by the GitHub licence API on 2026-12-28; used under that licence with attribution."
+   }
+  }
+ ]
+}

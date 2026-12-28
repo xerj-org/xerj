@@ -8,15 +8,15 @@
   {
    "repo": "Dagami-Agent-Proxy",
    "url": "https://github.com/j46871417-ui/Dagami-Agent-Proxy",
-   "sha": "1293cbbc3ea177d6df0137f444bc71c80be70be3",
-   "licence": "MIT (LICENSE file at pin 1293cbbc3ea1, GitHub licence API 2026-12-26)",
+   "sha": "46465e675e774fefd287fd329613c203b5ab1da4",
+   "licence": "MIT (LICENSE file at pin 46465e675e77, GitHub licence API 2026-12-28)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T10:57Z",
     "consent_receipt": "90b5b71a2be3",
-    "note": "Inclusion consented by the commit author by email at 2026-10-28T10:57Z (receipt 90b5b71a2be3); selected commit 1293cbbc3ea1: \"Clean sources while preserving the latest DNS release\". LICENSE file at pin 1293cbbc3ea1 detected as MIT by the GitHub licence API on 2026-12-26; used under that licence with attribution. Pinned to head 1293cbbc3ea1 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
+    "note": "Inclusion consented by the commit author by email at 2026-10-28T10:57Z (receipt 90b5b71a2be3); selected commit 46465e675e77: \"Clean sources while preserving the latest DNS release\". LICENSE file at pin 46465e675e77 detected as MIT by the GitHub licence API on 2026-12-28; used under that licence with attribution. Pinned to head 46465e675e77 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
    }
   }
  ]

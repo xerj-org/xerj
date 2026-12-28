@@ -1,0 +1,23 @@
+{
+ "corpus": "tuhin-snapd--modelmesh",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "OPS",
+ "domain": "an agent working on ai-infrastructure, control-plane, docker queries this for how Tuhin-SnapD/ModelMesh implements it: Early AI inference control plane: compose stack, observability wiring and CI in place; provider adapters and dashboard are planned",
+ "repos": [
+  {
+   "repo": "ModelMesh",
+   "url": "https://github.com/Tuhin-SnapD/ModelMesh",
+   "sha": "c339835850e6264628cc088b386ee240d85ab643",
+   "licence": "MIT (LICENSE file at pin c339835850e6, GitHub licence API 2026-12-28)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-28T15:49Z",
+    "consent_receipt": "71f0557f7a5b",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-28T15:49Z (receipt 71f0557f7a5b); pinned to the default-branch head. LICENSE file at pin c339835850e6 detected as MIT by the GitHub licence API on 2026-12-28; used under that licence with attribution."
+   }
+  }
+ ]
+}

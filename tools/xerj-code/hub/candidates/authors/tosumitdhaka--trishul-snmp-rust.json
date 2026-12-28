@@ -1,0 +1,23 @@
+{
+ "corpus": "tosumitdhaka--trishul-snmp-rust",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on cli, mib, network-monitoring queries this for how tosumitdhaka/trishul-snmp-rust implements it: Async Rust toolkit for SNMPv1, v2c and v3 monitoring. Poll devices, handle notifications, and resolve MIB names with a Tokio library, the ts",
+ "repos": [
+  {
+   "repo": "trishul-snmp-rust",
+   "url": "https://github.com/tosumitdhaka/trishul-snmp-rust",
+   "sha": "8c671e3ba2c4cf88f4e7fa454c52f89b9007861b",
+   "licence": "MIT (LICENSE file at pin 8c671e3ba2c4, GitHub licence API 2026-12-28)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-28T09:09Z",
+    "consent_receipt": "f28acd0c8922",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-28T09:09Z (receipt f28acd0c8922); pinned to the default-branch head. LICENSE file at pin 8c671e3ba2c4 detected as MIT by the GitHub licence API on 2026-12-28; used under that licence with attribution."
+   }
+  }
+ ]
+}

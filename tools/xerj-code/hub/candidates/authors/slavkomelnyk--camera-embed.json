@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how slavkomelnyk/camera-embed implements it: Capture, compress, and embed photos directly into Obsidian notes (selected work: the project root, src)",
+ "domain": "an agent working on camera, obsidian, obsidian-community queries this for how slavkomelnyk/camera-embed implements it: Capture, compress, and embed photos directly into Obsidian notes. https://community.obsidian.md/plugins/camera-embed (selected work: the project root, src)",
  "repos": [
   {
    "repo": "camera-embed",

@@ -1,0 +1,23 @@
+{
+ "corpus": "tosumitdhaka--trishul-smi-rust",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "NET",
+ "domain": "an agent working on asn1, compiler, linter queries this for how tosumitdhaka/trishul-smi-rust implements it: Compile SMIv1/SMIv2 MIBs into JSON for SNMP tools. Resolve imports and OIDs, validate files, and lint in CI with a Rust CLI, library, or Pyt",
+ "repos": [
+  {
+   "repo": "trishul-smi-rust",
+   "url": "https://github.com/tosumitdhaka/trishul-smi-rust",
+   "sha": "32671b812aadb45deb86126857a2f0c912639048",
+   "licence": "MIT (LICENSE file at pin 32671b812aad, GitHub licence API 2026-12-28)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-28T09:09Z",
+    "consent_receipt": "60d79bb6d55a",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-28T09:09Z (receipt 60d79bb6d55a); pinned to the default-branch head. LICENSE file at pin 32671b812aad detected as MIT by the GitHub licence API on 2026-12-28; used under that licence with attribution."
+   }
+  }
+ ]
+}

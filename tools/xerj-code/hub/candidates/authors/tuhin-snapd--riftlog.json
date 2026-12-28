@@ -1,0 +1,23 @@
+{
+ "corpus": "tuhin-snapd--riftlog",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "DB",
+ "domain": "an agent working on consensus, distributed-systems, event-log queries this for how Tuhin-SnapD/riftlog implements it: A replicated, partitioned event log in Go with a commit-offset protocol, plus a transactional key-value store. Verified with Maelstrom fault",
+ "repos": [
+  {
+   "repo": "riftlog",
+   "url": "https://github.com/Tuhin-SnapD/riftlog",
+   "sha": "c02b5b0e6cf404594acee911888ab2525dfd80db",
+   "licence": "MIT (LICENSE file at pin c02b5b0e6cf4, GitHub licence API 2026-12-28)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-28T15:49Z",
+    "consent_receipt": "d13c26134b36",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-28T15:49Z (receipt d13c26134b36); pinned to the default-branch head. LICENSE file at pin c02b5b0e6cf4 detected as MIT by the GitHub licence API on 2026-12-28; used under that licence with attribution."
+   }
+  }
+ ]
+}

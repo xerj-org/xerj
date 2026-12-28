@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "HEALTH",
- "domain": "an agent working on Python queries this for how AishikTokdar/RedactMed implements it: RedactMed is an enterprise-grade, AI-driven platform for detecting and redacting Protected Health Information (PHI) and Personally Identifia",
+ "domain": "an agent working on amazon-bedrock, aws, data-redaction queries this for how AishikTokdar/RedactMed implements it: Finds and masks identifying details in clinical notes with Amazon Bedrock. Users upload text files or batches to S3, and SQS queues the work",
  "repos": [
   {
    "repo": "RedactMed",

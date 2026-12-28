@@ -8,15 +8,15 @@
   {
    "repo": "LHDC-V5-Encoder",
    "url": "https://github.com/WillyBilly06/LHDC-V5-Encoder",
-   "sha": "3f9d1980fa9c57cdfb78792f9455a7dbac50edda",
-   "licence": "Apache-2.0 (LICENSE file at pin 3f9d1980fa9c, GitHub licence API 2026-10-31)",
+   "sha": "8e54afbf3ffd6cb3747607fa8ffc46c62987c7b6",
+   "licence": "Apache-2.0 (LICENSE file at pin 8e54afbf3ffd, GitHub licence API 2026-12-28)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-31T09:44Z",
     "consent_receipt": "e6ba2b01db74",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T09:44Z (receipt e6ba2b01db74); pinned to the default-branch head. LICENSE file at pin 3f9d1980fa9c detected as Apache-2.0 by the GitHub licence API on 2026-10-31; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T09:44Z (receipt e6ba2b01db74); pinned to the default-branch head. LICENSE file at pin 8e54afbf3ffd detected as Apache-2.0 by the GitHub licence API on 2026-12-28; used under that licence with attribution."
    }
   }
  ]

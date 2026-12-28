@@ -2,8 +2,8 @@
  "corpus": "aishiktokdar--12t-schmitt-trigger-sram",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how AishikTokdar/12T-Schmitt-Trigger-SRAM implements it: This repository contains the design, simulation, and physical verification of a 4Kb SRAM memory using a Novel Schmitt Trigger-Based 12T SRAM",
+ "shelf": "WEB",
+ "domain": "an agent working on cadence-virtuoso, cmos, memory-design queries this for how AishikTokdar/12T-Schmitt-Trigger-SRAM implements it: A 4 Kb SRAM in GPDK 90 nm CMOS, built from 12-transistor Schmitt-trigger cells arranged as 512 words of 8 bits. Explore the Cadence Virtuoso",
  "repos": [
   {
    "repo": "12T-Schmitt-Trigger-SRAM",

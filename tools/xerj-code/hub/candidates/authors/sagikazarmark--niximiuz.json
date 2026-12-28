@@ -8,15 +8,15 @@
   {
    "repo": "niximiuz",
    "url": "https://github.com/sagikazarmark/niximiuz",
-   "sha": "eaebba3ba3b701efbbbbd2a9181d02ccdcf53009",
-   "licence": "MIT (LICENSE file at pin eaebba3ba3b7, GitHub licence API 2026-12-28)",
+   "sha": "1f3e6be979b9934bd8ee5b3ef3e42991f419706d",
+   "licence": "MIT (LICENSE file at pin 1f3e6be979b9, GitHub licence API 2026-12-28)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-25T15:00Z",
     "consent_receipt": "1083d0411562",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T15:00Z (receipt 1083d0411562); pinned to the default-branch head. LICENSE file at pin eaebba3ba3b7 detected as MIT by the GitHub licence API on 2026-12-28; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T15:00Z (receipt 1083d0411562); pinned to the default-branch head. LICENSE file at pin 1f3e6be979b9 detected as MIT by the GitHub licence API on 2026-12-28; used under that licence with attribution."
    }
   }
  ]

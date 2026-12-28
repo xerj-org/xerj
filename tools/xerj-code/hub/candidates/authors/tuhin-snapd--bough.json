@@ -1,0 +1,23 @@
+{
+ "corpus": "tuhin-snapd--bough",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "DB",
+ "domain": "an agent working on btree, copy-on-write, crash-recovery queries this for how Tuhin-SnapD/bough implements it: An embedded key-value store in Go: copy-on-write B+tree, crash recovery, and a kill -9 test suite that proves it",
+ "repos": [
+  {
+   "repo": "bough",
+   "url": "https://github.com/Tuhin-SnapD/bough",
+   "sha": "bc5c06f14d148f0de7729113ff9c37bc8abc9378",
+   "licence": "MIT (LICENSE file at pin bc5c06f14d14, GitHub licence API 2026-12-28)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-28T15:49Z",
+    "consent_receipt": "b1db77316124",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-28T15:49Z (receipt b1db77316124); pinned to the default-branch head. LICENSE file at pin bc5c06f14d14 detected as MIT by the GitHub licence API on 2026-12-28; used under that licence with attribution."
+   }
+  }
+ ]
+}
