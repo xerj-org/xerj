@@ -1,9 +1,9 @@
 {
- "corpus": "gentoo888--victom-of-shofel",
+ "corpus": "puffy888--victom-of-shofel",
  "cloned_at": null,
  "status": "draft",
  "shelf": "SEC",
- "domain": "an agent working on Rust queries this for how gentoo888/victom-of-shofel implements it: A digital twin of the Jibo robot's hardware that's interacting with the ShofEL exploit (selected work: src, the project root)",
+ "domain": "an agent working on Rust queries this for how puffy888/victom-of-shofel implements it: A digital twin of the Jibo robot's hardware that's interacting with the ShofEL exploit (selected work: src, the project root)",
  "repos": [
   {
    "repo": "victom-of-shofel",

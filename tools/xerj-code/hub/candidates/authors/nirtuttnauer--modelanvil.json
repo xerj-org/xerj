@@ -8,15 +8,15 @@
   {
    "repo": "ModelAnvil",
    "url": "https://github.com/nirtuttnauer/ModelAnvil",
-   "sha": "d838e0626cd235c08d9b6dde704de05d27aa352c",
-   "licence": "Apache-2.0 (LICENSE file at pin d838e0626cd2, GitHub licence API 2026-12-28)",
+   "sha": "c56dec820920e1c5efaf2b9249795d77ac4de27c",
+   "licence": "Apache-2.0 (LICENSE file at pin c56dec820920, GitHub licence API 2026-12-28)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-12T01:07Z",
     "consent_receipt": "754e89650760",
-    "note": "Inclusion consented by the commit author by email at 2026-11-12T01:07Z (receipt 754e89650760); selected commit d838e0626cd2: \"ANVIL-022: Check the CPU character eval against its frozen envelope\". LICENSE file at pin d838e0626cd2 detected as Apache-2.0 by the GitHub licence API on 2026-12-28; used under that licence with attribution. Pinned to head d838e0626cd2 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-11-12T01:07Z (receipt 754e89650760); selected commit c56dec820920: \"ANVIL-022: Check the CPU character eval against its frozen envelope\". LICENSE file at pin c56dec820920 detected as Apache-2.0 by the GitHub licence API on 2026-12-28; used under that licence with attribution. Pinned to head c56dec820920 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]
