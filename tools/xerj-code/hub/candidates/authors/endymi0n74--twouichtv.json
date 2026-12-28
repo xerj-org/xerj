@@ -8,15 +8,15 @@
   {
    "repo": "TwouichTV",
    "url": "https://github.com/Endymi0n74/TwouichTV",
-   "sha": "2aa217ef122c0b3ca2e179ec4a588cc376e5b63a",
-   "licence": "author's permission (LICENSE at pin 2aa217ef122c: NONE; repository: none)",
+   "sha": "e7b33e33dbe85cda071eeaaa75cdf719164f213e",
+   "licence": "author's permission (LICENSE at pin e7b33e33dbe8: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T18:20Z",
     "consent_receipt": "ddf1268f59dc",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T18:20Z (receipt ddf1268f59dc); pinned to the default-branch head. LICENSE at pin 2aa217ef122c: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T18:20Z (receipt ddf1268f59dc); pinned to the default-branch head. LICENSE at pin e7b33e33dbe8: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]
