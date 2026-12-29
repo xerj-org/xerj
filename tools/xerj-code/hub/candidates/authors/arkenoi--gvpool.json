@@ -8,15 +8,15 @@
   {
    "repo": "gvpool",
    "url": "https://github.com/arkenoi/gvpool",
-   "sha": "7a2e06f1052a4540ff9fba75c6de72c979be207a",
-   "licence": "author's permission (LICENSE at pin 7a2e06f1052a: NONE; repository: none)",
+   "sha": "55225df28ce4d9aed179ff9ca28c981f559b4a61",
+   "licence": "MIT (LICENSE file at pin 55225df28ce4, GitHub licence API 2026-12-29)",
    "review": {
-    "spdx": "NONE",
+    "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-29T18:03Z",
     "consent_receipt": "a66f15a53b8c",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-29T18:03Z (receipt a66f15a53b8c); pinned to the default-branch head. LICENSE at pin 7a2e06f1052a: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-29T18:03Z (receipt a66f15a53b8c); pinned to the default-branch head. LICENSE file at pin 55225df28ce4 detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution."
    }
   }
  ]

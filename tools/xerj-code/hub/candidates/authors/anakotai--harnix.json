@@ -2,8 +2,8 @@
  "corpus": "anakotai--harnix",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how anakotai/harnix implements it: Open source scanner that audits repos and orgs for harness readiness (selected work: tests, src, schema)",
+ "shelf": "AI",
+ "domain": "an agent working on TypeScript queries this for how anakotai/harnix implements it: Open-source scanner that audits repos and orgs for AI readiness (selected work: tests, src, schema)",
  "repos": [
   {
    "repo": "harnix",

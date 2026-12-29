@@ -8,15 +8,15 @@
   {
    "repo": "Traceveil",
    "url": "https://github.com/Tuhin-SnapD/Traceveil",
-   "sha": "a33148970902beabdab7899f340007981f32d0e3",
-   "licence": "MIT (LICENSE file at pin a33148970902, GitHub licence API 2026-12-28)",
+   "sha": "75a74fb2fab6eab18a6b59128cfd7cc5b05f69c9",
+   "licence": "MIT (LICENSE file at pin 75a74fb2fab6, GitHub licence API 2026-12-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T18:29Z",
     "consent_receipt": "8710d446b5dd",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:29Z (receipt 8710d446b5dd); pinned to the default-branch head. LICENSE file at pin a33148970902 detected as MIT by the GitHub licence API on 2026-12-28; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:29Z (receipt 8710d446b5dd); pinned to the default-branch head. LICENSE file at pin 75a74fb2fab6 detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution."
    }
   }
  ]

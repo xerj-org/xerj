@@ -1,0 +1,23 @@
+{
+ "corpus": "rahmankhanjohn--keda-cost-kit",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "OPS",
+ "domain": "an agent working on autoscaling, cncf, cost-optimization queries this for how rahmankhanjohn/keda-cost-kit implements it: Ready-made KEDA recipes, Grafana dashboard, and FinOps guardrails to autoscale Kubernetes workloads on cost (USD/hour) with OpenCost",
+ "repos": [
+  {
+   "repo": "keda-cost-kit",
+   "url": "https://github.com/rahmankhanjohn/keda-cost-kit",
+   "sha": "b65057efae1cc38656db837c76116d6c7fb46783",
+   "licence": "MIT (LICENSE file at pin b65057efae1c, GitHub licence API 2026-12-29)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-29T20:04Z",
+    "consent_receipt": "aa02c16dea01",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-29T20:04Z (receipt aa02c16dea01); pinned to the default-branch head. LICENSE file at pin b65057efae1c detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution."
+   }
+  }
+ ]
+}

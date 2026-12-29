@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agent, desktop-app, voice-assistant queries this for how Dodaios/Dodaios implements it: Stop being the copy-paste glue between your AI tools. Local open-source desktop assistant & Agentic IDE for 10 coding agents, voice, verifie (selected work: dodaios, tests)",
+ "domain": "an agent working on ai-agent, desktop-app, voice-assistant queries this for how Dodaios/Dodaios implements it: Open-source desktop assistant & Agentic IDE for Claude Code, Codex, Cursor CLI & 7 more coding agents on your own plans, keys, or Ollama. Of (selected work: dodaios, tests)",
  "repos": [
   {
    "repo": "Dodaios",
