@@ -1,9 +1,9 @@
 {
- "corpus": "jetbrains--thinkrail",
+ "corpus": "thinkrail--thinkrail",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent, agent-skills, agentic-ai queries this for how JetBrains/thinkrail implements it: ThinkRail is the agentic IDE that gets better every time you use it (selected work: packages/server, apps/web, packages/contracts)",
+ "domain": "an agent working on agent, agent-skills, agentic-ai queries this for how thinkrail/thinkrail implements it: ThinkRail is the agentic IDE that gets better every time you use it (selected work: packages/server, apps/web, packages/contracts)",
  "repos": [
   {
    "repo": "thinkrail",

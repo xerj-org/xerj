@@ -8,15 +8,15 @@
   {
    "repo": "tower-rate-limiter",
    "url": "https://github.com/nivek3/tower-rate-limiter",
-   "sha": "6a276c0cf5412c8338f95da596878b0d8ff2c78d",
-   "licence": "author's permission (LICENSE at pin 6a276c0cf541: NOASSERTION; repository: Apache-2.0)",
+   "sha": "239d23a8fe7d428e9f706eae51281ab8aeba0a3e",
+   "licence": "author's permission (LICENSE at pin 239d23a8fe7d: NOASSERTION; repository: Apache-2.0)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T00:30Z",
     "consent_receipt": "4e922dbf48e6",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T00:30Z (receipt 4e922dbf48e6); pinned to the default-branch head. LICENSE at pin 6a276c0cf541: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T00:30Z (receipt 4e922dbf48e6); pinned to the default-branch head. LICENSE at pin 239d23a8fe7d: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
    }
   }
  ]

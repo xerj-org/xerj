@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, anthorpic, asyncio queries this for how GustavoBaranda/chatflow-agent implements it: Lightweight, async multi-agent framework with native SQLite persistence and handoffs for WhatsApp, Telegram, Webhooks, and CLI. Production-h (selected work: tests, src/chatflow_agent, the project root)",
+ "domain": "an agent working on ai-agents, asyncio, claude queries this for how GustavoBaranda/chatflow-agent implements it: Lightweight, async multi-agent framework with native SQLite persistence and handoffs for WhatsApp, Telegram, Webhooks, and CLI. Beta. Includ (selected work: tests, src/chatflow_agent, the project root)",
  "repos": [
   {
    "repo": "chatflow-agent",
