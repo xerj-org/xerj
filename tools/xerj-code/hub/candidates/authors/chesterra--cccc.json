@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, claude-code, codex-cli queries this for how ChesterRa/cccc implements it: Coordinate your coding agents like a group chat \u2014 read receipts, delivery tracking, and remote ops from your phone. One pip install, zero in (selected work: crates/cccc-daemon, web, crates/cccc-web)",
+ "domain": "an agent working on ai-agents, claude-code, codex-cli queries this for how ChesterRa/cccc implements it: Multi-agent collaboration in one group chat on your computer. Claude Code, Codex and other coding agents can work together and review each o (selected work: crates/cccc-daemon, web, crates/cccc-web)",
  "repos": [
   {
    "repo": "cccc",

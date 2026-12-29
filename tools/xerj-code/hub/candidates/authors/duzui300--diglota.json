@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, language-learning queries this for how duzui300/diglota implements it: A reading-first, dual-language learning platform for mastering Spanish in context (selected work: packages/win, the project root, packages/web)",
+ "domain": "an agent working on ai, language-learning queries this for how duzui300/diglota implements it: A local-first bilingual reading platform built around the diglot weave method, featuring script-aware reading aids, offline lexicons, and FS (selected work: packages/win, the project root, packages/web)",
  "repos": [
   {
    "repo": "diglota",
