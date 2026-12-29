@@ -8,15 +8,15 @@
   {
    "repo": "mobile-app-security",
    "url": "https://github.com/hossam9k/mobile-app-security",
-   "sha": "1eac4ab543324d97b76b98b2eaf25fd350ca86ae",
-   "licence": "author's permission (LICENSE at pin 1eac4ab54332: NOASSERTION; repository: NOASSERTION)",
+   "sha": "5fe649eeebfd598150a14dcab39a8fcf44d0e365",
+   "licence": "author's permission (LICENSE at pin 5fe649eeebfd: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T10:22Z",
     "consent_receipt": "bc6e3e11bbd3",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T10:22Z (receipt bc6e3e11bbd3); pinned to the default-branch head. LICENSE at pin 1eac4ab54332: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T10:22Z (receipt bc6e3e11bbd3); pinned to the default-branch head. LICENSE at pin 5fe649eeebfd: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

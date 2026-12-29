@@ -2,8 +2,8 @@
  "corpus": "zjy-hsbl--iterduca",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how ZJY-HSBL/Iterduca implements it: ZJY-HSBL/Iterduca (Python) (selected work: src/iterduca, tests)",
+ "shelf": "WEB",
+ "domain": "an agent working on Python queries this for how ZJY-HSBL/Iterduca implements it: A Windows GUI client for Mihomo, built with Python and PyQt6 (selected work: src/iterduca, tests)",
  "repos": [
   {
    "repo": "Iterduca",

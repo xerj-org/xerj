@@ -8,15 +8,15 @@
   {
    "repo": "ACEStream",
    "url": "https://github.com/esohns/ACEStream",
-   "sha": "5724db62bd0e9f3b542a4e33a924add779df67ee",
-   "licence": "author's permission (LICENSE at pin 5724db62bd0e: NOASSERTION; repository: LGPL-3.0)",
+   "sha": "d1c9cbe585dcea35a09a2dbf0112a979824c4ff7",
+   "licence": "author's permission (LICENSE at pin d1c9cbe585dc: NOASSERTION; repository: LGPL-3.0)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-28T19:13Z",
     "consent_receipt": "ad3f921a0cc8",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:13Z (receipt ad3f921a0cc8); pinned to the default-branch head. LICENSE at pin 5724db62bd0e: NOASSERTION (repository: LGPL-3.0); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:13Z (receipt ad3f921a0cc8); pinned to the default-branch head. LICENSE at pin d1c9cbe585dc: NOASSERTION (repository: LGPL-3.0); used with the author's permission, with attribution."
    }
   }
  ]
