@@ -698,10 +698,12 @@ mod tests {
         }
     }
 
-    /// The committed x86_64 rustflags must not force AVX2. Release builds
-    /// pin `x86-64-v2` and pick AVX2 up at runtime in the HNSW kernel.
-    /// `RUSTFLAGS` can still override this file for a local native build;
-    /// this test locks the file, not the ambient flags.
+    /// The committed x86_64 rustflags and C/C++ build-script flags must not
+    /// force AVX2/BMI2. Release builds pin `x86-64-v2` for both `rustc` and
+    /// `cc-rs` C dependencies (jemalloc, vendored OpenSSL, SQLite, tree-sitter,
+    /// zstd; #2161, #4078) and pick AVX2 up at runtime in the HNSW kernel.
+    /// Explicit environment overrides can still opt a local build into the host
+    /// CPU; this test locks the committed file.
     #[test]
     fn x86_64_release_baseline_is_v2_not_v3() {
         let config = include_str!("../../../.cargo/config.toml");
@@ -714,8 +716,8 @@ mod tests {
             .collect::<Vec<_>>()
             .join("\n");
         assert!(
-            !code.contains("x86-64-v3"),
-            "non-comment rustflags must not force x86-64-v3:\n{code}"
+            !code.contains("x86-64-v3") && !code.contains("march=native"),
+            "non-comment flags must not force x86-64-v3 or march=native:\n{code}"
         );
         for target in [
             "x86_64-unknown-linux-gnu",
@@ -729,8 +731,33 @@ mod tests {
                 .unwrap_or_else(|| panic!("missing [target.{target}]"));
             assert!(
                 section.contains("target-cpu=x86-64-v2"),
-                "{target} must pin x86-64-v2, section was:\n{section}"
+                "{target} must pin target-cpu=x86-64-v2, section was:\n{section}"
             );
+        }
+        let env_section = code
+            .split("[env]")
+            .nth(1)
+            .and_then(|part| part.split("\n[").next())
+            .unwrap_or_else(|| panic!("missing [env] section in engine/.cargo/config.toml"));
+        for triple in [
+            "x86_64_unknown_linux_gnu",
+            "x86_64_unknown_linux_musl",
+            "x86_64_apple_darwin",
+        ] {
+            for prefix in ["CFLAGS", "CXXFLAGS"] {
+                let key = format!("{prefix}_{triple}");
+                let has_v2 = env_section.lines().any(|line| {
+                    let mut parts = line.splitn(2, '=');
+                    parts.next().map(str::trim) == Some(key.as_str())
+                        && parts
+                            .next()
+                            .is_some_and(|val| val.contains("-march=x86-64-v2"))
+                });
+                assert!(
+                    has_v2,
+                    "[env] must pin {key} = \"-march=x86-64-v2\" so C dependencies do not emit AVX2/BMI2, [env] was:\n{env_section}"
+                );
+            }
         }
     }
 }

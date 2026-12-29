@@ -18,6 +18,20 @@
 # To re-enable target-cpu=native locally:
 #   export RUSTFLAGS="-C target-cpu=native"
 # (env RUSTFLAGS takes precedence over this file.)
+[env]
+# Pin C/C++ build-script dependencies (jemalloc, vendored OpenSSL, SQLite,
+# tree-sitter grammars, zstd) to the same x86-64-v2 baseline as rustc (#4078).
+# Target-scoped `CFLAGS_<triple>` / `CXXFLAGS_<triple>` are read first by
+# `cc-rs`, override an unpinned global `CFLAGS` on the build host, and do not
+# leak `-march=x86-64-v2` into host build tools when cross-compiling from
+# aarch64 (for example `x86_64-apple-darwin` on `macos-14` Apple Silicon).
+CFLAGS_x86_64_unknown_linux_gnu = "-march=x86-64-v2"
+CXXFLAGS_x86_64_unknown_linux_gnu = "-march=x86-64-v2"
+CFLAGS_x86_64_unknown_linux_musl = "-march=x86-64-v2"
+CXXFLAGS_x86_64_unknown_linux_musl = "-march=x86-64-v2"
+CFLAGS_x86_64_apple_darwin = "-march=x86-64-v2"
+CXXFLAGS_x86_64_apple_darwin = "-march=x86-64-v2"
+
 [target.x86_64-unknown-linux-gnu]
 rustflags = ["-C", "target-cpu=x86-64-v2"]
 
