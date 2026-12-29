@@ -8,15 +8,15 @@
   {
    "repo": "session-cartographer",
    "url": "https://github.com/andyed/session-cartographer",
-   "sha": "335dc6c630ab697124c159beeff96a20dc50944e",
-   "licence": "MIT (LICENSE file at pin 335dc6c630ab, GitHub licence API 2026-12-29)",
+   "sha": "e9208a3a0a5ac78bc9f48dc850dfde3e638f8879",
+   "licence": "MIT (LICENSE file at pin e9208a3a0a5a, GitHub licence API 2026-12-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T22:00Z",
     "consent_receipt": "92fb6ca83754",
-    "note": "Inclusion consented by the commit author by email at 2026-10-29T22:00Z (receipt 92fb6ca83754); selected commit 335dc6c630ab: \"fix(hooks): launch Windows hooks safely and prepare 0.8.4\". LICENSE file at pin 335dc6c630ab detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution. Pinned to head 335dc6c630ab (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
+    "note": "Inclusion consented by the commit author by email at 2026-10-29T22:00Z (receipt 92fb6ca83754); selected commit e9208a3a0a5a: \"fix(hooks): launch Windows hooks safely and prepare 0.8.4\". LICENSE file at pin e9208a3a0a5a detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution. Pinned to head e9208a3a0a5a (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
    }
   }
  ]
