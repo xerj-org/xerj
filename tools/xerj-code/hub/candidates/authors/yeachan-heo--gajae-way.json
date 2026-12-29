@@ -2,8 +2,8 @@
  "corpus": "yeachan-heo--gajae-way",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on TypeScript queries this for how Yeachan-Heo/gajae-way implements it: Gateway that hosts an operator-owned agent session behind durable journal delivery, with Discord and Telegram surfaces (selected work: packages/gateway)",
+ "shelf": "API",
+ "domain": "an agent working on TypeScript queries this for how Yeachan-Heo/gajae-way implements it: Your cli agent to employee (selected work: packages/gateway)",
  "repos": [
   {
    "repo": "gajae-way",

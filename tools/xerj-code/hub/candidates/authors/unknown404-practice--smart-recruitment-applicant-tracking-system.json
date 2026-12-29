@@ -8,15 +8,15 @@
   {
    "repo": "Smart-Recruitment-Applicant-Tracking-System",
    "url": "https://github.com/unknown404-practice/Smart-Recruitment-Applicant-Tracking-System",
-   "sha": "a5422e247ce679af9f71de1e770a5ddc07501670",
-   "licence": "MIT (LICENSE file at pin a5422e247ce6, GitHub licence API 2026-12-11)",
+   "sha": "dc9db76e1689a02522de7a4a7f18ea8d692db726",
+   "licence": "MIT (LICENSE file at pin dc9db76e1689, GitHub licence API 2026-12-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-11T15:30Z",
     "consent_receipt": "bf98a737f9bd",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-11T15:30Z (receipt bf98a737f9bd); pinned to the default-branch head. LICENSE file at pin a5422e247ce6 detected as MIT by the GitHub licence API on 2026-12-11; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-11T15:30Z (receipt bf98a737f9bd); pinned to the default-branch head. LICENSE file at pin dc9db76e1689 detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution."
    }
   }
  ]

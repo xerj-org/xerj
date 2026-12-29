@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, ai-agent, ai-video queries this for how lixiaoxiao9888-create/manju-laoli-skill implements it: \u6f2b\u5267\u8001\u674e AIGC \u77ed\u5267\u5168\u6d41\u7a0b\u5de5\u4e1a\u5316 Skill V9.0.0\uff5c\u52a8\u6001\u7cbe\u7b80\u6307\u4ee4\u7f16\u8bd1\uff08\u22646000 \u5b57\u96f6\u5206\u652f\uff09\u00d7 9 \u6761\u70e7\u94b1 P0 \u786c\u95e8\u7981 \u00d7 Seedance 2.6 / 2.5 / 2.0 \u5168\u901a\u8dd1 \u00d7 \u5236\u7247\u7ea7\u8ff7\u4f60\u5de5\u4f5c\u53f0\uff08Range \u70b9\u64ad / \u4e00\u952e\u9ad8\u5149 / \u526a\u6620\u5b57\u5e55\u8f68\uff09\uff5c1 \u603b\u63a7 + (selected work: short-drama-director)",
+ "domain": "an agent working on ai, ai-agent, ai-video queries this for how lixiaoxiao9888-create/manju-laoli-skill implements it: \u6f2b\u5267\u8001\u674e AIGC \u77ed\u5267\u5168\u6d41\u7a0b\u5de5\u4e1a\u5316 Skill V9.5.25\uff5c\u52a8\u6001\u7cbe\u7b80\u6307\u4ee4\u7f16\u8bd1 \u00d7 9 \u6761\u70e7\u94b1 P0 \u786c\u95e8\u7981 \u00d7 Seedance 2.6/2.5/2.0 \u5168\u901a\u8dd1 \u00d7 \u5236\u7247\u7ea7\u8ff7\u4f60\u5de5\u4f5c\u53f0\uff083D \u767d\u6a21\u9884\u68c0 / Range \u70b9\u64ad / \u4e00\u952e\u9ad8\u5149 / \u526a\u6620\u5b57\u5e55\u8f68\uff09\uff5c2.0 \u9632\u7ffb\u8f66\u56db\u94c1\u5f8b (selected work: short-drama-director)",
  "repos": [
   {
    "repo": "manju-laoli-skill",
    "url": "https://github.com/lixiaoxiao9888-create/manju-laoli-skill",
-   "sha": "0c4aa4628118c86e84fedc093d98287cbf8513bf",
-   "licence": "MIT (LICENSE file at pin 0c4aa4628118, GitHub licence API 2026-12-26)",
+   "sha": "f31e76a5995bb90893a93c06766ae005ce433a0c",
+   "licence": "MIT (LICENSE file at pin f31e76a5995b, GitHub licence API 2026-12-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-22T10:02Z",
     "consent_receipt": "08eab0ffc7a9",
-    "note": "Inclusion consented by the commit author by email at 2026-10-22T10:02Z (receipt 08eab0ffc7a9); selected commit 0c4aa4628118: \"fix(V6.8): \u53e3\u5f84\u56de\u8865\u4e0e\u7a3f\u4ef6\u7ea7\u673a\u68c0\u95e8\u7981\u2014\u20142.0 \u5168\u9762\u7981\u7528\u9996\u5c3e\u5e27 / \u53c2\u8003\u6a21\u5f0f\u4e8c\u9009\u4e00(\u4ec52.5) / \u573a\u666f\u62fc\u63a5\u56fe\u56db\u5411\u7248 / \u573a\u666f\u8d44\u2026\". LICENSE file at pin 0c4aa4628118 detected as MIT by the GitHub licence API on 2026-12-26; used under that licence with attribution. Pinned to head 0c4aa4628118 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-22T10:02Z (receipt 08eab0ffc7a9); selected commit f31e76a5995b: \"fix(V6.8): \u53e3\u5f84\u56de\u8865\u4e0e\u7a3f\u4ef6\u7ea7\u673a\u68c0\u95e8\u7981\u2014\u20142.0 \u5168\u9762\u7981\u7528\u9996\u5c3e\u5e27 / \u53c2\u8003\u6a21\u5f0f\u4e8c\u9009\u4e00(\u4ec52.5) / \u573a\u666f\u62fc\u63a5\u56fe\u56db\u5411\u7248 / \u573a\u666f\u8d44\u2026\". LICENSE file at pin f31e76a5995b detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution. Pinned to head f31e76a5995b (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

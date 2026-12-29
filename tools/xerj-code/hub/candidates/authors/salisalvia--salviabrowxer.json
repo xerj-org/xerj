@@ -8,15 +8,15 @@
   {
    "repo": "SalviaBrowxer",
    "url": "https://github.com/SaliSalvia/SalviaBrowxer",
-   "sha": "098a9841d31a3aac34b79922f7166eac4cc8d584",
-   "licence": "MIT (LICENSE file at pin 098a9841d31a, GitHub licence API 2026-12-29)",
+   "sha": "a4b58c274014b3bac770f3f157700ac371163e19",
+   "licence": "MIT (LICENSE file at pin a4b58c274014, GitHub licence API 2026-12-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-14T12:04Z",
     "consent_receipt": "b7cefc522a63",
-    "note": "Inclusion consented by the commit author by email at 2026-10-14T12:04Z (receipt b7cefc522a63); selected commit 098a9841d31a: \"feat: wire session, source-attributed detection, recording and the do\u2026\". LICENSE file at pin 098a9841d31a detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution. Pinned to head 098a9841d31a (contains the selected commit): the LICENSE at the selected commit was GPL-3.0."
+    "note": "Inclusion consented by the commit author by email at 2026-10-14T12:04Z (receipt b7cefc522a63); selected commit a4b58c274014: \"feat: wire session, source-attributed detection, recording and the do\u2026\". LICENSE file at pin a4b58c274014 detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution. Pinned to head a4b58c274014 (contains the selected commit): the LICENSE at the selected commit was GPL-3.0."
    }
   }
  ]
