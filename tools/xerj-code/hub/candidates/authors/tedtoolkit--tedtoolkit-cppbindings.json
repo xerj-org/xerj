@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C# queries this for how TedToolkit/TedToolkit.CppBindings implements it: The occt wrapper (selected work: tests, src/shared, src/providers)",
+ "domain": "an agent working on C# queries this for how TedToolkit/TedToolkit.CppBindings implements it: Provider-neutral .NET C++ binding generator and runtime platform with OCCT, CGAL, Manifold, FCL, and SMLib providers (selected work: tests, src/shared, src/providers)",
  "repos": [
   {
    "repo": "TedToolkit.CppBindings",

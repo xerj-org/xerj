@@ -1,0 +1,23 @@
+{
+ "corpus": "shyamsunderpatri-5--verigate-prototype",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "LAW",
+ "domain": "an agent working on Python queries this for how shyamsunderpatri-5/verigate-prototype implements it: VeriGate Phase 1 prototype: verified RBAC policy pipeline (spec.yaml -> Dafny -> proof -> Python package)",
+ "repos": [
+  {
+   "repo": "verigate-prototype",
+   "url": "https://github.com/shyamsunderpatri-5/verigate-prototype",
+   "sha": "b328a5f72cc7982f2aa6b0cd947523981e16c3e6",
+   "licence": "MIT (LICENSE file at pin b328a5f72cc7, GitHub licence API 2026-12-29)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-29T08:59Z",
+    "consent_receipt": "ff3e80f10bea",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-29T08:59Z (receipt ff3e80f10bea); pinned to the default-branch head. LICENSE file at pin b328a5f72cc7 detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution."
+   }
+  }
+ ]
+}

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how miskin-lee/EdgeTerm implements it: Lightweight terminal, SSH, (S)FTP and serial client built with Rust + Tauri. Installer under 5 MB, single native binary, fast startup (selected work: src-tauri, src, src/components)",
+ "domain": "an agent working on Rust queries this for how miskin-lee/EdgeTerm implements it: Lightweight terminal, SSH, (S)FTP and serial client built with Rust + Tauri. Installer under 5 MB, single native binary, fast startup (selected work: src-tauri, src, src/components)",
  "repos": [
   {
    "repo": "EdgeTerm",

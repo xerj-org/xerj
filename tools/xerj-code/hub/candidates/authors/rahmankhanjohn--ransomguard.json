@@ -2,8 +2,8 @@
  "corpus": "rahmankhanjohn--ransomguard",
  "cloned_at": null,
  "status": "draft",
- "shelf": "OPS",
- "domain": "an agent working on Go queries this for how rahmankhanjohn/ransomguard implements it: Open source ransomware detection, prevention, and recovery platform for cloud and on-premises environments",
+ "shelf": "SEC",
+ "domain": "an agent working on backup, cloud-security, detection queries this for how rahmankhanjohn/ransomguard implements it: Open source ransomware detection, prevention, and recovery platform for cloud and on-premises environments",
  "repos": [
   {
    "repo": "ransomguard",
