@@ -2,8 +2,8 @@
  "corpus": "hyunjojung--rwml",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on document-processing, library queries this for how HyunjoJung/rwml implements it: Native Rust Microsoft Word reader (.doc/.docx) + .docx writer + native PDF renderer \u2014 no JVM, panic-free, MIT (selected work: tests, scripts)",
+ "shelf": "WEB",
+ "domain": "an agent working on document-processing, library, doc queries this for how HyunjoJung/rwml implements it: Native Rust Microsoft Word reader (.doc/.docx) + .docx writer + native PDF renderer \u2014 no JVM, panic-free, MIT (selected work: tests, scripts)",
  "repos": [
   {
    "repo": "rwml",

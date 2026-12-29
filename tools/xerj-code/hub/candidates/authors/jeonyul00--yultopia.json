@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Shell queries this for how jeonyul00/yultopia implements it: Claude Code \ud50c\ub7ec\uadf8\uc778 \u2014 \ud55c\uad6d\uc5b4 \ucf54\ub4dc\ub9ac\ubdf0\u00b7\ubc84\uadf8\uc870\uc0ac\u00b7\uc778\uc218\uc778\uacc4\u00b7\ubb38\uc11c\ub3d9\uae30\ud654 \uc2a4\ud0ac \ubb36\uc74c + Codex \uc790\ub3d9 \uac80\uc218 (selected work: plugins, tests)",
+ "domain": "an agent working on Shell queries this for how jeonyul00/yultopia implements it: A small Claude Code skill pack: review, clean up, document, hand off, and pair with Codex (selected work: plugins, tests)",
  "repos": [
   {
    "repo": "yultopia",
