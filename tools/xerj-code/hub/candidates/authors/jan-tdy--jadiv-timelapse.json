@@ -8,15 +8,15 @@
   {
    "repo": "jadiv-timelapse",
    "url": "https://github.com/jan-tdy/jadiv-timelapse",
-   "sha": "b2c7239df4a1687ce60cc4800cb35e4003552172",
-   "licence": "MIT (LICENSE file at pin b2c7239df4a1, GitHub licence API 2026-12-27)",
+   "sha": "35754a88a56c642b713c9d37acc3e5611345b002",
+   "licence": "MIT (LICENSE file at pin 35754a88a56c, GitHub licence API 2026-12-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T19:53Z",
     "consent_receipt": "3b91c9c3eaeb",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:53Z (receipt 3b91c9c3eaeb); pinned to the default-branch head. LICENSE file at pin b2c7239df4a1 detected as MIT by the GitHub licence API on 2026-12-27; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:53Z (receipt 3b91c9c3eaeb); pinned to the default-branch head. LICENSE file at pin 35754a88a56c detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution."
    }
   }
  ]

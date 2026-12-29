@@ -8,15 +8,15 @@
   {
    "repo": "counterline-pos",
    "url": "https://github.com/Hollowpath/counterline-pos",
-   "sha": "2fac9c1f05af5b71ab39061dca19dcb01f10ea12",
-   "licence": "MIT (LICENSE file at pin 2fac9c1f05af, GitHub licence API 2026-12-29)",
+   "sha": "a2b8df841ce44fd72cfda8cc8ef409a89a561991",
+   "licence": "MIT (LICENSE file at pin a2b8df841ce4, GitHub licence API 2026-12-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-01T09:23Z",
     "consent_receipt": "861872bb556e",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T09:23Z (receipt 861872bb556e); pinned to the default-branch head. LICENSE file at pin 2fac9c1f05af detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T09:23Z (receipt 861872bb556e); pinned to the default-branch head. LICENSE file at pin a2b8df841ce4 detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution."
    }
   }
  ]

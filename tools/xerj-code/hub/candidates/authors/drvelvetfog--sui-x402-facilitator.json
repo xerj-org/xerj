@@ -8,15 +8,15 @@
   {
    "repo": "sui-x402-facilitator",
    "url": "https://github.com/DrVelvetFog/sui-x402-facilitator",
-   "sha": "786f60fef9ae82a9a30dbcd941709765494f260a",
-   "licence": "Apache-2.0 (LICENSE file at pin 786f60fef9ae, GitHub licence API 2026-12-28)",
+   "sha": "5062bb194c65f788f9edff1f875fd3d99ed51d18",
+   "licence": "Apache-2.0 (LICENSE file at pin 5062bb194c65, GitHub licence API 2026-12-29)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-14T13:45Z",
     "consent_receipt": "687b434c1e21",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-14T13:45Z (receipt 687b434c1e21); pinned to the default-branch head. LICENSE file at pin 786f60fef9ae detected as Apache-2.0 by the GitHub licence API on 2026-12-28; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-14T13:45Z (receipt 687b434c1e21); pinned to the default-branch head. LICENSE file at pin 5062bb194c65 detected as Apache-2.0 by the GitHub licence API on 2026-12-29; used under that licence with attribution."
    }
   }
  ]

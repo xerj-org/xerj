@@ -8,15 +8,15 @@
   {
    "repo": "ananta",
    "url": "https://github.com/ananta888/ananta",
-   "sha": "5ad9133ed522485c1bc887b190aa0fa358ffcf9f",
-   "licence": "author's permission (LICENSE at pin 5ad9133ed522: NOASSERTION; repository: NOASSERTION)",
+   "sha": "9da52462e5abcb01b720a78c31a7df01405d716d",
+   "licence": "author's permission (LICENSE at pin 9da52462e5ab: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-13T09:12Z",
     "consent_receipt": "2d131163066b",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-13T09:12Z (receipt 2d131163066b); pinned to the default-branch head. LICENSE at pin 5ad9133ed522: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-13T09:12Z (receipt 2d131163066b); pinned to the default-branch head. LICENSE at pin 9da52462e5ab: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

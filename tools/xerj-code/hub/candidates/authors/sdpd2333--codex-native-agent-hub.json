@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Python queries this for how sdpd2333/codex-native-agent-hub implements it: A unified Codex MCP bridge and local panel for Gemini/Antigravity, Claude Code, and DeepSeek Harness, with isolated worktrees and live task  (selected work: the project root, tests, scripts)",
+ "domain": "an agent working on Python queries this for how sdpd2333/codex-native-agent-hub implements it: [No longer maintained] Codex MCP bridge and local panel for Gemini/Antigravity, Claude Code, and DeepSeek Harness. See T3 Code (pingdotgg/t3 (selected work: the project root, tests, scripts)",
  "repos": [
   {
    "repo": "codex-native-agent-hub",
