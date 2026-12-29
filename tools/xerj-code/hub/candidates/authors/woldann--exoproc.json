@@ -8,15 +8,15 @@
   {
    "repo": "exoproc",
    "url": "https://github.com/woldann/exoproc",
-   "sha": "58649eef418df1bc121a6f6a98b26e62d65eacb4",
-   "licence": "MIT (LICENSE file at pin 58649eef418d, GitHub licence API 2026-12-28)",
+   "sha": "b18dbdc29ccd5718f36841b513b70b44315fa6f9",
+   "licence": "MIT (LICENSE file at pin b18dbdc29ccd, GitHub licence API 2026-12-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-19T21:27Z",
     "consent_receipt": "1a8f8e2d112e",
-    "note": "Inclusion consented by the commit author by email at 2026-10-19T21:27Z (receipt 1a8f8e2d112e); selected commit 58649eef418d: \"feat(exoproc): implement in-memory upgrade-agent and remove daemon de\u2026\". LICENSE file at pin 58649eef418d detected as MIT by the GitHub licence API on 2026-12-28; used under that licence with attribution. Pinned to head 58649eef418d (contains the selected commit): the LICENSE at the selected commit was AGPL-3.0."
+    "note": "Inclusion consented by the commit author by email at 2026-10-19T21:27Z (receipt 1a8f8e2d112e); selected commit b18dbdc29ccd: \"feat(exoproc): implement in-memory upgrade-agent and remove daemon de\u2026\". LICENSE file at pin b18dbdc29ccd detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution. Pinned to head b18dbdc29ccd (contains the selected commit): the LICENSE at the selected commit was AGPL-3.0."
    }
   }
  ]

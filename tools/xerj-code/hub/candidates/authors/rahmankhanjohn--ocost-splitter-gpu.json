@@ -2,8 +2,8 @@
  "corpus": "rahmankhanjohn--ocost-splitter-gpu",
  "cloned_at": null,
  "status": "draft",
- "shelf": "HEALTH",
- "domain": "an agent working on Go queries this for how rahmankhanjohn/ocost-splitter-gpu implements it: OpenCost GPU cost splitting plugin with health checks and auto-reconnection",
+ "shelf": "OPS",
+ "domain": "an agent working on cost-allocation, finops, go queries this for how rahmankhanjohn/ocost-splitter-gpu implements it: OpenCost GPU cost splitting plugin with health checks and auto-reconnection",
  "repos": [
   {
    "repo": "ocost-splitter-gpu",
