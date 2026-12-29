@@ -8,15 +8,15 @@
   {
    "repo": "openkey",
    "url": "https://github.com/ChrisEdS/openkey",
-   "sha": "1144305f36c0d4ac8872ad399f915fbac5e3742f",
-   "licence": "author's permission (LICENSE at pin 1144305f36c0: NONE; repository: none)",
+   "sha": "52d0f94df7ecc3848883a922f0c7147edff6acfb",
+   "licence": "author's permission (LICENSE at pin 52d0f94df7ec: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T18:44Z",
     "consent_receipt": "428a9c700379",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T18:44Z (receipt 428a9c700379); pinned to the default-branch head. LICENSE at pin 1144305f36c0: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T18:44Z (receipt 428a9c700379); pinned to the default-branch head. LICENSE at pin 52d0f94df7ec: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]
