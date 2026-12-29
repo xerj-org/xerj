@@ -2,8 +2,8 @@
  "corpus": "contributionrich--narwhal3d",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on 3d-modeling, appimage, blender queries this for how ContributionRich/Narwhal3D implements it: Free, open-source, command-driven NURBS CAD with exact manufacturing geometry (selected work: spike, narwhal3d, the project root)",
+ "shelf": "AI",
+ "domain": "an agent working on 3d-modeling, cad, linux queries this for how ContributionRich/Narwhal3D implements it: Free, open-source CAD for real, manufacturable objects: exact NURBS and B-rep solids on OpenCASCADE, command-line modelling, in a native Rus (selected work: spike, narwhal3d, the project root)",
  "repos": [
   {
    "repo": "Narwhal3D",
