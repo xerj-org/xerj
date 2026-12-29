@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on claude-code, cli, codex queries this for how Danchikkl/SafePush implements it: Local-first security CLI and MCP server for AI coding agents. Detect exposed secrets before you commit (selected work: src, test, the project root)",
+ "domain": "an agent working on claude-code, cli, codex queries this for how Danchikkl/SafePush implements it: Stops AI coding agents from breaking your app's security, deleting your files or cheating on tests. Local, free, open source (selected work: src, test, the project root)",
  "repos": [
   {
    "repo": "SafePush",

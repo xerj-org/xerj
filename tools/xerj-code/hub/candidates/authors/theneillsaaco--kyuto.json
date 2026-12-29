@@ -8,15 +8,15 @@
   {
    "repo": "kyuto",
    "url": "https://github.com/Theneillsaaco/kyuto",
-   "sha": "03b42d78115ac80f06682d538ab1cda14346f19a",
-   "licence": "MIT (LICENSE file at pin 03b42d78115a, GitHub licence API 2026-12-29)",
+   "sha": "d2ab922aca1d9d58c83ebfdb6ea06e15d29cd4d9",
+   "licence": "MIT (LICENSE file at pin d2ab922aca1d, GitHub licence API 2026-12-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:37Z",
     "consent_receipt": "67d818842ae6",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:37Z (receipt 67d818842ae6); pinned to the default-branch head. LICENSE file at pin 03b42d78115a detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:37Z (receipt 67d818842ae6); pinned to the default-branch head. LICENSE file at pin d2ab922aca1d detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution."
    }
   }
  ]
