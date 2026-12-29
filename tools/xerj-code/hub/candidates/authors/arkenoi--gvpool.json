@@ -1,0 +1,23 @@
+{
+ "corpus": "arkenoi--gvpool",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on Rust queries this for how arkenoi/gvpool implements it: arkenoi/gvpool (Rust)",
+ "repos": [
+  {
+   "repo": "gvpool",
+   "url": "https://github.com/arkenoi/gvpool",
+   "sha": "7a2e06f1052a4540ff9fba75c6de72c979be207a",
+   "licence": "author's permission (LICENSE at pin 7a2e06f1052a: NONE; repository: none)",
+   "review": {
+    "spdx": "NONE",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-29T18:03Z",
+    "consent_receipt": "a66f15a53b8c",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-29T18:03Z (receipt a66f15a53b8c); pinned to the default-branch head. LICENSE at pin 7a2e06f1052a: NONE (repository: none); used with the author's permission, with attribution."
+   }
+  }
+ ]
+}

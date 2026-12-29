@@ -8,15 +8,15 @@
   {
    "repo": "Llama-RPC-Farm",
    "url": "https://github.com/dakotacookson/Llama-RPC-Farm",
-   "sha": "ff18773fc262da267a01af4ef695d130845c8d6c",
-   "licence": "AGPL-3.0 (LICENSE file at pin ff18773fc262, GitHub licence API 2026-12-21)",
+   "sha": "2f84566d4f19cd0ef7886c5e09725a74c7fffd2d",
+   "licence": "AGPL-3.0 (LICENSE file at pin 2f84566d4f19, GitHub licence API 2026-12-29)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-08T01:30Z",
     "consent_receipt": "53b908d4bc18",
-    "note": "Inclusion consented by the commit author by email at 2026-11-08T01:30Z (receipt 53b908d4bc18); selected commit ff18773fc262: \"Fully working setup through ssh using password (required VPN over wifi)\". LICENSE file at pin ff18773fc262 detected as AGPL-3.0 by the GitHub licence API on 2026-12-21; used under that licence with attribution. Pinned to head ff18773fc262 (contains the selected commit): the LICENSE at the selected commit was Apache-2.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @dakotacookson, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-11-08T01:30Z (receipt 53b908d4bc18); selected commit 2f84566d4f19: \"Fully working setup through ssh using password (required VPN over wifi)\". LICENSE file at pin 2f84566d4f19 detected as AGPL-3.0 by the GitHub licence API on 2026-12-29; used under that licence with attribution. Pinned to head 2f84566d4f19 (contains the selected commit): the LICENSE at the selected commit was Apache-2.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @dakotacookson, who has not added it."
    },
    "paths": [
     "peer_agent/llama_peer_agent",

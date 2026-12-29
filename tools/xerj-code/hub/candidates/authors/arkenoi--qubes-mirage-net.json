@@ -1,0 +1,23 @@
+{
+ "corpus": "arkenoi--qubes-mirage-net",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on OCaml queries this for how arkenoi/qubes-mirage-net implements it: EXPERIMENTAL: liteqube core-net as a MirageOS unikernel for Intel I225/I226 (igc); QEMU-tested only",
+ "repos": [
+  {
+   "repo": "qubes-mirage-net",
+   "url": "https://github.com/arkenoi/qubes-mirage-net",
+   "sha": "b2c1ca27a04d0b6d1ffc925fba1f8f6a5111e50b",
+   "licence": "author's permission (LICENSE at pin b2c1ca27a04d: NOASSERTION; repository: NOASSERTION)",
+   "review": {
+    "spdx": "NOASSERTION",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-29T18:03Z",
+    "consent_receipt": "c20b622f6568",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-29T18:03Z (receipt c20b622f6568); pinned to the default-branch head. LICENSE at pin b2c1ca27a04d: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+   }
+  }
+ ]
+}
