@@ -8,15 +8,15 @@
   {
    "repo": "skillpot",
    "url": "https://github.com/tugrulguner/skillpot",
-   "sha": "892e745db14b53d2640433f1f9f10ec49a764b7d",
-   "licence": "MIT (LICENSE file at pin 892e745db14b, GitHub licence API 2026-12-29)",
+   "sha": "9ad3d364fbd30766ea6948355b1a53c9b20e88e7",
+   "licence": "MIT (LICENSE file at pin 9ad3d364fbd3, GitHub licence API 2026-12-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:45Z",
     "consent_receipt": "5c604424ce64",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:45Z (receipt 5c604424ce64); pinned to the default-branch head. LICENSE file at pin 892e745db14b detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:45Z (receipt 5c604424ce64); pinned to the default-branch head. LICENSE file at pin 9ad3d364fbd3 detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution."
    }
   }
  ]

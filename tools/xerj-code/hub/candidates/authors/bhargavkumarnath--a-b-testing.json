@@ -2,8 +2,8 @@
  "corpus": "bhargavkumarnath--a-b-testing",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Jupyter Notebook queries this for how BhargavKumarNath/A-B-Testing implements it: BhargavKumarNath/A-B-Testing (Jupyter Notebook) (selected work: experiments, frontend, tests)",
+ "shelf": "LAW",
+ "domain": "an agent working on ab-testing, causal-inference, contextual-bandits queries this for how BhargavKumarNath/A-B-Testing implements it: Uplift modelling on the Criteo dataset: X-Learner, LinUCB contextual bandit and off-policy evaluation with inverse-propensity weights (selected work: experiments, frontend, tests)",
  "repos": [
   {
    "repo": "A-B-Testing",
