@@ -1,0 +1,23 @@
+{
+ "corpus": "muhammad-ishar--aether-chess",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on C++ queries this for how muhammad-ishar/aether-chess implements it: Aether 0.2 is a UCI chess engine written in C++17. It has a handcrafted evaluator, single-threaded search, independent rules checks, and a r (selected work: lichess, the project root)",
+ "repos": [
+  {
+   "repo": "aether-chess",
+   "url": "https://github.com/muhammad345ishar/aether-chess",
+   "sha": "f977077259e1ec7d9b8fdfc995fbba42fd8de9bb",
+   "licence": "MIT (LICENSE file at pin f977077259e1, GitHub licence API 2026-12-29)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-29T04:14Z",
+    "consent_receipt": "30b2d635ab08",
+    "note": "Inclusion consented by the commit author by email at 2026-12-29T04:14Z (receipt 30b2d635ab08); selected commit f977077259e1: \"Add Lichess bot deployment scripts and README section\". LICENSE file at pin f977077259e1 detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution."
+   }
+  }
+ ]
+}
