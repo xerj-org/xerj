@@ -1,0 +1,23 @@
+{
+ "corpus": "rahmankhanjohn--failover-probe",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "OPS",
+ "domain": "an agent working on cli, dns, failover queries this for how rahmankhanjohn/failover-probe implements it: Measure your DNS failover: per-resolver remaining TTL, RTT, and divergence as Prometheus metrics. Go, stdlib-only",
+ "repos": [
+  {
+   "repo": "failover-probe",
+   "url": "https://github.com/rahmankhanjohn/failover-probe",
+   "sha": "df8ac59338b36c3bfcbecd42ca1b2106c514e4a3",
+   "licence": "MIT (LICENSE file at pin df8ac59338b3, GitHub licence API 2026-12-29)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-29T20:04Z",
+    "consent_receipt": "bb4529d35ef5",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-29T20:04Z (receipt bb4529d35ef5); pinned to the default-branch head. LICENSE file at pin df8ac59338b3 detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution."
+   }
+  }
+ ]
+}

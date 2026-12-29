@@ -8,15 +8,15 @@
   {
    "repo": "spend-radar",
    "url": "https://github.com/Tuhin-SnapD/spend-radar",
-   "sha": "a727278925555378f2414595bce615cf3aaced0a",
-   "licence": "MIT (LICENSE file at pin a72727892555, GitHub licence API 2026-12-28)",
+   "sha": "7929cb67aa38a9e6432a093b6569f23219dcc05f",
+   "licence": "MIT (LICENSE file at pin 7929cb67aa38, GitHub licence API 2026-12-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-28T15:49Z",
     "consent_receipt": "9cf0389f262f",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-28T15:49Z (receipt 9cf0389f262f); pinned to the default-branch head. LICENSE file at pin a72727892555 detected as MIT by the GitHub licence API on 2026-12-28; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-28T15:49Z (receipt 9cf0389f262f); pinned to the default-branch head. LICENSE file at pin 7929cb67aa38 detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution."
    }
   }
  ]

@@ -8,15 +8,15 @@
   {
    "repo": "rahmankhanjohn",
    "url": "https://github.com/rahmankhanjohn/rahmankhanjohn",
-   "sha": "9bd9e391efbbe0c4fffb92384c9d4bdb275eb6c2",
-   "licence": "MIT (LICENSE file at pin 9bd9e391efbb, GitHub licence API 2026-12-29)",
+   "sha": "e524a104f47d2a20b60c83e1e32c7463a04ed36b",
+   "licence": "MIT (LICENSE file at pin e524a104f47d, GitHub licence API 2026-12-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T21:25Z",
     "consent_receipt": "a2cabe777cb4",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T21:25Z (receipt a2cabe777cb4); pinned to the default-branch head. LICENSE file at pin 9bd9e391efbb detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T21:25Z (receipt a2cabe777cb4); pinned to the default-branch head. LICENSE file at pin e524a104f47d detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution."
    }
   }
  ]
