@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Python queries this for how deveshkolte/RAGmortem implements it: Local-first deterministic root-cause debugger for RAG pipelines (0.19ms CPU latency, ScoreCalibrator, local NLI, Pytest plugin) (selected work: src/ragmortem, tests)",
+ "domain": "an agent working on debugging, llm, local-first queries this for how deveshkolte/RAGmortem implements it: Local-first, deterministic root-cause debugger for RAG pipelines \u2014 isolates retrieval, ranking, generation, and abstention failures offline  (selected work: src/ragmortem, tests)",
  "repos": [
   {
    "repo": "RAGmortem",
