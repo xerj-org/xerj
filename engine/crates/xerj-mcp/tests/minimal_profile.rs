@@ -1,11 +1,12 @@
 //! End-to-end stdio tests for `--profile minimal` and comma-separated `--tools` (#4001).
 
-use std::io::Write;
-use std::process::{Command, Stdio};
+mod common;
+
+use common::{reply_by_id, run_mcp};
 use std::sync::{Arc, Mutex};
 
 use axum::{routing::any, Json, Router};
-use serde_json::{json, Value};
+use serde_json::json;
 
 /// Minimal loopback mock node so end-to-end `tools/call` assertions verify real
 /// request routing without touching any user data directory.
@@ -98,53 +99,6 @@ async fn mock_node() -> (String, Arc<Mutex<Vec<String>>>) {
     (url, seen)
 }
 
-fn run_mcp(
-    url: &str,
-    extra_args: &[&str],
-    tools_env: Option<&str>,
-    requests: &[Value],
-) -> (Option<i32>, Vec<Value>, String) {
-    let mut cmd = Command::new(env!("CARGO_BIN_EXE_xerj-mcp"));
-    cmd.args(["--url", url, "--no-autostart", "--disable-feedback"])
-        .args(extra_args)
-        .env("XERJ_NO_AUTOSTART", "1")
-        .env("XERJ_DISABLE_FEEDBACK", "true")
-        .env_remove("XERJ_MCP_TOOLS")
-        .env_remove("XERJ_AUTH")
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
-    if let Some(val) = tools_env {
-        cmd.env("XERJ_MCP_TOOLS", val);
-    }
-    let mut child = cmd.spawn().expect("spawn xerj-mcp");
-    {
-        let mut stdin = child.stdin.take().expect("stdin");
-        for req in requests {
-            writeln!(stdin, "{req}").expect("write request");
-        }
-    }
-    let out = child.wait_with_output().expect("wait xerj-mcp");
-    let stdout = String::from_utf8_lossy(&out.stdout);
-    let replies = stdout
-        .lines()
-        .filter(|l| !l.trim().is_empty())
-        .map(|l| serde_json::from_str::<Value>(l).unwrap_or_else(|e| panic!("bad json `{l}`: {e}")))
-        .collect();
-    (
-        out.status.code(),
-        replies,
-        String::from_utf8_lossy(&out.stderr).into_owned(),
-    )
-}
-
-fn reply_by_id(replies: &[Value], id: i64) -> &Value {
-    replies
-        .iter()
-        .find(|r| r.get("id").and_then(Value::as_i64) == Some(id))
-        .unwrap_or_else(|| panic!("missing reply id={id} in {replies:?}"))
-}
-
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn minimal_profile_serves_three_one_sentence_required_only_tools_and_enforces_allowlist() {
     let (url, seen) = mock_node().await;
@@ -199,7 +153,7 @@ async fn minimal_profile_serves_three_one_sentence_required_only_tools_and_enfor
         }),
     ];
 
-    let (code, replies, stderr) = run_mcp(&url, &["--profile", "minimal"], None, &requests);
+    let (code, replies, stderr) = run_mcp(&url, &["--profile", "minimal"], &[], &requests);
     assert_eq!(code, Some(0), "stderr: {stderr}");
 
     let init = reply_by_id(&replies, 1);
@@ -302,6 +256,7 @@ async fn minimal_profile_serves_three_one_sentence_required_only_tools_and_enfor
 async fn tools_flag_and_env_accept_comma_separated_names_and_short_aliases() {
     let (url, _) = mock_node().await;
     let requests = vec![
+        json!({ "jsonrpc": "2.0", "id": 3, "method": "initialize", "params": {} }),
         json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/list" }),
         // Unlike `--profile`, `--tools` filters only `tools/list`; unlisted tools still run.
         json!({
@@ -313,13 +268,25 @@ async fn tools_flag_and_env_accept_comma_separated_names_and_short_aliases() {
     ];
 
     let (code, replies, stderr) =
-        run_mcp(&url, &["--tools", "def,search,refs,def"], None, &requests);
+        run_mcp(&url, &["--tools", "def,search,refs,def"], &[], &requests);
     assert_eq!(code, Some(0), "stderr: {stderr}");
     let tools = reply_by_id(&replies, 1)["result"]["tools"]
         .as_array()
         .unwrap();
     let names: Vec<&str> = tools.iter().map(|t| t["name"].as_str().unwrap()).collect();
     assert_eq!(names, ["xerj_def", "xerj_search", "xerj_references"]);
+    let instructions = reply_by_id(&replies, 3)["result"]["instructions"]
+        .as_str()
+        .unwrap();
+    assert!(
+        instructions.contains("Listed tools (3): xerj_def, xerj_search, xerj_references."),
+        "{instructions}"
+    );
+    assert!(
+        instructions.contains("Unlisted tools remain callable via tools/call."),
+        "{instructions}"
+    );
+    assert!(instructions.len() <= 350, "{instructions}");
     let refs_bytes = serde_json::to_string(&tools[2]).unwrap().len();
     eprintln!("lean xerj_references bytes: {refs_bytes}");
     assert!(
@@ -333,7 +300,8 @@ async fn tools_flag_and_env_accept_comma_separated_names_and_short_aliases() {
     );
 
     // Single-tool mode via XERJ_MCP_TOOLS=search.
-    let (code, replies, stderr) = run_mcp(&url, &[], Some("search"), &requests[..1]);
+    let (code, replies, stderr) =
+        run_mcp(&url, &[], &[("XERJ_MCP_TOOLS", "search")], &requests[..2]);
     assert_eq!(code, Some(0), "stderr: {stderr}");
     let tools = reply_by_id(&replies, 1)["result"]["tools"]
         .as_array()
@@ -342,10 +310,59 @@ async fn tools_flag_and_env_accept_comma_separated_names_and_short_aliases() {
     assert_eq!(names, ["xerj_search"]);
 
     // Unknown tool in comma list fails closed before serving.
-    let (code, _, stderr) = run_mcp(&url, &["--tools", "def,no_such_tool"], None, &requests[..1]);
+    let (code, _, stderr) = run_mcp(&url, &["--tools", "def,no_such_tool"], &[], &requests[..2]);
     assert_ne!(code, Some(0), "expected non-zero exit for unknown tool");
     assert!(
         stderr.contains("no_such_tool"),
         "expected stderr to name unknown tool, got: {stderr}"
+    );
+}
+
+#[test]
+fn unavailable_hub_selections_fail_before_initialize_or_list() {
+    let requests = [
+        json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}),
+        json!({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}),
+    ];
+    let no_hub = ("XERJ_HUB_PUBKEY", xerj_common::hub::HUB_PUBKEY_NONE);
+    for (source, args, env) in [
+        ("--tools", vec!["--tools", "hub_ask"], vec![no_hub]),
+        (
+            "XERJ_MCP_TOOLS",
+            vec![],
+            vec![no_hub, ("XERJ_MCP_TOOLS", "def,xerj_hub_ask")],
+        ),
+    ] {
+        let (code, replies, stderr) = run_mcp("http://127.0.0.1:9", &args, &env, &requests);
+        assert_ne!(code, Some(0), "{source} accepted an unavailable tool");
+        assert!(replies.is_empty(), "{source} served a partial catalogue");
+        assert!(
+            stderr.contains(source)
+                && stderr.contains("xerj_hub_ask")
+                && stderr.contains("unavailable"),
+            "{stderr}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn read_only_http_refuses_a_partially_unavailable_named_list() {
+    let args = [
+        "--http",
+        "--bind",
+        "127.0.0.1:0",
+        "--no-autostart",
+        "--tools",
+        "search,memory_store",
+    ]
+    .map(str::to_owned);
+    let error = tokio::time::timeout(std::time::Duration::from_secs(5), xerj_mcp::run(&args))
+        .await
+        .expect("an unavailable selection must fail before serving")
+        .unwrap_err()
+        .to_string();
+    assert!(
+        error.contains("xerj_memory_store") && error.contains("read-only HTTP"),
+        "{error}"
     );
 }

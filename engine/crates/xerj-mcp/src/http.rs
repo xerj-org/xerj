@@ -33,8 +33,8 @@
 //!    the server was started with `--allow-writes`. The published schema
 //!    (`landing/docs/agents/schemas/mcp-tools.json`) stays the full stdio
 //!    list: the filter is per transport, not a second tool list. Recipe tools
-//!    (`--recipe-dir`) are served either way: they read the operator's own
-//!    recipe and corpus files and change nothing.
+//!    (`--recipe-dir`) are read-only and follow the same profile and listing
+//!    rules as on stdio.
 //!
 //! Reference: qdrant `src/common/auth/mod.rs:141-170` (Apache-2.0) reads the
 //! key from `Authorization: Bearer …` and compares with `ct_eq`, and keeps a
@@ -123,8 +123,16 @@ pub struct HttpOptions {
 }
 
 impl HttpOptions {
-    fn exposes(&self, tool: &str) -> bool {
-        self.allow_writes || READ_ONLY_TOOLS.contains(&tool)
+    pub(super) fn exposes(&self, tool: &str, recipes: &RecipeRegistry) -> bool {
+        self.allow_writes || READ_ONLY_TOOLS.contains(&tool) || recipes.contains(tool)
+    }
+
+    pub(super) fn tool_specs(&self, recipes: &RecipeRegistry) -> Value {
+        let mut specs = served_tool_specs_with_recipes(recipes);
+        if let Some(tools) = specs.as_array_mut() {
+            tools.retain(|t| t["name"].as_str().is_some_and(|n| self.exposes(n, recipes)));
+        }
+        specs
     }
 }
 
@@ -233,34 +241,13 @@ struct Shared {
     opts: HttpOptions,
 }
 
-impl Shared {
-    /// Whether the tool scope lets `tool` through: a read-only built-in, or a
-    /// recipe tool (it reads the operator's recipe and corpus files and changes
-    /// nothing), or anything with `--allow-writes`.
-    fn exposes(&self, tool: &str) -> bool {
-        self.opts.exposes(tool) || self.recipes.contains(tool)
-    }
-}
-
 /// One message under the HTTP tool scope; `None` when it needs no reply.
 async fn handle_scoped(shared: &Shared, msg: Value) -> Option<Value> {
     let method = msg.get("method").and_then(Value::as_str).unwrap_or("");
     match method {
         "tools/list" if !shared.opts.allow_writes => {
             let id = msg.get("id").cloned()?;
-            let tools: Vec<Value> = served_tool_specs_with_recipes(&shared.recipes)
-                .as_array()
-                .map(|all| {
-                    all.iter()
-                        .filter(|t| {
-                            t.get("name")
-                                .and_then(Value::as_str)
-                                .is_some_and(|n| shared.exposes(n))
-                        })
-                        .cloned()
-                        .collect()
-                })
-                .unwrap_or_default();
+            let tools = shared.opts.tool_specs(&shared.recipes);
             Some(json!({ "jsonrpc": "2.0", "id": id, "result": { "tools": tools } }))
         }
         "tools/call" => {
@@ -268,7 +255,7 @@ async fn handle_scoped(shared: &Shared, msg: Value) -> Option<Value> {
                 .pointer("/params/name")
                 .and_then(Value::as_str)
                 .unwrap_or("");
-            if !shared.exposes(name) && !name.is_empty() {
+            if !shared.opts.exposes(name, &shared.recipes) && !name.is_empty() {
                 let id = msg.get("id").cloned()?;
                 let text = format!(
                     "`{name}` is not served over HTTP: this endpoint exposes read-only \

@@ -142,9 +142,12 @@ pub(crate) fn profile_rejection(selection: &ToolSelection, name: &str) -> Option
         ToolSelection::CoreProfile if !CORE_PROFILE_TOOLS.contains(&name) => Some(format!(
             "tool '{name}' is not enabled under --profile core; start `xerj mcp` with `--profile full` (or `--tools all`) to use it"
         )),
-        ToolSelection::MinimalProfile if !MINIMAL_PROFILE_TOOLS.contains(&name) => Some(format!(
-            "tool '{name}' is not enabled under --profile minimal; start `xerj mcp` with `--profile core` or `--profile full` (or `--tools all`) to use it"
-        )),
+        ToolSelection::MinimalProfile if !MINIMAL_PROFILE_TOOLS.contains(&name) => {
+            let profile = if CORE_PROFILE_TOOLS.contains(&name) { "core" } else { "full" };
+            Some(format!(
+                "tool '{name}' is not enabled under --profile minimal; start `xerj mcp` with `--profile {profile}` (or `--tools all`) to use it"
+            ))
+        }
         _ => None,
     }
 }
@@ -213,39 +216,29 @@ pub fn selected_specs<S: AsRef<str>>(full: &Value, names: &[S]) -> Value {
     Value::Array(out)
 }
 
-/// Resolve what `tools/list` serves for `selection`.
-pub(crate) fn specs_for(selection: &ToolSelection, full: &Value) -> Value {
+/// Apply the selection to built-ins and registered recipes together.
+pub(crate) fn specs_for(
+    selection: &ToolSelection,
+    full: Value,
+    recipes: &crate::RecipeRegistry,
+) -> Value {
     match selection {
-        ToolSelection::Default => lean_specs(full),
-        ToolSelection::All => full.clone(),
-        ToolSelection::CoreProfile => core_specs(full),
-        ToolSelection::MinimalProfile => minimal_specs(full),
-        ToolSelection::Selected(names) => selected_specs(full, names),
+        ToolSelection::Default => crate::append_recipes(lean_specs(&full), recipes),
+        ToolSelection::All => crate::append_recipes(full, recipes),
+        ToolSelection::CoreProfile => core_specs(&full),
+        ToolSelection::MinimalProfile => minimal_specs(&full),
+        ToolSelection::Selected(names) => {
+            selected_specs(&crate::append_recipes(full, recipes), names)
+        }
     }
 }
 
-fn known_tool_names() -> Vec<String> {
-    crate::tool_specs_with(true)
-        .as_array()
-        .map(|arr| {
-            arr.iter()
-                .filter_map(|t| t.get("name").and_then(Value::as_str).map(str::to_string))
-                .collect()
-        })
-        .unwrap_or_default()
-}
-
-fn resolve_tool_token(token: &str, known: &[String]) -> Option<String> {
-    let t = token.trim().to_ascii_lowercase();
-    if t.is_empty() {
-        return None;
-    }
-    let candidate = match t.as_str() {
+fn canonical_tool_name(token: &str) -> String {
+    match token.to_ascii_lowercase().as_str() {
         "refs" | "ref" => "xerj_references".to_string(),
         other if other.starts_with("xerj_") => other.to_string(),
         other => format!("xerj_{other}"),
-    };
-    known.iter().any(|k| k == &candidate).then_some(candidate)
+    }
 }
 
 /// Parse a `--tools` / [`TOOLS_ENV`] value: `all`, `default`, their boolean
@@ -253,7 +246,12 @@ fn resolve_tool_token(token: &str, known: &[String]) -> Option<String> {
 /// of tool names / short aliases (for example `def,search,refs`). `source`
 /// names where the value came from, so the error points at the flag or the
 /// variable that holds it.
-pub(crate) fn parse_tools(value: &str, source: &str) -> Result<ToolSelection, String> {
+pub(crate) fn parse_tools(
+    value: &str,
+    source: &str,
+    hub_served: bool,
+    recipes: &crate::RecipeRegistry,
+) -> Result<ToolSelection, String> {
     let trimmed = value.trim();
     match trimmed.to_ascii_lowercase().as_str() {
         "all" | "full" | "1" | "true" | "yes" | "on" => return Ok(ToolSelection::All),
@@ -263,7 +261,8 @@ pub(crate) fn parse_tools(value: &str, source: &str) -> Result<ToolSelection, St
         _ => {}
     }
 
-    let known = known_tool_names();
+    let catalogue = crate::tool_specs_with(hub_served);
+    let builtins = catalogue.as_array().map(Vec::as_slice).unwrap_or_default();
     let mut selected = Vec::new();
     for part in trimmed.split(',') {
         let token = part.trim();
@@ -272,11 +271,17 @@ pub(crate) fn parse_tools(value: &str, source: &str) -> Result<ToolSelection, St
                 "{source} takes `default`, `all` (also 0/false or 1/true), or comma-separated tool names (e.g. `def,search,refs`), got empty entry in `{trimmed}`"
             ));
         }
-        let Some(canonical) = resolve_tool_token(token, &known) else {
+        let canonical = canonical_tool_name(token);
+        if !builtins.iter().any(|t| t["name"] == canonical) && !recipes.contains(&canonical) {
+            if !hub_served && canonical.starts_with("xerj_hub_") {
+                return Err(format!(
+                    "{source} cannot list `{canonical}`. Hub tools are unavailable without a signing key"
+                ));
+            }
             return Err(format!(
-                "{source} takes `default`, `all` (also 0/false or 1/true), or comma-separated tool names (e.g. `def,search,refs`), got `{token}`"
+                "{source} takes `default`, `all` (also 0/false or 1/true), or comma-separated tool names (e.g. `def,search,refs`), got unknown tool `{token}`"
             ));
-        };
+        }
         if !selected.contains(&canonical) {
             selected.push(canonical);
         }
@@ -633,8 +638,8 @@ pub(crate) fn instructions_for(selection: &ToolSelection, hub: bool) -> String {
         ToolSelection::Selected(names) => format!(
             "XERJ indexes code and documents on this machine (BM25 lexical ranking, with a \
              semantic leg only over indexes that embed with a trained model; for an exact \
-             string or regex, grep is fine). Listed tools ({}): {}. Start `xerj mcp --tools \
-             all` (or XERJ_MCP_TOOLS=all) to list every tool.",
+             string or regex, grep is fine). Listed tools ({}): {}. Unlisted tools remain \
+             callable via tools/call. Use `--tools all` to list every tool.",
             names.len(),
             names.join(", "),
         ),
@@ -812,18 +817,16 @@ mod tests {
 
     #[test]
     fn tools_values_parse() {
+        let recipes = crate::RecipeRegistry::new();
+        let parse = |value, source| parse_tools(value, source, true, &recipes);
         for on in ["all", "ALL", "full", "1", "true", "TRUE", "yes", "on"] {
-            assert_eq!(parse_tools(on, TOOLS_ENV), Ok(ToolSelection::All), "{on}");
+            assert_eq!(parse(on, TOOLS_ENV), Ok(ToolSelection::All), "{on}");
         }
         for off in ["default", "", "code", "0", "false", "no", "off"] {
-            assert_eq!(
-                parse_tools(off, TOOLS_ENV),
-                Ok(ToolSelection::Default),
-                "{off}"
-            );
+            assert_eq!(parse(off, TOOLS_ENV), Ok(ToolSelection::Default), "{off}");
         }
         assert_eq!(
-            parse_tools("def, search, refs, xerj_def", "--tools"),
+            parse("def, search, refs, xerj_def", "--tools"),
             Ok(ToolSelection::Selected(vec![
                 "xerj_def".to_string(),
                 "xerj_search".to_string(),
@@ -831,18 +834,44 @@ mod tests {
             ]))
         );
         assert_eq!(
-            parse_tools("search", TOOLS_ENV),
+            parse("search", TOOLS_ENV),
             Ok(ToolSelection::Selected(vec!["xerj_search".to_string()]))
         );
-        let err = parse_tools("everything", TOOLS_ENV).unwrap_err();
+        let err = parse("everything", TOOLS_ENV).unwrap_err();
         assert!(err.contains("default") && err.contains("all"), "{err}");
         assert!(err.starts_with("XERJ_MCP_TOOLS "), "{err}");
-        assert!(parse_tools("x", "--tools")
-            .unwrap_err()
-            .starts_with("--tools "));
-        assert!(parse_tools("def,", "--tools")
+        assert!(parse("x", "--tools").unwrap_err().starts_with("--tools "));
+        assert!(parse("def,", "--tools")
             .unwrap_err()
             .contains("empty entry"));
+    }
+
+    #[test]
+    fn named_tools_must_exist_in_the_served_catalogue() {
+        let recipes = crate::RecipeRegistry::new();
+        for source in ["--tools", TOOLS_ENV] {
+            for (token, canonical) in [
+                ("hub_ask", "xerj_hub_ask"),
+                ("xerj_hub_def", "xerj_hub_def"),
+                ("HUB_FIND", "xerj_hub_find"),
+            ] {
+                let value = format!("def,{token}");
+                let err = parse_tools(&value, source, false, &recipes).unwrap_err();
+                assert!(
+                    err.contains(source) && err.contains(canonical) && err.contains("signing key"),
+                    "{err}"
+                );
+
+                let selection = parse_tools(&value, source, true, &recipes).unwrap();
+                let listed = specs_for(&selection, crate::tool_specs_with(true), &recipes);
+                assert_eq!(names(&listed), ["xerj_def", canonical]);
+                assert!(instructions_for(&selection, true)
+                    .contains(&format!("Listed tools (2): xerj_def, {canonical}.")));
+            }
+        }
+        let selection = parse_tools("search", "--tools", false, &recipes).unwrap();
+        let listed = specs_for(&selection, crate::tool_specs_with(false), &recipes);
+        assert_eq!(names(&listed), ["xerj_search"]);
     }
 
     /// rc.106 first-time-agent bench: the lean `xerj_search` listed neither
