@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on C++ queries this for how react-native-linux/react-native-linux implements it: React Native for desktop Linux \u2014 GPU-first: Fabric + Skia/Vulkan on Wayland, Hermes, New Architecture, 120 fps target (selected work: packages/core, patches, packages/cli)",
+ "domain": "an agent working on desktop, fabric, hermes queries this for how react-native-linux/react-native-linux implements it: React Native for desktop Linux \u2014 GPU-first: Fabric + Skia/Vulkan on Wayland, Hermes, New Architecture, 120 fps target (selected work: packages/core, patches, packages/cli)",
  "repos": [
   {
    "repo": "react-native-linux",
