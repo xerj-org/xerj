@@ -8,15 +8,15 @@
   {
    "repo": "airc",
    "url": "https://github.com/CambrianTech/airc",
-   "sha": "b264f60fa6cfb4f8c864c9e7c2457f30aa2b1447",
-   "licence": "MIT (LICENSE file at pin b264f60fa6cf, GitHub licence API 2026-12-29)",
+   "sha": "26d913b6354bf66eb1c7b5c725e1d6777f109610",
+   "licence": "MIT (LICENSE file at pin 26d913b6354b, GitHub licence API 2026-12-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-08T19:22Z",
     "consent_receipt": "c05107252679",
-    "note": "Inclusion consented by the commit author by email at 2026-11-08T19:22Z (receipt c05107252679); selected commit b264f60fa6cf: \"Test addressed IPC owner recreation and preserve refusal provenance (\u2026\". LICENSE file at pin b264f60fa6cf detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution. Pinned to head b264f60fa6cf (contains the selected commit): the LICENSE at the selected commit was NONE. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @CambrianTech, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-11-08T19:22Z (receipt c05107252679); selected commit 26d913b6354b: \"Test addressed IPC owner recreation and preserve refusal provenance (\u2026\". LICENSE file at pin 26d913b6354b detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution. Pinned to head 26d913b6354b (contains the selected commit): the LICENSE at the selected commit was NONE. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @CambrianTech, who has not added it."
    },
    "paths": [
     "crates/airc-cli/src",
