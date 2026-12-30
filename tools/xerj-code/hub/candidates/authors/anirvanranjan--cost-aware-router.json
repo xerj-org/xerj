@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on Python queries this for how AnirvanRanjan/cost-aware-router implements it: AnirvanRanjan/cost-aware-router (Python) (selected work: scripts, configs)",
+ "domain": "an agent working on Python queries this for how AnirvanRanjan/cost-aware-router implements it: Routes each query to a small local model or a frontier LLM, using thresholds with statistical guarantees to cut API cost while keeping at le (selected work: scripts, configs)",
  "repos": [
   {
    "repo": "cost-aware-router",

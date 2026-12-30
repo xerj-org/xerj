@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on Go queries this for how hzcht/protator implements it: Free proxy scraper & rotating forward proxy server in Go: HTTP/HTTPS/SOCKS5, validates VLESS/REALITY, Trojan, SS, Hysteria2, TUIC; GeoIP, we (selected work: proxy)",
+ "domain": "an agent working on clash, http-proxy, hysteria2 queries this for how hzcht/protator implements it: Free proxy scraper & rotating forward proxy server in Go: HTTP/HTTPS/SOCKS5, validates VLESS/REALITY, Trojan, SS, Hysteria2, TUIC; GeoIP, we (selected work: proxy)",
  "repos": [
   {
    "repo": "protator",

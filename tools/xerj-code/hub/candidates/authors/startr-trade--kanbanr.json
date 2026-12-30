@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agentic-coding, ai-agents, claude queries this for how startr-trade/kanbanr implements it: A system of record for Claude-driven development: plans, reasoning and evidence on a git-backed kanban board, every line of code traced to t (selected work: api)",
+ "domain": "an agent working on agentic-coding, ai-agents, claude queries this for how startr-trade/kanbanr implements it: A system of record for Standard and Agentic development: plans, reasoning and evidence on a git-backed kanban board, every line of code trac (selected work: api)",
  "repos": [
   {
    "repo": "kanbanr",

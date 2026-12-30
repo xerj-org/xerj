@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "SEC",
- "domain": "an agent working on Java queries this for how OWASP/SecurityShepherd implements it: Web and mobile application security training platform (selected work: src/main, src/it)",
+ "domain": "an agent working on application-security, appsec, ctf queries this for how OWASP/SecurityShepherd implements it: Web and mobile application security training platform (selected work: src/main, src/it)",
  "repos": [
   {
    "repo": "SecurityShepherd",
