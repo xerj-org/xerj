@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on TypeScript queries this for how jig-harness/jig implements it: A jig for AI coding agents: modular delivery practices, shared skills and gates, and an auditor that scores your repository (selected work: plugin, tools)",
+ "domain": "an agent working on TypeScript queries this for how jig-harness/jig implements it: A system for running many coding agents on a team's repositories, from issue to merge. You can install the part for your own session: a plug (selected work: plugin, tools)",
  "repos": [
   {
    "repo": "jig",

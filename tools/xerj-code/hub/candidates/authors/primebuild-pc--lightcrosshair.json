@@ -8,15 +8,15 @@
   {
    "repo": "LightCrosshair",
    "url": "https://github.com/PrimeBuild-pc/LightCrosshair",
-   "sha": "9a5b5d945285c865e98f74add224f299d94b9f64",
-   "licence": "GPL-3.0 (LICENSE file at pin 9a5b5d945285, GitHub licence API 2026-12-29)",
+   "sha": "275e27519b7f651736d1762b10f93bc74b775b6e",
+   "licence": "GPL-3.0 (LICENSE file at pin 275e27519b7f, GitHub licence API 2026-12-30)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-11T19:27Z",
     "consent_receipt": "9da2d37cad2a",
-    "note": "Inclusion consented by the commit author by email at 2026-10-11T19:27Z (receipt 9da2d37cad2a); selected commit 9a5b5d945285: \"feat: add independent monitor targeting\". LICENSE file at pin 9a5b5d945285 detected as GPL-3.0 by the GitHub licence API on 2026-12-29; used under that licence with attribution. Pinned to head 9a5b5d945285 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-11T19:27Z (receipt 9da2d37cad2a); selected commit 275e27519b7f: \"feat: add independent monitor targeting\". LICENSE file at pin 275e27519b7f detected as GPL-3.0 by the GitHub licence API on 2026-12-30; used under that licence with attribution. Pinned to head 275e27519b7f (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

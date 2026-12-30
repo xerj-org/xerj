@@ -8,15 +8,15 @@
   {
    "repo": "Librechat-Mobile",
    "url": "https://github.com/garfiec/Librechat-Mobile",
-   "sha": "374265032c6ff5adf828b4aa97bb7659b698b1f7",
-   "licence": "Apache-2.0 (LICENSE file at pin 374265032c6f, GitHub licence API 2026-12-30)",
+   "sha": "75a72728758f1b801e96273760381e12d89e91a4",
+   "licence": "Apache-2.0 (LICENSE file at pin 75a72728758f, GitHub licence API 2026-12-30)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-26T11:54Z",
     "consent_receipt": "d0608b74c22e",
-    "note": "Inclusion consented by the commit author by email at 2026-10-26T11:54Z (receipt d0608b74c22e); selected commit 374265032c6f: \"fix(chat): preserve model spec selection on enforced-spec servers (#557)\". LICENSE file at pin 374265032c6f detected as Apache-2.0 by the GitHub licence API on 2026-12-30; used under that licence with attribution. Pinned to head 374265032c6f (contains the selected commit): the LICENSE at the selected commit was MIT. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @garfiec, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-26T11:54Z (receipt d0608b74c22e); selected commit 75a72728758f: \"fix(chat): preserve model spec selection on enforced-spec servers (#557)\". LICENSE file at pin 75a72728758f detected as Apache-2.0 by the GitHub licence API on 2026-12-30; used under that licence with attribution. Pinned to head 75a72728758f (contains the selected commit): the LICENSE at the selected commit was MIT. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @garfiec, who has not added it."
    },
    "paths": [
     "core/data/schemas/com.garfiec.librechat.core.data.db.LibreChatDatabase",
