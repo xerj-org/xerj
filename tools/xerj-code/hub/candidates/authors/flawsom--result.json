@@ -8,15 +8,15 @@
   {
    "repo": "result",
    "url": "https://github.com/flawsom/result",
-   "sha": "f81c22dea4cbb23a4dafd09817c788f8850544f2",
-   "licence": "author's permission (LICENSE at pin f81c22dea4cb: NONE; repository: none)",
+   "sha": "92e6d568d8726a3a6392ac2bf198bd7c3776e321",
+   "licence": "author's permission (LICENSE at pin 92e6d568d872: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-01T13:44Z",
     "consent_receipt": "d6a8ec03cb29",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T13:44Z (receipt d6a8ec03cb29); pinned to the default-branch head. LICENSE at pin f81c22dea4cb: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T13:44Z (receipt d6a8ec03cb29); pinned to the default-branch head. LICENSE at pin 92e6d568d872: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]

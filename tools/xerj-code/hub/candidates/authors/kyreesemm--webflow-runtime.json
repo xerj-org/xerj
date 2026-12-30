@@ -1,0 +1,23 @@
+{
+ "corpus": "kyreesemm--webflow-runtime",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on cli, cross-platform, desktop-app queries this for how Kyreesemm/WebFlow-Runtime implements it: Lightweight desktop application engine and manager for running any website natively with minimal RAM usage (selected work: src/manager, src, webui)",
+ "repos": [
+  {
+   "repo": "WebFlow-Runtime",
+   "url": "https://github.com/Kyreesemm/WebFlow-Runtime",
+   "sha": "9f6364003bf6e540d84965804b21134eb55cef72",
+   "licence": "MIT (LICENSE file at pin 9f6364003bf6, GitHub licence API 2026-12-30)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-30T08:32Z",
+    "consent_receipt": "5d45c5e29aa8",
+    "note": "Inclusion consented by the commit author by email at 2026-12-30T08:32Z (receipt 5d45c5e29aa8); selected commit 9f6364003bf6: \"feat: apply accent colors across the manager and app icons\". LICENSE file at pin 9f6364003bf6 detected as MIT by the GitHub licence API on 2026-12-30; used under that licence with attribution."
+   }
+  }
+ ]
+}

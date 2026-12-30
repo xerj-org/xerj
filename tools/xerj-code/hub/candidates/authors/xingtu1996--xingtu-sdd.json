@@ -1,0 +1,23 @@
+{
+ "corpus": "xingtu1996--xingtu-sdd",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on ai-agent, claude-code, methodology queries this for how xingtu1996/xingtu-sdd implements it: \u89c4\u683c\u9a71\u52a8\u5f00\u53d1\uff08SDD\uff09\u65b9\u6cd5\u8bba\uff1ano specs, no code\uff08DSH \u517c\u5bb9\uff09\uff5cSpec-Driven Development methodology - no specs, no code (selected work: specs, specs-engine)",
+ "repos": [
+  {
+   "repo": "xingtu-sdd",
+   "url": "https://github.com/xingtu1996/xingtu-sdd",
+   "sha": "36fbc35eab847bd932f61abc38b9b9f85eb266cf",
+   "licence": "MIT (LICENSE file at pin 36fbc35eab84, GitHub licence API 2026-12-30)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-30T08:37Z",
+    "consent_receipt": "c437c025f22f",
+    "note": "Inclusion consented by the commit author by email at 2026-12-30T08:37Z (receipt c437c025f22f); selected commit 36fbc35eab84: \"feat(specs-engine): \u56de\u5199\u8bc1\u636e\u4e09\u76ee\u5f55\u7279\u6027\u5305\u2014\u2014\u4e09\u65b9\u4e00\u81f4 + \u6587\u6863\u5237\u65b0 v2.1\". LICENSE file at pin 36fbc35eab84 detected as MIT by the GitHub licence API on 2026-12-30; used under that licence with attribution."
+   }
+  }
+ ]
+}

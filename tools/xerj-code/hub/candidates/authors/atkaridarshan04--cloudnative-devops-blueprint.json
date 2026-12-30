@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on HCL queries this for how atkaridarshan04/cloudnative-devops-blueprint implements it: End-to-End DevOps Implementation on a Full-Stack Application with best practices (selected work: observability, terraform)",
+ "domain": "an agent working on HCL queries this for how atkaridarshan04/cloudnative-devops-blueprint implements it: End-to-End DevOps Implementation with best practices (selected work: observability, terraform)",
  "repos": [
   {
    "repo": "cloudnative-devops-blueprint",
