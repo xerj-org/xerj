@@ -8,15 +8,15 @@
   {
    "repo": "Archy",
    "url": "https://github.com/hasthij/Archy",
-   "sha": "c29655cccdd63d987db1ff7c8d53141b67b786ce",
-   "licence": "Apache-2.0 (LICENSE file at pin c29655cccdd6, GitHub licence API 2026-12-26)",
+   "sha": "6b575f82fdf002e61bf520ba4c3ca79c8a1aba7a",
+   "licence": "Apache-2.0 (LICENSE file at pin 6b575f82fdf0, GitHub licence API 2026-12-30)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-25T03:18Z",
     "consent_receipt": "cce17225458e",
-    "note": "Inclusion consented by the commit author by email at 2026-10-25T03:18Z (receipt cce17225458e); selected commit c29655cccdd6: \"0.5.2: mic noise suppression + gate with listen-to-yourself test, tra\u2026\". LICENSE file at pin c29655cccdd6 detected as Apache-2.0 by the GitHub licence API on 2026-12-26; used under that licence with attribution. Pinned to head c29655cccdd6 (contains the selected commit): the LICENSE at the selected commit was GPL-3.0."
+    "note": "Inclusion consented by the commit author by email at 2026-10-25T03:18Z (receipt cce17225458e); selected commit 6b575f82fdf0: \"0.5.2: mic noise suppression + gate with listen-to-yourself test, tra\u2026\". LICENSE file at pin 6b575f82fdf0 detected as Apache-2.0 by the GitHub licence API on 2026-12-30; used under that licence with attribution. Pinned to head 6b575f82fdf0 (contains the selected commit): the LICENSE at the selected commit was GPL-3.0."
    }
   }
  ]

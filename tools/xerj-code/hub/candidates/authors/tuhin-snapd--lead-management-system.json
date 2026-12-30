@@ -8,15 +8,15 @@
   {
    "repo": "Lead-Management-System",
    "url": "https://github.com/Tuhin-SnapD/Lead-Management-System",
-   "sha": "6ca4997038f5274f7ae6ba779ef6e7c32e6788e8",
-   "licence": "MIT (LICENSE file at pin 6ca4997038f5, GitHub licence API 2026-12-25)",
+   "sha": "0fc69844a3cd8d5330573827bd6fcfce915163a4",
+   "licence": "MIT (LICENSE file at pin 0fc69844a3cd, GitHub licence API 2026-12-30)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T18:30Z",
     "consent_receipt": "7c38b3b27945",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:30Z (receipt 7c38b3b27945); pinned to the default-branch head. LICENSE file at pin 6ca4997038f5 detected as MIT by the GitHub licence API on 2026-12-25; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:30Z (receipt 7c38b3b27945); pinned to the default-branch head. LICENSE file at pin 0fc69844a3cd detected as MIT by the GitHub licence API on 2026-12-30; used under that licence with attribution."
    }
   }
  ]
