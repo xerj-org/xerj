@@ -1,9 +1,9 @@
 {
- "corpus": "freak644--codecove",
+ "corpus": "gabimaru644--codecove",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how Freak644/codecove implements it: This social media app project that build with developers for developers (selected work: client)",
+ "domain": "an agent working on JavaScript queries this for how gabimaru644/codecove implements it: This social media app project that build with developers for developers (selected work: client)",
  "repos": [
   {
    "repo": "codecove",
