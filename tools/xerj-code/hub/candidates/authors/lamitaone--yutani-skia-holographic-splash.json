@@ -8,15 +8,15 @@
   {
    "repo": "Yutani-Skia-Holographic-Splash",
    "url": "https://github.com/LaMitaOne/Yutani-Skia-Holographic-Splash",
-   "sha": "3cebc5c9f1de80752d02490c5a2e860db57cb855",
-   "licence": "MIT (LICENSE file at pin 3cebc5c9f1de, GitHub licence API 2026-11-24)",
+   "sha": "2cce64c76cf9115c357b1b44fb3021fc94233014",
+   "licence": "MIT (LICENSE file at pin 2cce64c76cf9, GitHub licence API 2026-12-30)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-15T18:06Z",
     "consent_receipt": "50235517295e",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-15T18:06Z (receipt 50235517295e); pinned to the default-branch head. LICENSE file at pin 3cebc5c9f1de detected as MIT by the GitHub licence API on 2026-11-24; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-15T18:06Z (receipt 50235517295e); pinned to the default-branch head. LICENSE file at pin 2cce64c76cf9 detected as MIT by the GitHub licence API on 2026-12-30; used under that licence with attribution."
    }
   }
  ]

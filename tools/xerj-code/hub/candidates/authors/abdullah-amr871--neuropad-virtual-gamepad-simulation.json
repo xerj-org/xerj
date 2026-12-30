@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on adb, android, controller queries this for how abdullah-amr871/NeuroPad-Virtual-GamePad-Simulation implements it: Real rumble/vibration for XInput USB gamepads on Android (GameSir G8 Plus (MFi), Razer Kishi Ultra and more) by simulating a wireless Xbox/P (selected work: app/src, app)",
+ "domain": "an agent working on adb, android, controller queries this for how abdullah-amr871/NeuroPad-Virtual-GamePad-Simulation implements it: Rumble for USB gamepads on Android, no root. Set up on the phone, without a computer (selected work: app/src, app)",
  "repos": [
   {
    "repo": "NeuroPad-Virtual-GamePad-Simulation",

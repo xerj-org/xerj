@@ -8,15 +8,15 @@
   {
    "repo": "gcp-services-region",
    "url": "https://github.com/cmanikandan/gcp-services-region",
-   "sha": "9bb2df5502a1cad519d713162d1a16fdfca20d7e",
-   "licence": "MIT (LICENSE file at pin 9bb2df5502a1, GitHub licence API 2026-12-29)",
+   "sha": "958aa6edebb0f12e7a52b8190a2b8760d51d9934",
+   "licence": "MIT (LICENSE file at pin 958aa6edebb0, GitHub licence API 2026-12-30)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T13:14Z",
     "consent_receipt": "28640ffebd25",
-    "note": "Inclusion consented by the commit author by email at 2026-10-30T13:14Z (receipt 28640ffebd25); selected commit 9bb2df5502a1: \"feat: add AI & Foundation Models regional availability explorer and u\u2026\". LICENSE file at pin 9bb2df5502a1 detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution. Pinned to head 9bb2df5502a1 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-30T13:14Z (receipt 28640ffebd25); selected commit 958aa6edebb0: \"feat: add AI & Foundation Models regional availability explorer and u\u2026\". LICENSE file at pin 958aa6edebb0 detected as MIT by the GitHub licence API on 2026-12-30; used under that licence with attribution. Pinned to head 958aa6edebb0 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
