@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on dsh-plugin queries this for how starpickerr/alcor implements it: \u79c1\u4ebaai\u52a9\u624b (selected work: tests, channel, agent)",
+ "domain": "an agent working on apple-silicon, codex, codex-plugin queries this for how starpickerr/alcor implements it: \u9762\u5411 Apple \u82af\u7247 Mac \u7684 Codex \u672c\u673a\u63d2\u4ef6\uff0c\u7ba1\u7406\u65e5\u7a0b\u3001\u4e8b\u52a1\u3001\u90ae\u4ef6\u3001\u7b80\u62a5\u3001\u8d26\u5355\u548c\u77e5\u8bc6\u5e93\u3002 (selected work: tests, channel, agent)",
  "repos": [
   {
    "repo": "Alcor",
