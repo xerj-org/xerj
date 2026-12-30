@@ -2,8 +2,8 @@
  "corpus": "anilkumar4--intent-contract-vs-ext",
  "cloned_at": null,
  "status": "draft",
- "shelf": "LAW",
- "domain": "an agent working on TypeScript queries this for how anilkumar4/intent-contract-vs-ext implements it: Intent Contract captures a local Git tree as a task baseline and detects changes that violate a contract in .intent/*.yaml. It reports chang (selected work: src/config, src/ui, test)",
+ "shelf": "AI",
+ "domain": "an agent working on ai-agents, architecture-drift, claude-code queries this for how anilkumar4/intent-contract-vs-ext implements it: VS Code extension and CLI that validate AI-agent edits against Git baselines and .intent/*.yaml contracts (scope, tests, deps, architecture) (selected work: src/config, src/ui, test)",
  "repos": [
   {
    "repo": "intent-contract-vs-ext",

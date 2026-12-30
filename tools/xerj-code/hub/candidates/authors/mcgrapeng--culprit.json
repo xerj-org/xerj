@@ -8,15 +8,15 @@
   {
    "repo": "Spotlight",
    "url": "https://github.com/mcgrapeng/Spotlight",
-   "sha": "b8f948f1b8b9fd65ec1a79655628e8e558726efd",
-   "licence": "Apache-2.0 (LICENSE file at pin b8f948f1b8b9, GitHub licence API 2026-12-30)",
+   "sha": "f33e2e8ce38c988847c5625219d3d34c841e398c",
+   "licence": "Apache-2.0 (LICENSE file at pin f33e2e8ce38c, GitHub licence API 2026-12-30)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-20T02:44Z",
     "consent_receipt": "7f9eb0fb89b8",
-    "note": "Inclusion consented by the commit author by email at 2026-10-20T02:44Z (receipt 7f9eb0fb89b8); selected commit b8f948f1b8b9: \"feat(i18n): views, ai and pod components, stores\". LICENSE file at pin b8f948f1b8b9 detected as Apache-2.0 by the GitHub licence API on 2026-12-30; used under that licence with attribution. Pinned to head b8f948f1b8b9 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-20T02:44Z (receipt 7f9eb0fb89b8); selected commit f33e2e8ce38c: \"feat(i18n): views, ai and pod components, stores\". LICENSE file at pin f33e2e8ce38c detected as Apache-2.0 by the GitHub licence API on 2026-12-30; used under that licence with attribution. Pinned to head f33e2e8ce38c (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

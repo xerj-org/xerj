@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Rust queries this for how jamesfeng2009/maclean implements it: jamesfeng2009/maclean (Rust) (selected work: crates/maclean-types, crates/maclean-cli, scripts)",
+ "domain": "an agent working on cleaner, cli, disk-cleanup queries this for how jamesfeng2009/maclean implements it: Free & open-source disk cleaner and storage intelligence CLI for macOS and Windows (Rust, Apache-2.0) (selected work: crates/maclean-types, crates/maclean-cli, scripts)",
  "repos": [
   {
    "repo": "maclean",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on android, android-app, dtw queries this for how ibfavas/Flick implements it: Flick: draw a gesture to launch apps, links, and phone actions (selected work: tools, app/src, app)",
+ "domain": "an agent working on android, android-app, dtw queries this for how ibfavas/Flick implements it: Draw a gesture to launch apps, phone actions, webpages, and contacts on Android. On-device DTW recognition with widgets and a Quick Settings (selected work: tools, app/src, app)",
  "repos": [
   {
    "repo": "Flick",
