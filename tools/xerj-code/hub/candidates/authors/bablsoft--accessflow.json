@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on access-control, approval-workflow, audit-log queries this for how bablsoft/accessflow implements it: Open-source database, API access & deployment governance platform A SQL, NoSQL, and API proxy that puts review, approval, and audit between  (selected work: frontend, e2e, help-corpus)",
+ "domain": "an agent working on access-control, approval-workflow, audit-log queries this for how bablsoft/accessflow implements it: Open-source database, API access & deployment governance platform. A SQL, NoSQL, and API proxy that puts review, approval, and audit between (selected work: frontend, e2e, help-corpus)",
  "repos": [
   {
    "repo": "accessflow",

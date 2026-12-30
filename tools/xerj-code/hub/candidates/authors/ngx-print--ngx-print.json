@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on angular, angular-2, angular4 queries this for how ngx-print/ngx-print implements it: :printer: A plug n' play Angular (2++) library to print your stuff (selected work: projects)",
+ "domain": "an agent working on angular, npm, printing queries this for how ngx-print/ngx-print implements it: \ud83d\udda8\ufe0f Plug n' play Angular library to print sections of your page (selected work: projects)",
  "repos": [
   {
    "repo": "ngx-print",
