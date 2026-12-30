@@ -2,7 +2,7 @@
  "corpus": "akremenetsky--kanban-starlane",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WRITE",
+ "shelf": "AI",
  "domain": "an agent working on kanban, kanban-board, markdown queries this for how akremenetsky/kanban-starlane implements it: Markdown-backed Kanban boards for Obsidian, with linked boards, dates, tags and WIP limits (selected work: tests, src/state, src/components)",
  "repos": [
   {

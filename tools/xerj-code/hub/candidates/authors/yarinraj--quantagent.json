@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Python queries this for how yarinraj/QuantAgent implements it: An AI-powered quantitative risk co-pilot and trading analytics platform built with Python, Streamlit, and Groq LLM (selected work: src/UI, the project root, data)",
+ "domain": "an agent working on ai-agent, fintech, llm queries this for how yarinraj/QuantAgent implements it: An AI-powered quantitative risk co-pilot and trading analytics platform built with Python, Streamlit, and Groq LLM (selected work: src/UI, the project root, data)",
  "repos": [
   {
    "repo": "QuantAgent",
