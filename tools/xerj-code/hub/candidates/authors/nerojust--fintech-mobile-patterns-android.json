@@ -8,15 +8,15 @@
   {
    "repo": "fintech-mobile-patterns-android",
    "url": "https://github.com/Nerojust/fintech-mobile-patterns-android",
-   "sha": "5d26b0953f467952089f2a2619a75fc671606df3",
-   "licence": "MIT (LICENSE file at pin 5d26b0953f46, GitHub licence API 2026-12-29)",
+   "sha": "f6b19d83ecc699871a49bbf70c2afaef25723bc5",
+   "licence": "MIT (LICENSE file at pin f6b19d83ecc6, GitHub licence API 2026-12-30)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T08:19Z",
     "consent_receipt": "80367420d507",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T08:19Z (receipt 80367420d507); pinned to the default-branch head. LICENSE file at pin 5d26b0953f46 detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T08:19Z (receipt 80367420d507); pinned to the default-branch head. LICENSE file at pin f6b19d83ecc6 detected as MIT by the GitHub licence API on 2026-12-30; used under that licence with attribution."
    }
   }
  ]

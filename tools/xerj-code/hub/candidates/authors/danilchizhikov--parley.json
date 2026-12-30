@@ -8,15 +8,15 @@
   {
    "repo": "parley",
    "url": "https://github.com/DanilChizhikov/parley",
-   "sha": "a098949e7b41cc46d7f444e9ce37cf065b8efe13",
-   "licence": "author's permission (LICENSE at pin a098949e7b41: NOASSERTION; repository: MIT)",
+   "sha": "e91903f83bab09ce9cb9240d5c03d06db6de7892",
+   "licence": "author's permission (LICENSE at pin e91903f83bab: NOASSERTION; repository: MIT)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-13T17:03Z",
     "consent_receipt": "ae593b9062f1",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-13T17:03Z (receipt ae593b9062f1); pinned to the default-branch head. LICENSE at pin a098949e7b41: NOASSERTION (repository: MIT); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-13T17:03Z (receipt ae593b9062f1); pinned to the default-branch head. LICENSE at pin e91903f83bab: NOASSERTION (repository: MIT); used with the author's permission, with attribution."
    }
   }
  ]

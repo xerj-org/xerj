@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "SEC",
- "domain": "an agent working on Rust queries this for how bit-foundry-labs/embers-kernel implements it: An original x86-64 operating system kernel exploring memory management, scheduling, capability-based security, and the foundations of AI-nat (selected work: rust-kernel, the project root)",
+ "domain": "an agent working on Rust queries this for how bit-foundry-labs/embers-kernel implements it: Rust-first microkernel research for AI-oriented operating systems, exploring capability-based security, deterministic scheduling, memory man (selected work: rust-kernel, the project root)",
  "repos": [
   {
    "repo": "embers-kernel",

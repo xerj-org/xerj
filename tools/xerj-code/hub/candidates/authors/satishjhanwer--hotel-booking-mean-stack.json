@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on angular, angular18, expressjs queries this for how satishjhanwer/hotel-booking-mean-stack implements it: MEAN stack to implement a simple hotel booking application (selected work: packages/backend, packages/frontend, the project root)",
+ "domain": "an agent working on angular, expressjs, mongo queries this for how satishjhanwer/hotel-booking-mean-stack implements it: A full-stack hotel booking app with an Angular client and an Express API backed by MongoDB. Guests can search hotels, book and pay (simulate (selected work: packages/backend, packages/frontend, the project root)",
  "repos": [
   {
    "repo": "hotel-booking-mean-stack",
