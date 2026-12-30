@@ -8,15 +8,15 @@
   {
    "repo": "ruby-skill-bench",
    "url": "https://github.com/igmarin/ruby-skill-bench",
-   "sha": "75bed6bcd938f46c9e5a10f8fa3253a26237e618",
-   "licence": "MIT (LICENSE file at pin 75bed6bcd938, GitHub licence API 2026-12-29)",
+   "sha": "c872bda8c84b6e7916c5f773373219bc543a34bc",
+   "licence": "MIT (LICENSE file at pin c872bda8c84b, GitHub licence API 2026-12-30)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:01Z",
     "consent_receipt": "fc19b28b1870",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:01Z (receipt fc19b28b1870); pinned to the default-branch head. LICENSE file at pin 75bed6bcd938 detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:01Z (receipt fc19b28b1870); pinned to the default-branch head. LICENSE file at pin c872bda8c84b detected as MIT by the GitHub licence API on 2026-12-30; used under that licence with attribution."
    }
   }
  ]

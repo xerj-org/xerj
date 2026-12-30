@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "CRYPTO",
- "domain": "an agent working on cortex-m85, embedded, firmware queries this for how bsikar/ra8-firmware implements it: Pure-Zig bare-metal firmware for Renesas RA MCUs (EK-RA8D2, FPB-RA8E1, FPB-RA4T1, RA8P1): register-level HAL, first-party RTOS/USB/TCP-IP/BL (selected work: libs)",
+ "domain": "an agent working on cortex-m85, embedded, firmware queries this for how bsikar/ra8-firmware implements it: Bare-metal Zig firmware for Renesas RA MCUs (EK-RA8D2, FPB-RA8E1, FPB-RA4T1, RA8P1): HAL, RTOS, USB, TCP/IP, BLE, TLS, EIL, and live HIL (selected work: libs)",
  "repos": [
   {
    "repo": "ra8-firmware",

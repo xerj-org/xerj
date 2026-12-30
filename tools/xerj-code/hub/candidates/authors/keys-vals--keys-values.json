@@ -1,9 +1,9 @@
 {
- "corpus": "awslabs--keys-values",
+ "corpus": "keys-vals--keys-values",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Python queries this for how awslabs/keys_values implements it: awslabs/keys_values (Python) (selected work: test, keys_values)",
+ "domain": "an agent working on Python queries this for how keys-vals/keys_values implements it: keys-vals/keys_values (Python) (selected work: test, keys_values)",
  "repos": [
   {
    "repo": "keys_values",
