@@ -8,15 +8,15 @@
   {
    "repo": "evo-agents",
    "url": "https://github.com/maycuatroi1/evo-agents",
-   "sha": "3ab27405c0499d3abce01bb54a4c806645ad8383",
-   "licence": "MIT (LICENSE file at pin 3ab27405c049, GitHub licence API 2026-12-29)",
+   "sha": "fb9d8509ee88d5e2dde985c057fe66557fe4e8ab",
+   "licence": "MIT (LICENSE file at pin fb9d8509ee88, GitHub licence API 2026-12-30)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-19T21:57Z",
     "consent_receipt": "6035bc248d41",
-    "note": "Inclusion consented by the commit author by email at 2026-12-19T21:57Z (receipt 6035bc248d41); selected commit 3ab27405c049: \"Hub CLI: `hub account login` adds or renews a Claude account from `cl\u2026\". LICENSE file at pin 3ab27405c049 detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution. Pinned to head 3ab27405c049 (contains the selected commit): the LICENSE at the selected commit was Apache-2.0."
+    "note": "Inclusion consented by the commit author by email at 2026-12-19T21:57Z (receipt 6035bc248d41); selected commit fb9d8509ee88: \"Hub CLI: `hub account login` adds or renews a Claude account from `cl\u2026\". LICENSE file at pin fb9d8509ee88 detected as MIT by the GitHub licence API on 2026-12-30; used under that licence with attribution. Pinned to head fb9d8509ee88 (contains the selected commit): the LICENSE at the selected commit was Apache-2.0."
    }
   }
  ]
