@@ -8,15 +8,15 @@
   {
    "repo": "rwanda-f1-2026-sim",
    "url": "https://github.com/KhazP/rwanda-f1-2026-sim",
-   "sha": "674758b679f32cbb1c38fdf972db54a8f23682d8",
-   "licence": "AGPL-3.0 (LICENSE file at pin 674758b679f3, GitHub licence API 2026-12-29)",
+   "sha": "ad01ea34738d37213d49ca742ac2051d85746316",
+   "licence": "AGPL-3.0 (LICENSE file at pin ad01ea34738d, GitHub licence API 2026-12-30)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-19T00:02Z",
     "consent_receipt": "4410e393b36d",
-    "note": "Inclusion consented by the commit author by email at 2026-10-19T00:02Z (receipt 4410e393b36d); selected commit 674758b679f3: \"test: add physics, session, FFB, and telemetry verification suites an\u2026\". LICENSE file at pin 674758b679f3 detected as AGPL-3.0 by the GitHub licence API on 2026-12-29; used under that licence with attribution. Pinned to head 674758b679f3 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-19T00:02Z (receipt 4410e393b36d); selected commit ad01ea34738d: \"test: add physics, session, FFB, and telemetry verification suites an\u2026\". LICENSE file at pin ad01ea34738d detected as AGPL-3.0 by the GitHub licence API on 2026-12-30; used under that licence with attribution. Pinned to head ad01ea34738d (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]
