@@ -2,7 +2,7 @@
  "corpus": "cmsrs--cmsrs-laravel",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
+ "shelf": "API",
  "domain": "an agent working on shop, cms, laravel queries this for how cmsrs/cmsrs-laravel implements it: Laravel backend and REST API for cmsRS - content management, galleries, products and more (selected work: tests, app/Http, app/Services)",
  "repos": [
   {

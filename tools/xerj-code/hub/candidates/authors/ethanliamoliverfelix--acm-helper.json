@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how EthanLiamOliverFelix/ACM-Helper implements it: \u4e3aACMer\u6253\u9020\u7684\u4e00\u4f53\u5316\u5237\u9898\u5e73\u53f0\u3002 (selected work: src-tauri, src/stores, src/components)",
+ "domain": "an agent working on competitive-programming, rust, tauri queries this for how EthanLiamOliverFelix/ACM-Helper implements it: \u7b97\u6cd5\u8bad\u7ec3\u684c\u9762\u5de5\u4f5c\u53f0\uff0c\u652f\u6301\u591a\u8bed\u8a00\u8bc4\u6d4b\u3001\u65ad\u70b9\u8c03\u8bd5\u4e0e\u9519\u9898\u590d\u4e60 (selected work: src-tauri, src/stores, src/components)",
  "repos": [
   {
    "repo": "ACM-Helper",

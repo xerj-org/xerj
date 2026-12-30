@@ -8,15 +8,15 @@
   {
    "repo": "tukany",
    "url": "https://github.com/lucasmkrx/tukany",
-   "sha": "d5edcb5d50cf25addc161b9f4e01204da90c34d2",
-   "licence": "author's permission (LICENSE at pin d5edcb5d50cf: NOASSERTION; repository: MPL-2.0)",
+   "sha": "55aee4c73bd9e944c59c6e786ad540f558acba18",
+   "licence": "author's permission (LICENSE at pin 55aee4c73bd9: NOASSERTION; repository: MPL-2.0)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-28T21:20Z",
     "consent_receipt": "2e3d0d67eb40",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T21:20Z (receipt 2e3d0d67eb40); pinned to the default-branch head. LICENSE at pin d5edcb5d50cf: NOASSERTION (repository: MPL-2.0); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T21:20Z (receipt 2e3d0d67eb40); pinned to the default-branch head. LICENSE at pin 55aee4c73bd9: NOASSERTION (repository: MPL-2.0); used with the author's permission, with attribution."
    }
   }
  ]
