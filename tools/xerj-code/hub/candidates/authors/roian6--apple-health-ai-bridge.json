@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, apple-health, healthkit queries this for how roian6/apple-health-ai-bridge implements it: Bring Apple Health to the AI agents you already use. Open-source iPhone app on the App Store, automatic sync to your own computer, and MCP a (selected work: ios, tests)",
+ "domain": "an agent working on ai-agents, apple-health, healthkit queries this for how roian6/apple-health-ai-bridge implements it: Connect Apple Health to Claude, ChatGPT, and any AI agent. Auto-syncs sleep, HRV, and workouts from iPhone over local MCP (selected work: ios, tests)",
  "repos": [
   {
    "repo": "apple-health-ai-bridge",

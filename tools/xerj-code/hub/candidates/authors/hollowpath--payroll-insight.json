@@ -8,15 +8,15 @@
   {
    "repo": "payroll-insight",
    "url": "https://github.com/Hollowpath/payroll-insight",
-   "sha": "1e90ca43474772630e921e166d0bf93ecc086f0f",
-   "licence": "MIT (LICENSE file at pin 1e90ca434747, GitHub licence API 2026-12-30)",
+   "sha": "2db7b33f0a3a0085fec78aa0f73a8052f0248d31",
+   "licence": "MIT (LICENSE file at pin 2db7b33f0a3a, GitHub licence API 2026-12-30)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-21T05:22Z",
     "consent_receipt": "46a0ab943e83",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-21T05:22Z (receipt 46a0ab943e83); pinned to the default-branch head. LICENSE file at pin 1e90ca434747 detected as MIT by the GitHub licence API on 2026-12-30; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-21T05:22Z (receipt 46a0ab943e83); pinned to the default-branch head. LICENSE file at pin 2db7b33f0a3a detected as MIT by the GitHub licence API on 2026-12-30; used under that licence with attribution."
    }
   }
  ]

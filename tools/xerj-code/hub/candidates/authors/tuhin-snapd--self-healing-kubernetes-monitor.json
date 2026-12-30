@@ -8,15 +8,15 @@
   {
    "repo": "Self-Healing-Kubernetes-Monitor",
    "url": "https://github.com/Tuhin-SnapD/Self-Healing-Kubernetes-Monitor",
-   "sha": "c553a6e786e63f5370df3b2e9a0a6a2247bed228",
-   "licence": "MIT (LICENSE file at pin c553a6e786e6, GitHub licence API 2026-12-28)",
+   "sha": "f7b350178f2a643b2015293b2bb424810642909e",
+   "licence": "MIT (LICENSE file at pin f7b350178f2a, GitHub licence API 2026-12-30)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T18:29Z",
     "consent_receipt": "62bc56cdd7cf",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:29Z (receipt 62bc56cdd7cf); pinned to the default-branch head. LICENSE file at pin c553a6e786e6 detected as MIT by the GitHub licence API on 2026-12-28; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T18:29Z (receipt 62bc56cdd7cf); pinned to the default-branch head. LICENSE file at pin f7b350178f2a detected as MIT by the GitHub licence API on 2026-12-30; used under that licence with attribution."
    }
   }
  ]
