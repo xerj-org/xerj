@@ -1,9 +1,9 @@
 {
- "corpus": "louiewoolger--medieval-total-war-collection-unofficial-patch",
+ "corpus": "louiewoolger--vundults-medieval-total-war-patch",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on bug-fix, game-patch, modding queries this for how LouieWoolger/medieval-total-war-collection-unofficial-patch implements it: Unofficial bug-fix patch for Medieval: Total War Collection (selected work: tests, tools, src)",
+ "domain": "an agent working on bug-fix, game-patch, modding queries this for how LouieWoolger/vundults-medieval-total-war-patch implements it: Unofficial patch for Medieval: Total War Collection (selected work: tests, tools, src)",
  "repos": [
   {
    "repo": "medieval-total-war-collection-unofficial-patch",

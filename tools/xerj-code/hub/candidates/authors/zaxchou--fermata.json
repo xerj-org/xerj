@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on audio, bluetooth, keepalive queries this for how zaxchou/fermata implements it: Fermata is a small Windows tray application. It feeds your speaker, DAC, or Bluetooth receiver a continuous inaudible signal, so the device  (selected work: app/core, tests, app)",
+ "domain": "an agent working on audio, bluetooth, keepalive queries this for how zaxchou/fermata implements it: \u9632\u6b62\u97f3\u7bb1\u548c\u8033\u673a\u81ea\u52a8\u4f11\u7720 Keep speakers and headphones awake (selected work: app/core, tests, app)",
  "repos": [
   {
    "repo": "fermata",

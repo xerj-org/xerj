@@ -8,15 +8,15 @@
   {
    "repo": "nothing-icongen",
    "url": "https://github.com/linuxct/nothing-icongen",
-   "sha": "193ec5c6059f96ae0dc000db1d0f39ad491b03ef",
-   "licence": "AGPL-3.0 (LICENSE file at pin 193ec5c6059f, GitHub licence API 2026-12-30)",
+   "sha": "06b2cf3ab07ff5c1c466f424623e150bdf156c2e",
+   "licence": "AGPL-3.0 (LICENSE file at pin 06b2cf3ab07f, GitHub licence API 2026-12-30)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-02T14:32Z",
     "consent_receipt": "2a95c2b2017c",
-    "note": "Inclusion consented by the commit author by email at 2026-11-02T14:32Z (receipt 2a95c2b2017c); selected commit 193ec5c6059f: \"Add Lucent onboarding and reliable automatic icon refresh\". LICENSE file at pin 193ec5c6059f detected as AGPL-3.0 by the GitHub licence API on 2026-12-30; used under that licence with attribution. Pinned to head 193ec5c6059f (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-02T14:32Z (receipt 2a95c2b2017c); selected commit 06b2cf3ab07f: \"Add Lucent onboarding and reliable automatic icon refresh\". LICENSE file at pin 06b2cf3ab07f detected as AGPL-3.0 by the GitHub licence API on 2026-12-30; used under that licence with attribution. Pinned to head 06b2cf3ab07f (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

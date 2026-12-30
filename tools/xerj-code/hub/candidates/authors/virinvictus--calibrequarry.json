@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on calibre, cli, database-export queries this for how VirInvictus/CalibreQuarry implements it: Calibre library CLI/TUI built on cquarry: metadata and full-text search, health audits, virtual-library catalogs, annotation exports, review (selected work: tests, scripts, the project root)",
+ "domain": "an agent working on calibre, cli, ebooks queries this for how VirInvictus/CalibreQuarry implements it: Search, audit, export and edit your Calibre ebook library from the terminal. CLI and interactive menu with full-text search, read-only repor (selected work: tests, scripts, the project root)",
  "repos": [
   {
    "repo": "CalibreQuarry",
