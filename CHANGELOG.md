@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Optimistic concurrency on `_update`, `_create` and external-version indexes (#4212):** `POST /{index}/_update/{id}` now checks `if_seq_no`/`if_primary_term` and answers 409 `version_conflict_engine_exception` on a stale seq_no instead of overwriting a newer document (doc-merge and scripted updates, checked before the noop shortcut). A create carrying compare-and-set parameters (`_create` or `_doc?op_type=create`) is refused with 400 `illegal_argument_exception` ("create operations do not support compare and set. use index instead"), and an index request mixing `if_seq_no` with `version_type=external[_gte]` is refused with 400 "compare and write operations can not use versioning", matching Elasticsearch 8.13.
 - The npm hook installer now passes `--prefetch-bytes` and `--prefetch-ms` to memory recall even without index prefetch. The hook also waits for the configured recall timeout instead of cutting it short at 4.5 seconds.
 
 ## [1.0.0-rc.107] - 2026-12-12
