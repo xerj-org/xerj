@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on jetpack-compose, im-android, android queries this for how leavesczy/compose_chat implements it: An IM / chat app built with Jetpack Compose best practices.\uff08\u57fa\u4e8e Jetpack Compose \u6700\u4f73\u5b9e\u8df5\u5b9e\u73b0\u7684 IM \u5e94\u7528\uff09 (selected work: app/src, proxy, base)",
+ "domain": "an agent working on jetpack-compose, im-android, android queries this for how leavesczy/compose_chat implements it: An Android IM chat app built with Jetpack Compose and Tencent Cloud IM.\uff08\u4e00\u4e2a\u57fa\u4e8e Jetpack Compose \u548c\u817e\u8baf\u4e91 IM \u5b9e\u73b0\u7684 Android \u5373\u65f6\u901a\u8baf\u5e94\u7528\uff09 (selected work: app/src, proxy, base)",
  "repos": [
   {
    "repo": "compose_chat",

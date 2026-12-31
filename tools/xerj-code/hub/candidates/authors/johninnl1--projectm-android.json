@@ -1,9 +1,9 @@
 {
- "corpus": "johnneerdael--projectm-android",
+ "corpus": "johninnl1--projectm-android",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on Python queries this for how johnneerdael/ProjectM-Android implements it: ProjectM Android is a music visualizer for phones and TV's. Based on unreleased projectM 4.2 master, the engine combines upstream fixes with (selected work: app/src, tools, core/src)",
+ "domain": "an agent working on Python queries this for how JohninNL1/ProjectM-Android implements it: ProjectM Android is a music visualizer for phones and TV's. Based on unreleased projectM 4.2 master, the engine combines upstream fixes with (selected work: app/src, tools, core/src)",
  "repos": [
   {
    "repo": "ProjectM-Android",
