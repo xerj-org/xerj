@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-orchestration, ai-agents, ai-coding-assistant queries this for how awslabs/cli-agent-orchestrator implements it: Multi-agent orchestration for AI coding CLIs \u2014 Claude Code, Kiro, Codex, and more, coordinated in isolated tmux sessions (selected work: test, src/cli_agent_orchestrator, the project root)",
+ "domain": "an agent working on agent-orchestration, ai-agents, ai-coding-assistant queries this for how awslabs/cli-agent-orchestrator implements it: Multi-agent orchestration for AI coding CLIs \u2014 Claude Code, Kiro, Codex, and more, coordinated in isolated tmux, herdr and herdr-core sessio (selected work: test, src/cli_agent_orchestrator, the project root)",
  "repos": [
   {
    "repo": "cli-agent-orchestrator",
