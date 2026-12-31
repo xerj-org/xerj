@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on Rust queries this for how YourNeelsOG/hopsync implements it: Fast file transfer between SSH servers, run from a web UI or the command line (selected work: crates/hopsync, benches)",
+ "domain": "an agent working on cli, file-sync, file-transfer queries this for how YourNeelsOG/hopsync implements it: Fast, self-hosted SFTP transfers between seedboxes and SSH servers. One Rust binary with a web UI and CLI; the other side needs only SSH (selected work: crates/hopsync, benches)",
  "repos": [
   {
    "repo": "hopsync",

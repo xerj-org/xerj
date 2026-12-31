@@ -8,15 +8,15 @@
   {
    "repo": "syntax-ide",
    "url": "https://github.com/nazmus-sadat9/syntax-ide",
-   "sha": "f2bcc49a1999d5cd275eac69cfc017a373350c9e",
-   "licence": "Apache-2.0 (LICENSE file at pin f2bcc49a1999, GitHub licence API 2026-12-28)",
+   "sha": "9d79d3e0e1ade6f8e2f9ad07e8c5266eb8dd1ea3",
+   "licence": "Apache-2.0 (LICENSE file at pin 9d79d3e0e1ad, GitHub licence API 2026-12-31)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-03T10:07Z",
     "consent_receipt": "9cc1bf25cd39",
-    "note": "Inclusion consented by the commit author by email at 2026-11-03T10:07Z (receipt 9cc1bf25cd39); selected commit f2bcc49a1999: \"feat: add verify page and make controller of api\". LICENSE file at pin f2bcc49a1999 detected as Apache-2.0 by the GitHub licence API on 2026-12-28; used under that licence with attribution. Pinned to head f2bcc49a1999 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-11-03T10:07Z (receipt 9cc1bf25cd39); selected commit 9d79d3e0e1ad: \"feat: add verify page and make controller of api\". LICENSE file at pin 9d79d3e0e1ad detected as Apache-2.0 by the GitHub licence API on 2026-12-31; used under that licence with attribution. Pinned to head 9d79d3e0e1ad (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

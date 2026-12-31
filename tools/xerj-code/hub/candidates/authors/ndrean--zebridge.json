@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on natsio, zig, local-first queries this for how ndrean/ZeBridge implements it: A bidirectional, local-first sync engine between Postgres and edge SQLite/PGLITE/Postgres/DuckDB clients over NATS (selected work: scripts, examples, src)",
+ "domain": "an agent working on natsio, zig, local-first queries this for how ndrean/ZeBridge implements it: A bidirectional, local-first sync engine between Postgres and edge SQLite/PGLITE/Postgres/DuckDB clients over NATS with pluggable services (selected work: scripts, examples, src)",
  "repos": [
   {
    "repo": "ZeBridge",

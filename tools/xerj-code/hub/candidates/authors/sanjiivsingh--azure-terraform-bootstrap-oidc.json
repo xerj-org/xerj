@@ -8,15 +8,15 @@
   {
    "repo": "azure-terraform-bootstrap-oidc",
    "url": "https://github.com/sanjiivsingh/azure-terraform-bootstrap-oidc",
-   "sha": "95888201e7e94ec8b17f578a92a3a9e3feae49c6",
-   "licence": "MIT (LICENSE file at pin 95888201e7e9, GitHub licence API 2026-12-15)",
+   "sha": "a40008e3d61d023b98ede4fd2749219c619906bb",
+   "licence": "MIT (LICENSE file at pin a40008e3d61d, GitHub licence API 2026-12-31)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-11T06:32Z",
     "consent_receipt": "4a46cfea9884",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-11T06:32Z (receipt 4a46cfea9884); pinned to the default-branch head. LICENSE file at pin 95888201e7e9 detected as MIT by the GitHub licence API on 2026-12-15; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-11T06:32Z (receipt 4a46cfea9884); pinned to the default-branch head. LICENSE file at pin a40008e3d61d detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution."
    }
   }
  ]
