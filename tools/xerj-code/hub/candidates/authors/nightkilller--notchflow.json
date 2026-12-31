@@ -8,15 +8,15 @@
   {
    "repo": "NotchFlow",
    "url": "https://github.com/Nightkilller/NotchFlow",
-   "sha": "c6b5275f0b6ab74ed0b814bc29caa087385d9dd6",
-   "licence": "MIT (LICENSE file at pin c6b5275f0b6a, GitHub licence API 2026-12-03)",
+   "sha": "4ae998588b8e6c38bae576269974c1c40a9af881",
+   "licence": "MIT (LICENSE file at pin 4ae998588b8e, GitHub licence API 2026-12-31)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-08T09:17Z",
     "consent_receipt": "00e5cc8d3664",
-    "note": "Inclusion consented by the commit author by email at 2026-11-08T09:17Z (receipt 00e5cc8d3664); selected commit c6b5275f0b6a: \"feat: clean notch teleprompter design, auto-shrink, live edge resizin\u2026\". LICENSE file at pin c6b5275f0b6a detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution. Pinned to head c6b5275f0b6a (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-08T09:17Z (receipt 00e5cc8d3664); selected commit 4ae998588b8e: \"feat: clean notch teleprompter design, auto-shrink, live edge resizin\u2026\". LICENSE file at pin 4ae998588b8e detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution. Pinned to head 4ae998588b8e (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

@@ -8,15 +8,15 @@
   {
    "repo": "face-parsing",
    "url": "https://github.com/yakhyo/face-parsing",
-   "sha": "2c5b19bbd2d1c0f01f1754cb8ea6a5a27171ed64",
-   "licence": "MIT (LICENSE file at pin 2c5b19bbd2d1, GitHub licence API 2026-12-31)",
+   "sha": "d05ac47671d1d5a67596a96097f855ba6e319bb5",
+   "licence": "MIT (LICENSE file at pin d05ac47671d1, GitHub licence API 2026-12-31)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T17:49Z",
     "consent_receipt": "c79978bf3392",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T17:49Z (receipt c79978bf3392); pinned to the default-branch head. LICENSE file at pin 2c5b19bbd2d1 detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T17:49Z (receipt c79978bf3392); pinned to the default-branch head. LICENSE file at pin d05ac47671d1 detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution."
    }
   }
  ]
