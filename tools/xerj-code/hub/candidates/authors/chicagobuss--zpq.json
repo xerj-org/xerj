@@ -8,15 +8,15 @@
   {
    "repo": "zpq",
    "url": "https://github.com/chicagobuss/zpq",
-   "sha": "0299aaccf2b5db03aac103665766fc191be99244",
-   "licence": "MIT (LICENSE file at pin 0299aaccf2b5, GitHub licence API 2026-12-31)",
+   "sha": "cad118a77ec125baa6e332ca888f680ded3db067",
+   "licence": "MIT (LICENSE file at pin cad118a77ec1, GitHub licence API 2026-12-31)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-31T04:02Z",
     "consent_receipt": "059c6b104784",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T04:02Z (receipt 059c6b104784); pinned to the default-branch head. LICENSE file at pin 0299aaccf2b5 detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T04:02Z (receipt 059c6b104784); pinned to the default-branch head. LICENSE file at pin cad118a77ec1 detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution."
    }
   }
  ]
