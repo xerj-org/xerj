@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "HEALTH",
- "domain": "an agent working on Rust queries this for how bijux/bijux-genomics implements it: bijux/bijux-genomics (Rust) (selected work: crates/bijux-dna)",
+ "domain": "an agent working on Rust queries this for how bijux/bijux-genomics implements it: A governed genomics workflow system that turns sequencing data into traceable analytical results (selected work: crates/bijux-dna)",
  "repos": [
   {
    "repo": "bijux-genomics",

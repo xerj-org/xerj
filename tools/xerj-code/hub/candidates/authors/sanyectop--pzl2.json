@@ -1,9 +1,9 @@
 {
- "corpus": "sanyectop--pzmanager-main",
+ "corpus": "sanyectop--pzl2",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Rust queries this for how sanyectop/pzmanager-main implements it: A Rust Project Zomboid Game Launcher (selected work: src, src-tauri, tests)",
+ "domain": "an agent working on Rust queries this for how sanyectop/PZL2 implements it: A Rust Project Zomboid Game Launcher (selected work: src, src-tauri, tests)",
  "repos": [
   {
    "repo": "pzmanager-main",

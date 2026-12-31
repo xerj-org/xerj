@@ -8,15 +8,15 @@
   {
    "repo": "CortexKG",
    "url": "https://github.com/pooyaphoenix/CortexKG",
-   "sha": "14a0aa56d6f567b0fc0794185f45ab877db8e07b",
-   "licence": "MIT (LICENSE file at pin 14a0aa56d6f5, GitHub licence API 2026-12-30)",
+   "sha": "3331e60c683f36cb10dbd6da005ac13f0be0b928",
+   "licence": "MIT (LICENSE file at pin 3331e60c683f, GitHub licence API 2026-12-31)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-13T07:38Z",
     "consent_receipt": "8977f968428e",
-    "note": "Inclusion consented by the commit author by email at 2026-10-13T07:38Z (receipt 8977f968428e); selected commit 14a0aa56d6f5: \"faet: knowledge timeline\". LICENSE file at pin 14a0aa56d6f5 detected as MIT by the GitHub licence API on 2026-12-30; used under that licence with attribution. Pinned to head 14a0aa56d6f5 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-13T07:38Z (receipt 8977f968428e); selected commit 3331e60c683f: \"faet: knowledge timeline\". LICENSE file at pin 3331e60c683f detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution. Pinned to head 3331e60c683f (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

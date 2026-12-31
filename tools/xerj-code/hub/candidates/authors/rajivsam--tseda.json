@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on Python queries this for how rajivsam/tseda implements it: tool for exploring regularly sampled time series data (selected work: src/tseda, tests, src/tseda.egg-info)",
+ "domain": "an agent working on Python queries this for how rajivsam/tseda implements it: Gated time-series process assessment and Singular Spectrum Analysis (SSA) decomposition in Python (selected work: src/tseda, tests, src/tseda.egg-info)",
  "repos": [
   {
    "repo": "tseda",
