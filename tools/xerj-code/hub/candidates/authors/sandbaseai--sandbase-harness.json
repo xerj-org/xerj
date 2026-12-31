@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-observability, agent-runtime, ai-agents queries this for how sandbaseai/sandbase-harness implements it: Local-first, self-hosted AI agent runtime and MCP bridge with sandboxed sessions, memory, credentials, audit/replay, and a local Console (selected work: tests, src/core, src/types)",
+ "domain": "an agent working on agent-observability, agent-runtime, ai-agents queries this for how sandbaseai/sandbase-harness implements it: Run agents locally with sandboxed sessions, memory, and a web console (selected work: tests, src/core, src/types)",
  "repos": [
   {
    "repo": "sandbase-harness",
