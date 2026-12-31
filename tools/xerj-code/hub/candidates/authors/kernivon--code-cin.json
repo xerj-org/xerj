@@ -1,9 +1,9 @@
 {
- "corpus": "byusistudio--code-cin",
+ "corpus": "kernivon--code-cin",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Python queries this for how ByUsiStudio/Code-CIN implements it: Code CIN \u2014\u2014 \u7b80\u6d01\u7684\u7c7b C \u9ad8\u7ea7\u8bed\u8a00\u4e0e\u8de8\u5e73\u53f0\u8fd0\u884c\u65f6: CIN/PL/ASM \u5de5\u5177\u94fe\u3001UCPU \u5b57\u8282\u7801\u3001Go \u539f\u751f\u5f15\u64ce\u5355\u8def\u5f84\u4e00\u81f4\u6267\u884c\u3002 (selected work: codecin, tests, the project root)",
+ "domain": "an agent working on Python queries this for how Kernivon/Code-CIN implements it: Code CIN \u2014\u2014 \u7b80\u6d01\u7684\u7c7b C \u9ad8\u7ea7\u8bed\u8a00\u4e0e\u8de8\u5e73\u53f0\u8fd0\u884c\u65f6: CIN/PL/ASM \u5de5\u5177\u94fe\u3001UCPU \u5b57\u8282\u7801\u3001Go \u539f\u751f\u5f15\u64ce\u5355\u8def\u5f84\u4e00\u81f4\u6267\u884c\u3002 (selected work: codecin, tests, the project root)",
  "repos": [
   {
    "repo": "Code-CIN",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, computer-science, computer-vision queries this for how bistoyek21-ric/StrikeForce implements it: A research-oriented multiplayer battle game where you train AI agents to compete in a zombie-infested arena! (selected work: StrikeForce-client)",
+ "domain": "an agent working on continual-learning, credit-assignment, representation-learning queries this for how bistoyek21-ric/StrikeForce implements it: A research-oriented multiplayer battle game where you train AI agents to compete in a zombie-infested arena! (selected work: StrikeForce-client)",
  "repos": [
   {
    "repo": "StrikeForce",

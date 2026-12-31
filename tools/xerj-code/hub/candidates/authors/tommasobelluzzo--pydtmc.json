@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on probability, analysis, markov-models queries this for how TommasoBelluzzo/PyDTMC implements it: Python library for analyzing, simulating, and visualizing discrete-time Markov chains and hidden Markov models (selected work: pydtmc, tests)",
+ "domain": "an agent working on probability, analysis, markov-models queries this for how TommasoBelluzzo/PyDTMC implements it: Python library for analyzing, simulating, and visualizing finite-state, discrete-time Markov chains and hidden Markov models (selected work: pydtmc, tests)",
  "repos": [
   {
    "repo": "PyDTMC",
