@@ -2,8 +2,8 @@
  "corpus": "cquark7--withhold",
  "cloned_at": null,
  "status": "draft",
- "shelf": "NET",
- "domain": "an agent working on github-copilot, golang, pii queries this for how cquark7/withhold implements it: Catch secrets and PII before they become AI context. Local redaction for coding agents. One Go binary (selected work: internal/inspect, tests, internal/detector)",
+ "shelf": "AI",
+ "domain": "an agent working on 1password, ai-agents-security, betterleaks queries this for how cquark7/withhold implements it: Keep secrets off disk, out of logs, and away from AI coding agents. Harness agnostic offline Go CLI with dotenv migration, credential proxy, (selected work: internal/inspect, tests, internal/detector)",
  "repos": [
   {
    "repo": "withhold",

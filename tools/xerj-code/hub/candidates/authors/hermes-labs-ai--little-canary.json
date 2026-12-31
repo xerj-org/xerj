@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-safety, prompt-injection, llm-security queries this for how hermes-labs-ai/little-canary implements it: Local prompt injection screening for AI agents. Run a separate model with Ollama to check input, get a verdict and see which checks ran, fai (selected work: examples, tests)",
+ "domain": "an agent working on prompt-injection, llm-security, agent-security queries this for how hermes-labs-ai/little-canary implements it: Little Canary screens messages to AI agents for prompt injection using known patterns and an optional local model via Ollama. See which chec (selected work: examples, tests)",
  "repos": [
   {
    "repo": "little-canary",
