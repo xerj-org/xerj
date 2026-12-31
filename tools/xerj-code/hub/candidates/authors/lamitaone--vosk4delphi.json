@@ -1,0 +1,23 @@
+{
+ "corpus": "lamitaone--vosk4delphi",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on asr, delphi, object-pascal queries this for how LaMitaOne/Vosk4Delphi implements it: Fast, 100% offline Speech-to-Text (Vosk STT) wrapper for Delphi 11/12/13 (Win64) \u2014 threaded PCM streaming, zero-crash delayed DLL loading, a",
+ "repos": [
+  {
+   "repo": "Vosk4Delphi",
+   "url": "https://github.com/LaMitaOne/Vosk4Delphi",
+   "sha": "7cf1de0f905158ed9dcb39caf8e3a2c39c893139",
+   "licence": "MIT (LICENSE file at pin 7cf1de0f9051, GitHub licence API 2026-12-31)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-31T13:45Z",
+    "consent_receipt": "beb427c933ea",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-31T13:45Z (receipt beb427c933ea); pinned to the default-branch head. LICENSE file at pin 7cf1de0f9051 detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution."
+   }
+  }
+ ]
+}

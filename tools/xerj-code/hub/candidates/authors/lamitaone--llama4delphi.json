@@ -1,0 +1,23 @@
+{
+ "corpus": "lamitaone--llama4delphi",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on delphi, gglm, gguf queries this for how LaMitaOne/Llama4Delphi implements it: Zero-dependency, thread-safe Win64 Delphi wrapper for **llama.cpp** (`llama.dll` + `ggml`), enabling fast local `.gguf` LLM inference direct",
+ "repos": [
+  {
+   "repo": "Llama4Delphi",
+   "url": "https://github.com/LaMitaOne/Llama4Delphi",
+   "sha": "4bd169f41413a0c45c7024132993f082b1c96c50",
+   "licence": "Apache-2.0 (LICENSE file at pin 4bd169f41413, GitHub licence API 2026-12-31)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-31T13:45Z",
+    "consent_receipt": "6ca5f4f9f55d",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-31T13:45Z (receipt 6ca5f4f9f55d); pinned to the default-branch head. LICENSE file at pin 4bd169f41413 detected as Apache-2.0 by the GitHub licence API on 2026-12-31; used under that licence with attribution."
+   }
+  }
+ ]
+}

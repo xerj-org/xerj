@@ -1,0 +1,23 @@
+{
+ "corpus": "lamitaone--dccrossrenderer-to-paslibvlc",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "OPS",
+ "domain": "an agent working on delphi queries this for how LaMitaOne/DCCrossrenderer-to-paslibVLC implements it: A try to get dccrossrenderer connected to paslibvlc...not working fully (maybe some of you can get it running)",
+ "repos": [
+  {
+   "repo": "DCCrossrenderer-to-paslibVLC",
+   "url": "https://github.com/LaMitaOne/DCCrossrenderer-to-paslibVLC",
+   "sha": "dcb45dfe04e22563a55eeb1846190f918122b166",
+   "licence": "author's permission (LICENSE at pin dcb45dfe04e2: NONE; repository: none)",
+   "review": {
+    "spdx": "NONE",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-31T13:45Z",
+    "consent_receipt": "35a534c820ec",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-31T13:45Z (receipt 35a534c820ec); pinned to the default-branch head. LICENSE at pin dcb45dfe04e2: NONE (repository: none); used with the author's permission, with attribution."
+   }
+  }
+ ]
+}

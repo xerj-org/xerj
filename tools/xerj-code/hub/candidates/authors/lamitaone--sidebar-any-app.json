@@ -1,0 +1,23 @@
+{
+ "corpus": "lamitaone--sidebar-any-app",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "OPS",
+ "domain": "an agent working on delphi, desktop-customization, multi-monitor-support queries this for how LaMitaOne/Sidebar-Any-App implements it: Dock any running Windows application into a collapsible, slide-out screen-edge sidebar \u2014 built as a standalone, reusable pure Delphi VCL com",
+ "repos": [
+  {
+   "repo": "Sidebar-Any-App",
+   "url": "https://github.com/LaMitaOne/Sidebar-Any-App",
+   "sha": "019df9f46f5c6a7bed2bf79db06ae355a05f7a00",
+   "licence": "MIT (LICENSE file at pin 019df9f46f5c, GitHub licence API 2026-12-31)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-31T13:45Z",
+    "consent_receipt": "a29eadc50d5d",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-31T13:45Z (receipt a29eadc50d5d); pinned to the default-branch head. LICENSE file at pin 019df9f46f5c detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution."
+   }
+  }
+ ]
+}

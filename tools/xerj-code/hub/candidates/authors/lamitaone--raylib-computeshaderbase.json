@@ -1,0 +1,23 @@
+{
+ "corpus": "lamitaone--raylib-computeshaderbase",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on compute-shader, delphi, game-development queries this for how LaMitaOne/Raylib-ComputeShaderBase implements it: A zero-dependency, multi-backend-ready Compute Shader, SSBO, and `image2D` base library for Raylib in Delphi (`Delphi 11 / 12 / 13`, Win32 /",
+ "repos": [
+  {
+   "repo": "Raylib-ComputeShaderBase",
+   "url": "https://github.com/LaMitaOne/Raylib-ComputeShaderBase",
+   "sha": "5f96fbab7df20a4c19a0cae961852d76a956a73a",
+   "licence": "Apache-2.0 (LICENSE file at pin 5f96fbab7df2, GitHub licence API 2026-12-31)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-31T13:45Z",
+    "consent_receipt": "347f0028a12e",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-31T13:45Z (receipt 347f0028a12e); pinned to the default-branch head. LICENSE file at pin 5f96fbab7df2 detected as Apache-2.0 by the GitHub licence API on 2026-12-31; used under that licence with attribution."
+   }
+  }
+ ]
+}

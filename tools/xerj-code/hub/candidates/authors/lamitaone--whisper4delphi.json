@@ -1,0 +1,23 @@
+{
+ "corpus": "lamitaone--whisper4delphi",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on delphi, object-pascal, offline-ai queries this for how LaMitaOne/Whisper4Delphi implements it: Fast, 100% offline, GPU-accelerated Real-time Speech-to-Text (STT) wrapper and VCL microphone demo using **whisper.dll** in Delphi (Delphi 1",
+ "repos": [
+  {
+   "repo": "Whisper4Delphi",
+   "url": "https://github.com/LaMitaOne/Whisper4Delphi",
+   "sha": "8a616ef19d96e1fbf3cc19ba24ebf21b0fc98be0",
+   "licence": "Apache-2.0 (LICENSE file at pin 8a616ef19d96, GitHub licence API 2026-12-31)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-31T13:45Z",
+    "consent_receipt": "1593dd2c151d",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-31T13:45Z (receipt 1593dd2c151d); pinned to the default-branch head. LICENSE file at pin 8a616ef19d96 detected as Apache-2.0 by the GitHub licence API on 2026-12-31; used under that licence with attribution."
+   }
+  }
+ ]
+}

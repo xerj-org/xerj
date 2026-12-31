@@ -1,0 +1,23 @@
+{
+ "corpus": "lamitaone--skia-gpu-catlingcommand",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "SEC",
+ "domain": "an agent working on compute-shaders, delphi, firemonkey queries this for how LaMitaOne/Skia-GPU-CatlingCommand implements it: A 3D falling-sand sandbox and real-time strategy game built with Delphi (FMX), Skia4Delphi, and OpenGL 4.3 compute shaders. Command Catlings",
+ "repos": [
+  {
+   "repo": "Skia-GPU-CatlingCommand",
+   "url": "https://github.com/LaMitaOne/Skia-GPU-CatlingCommand",
+   "sha": "6d16b9a07b94a89010f4a35956dc5e896057b5cf",
+   "licence": "Apache-2.0 (LICENSE file at pin 6d16b9a07b94, GitHub licence API 2026-12-31)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-31T13:45Z",
+    "consent_receipt": "f52fa6231a37",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-31T13:45Z (receipt f52fa6231a37); pinned to the default-branch head. LICENSE file at pin 6d16b9a07b94 detected as Apache-2.0 by the GitHub licence API on 2026-12-31; used under that licence with attribution."
+   }
+  }
+ ]
+}
