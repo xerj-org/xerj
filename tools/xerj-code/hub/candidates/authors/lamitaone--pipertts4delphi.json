@@ -1,0 +1,23 @@
+{
+ "corpus": "lamitaone--pipertts4delphi",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on delphi, freepascal, lazarus queries this for how LaMitaOne/PiperTTS4Delphi implements it: Fast, 100% offline neural Text-to-Speech (Piper, Kokoro, KittenTTS, Supertonic & Matcha via Sherpa-ONNX) for Delphi 11 / 12 / 13 (Win64) \u2014 z",
+ "repos": [
+  {
+   "repo": "PiperTTS4Delphi",
+   "url": "https://github.com/LaMitaOne/PiperTTS4Delphi",
+   "sha": "3931fdee01f8d7dd57deeed7fc7f5bfc6c3eab47",
+   "licence": "MIT (LICENSE file at pin 3931fdee01f8, GitHub licence API 2026-12-31)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-31T13:45Z",
+    "consent_receipt": "8f85c7d71a28",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-31T13:45Z (receipt 8f85c7d71a28); pinned to the default-branch head. LICENSE file at pin 3931fdee01f8 detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution."
+   }
+  }
+ ]
+}

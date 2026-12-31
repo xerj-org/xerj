@@ -2,8 +2,8 @@
  "corpus": "cosmicdriftgamestudio--kumiko-framework",
  "cloned_at": null,
  "status": "draft",
- "shelf": "DB",
- "domain": "an agent working on bun, config-driven, event-sourcing queries this for how CosmicDriftGameStudio/kumiko-framework implements it: Backend framework for business software in TypeScript: schema, auth, roles, audit log, multi-tenancy and realtime from one feature declarati (selected work: packages/bundled-features, packages/framework)",
+ "shelf": "AI",
+ "domain": "an agent working on bun, event-sourcing, framework queries this for how CosmicDriftGameStudio/kumiko-framework implements it: TypeScript framework for business apps with a built-in AI assistant that asks first. One definition gives you the API, permissions, MCP acce (selected work: packages/bundled-features, packages/framework)",
  "repos": [
   {
    "repo": "kumiko-framework",

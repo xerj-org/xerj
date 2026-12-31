@@ -1,0 +1,23 @@
+{
+ "corpus": "lamitaone--picshow-extended",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on delphi queries this for how LaMitaOne/PicShow-Extended implements it: Extended version of the popular Delphi PicShow component with a total of 215 transition effects (original had 176)",
+ "repos": [
+  {
+   "repo": "PicShow-Extended",
+   "url": "https://github.com/LaMitaOne/PicShow-Extended",
+   "sha": "a51bce90c829ef5880930da036d25431c2a6e7f1",
+   "licence": "MIT (LICENSE file at pin a51bce90c829, GitHub licence API 2026-12-31)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-31T13:45Z",
+    "consent_receipt": "cc4fba694447",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-31T13:45Z (receipt cc4fba694447); pinned to the default-branch head. LICENSE file at pin a51bce90c829 detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution."
+   }
+  }
+ ]
+}

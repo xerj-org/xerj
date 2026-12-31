@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Jupyter Notebook queries this for how Rayck4dev/jargaozero-llm-pipeline implements it: Automated LLM pipeline for translating complex technical jargon into plain language with local inference, fine-tuning, and dataset QA valida (selected work: scripts, data, tests)",
+ "domain": "an agent working on artificial-intelligence, dataset, few-shot-learning queries this for how Rayck4dev/jargaozero-llm-pipeline implements it: Jarg\u00e3oZero is an open-source LLM application that translates complex software, database, and systems terminology into clear, accessible Port (selected work: scripts, data, tests)",
  "repos": [
   {
    "repo": "jargaozero-llm-pipeline",

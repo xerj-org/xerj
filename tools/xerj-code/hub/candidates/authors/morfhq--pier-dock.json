@@ -1,9 +1,9 @@
 {
- "corpus": "pier-dock--pier-dock",
+ "corpus": "morfhq--pier-dock",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on app, dock, react queries this for how pier-dock/Pier-Dock implements it: Cross-platform dock that replaces the macOS Dock, the Windows taskbar and the Linux panel with a glass bar for your apps, widgets and a shor (selected work: src-tauri, src/settings, src/hooks)",
+ "domain": "an agent working on app, dock, react queries this for how morfhq/pier-dock implements it: Cross-platform dock that replaces the macOS Dock, the Windows taskbar and the Linux panel with a glass bar for your apps, widgets and a shor (selected work: src-tauri, src/settings, src/hooks)",
  "repos": [
   {
    "repo": "pier-dock",

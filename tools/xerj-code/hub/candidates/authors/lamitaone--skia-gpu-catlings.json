@@ -1,0 +1,23 @@
+{
+ "corpus": "lamitaone--skia-gpu-catlings",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on compute-shaders, delphi, game-development queries this for how LaMitaOne/Skia-GPU-Catlings implements it: A real-time **GPU Cellular-Automata Lemmings, Worms & Portal hybrid** written in pure **Delphi (FMX)**, combining **OpenGL 4.3 Compute Shade",
+ "repos": [
+  {
+   "repo": "Skia-GPU-Catlings",
+   "url": "https://github.com/LaMitaOne/Skia-GPU-Catlings",
+   "sha": "a7c32b2c3a4aafa72d4d4ee9155f56ea08710368",
+   "licence": "MIT (LICENSE file at pin a7c32b2c3a4a, GitHub licence API 2026-12-31)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-31T13:45Z",
+    "consent_receipt": "415e188385f7",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-31T13:45Z (receipt 415e188385f7); pinned to the default-branch head. LICENSE file at pin a7c32b2c3a4a detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution."
+   }
+  }
+ ]
+}

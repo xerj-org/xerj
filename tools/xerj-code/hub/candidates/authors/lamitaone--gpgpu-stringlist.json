@@ -1,0 +1,23 @@
+{
+ "corpus": "lamitaone--gpgpu-stringlist",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "DB",
+ "domain": "an agent working on compute-shader, delphi, firemonkey queries this for how LaMitaOne/GPGPU-StringList implements it: A zero-dependency, 100% drop-in replacement for Delphi's `TStringList` (`TGPUStringList = class(TStringList)`) that accelerates `IndexOf`, `",
+ "repos": [
+  {
+   "repo": "GPGPU-StringList",
+   "url": "https://github.com/LaMitaOne/GPGPU-StringList",
+   "sha": "be0f45c2c8f7c4e2ed28eb67bfe849cc45856e8e",
+   "licence": "MIT (LICENSE file at pin be0f45c2c8f7, GitHub licence API 2026-12-31)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-31T13:45Z",
+    "consent_receipt": "275e83a67fc4",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-31T13:45Z (receipt 275e83a67fc4); pinned to the default-branch head. LICENSE file at pin be0f45c2c8f7 detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution."
+   }
+  }
+ ]
+}

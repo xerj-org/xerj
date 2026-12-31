@@ -1,0 +1,23 @@
+{
+ "corpus": "lamitaone--gpgpu-logfilesearch",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on compute-shader, delphi, gpgpu queries this for how LaMitaOne/GPGPU-LogFileSearch implements it: A lightweight, zero-dependency OpenGL 4.3 Compute Shader log scanner for Delphi to search millions of log lines in milliseconds",
+ "repos": [
+  {
+   "repo": "GPGPU-LogFileSearch",
+   "url": "https://github.com/LaMitaOne/GPGPU-LogFileSearch",
+   "sha": "b4ab31628ed03ac29b9b83066a7e676a7611c10d",
+   "licence": "MIT (LICENSE file at pin b4ab31628ed0, GitHub licence API 2026-12-31)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-31T13:45Z",
+    "consent_receipt": "c73a4843adf6",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-31T13:45Z (receipt c73a4843adf6); pinned to the default-branch head. LICENSE file at pin b4ab31628ed0 detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution."
+   }
+  }
+ ]
+}
