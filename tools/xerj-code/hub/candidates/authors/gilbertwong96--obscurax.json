@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on Elixir queries this for how gilbertwong96/obscurax implements it: Elixir binding for the obscura headless browser engine, built with Rustler (selected work: native, test, the project root)",
+ "domain": "an agent working on ai-agent, elixir, headless-browser queries this for how gilbertwong96/obscurax implements it: Elixir binding for the obscura headless browser engine, built with Rustler (selected work: native, test, the project root)",
  "repos": [
   {
    "repo": "obscurax",
