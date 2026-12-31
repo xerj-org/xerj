@@ -2,8 +2,8 @@
  "corpus": "l3tchupkt--bugpilot",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how l3tchupkt/BugPilot implements it: l3tchupkt/BugPilot (Python)",
+ "shelf": "AI",
+ "domain": "an agent working on Python queries this for how l3tchupkt/BugPilot implements it: BugPilot CLI is an advanced, AI-driven command-line agent designed for security researchers, penetration testers, and ethical hackers",
  "repos": [
   {
    "repo": "BugPilot",

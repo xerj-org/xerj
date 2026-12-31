@@ -9,14 +9,14 @@
    "repo": "NiftiSpy",
    "url": "https://github.com/MaiwulanjiangMaiming/NiftiSpy",
    "sha": "91dab17eac39dc8efbfe7c51a53587d8707ae22d",
-   "licence": "MIT (LICENSE file at pin 91dab17eac39, GitHub licence API 2026-10-28)",
+   "licence": "author's permission (LICENSE at pin 91dab17eac39: MIT; repository: NOASSERTION)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T09:23Z",
     "consent_receipt": "1b00c5aa0beb",
-    "note": "Inclusion consented by the commit author by email at 2026-10-28T09:23Z (receipt 1b00c5aa0beb); selected commit 91dab17eac39: \"v2.3.3: seekable remote gzip cache, on-demand WAN slices, loading-sta\u2026\". LICENSE file at pin 91dab17eac39 detected as MIT by the GitHub licence API on 2026-10-28; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-28T09:23Z (receipt 1b00c5aa0beb); selected commit 91dab17eac39: \"v2.3.3: seekable remote gzip cache, on-demand WAN slices, loading-sta\u2026\". LICENSE at pin 91dab17eac39: MIT (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]
