@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent, claude, cli queries this for how agentty-xyz/agentty implements it: Agentic Development Environment (ADE) in your terminal (selected work: crates/agentty, crates/ag-store)",
+ "domain": "an agent working on agent, cli, terminal queries this for how agentty-xyz/agentty implements it: Open-source tools for agentic development, in Rust: an agent harness and model router, a work tracker over MCP, a pull request reviewer, and (selected work: crates/agentty, crates/ag-store)",
  "repos": [
   {
    "repo": "agentty",

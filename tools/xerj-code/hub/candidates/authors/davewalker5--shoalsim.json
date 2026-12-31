@@ -8,15 +8,15 @@
   {
    "repo": "ShoalSim",
    "url": "https://github.com/davewalker5/ShoalSim",
-   "sha": "f1f443dcc882fff833abe859836449f3e1fba882",
-   "licence": "MIT (LICENSE file at pin f1f443dcc882, GitHub licence API 2026-12-31)",
+   "sha": "c9b2379d6df65a663cec1ea4ce9b6f020a96607a",
+   "licence": "MIT (LICENSE file at pin c9b2379d6df6, GitHub licence API 2026-12-31)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-15T09:29Z",
     "consent_receipt": "cfadc45f3a48",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-15T09:29Z (receipt cfadc45f3a48); pinned to the default-branch head. LICENSE file at pin f1f443dcc882 detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-15T09:29Z (receipt cfadc45f3a48); pinned to the default-branch head. LICENSE file at pin c9b2379d6df6 detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution."
    }
   }
  ]
