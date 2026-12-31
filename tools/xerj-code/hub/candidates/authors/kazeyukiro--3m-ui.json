@@ -8,15 +8,15 @@
   {
    "repo": "3m-ui",
    "url": "https://github.com/kazeyukiro/3m-ui",
-   "sha": "f39ae11a945b0177bc6ca65a7f6d6236abfb9ec8",
-   "licence": "GPL-3.0 (LICENSE file at pin f39ae11a945b, GitHub licence API 2026-12-31)",
+   "sha": "a9550a8f7d9cfc0183dc3ede4b050db60cdd9845",
+   "licence": "GPL-3.0 (LICENSE file at pin a9550a8f7d9c, GitHub licence API 2026-12-31)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-06T06:38Z",
     "consent_receipt": "067e5cb3578a",
-    "note": "Inclusion consented by the commit author by email at 2026-10-06T06:38Z (receipt 067e5cb3578a); selected commit f39ae11a945b: \"feat(config): add inbound-tfo / inbound-mptcp global kernel settings \u2026\". LICENSE file at pin f39ae11a945b detected as GPL-3.0 by the GitHub licence API on 2026-12-31; used under that licence with attribution. Pinned to head f39ae11a945b (contains the selected commit): the LICENSE at the selected commit was EPL-2.0."
+    "note": "Inclusion consented by the commit author by email at 2026-10-06T06:38Z (receipt 067e5cb3578a); selected commit a9550a8f7d9c: \"feat(config): add inbound-tfo / inbound-mptcp global kernel settings \u2026\". LICENSE file at pin a9550a8f7d9c detected as GPL-3.0 by the GitHub licence API on 2026-12-31; used under that licence with attribution. Pinned to head a9550a8f7d9c (contains the selected commit): the LICENSE at the selected commit was EPL-2.0."
    }
   }
  ]

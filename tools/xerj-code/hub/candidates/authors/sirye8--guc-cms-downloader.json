@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on JavaScript queries this for how Sirye8/guc-cms-downloader implements it: browser extension to optimize the guc cms usage (selected work: the project root)",
+ "domain": "an agent working on browser-extension, chrome-extension, cms queries this for how Sirye8/guc-cms-downloader implements it: Browser extension for the GUC CMS that names and sorts course files, shows what's new in every course, and adds dark themes (selected work: the project root)",
  "repos": [
   {
    "repo": "guc-cms-downloader",

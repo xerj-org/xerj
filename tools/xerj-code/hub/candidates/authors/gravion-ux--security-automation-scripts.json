@@ -8,15 +8,15 @@
   {
    "repo": "security-automation-scripts",
    "url": "https://github.com/gravion-ux/security-automation-scripts",
-   "sha": "103c0b44ff784e17ff07b16be89239bb880074ef",
-   "licence": "MIT (LICENSE file at pin 103c0b44ff78, GitHub licence API 2026-12-20)",
+   "sha": "bfd35c5bfb4f2bdf711713191974e165ced84897",
+   "licence": "MIT (LICENSE file at pin bfd35c5bfb4f, GitHub licence API 2026-12-31)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-04T08:03Z",
     "consent_receipt": "258aa7b7313a",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt 258aa7b7313a); pinned to the default-branch head. LICENSE file at pin 103c0b44ff78 detected as MIT by the GitHub licence API on 2026-12-20; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt 258aa7b7313a); pinned to the default-branch head. LICENSE file at pin bfd35c5bfb4f detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution."
    }
   }
  ]

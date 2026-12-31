@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ollama, qdrant, rag queries this for how LukeSantossz/sb100_agents implements it: RAG-based agricultural Q&A system using FastAPI, Qdrant vector database, and Ollama LLM for semantic document retrieval and response generat (selected work: web)",
+ "domain": "an agent working on ollama, qdrant, rag queries this for how LukeSantossz/sb100_agents implements it: Local-first agentic RAG API for agronomy questions, with a semantic-entropy hallucination score and a calibrated domain gate (FastAPI, Qdran (selected work: web)",
  "repos": [
   {
    "repo": "sb100_agents",
