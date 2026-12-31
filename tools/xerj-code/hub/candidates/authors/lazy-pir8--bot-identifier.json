@@ -8,15 +8,15 @@
   {
    "repo": "Bot-Identifier",
    "url": "https://github.com/Lazy-Pir8/Bot-Identifier",
-   "sha": "58ffb228cd2a4567524d900dc5046775c92652d6",
-   "licence": "AGPL-3.0 (LICENSE file at pin 58ffb228cd2a, GitHub licence API 2026-12-31)",
+   "sha": "abd73d947dd727345bb65a3c14dca5a576f9f268",
+   "licence": "AGPL-3.0 (LICENSE file at pin abd73d947dd7, GitHub licence API 2026-12-31)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-24T19:53Z",
     "consent_receipt": "17c43825ef19",
-    "note": "Inclusion consented by the commit author by email at 2026-10-24T19:53Z (receipt 17c43825ef19); selected commit 58ffb228cd2a: \"feat: calibrate dormancy gap & username priors, add organic human shi\u2026\". LICENSE file at pin 58ffb228cd2a detected as AGPL-3.0 by the GitHub licence API on 2026-12-31; used under that licence with attribution. Pinned to head 58ffb228cd2a (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-24T19:53Z (receipt 17c43825ef19); selected commit abd73d947dd7: \"feat: calibrate dormancy gap & username priors, add organic human shi\u2026\". LICENSE file at pin abd73d947dd7 detected as AGPL-3.0 by the GitHub licence API on 2026-12-31; used under that licence with attribution. Pinned to head abd73d947dd7 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

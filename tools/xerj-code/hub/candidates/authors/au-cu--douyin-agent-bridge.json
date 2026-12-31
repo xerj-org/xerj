@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on JavaScript queries this for how Au-Cu/douyin-agent-bridge implements it: \u6296\u97f3 Agent Bridge\uff1a\u628a\u6296\u97f3\u79c1\u4fe1\u4e0e\u7fa4\u804a\u63a5\u5165\u672c\u673a Codex \u6216 DeepSeek Harness\uff0c\u652f\u6301\u89c6\u9891\u5b66\u4e60\u3001\u4e2a\u4eba Agent \u548c\u9694\u79bb\u7684\u666e\u901a\u804a\u5929 AI\u3002 (selected work: src, test, public)",
+ "domain": "an agent working on ai-agents, chatbot, codex queries this for how Au-Cu/douyin-agent-bridge implements it: \u6296\u97f3 Agent Bridge\uff1a\u628a\u6296\u97f3\u79c1\u4fe1\u4e0e\u7fa4\u804a\u63a5\u5165\u672c\u673a Codex \u6216 DeepSeek Harness\uff0c\u652f\u6301\u89c6\u9891\u5b66\u4e60\u3001\u4e2a\u4eba Agent \u548c\u9694\u79bb\u7684\u666e\u901a\u804a\u5929 AI\u3002 (selected work: src, test, public)",
  "repos": [
   {
    "repo": "douyin-agent-bridge",

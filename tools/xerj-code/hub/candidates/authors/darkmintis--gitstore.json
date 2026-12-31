@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on android, apk-downloader, developer-tools queries this for how Darkmintis/GitStore implements it: A modern Android app to discover, download, and manage open-source apps directly from GitHub releases (selected work: app/src)",
+ "domain": "an agent working on android, apk-downloader, kotlin queries this for how Darkmintis/GitStore implements it: Android app store for open-source apps on GitHub. Discover, install and manage APKs straight from GitHub releases. No account needed, no ana (selected work: app/src)",
  "repos": [
   {
    "repo": "GitStore",
