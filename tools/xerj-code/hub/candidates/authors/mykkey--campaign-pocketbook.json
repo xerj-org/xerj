@@ -8,15 +8,15 @@
   {
    "repo": "Campaign-Pocketbook",
    "url": "https://github.com/Mykkey/Campaign-Pocketbook",
-   "sha": "76b79a334cb40d174d80cb7a1bbce467f615d8d5",
-   "licence": "MIT (LICENSE file at pin 76b79a334cb4, GitHub licence API 2026-11-16)",
+   "sha": "6493504fba253fbcc25747d33bd217bef2f77ab8",
+   "licence": "MIT (LICENSE file at pin 6493504fba25, GitHub licence API 2026-12-31)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T13:14Z",
     "consent_receipt": "8f2189800247",
-    "note": "Inclusion consented by the commit author by email at 2026-11-10T13:14Z (receipt 8f2189800247); selected commit 76b79a334cb4: \"Add links, notes, hover previews, backlinks and search to world maps\". LICENSE file at pin 76b79a334cb4 detected as MIT by the GitHub licence API on 2026-11-16; used under that licence with attribution. Pinned to head 76b79a334cb4 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-10T13:14Z (receipt 8f2189800247); selected commit 6493504fba25: \"Add links, notes, hover previews, backlinks and search to world maps\". LICENSE file at pin 6493504fba25 detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution. Pinned to head 6493504fba25 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
