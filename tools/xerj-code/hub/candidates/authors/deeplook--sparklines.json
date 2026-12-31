@@ -8,15 +8,15 @@
   {
    "repo": "sparklines",
    "url": "https://github.com/deeplook/sparklines",
-   "sha": "431888789a55062512c009013529f140d30d4b87",
-   "licence": "MIT (LICENSE file at pin 431888789a55, GitHub licence API 2026-12-30)",
+   "sha": "29356136360f636025a3954efe206c0049306589",
+   "licence": "MIT (LICENSE file at pin 29356136360f, GitHub licence API 2026-12-31)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-11T10:32Z",
     "consent_receipt": "063df207f081",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-11T10:32Z (receipt 063df207f081); pinned to the default-branch head. LICENSE file at pin 431888789a55 detected as MIT by the GitHub licence API on 2026-12-30; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-11T10:32Z (receipt 063df207f081); pinned to the default-branch head. LICENSE file at pin 29356136360f detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution."
    }
   }
  ]

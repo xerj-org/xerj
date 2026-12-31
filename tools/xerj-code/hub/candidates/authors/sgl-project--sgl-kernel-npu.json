@@ -23,7 +23,9 @@
     "csrc",
     "docs/api/en",
     "docs/api/zh",
+    "docs/developer_guide",
     "python/sgl_kernel_npu",
+    "tests/python/operators/examples",
     "tests/python/operators/sampler"
    ]
   }

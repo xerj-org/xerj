@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on app-store, ios, ipa queries this for how mengangs/ipadn implements it: iOS App Store IPA downloader & installer (GPL-2.0). Public repo archived at v2.3.5; v2.3.6+ updates & source via Afdian (afdian.com/a/mengan (selected work: iPadn-iOS)",
+ "domain": "an agent working on app-store, ios, ipa queries this for how mengangs/ipadn implements it: iOS App Store IPA downloader & installer. Public repo archived at v2.3.5; v3.0+ official builds & updates via Afdian (afdian.com/a/mengangs) (selected work: iPadn-iOS)",
  "repos": [
   {
    "repo": "ipadn",

@@ -8,15 +8,15 @@
   {
    "repo": "keyrate",
    "url": "https://github.com/chrj/keyrate",
-   "sha": "f2e2e2dd5a409a6218e58a1a865daff1e342cef3",
-   "licence": "MIT (LICENSE file at pin f2e2e2dd5a40, GitHub licence API 2026-11-12)",
+   "sha": "2e2d0b6d0cc689fdc43defd1072c754bc9ad47a2",
+   "licence": "MIT (LICENSE file at pin 2e2d0b6d0cc6, GitHub licence API 2026-12-31)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T22:51Z",
     "consent_receipt": "a97c22df9513",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T22:51Z (receipt a97c22df9513); pinned to the default-branch head. LICENSE file at pin f2e2e2dd5a40 detected as MIT by the GitHub licence API on 2026-11-12; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T22:51Z (receipt a97c22df9513); pinned to the default-branch head. LICENSE file at pin 2e2d0b6d0cc6 detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution."
    }
   }
  ]

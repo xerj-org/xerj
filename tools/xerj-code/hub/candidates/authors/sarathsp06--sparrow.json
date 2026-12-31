@@ -8,15 +8,15 @@
   {
    "repo": "sparrow",
    "url": "https://github.com/sarathsp06/sparrow",
-   "sha": "3c098f98783769e35f6078ff67d1dedb7d5026eb",
-   "licence": "MIT (LICENSE file at pin 3c098f987837, GitHub licence API 2026-12-30)",
+   "sha": "64efe2876dd1c6ebcc374c02bbd3089d3e59d860",
+   "licence": "MIT (LICENSE file at pin 64efe2876dd1, GitHub licence API 2026-12-31)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-18T21:02Z",
     "consent_receipt": "4abab97b9b71",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-18T21:02Z (receipt 4abab97b9b71); pinned to the default-branch head. LICENSE file at pin 3c098f987837 detected as MIT by the GitHub licence API on 2026-12-30; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-18T21:02Z (receipt 4abab97b9b71); pinned to the default-branch head. LICENSE file at pin 64efe2876dd1 detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution."
    }
   }
  ]
