@@ -8,15 +8,15 @@
   {
    "repo": "webapp-security-toolkit",
    "url": "https://github.com/gravion-ux/webapp-security-toolkit",
-   "sha": "d8c80eebd41dccebeb7025f6ed09833c649780a3",
-   "licence": "MIT (LICENSE file at pin d8c80eebd41d, GitHub licence API 2026-12-20)",
+   "sha": "e401b52efeac02a30d56e864039c3da86799844e",
+   "licence": "MIT (LICENSE file at pin e401b52efeac, GitHub licence API 2026-12-31)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-04T08:03Z",
     "consent_receipt": "bd32b1423e77",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt bd32b1423e77); pinned to the default-branch head. LICENSE file at pin d8c80eebd41d detected as MIT by the GitHub licence API on 2026-12-20; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt bd32b1423e77); pinned to the default-branch head. LICENSE file at pin e401b52efeac detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution."
    }
   }
  ]

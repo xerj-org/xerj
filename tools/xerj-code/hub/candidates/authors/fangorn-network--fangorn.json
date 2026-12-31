@@ -2,8 +2,8 @@
  "corpus": "fangorn-network--fangorn",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how fangorn-network/fangorn implements it: Intent-Bound Data (selected work: src/contracts, src, src/cli)",
+ "shelf": "OPS",
+ "domain": "an agent working on TypeScript queries this for how fangorn-network/fangorn implements it: Your agent's cloud (selected work: src/contracts, src, src/cli)",
  "repos": [
   {
    "repo": "fangorn",

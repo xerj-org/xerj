@@ -1,9 +1,9 @@
 {
- "corpus": "rafashaalfiandi--xssentinel",
+ "corpus": "zerofernhq--xssentinel",
  "cloned_at": null,
  "status": "draft",
  "shelf": "SEC",
- "domain": "an agent working on csp, dom-xss, fuzzing queries this for how rafashaalfiandi/XSSentinel implements it: Focused XSS fuzz scanner with smart payloads, reflection analysis, CSP checks, WAF hints, DOM sink detection, and optional browser validatio (selected work: xssentinel_core)",
+ "domain": "an agent working on csp, dom-xss, fuzzing queries this for how zerofernhq/XSSentinel implements it: Focused XSS fuzz scanner with smart payloads, reflection analysis, CSP checks, WAF hints, DOM sink detection, and optional browser validatio (selected work: xssentinel_core)",
  "repos": [
   {
    "repo": "XSSentinel",
