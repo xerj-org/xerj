@@ -248,7 +248,7 @@ pub(crate) struct Scan {
     pub unlocated: Vec<Unlocated>,
 }
 
-/// One page of references, as the LEANE answer prints it.
+/// One page of references, as the LeanT answer prints it.
 struct Page<'a> {
     symbol: &'a str,
     from: usize,
@@ -259,7 +259,7 @@ struct Page<'a> {
     truncated: bool,
 }
 
-/// Characters of one reference line on a LEANE page.
+/// Characters of one reference line on a LeanT page.
 const LEANE_LINE_CHARS: usize = 160;
 
 fn clip_line(text: &str) -> String {
@@ -275,7 +275,7 @@ fn within(found: &Found) -> Option<&str> {
     found.enclosing.as_ref().map(|(name, _, _)| name.as_str())
 }
 
-/// `found` (sorted by path) as one LEANE block per file: `ok path:12,40`,
+/// `found` (sorted by path) as one LeanT block per file: `ok path:12,40`,
 /// then each line with its enclosing symbol, numbered when the file has more
 /// than one.
 fn leane_blocks(found: &[&Found], kind: Option<&str>) -> String {
@@ -316,7 +316,7 @@ fn leane_blocks(found: &[&Found], kind: Option<&str>) -> String {
     )
 }
 
-/// The page as LEANE text (`tools/xerj-code/LEANE.md`): references per file,
+/// The page as LeanT text (`https://leant.org/spec`): references per file,
 /// then the definitions, then mentions without a line. A page past `budget`
 /// loses references from its end, and the `mode` line says where to go on.
 fn leane(page: &Page, budget: Option<usize>) -> String {

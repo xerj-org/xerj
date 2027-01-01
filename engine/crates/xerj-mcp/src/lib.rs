@@ -1437,11 +1437,12 @@ fn format_arg_schema(json_note: &str) -> Value {
         "type": "string",
         "enum": answer::FORMATS,
         "description": format!(
-            "Shape of the answer. leane_passage (default for a plain query): `ok path:line : kind` \
+            "Shape of the answer. leant_passage (default for a plain query): `ok path:line : kind` \
              with `in <dir>/` prefix factoring and 1-space verbatim passage lines (0% BPE newline corruption). \
-             leane: locator lines only. compact: legacy `─── path:line [kind]` passages. \
+             leant: locator lines only. leane / leane_passage: legacy aliases for leant / leant_passage. \
+             compact: legacy `─── path:line [kind]` passages. \
              meatl / meatl_passage: legacy `@ok f=path:line` lines. json: the raw response{json_note}. \
-             LEANE grammar: tools/xerj-code/LEANE.md."
+             LeanT grammar: https://leant.org/spec."
         )
     })
 }

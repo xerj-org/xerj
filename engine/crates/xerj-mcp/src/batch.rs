@@ -132,7 +132,7 @@ pub(super) struct Batch<'a> {
     limit: Option<usize>,
     items: &'a [Value],
     include_vectors: bool,
-    /// `Some(true)` JSON, `Some(false)` LEANE, `None` the default.
+    /// `Some(true)` JSON, `Some(false)` LeanT, `None` the default.
     as_json: Option<bool>,
 }
 
@@ -551,7 +551,7 @@ fn checked_budget(response: &Value, limit: usize) -> Result<String, String> {
     }
 }
 
-/// Does the default answer print as LEANE? Not when the caller asked for
+/// Does the default answer print as LeanT? Not when the caller asked for
 /// source fields or vectors, and not for records: a record has no file line
 /// to cite, the document is the answer (as in `xerj_search`).
 fn text_by_default(items: &[Value], include_vectors: bool, results: &[Value]) -> bool {
@@ -570,7 +570,7 @@ fn text_by_default(items: &[Value], include_vectors: bool, results: &[Value]) ->
             })
 }
 
-/// The results as LEANE text: one `mode <n> <query>` line per item, then its
+/// The results as LeanT text (`https://leant.org/spec`): one `mode <n> <query>` line per item, then its
 /// files; `no` for an empty result and `weak` for an item that failed.
 /// Passages shrink to fit `limit`, item outcomes and citations never go.
 fn leane(
@@ -656,7 +656,7 @@ fn leane(
     Err(format!("max_tokens {limit} cannot preserve every item outcome and its citations; this response needs at least {need} tokens (4 bytes each). Increase max_tokens or split the batch. Nothing was written."))
 }
 
-/// Characters of one passage in a LEANE batch.
+/// Characters of one passage in a LeanT batch.
 const LEANE_PASSAGE_CHARS: usize = 400;
 
 fn clean(s: &str) -> String {

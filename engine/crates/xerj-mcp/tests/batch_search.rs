@@ -204,11 +204,11 @@ async fn batch_rejects_invalid_envelopes_before_network() {
     }
 }
 
-/// The default answer is LEANE text: one `mode` line per item in order, the
+/// The default answer is LeanT text (`https://leant.org/spec`): one `mode` line per item in order, the
 /// cited line on screen, a miss and a failed item said as such. A batch over
 /// records keeps the document.
 #[tokio::test]
-async fn the_default_batch_answer_is_leane_text_and_records_stay_json() {
+async fn the_default_batch_answer_is_leant_text_and_records_stay_json() {
     let body = (1..=40).map(|n| format!("line {n}\n")).collect::<String>();
     let file = json!({"_index":"ax-docs","_id":"1","_score":2.0,
         "_source":{"ax_path":"src/a.rs","path":"src/a.rs","start_line":1,
@@ -223,7 +223,7 @@ async fn the_default_batch_answer_is_leane_text_and_records_stay_json() {
     let args = json!({"index":"ax-docs","format":null,"queries":[
         {"key":"wal","query":{"match":{"body":"rotate wal"}}},
         {"query":{"match":{"body":"nothing"}}}, {"query":{"bad":{}}}]});
-    let result = fixture(respond(file), args.clone()).await;
+    let result = fixture(respond(file.clone()), args.clone()).await;
     assert_eq!(result["isError"], false, "{result}");
     let text = result["content"][0]["text"].as_str().unwrap();
     assert_eq!(
@@ -238,6 +238,18 @@ async fn the_default_batch_answer_is_leane_text_and_records_stay_json() {
     assert!(at("mode 0 wal: ") < at("ok src/a.rs"));
     assert!(at("rotate the wal") < at("mode 1: "));
     assert!(at(" : zero-hits") < at("weak item 2 failed: bad query"));
+
+    for fmt in ["leant", "leane"] {
+        let mut explicit = args.clone();
+        explicit["format"] = json!(fmt);
+        let res = fixture(respond(file.clone()), explicit).await;
+        assert_eq!(res["isError"], false, "{fmt}: {res}");
+        assert_eq!(
+            res["content"][0]["text"].as_str().unwrap(),
+            text,
+            "format={fmt} should match default LeanT output"
+        );
+    }
 
     let record = json!({"_index":"cve","_id":"7","_score":1.0,"_source":{"id":"CVE-1"}});
     let result = fixture(respond(record), args).await;

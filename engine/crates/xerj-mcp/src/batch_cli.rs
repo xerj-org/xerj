@@ -1,4 +1,4 @@
-//! JSON-in CLI, LEANE or JSON out, for the same batch adapter MCP calls.
+//! JSON-in CLI, LeanT or JSON out, for the same batch adapter MCP calls.
 use std::io::Read;
 use std::time::Duration;
 
@@ -18,12 +18,13 @@ queries: 1..50 objects, each query (text or ES query clause) OR identifier+field
 A plain string item is shorthand for {\"query\": <string>}.
 Exact identifiers require a flat indexed keyword field. index/prefix, size
 (1..50, default 3) and optional max_tokens are shared by all items.
-Output is LEANE text: a `mode <position> <key>: <query>` line per item, then
-`ok path:line` and the matching lines, `no` for a complete empty search, `weak`
-for an item that failed. --json (or \"format\":\"json\") prints one JSON object
-with ordered results instead, and so does a batch over records rather than
-files, or one that asks for _source fields or vectors. position is zero-based
-and authoritative even for duplicate keys; status is hits, abstain or error.
+Output is LeanT text (https://leant.org/spec): a `mode <position> <key>: <query>`
+line per item, then `ok path:line` and the matching lines, `no` for a complete
+empty search, `weak` for an item that failed. --json (or \"format\":\"json\")
+prints one JSON object with ordered results instead, and so does a batch over
+records rather than files, or one that asks for _source fields or vectors.
+position is zero-based and authoritative even for duplicate keys; status is
+hits, abstain or error.
 Hits contain citations and raw evidence, not generated
 answers or calibrated confidence. A miss does not discard its siblings.
 max_tokens defaults to 4000 when omitted or null; pass a larger integer for more.

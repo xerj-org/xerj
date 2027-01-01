@@ -1357,13 +1357,14 @@ pub fn meatl_check(line: &str) -> Result<(), String> {
     Ok(())
 }
 
-// ───────────────────────── LEANE wire (one writer) ──────────────────────────
+// ───────────────────────── LeanT wire (one writer) ──────────────────────────
 //
-// Spec: `tools/xerj-code/LEANE.md`. LEANE replaces MEATL's quoted `p="..."`
-// attribute (which broke BPE merges on escaped `\n` newlines) with 1-space
-// verbatim continuation lines and `in <dir>/` prefix factoring.
+// Spec: `https://leant.org/spec` (`tools/xerj-code/LEANT.md`). LeanT replaces
+// MEATL's quoted `p="..."` attribute (which broke BPE merges on escaped `\n`
+// newlines) with 1-space verbatim continuation lines and `in <dir>/` prefix
+// factoring.
 
-/// Sanitize a single-line LEANE header segment so outside text (paths,
+/// Sanitize a single-line LeanT header segment so outside text (paths,
 /// notes, kinds) can never inject a newline or control character into the
 /// structured stream.
 fn leane_clean_inline(s: &str) -> String {
@@ -1486,7 +1487,7 @@ pub struct FolderContext {
 }
 
 /// Sanitize raw `.xerj-context` file text into a single-line note safe for
-/// LEANE wire and terminal output: strips ANSI CSI/OSC escape sequences and
+/// LeanT wire and terminal output: strips ANSI CSI/OSC escape sequences and
 /// control characters, collapses whitespace, and caps at
 /// [`MAX_FOLDER_CONTEXT_CHARS`] characters. Returns `None` when nothing
 /// printable remains.
@@ -1698,9 +1699,10 @@ pub fn render_answer_with_contexts(
     out
 }
 
-/// Check a LEANE wire stream (one or more lines) against `tools/xerj-code/LEANE.md`.
-/// Verifies headers (`in`, `ok`, `no`, `weak`, `mode`) and that 1-space-indented
-/// verbatim passage lines only appear after an `ok` header.
+/// Check a LeanT wire stream (one or more lines) against
+/// `https://leant.org/spec` (`tools/xerj-code/LEANT.md`).
+/// Verifies headers (`in`, `ok`, `no`, `weak`, `mode`, `ctx`) and that
+/// 1-space-indented verbatim passage lines only appear after an `ok` header.
 pub fn leane_check(text: &str) -> Result<(), String> {
     let mut after_ok = false;
     for (idx, raw) in text.lines().enumerate() {
@@ -1715,7 +1717,7 @@ pub fn leane_check(text: &str) -> Result<(), String> {
         }
         if raw.is_empty() {
             return Err(format!(
-                "line {lineno}: unexpected blank line in LEANE stream"
+                "line {lineno}: unexpected blank line in LeanT stream"
             ));
         }
         if let Some(rest) = raw.strip_prefix("in ") {
@@ -1759,7 +1761,7 @@ pub fn leane_check(text: &str) -> Result<(), String> {
             }
             after_ok = false;
         } else {
-            return Err(format!("line {lineno}: unknown LEANE wire head '{raw}'"));
+            return Err(format!("line {lineno}: unknown LeanT wire head '{raw}'"));
         }
     }
     Ok(())
@@ -1820,9 +1822,9 @@ pub enum AnswerFormat {
     Meatl,
     /// MEATL `@ok` lines that carry the short passage in `p`.
     MeatlPassage,
-    /// One LEANE `ok <loc> [: <kind>]` locator line per hit with `in <dir>/` prefix factoring.
+    /// One LeanT `ok <loc> [: <kind>]` locator line per hit with `in <dir>/` prefix factoring.
     Leane,
-    /// LEANE `ok` headers followed by 1-space-indented verbatim passage lines.
+    /// LeanT `ok` headers followed by 1-space-indented verbatim passage lines.
     LeanePassage,
 }
 
@@ -1977,7 +1979,7 @@ fn focused<'a>(
     (&text[from..], from > 0)
 }
 
-/// Render the hit blocks of a local-index answer. Headers, snippets, LEANE
+/// Render the hit blocks of a local-index answer. Headers, snippets, LeanT
 /// blocks and MEATL lines only: the caller adds its own notes and footer.
 pub fn render_answer(hits: &[AnswerHit], opts: &AnswerOpts) -> String {
     let mut out = String::new();
@@ -4186,7 +4188,10 @@ mod tests {
         assert!(leane_check("no bare : zero-hits\n").is_err());
         assert!(leane_check("ctx src/billing : missing trailing slash\n").is_err());
         assert!(leane_check("ctx src/billing/ : \n").is_err());
-        assert!(leane_check("unknown something\n").is_err());
+        let blank_err = leane_check("ok src/lib.rs:1\n\n").unwrap_err();
+        assert!(blank_err.contains("in LeanT stream"), "{blank_err}");
+        let head_err = leane_check("unknown something\n").unwrap_err();
+        assert!(head_err.contains("unknown LeanT wire head"), "{head_err}");
     }
 
     #[test]

@@ -7,11 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.0.0-rc.108] - 2026-12-21
+## [1.0.0-rc.108] - 2027-01-01
 
-<!-- notes-exempt: #3947 (the rc.107 release itself) #3704 #3735 #3736 #3824 #3845 #3904 #3919 (hub registry entries, data only) #3710 #3851 #3853 #3888 (docs only) #3822 #3827 #3828 #3829 #3823 #3826 #3830 (benchmark, profiling and site scripts, not in the binary) -->
+<!-- notes-exempt: #3947 (the rc.107 release itself) #3704 #3735 #3736 #3824 #3845 #3904 #3919 (hub registry entries, data only) #3710 #3851 #3853 #3888 #4227 (docs only) #3822 #3827 #3828 #3829 #3823 #3826 #3830 (benchmark, profiling and site scripts, not in the binary) -->
 
-**rc.108: security labels while indexing, from layered packs, and a console that opens on a graph of your code.**
+**rc.108: LeanT wire format (`https://leant.org`), whole-function evidence-page prefetch with `PostToolUse Grep|Bash` code expansion, 17 coding-agent harnesses (adding Antigravity & OpenCode v2), security labels while indexing from layered packs, and a console that opens on a graph of your code.**
 
 ### Security
 
@@ -37,14 +37,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`xerj search` ranks like MCP `xerj_search`.** The default output now adds the vector leg for questions, when the
   index has real embeddings, and the literal search over the files on disk. Other output formats rank as before.
 
-- **The prefetch page shows numbered lines read from disk.** Each ranked file comes with the few windows
-  that hold most of the prompt's rarest words, as `N: text`, so an agent can cite them without opening
-  the file. Data records (`.json`, `.jsonl`, `.csv`, …) no longer take passage slots from code. Files that
-  are not on this machine still print their stored passage.
+- **Evidence-page prefetch, `PostToolUse Grep|Bash`, Antigravity (17th harness) & OpenCode v2 plugin.**
+  `xerj prefetch` now builds whole-function evidence pages (`9,700`-byte cap) with numbered lines read from
+  disk (`N: text`) plus outlines and definitions of referenced names, so an agent can cite code without opening
+  the file; data records (`.json`, `.jsonl`, `.csv`, …) no longer take passage slots from code, and files not
+  on this machine fall back to their stored passages. `xerj init` now wires `PostToolUse Grep|Bash` to re-render
+  Grep and shell `rg`/`grep` results via `xerj rg --code` (code around the best matches) while absorbing
+  `| head -N` into `--lines N` so pipes do not amputate code or footers. Adds Antigravity
+  (`.agents/plugins/xerj/`) as the 17th supported harness with machine-level host auto-detection, upgrades
+  `.opencode/plugins/xerj.js` with OpenCode v1/v2 `execute.after` hooks, and drops `anthropic/alwaysLoad` from
+  default MCP tool specs so deferred-tool clients avoid upfront schema tokens when hooks handle searches.
 - **`xerj rg`, `xerj grep`, `xerj refs` and the Grep hook leave no match out up to 8,000 characters**
   (1,500 before). Agents saw the cut and searched again, which cost more tokens than the cut saved.
-- **Compact LEANE text by default in `xerj_references`, `xerj_batch_search` and `xerj batch-search`.** Pass
-  `format: "json"` (shell: `--json`) for the old JSON. A batch over records rather than files still returns JSON.
+- **`LEANE` → `LeanT` (`https://leant.org`) rename and compact LeanT default across search surfaces.**
+  Renames the wire format from `LEANE` to `LeanT` across CLI (`--leant`, `--leant-passage`), MCP
+  (`format: "leant"` / `"leant_passage"`, default on `xerj_search`, `xerj_def`, `xerj_references`, and
+  `xerj_batch_search`, plus `xerj batch-search`), docs, and release schemas. Legacy `--leane` / `--leane-passage`
+  flags and `"leane"` / `"leane_passage"` MCP format values stay accepted as backward-compatible aliases. Pass
+  `format: "json"` (shell: `--json`) for the old JSON; a batch over records rather than files still returns JSON.
 
 - A passage that has to be cut now always contains the line its header cites.
 
@@ -84,9 +94,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **OpenCode gets the search with the prompt.** `xerj init` writes `.opencode/plugins/xerj.js`, which adds the matching
-  lines from the index to each prompt, as the Claude Code hook does. Before, OpenCode only had the MCP tools and often
-  did not call them. Works with OpenCode 2 and 1.18.29 or newer. Run `xerj init` again to get it.
+- **OpenCode gets the search with the prompt and `execute.after` code expansion.** `xerj init` writes
+  `.opencode/plugins/xerj.js`, which adds the matching evidence page to each prompt and expands search results
+  via OpenCode v1/v2 `execute.after` hooks. Before, OpenCode only had the MCP tools and often did not call them.
+  Works with OpenCode 2 and 1.18.29 or newer. Run `xerj init` again to get it.
+- **`--profile core` lean MCP schemas:** adds lean tool specs for `xerj_references`, `xerj_callers`,
+  `xerj_callees`, and `xerj_impact`, cutting the `--profile core` `tools/list` schema payload from ~12.6 KB to
+  <8.5 KB.
+- **Linux `x86-64-v2` C/Rust baseline & Nehalem ISA gate (#4078, #4081):** pins `CFLAGS`/`CXXFLAGS` for C
+  build-script dependencies alongside Rust's target baseline and adds `scripts/x86_64-baseline.sh` plus
+  `--verify-linux-baseline` to catch AVX/AVX2/FMA/BMI instruction drift before release.
+- **Honest scoping of homepage and docs search benchmarks (#4311):** aligns published benchmark descriptions and
+  claims with their measured harnesses and scopes.
 - Small refreshes write fewer files, and shards flush in parallel (#3770). Readers no longer wait for the snapshot fsync
   of a merge (#3351).
 - Memory: indices are flushed before the hard limit is reached (#2427), 429 errors name what holds the memory (#3277),
@@ -114,7 +133,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A specially nested JSON document could stop the server. It is now refused with an error and the server keeps running.
 - Release binaries: memory namespaces cannot use the reserved `-facts` ending again, and audit entries for facts writes
   name their namespace again. Both were lost in rc.107.
+- **Vector backfill 8 MiB fallback & permanent-error quarantine (partial, addresses #4311 item #8):** trims
+  chunk vectors to keep pooled `<field>_vector` payloads under the 8 MiB document limit, quarantines permanent
+  per-doc rejections with `docs_skipped` and `skipped_samples` recorded in `_xerj_vectors`, and unblocks
+  `mode: "auto"` semantic search when only permanently skipped documents remain.
+- **Performance & reliability polish:** `xerj def` confirms hits on disk without compiling a tree-sitter grammar
+  (`b790524df`), and `xerj prefetch` reads ranked files on panic-safe worker threads that cannot abort the
+  process (`8623bb429`).
 - The npm hook installer now passes `--prefetch-bytes` and `--prefetch-ms` to memory recall even without index prefetch. The hook also waits for the configured recall timeout instead of cutting it short at 4.5 seconds (#3960).
+
+### Upgrade Notes
+
+- **`LEANE` → `LeanT` wire format:** `--leant` / `--leant-passage` and MCP `format: "leant"` / `"leant_passage"` replace `LEANE` across CLI, MCP, docs, and schemas; `--leane` / `--leane-passage` and `"leane"` / `"leane_passage"` remain accepted as backward-compatible aliases.
+- **Hooks & plugins:** re-run `xerj init` to upgrade to `PostToolUse Grep|Bash` (`xerj rg --code`), Antigravity `.agents/plugins/xerj/`, and OpenCode v1/v2 `execute.after` hooks. Hooks written by rc.107 continue to work until `xerj init` is re-run.
+- **`/_facts` (XERJ Query-1.5):** release binaries continue to carry the `/_facts` route (`--facts-model-dir`) and `xerj-model-bundle-v1-v1.0.0-rc.108.tar.gz` carries the same Query-1.5 weights shipped in rc.107 (unchanged).
 
 ## [1.0.0-rc.107] - 2026-12-12
 

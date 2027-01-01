@@ -282,7 +282,7 @@
       <span class="wm">one local Rust search binary &mdash; now joined by model.surgery</span>
     </div>
     <p>
-      <strong><a href="/">XERJ</a> is one local Rust binary that replaces raw grep loops, separate vector databases, and ad-hoc agent memory</strong> &mdash; speaking the Elasticsearch 8.x wire protocol with zero JVM, <code>~54&ndash;71 ms</code> cold start, <code>0.32 ms</code> kNN@10, compact <code>LEANE Wire</code> output, and native MCP &amp; hook integrations across 16 coding-agent harnesses. Running giant 4B&ndash;8B embedding servers on a laptop CPU breaks that local-first contract, so getting maximum retrieval quality out of compact local embeddings matters directly to every XERJ deployment.
+      <strong><a href="/">XERJ</a> is one local Rust binary that replaces raw grep loops, separate vector databases, and ad-hoc agent memory</strong> &mdash; speaking the Elasticsearch 8.x wire protocol with zero JVM, <code>~54&ndash;71 ms</code> cold start, <code>0.32 ms</code> kNN@10, compact <a href="https://leant.org" rel="external"><code>LeanT Wire</code></a> output, and native MCP &amp; hook integrations across 16 coding-agent harnesses. Running giant 4B&ndash;8B embedding servers on a laptop CPU breaks that local-first contract, so getting maximum retrieval quality out of compact local embeddings matters directly to every XERJ deployment.
     </p>
     <p>
       <strong>model.surgery recently joined XERJ</strong> to bring direct weight forensics, spectral editing, and surgical model compression into XERJ&rsquo;s research. For our first joint dissection, we put <code>Octen-Embedding-0.6B</code> on the operating table against its underlying <strong>Qwen3 backbone</strong> (<code>Qwen3-Embedding-0.6B</code>). Inside the weight diff <code>&Delta;W = W_Octen &minus; W_Qwen3</code>, we found a <strong>68.6&times; singular-value cliff</strong>: Octen&rsquo;s fine-tuning moved less than 1.32% of base weight norm, packed 91&ndash;95% of its update energy into rank 32 in the last eight layers, and stopped far short of the optimum along that exact subspace. Denoising <code>&Delta;W</code> with rank-32 SVD and extrapolating by <code>&alpha; = 2.5</code> &mdash; <strong>12 seconds on one GPU, zero training data, zero gradients</strong> &mdash; gained <strong>+3.28 NDCG@10 across all 15 public RTEB benchmarks</strong> (<code>0.7202 &rarr; 0.7530</code>), beating <code>Qwen3-Embedding-8B</code> (<code>0.7310</code>) at 13&times; fewer parameters. Following XERJ&rsquo;s engineering-log rule, every losing row stays in the tables.
@@ -551,9 +551,9 @@ AutoTokenizer.from_pretrained(OCTEN_ID, padding_side="left").save_pretrained("./
     </article>
 
     <article class="uc-item">
-      <div class="uc-tag">02 &middot; Coding Agents &amp; LEANE Wire</div>
+      <div class="uc-tag">02 &middot; Coding Agents &amp; LeanT Wire</div>
       <h3><a href="/use-cases/zero-token-ai-search">Zero-Token AI Search &amp; 16 Agent Harnesses</a></h3>
-      <p>Run <code>xerj init</code> once to wire MCP, <code>LEANE Wire</code> compact output, polyglot SQL/Protobuf/GraphQL/Terraform indexing, and grep-rewriting hooks across Claude Code, Cursor, Codex, Gemini CLI, OpenCode, and 11 more harnesses (&minus;65% to &minus;99.3% search tokens vs raw grep).</p>
+      <p>Run <code>xerj init</code> once to wire MCP, <code>LeanT Wire</code> compact output, polyglot SQL/Protobuf/GraphQL/Terraform indexing, and grep-rewriting hooks across Claude Code, Cursor, Codex, Gemini CLI, OpenCode, and 11 more harnesses (&minus;65% to &minus;99.3% search tokens vs raw grep).</p>
     </article>
 
     <article class="uc-item">

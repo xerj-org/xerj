@@ -44,9 +44,11 @@ OPTIONS:
     --kind <KIND>   filter by symbol kind (function, class, method, ...)
     --lang <LANG>   filter by language (python, rust, typescript, ...)
     --json          print the raw response instead of formatted definitions
-    --leane-passage LEANE wire with 1-space verbatim declarations (default;
-                    grammar: tools/xerj-code/LEANE.md)
-    --leane         LEANE locator lines only (`ok <path:line> : <kind>`, no body)
+    --leant-passage LeanT wire with 1-space verbatim declarations (default;
+                    spec: https://leant.org/spec, tools/xerj-code/LEANT.md;
+                    legacy alias: --leane-passage)
+    --leant         LeanT locator lines only (`ok <path:line> : <kind>`, no body;
+                    legacy alias: --leane)
     --text, --prose legacy box-drawing prose output (`─── path:line`)
     --meatl         one MEATL line per definition instead of declarations:
                     @ok f=<path:line> kind=<kind> (grammar: tools/xerj-code/MEATL.md)
@@ -1077,7 +1079,7 @@ pub fn verify_definition_response(
     verify_definition_hits_on_disk(hits, query, roots, fallback_root)
 }
 
-/// Format stale-index notice lines for `xerj def` across LEANE, MEATL, and
+/// Format stale-index notice lines for `xerj def` across LeanT, MEATL, and
 /// legacy CLI text (#3818).
 pub(crate) fn render_def_stale_notice(
     output_format: AnswerFormat,
@@ -1106,13 +1108,33 @@ pub(crate) fn render_def_stale_notice(
         .unwrap_or_default()
 }
 
-/// Entry point for the `def` subcommand. Returns a process exit code.
-pub fn run_def_cli() -> i32 {
-    let mut url = std::env::var("XERJ_URL")
-        .ok()
-        .filter(|s| !s.is_empty())
-        .unwrap_or_default();
-    let mut api_key = std::env::var("XERJ_API_KEY").ok().filter(|s| !s.is_empty());
+#[derive(Debug)]
+struct ParsedDef {
+    url: String,
+    api_key: Option<String>,
+    prefix: String,
+    k: usize,
+    kind: Option<String>,
+    lang: Option<String>,
+    as_json: bool,
+    /// Output layout (`--leant-passage` default, `--leant`, `--meatl`,
+    /// `--meatl-passage`, or `--text`/`--prose` for legacy CLI output;
+    /// `--leane-passage`/`--leane` accepted as legacy aliases).
+    output_format: AnswerFormat,
+    query: Option<String>,
+}
+
+#[derive(Debug)]
+enum DefCli {
+    Help,
+    Query(ParsedDef),
+}
+
+fn parse_def_cli(
+    args: impl Iterator<Item = String>,
+    mut url: String,
+    mut api_key: Option<String>,
+) -> Result<DefCli, String> {
     let mut prefix = crate::search::DEFAULT_SEARCH_PREFIX.to_string();
     let mut k: usize = 5;
     let mut kind: Option<String> = None;
@@ -1121,31 +1143,14 @@ pub fn run_def_cli() -> i32 {
     let mut output_format = AnswerFormat::LeanePassage;
     let mut query: Option<String> = None;
 
-    // Skip argv[0] (binary) + argv[1] ("def").
-    let argv = xerj_common::argv::args_after_subcommand();
-    // `--brief`: one line per definition, index + disk (`tiny.rs`).
-    if argv.iter().any(|a| a == "--brief") {
-        return crate::tiny::run_def_brief(&argv);
-    }
-    let mut it = argv.into_iter();
+    let mut it = args;
     while let Some(a) = it.next() {
         match a.as_str() {
-            "-h" | "--help" => {
-                print!("{USAGE}");
-                return 0;
-            }
+            "-h" | "--help" => return Ok(DefCli::Help),
             "--url" => url = it.next().unwrap_or_default(),
             "--prefix" => prefix = it.next().unwrap_or(prefix),
             "--api-key" => api_key = it.next(),
-            "-k" => {
-                k = match parse_count_arg("-k", it.next()) {
-                    Ok(n) => n,
-                    Err(e) => {
-                        eprintln!("xerj def: {e}\n\n{USAGE}");
-                        return 2;
-                    }
-                };
-            }
+            "-k" => k = parse_count_arg("-k", it.next())?,
             "--kind" => kind = it.next(),
             "--lang" => {
                 lang = it
@@ -1153,8 +1158,8 @@ pub fn run_def_cli() -> i32 {
                     .map(|l| crate::extract::code::lang_filter_value(&l))
             }
             "--json" => as_json = true,
-            "--leane" => output_format = AnswerFormat::Leane,
-            "--leane-passage" => output_format = AnswerFormat::LeanePassage,
+            "--leant" | "--leane" => output_format = AnswerFormat::Leane,
+            "--leant-passage" | "--leane-passage" => output_format = AnswerFormat::LeanePassage,
             "--text" | "--prose" => output_format = AnswerFormat::Cli,
             "--meatl" => output_format = AnswerFormat::Meatl,
             "--meatl-passage" => output_format = AnswerFormat::MeatlPassage,
@@ -1164,23 +1169,66 @@ pub fn run_def_cli() -> i32 {
                     if query.is_none() {
                         query = Some(rest);
                     } else {
-                        eprintln!("xerj def: unexpected argument '{rest}'\n\n{USAGE}");
-                        return 2;
+                        return Err(format!("unexpected argument '{rest}'"));
                     }
                 }
                 if let Some(extra) = it.next() {
-                    eprintln!("xerj def: unexpected argument '{extra}'\n\n{USAGE}");
-                    return 2;
+                    return Err(format!("unexpected argument '{extra}'"));
                 }
                 break;
             }
             other if !other.starts_with('-') && query.is_none() => query = Some(other.to_string()),
-            other => {
-                eprintln!("xerj def: unexpected argument '{other}'\n\n{USAGE}");
-                return 2;
-            }
+            other => return Err(format!("unexpected argument '{other}'")),
         }
     }
+    Ok(DefCli::Query(ParsedDef {
+        url,
+        api_key,
+        prefix,
+        k,
+        kind,
+        lang,
+        as_json,
+        output_format,
+        query,
+    }))
+}
+
+/// Entry point for the `def` subcommand. Returns a process exit code.
+pub fn run_def_cli() -> i32 {
+    let url = std::env::var("XERJ_URL")
+        .ok()
+        .filter(|s| !s.is_empty())
+        .unwrap_or_default();
+    let api_key = std::env::var("XERJ_API_KEY").ok().filter(|s| !s.is_empty());
+
+    // Skip argv[0] (binary) + argv[1] ("def").
+    let argv = xerj_common::argv::args_after_subcommand();
+    // `--brief`: one line per definition, index + disk (`tiny.rs`).
+    if argv.iter().any(|a| a == "--brief") {
+        return crate::tiny::run_def_brief(&argv);
+    }
+    let ParsedDef {
+        mut url,
+        mut api_key,
+        prefix,
+        k,
+        kind,
+        lang,
+        as_json,
+        output_format,
+        query,
+    } = match parse_def_cli(argv.into_iter(), url, api_key) {
+        Ok(DefCli::Help) => {
+            print!("{USAGE}");
+            return 0;
+        }
+        Ok(DefCli::Query(parsed)) => parsed,
+        Err(e) => {
+            eprintln!("xerj def: {e}\n\n{USAGE}");
+            return 2;
+        }
+    };
 
     let query = match query {
         Some(q) if !q.trim().is_empty() => q,
@@ -2390,7 +2438,7 @@ mod tests {
         assert_eq!(resp["hits"]["hits"].as_array().unwrap().len(), 1);
     }
 
-    /// #3802: `xerj def` renders deduplicated `.xerj-context` notes in LEANE
+    /// #3802: `xerj def` renders deduplicated `.xerj-context` notes in LeanT
     /// and legacy text, with zero output change when absent.
     #[test]
     fn def_renders_folder_context_when_present_and_silent_when_absent() {
@@ -2458,5 +2506,60 @@ mod tests {
             "{leane}"
         );
         assert_eq!(xerj_common::xccode::render::leane_check(&leane), Ok(()));
+    }
+
+    fn parsed_def(args: &[&str]) -> ParsedDef {
+        match parse_def_cli(args.iter().map(|a| a.to_string()), String::new(), None) {
+            Ok(DefCli::Query(parsed)) => parsed,
+            other => panic!("not a query: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn format_flags_default_to_leant_passage_and_accept_leane_aliases() {
+        assert_eq!(
+            parsed_def(&["Cache"]).output_format,
+            AnswerFormat::LeanePassage
+        );
+        assert_eq!(
+            parsed_def(&["--leant", "Cache"]).output_format,
+            AnswerFormat::Leane
+        );
+        assert_eq!(
+            parsed_def(&["--leant-passage", "Cache"]).output_format,
+            AnswerFormat::LeanePassage
+        );
+        // Legacy aliases must parse identically to `--leant` / `--leant-passage`.
+        assert_eq!(
+            parsed_def(&["--leane", "Cache"]).output_format,
+            parsed_def(&["--leant", "Cache"]).output_format
+        );
+        assert_eq!(
+            parsed_def(&["--leane-passage", "Cache"]).output_format,
+            parsed_def(&["--leant-passage", "Cache"]).output_format
+        );
+        assert_eq!(
+            parsed_def(&["--text", "Cache"]).output_format,
+            AnswerFormat::Cli
+        );
+        assert_eq!(
+            parsed_def(&["--prose", "Cache"]).output_format,
+            AnswerFormat::Cli
+        );
+        assert_eq!(
+            parsed_def(&["--meatl", "Cache"]).output_format,
+            AnswerFormat::Meatl
+        );
+        assert_eq!(
+            parsed_def(&["Cache", "--meatl-passage"]).output_format,
+            AnswerFormat::MeatlPassage
+        );
+        assert!(USAGE.contains("--leant ") && USAGE.contains("--leant-passage"));
+        assert!(USAGE.contains("LeanT"), "{USAGE}");
+        assert!(USAGE.contains("https://leant.org/spec"), "{USAGE}");
+        assert!(USAGE.contains("tools/xerj-code/LEANT.md"), "{USAGE}");
+        assert!(USAGE.contains("--leane") && USAGE.contains("--leane-passage"));
+        assert!(USAGE.contains("--meatl ") && USAGE.contains("--meatl-passage"));
+        assert!(USAGE.contains("tools/xerj-code/MEATL.md"), "{USAGE}");
     }
 }

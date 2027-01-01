@@ -194,8 +194,8 @@ fn skill_md() -> String {
     "---\nname: xerj\ndescription: Search this machine's indexed code and docs. `xerj search` or MCP `xerj_search` ranks passages, `xerj def` or `xerj_def` finds a definition, `xerj rg` is grep with the code around the matches. Also how to index.\n---\n\n\
      # XERJ: local code search\n\n\
      When a request already comes with XERJ's lines from the files (`N: text` is line N), answer from them; look up only what they do not show.\n\n\
-     - `xerj search \"<2-4 keywords>\"` (MCP `xerj_search` `{query, prefix?}`): ranked passages in LEANE wire by default (`ok path:line : kind` + 1-space verbatim lines, `in <dir>/` prefix factoring). Pass `format: \"leane\"` (CLI `--leane`) for locators only, or `--text` for legacy prose.\n\
-     - `xerj def <symbol>` (MCP `xerj_def` `{symbol, prefix?}`): where a symbol is defined in LEANE wire (`path:line` and verbatim declaration; `--leane` for locators only).\n\
+     - `xerj search \"<2-4 keywords>\"` (MCP `xerj_search` `{query, prefix?}`): ranked passages in LeanT wire by default (`ok path:line : kind` + 1-space verbatim lines, `in <dir>/` prefix factoring). Pass `format: \"leant\"` (CLI `--leant`) for locators only, or `--text` for legacy prose.\n\
+     - `xerj def <symbol>` (MCP `xerj_def` `{symbol, prefix?}`): where a symbol is defined in LeanT wire (`path:line` and verbatim declaration; `--leant` for locators only).\n\
      - `xerj rg <pattern> .`: rg with ranked output and the code around the best matches.\n\n\
      Use words the code would use: keywords always count, meaning only over an index that a trained model embedded. A passage is the actual code at that path; cite its `path:line`.\n\n\
      - Index once: `xerj autoindex <folder> --prefix <name>` (a re-run is incremental). Pass it as `prefix` (shell: the same `--prefix <name>`); else the default `ax` prefix.\n\
@@ -646,7 +646,7 @@ fn self_bin() -> String {
 /// `skill_md()` or `HUB_SKILL_MD` changes, so a file an older init wrote (and
 /// the user never edited) is upgraded on the next run. A unit test pins the
 /// texts' hashes to this number, so a text change without a bump fails CI.
-const INIT_FILES_VERSION: u32 = 15;
+const INIT_FILES_VERSION: u32 = 16;
 
 /// The marker's prefix. The full line is
 /// `<!-- xerj-init-version: <N> sha256:<16 hex> -->`: the generation, and the
@@ -3751,6 +3751,13 @@ mod tests {
         );
         assert!(text.contains("same `--prefix <name>`"), "{text}");
         assert!(text.contains("default `ax` prefix"), "{text}");
+        assert!(text.contains("LeanT wire"), "{text}");
+        assert!(text.contains("format: \"leant\""), "{text}");
+        assert!(text.contains("--leant"), "{text}");
+        assert!(
+            !text.contains("LEANE") && !text.contains("--leane") && !text.contains("\"leane\""),
+            "{text}"
+        );
         // Setup never asks for feedback: no field-report or rating request in
         // anything `xerj init` writes or prints (user decision, 2026-12-09).
         for (what, body) in [
@@ -3813,7 +3820,7 @@ mod tests {
                 content_hash(&skill_md()).as_str(),
                 content_hash(HUB_SKILL_MD).as_str()
             ),
-            (15, "c8ba678261baecb7", "7eea80ebc3553d68"),
+            (16, "52a818cc828297fa", "7eea80ebc3553d68"),
             "a teaching text changed: bump INIT_FILES_VERSION and re-pin"
         );
     }

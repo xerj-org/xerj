@@ -6,7 +6,7 @@ runs the exact same repo-grounded retrieval tasks twice against any local
 repository:
 
 - **Arm A (XERJ):** queries a local or configured XERJ node through the same
-  `xerj def` / `xerj search` query pipeline and compact LEANE rendering used by
+  `xerj def` / `xerj search` query pipeline and compact [LeanT](../../../tools/xerj-code/LEANT.md) ([spec](https://leant.org/spec)) rendering used by
   coding agents (auto-indexing the target repo into a temporary prefix if not
   already indexed).
 - **Arm B (`rg` / `grep`):** runs `rg` (or `grep -rn` fallback when `rg` is not

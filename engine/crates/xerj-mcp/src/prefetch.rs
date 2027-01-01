@@ -193,12 +193,12 @@ fn label(scope: &str, literal: bool) -> String {
         format!(
             "XERJ literal search for this request ({scope}; the ranked search did not answer in \
              time). The lines below were read from the files on disk just now, as 1-space verbatim \
-             lines under each `ok path:line` (LEANE wire), files holding the request's rarest words \
+             lines under each `ok path:line` (LeanT wire), files holding the request's rarest words \
              first. Verify with Read before citing."
         )
     } else {
         format!(
-            "XERJ index search for this request ({scope}). Each file once in LEANE wire (`in <dir>/` \
+            "XERJ index search for this request ({scope}). Each file once in LeanT wire (`in <dir>/` \
              + `ok path:line : kind` + 1-space verbatim passage from the index; `| on disk` = lines \
              read just now). Trailing `ok` lines with no passage are extra matched files. Verify \
              with Read before citing; open files only for what is missing."
@@ -220,7 +220,7 @@ fn tool_args(o: &Options, max_tokens: usize) -> Value {
     let mut args = json!({
         "query": o.query,
         "size": files(o),
-        "format": "leane_passage",
+        "format": "leant_passage",
         "max_tokens": max_tokens,
     });
     if let Some(p) = &o.prefix {
@@ -482,7 +482,7 @@ fn url_encode(s: &str) -> String {
     out
 }
 
-/// Locate the first hit block (`ok <loc>` in LEANE or legacy `─── <loc>`)
+/// Locate the first hit block (`ok <loc>` in LeanT or legacy `─── <loc>`)
 /// inside a text answer: returns `(header_line_idx, bare_path, block_end_line_idx)`
 /// where `block_end_line_idx` is the index of the first line after that file's passage.
 fn first_hit_span(lines: &[&str]) -> Option<(usize, String, usize)> {
@@ -531,13 +531,13 @@ fn first_hit_span(lines: &[&str]) -> Option<(usize, String, usize)> {
             break;
         }
     }
-    let (header_idx, path, is_leane) = found?;
+    let (header_idx, path, is_leant) = found?;
     if path.is_empty() {
         return None;
     }
     let mut end_idx = lines.len();
     for (i, line) in lines.iter().enumerate().skip(header_idx + 1) {
-        let ends = if is_leane {
+        let ends = if is_leant {
             !line.starts_with(' ')
         } else {
             line.starts_with("─── ")
@@ -1196,7 +1196,7 @@ mod tests {
         assert_eq!(
             tool_args(&o, 900),
             json!({"query": "how does flush", "prefix": "ax", "size": 3,
-                   "format": "leane_passage", "max_tokens": 900})
+                   "format": "leant_passage", "max_tokens": 900})
         );
     }
 
@@ -1231,9 +1231,11 @@ mod tests {
     fn the_labels_say_where_the_lines_come_from_and_ask_for_verification() {
         let ranked = label("index prefix ax", false);
         assert!(ranked.contains("index prefix ax"), "{ranked}");
+        assert!(ranked.contains("LeanT wire"), "{ranked}");
         assert!(ranked.contains("Verify with Read"), "{ranked}");
         let literal = label("index prefix ax", true);
         assert!(literal.starts_with("XERJ literal search"), "{literal}");
+        assert!(literal.contains("LeanT wire"), "{literal}");
         assert!(literal.contains("on disk"), "{literal}");
     }
 

@@ -31,7 +31,7 @@ For MCP, call `xerj_batch_search` with that JSON object as `arguments`.
 work as for `xerj mcp`. The node must already be running. `prefix` can replace
 `index`; combining both is an error. With neither, the target is `ax-*`.
 
-The answer is [LEANE](../../tools/xerj-code/LEANE.md) text, for the shell and for
+The answer is [LeanT](../../tools/xerj-code/LEANT.md) ([spec](https://leant.org/spec)) text, for the shell and for
 MCP: one `mode <position> <key>: <query>` line per input, in the same order, then
 `ok path:line` and the matching lines. An empty result is `no "<query>" : zero-hits`
 and a failed item is `weak item <position> failed: <reason>`. Ask for the full JSON
@@ -64,7 +64,7 @@ present, with indexing enabled. Nested fields are outside this first version.
 `xerj batch-search`. Pass a larger integer to request more. It caps the entire
 successful response, counting a token as 4 UTF-8 bytes, the same counter
 as the other MCP search tools. This is an estimate, **not a tokenizer**.
-If binding, LEANE text shortens its passages. JSON removes raw `hit` bodies starting at later items,
+If binding, LeanT text shortens its passages. JSON removes raw `hit` bodies starting at later items,
 then extra hits; it retains every item outcome and at least one citation per
 matched item. `hits_omitted` counts omitted hits, and `_token_budget` names the
 counter and limit. A nonbinding budget leaves the response byte-identical.

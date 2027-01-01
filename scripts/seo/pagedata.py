@@ -271,6 +271,14 @@ PAGES: dict[str, dict[str, str]] = {
         og_image="og/blog-octen-weight-surgery.png",
         og_image_alt="Cover: “Octen Weight Surgery” in display type beside square-matrix spectral art: 28 columns for layers 0 to 27 of Octen minus Qwen3 (layers 20 to 27 ramp in yellow) above 15 squares for public RTEB-15 (13 yellow gains, 2 blue regressions, +3.28 points, rank-32 SVD, 68.6x cliff, 0 training steps)",
     ),
+    # v1.0.0-rc.107 release post, 2026-12-12. Uses the site-wide og/xerj-card.png
+    # until a dedicated blog cover is rendered by scripts/seo/blog_covers/covers.py.
+    "blog/rc107-leane-16-harnesses.html": dict(
+        label="rc.107", kind="article",
+        title="rc.107: LEANE Wire default and 16 coding-agent harnesses",
+        description="v1.0.0-rc.107 ships LEANE Wire by default, native grep-rewriting hooks across 16 coding-agent harnesses, polyglot extractors, and 1,574 ES-YAML passed (0 failed).",
+        published="2026-12-12", updated="2026-12-12",
+    ),
     "blog/100-contributors.html": dict(
         label="Milestone", kind="article",
         title="100 contributors behind 12,000 stars in 12 days",

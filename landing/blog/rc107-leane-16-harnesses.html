@@ -68,7 +68,10 @@
   </p>
 
   <h2>1. LEANE Wire is now the default output format</h2>
-  <p><code>xerj search</code>, <code>xerj def</code>, <code>xerj prefetch</code>, and MCP <code>xerj_search</code> / <code>xerj_def</code> now emit <strong>LEANE Wire</strong> by default (spec: <a href="https://github.com/xerj-org/xerj/blob/main/tools/xerj-code/LEANE.md" rel="external">tools/xerj-code/LEANE.md</a>):</p>
+  <p style="border-left:3px solid var(--z-accent);padding:10px 14px;background:var(--z-highlight);border-radius:4px;margin:0 0 18px;font-size:15px;">
+    <strong>Update (2027-01-01):</strong> <strong>LEANE</strong> was renamed to <strong><a href="https://leant.org" rel="external">LeanT</a></strong> (spec: <a href="https://leant.org/spec" rel="external">leant.org/spec</a>). The wire syntax is identical; <code>--leane</code> and <code>"leane"</code> remain accepted as compatibility aliases.
+  </p>
+  <p><code>xerj search</code>, <code>xerj def</code>, <code>xerj prefetch</code>, and MCP <code>xerj_search</code> / <code>xerj_def</code> now emit <strong>LEANE Wire</strong> (renamed <a href="https://leant.org" rel="external">LeanT</a>) by default (spec: <a href="https://leant.org/spec" rel="external">https://leant.org/spec</a>):</p>
   <ul>
     <li><strong>Directory prefix factoring</strong> (<code>in services/billing/src/</code>) eliminates repeated path prefixes across hits.</li>
     <li><strong>Comma-joined sibling lines</strong> (<code>webhook.rs:14,29</code>) collapse multi-line matches per file.</li>
@@ -82,7 +85,7 @@
   <p>Plain <code>xerj init</code> now detects and wires <strong>16 coding-agent harnesses</strong> out of the box (up from 8): Claude Code, Gemini CLI, Cursor, Windsurf, VS Code / GitHub Copilot, Copilot CLI, Codex CLI, OpenCode, Cline, Roo Code, Kiro, Qwen Code, Kimi CLI, Continue, Goose, and Aider/Zed/OpenHands.</p>
   <p>On loopback Unix nodes, <code>xerj init</code> installs native grep-rewriting hooks by default (<code>--no-hooks</code> to opt out):</p>
   <ul>
-    <li><strong>Claude Code:</strong> <code>PreToolUse Bash</code> rewrites raw <code>rg</code>/<code>grep</code> into <code>xerj rg</code>/<code>xerj grep</code>; <code>PostToolUse Grep</code> compacts raw grep payloads by <strong>-99.3% to -99.7%</strong>; <code>UserPromptSubmit</code> injects <strong>0 B</strong> on conversational turns.</li>
+    <li><strong>Claude Code:</strong> <code>PreToolUse Bash</code> rewrites raw <code>rg</code>/<code>grep</code> into <code>xerj rg</code>/<code>xerj grep</code>; <code>PostToolUse Grep</code> compacts raw grep payloads by <strong>-99.3% to -99.7%</strong> (measured on synthetic Grep-tool payloads; superseded in <code>rc.108</code> by lossless <code>PostToolUse Grep|Bash</code> code-around-match re-rendering up to 8,000 chars); <code>UserPromptSubmit</code> injects <strong>0 B</strong> on conversational turns.</li>
     <li><strong>Cursor, Qwen Code, Kiro, Copilot CLI, Goose, Gemini CLI:</strong> native hook files invoking <code>xerj init hook --project &lt;cwd&gt;</code> (and <code>AfterTool</code> on Gemini CLI).</li>
     <li><strong>OpenCode (DeepSeek &amp; MiMo):</strong> <code>5/5</code> XERJ adoption, cutting search payload by <strong>-72.9% to -87.1%</strong> and fresh input tokens by <strong>-15.1% to -28.9%</strong>.</li>
   </ul>

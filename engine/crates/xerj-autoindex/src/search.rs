@@ -37,9 +37,11 @@ OPTIONS:
     --full <CHARS>  max characters of each passage to print (default 600, and at
                     most 6 lines; any other value lifts the line cut)
     --json          print the raw response instead of formatted passages
-    --leane-passage LEANE wire with 1-space verbatim passages (default; grammar:
-                    tools/xerj-code/LEANE.md)
-    --leane         LEANE locator lines only (`ok <path:line> : <kind>`, no passages)
+    --leant-passage LeanT wire with 1-space verbatim passages (default; spec:
+                    https://leant.org/spec, tools/xerj-code/LEANT.md;
+                    legacy alias: --leane-passage)
+    --leant         LeanT locator lines only (`ok <path:line> : <kind>`, no passages;
+                    legacy alias: --leane)
     --text, --prose legacy box-drawing prose output (`─── path:line`)
     --meatl         one MEATL line per file instead of passages:
                     @ok f=<path:line> kind=<kind> (grammar: tools/xerj-code/MEATL.md)
@@ -1535,7 +1537,7 @@ pub fn stale_meatl_line(hint: &staleness::StalenessHint) -> String {
     xerj_common::xccode::render::meatl_weak_line("index-stale", stale_fix_command(hint))
 }
 
-/// The stale-index note as a LEANE line: `weak index-stale | fix: ...`.
+/// The stale-index note as a LeanT line: `weak index-stale | fix: ...`.
 pub fn stale_leane_line(hint: &staleness::StalenessHint) -> String {
     xerj_common::xccode::render::leane_weak_line("index-stale", stale_fix_command(hint))
 }
@@ -1557,7 +1559,7 @@ pub(crate) fn no_match_slug(exit: i32) -> &'static str {
     }
 }
 
-/// Accurate LEANE `no` reason slug derived from the corpus snapshot: emits
+/// Accurate LeanT `no` reason slug derived from the corpus snapshot: emits
 /// `no-index-under-prefix` only when the prefix actually has zero indices, and
 /// `zero-hits` when indices exist under the prefix but nothing matched.
 pub(crate) fn leane_no_match_slug(snap: &CorpusSnapshot) -> &'static str {
@@ -1597,8 +1599,9 @@ struct ParsedSearch {
     k: usize,
     full: usize,
     as_json: bool,
-    /// Output layout (`--leane-passage` default, `--leane`, `--meatl`,
-    /// `--meatl-passage`, or `--text`/`--prose` for legacy CLI output).
+    /// Output layout (`--leant-passage` default, `--leant`, `--meatl`,
+    /// `--meatl-passage`, or `--text`/`--prose` for legacy CLI output;
+    /// `--leane-passage`/`--leane` accepted as legacy aliases).
     output_format: AnswerFormat,
     all_terms_first: bool,
     query: Option<String>,
@@ -1637,8 +1640,8 @@ fn parse_search_cli(
             "-k" => k = parse_count_arg("-k", it.next())?,
             "--full" => full = parse_count_arg("--full", it.next())?,
             "--json" => as_json = true,
-            "--leane" => output_format = AnswerFormat::Leane,
-            "--leane-passage" => output_format = AnswerFormat::LeanePassage,
+            "--leant" | "--leane" => output_format = AnswerFormat::Leane,
+            "--leant-passage" | "--leane-passage" => output_format = AnswerFormat::LeanePassage,
             "--text" | "--prose" => output_format = AnswerFormat::Cli,
             "--meatl" => output_format = AnswerFormat::Meatl,
             "--meatl-passage" => output_format = AnswerFormat::MeatlPassage,
@@ -1813,7 +1816,7 @@ pub struct RankedQuestion<'a> {
 /// `xerj-mcp`, which depends on this crate, so the binary passes it in.
 pub type Ranked = fn(&RankedQuestion) -> Option<String>;
 
-/// The folder notes (`.xerj-context`) for the files a LEANE page names.
+/// The folder notes (`.xerj-context`) for the files a LeanT page names.
 fn folder_contexts_for_leane(
     page: &str,
     roots: &std::collections::BTreeMap<String, String>,
@@ -4236,12 +4239,21 @@ mod tests {
             AnswerFormat::LeanePassage
         );
         assert_eq!(
-            parsed(&["--leane", "retry policy"]).output_format,
+            parsed(&["--leant", "retry policy"]).output_format,
             AnswerFormat::Leane
         );
         assert_eq!(
-            parsed(&["--leane-passage", "retry policy"]).output_format,
+            parsed(&["--leant-passage", "retry policy"]).output_format,
             AnswerFormat::LeanePassage
+        );
+        // Legacy aliases must parse identically to `--leant` / `--leant-passage`.
+        assert_eq!(
+            parsed(&["--leane", "retry policy"]).output_format,
+            parsed(&["--leant", "retry policy"]).output_format
+        );
+        assert_eq!(
+            parsed(&["--leane-passage", "retry policy"]).output_format,
+            parsed(&["--leant-passage", "retry policy"]).output_format
         );
         assert_eq!(
             parsed(&["--text", "retry policy"]).output_format,
@@ -4259,8 +4271,11 @@ mod tests {
             parsed(&["retry policy", "--meatl-passage"]).output_format,
             AnswerFormat::MeatlPassage
         );
-        assert!(USAGE.contains("--leane ") && USAGE.contains("--leane-passage"));
-        assert!(USAGE.contains("tools/xerj-code/LEANE.md"), "{USAGE}");
+        assert!(USAGE.contains("--leant ") && USAGE.contains("--leant-passage"));
+        assert!(USAGE.contains("LeanT"), "{USAGE}");
+        assert!(USAGE.contains("https://leant.org/spec"), "{USAGE}");
+        assert!(USAGE.contains("tools/xerj-code/LEANT.md"), "{USAGE}");
+        assert!(USAGE.contains("--leane") && USAGE.contains("--leane-passage"));
         assert!(USAGE.contains("--meatl ") && USAGE.contains("--meatl-passage"));
         assert!(USAGE.contains("tools/xerj-code/MEATL.md"), "{USAGE}");
     }
@@ -4554,7 +4569,7 @@ mod tests {
         let mut roots = std::collections::BTreeMap::new();
         roots.insert("ax".to_string(), root.display().to_string());
 
-        // Absent: zero output change in both LEANE and legacy text.
+        // Absent: zero output change in both LeanT and legacy text.
         let answer_absent = answer_hits(&hits, &roots);
         assert!(folder_contexts_for_answer(&answer_absent, &hits, &roots).is_empty());
         assert_eq!(
@@ -4582,7 +4597,7 @@ mod tests {
         assert_eq!(contexts[1].dir, "src/payments/v2");
         assert_eq!(contexts[1].note, "v2 Stripe flow — feature-flagged");
 
-        // LEANE output emits each unique directory once and passes leane_check.
+        // LeanT output emits each unique directory once and passes leane_check.
         let leane = format!(
             "{}{}",
             render_folder_contexts(&contexts, AnswerFormat::LeanePassage),

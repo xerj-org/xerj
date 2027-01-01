@@ -62,9 +62,9 @@ RETIRED = (
 # note, and a no-shell line.
 HOME_PROMPT = (
     "Set up XERJ for me, following https://xerj.org/llms.txt.\n"
-    "1. Install XERJ (v1.0.0-rc.107+) with the XERJ Query-1 model and start it.\n"
-    "2. Run `xerj init` in this project to wire MCP, LEANE wire output, and grep-rewriting hooks "
-    "for this harness (16 harnesses supported), then index the folder I point you to (ask before "
+    "1. Install XERJ (v1.0.0-rc.108+) with the XERJ Query-1 model and start it.\n"
+    "2. Run `xerj init` in this project to wire MCP, LeanT wire output (https://leant.org), and grep-rewriting hooks "
+    "for this harness (17 harnesses supported), then index the folder I point you to (ask before "
     "reading anything outside it) and run one `xerj search`.\n"
     "3. Write three facts from that data into a facts namespace and ask XERJ Query-1 one question "
     "about them. Show me the answer, the program and the evidence.\n"

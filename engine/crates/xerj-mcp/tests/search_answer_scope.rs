@@ -85,7 +85,7 @@ fn catalog_runs(a: &str, b: &str) -> Value {
     json!({"hits": {"total": {"value": 2}, "hits": [run("ax", a), run("ax-b", b)]}})
 }
 
-/// The two blocks of a default LEANE answer: the `ok ` headers, in order.
+/// The two blocks of a default LeanT answer: the `ok ` headers, in order.
 fn headers(text: &str) -> Vec<&str> {
     text.lines().filter_map(|l| l.strip_prefix("ok ")).collect()
 }

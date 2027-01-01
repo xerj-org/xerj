@@ -74,9 +74,9 @@ Source: [`scripts/bench/harness-eval/results/release-16harness-10uc-matrix.json`
 | All passed | True |
 | Raw JSON tokens (`o200k_base`) | 5785 |
 | CLI prose tokens (`o200k_base`) | 1041 |
-| LEANE default tokens (`o200k_base`) | 686 |
-| LEANE savings vs raw JSON | 88.1% |
-| LEANE savings vs CLI prose | 34.1% |
+| LeanT (formerly LEANE) default tokens (`o200k_base`) | 686 |
+| LeanT (formerly LEANE) savings vs raw JSON | 88.1% |
+| LeanT (formerly LEANE) savings vs CLI prose | 34.1% |
 
 ## 7. Engine Speed & Footprint vs Elasticsearch 8.13.4
 

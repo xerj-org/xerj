@@ -221,6 +221,22 @@ async fn local_def_answers_with_compact_text_by_default() {
         Ok(()),
         "{text}"
     );
+    for fmt in ["leant_passage", "leane_passage"] {
+        assert_eq!(
+            ask(json!({"symbol":"Cache","format":fmt})).await,
+            text,
+            "format={fmt}"
+        );
+    }
+    let leant = ask(json!({"symbol":"Cache","format":"leant"})).await;
+    assert_eq!(
+        xerj_common::xccode::render::leane_check(&leant),
+        Ok(()),
+        "{leant}"
+    );
+    assert!(leant.contains("ok cache.rs:7,31 : struct\n"), "{leant}");
+    assert!(!leant.contains("pub struct Cache"), "{leant}");
+    assert_eq!(ask(json!({"symbol":"Cache","format":"leane"})).await, leant);
     let compact = ask(json!({"symbol":"Cache","format":"compact"})).await;
     assert_eq!(
         compact,

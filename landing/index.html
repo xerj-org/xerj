@@ -131,7 +131,7 @@
   <div class="c8">
     <a class="pill" href="/blog/octen-weight-surgery"><b>New</b> Octen Weight Surgery (model.surgery + XERJ): +3.28 pts on RTEB-15 with zero training &rarr;</a>
     <h1>Smarter AI coding. Full search &amp; memory in one binary.</h1>
-    <p class="sub">XERJ is far more than a grep replacement. One Apache-2.0 Rust binary gives AI agents <strong>smarter coding</strong> (reference-library retrieval, symbol definitions, and honest abstentions), <strong>0.32 ms hybrid vector + full-text search</strong>, <strong>drop-in Elasticsearch 8.x compatibility</strong>, and <strong>persistent agent memory</strong> &mdash; wired across 16 harnesses with one <code>xerj init</code>.</p>
+    <p class="sub">XERJ is far more than a grep replacement. One Apache-2.0 Rust binary gives AI agents <strong>smarter coding</strong> (reference-library retrieval, symbol definitions, and honest abstentions), <strong>0.32 ms hybrid vector + full-text search</strong>, <strong>drop-in Elasticsearch 8.x compatibility</strong>, and <strong>persistent agent memory</strong> &mdash; wired across 17 harnesses with one <code>xerj init</code>.</p>
 
     <div class="rc-tabs" role="tablist" aria-label="Setup mode">
       <button type="button" class="rc-tab active" role="tab" aria-selected="true" data-setup-tab="agent">Give to your AI agent</button>
@@ -141,11 +141,11 @@
     <div class="prompt" id="prompt" data-setup-panel="agent">
       <div class="bar">
         <span>Paste into Claude Code, Cursor, Codex, Gemini CLI, OpenCode, or Antigravity</span>
-        <button type="button" class="copy" data-copy="Set up XERJ for me, following https://xerj.org/llms.txt.&#10;1. Install XERJ (v1.0.0-rc.107+) with the XERJ Query-1 model and start it.&#10;2. Run `xerj init` in this project to wire MCP, LEANE wire output, and grep-rewriting hooks for this harness (16 harnesses supported), then index the folder I point you to (ask before reading anything outside it) and run one `xerj search`.&#10;3. Write three facts from that data into a facts namespace and ask XERJ Query-1 one question about them. Show me the answer, the program and the evidence.&#10;4. Set up reference coding: index one open-source repo close to this project and look up one definition with `xerj def`.&#10;5. Save one memory note through MCP (`xerj_memory_store`) and verify recall.&#10;If you have no shell, use the HTTP or MCP steps in llms.txt instead.">Copy prompt</button>
+        <button type="button" class="copy" data-copy="Set up XERJ for me, following https://xerj.org/llms.txt.&#10;1. Install XERJ (v1.0.0-rc.108+) with the XERJ Query-1 model and start it.&#10;2. Run `xerj init` in this project to wire MCP, LeanT wire output (https://leant.org), and grep-rewriting hooks for this harness (17 harnesses supported), then index the folder I point you to (ask before reading anything outside it) and run one `xerj search`.&#10;3. Write three facts from that data into a facts namespace and ask XERJ Query-1 one question about them. Show me the answer, the program and the evidence.&#10;4. Set up reference coding: index one open-source repo close to this project and look up one definition with `xerj def`.&#10;5. Save one memory note through MCP (`xerj_memory_store`) and verify recall.&#10;If you have no shell, use the HTTP or MCP steps in llms.txt instead.">Copy prompt</button>
       </div>
       <pre>Set up XERJ for me, following https://xerj.org/llms.txt.
-1. Install XERJ (v1.0.0-rc.107+) with the XERJ Query-1 model and start it.
-2. Run `xerj init` in this project to wire MCP, LEANE wire output, and grep-rewriting hooks for this harness (16 harnesses supported), then index the folder I point you to (ask before reading anything outside it) and run one `xerj search`.
+1. Install XERJ (v1.0.0-rc.108+) with the XERJ Query-1 model and start it.
+2. Run `xerj init` in this project to wire MCP, LeanT wire output (https://leant.org), and grep-rewriting hooks for this harness (17 harnesses supported), then index the folder I point you to (ask before reading anything outside it) and run one `xerj search`.
 3. Write three facts from that data into a facts namespace and ask XERJ Query-1 one question about them. Show me the answer, the program and the evidence.
 4. Set up reference coding: index one open-source repo close to this project and look up one definition with `xerj def`.
 5. Save one memory note through MCP (`xerj_memory_store`) and verify recall.
@@ -163,16 +163,16 @@ xerj init &amp;&amp; xerj autoindex .</pre>
     </div>
 
     <div class="rc-links-row">
-      <a class="rc-btn" href="https://github.com/xerj-org/xerj/releases/tag/v1.0.0-rc.107" rel="external">Download v1.0.0-rc.107 &rarr;</a>
+      <a class="rc-btn" href="https://github.com/xerj-org/xerj/releases/tag/v1.0.0-rc.108" rel="external">Download v1.0.0-rc.108 &rarr;</a>
       <a class="rc-btn-ghost" href="/case-studies/reference-coding">Smarter Coding Study</a>
-      <a class="rc-btn-ghost" href="/benchmarks/">rc.107 Scorecard</a>
+      <a class="rc-btn-ghost" href="/benchmarks/">Benchmarks &amp; Scorecard</a>
       <a href="/llms.txt">llms.txt</a>
       <a href="https://platform.xerj.ai" rel="external">XERJ Platform &rarr;</a>
     </div>
   </div>
 
   <aside class="glance" aria-labelledby="glance-h">
-    <p class="label" id="glance-h">Smarter coding &amp; rc.107 scorecard</p>
+    <p class="label" id="glance-h">Smarter coding &amp; release scorecard</p>
     <dl>
       <div>
         <dt>21 / 21</dt>
@@ -180,23 +180,23 @@ xerj init &amp;&amp; xerj autoindex .</pre>
       </div>
       <div>
         <dt>-88.6%</dt>
-        <dd><strong>Latest rc.107 agent scorecard:</strong> AgentQuery-Bench <code>2,403</code> vs <code>21,132</code> tok vs grep; Citrus Code E2E <code>-27.8%</code> total tokens; Claude Code hooks <code>-99.3%</code>; <code>16/16</code> harnesses passed.</dd>
+        <dd><strong>Single-shot search output bytes (not full coding-session cost):</strong> AgentQuery-Bench (18 CLI queries on <code>xerj-autoindex</code>, <code>2,403</code> vs <code>21,132</code> tok, <code>17/18</code> vs <code>18/18</code> hits; rc.107); Citrus Code <code>-27.8%</code> total tokens on <strong>search/Q&amp;A tasks only</strong> via guided CLI wrapper (no MCP schema overhead); <code>17</code> harnesses supported in <code>v1.0.0-rc.108</code>.</dd>
       </div>
       <div>
         <dt>0.32 ms</dt>
         <dd><strong>Full hybrid search &amp; vector engine:</strong> cold kNN@10 (<code>100%</code> recall vs Qdrant <code>0.87 ms</code>), <strong>55W / 26T / 4L</strong> vs Elasticsearch 8.13 (<code>191k</code> docs/s ingest, <code>1,574</code> ES-YAML passed, zero JVM).</dd>
       </div>
     </dl>
-    <p class="more"><a href="/benchmarks/">Full rc.107 benchmarks &amp; scorecard &rarr;</a></p>
+    <p class="more"><a href="/benchmarks/">Full benchmarks &amp; scorecard &rarr;</a></p>
   </aside>
 </section>
 
-<!-- ===================== 01 · SMARTER CODING & RC.107 BENCHMARKS ===================== -->
+<!-- ===================== 01 · SMARTER CODING & RELEASE BENCHMARKS ===================== -->
 <section id="smarter-coding" class="g" aria-labelledby="coding-h">
   <div class="c12">
-    <p class="label">01 &middot; Smarter AI coding &middot; Reference Coding + v1.0.0-rc.107 Scorecard</p>
+    <p class="label">01 &middot; Smarter AI coding &middot; Reference Coding + v1.0.0-rc.108 Harnesses</p>
     <h2 id="coding-h">Read real implementations instead of guessing APIs.</h2>
-    <p>Replacing raw grep saves context, but the bigger win is <strong>smarter coding</strong>. Index your own polyglot repo (code, SQL, Protobuf, GraphQL, Terraform) alongside signed open-source libraries from <a href="https://hub.xerj.org" rel="external">Corpus Hub</a>, and your coding agent pulls exact definitions (<code>xerj def</code>), call edges, and honest <code>NOT FOUND</code> abstentions across <strong>16 harnesses</strong> wired by one <code>xerj init</code>.</p>
+    <p>Replacing raw grep saves context, but the bigger win is <strong>smarter coding</strong>. Index your own polyglot repo (code, SQL, Protobuf, GraphQL, Terraform) alongside signed open-source libraries from <a href="https://hub.xerj.org" rel="external">Corpus Hub</a>, and your coding agent pulls exact definitions (<code>xerj def</code>), call edges, and honest <code>NOT FOUND</code> abstentions across <strong>17 harnesses</strong> wired by one <code>xerj init</code>.</p>
 
     <div class="rc-kpi-strip">
       <div class="rc-kpi">
@@ -210,25 +210,20 @@ xerj init &amp;&amp; xerj autoindex .</pre>
         <div class="s"><code>$3.38</code> vs <code>$21.90</code> real billed cost on the same Claude Code model; <strong>2.7&times; fewer output tokens</strong> than grepping source (<code>9,982</code> vs <code>26,477</code>, 16/16 solved).</div>
       </div>
       <div class="rc-kpi">
-        <div class="k">rc.107 Release Scorecard</div>
+        <div class="k">Single-Shot Search Output Bytes</div>
         <div class="v">-88.6%</div>
-        <div class="s">AgentQuery-Bench tokens vs grep (<code>2,403</code> vs <code>21,132</code>; <code>18</code> vs <code>22</code> turns); Citrus Code E2E <code>-27.8%</code> total tokens; <code>16/16</code> harnesses passed.</div>
+        <div class="s">AgentQuery-Bench (18 CLI queries on <code>xerj-autoindex</code>: <code>2,403</code> vs <code>21,132</code> tok, <code>17/18</code> vs <code>18/18</code> hits; rc.107) &mdash; compares search output bytes only, not full coding-session cost where search is a small share of turns. Citrus Code: <code>-27.8%</code> total tokens on search/Q&amp;A tasks only (guided CLI wrapper, no MCP schema overhead).</div>
       </div>
     </div>
 
-    <div class="rc-bars" aria-label="Measured token and cost savings across coding-agent benchmarks and harnesses in rc.107">
+    <div class="rc-bars" aria-label="Measured search-output, wire-token, and task-cost savings across benchmarks (rc.107)">
       <div class="rc-bar-row">
-        <span><strong>Claude Code</strong> (<code>PostToolUse Grep</code> hook)</span>
-        <div class="rc-bar-track"><div class="rc-bar-fill win" style="width:99.3%"></div></div>
-        <span class="rc-bar-val"><strong>-99.3%</strong> payload</span>
-      </div>
-      <div class="rc-bar-row">
-        <span><strong>AgentQuery-Bench #1787</strong> (rc.107 vs grep)</span>
+        <span><strong>AgentQuery-Bench #1787</strong> (18 CLI queries on <code>xerj-autoindex</code>, 17/18 vs 18/18 hits; search output bytes only, not full session)</span>
         <div class="rc-bar-track"><div class="rc-bar-fill win" style="width:88.6%"></div></div>
-        <span class="rc-bar-val"><strong>-88.6%</strong> tokens</span>
+        <span class="rc-bar-val"><strong>-88.6%</strong> search out</span>
       </div>
       <div class="rc-bar-row">
-        <span><strong>16&times;10 Harness Gate</strong> (LEANE vs raw JSON)</span>
+        <span><strong>16&times;10 Harness Gate (rc.107)</strong> (<a href="https://leant.org" rel="external">LeanT</a> vs raw JSON)</span>
         <div class="rc-bar-track"><div class="rc-bar-fill win" style="width:88.1%"></div></div>
         <span class="rc-bar-val"><strong>-88.1%</strong> wire tok</span>
       </div>
@@ -253,23 +248,23 @@ xerj init &amp;&amp; xerj autoindex .</pre>
         <span class="rc-bar-val"><strong>-62.3%</strong> (2.7&times; less)</span>
       </div>
       <div class="rc-bar-row">
-        <span><strong>Citrus Code E2E</strong> (54 tasks, guided vs rg)</span>
+        <span><strong>Citrus Code</strong> (54 search/Q&amp;A tasks only, guided CLI wrapper, no MCP schema)</span>
         <div class="rc-bar-track"><div class="rc-bar-fill win" style="width:27.8%"></div></div>
         <span class="rc-bar-val"><strong>-27.8%</strong> total tok</span>
       </div>
     </div>
 
-    <ul class="rc-hpills" aria-label="All 16 supported coding-agent harnesses">
+    <ul class="rc-hpills" aria-label="All 17 supported coding-agent harnesses">
       <li class="rc-hpill hook">Claude Code · hooks</li>
       <li class="rc-hpill hook">Cursor · hooks</li>
       <li class="rc-hpill hook">Gemini CLI · hooks</li>
+      <li class="rc-hpill hook">Antigravity · hooks</li>
+      <li class="rc-hpill hook">OpenCode · hooks</li>
       <li class="rc-hpill hook">VS Code &amp; Copilot · hooks</li>
       <li class="rc-hpill hook">Qwen Code · hooks</li>
       <li class="rc-hpill hook">Kiro · hooks</li>
       <li class="rc-hpill hook">Goose · hooks</li>
-      <li class="rc-hpill">OpenCode</li>
       <li class="rc-hpill">Codex CLI</li>
-      <li class="rc-hpill">Antigravity</li>
       <li class="rc-hpill">Cline</li>
       <li class="rc-hpill">Roo Code</li>
       <li class="rc-hpill">Factory Droid</li>
@@ -278,7 +273,7 @@ xerj init &amp;&amp; xerj autoindex .</pre>
       <li class="rc-hpill">Aider, Zed &amp; OpenHands</li>
     </ul>
 
-    <p class="scope" style="margin-top:var(--sp-4);">Highlighted harnesses install native grep-rewriting hooks (opt out with <code>--no-hooks</code>). Every loss is published verbatim in the <a href="/benchmarks/#rc107">rc.107 release scorecard</a> and <a href="/case-studies/reference-coding">reference-coding case study</a>.</p>
+    <p class="scope" style="margin-top:var(--sp-4);">Highlighted harnesses install native prompt-prefetch and <code>PostToolUse</code> code-context hooks (opt out with <code>--no-hooks</code>). Every loss is published verbatim in the <a href="/benchmarks/#rc107">benchmark scorecard</a> and <a href="/case-studies/reference-coding">reference-coding case study</a>.</p>
   </div>
 </section>
 
@@ -296,7 +291,7 @@ xerj init &amp;&amp; xerj autoindex .</pre>
     <ol class="ucs">
       <li class="ucard">
         <p class="ucn">21/21</p>
-        <p class="ucl">Smarter reference coding &amp; grep hooks across 16 harnesses (6.5&times; cheaper).</p>
+        <p class="ucl">Smarter reference coding &amp; native hooks across 17 harnesses (6.5&times; cheaper).</p>
         <h3><a class="uc-link" href="/use-cases/zero-token-ai-search">Smarter AI Coding &amp; Zero-Token Search</a></h3>
       </li>
       <li class="ucard">
@@ -501,7 +496,7 @@ xerj init &amp;&amp; xerj autoindex .</pre>
     <a href="https://github.com/xerj-org/xerj/blob/main/LICENSE" rel="external">License (Apache-2.0)</a>
   </div>
 </nav>
-<div class="footer-bar"><span>&copy; 2026 XERJ &middot; Apache-2.0 &middot; <a href="https://github.com/xerj-org/xerj/releases/tag/v1.0.0-rc.107" rel="external">v1.0.0-rc.107</a></span><span class="theme"><button type="button" data-theme="day" class="active">Day</button><span class="dash">&middot;</span><button type="button" data-theme="night">Night</button></span></div>
+<div class="footer-bar"><span>&copy; 2026 XERJ &middot; Apache-2.0 &middot; <a href="https://github.com/xerj-org/xerj/releases/tag/v1.0.0-rc.108" rel="external">v1.0.0-rc.108</a></span><span class="theme"><button type="button" data-theme="day" class="active">Day</button><span class="dash">&middot;</span><button type="button" data-theme="night">Night</button></span></div>
 </footer>
 <!-- seo:footer-end -->
 <script src="/interact.js"></script>
