@@ -262,6 +262,15 @@ PAGES: dict[str, dict[str, str]] = {
         og_image="og/blog-xerj-query-ai-model.png",
         og_image_alt="Cover: “XERJ Query-1” beside three grids of 160 squares from our 160-question test: XERJ Query-1, given each question’s own records, 1 wrong and 35 declined; RAG with BM25 top-10 on Opus 5.5, 9 wrong; Opus 5.5 reading the whole store, 6 wrong. Filled squares are right answers, blue squares wrong answers, rings declined",
     ),
+    # River-1-Base Forensic Surgery (model.surgery + XERJ), 2027-01-01.
+    "blog/river-1-base-forensic-surgery.html": dict(
+        label="River-1-Base Surgery", kind="article",
+        title="River-1-Base Surgery: DeepSeek, Kimi & Marin Organs Inside",
+        description="XERJ and Model.Surgery opened all 254 shards (5.32 TB) of River-1-Base: DeepSeek, Kimi, Marin organs, live OpenAI/Anthropic traces, and hidden Ergo scores.",
+        published="2027-01-01", updated="2027-01-01",
+        og_image="og/blog-river-1-base-forensic-surgery.png",
+        og_image_alt="Cover: 2D architectural organ dissection of River-1-Base (2.66T, 62 layers) showing Kimi-K3 caps, Marin-Mochi LatentMoE spine, DeepSeek-V4.1 Engram lobes and 4x DS-mHC rails, OpenAI/Claude/Nemotron traces, and the L50 to L51 precision cliff",
+    ),
     # Octen Weight Surgery (model.surgery + XERJ), 2026-12-13.
     "blog/octen-weight-surgery.html": dict(
         label="Octen Weight Surgery", kind="article",
