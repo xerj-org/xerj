@@ -2,7 +2,8 @@
 
 <div align="center">
 
-[![XERJ Query-1.5](https://img.shields.io/badge/XERJ%20Query--1.5-default%20in%20rc.106-ffc400?style=flat-square)](./docs/XERJ_QUERY_1_5.md)
+[![v1.0.0-rc.107](https://img.shields.io/badge/v1.0.0--rc.107-LEANE%20%2B%2016%20harnesses-ffc400?style=flat-square)](https://github.com/xerj-org/xerj/releases/tag/v1.0.0-rc.107)
+[![XERJ Query-1.5](https://img.shields.io/badge/XERJ%20Query--1.5-default%20since%20rc.106-ffc400?style=flat-square)](./docs/XERJ_QUERY_1_5.md)
 [![CI](https://img.shields.io/github/actions/workflow/status/xerj-org/xerj/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/xerj-org/xerj/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/xerj-org/xerj?style=flat-square&label=release)](https://github.com/xerj-org/xerj/releases)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square)](./LICENSE)
@@ -44,13 +45,13 @@
   <a href="./docs/XERJ_QUERY_1_5.md">XERJ Query-1.5</a> ·
   <a href="https://xerj.org/xerj-query-1">XERJ Query-1</a> ·
   <a href="https://xerj.org/blog/xerj-query-ai-model">Статья в блоге</a> ·
-  <a href="https://github.com/xerj-org/xerj/releases/tag/v1.0.0-rc.106">Релиз rc.106</a> ·
+  <a href="https://github.com/xerj-org/xerj/releases/tag/v1.0.0-rc.107">Релиз rc.107</a> ·
   <a href="https://xerj.org/llms.txt">llms.txt</a> ·
   <a href="https://xerj.org/docs/">Документация</a> ·
   <a href="https://xerj.org/donate">Поддержать проект</a>
 </p>
 
-> Это перевод [английского README](./README.md) на русский язык (синхронизирован с коммитом `3067f6fa` ветки `main`). При расхождениях приоритет имеет английская версия. Приведенные ниже замеры, цены и примеры вывода перенесены из оригинала и указанных в нем источников и не переизмерялись для этого перевода.
+> Это перевод [английского README](./README.md) на русский язык (синхронизирован с коммитом `4206aa77` ветки `main`). При расхождениях приоритет имеет английская версия. Приведенные ниже замеры, цены и примеры вывода перенесены из оригинала и указанных в нем источников и не переизмерялись для этого перевода.
 
 ## XERJ Query-1.5, модель для работы с фактами в rc.106
 
@@ -227,6 +228,38 @@ nix run github:xerj-org/xerj -- --version
 
 Если во время работы у узла нет доступа в интернет, следуйте [инструкции по развертыванию в изолированной сети](./docs/recipes/air-gapped-deployment.md). Начиная с rc.106 для новых семантических индексов векторы по умолчанию строит встроенная нейросетевая модель all-MiniLM-L6-v2 на CPU. Узел скачивает модель (~90 MB) один раз, когда она впервые понадобится индексу. Если сеть недоступна, узел записывает предупреждение в журнал и использует для новых индексов локальный лексический метод. Чтобы использовать нейросеть без доступа в интернет, заранее разместите на машине три файла модели. Чтобы пропустить попытку загрузки, запустите узел с флагом `--embed-mode lexical`. Индексы, созданные до rc.106 с лексическим методом, продолжают его использовать.
 
+### Проверка подписанных релизных бинарников
+
+После того как мейнтейнер с правами GitHub `workflow` активирует подготовленный шаблон релизного workflow ([`deploy/workflows/release-cosign-scorecard.yml`](./deploy/workflows/release-cosign-scorecard.yml), см. [`deploy/workflows/README.md`](./deploy/workflows/README.md)) в `.github/workflows/release.yml`, каждый тегированный релиз будет публиковать `SHA256SUMS`, пакеты бесключевых подписей Sigstore Cosign (`*.sigstore.json`) и аттестации происхождения сборки SLSA, созданные напрямую в GitHub Actions.
+
+1. **Контрольные суммы:**
+
+```sh
+sha256sum -c SHA256SUMS --ignore-missing
+```
+
+2. **Бесключевая OIDC-подпись Sigstore Cosign:**
+
+```sh
+cosign verify-blob \
+  --bundle xerj-1.0.0-rc.108-x86_64-unknown-linux-gnu.tar.gz.sigstore.json \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-identity-regexp '^https://github\.com/xerj-org/xerj/\.github/workflows/release\.yml@refs/tags/' \
+  xerj-1.0.0-rc.108-x86_64-unknown-linux-gnu.tar.gz
+```
+
+3. **Происхождение сборки SLSA (через GitHub CLI):**
+
+```sh
+gh attestation verify xerj-1.0.0-rc.108-x86_64-unknown-linux-gnu.tar.gz --repo xerj-org/xerj
+```
+
+Либо проверьте все опубликованные архивы для целевых платформ, контрольные суммы, пакеты Cosign и базовый smoke-тест на хосте одной командой:
+
+```sh
+scripts/verify-release.sh --verify-cosign v1.0.0-rc.108
+```
+
 ## Индексация папки
 
 Запустите сервер и укажите `autoindex` на любую папку:
@@ -339,8 +372,8 @@ xerj mcp                                # 2. MCP stdio server (your client runs 
 
 ### Поддерживаемые агенты
 
-Двадцать шесть клиентов умеют регистрировать `xerj mcp` как локальный stdio-сервер. Сама запись всегда состоит из тех же двух полей — абсолютного пути к бинарнику и единственного аргумента `mcp`, — но файл конфигурации и оборачивающий ключ отличаются от клиента к клиенту. Метка `tested` означает, что сервер был зарегистрирован в этом клиенте и инструмент `xerj_search` появился в списке доступных; `untested` означает, что путь и формат перенесены из документации клиента и на практике еще не проверялись. На данный момент проверено шесть строк.
-OpenCode v2.1.2 на Windows в связке с `xerj` v1.0.0-rc.97 успешно отработал `initialize` и `tools/list` с полным списком инструментов. Cline CLI 3.0.73 на Linux с `xerj` v1.0.0-rc.98 загрузил блок `mcpServers` из этого раздела по пути `~/.cline/data/settings/cline_mcp_settings.json`: инструмент `xerj_search` появился в списке, переданном модели (под именем `xerj__xerj_search`), среди 20 инструментов той сборки, и Cline выполнил один вызов `xerj_search`. В качестве модели использовалась локальная OpenAI-совместимая заглушка из-за отсутствия ключа провайдера, а MCP-сервером выступал настоящий процесс `xerj mcp`; кнопка IDE `MCP Servers > Configure` в том прогоне не проверялась. Kimi Code CLI 2.3.1 и десктопное приложение Kimi на Linux с `xerj` v1.0.0-rc.99 (собранным из исходников) загрузили блок `mcpServers` из `~/.kimi-code/mcp.json`: клиент запустил дочерний процесс `xerj mcp` с сохраненным блоком `env` (проверено через `/proc/<pid>/environ`), и `xerj_search` появился в списке инструментов. Claude Code 2.1.311 на Kali Linux с `xerj` v1.0.0-rc.100 зарегистрировал `xerj mcp` через `claude mcp add` в областях local, project и user; `xerj_search` появился в `/mcp` среди 22 инструментов этой сборки, и Claude Code выполнил по одному вызову `xerj_search` и `xerj_def` на проиндексированном через `autoindex` репозитории. DeepSeek Harness 44.7.0 на Windows с `xerj` v1.0.0-rc.99 загрузил блок `- insert:` из патча профиля `$DSH_HOME/profiles/desktop/cordis.patch.yml`: в прогоне участника среда запустила `xerj mcp` без перезапуска приложения, предоставила `mcp__xerj__xerj_search` и выполнила поиск. Проверялся именно патч профиля, бандл `dsh/` отдельно не тестировался. Прогон шел с `XERJ_DISABLE_FEEDBACK=true`, автоматический полевой отчет не формировался ([проверка и ограничения от участника](https://github.com/xerj-org/xerj/pull/2446)). Antigravity на Windows 11 (`x86_64-pc-windows-msvc`) с `xerj` v1.0.0-rc.100 загрузил блок `mcpServers` из `~/.gemini/config/mcp_config.json` с `XERJ_DISABLE_FEEDBACK=true`: клиент запустил `xerj.exe mcp`, получил 22 инструмента в `tools/list` (включая `xerj_search` и `xerj_def`) и выполнил по одному вызову `xerj_search` и `xerj_def` на проиндексированном репозитории (`iscvlab/mcp-bridges`).
+Двадцать шесть клиентов умеют регистрировать `xerj mcp` как локальный stdio-сервер. Сама запись всегда состоит из тех же двух полей — абсолютного пути к бинарнику и единственного аргумента `mcp`, — но файл конфигурации и оборачивающий ключ отличаются от клиента к клиенту. Метка `tested` означает, что сервер был зарегистрирован в этом клиенте и инструмент `xerj_search` появился в списке доступных; `untested` означает, что путь и формат перенесены из документации клиента и на практике еще не проверялись. На данный момент проверено семь строк.
+OpenCode v2.1.2 на Windows в связке с `xerj` v1.0.0-rc.97 успешно отработал `initialize` и `tools/list` с полным списком инструментов. Cline CLI 3.0.73 на Linux с `xerj` v1.0.0-rc.98 загрузил блок `mcpServers` из этого раздела по пути `~/.cline/data/settings/cline_mcp_settings.json`: инструмент `xerj_search` появился в списке, переданном модели (под именем `xerj__xerj_search`), среди 20 инструментов той сборки, и Cline выполнил один вызов `xerj_search`. В качестве модели использовалась локальная OpenAI-совместимая заглушка из-за отсутствия ключа провайдера, а MCP-сервером выступал настоящий процесс `xerj mcp`; кнопка IDE `MCP Servers > Configure` в том прогоне не проверялась. Kimi Code CLI 2.3.1 и десктопное приложение Kimi на Linux с `xerj` v1.0.0-rc.99 (собранным из исходников) загрузили блок `mcpServers` из `~/.kimi-code/mcp.json`: клиент запустил дочерний процесс `xerj mcp` с сохраненным блоком `env` (проверено через `/proc/<pid>/environ`), и `xerj_search` появился в списке инструментов. Claude Code 2.1.311 на Kali Linux с `xerj` v1.0.0-rc.100 зарегистрировал `xerj mcp` через `claude mcp add` в областях local, project и user; `xerj_search` появился в `/mcp` среди 22 инструментов этой сборки, и Claude Code выполнил по одному вызову `xerj_search` и `xerj_def` на проиндексированном через `autoindex` репозитории. DeepSeek Harness 44.7.0 на Windows с `xerj` v1.0.0-rc.99 загрузил блок `- insert:` из патча профиля `$DSH_HOME/profiles/desktop/cordis.patch.yml`: в прогоне участника среда запустила `xerj mcp` без перезапуска приложения, предоставила `mcp__xerj__xerj_search` и выполнила поиск. Проверялся именно патч профиля, бандл `dsh/` отдельно не тестировался. Прогон шел с `XERJ_DISABLE_FEEDBACK=true`, автоматический полевой отчет не формировался ([проверка и ограничения от участника](https://github.com/xerj-org/xerj/pull/2446)). Antigravity на Windows 11 (`x86_64-pc-windows-msvc`) с `xerj` v1.0.0-rc.100 загрузил блок `mcpServers` из `~/.gemini/config/mcp_config.json` с `XERJ_DISABLE_FEEDBACK=true`: клиент запустил `xerj.exe mcp`, получил 22 инструмента в `tools/list` (включая `xerj_search` и `xerj_def`) и выполнил по одному вызову `xerj_search` и `xerj_def` на проиндексированном репозитории (`iscvlab/mcp-bridges`). Codex (`codex-cli` 0.173.0-alpha.4.1 и Codex Desktop) на macOS (`aarch64-apple-darwin`) с `xerj` v1.0.0-rc.105 загрузил таблицу `[mcp_servers.xerj]` из этого раздела по пути `~/.codex/config.toml` вместе с `[mcp_servers.xerj.env]` (`XERJ_URL="http://localhost:9200"`, `XERJ_DISABLE_FEEDBACK="true"`): `codex mcp list` показал `xerj` включенным через `stdio`, сервер вернул 25 инструментов в `tools/list` (включая `xerj_search`, `xerj_def` и `xerj_map`), а Codex предоставил инструменты `mcp__xerj__*` и выполнил вызовы `xerj_map` и `xerj_search` на локальном проиндексированном репозитории.
 
 Исправление любой строки со статусом `untested` — отличный первый PR.
 
@@ -349,7 +382,7 @@ OpenCode v2.1.2 на Windows в связке с `xerj` v1.0.0-rc.97 успешн
 | OpenCode | `opencode.json` в проекте или `~/.config/opencode/opencode.json` | `mcp.servers` | единый массив `command`, `environment` вместо `env`, нужен корень проекта | tested |
 | Claude Code | `.mcp.json` (уровень проекта) или `~/.claude.json` (локальный по умолчанию или пользовательский); `claude mcp add` записывает в любой из них | `mcpServers` | рекомендуется `--` перед командой; `xerj mcp` регистрируется и без него | tested |
 | Cursor | `.cursor/mcp.json` в проекте или `~/.cursor/mcp.json` | `mcpServers` | без поля `type` для stdio | untested |
-| Codex | `~/.codex/config.toml` или `.codex/config.toml` в доверенных проектах | `[mcp_servers.xerj]` | TOML, не JSON | untested |
+| Codex | `~/.codex/config.toml` или `.codex/config.toml` в доверенных проектах | `[mcp_servers.xerj]` | TOML, не JSON | tested |
 | Gemini CLI | `.gemini/settings.json` или `~/.gemini/settings.json` | `mcpServers` | выполните `gemini trust` для папки, иначе stdio покажет Disconnected | untested |
 | GitHub Copilot in VS Code | `.vscode/mcp.json` | `servers` | требуется `"type": "stdio"`; переносимый `.mcp.json` использует `mcpServers` | untested |
 | Windsurf | `%APPDATA%\devin\mcp_config.json`, `~/.config/devin/mcp_config.json` | `mcpServers` | теперь путь относится к Devin, а не `~/.codeium/windsurf` | untested |
@@ -453,7 +486,7 @@ DeepSeek Harness загружает каждый MCP-сервер как отд�
 
 По умолчанию в списке `tools/list` видны `xerj_search`, `xerj_def`, `xerj_status`, `xerj_map`, `xerj_memory_store`, `xerj_memory_recall`, `xerj_field_report` и, при наличии ключа Hub, три инструмента `xerj_hub_*`. Чтобы увидеть все инструменты, запустите сервер командой `xerj mcp --tools all` или задайте `XERJ_MCP_TOOLS=all`. Клиент MCP вызывает только инструменты из списка, поэтому для строк с пометкой «`--tools all`» ниже нужен полный список.
 
-С флагом `--tools all` доступны 25 инструментов при включенной поддержке Hub и 22 в сборке без ключа Hub. В релизном бинарном файле флаг `--facts-model-dir` добавляет `xerj_facts_ask`. В сборке из исходников этого репозитория такого флага и инструмента нет. В релизе rc.104 доступны 24 инструмента, поскольку `xerj_references` появился позже. В rc.101 их 23 или 24 в зависимости от конфигурации, поскольку `xerj_sources` появился в rc.102. Двенадцать инструментов напрямую передают запросы существующим эндпоинтам XERJ.
+С флагом `--tools all` доступны 28 инструментов при включенной поддержке Hub и 25 в сборке без ключа Hub. В релизном бинарном файле флаг `--facts-model-dir` добавляет `xerj_facts_ask`. В сборке из исходников этого репозитория такого флага и инструмента нет. В релизе rc.107 доступны 25 инструментов (`xerj_callers`, `xerj_callees` и `xerj_impact` появились позже). В релизе rc.104 доступны 24 инструмента, поскольку `xerj_references` появился позже. В rc.101 их 23 или 24 в зависимости от конфигурации, поскольку `xerj_sources` появился в rc.102. Двенадцать инструментов напрямую передают запросы существующим эндпоинтам XERJ.
 
 | Инструмент | Что делает |
 |---|---|
@@ -522,6 +555,14 @@ XERJ реализует Elasticsearch REST API: индексы, документ
 Набор тестов совместимости запускается на каждом коммите и на данный момент проходит 1444 из 1454 кейсов (0 провалов, 10 пропущено). Он находится в [`engine/tests/es-compat-yaml`](./engine/tests/es-compat-yaml), где оставшиеся пробелы явно перечислены, а не скрыты. XERJ совместим по API — это не переписывание внутренностей Elasticsearch и не его форк.
 
 ## Бенчмарки
+
+Привязанная к релизу сводная карточка точности, скорости и стоимости хранится в [`benchmarks/RELEASE_SCORECARD.md`](./benchmarks/RELEASE_SCORECARD.md) (генерируется скриптом [`scripts/release/gen_scorecard.py`](./scripts/release/gen_scorecard.py): каждая измеренная ячейка напрямую ссылается на артефакт в репозитории, а любая отсутствующая помечена как `unmeasured`). Чтобы запустить встроенный A/B-бенчмарк XERJ против `grep`/`rg` (`AgentQuery-Bench`) на любом локальном репозитории без внешних API-ключей:
+
+```sh
+xerj bench agent /path/to/repo --out benchmarks/agentquery-bench/local-run
+```
+
+Курируемый набор задач, офлайн-верификатор и сырые измеренные результаты (включая проигрыши) приведены в [`benchmarks/agentquery-bench/harness/`](./benchmarks/agentquery-bench/harness/README.md).
 
 XERJ напрямую сравнивается с Elasticsearch 8.13.4 по скорости загрузки, полнотекстовому поиску, агрегациям, векторному поиску и чтению под параллельной лавиной записи. Последний прогон в замкнутом контуре показал 55 побед, 26 ничьих и 4 поражения, включая в 1.72 раза более высокую пропускную способность записи и в 1.61 раза меньший объем на диске.
 
