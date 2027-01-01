@@ -16,7 +16,7 @@ if hooks_path=$(git config --get core.hooksPath); then
     exit 1
 fi
 
-for hook in pre-commit commit-msg; do
+for hook in pre-commit commit-msg pre-push; do
     dst="$git_common/hooks/$hook"
     if [ -e "$dst" ] && ! cmp -s "$here/$hook" "$dst"; then
         echo "install: $dst already exists and differs; not overwriting." >&2

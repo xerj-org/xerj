@@ -248,6 +248,12 @@ pub(crate) struct Scan {
 
 /// Scan one hit's stored text.
 pub(crate) fn scan_hit(hit: &Value, symbol: &str) -> Scan {
+    scan_hit_with_options(hit, symbol, false)
+}
+
+/// Scan one hit's stored text, optionally dropping hits that only appear in
+/// comments, doc comments, or Markdown/documentation files.
+pub(crate) fn scan_hit_with_options(hit: &Value, symbol: &str, code_only: bool) -> Scan {
     let mut out = Scan::default();
     let src = &hit["_source"];
     let Some(body) = TEXT_FIELDS
@@ -257,6 +263,12 @@ pub(crate) fn scan_hit(hit: &Value, symbol: &str) -> Scan {
         return out;
     };
     let path = hit_path(hit);
+    let language = src.get("language").and_then(Value::as_str);
+    if code_only && xerj_autoindex::extract::is_doc_or_markdown_path(&path, language) {
+        return out;
+    }
+    let cleaned =
+        code_only.then(|| xerj_autoindex::extract::strip_comments_for_path(&path, language, body));
     // A stored text whose line count does not match its `start_line..=end_line`
     // span is lossy (`txt-lines` blocks indexed before the #3333 fix dropped
     // blank lines: 40 lines stored for a 1..=42 span), so its lines cannot be
@@ -275,8 +287,16 @@ pub(crate) fn scan_hit(hit: &Value, symbol: &str) -> Scan {
             .to_string();
         out.unlocated = body
             .lines()
-            .filter(|text| line_names(text, symbol))
-            .map(|text| Unlocated {
+            .enumerate()
+            .filter(|(i, text)| {
+                let target = cleaned
+                    .as_ref()
+                    .and_then(|lines| lines.get(*i))
+                    .map(String::as_str)
+                    .unwrap_or(text);
+                line_names(target, symbol)
+            })
+            .map(|(_, text)| Unlocated {
                 path: path.clone(),
                 section: section.clone(),
                 text: clip(text),
@@ -293,6 +313,13 @@ pub(crate) fn scan_hit(hit: &Value, symbol: &str) -> Scan {
         }
         let line = first + i as u64;
         let is_def = decls.iter().any(|d| d.line == line && d.name == name);
+        if !is_def {
+            if let Some(clean_line) = cleaned.as_ref().and_then(|lines| lines.get(i)) {
+                if !line_names(clean_line, symbol) {
+                    continue;
+                }
+            }
+        }
         let enclosing = decls
             .iter()
             .filter(|d| d.line <= line && line <= d.end_line && !(is_def && d.line == line))
@@ -352,6 +379,7 @@ pub(crate) fn query_body(symbol: &str, fields: &[(String, Vec<String>)], from: u
         "ax_path",
         "path",
         "title",
+        "language",
         "start_line",
         "end_line",
         "ax_locator",
@@ -434,6 +462,10 @@ pub(crate) async fn analyzed_term(
 const MAX_UNLOCATED: usize = 50;
 
 pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
+    run_with_options(ctx, args, false).await
+}
+
+pub(crate) async fn run_with_options(ctx: &Ctx, args: &Value, code_only: bool) -> Value {
     let validated = (|| {
         let symbol = match args.get("symbol") {
             Some(Value::String(s)) => validate_symbol(s)?,
@@ -515,7 +547,7 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
                     .unwrap_or(hits.len() as u64);
             }
             for hit in hits {
-                let found = scan_hit(hit, symbol);
+                let found = scan_hit_with_options(hit, symbol, code_only);
                 refs.extend(found.refs);
                 defs.extend(found.defs);
                 unlocated.extend(found.unlocated);
@@ -584,6 +616,114 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
     }
     let hint = crate::search_staleness(ctx, "xerj_references", args).await;
     crate::apply_staleness(tool_text(out.to_string(), false), hint)
+}
+
+fn format_cli_entry(tag: &str, item: &Value) -> Option<String> {
+    let path = item.get("path").and_then(Value::as_str)?;
+    let line = item.get("line").and_then(Value::as_u64)?;
+    let text = item.get("text").and_then(Value::as_str).unwrap_or("");
+    let enc = match item.get("enclosing").and_then(Value::as_object) {
+        Some(e) => {
+            let name = e.get("name").and_then(Value::as_str).unwrap_or("");
+            let kind = e.get("kind").and_then(Value::as_str).unwrap_or("");
+            if !kind.is_empty() && !name.is_empty() {
+                format!(" [{kind} {name}]")
+            } else if !name.is_empty() {
+                format!(" [{name}]")
+            } else {
+                String::new()
+            }
+        }
+        None => String::new(),
+    };
+    Some(format!("{tag}  {path}:{line}{enc}  {text}"))
+}
+
+/// Format the JSON result of `xerj_references` as `xerj def`-style lines:
+/// definitions first (`def  path:line [kind name]  text`), then uses
+/// (`use  path:line [kind name]  text`).
+pub(crate) fn format_cli_output(v: &Value, code_only: bool) -> String {
+    let mut out = String::new();
+    if let Some(hints) = v.pointer("/_xerj/hints").and_then(Value::as_array) {
+        for h in hints {
+            if let Some(reason) = h.get("reason").and_then(Value::as_str) {
+                out.push_str(&format!("xerj refs: {reason}\n"));
+            }
+        }
+    }
+    let defs = v
+        .get("definitions")
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or(&[]);
+    let refs = v
+        .get("references")
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or(&[]);
+    let unlocated = v
+        .get("unlocated")
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or(&[]);
+
+    for d in defs {
+        if let Some(line) = format_cli_entry("def", d) {
+            out.push_str(&line);
+            out.push('\n');
+        }
+    }
+    for r in refs {
+        if let Some(line) = format_cli_entry("use", r) {
+            out.push_str(&line);
+            out.push('\n');
+        }
+    }
+    for u in unlocated {
+        if let (Some(path), Some(sec)) = (
+            u.get("path").and_then(Value::as_str),
+            u.get("section").and_then(Value::as_str),
+        ) {
+            let text = u.get("text").and_then(Value::as_str).unwrap_or("");
+            out.push_str(&format!("use  {path}#{sec}  {text}\n"));
+        }
+    }
+
+    let symbol = v.get("symbol").and_then(Value::as_str).unwrap_or("");
+    let total = v.get("total").and_then(Value::as_u64).unwrap_or(0);
+    let files = v.get("files").and_then(Value::as_u64).unwrap_or(0);
+    let unlocated_total = v
+        .get("unlocated_total")
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    let truncated = v.get("truncated").and_then(Value::as_bool).unwrap_or(false);
+    let next_from = v.get("next_from").and_then(Value::as_u64);
+
+    if defs.is_empty() && refs.is_empty() && unlocated.is_empty() {
+        let code_note = if code_only { ", code-only" } else { "" };
+        out.push_str(&format!(
+            "-- no references or definitions for {symbol:?} (lexical, identifier-bounded, case-sensitive{code_note})\n"
+        ));
+    } else {
+        let mut extras = String::new();
+        if unlocated_total > 0 {
+            extras.push_str(&format!(", {unlocated_total} unlocated"));
+        }
+        if truncated {
+            extras.push_str(&format!(", truncated at {MAX_FILES} files"));
+        }
+        if code_only {
+            extras.push_str(", code-only");
+        }
+        if let Some(next) = next_from {
+            extras.push_str(&format!("; more: --from {next}"));
+        }
+        out.push_str(&format!(
+            "-- {total} reference(s) across {files} file(s), {} definition(s) for {symbol} (lexical, not a call graph{extras})\n",
+            defs.len()
+        ));
+    }
+    out
 }
 
 #[cfg(test)]
@@ -786,5 +926,92 @@ mod tests {
         let c = clip(&long);
         assert_eq!(c.chars().count(), MAX_LINE_CHARS + 1);
         assert!(c.ends_with('…'));
+    }
+
+    #[test]
+    fn code_only_filters_comments_doc_comments_and_markdown() {
+        let rs = json!({
+            "_id": "1",
+            "_source": {
+                "ax_path": "src/lib.rs",
+                "start_line": 1,
+                "end_line": 6,
+                "body": "/// Calls max_batch.\nfn max_batch() {}\nfn run() {\n    max_batch();\n    // max_batch in comment\n}\n",
+                "symbols": [
+                    {"name": "max_batch", "kind": "function", "line": 2, "end_line": 2},
+                    {"name": "run", "kind": "function", "line": 3, "end_line": 6}
+                ]
+            }
+        });
+        let md = json!({
+            "_id": "2",
+            "_source": {
+                "ax_path": "README.md",
+                "start_line": 1,
+                "end_line": 1,
+                "body": "Use `max_batch` here.\n"
+            }
+        });
+
+        let unfiltered = scan_hit_with_options(&rs, "max_batch", false);
+        assert_eq!(unfiltered.defs.len(), 1);
+        assert_eq!(unfiltered.refs.len(), 3);
+        assert_eq!(scan_hit_with_options(&md, "max_batch", false).refs.len(), 1);
+
+        let filtered = scan_hit_with_options(&rs, "max_batch", true);
+        assert_eq!(filtered.defs.len(), 1);
+        assert_eq!(filtered.refs.len(), 1);
+        assert_eq!(filtered.refs[0].line, 4);
+        assert!(scan_hit_with_options(&md, "max_batch", true)
+            .refs
+            .is_empty());
+
+        let ts = json!({
+            "_id": "3",
+            "_source": {
+                "ax_path": "src/app.ts",
+                "start_line": 1,
+                "end_line": 3,
+                "body": "const s = \"max_batch\";\nconst msg = `val=${max_batch}`; // max_batch\n// max_batch comment\n"
+            }
+        });
+        let ts_filtered = scan_hit_with_options(&ts, "max_batch", true);
+        let ts_lines: Vec<u64> = ts_filtered.refs.iter().map(|r| r.line).collect();
+        assert_eq!(ts_lines, vec![1, 2]);
+    }
+
+    #[test]
+    fn cli_output_formats_definitions_first_with_enclosing_tags() {
+        let val = json!({
+            "symbol": "max_batch",
+            "total": 1,
+            "files": 1,
+            "definitions": [{
+                "path": "crates/core/src/processor.rs",
+                "line": 23,
+                "text": "fn max_batch(&self) -> usize {",
+                "enclosing": { "name": "Processor", "kind": "trait", "line": 20 }
+            }],
+            "references": [{
+                "path": "crates/rt-std/src/engine.rs",
+                "line": 263,
+                "text": "let (max_batch, max_bytes) = (8, 1024);",
+                "enclosing": { "name": "run_node", "kind": "fn", "line": 250 }
+            }],
+            "unlocated_total": 0,
+            "unlocated": [],
+            "truncated": false
+        });
+        let rendered = format_cli_output(&val, false);
+        let lines: Vec<&str> = rendered.lines().collect();
+        assert_eq!(
+            lines[0],
+            "def  crates/core/src/processor.rs:23 [trait Processor]  fn max_batch(&self) -> usize {"
+        );
+        assert_eq!(
+            lines[1],
+            "use  crates/rt-std/src/engine.rs:263 [fn run_node]  let (max_batch, max_bytes) = (8, 1024);"
+        );
+        assert!(lines[2].contains("1 reference(s) across 1 file(s), 1 definition(s) for max_batch"));
     }
 }

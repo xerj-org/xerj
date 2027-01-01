@@ -34,6 +34,49 @@ def approx_eq(a: float, b: float, tol: float = 0.02) -> bool:
     return abs(float(a) - float(b)) <= tol
 
 
+def reference_coverage(tasks: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Recompute from files, before the runner rounds per-task recall."""
+    refs = [
+        t for t in tasks
+        if t["task"]["kind"] == "reference" and t["task"].get("expected_files")
+    ]
+    if not refs:
+        return None
+
+    def normalize(path: str) -> str:
+        path = path.replace("\\", "/").strip()
+        while path.startswith("./"):
+            path = path[2:]
+        return path
+
+    def percent(total: float) -> float:
+        # Match Rust round2 for nonnegative percentages, including halfway values.
+        return math.floor(total / len(refs) * 100 * 100 + 0.5) / 100
+
+    result: dict[str, Any] = {"tasks": len(refs)}
+    for arm in ("xerj", "grep"):
+        full = 0
+        recall = 0.0
+        for t in refs:
+            if t[arm].get("error") is not None:
+                continue  # The failed task stays in the denominator.
+            # The scorer normalizes each label before paths_match normalizes both sides.
+            expected = [normalize(normalize(p)) for p in t["task"]["expected_files"]]
+            found = [normalize(p) for p in t[arm]["matched_files"]]
+            hits = sum(
+                any(e == f or e.endswith("/" + f) or f.endswith("/" + e) for f in found)
+                for e in expected
+            )
+            full += hits == len(expected)
+            recall += hits / len(expected)
+        result[arm] = {
+            "fully_covered": full,
+            "full_coverage_pct": percent(full),
+            "mean_file_recall_pct": percent(recall),
+        }
+    return result
+
+
 def verify(results_path: Path, tasks_path: Path | None = None) -> list[str]:
     errors: list[str] = []
     data: dict[str, Any] = json.loads(results_path.read_text(encoding="utf-8"))
@@ -96,6 +139,24 @@ def verify(results_path: Path, tasks_path: Path | None = None) -> list[str]:
             errors.append(f"{arm}.wall_ms_p50={agg.get('wall_ms_p50')} != {p50}")
         if not approx_eq(agg.get("wall_ms_p95", -1), p95):
             errors.append(f"{arm}.wall_ms_p95={agg.get('wall_ms_p95')} != {p95}")
+
+    # Earlier agentquery-bench-v1 reports have no coverage block.
+    if "reference_coverage" in data:
+        actual = data["reference_coverage"]
+        expected = reference_coverage(tasks)
+        if not expected or not isinstance(actual, dict):
+            errors.append("unexpected or invalid reference_coverage")
+        else:
+            if actual.get("tasks") != expected["tasks"]:
+                errors.append(f"reference_coverage.tasks should be {expected['tasks']}")
+            for arm in ("xerj", "grep"):
+                if not isinstance(actual.get(arm), dict):
+                    errors.append(f"missing or invalid reference_coverage.{arm}")
+                    continue
+                for field, want in expected[arm].items():
+                    got = actual[arm].get(field)
+                    if type(got) not in (int, float) or got != want:
+                        errors.append(f"reference_coverage.{arm}.{field}={got} != {want:.2f}")
 
     # Verify head-to-head counts account for every task (losses included, never dropped).
     for field, key in (
@@ -161,6 +222,14 @@ def main() -> int:
         f"{data['token_head_to_head']['ties']}/"
         f"{data['token_head_to_head']['grep_wins']})"
     )
+    coverage = reference_coverage(data["tasks"])
+    if coverage:
+        for arm in ("xerj", "grep"):
+            stats = coverage[arm]
+            print(
+                f"  {arm} references: full {stats['fully_covered']}/{coverage['tasks']} "
+                f"({stats['full_coverage_pct']:.2f}%), mean file recall {stats['mean_file_recall_pct']:.2f}%"
+            )
     return 0
 
 

@@ -1,6 +1,8 @@
 import importlib.util
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import tomllib
 import unittest
@@ -41,7 +43,8 @@ class BoundedSuiteTests(unittest.TestCase):
         parsed = tomllib.loads(f"data_dir = {run_suite.toml_string(value)}\n")
         self.assertEqual(parsed["data_dir"], value)
 
-    def test_trace_validator_rejects_gap_and_accounting_error(self):
+    @staticmethod
+    def trace_start():
         # Literal engine-emitted vocabulary: keep this fixture independent of
         # the analyzer's expected mapping so a stale expectation cannot make
         # the test pass tautologically.
@@ -79,7 +82,7 @@ class BoundedSuiteTests(unittest.TestCase):
                 analyze.CATEGORIES, engine_measurements, strict=True
             )
         ]
-        event = {
+        return {
             "schema": analyze.TRACE_SCHEMA,
             "seq": 1,
             "event": "trace_start",
@@ -109,6 +112,9 @@ class BoundedSuiteTests(unittest.TestCase):
                 "allocator_supported": True,
             },
         }
+
+    def test_trace_validator_rejects_gap_and_accounting_error(self):
+        event = self.trace_start()
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "trace.ndjson"
             stop = {**event, "seq": 3, "event": "trace_stop", "accounting_errors": 1}
@@ -232,6 +238,68 @@ class BoundedSuiteTests(unittest.TestCase):
                 ),
                 2,
             )
+
+    def test_failed_analysis_does_not_publish_a_baseline_budget(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            budget = root / "budget.json"
+            command = [sys.executable, ROOT / "analyze.py", root, "--write-baseline-budget", budget]
+            start = self.trace_start()
+            stop = {**start, "seq": 2, "event": "trace_stop"}
+            trace = json.dumps(start) + "\n" + json.dumps(stop) + "\n"
+            sample = {"schema": analyze.PROC_SCHEMA, "ts_unix_ns": 1, "vmrss_bytes": 100}
+            manifest = {
+                "schema": analyze.RUN_SCHEMA,
+                "binary": {"sha256": "a" * 64},
+                "corpus": {"sha256": "b" * 64},
+                "configuration": {"documents": [64, 256]},
+                "cells": [],
+            }
+            for count in manifest["configuration"]["documents"]:
+                cell = root / f"docs-{count}"
+                cell.mkdir()
+                for phase in ("ingest", "restart"):
+                    (cell / f"ingest-memory-{phase}.ndjson").write_text(trace)
+                    (cell / f"proc-{phase}.ndjson").write_text(json.dumps(sample) + "\n")
+                ids = [f"doc-{n:08d}" for n in (0, count // 2, count - 1)]
+                checks = [
+                    {"phase": phase, "count": count, "sentinels": {key: [key] for key in ids}}
+                    for phase in analyze.CHECK_PHASES
+                ]
+                artifacts = {
+                    path.name: {"bytes": path.stat().st_size, "sha256": analyze.hash_file(path)}
+                    for path in cell.iterdir()
+                }
+                manifest["cells"].append(
+                    {"documents": count, "checks": checks, "artifacts": artifacts}
+                )
+            (root / "run_manifest.json").write_text(json.dumps(manifest))
+
+            sample_path = root / "docs-64" / "proc-ingest.ndjson"
+            original = sample_path.read_bytes()
+            with self.subTest("changed artifact"):
+                sample_path.write_bytes(original.replace(b"100", b"101"))
+                failed = subprocess.run(command, capture_output=True, text=True)
+                self.assertEqual(failed.returncode, 1, failed.stderr)
+                self.assertIn("proc-ingest.ndjson: sha256 mismatch", failed.stdout)
+                self.assertFalse(budget.exists())
+
+            sample_path.write_bytes(original)
+            subprocess.run(command, check=True, capture_output=True)
+            baseline = json.loads(budget.read_text())
+            limits = baseline["limits"]["max_peak_ingest_rss_bytes_by_documents"]
+            self.assertEqual(limits["64"], 100)
+
+            with self.subTest("existing budget exceeded"):
+                limits["64"] = 99
+                budget.write_text(json.dumps(baseline))
+                previous = budget.read_bytes()
+                failed = subprocess.run(
+                    command + ["--budget", budget], capture_output=True, text=True
+                )
+                self.assertEqual(failed.returncode, 1, failed.stderr)
+                self.assertIn("observed 100, ceiling 99", failed.stdout)
+                self.assertEqual(budget.read_bytes(), previous)
 
     def test_budget_enforces_absolute_and_relational_ceilings(self):
         result = {

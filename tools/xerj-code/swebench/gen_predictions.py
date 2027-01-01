@@ -88,9 +88,10 @@ def run_agent(repo_dir, problem, ref_block, timeout, max_turns):
     # This is a disposable task clone. Include new files without ignoring
     # staged edits or commits the agent made relative to the pinned base.
     sh(["git", "add", "--intent-to-add", "--all"], cwd=repo_dir).check_returncode()
-    diff = sh(["git", "diff", "--binary", base.stdout.strip()], cwd=repo_dir)
-    diff.check_returncode()
-    return diff.stdout, usage, model, el
+    # Text-mode subprocess output strips CR from CRLF patch hunks.
+    diff = subprocess.run(["git", "diff", "--binary", base.stdout.strip()],
+                          cwd=repo_dir, capture_output=True, check=True)
+    return diff.stdout.decode("utf-8"), usage, model, el
 
 
 def main():

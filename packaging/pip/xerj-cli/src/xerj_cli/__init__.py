@@ -232,7 +232,8 @@ def ensure_binary(
     env_map = env if env is not None else os.environ
     override = env_map.get("XERJ_BIN")
     if override:
-        p = Path(override)
+        # Path drops a leading "./", which would make Popen search PATH.
+        p = Path(override).absolute()
         if not p.is_file():
             raise ShimError(f"XERJ_BIN points to missing file: {override}")
         return p

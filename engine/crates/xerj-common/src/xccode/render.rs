@@ -1788,6 +1788,9 @@ pub struct AnswerHit {
     pub archived: bool,
     /// Passage or declaration, uncut.
     pub text: Option<String>,
+    /// First file line of `text`, when known. Lets the lean passage renderer
+    /// keep a cited `match_line` inside the snippet (#4178).
+    pub passage_start_line: Option<u64>,
     /// Filled by [`one_hit_per_file`]: other matched lines of the same file.
     pub more: Vec<String>,
     /// Filled by [`mark_weak_hits`]: scores well below the page's best hit.
@@ -1914,19 +1917,46 @@ fn cut_chars(text: &str, chars: usize) -> (String, bool) {
 
 /// A passage for the lean layouts: blank edge lines and trailing spaces
 /// dropped, then the first `chars` characters, cut back to a whole line when
-/// that keeps at least half of them.
-fn lean_snippet(text: &str, chars: usize) -> (String, bool) {
+/// that keeps at least half of them. When `match_line` (0-based within
+/// `text`) is past that cut, the window starts a few lines before it and is
+/// wide enough to show the cited line (#4178).
+fn lean_snippet(text: &str, chars: usize, match_line: Option<usize>) -> (String, bool) {
     let lines: Vec<&str> = text.lines().map(str::trim_end).collect();
     let first = lines.iter().position(|l| !l.is_empty()).unwrap_or(0);
     let last = lines
         .iter()
         .rposition(|l| !l.is_empty())
         .map_or(0, |i| i + 1);
-    let joined = lines.get(first..last).unwrap_or(&[]).join("\n");
-    let (mut cut, was_cut) = cut_chars(&joined, chars);
+    let joined_len = |from: usize| -> usize {
+        lines[from..last]
+            .iter()
+            .map(|l| l.chars().count() + 1)
+            .sum::<usize>()
+            .saturating_sub(1)
+    };
+    let mut window_start = first;
+    let mut budget = chars;
+    if let Some(m) = match_line.filter(|m| *m >= first && *m < last) {
+        if joined_len(first) > chars {
+            let match_end = lines[first..=m]
+                .iter()
+                .map(|l| l.chars().count() + 1)
+                .sum::<usize>();
+            if match_end > chars {
+                window_start = first.max(m.saturating_sub(3));
+                let prefix = lines[first..window_start]
+                    .iter()
+                    .map(|l| l.chars().count() + 1)
+                    .sum::<usize>();
+                budget = chars.max(prefix + lines[m].chars().count());
+            }
+        }
+    }
+    let joined = lines.get(window_start..last).unwrap_or(&[]).join("\n");
+    let (mut cut, was_cut) = cut_chars(&joined, budget);
     if was_cut {
         if let Some(nl) = cut.rfind('\n') {
-            if cut[..nl].chars().count() * 2 >= chars {
+            if cut[..nl].chars().count() * 2 >= budget {
                 cut.truncate(nl);
             }
         }
@@ -2008,7 +2038,17 @@ pub fn render_answer(hits: &[AnswerHit], opts: &AnswerOpts) -> String {
                 if let Some(text) = hit.text.as_deref() {
                     let quarter = |n: usize| if hit.weak { (n / 4).max(n.min(1)) } else { n };
                     let chars = quarter(opts.snippet_chars);
-                    let (snippet, mut was_cut) = lean_snippet(text, chars);
+                    // `loc` cites the matched line; `passage_start_line` is
+                    // where `text` begins in the file. Keep that line in view
+                    // even when the passage's head fills the budget (#4178).
+                    let cited_offset = hit
+                        .loc
+                        .rsplit_once(':')
+                        .and_then(|(_, n)| n.parse::<u64>().ok())
+                        .zip(hit.passage_start_line)
+                        .and_then(|(line, start)| line.checked_sub(start))
+                        .map(|offset| offset as usize);
+                    let (snippet, mut was_cut) = lean_snippet(text, chars, cited_offset);
                     if !snippet.is_empty() {
                         let line_cap = opts.max_lines.map_or(usize::MAX, quarter);
                         for (i, line) in snippet.lines().enumerate() {
@@ -2097,7 +2137,7 @@ pub fn render_answer(hits: &[AnswerHit], opts: &AnswerOpts) -> String {
                 };
                 if chars > 0 {
                     if let Some(text) = hit.text.as_deref() {
-                        let (snippet, was_cut) = lean_snippet(text, chars);
+                        let (snippet, was_cut) = lean_snippet(text, chars, None);
                         if !snippet.is_empty() {
                             out.push_str(&snippet);
                             out.push_str(if was_cut { "\n…\n" } else { "\n" });
@@ -2114,7 +2154,7 @@ pub fn render_answer(hits: &[AnswerHit], opts: &AnswerOpts) -> String {
                 };
                 let passage = match (opts.format, hit.text.as_deref()) {
                     (AnswerFormat::MeatlPassage, Some(text)) if chars > 0 => {
-                        Some(lean_snippet(text, chars).0)
+                        Some(lean_snippet(text, chars, None).0)
                     }
                     _ => None,
                 };
@@ -4040,6 +4080,42 @@ mod tests {
         );
         assert!(!pass.contains("\\n"), "{pass}");
         assert_eq!(leane_check(&pass), Ok(()));
+    }
+
+    #[test]
+    fn leane_passage_shows_the_cited_line_when_it_is_past_the_first_cut() {
+        let mut lines = vec![
+            "# Deploy guide".to_string(),
+            String::new(),
+            "## Rollout".to_string(),
+        ];
+        lines.extend(
+            (1..=14).map(|i| format!("Step {i}: check the dashboard panel number {i} and note the value in the shared sheet.")),
+        );
+        lines.push(
+            "If the canary error budget is exhausted, freeze the rollout and page the release captain."
+                .to_string(),
+        );
+        let body = lines.join("\n");
+        // Section starts at file line 1; the matched line is file line 18.
+        let mut hit = answer_hit("docs/deploy.md", Some(18), "", &body);
+        hit.passage_start_line = Some(1);
+        let out = render_answer(
+            &[hit],
+            &AnswerOpts {
+                format: AnswerFormat::LeanePassage,
+                snippet_chars: 400,
+                show_score: false,
+                more_hint: None,
+                max_lines: None,
+            },
+        );
+        assert!(out.starts_with("ok docs/deploy.md:18\n"), "{out}");
+        assert!(
+            out.contains("If the canary error budget is exhausted"),
+            "{out}"
+        );
+        assert_eq!(leane_check(&out), Ok(()));
     }
 
     #[test]

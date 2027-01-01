@@ -169,6 +169,18 @@ class DeliveryTests(unittest.TestCase):
         self.server.routes[verifier.SKILL_INDEX][1]["Content-Type"] = "text/html"
         self.assertEqual(len(self.failed(skills=True)), 1)
 
+    def test_duplicate_cors_headers_fail_skill_discovery(self):
+        for path in (verifier.SKILL_INDEX, verifier.SKILL_FILE):
+            for second in ("*", "https://example.org"):
+                with self.subTest(path=path, second=second):
+                    self.server.requests.clear()
+                    headers = {"Access-Control-Allow-Origin": ["*", second]}
+                    with mock.patch.dict(self.server.routes[path][1], headers):
+                        failures = self.failed(skills=True)
+                    self.assertEqual([r["url"] for r in failures], [self.base + path])
+                    self.assertIn("Access-Control-Allow-Origin", failures[0]["failures"][0])
+                    self.assertEqual(self.server.requests[-1], ("GET", path))
+
     def test_bounded_response_read(self):
         self.server.routes["/llms.txt"] = (200, {}, b"x" * 40)
         with mock.patch.object(verifier, "MAX_BYTES", 20):
