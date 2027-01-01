@@ -1,9 +1,9 @@
 {
- "corpus": "henshingly--lmo-php8",
+ "corpus": "liga-manager-online--lmo-core",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on lmo, download, php8 queries this for how henshingly/lmo_php8 implements it: The LigaManagerOnline project was officially terminated in November 2025. I would like to keep a clone available here for standardization pu (selected work: lmo)",
+ "domain": "an agent working on lmo, download, php8 queries this for how liga-manager-online/lmo_core implements it: The LigaManagerOnline project was officially terminated in November 2025. I would like to keep a clone available here for standardization pu (selected work: lmo)",
  "repos": [
   {
    "repo": "lmo_php8",

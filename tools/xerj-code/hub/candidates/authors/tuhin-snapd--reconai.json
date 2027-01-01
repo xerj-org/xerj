@@ -8,15 +8,15 @@
   {
    "repo": "reconai",
    "url": "https://github.com/Tuhin-SnapD/reconai",
-   "sha": "1f7393a9db07f1a953b20b43ada8ba76fc901743",
-   "licence": "MIT (LICENSE file at pin 1f7393a9db07, GitHub licence API 2026-12-30)",
+   "sha": "0fbdd8e5f18d01bd229e1baec53213755dea785e",
+   "licence": "MIT (LICENSE file at pin 0fbdd8e5f18d, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-07T19:08Z",
     "consent_receipt": "7def82f4b654",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-07T19:08Z (receipt 7def82f4b654); pinned to the default-branch head. LICENSE file at pin 1f7393a9db07 detected as MIT by the GitHub licence API on 2026-12-30; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-07T19:08Z (receipt 7def82f4b654); pinned to the default-branch head. LICENSE file at pin 0fbdd8e5f18d detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution."
    }
   }
  ]

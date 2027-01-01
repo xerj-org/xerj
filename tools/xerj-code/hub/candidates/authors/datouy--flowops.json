@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on chinese, content-marketing, douyin queries this for how datouy/FlowOps implements it: \u4e91\u7b56 YunCe\uff1a\u628a\u6296\u97f3\u3001\u5c0f\u7ea2\u4e66\u3001\u89c6\u9891\u53f7\u79c1\u4fe1\u53d8\u6210\u53ef\u8ddf\u8fdb\u7ebf\u7d22\u7684\u672c\u5730\u8fd0\u8425\u5de5\u4f5c\u53f0\uff5c\u591a\u5e73\u53f0\u53d1\u5e03\u3001AI \u6587\u6848\u3001\u7edf\u4e00\u6536\u4ef6\u7bb1\u3001\u7ebf\u7d22\u8bc4\u5206 (selected work: social-auto-upload-main)",
+ "domain": "an agent working on flask, self-hosted, social-media queries this for how datouy/FlowOps implements it: FlowOps\uff08\u4e91\u7b56\uff09\uff1a\u81ea\u6258\u7ba1\u7684\u591a\u5e73\u53f0\u65b0\u5a92\u4f53\u8fd0\u8425\u5de5\u4f5c\u53f0\uff0c\u8986\u76d6\u8d26\u53f7\u6388\u6743\u3001\u5185\u5bb9\u751f\u4ea7\u3001\u5ba1\u6838\u6392\u671f\u3001\u53d1\u5e03\u56de\u67e5\u3001\u79c1\u4fe1\u8bc4\u8bba\u4e0e\u8fd0\u8425\u6570\u636e\u3002 (selected work: social-auto-upload-main)",
  "repos": [
   {
    "repo": "FlowOps",
