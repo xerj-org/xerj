@@ -6,6 +6,9 @@
 //! produced. The node URL points at a closed port throughout: a recipe tool
 //! never calls the node.
 
+mod common;
+
+use common::{reply_by_id, run_mcp};
 use std::path::Path;
 use std::sync::Arc;
 
@@ -169,6 +172,98 @@ fn text(reply: &Value) -> &str {
     assert_eq!(content.len(), 1, "{reply}");
     assert_eq!(content[0]["type"], "text", "{reply}");
     content[0]["text"].as_str().unwrap()
+}
+
+fn recipe_session(dir: &Path, args: &[&str]) -> (Value, Value) {
+    let mut flags = vec!["--recipe-dir", dir.to_str().unwrap()];
+    flags.extend_from_slice(args);
+    let (code, replies, stderr) = run_mcp(
+        NO_NODE,
+        &flags,
+        &[],
+        &[list(), call(json!({"cwe": "CWE-918"}))],
+    );
+    assert_eq!(code, Some(0), "{args:?}: {stderr}");
+    (
+        reply_by_id(&replies, 1).clone(),
+        reply_by_id(&replies, 2).clone(),
+    )
+}
+
+#[test]
+fn strict_profiles_exclude_recipes_from_both_listing_and_dispatch() {
+    let dir = recipe_dir("adapt-with-attribution");
+    for (profile, expected) in [
+        ("minimal", xerj_mcp::MINIMAL_PROFILE_TOOLS),
+        ("core", xerj_mcp::CORE_PROFILE_TOOLS),
+    ] {
+        let (listed, called) = recipe_session(dir.path(), &["--profile", profile]);
+        assert_eq!(tool_names(&listed), expected);
+        assert_eq!(called["result"]["isError"], true, "{profile}: {called}");
+        assert!(text(&called).contains("--profile full"), "{called}");
+        assert!(
+            text(&called).contains(&format!(
+                "tool '{TOOL}' is not enabled under --profile {profile}"
+            )),
+            "{called}"
+        );
+    }
+}
+
+#[test]
+fn named_selection_hides_unlisted_recipes_without_blocking_calls() {
+    let dir = recipe_dir("adapt-with-attribution");
+    let (listed, called) = recipe_session(dir.path(), &["--tools", "def,search"]);
+    assert_eq!(tool_names(&listed), ["xerj_def", "xerj_search"]);
+    assert_eq!(called["result"]["isError"], false, "{called}");
+    let report: RecipeExecutionReport = serde_json::from_str(text(&called)).unwrap();
+    assert_eq!(report.mcp_tool_name, TOOL);
+}
+
+#[test]
+fn explicitly_selected_recipes_keep_their_schema_and_caller_order() {
+    let dir = recipe_dir("adapt-with-attribution");
+    let names = format!("def,{TOOL},refs,{TOOL}");
+    let (code, replies, stderr) = run_mcp(
+        NO_NODE,
+        &[],
+        &[
+            ("XERJ_RECIPE_DIR", dir.path().to_str().unwrap()),
+            ("XERJ_MCP_TOOLS", &names),
+        ],
+        &[list(), call(json!({"cwe": "CWE-918"}))],
+    );
+    assert_eq!(code, Some(0), "{stderr}");
+    let listed = reply_by_id(&replies, 1);
+    let called = reply_by_id(&replies, 2);
+    assert_eq!(tool_names(listed), ["xerj_def", TOOL, "xerj_references"]);
+    assert_eq!(
+        listed["result"]["tools"][1],
+        PackRecipe::from_toml_str(RECIPE)
+            .unwrap()
+            .to_mcp_tool_spec()
+    );
+    assert_eq!(called["result"]["isError"], false, "{called}");
+}
+
+#[test]
+fn default_and_full_still_append_and_run_recipes() {
+    let dir = recipe_dir("adapt-with-attribution");
+    for args in [&[][..], &["--tools", "all"], &["--profile", "full"]] {
+        let (listed, called) = recipe_session(dir.path(), args);
+        let mut expected = if args.is_empty() {
+            xerj_mcp::lean_specs(&xerj_mcp::tool_specs())
+        } else {
+            xerj_mcp::tool_specs()
+        };
+        expected.as_array_mut().unwrap().push(
+            PackRecipe::from_toml_str(RECIPE)
+                .unwrap()
+                .to_mcp_tool_spec(),
+        );
+        assert_eq!(listed["result"]["tools"], expected, "{args:?}");
+        assert_eq!(called["result"]["isError"], false, "{args:?}: {called}");
+    }
 }
 
 #[tokio::test]

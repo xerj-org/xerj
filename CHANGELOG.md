@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **MCP `--profile minimal` and comma-separated `--tools` selection (#4001):** `xerj mcp --profile minimal` exposes and enforces only `xerj_search`, `xerj_def`, and `xerj_references` with single-sentence descriptions and required-only parameter schemas (< 1 KB `tools/list`) for small local and deferred-tool models; `--tools` / `XERJ_MCP_TOOLS` now also accepts comma-separated tool names or short aliases (for example `def,search,refs`), and `--profile core` uses lean schemas for `xerj_references` and call-graph tools.
 - **Xerj Packs `xerj-common` core library primitives (#3087, #3088, #3089, #3090, #3091, #3299, #3300; Refs #2763, #2764, #2766, #2767, #2769, #2771, #2772, #2773, #2774, #2776):**
   - `xerj_common::cyber_blackbox` (`docs/cyber-blackbox.md`) — scope-gated black-box attack-surface mapper and test planner on `CyberFindingReport::verify_with_scope` (#3087, #2772).
   - `xerj_common::cyber_advisory` (`docs/cyber-advisory.md`) — corpus-resolved `cyber.cve_context` and citation-checked `cyber.advisory` with `cyber_score` CVSS evaluation and `ThreatIntelField` EPSS/KEV provenance (#3088, #2776).
