@@ -146,7 +146,7 @@ fn key(hit: &Value) -> (String, String) {
     (s("_index"), s("_id"))
 }
 
-fn hits_of(resp: &Value) -> Vec<Value> {
+pub(crate) fn hits_of(resp: &Value) -> Vec<Value> {
     resp.pointer("/hits/hits")
         .and_then(Value::as_array)
         .cloned()
@@ -375,7 +375,7 @@ fn anchor_indices(fused: &[(Value, bool)], need: &[usize], pattern: &str) -> Str
     indices.join(",")
 }
 
-async fn post(ctx: &Ctx, path: &str, body: &Value) -> Result<Value, String> {
+pub(crate) async fn post(ctx: &Ctx, path: &str, body: &Value) -> Result<Value, String> {
     let text = post_text(ctx, path, body).await?;
     serde_json::from_str(&text).map_err(|e| e.to_string())
 }

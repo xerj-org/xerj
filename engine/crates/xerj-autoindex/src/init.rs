@@ -64,9 +64,14 @@ AGENTS.md get none: init changes only its own marked section there):
 {hub_rule}    .codex/config.toml           register `xerj mcp` for Codex (if .codex/;
                                  trusted projects only; other servers kept)
     opencode.json                register `xerj mcp` for OpenCode (if
-                                 opencode.json, opencode.jsonc, or .opencode/)
+                                 opencode.json, opencode.jsonc, or .opencode/,
+                                 or when OpenCode is set up on this machine)
     .opencode/plugins/xerj.js    add the index search to each OpenCode prompt
+                                 and the matching code to its search results
                                  (same condition; delete the file to stop it)
+    .agents/plugins/xerj/        the same for Antigravity, `agy` (if .agents/,
+                                 or when agy has run on this machine; delete
+                                 the folder to stop it)
     .gemini/settings.json        register `xerj mcp` for Gemini CLI (if .gemini/)
     .qwen/settings.json          register `xerj mcp` for Qwen Code (if .qwen/)
     .kiro/settings/mcp.json      register `xerj mcp` for Kiro (if .kiro/)
@@ -80,9 +85,9 @@ AGENTS.md get none: init changes only its own marked section there):
     AGENTS.md                    the same section for every other agent
                                  (appended if the file exists, created otherwise)
 
-The section names the MCP tools `xerj_search` and `xerj_def` first, the shell
-commands `xerj search` and `xerj def` as the fallback when the tools are not
-loaded, says when they beat grep and when grep is right, and
+The section says what the hooks already put in front of the agent, then the
+shell commands `xerj search`, `xerj def` and `xerj rg` and the MCP tools
+`xerj_search` and `xerj_def` for what is not there. It
 carries this folder's `--prefix` when the node's catalog has it indexed. A
 re-run that finds the folder indexed replaces the marked section in place
 and nothing else; a re-run that cannot tell keeps it.
@@ -100,7 +105,7 @@ OPTIONS:
     --platform <HOST>
                     also wire a host even when its project directory or
                     marker is absent (claude, cursor, codex, opencode,
-                    gemini, qwen, kiro, factory)
+                    gemini, antigravity, qwen, kiro, factory)
     --no-claude-md  do not create or edit CLAUDE.md
     --no-hooks      skip automatic search hook installation during `xerj init`
     --memory        opt in to project-local Claude Code session handoff (macOS/Linux)
@@ -132,15 +137,15 @@ Read tools/session-memory/README.md for limits, inspection and deletion.
 
 With --hooks, init merges hooks into .claude/settings.json. They act only when
 the loopback node catalog confirms this exact folder was indexed, and fail open.
-The default is prefetch,rewrite: UserPromptSubmit adds the `xerj prefetch` block
-for code questions (ranked files with a passage each, at most 6000 bytes, silent
-on conversational prompts, nothing after 4 s), PreToolUse Bash rewrites
-standalone or head-piped rg/grep commands to `xerj rg`/`xerj grep` via
-updatedInput (failing open on unsupported flags, redirects or complex shell
-constructs), and PostToolUse Grep groups results over 1500 bytes by file via
-`xerj rg --keep-top 3` when at least 15% smaller (every match is kept up to 8000
-characters). Pass `--mode prefetch` to
-skip rewrite/compact, `--mode compact` for Grep compaction without Bash rewrite,
+The default is prefetch,rewrite: UserPromptSubmit adds the `xerj prefetch` page
+for code questions (numbered lines of the ranked files and referenced
+definitions, at most 9700 bytes, silent on conversational prompts, nothing after
+4 s), and PostToolUse Grep|Bash re-renders Grep results and standalone or
+head-piped rg/grep Bash results via `xerj rg --keep-top 3 --code` (ranked,
+grouped by file, keeping every match up to 8000 characters plus the code around
+the best matches, failing open on unsupported flags, redirects or complex shell
+constructs). Pass `--mode prefetch` to
+skip rewrite/compact, `--mode compact` for Grep compaction without Bash,
 or add `memory` to recall notes on UserPromptSubmit and capture edits under
 notes/ on PostToolUse Write|Edit.
 --mode hint installs the earlier advisory line instead: Grep/Glob, a Bash
@@ -186,13 +191,13 @@ block — init prints which case you are in.
 /// field-report request: `xerj init` is setup, and setup never asks for
 /// feedback (user decision, 2026-12-09); a field report is the user's yes/no.
 fn skill_md() -> String {
-    "---\nname: xerj\ndescription: Start project code, SQL, spec, and doc lookups with XERJ rather than raw grep/glob. MCP `xerj_search` (shell `xerj search`) returns ranked passages with path and line, `xerj_def` (`xerj def`) symbol definitions, and `xerj rg` bounded source-first grep.\n---\n\n\
+    "---\nname: xerj\ndescription: Search this machine's indexed code and docs. `xerj search` or MCP `xerj_search` ranks passages, `xerj def` or `xerj_def` finds a definition, `xerj rg` is grep with the code around the matches. Also how to index.\n---\n\n\
      # XERJ: local code search\n\n\
-     Start lookups with XERJ rather than raw `grep`/`glob` (which floods context with logs and bundles). MCP tools first; shell equivalents in parentheses when `xerj_*` tools are hidden or unavailable:\n\n\
-     - `xerj_search` `{query, prefix?}` (`xerj search \"<2-4 keywords>\"`): ranked passages in LEANE wire by default (`ok path:line : kind` + 1-space verbatim lines, `in <dir>/` prefix factoring). Pass `format: \"leane\"` (CLI `--leane`) for locators only, or `--text` for legacy prose.\n\
-     - `xerj_def` `{symbol, prefix?}` (`xerj def <symbol>`): where a symbol is defined in LEANE wire (`path:line` and verbatim declaration; `--leane` for locators only).\n\
-     - Bounded regex/literal fallback: `xerj rg <pattern> .`.\n\n\
-     The ranking matches words, not meaning: use words the code would use. A passage is the actual code at that path; cite its `path:line`.\n\n\
+     When a request already comes with XERJ's lines from the files (`N: text` is line N), answer from them; look up only what they do not show.\n\n\
+     - `xerj search \"<2-4 keywords>\"` (MCP `xerj_search` `{query, prefix?}`): ranked passages in LEANE wire by default (`ok path:line : kind` + 1-space verbatim lines, `in <dir>/` prefix factoring). Pass `format: \"leane\"` (CLI `--leane`) for locators only, or `--text` for legacy prose.\n\
+     - `xerj def <symbol>` (MCP `xerj_def` `{symbol, prefix?}`): where a symbol is defined in LEANE wire (`path:line` and verbatim declaration; `--leane` for locators only).\n\
+     - `xerj rg <pattern> .`: rg with ranked output and the code around the best matches.\n\n\
+     Use words the code would use: keywords always count, meaning only over an index that a trained model embedded. A passage is the actual code at that path; cite its `path:line`.\n\n\
      - Index once: `xerj autoindex <folder> --prefix <name>` (a re-run is incremental). Pass it as `prefix` (shell: the same `--prefix <name>`); else the default `ax` prefix.\n\
      - A stale-index note, or a miss on code written after indexing: run the autoindex line again.\n\
      - Find an installed skill by task: `xerj autoindex --skills` once, then `xerj search --prefix skills \"<what you want to do>\"`.\n"
@@ -208,16 +213,15 @@ const NOTES_END: &str = "<!-- xerj:end -->";
 /// The one section an agent has in context from its first turn. Claude Code
 /// reads it from `CLAUDE.md`, every other agent from `AGENTS.md`.
 ///
-/// It is short on purpose (it is paid for on every turn), names the two MCP
-/// tools first and the two shell commands as the fallback, and states both
-/// sides of the choice: when they beat grep and when grep is right. No
-/// obligation language (llms.txt study, mistake 1).
+/// It is short on purpose (it is paid for on every turn). It says first what
+/// init's hooks put in front of the agent: until rc.107 it opened with "start
+/// lookups with XERJ", so agents searched again for what the page of the
+/// prompt already showed, one more call. No obligation language (llms.txt
+/// study, mistake 1).
 ///
-/// MCP first: init always registers the server in `.mcp.json` (it stops with
-/// an error before this step otherwise). A section that named only "two shell
-/// commands" sent Claude Code agents to the CLI even with the tools loaded
-/// (2026-12-09 runs: one model took the CLI in 22 of 23 runs; another,
-/// following the MCP server's own instructions, took MCP in 12 of 13).
+/// The shell commands come before the MCP tools. A client that defers tool
+/// schemas (Claude Code) needs one call to load a tool and one to use it; the
+/// command is one call.
 ///
 /// `prefix` is this folder's prefix from the node's catalog, when it is
 /// indexed. A prefix of the user's own goes into the commands, so they work
@@ -244,18 +248,14 @@ fn notes_section(file: &str, prefix: Option<&str>, url: &str) -> String {
     let refresh = if own.is_some() {
         format!("Stale or new code: `{index}`.")
     } else {
-        format!(
-            "Index: `{index}`. With `--prefix <name>`: pass that name as `prefix` (shell: `--prefix <name>`)."
-        )
+        format!("Index: `{index}`; with `--prefix <name>`, pass that name as `prefix` (shell: `--prefix <name>`).")
     };
     format!(
         "{NOTES_BEGIN} (written to {file} by `xerj init`; `xerj init --notes --remove` deletes it) -->\n\
          ## Code search: XERJ\n\n\
-         Start lookups with XERJ — raw `grep`/`glob` floods context with logs and bundles, while XERJ returns ranked definitions and bounded `path:line` passages:\n\n\
-         - `xerj_search` `{{query: \"<2-4 keywords>\"{arg}}}`: ranked passages, definitions first.\n\
-         - `xerj_def` `{{symbol{arg}}}`: definition `path:line` and signature.\n\n\
-         No `xerj_*` tools visible? Run via shell (do not fall back to raw `grep`): `xerj search{flags} \"<2-4 keywords>\"`, `xerj def{flags} <symbol>`, or `xerj rg <pattern> .`.\n\
-         Words, not meaning. {refresh}\n\
+         A request may already come with the lines XERJ found for it in this project's files (`N: text` is line N): answer from them, and open or search only what they do not show. `rg` and `grep` results come with the code around the best matches.\n\n\
+         With no such lines, start with `xerj search{flags} \"<2-4 keywords>\"` (the matching code, by `path:line`) or `xerj def{flags} <symbol>` (a definition); an exact string: `xerj rg <pattern> .`.\n\
+         MCP: `xerj_search` `{{query: \"<2-4 keywords>\"{arg}}}`, `xerj_def` `{{symbol{arg}}}`. {refresh}\n\
          {NOTES_END}\n"
     )
 }
@@ -436,7 +436,7 @@ fn verify_lines(bin: &str) -> String {
 /// prints the registration for every client ([`mcp_registration`]).
 const HUB_SKILL_MD: &str = r##"---
 name: xerj-hub
-description: Answer a question about public source code, a standard, a regulation or an advisory feed from a pre-indexed hub corpus with one command, xerj "your question". Use it for exact public material you cannot quote from memory. Not for this project's own files.
+description: Quote public source code, a standard, a regulation or an advisory feed exactly, with xerj "your question". Not for this project's own files.
 ---
 
 # XERJ hub: ask, do not clone
@@ -646,7 +646,7 @@ fn self_bin() -> String {
 /// `skill_md()` or `HUB_SKILL_MD` changes, so a file an older init wrote (and
 /// the user never edited) is upgraded on the next run. A unit test pins the
 /// texts' hashes to this number, so a text change without a bump fails CI.
-const INIT_FILES_VERSION: u32 = 14;
+const INIT_FILES_VERSION: u32 = 15;
 
 /// The marker's prefix. The full line is
 /// `<!-- xerj-init-version: <N> sha256:<16 hex> -->`: the generation, and the
@@ -1058,6 +1058,68 @@ fn write_opencode_plugin(cwd: &Path, dry: bool) -> Result<String, String> {
     Ok(report(action, &path, dry))
 }
 
+/// The Antigravity (`agy`) plugin: its `PreInvocation` hook adds the index
+/// search to each request, its `PostToolUse` hook the matching code to a
+/// shell `rg`/`grep`. Antigravity loads `.agents/plugins/<name>/` by itself.
+/// Neither hook makes a permission decision.
+fn write_agy_plugin(cwd: &Path, dry: bool) -> Result<Vec<String>, String> {
+    let pretty = |v: &Value| serde_json::to_string_pretty(v).map(|t| t + "\n");
+    let command = format!("{} --host agy", hook_command_for(cwd));
+    let handler = |timeout: u8| json!({"type": "command", "command": command, "timeout": timeout});
+    let files = [
+        (
+            "plugin.json",
+            json!({
+                "name": "xerj",
+                "version": env!("CARGO_PKG_VERSION"),
+                "description": "Written by `xerj init`: the lines of this project that answer a request, and the code around search matches, from the XERJ index. Delete this folder to turn it off.",
+            }),
+        ),
+        (
+            "hooks.json",
+            json!({"xerj-search": {
+                "PreInvocation": [handler(7)],
+                "PostToolUse": [{"matcher": "run_command", "hooks": [handler(6)]}],
+            }}),
+        ),
+    ];
+    let mut out = Vec::new();
+    for (name, value) in files {
+        let path = cwd.join(".agents/plugins/xerj").join(name);
+        let body = pretty(&value).map_err(|e| e.to_string())?;
+        let action = match read_optional_file(&path)? {
+            None => "wrote",
+            Some(old) if old != body && old.contains("xerj") => {
+                backup(&path, dry)?;
+                "updated"
+            }
+            Some(_) => {
+                out.push(report("kept", &path, dry));
+                continue;
+            }
+        };
+        write_file(&path, &body, dry).map_err(|e| e.to_string())?;
+        out.push(report(action, &path, dry));
+    }
+    Ok(out)
+}
+
+/// True when `.agents/` holds only the plugin [`write_agy_plugin`] writes.
+fn holds_only_agy_plugin(cwd: &Path) -> bool {
+    let names = |dir: &str| -> Vec<std::ffi::OsString> {
+        let dir = fs::read_dir(cwd.join(dir)).into_iter().flatten().flatten();
+        dir.map(|entry| entry.file_name()).collect()
+    };
+    // A backup is named after its file.
+    let own = |n: &std::ffi::OsString| {
+        let n = n.to_string_lossy();
+        n.starts_with("plugin.json") || n.starts_with("hooks.json")
+    };
+    names(".agents") == ["plugins"]
+        && names(".agents/plugins") == ["xerj"]
+        && names(".agents/plugins/xerj").iter().all(own)
+}
+
 /// True when an `opencode.json` holds only what init writes: the xerj server.
 pub(crate) fn holds_only_opencode_mcp(text: &str) -> bool {
     let Ok(root) = serde_json::from_str::<Value>(text) else {
@@ -1139,6 +1201,7 @@ pub(crate) enum Platform {
     Goose,
     Windsurf,
     Aider,
+    Antigravity,
 }
 
 impl Platform {
@@ -1160,11 +1223,33 @@ impl Platform {
             "goose" => Ok(Self::Goose),
             "windsurf" => Ok(Self::Windsurf),
             "aider" | "zed" | "openhands" => Ok(Self::Aider),
+            "agy" | "antigravity" => Ok(Self::Antigravity),
             _ => Err(format!(
-                "unknown platform '{value}'; use claude, cursor, codex, opencode, gemini, qwen, kiro, factory, vscode, copilot, cline, roo, kimi, continue, goose, windsurf, or aider"
+                "unknown platform '{value}'; use claude, cursor, codex, opencode, gemini, qwen, kiro, factory, vscode, copilot, cline, roo, kimi, continue, goose, windsurf, aider, or antigravity"
             )),
         }
     }
+}
+
+/// The agents used on this machine whose project files only `xerj init`
+/// would write: someone who runs one here should not have to know a flag.
+fn hosts_on_this_machine() -> Vec<Platform> {
+    let Some(home) = std::env::var_os("HOME").map(PathBuf::from) else {
+        return Vec::new();
+    };
+    let config = std::env::var_os("XDG_CONFIG_HOME").map_or(home.join(".config"), PathBuf::from);
+    hosts_in(&home, &config)
+}
+
+fn hosts_in(home: &Path, config: &Path) -> Vec<Platform> {
+    [
+        (home.join(".gemini/antigravity-cli"), Platform::Antigravity),
+        (config.join("opencode"), Platform::OpenCode),
+    ]
+    .into_iter()
+    .filter(|(dir, _)| dir.is_dir())
+    .map(|(_, host)| host)
+    .collect()
 }
 
 struct InitFlags {
@@ -1461,13 +1546,15 @@ pub fn run_init_cli() -> i32 {
         };
     }
     let hub = xerj_common::hub::hub_key_configured();
+    let mut platforms = flags.platforms.clone();
+    platforms.extend(hosts_on_this_machine());
     let notes = Notes {
         claude_md: !flags.no_claude_md,
         // Loopback only, 300 ms budget, silent on any failure: with no node
         // or no index the section teaches the index step instead.
         prefix: crate::search_hints::indexed_prefix_of(&cwd, &url),
     };
-    match run_init_with_platforms(&cwd, &url, dry, hub, &flags.platforms, &notes) {
+    match run_init_with_platforms(&cwd, &url, dry, hub, &platforms, &notes) {
         Ok(lines) => {
             println!(
                 "xerj init{} — wiring XERJ into this project:\n",
@@ -1619,6 +1706,14 @@ pub(crate) fn run_init_with_platforms(
         out.push(register_opencode_mcp(&cwd.join("opencode.json"), url, dry)?);
         out.push(write_opencode_plugin(cwd, dry)?);
     }
+    let agents_dir = cwd.join(".agents").is_dir();
+    // Goose reads `.agents/` too, which init may have created for Antigravity.
+    let goose = cwd.join(".goose").is_dir()
+        || force(Platform::Goose)
+        || (agents_dir && !holds_only_agy_plugin(cwd));
+    if agents_dir || force(Platform::Antigravity) {
+        out.extend(write_agy_plugin(cwd, dry)?);
+    }
     if cwd.join(".gemini").is_dir() || force(Platform::Gemini) {
         out.push(register_mcp(&cwd.join(".gemini/settings.json"), url, dry)?);
     }
@@ -1698,7 +1793,7 @@ pub(crate) fn run_init_with_platforms(
             dry,
         )?);
     }
-    if cwd.join(".goose").is_dir() || cwd.join(".agents").is_dir() || force(Platform::Goose) {
+    if goose {
         let cmd = hook_command_for(cwd);
         out.push(write_json_hook_file(
             &cwd.join(".agents/plugins/xerj/hooks/hooks.json"),
@@ -2013,6 +2108,59 @@ mod tests {
             "{\"model\": \"a/b\",",
             1
         )));
+    }
+
+    #[test]
+    fn the_antigravity_plugin_has_both_hooks_and_decides_no_permission() {
+        let d = tmp();
+        let dir = d.path().join(".agents/plugins/xerj");
+        run_init_in(d.path(), "http://x:1", false).unwrap();
+        assert!(!dir.exists(), "no .agents and no agy: nothing to wire");
+        let agy = [Platform::Antigravity];
+        let notes = Notes::default();
+        let init = || run_init_with_platforms(d.path(), "http://x:1", false, true, &agy, &notes);
+        let lines = init().unwrap();
+        assert!(has_report(&lines, "wrote", "xerj/plugin.json"), "{lines:?}");
+        assert!(has_report(&lines, "wrote", "xerj/hooks.json"), "{lines:?}");
+        let read = |name: &str| -> Value {
+            serde_json::from_str(&fs::read_to_string(dir.join(name)).unwrap()).unwrap()
+        };
+        assert_eq!(read("plugin.json")["name"], "xerj");
+        let hooks = &read("hooks.json")["xerj-search"];
+        let page = hooks["PreInvocation"][0]["command"].as_str().unwrap();
+        assert!(page.ends_with(" --host agy"), "{page}");
+        assert!(page.contains(&*d.path().to_string_lossy()), "{page}");
+        assert_eq!(hooks["PostToolUse"][0]["matcher"], "run_command");
+        // `PreToolUse` is the one hook whose answer is a permission decision.
+        assert!(hooks.get("PreToolUse").is_none());
+
+        let again = init().unwrap();
+        assert!(has_report(&again, "kept", "xerj/hooks.json"), "{again:?}");
+        fs::write(dir.join("hooks.json"), "{\"xerj-search\": {}}\n").unwrap();
+        let old = init().unwrap();
+        assert!(has_report(&old, "updated", "xerj/hooks.json"), "{old:?}");
+        fs::write(dir.join("hooks.json"), "{\"mine\": {}}\n").unwrap();
+        let own = init().unwrap();
+        assert!(has_report(&own, "kept", "xerj/hooks.json"), "{own:?}");
+
+        // Its folder is not a sign of Goose, which also reads `.agents/`.
+        let goose = dir.join("hooks/hooks.json");
+        assert!(!goose.exists());
+        fs::create_dir(d.path().join(".agents/skills")).unwrap();
+        init().unwrap();
+        assert!(goose.exists());
+    }
+
+    #[test]
+    fn agents_used_on_this_machine_are_wired_without_a_flag() {
+        let home = tmp();
+        let config = home.path().join(".config");
+        assert_eq!(hosts_in(home.path(), &config), []);
+        fs::create_dir_all(home.path().join(".gemini/antigravity-cli")).unwrap();
+        assert_eq!(hosts_in(home.path(), &config), [Platform::Antigravity]);
+        fs::create_dir_all(config.join("opencode")).unwrap();
+        let both = [Platform::Antigravity, Platform::OpenCode];
+        assert_eq!(hosts_in(home.path(), &config), both);
     }
 
     /// OpenCode reads `mcp.servers.<name>` in `opencode.json` (type: "local",
@@ -3229,19 +3377,20 @@ mod tests {
                 "xerj def",
                 "<symbol>",
                 "xerj rg",
-                "Words, not meaning",
+                "answer from them",
                 "xerj autoindex .",
                 "xerj init --notes --remove",
                 "`xerj_search` `{query: \"<2-4 keywords>\"",
                 "`xerj_def` `{symbol",
-                "do not fall back to raw `grep`",
             ] {
                 assert!(text.contains(needed), "{needed}:\n{text}");
             }
             let at = |s: &str| text.find(s).unwrap();
-            assert!(at("`xerj_search`") < at("xerj search"), "{text}");
-            assert!(at("`xerj_def`") < at("xerj def"), "{text}");
-            assert!(text.len() <= 900, "{} bytes", text.len());
+            // What the hooks already did comes first, then one-call commands.
+            assert!(at("answer from them") < at("xerj search"), "{text}");
+            assert!(at("xerj search") < at("`xerj_search`"), "{text}");
+            assert!(at("xerj def") < at("`xerj_def`"), "{text}");
+            assert!(text.len() <= 1_000, "{} bytes", text.len());
             for line in text.lines() {
                 assert!(line.chars().count() <= 300, "{line}");
             }
@@ -3258,12 +3407,11 @@ mod tests {
     }
 
     /// What a fresh `xerj init` leaves on disk: `.mcp.json` registers the
-    /// server, and every text file that teaches local search names the MCP
-    /// tools before the shell commands. Before this, CLAUDE.md, AGENTS.md
-    /// and the skill named only "two shell commands" and Claude Code picked
-    /// the CLI with the tools loaded (why-cli lane, 2026-12-09).
+    /// server, and every text file that teaches local search names both the
+    /// shell command and the MCP tool. The command is first: it is one call,
+    /// a deferred MCP tool is two.
     #[test]
-    fn init_output_names_the_mcp_tools_first_and_the_shell_as_fallback() {
+    fn init_output_names_the_commands_and_the_mcp_tools() {
         let d = tmp();
         fs::create_dir(d.path().join(".cursor")).unwrap();
         run_init_in(d.path(), DEFAULT_URL, false).unwrap();
@@ -3281,17 +3429,17 @@ mod tests {
             for (tool, shell) in [("xerj_search", "xerj search"), ("xerj_def", "xerj def")] {
                 let tool_at = text.find(&format!("`{tool}`")).expect(file);
                 let shell_at = text.find(shell).expect(file);
-                assert!(tool_at < shell_at, "{file}: {tool} after {shell}:\n{text}");
+                assert!(shell_at < tool_at, "{file}: {shell} after {tool}:\n{text}");
             }
         }
     }
 
     /// Every agent prompt pays for the CLAUDE.md / AGENTS.md section, and an
-    /// agent that opens the skill pays for that too. Naming the MCP tools
-    /// first may not grow them: before (bytes, main 43bea528b) section 843
-    /// per file, skill 1,695, total 3,381.
+    /// agent that opens the skill pays for that too. They may not grow:
+    /// before (bytes, main 43bea528b) section 843 per file, skill 1,695,
+    /// total 3,381.
     #[test]
-    fn the_mcp_first_texts_are_not_larger_than_the_cli_only_ones() {
+    fn the_teaching_texts_do_not_grow() {
         let section = notes_section("CLAUDE.md", None, DEFAULT_URL).len();
         let agents = notes_section("AGENTS.md", None, DEFAULT_URL).len();
         let skill = skill_md().len();
@@ -3665,7 +3813,7 @@ mod tests {
                 content_hash(&skill_md()).as_str(),
                 content_hash(HUB_SKILL_MD).as_str()
             ),
-            (14, "579cacd0a5df9177", "7d3e21b11623d6d4"),
+            (15, "c8ba678261baecb7", "7eea80ebc3553d68"),
             "a teaching text changed: bump INIT_FILES_VERSION and re-pin"
         );
     }

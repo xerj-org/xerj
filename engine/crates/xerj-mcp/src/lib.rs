@@ -158,6 +158,7 @@ mod hub;
 mod hybrid;
 mod map;
 mod memory_prefetch;
+mod page;
 mod prefetch;
 mod profile;
 mod recipes;
@@ -166,7 +167,6 @@ mod status;
 mod token_budget;
 mod trace;
 mod vectors;
-mod windows;
 
 pub use batch_cli::run_batch_cli;
 pub use callgraph::CallgraphCliKind;

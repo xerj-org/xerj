@@ -5,7 +5,7 @@
 //   node hook.cjs --mode hint|augment|redirect|prefetch|compact|rewrite|memory[,…] --url http://127.0.0.1:9200
 //                 [--prefix P] [--mcp NAME] [--xerj-cmd CMD] [--max-redirects N]
 //                 [--cap BYTES] [--k N] [--grep compact|deny|off] [--budget CHARS]
-//                 [--prefetch-bytes N] [--prefetch-ms MS] [--shell-guard on|off]
+//                 [--prefetch-bytes N] [--prefetch-ms MS] [--code BYTES] [--shell-guard on|off]
 //                 [--memory-dir DIR] [--memory-ns NS]
 //
 // Shell guard (on unless --shell-guard off; PreToolUse Bash, any mode, no node
@@ -17,15 +17,17 @@
 // `prefetch`, `compact` and `rewrite` combine (`--mode prefetch` is what
 // `npx xerj hooks install` picks when it finds the xerj binary; round 3 of
 // the agent-vs-grep benchmark found compact added nothing on top of it):
-//   * prefetch: UserPromptSubmit runs `xerj prefetch` on the prompt: the MCP
-//     xerj_search reply (file-ranked, hybrid on a trained embedder, answer-
-//     ready lines for the first files) as a labelled block of at most
-//     --prefetch-bytes (6000) bytes; nothing when it takes over --prefetch-ms
-//     (4000) ms. In the rc.106 search review, injecting this reply before
-//     the first turn cut billed input 19-41% against grep.
+//   * prefetch: UserPromptSubmit runs `xerj prefetch` on the prompt: one page
+//     with the lines of the files that answer it, numbered and read from
+//     disk, of at most --prefetch-bytes (9700) bytes (Claude Code puts at most
+//     10,000 characters of a hook's text in the conversation); nothing when
+//     it takes over --prefetch-ms (4000) ms.
 //   * compact: PostToolUse Grep: a result over --budget chars is replaced by
 //     `xerj rg --keep-top 3` (same matches read from disk, ranked; the first
 //     three files keep every matching line) when that is >= 15% smaller.
+//     With --code BYTES (the installer passes it when the xerj binary has
+//     it) the code around the best matches is added, so no file has to be
+//     opened for it, and a result of any size is replaced.
 //   * memory: agent memory with no tool call. PostToolUse Write/Edit/MultiEdit
 //     of a file under --memory-dir (default `notes`, relative to the session
 //     folder) stores the file's text in the node's /_memory/{ns} namespace
@@ -79,7 +81,9 @@ const BINARY_MODES = ['rewrite', 'prefetch', 'compact', 'memory'];
 const PREFETCH_WATCHDOG_MS = 4500; // the modes that spawn the xerj binary
 const XERJ_RUN_MS = 3500;
 const RG_BUDGET = 8000;            // `xerj rg --budget`: matches are dropped only past this
-const PREFETCH_BYTES = 6000;       // `xerj prefetch --budget`
+const PREFETCH_BYTES = 9700;       // `xerj prefetch --budget`: Claude Code shows at most 10,000 characters
+const MEMORY_BYTES = 2500;         // of these, the most the saved notes take
+const CODE_MARK = '\nXERJ added the code around the best matches'; // evidence/around.rs
 const PREFETCH_MS = 4000;          // `xerj prefetch --timeout-ms` (cold prompts took 1-3 s, round 3)
 const KEEP_TOP = 3;                // `xerj rg --keep-top`: files that keep every matching line
 const MEMORY_DIR = 'notes';        // --memory-dir default, relative to the session folder
@@ -89,7 +93,7 @@ const STORE_MS = 3000;             // one POST /_memory/{ns}
 const NS_RE = /^[a-z0-9][a-z0-9_.-]{0,199}$/;
 
 function parseArgs(argv) {
-  const o = { mode: 'hint', url: process.env.XERJ_URL || 'http://127.0.0.1:9200', prefix: null,
+  const o = { mode: 'hint', url: process.env.XERJ_URL || 'http://127.0.0.1:9200', prefix: null, code: 0,
     mcp: null, xerjCmd: 'xerj', maxRedirects: 2, cap: 1200, k: 5, grep: 'compact', budget: 1500,
     prefetchBytes: PREFETCH_BYTES, prefetchMs: PREFETCH_MS, shellGuard: 'on', memoryDir: MEMORY_DIR, memoryNs: null };
   for (let i = 0; i < argv.length; i++) {
@@ -107,6 +111,7 @@ function parseArgs(argv) {
       case '--budget': o.budget = Number(v); i++; break;
       case '--prefetch-bytes': o.prefetchBytes = Number(v); i++; break;
       case '--prefetch-ms': o.prefetchMs = Number(v); i++; break;
+      case '--code': o.code = Number(v); i++; break;
       case '--shell-guard': o.shellGuard = v; i++; break;
       case '--memory-dir': o.memoryDir = v; i++; break;
       case '--memory-ns': o.memoryNs = v; i++; break;
@@ -125,7 +130,7 @@ function parseArgs(argv) {
   if (BINARY_MODES.some((m) => o.modes.has(m)) && (o.xerjCmd === '-' || !o.xerjCmd)) throw new Error('prefetch/compact/rewrite/memory need --xerj-cmd');
   if (typeof o.memoryDir !== 'string' || !o.memoryDir || o.memoryDir.includes('\0')) throw new Error('memory-dir');
   if (o.memoryNs !== null && (!NS_RE.test(o.memoryNs) || o.memoryNs.includes('..'))) throw new Error('memory-ns');
-  for (const n of ['maxRedirects', 'cap', 'k', 'budget', 'prefetchBytes', 'prefetchMs']) if (!Number.isInteger(o[n]) || o[n] < 0) throw new Error(n);
+  for (const n of ['maxRedirects', 'cap', 'k', 'budget', 'prefetchBytes', 'prefetchMs', 'code']) if (!Number.isInteger(o[n]) || o[n] < 0) throw new Error(n);
   return o;
 }
 
@@ -374,8 +379,12 @@ function splitTop(cmd, seps) {
 const HEAD_RE = /^\s*head(\s+(-n\s*)?-?\d+|\s+-n\d+)?\s*$/;
 const PROG_RE = /^(\s*)((?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*)(rg|grep|egrep|fgrep)(?=\s|$)([\s\S]*)$/;
 
+// The N of a plain `head` tail.
+const headLines = (tail) => Number((/\d+/.exec(tail) || ['10'])[0]);
+
 // Rewrite one `&&`/`||`/`;` segment; null when it is not a plain rg/grep.
-function rewriteSegment(seg, xerjCmd) {
+// `flags`: xerj's own, put before the caller's.
+function rewriteSegment(seg, xerjCmd, flags = '') {
   const pipes = splitTop(seg, ['||', '|']);
   if (!pipes) return null;
   if (pipes.some((p) => p.sep === '||')) return null;
@@ -383,23 +392,30 @@ function rewriteSegment(seg, xerjCmd) {
   if (!pipes.slice(1).every((p) => HEAD_RE.test(p.text))) return null; // other filters change semantics
   const m = PROG_RE.exec(head);
   if (!m) return null;
-  const [, lead, env, prog, rest] = m;
+  const [, lead, env, prog] = m;
+  let rest = m[4];
   if (/(^|\s)(--files|--json|--type-list|--pre|-f|--file|--null-data|-z|-U|--multiline|-P|--pcre2|-r\S*\s*--replace|--passthru)(\s|=|$)/.test(rest)) return null;
   const sub = prog === 'rg' ? 'rg' : 'grep';
   const extra = prog === 'egrep' ? ' -E' : prog === 'fgrep' ? ' -F' : '';
-  const out = `${lead}${env}${sq(xerjCmd)} ${sub}${extra}${rest}`;
-  return [out, ...pipes.slice(1).map((p) => p.text)].join('|');
+  let tails = pipes.slice(1).map((p) => p.text);
+  // `| head -N` limits the matching lines; as a flag it does not also cut the
+  // code printed after them.
+  if (flags && tails.length === 1) { flags += ` --lines ${headLines(tails[0])}`; rest = rest.trimEnd(); tails = []; }
+  const out = `${lead}${env}${sq(xerjCmd)} ${sub}${extra}${tails.length ? '' : flags}${rest}`;
+  return [out, ...tails].join('|');
 }
 
-function rewriteBash(cmd, xerjCmd) {
+function rewriteBash(cmd, xerjCmd, code = 0) {
   if (typeof cmd !== 'string' || !cmd.trim() || cmd.length > 4096) return null;
   if (/[`\n]|\$\(|<<|<\(|>\(/.test(cmd)) return null;
   if (cmd.includes(xerjCmd + ' rg') || cmd.includes(xerjCmd + ' grep')) return null;
   const segs = splitTop(cmd, ['&&', ';']);
   if (!segs) return null;
+  const searches = segs.filter(({ text }) => rewriteSegment(text, xerjCmd) !== null).length;
+  const flags = code && searches ? ` --code ${Math.floor(code / searches)}` : '';
   let changed = 0;
   const out = segs.map(({ text, sep }) => {
-    const r = rewriteSegment(text, xerjCmd);
+    const r = rewriteSegment(text, xerjCmd, flags);
     if (r !== null) changed++;
     return (r === null ? text : r) + sep;
   }).join('');
@@ -479,19 +495,18 @@ function isNonSearchPrompt(q) {
   return false;
 }
 
-// `xerj prefetch` prints the MCP xerj_search reply as one labelled block (or
-// nothing), already inside --budget bytes and --timeout-ms: one ranking,
-// shared with `xerj search` and the MCP tool (xerj-mcp prefetch.rs).
-async function prefetchBlock(o, cov, cwd, prompt) {
+// `xerj prefetch` prints one page (or nothing), already inside --budget bytes
+// and --timeout-ms (xerj-mcp prefetch.rs).
+async function prefetchBlock(o, cov, cwd, prompt, bytes = o.prefetchBytes) {
   const q = promptQuery(prompt);
   if (isNonSearchPrompt(q)) return null;
   if (q.split(/\s+/).filter((w) => w.length > 2).length < 2 && !identifiers(q).length) return null;
-  const args = ['prefetch', '--prefix', cov.prefix, '--url', o.url, '--budget', String(o.prefetchBytes),
+  const args = ['prefetch', '--prefix', cov.prefix, '--url', o.url, '--budget', String(bytes),
     '--timeout-ms', String(o.prefetchMs), '--', q];
   const r = await runXerj(o, args, cwd, o.prefetchMs + 700);
   if (r.code !== 0) return null;
   const text = r.out.trim();
-  if (!text || Buffer.byteLength(text) > o.prefetchBytes) return null;
+  if (!text || Buffer.byteLength(text) > bytes) return null;
   return text;
 }
 
@@ -780,17 +795,18 @@ async function captureMemory(o, base, cwd, input) {
 
 // UserPromptSubmit: `xerj prefetch --memory NS` on the prompt; null when it prints nothing.
 async function memoryBlock(o, cwd, prompt) {
+  const bytes = o.modes.has('prefetch') ? Math.min(o.prefetchBytes, MEMORY_BYTES) : o.prefetchBytes;
   if (typeof prompt !== 'string') return null;
   const dir = memoryDir(o, cwd);
   if (!fs.existsSync(dir)) return null; // nothing was ever captured from here
   const q = prompt.replace(/\s+/g, ' ').trim().slice(0, 1200);
   if (q.split(' ').filter((w) => w.length > 2).length < 2) return null;
-  const args = ['prefetch', '--memory', memoryNs(o, dir), '--url', o.url, '--budget', String(o.prefetchBytes),
+  const args = ['prefetch', '--memory', memoryNs(o, dir), '--url', o.url, '--budget', String(bytes),
     '--timeout-ms', String(o.prefetchMs), '--', q];
   const r = await runXerj(o, args, cwd, o.prefetchMs + 700);
   if (r.code !== 0) return null;
   const text = r.out.trim();
-  if (!text || Buffer.byteLength(text) > o.prefetchBytes) return null;
+  if (!text || Buffer.byteLength(text) > bytes) return null;
   return text;
 }
 
@@ -891,9 +907,10 @@ async function handle(o, ev, metrics) {
     return captureMemory(o, base, cwd, input);
   }
   if (event === 'UserPromptSubmit' && o.modes.has('memory')) {
-    // Both blocks start at once; each fails open on its own.
+    // Both blocks start at once and share the bytes; each fails open on its own.
+    const room = fs.existsSync(memoryDir(o, cwd)) ? Math.max(0, o.prefetchBytes - MEMORY_BYTES - 2) : o.prefetchBytes;
     const search = o.modes.has('prefetch')
-      ? catalog(base, cwd, o.prefix).then((cov) => (cov ? prefetchBlock(o, cov, cwd, ev.prompt) : null)).catch(() => null)
+      ? catalog(base, cwd, o.prefix).then((cov) => (cov ? prefetchBlock(o, cov, cwd, ev.prompt, room) : null)).catch(() => null)
       : Promise.resolve(null);
     const [a, b] = await Promise.all([search, memoryBlock(o, cwd, ev.prompt).catch(() => null)]);
     if (!a && !b) return 'no-memory';
@@ -978,7 +995,7 @@ async function handle(o, ev, metrics) {
 async function handleRewrite(o, ev, event, tool, input, base, cwd, metrics) {
   if (event === 'PreToolUse' && tool === 'Bash') {
     if (!o.modes.has('rewrite')) return 'unmatched';
-    const next = rewriteBash(input.command, o.xerjCmd);
+    const next = rewriteBash(input.command, o.xerjCmd, o.code);
     if (!next) return 'no-rewrite';
     const cov = await catalog(base, cwd, o.prefix);
     if (!cov) return 'not-indexed';
@@ -1003,15 +1020,19 @@ async function handleRewrite(o, ev, event, tool, input, base, cwd, metrics) {
     if (!resp || typeof resp !== 'object') return 'no-response';
     const orig = typeof resp.content === 'string' && resp.content ? resp.content
       : Array.isArray(resp.filenames) ? resp.filenames.join('\n') : '';
-    if (Buffer.byteLength(orig) <= o.budget) return 'small-enough';
+    const withCode = o.code > 0 && input.output_mode !== 'count';
+    if (!orig || (!withCode && Buffer.byteLength(orig) <= o.budget)) return 'small-enough';
     const cov = await catalog(base, cwd, o.prefix);
     if (!cov) return 'not-indexed';
     // --keep-top: the first files keep every matching line (only their
     // context and later files are trimmed), so the line that answers is not
     // hidden behind "+N more" in a long Markdown file.
-    const r = await runXerj(o, ['rg', '--budget', String(Math.max(o.budget, RG_BUDGET)), '--keep-top', String(KEEP_TOP), ...args], cwd);
-    // Replace only for a real saving (>= 15%): a near-equal swap just reorders.
-    if (r.code !== 0 || !r.out.trim() || Buffer.byteLength(r.out) > 0.85 * Buffer.byteLength(orig)) return 'not-smaller';
+    const r = await runXerj(o, ['rg', '--budget', String(Math.max(o.budget, RG_BUDGET)), '--keep-top', String(KEEP_TOP),
+      ...(withCode ? ['--code', String(o.code)] : []), ...args], cwd);
+    // Without added code, replace only for a real saving (>= 15%): a
+    // near-equal swap just reorders.
+    const saves = Buffer.byteLength(orig) > o.budget && Buffer.byteLength(r.out) <= 0.85 * Buffer.byteLength(orig);
+    if (r.code !== 0 || !r.out.trim() || !(saves || r.out.includes(CODE_MARK))) return 'not-smaller';
     const out = JSON.stringify({ hookSpecificOutput: { hookEventName: event, updatedToolOutput:
       { ...resp, mode: 'content', filenames: [], content: r.out.replace(/\n$/, ''), numLines: r.out.split('\n').length - 1 } } });
     process.stdout.write(out + '\n');

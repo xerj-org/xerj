@@ -35,9 +35,11 @@ or redirected unless you pick redirect or --grep deny.
   rewrite   PreToolUse Bash: \`rg …\`/\`grep …\` run as \`<xerj> rg …\` (updatedInput; same
             matches from disk, ranked, compact). PostToolUse Grep: a result over 1500
             bytes is replaced by the compact \`xerj rg\` rendering (updatedToolOutput).
-  prefetch  UserPromptSubmit: adds the \`xerj prefetch\` block for the prompt: the MCP
-            xerj_search reply (ranked files, answer-ready lines), <= --prefetch-bytes
-            (6000) bytes, best lines numbered; nothing after --prefetch-ms (4000).
+            A xerj with \`rg --code\` also adds the code around the best matches, to
+            results of any size.
+  prefetch  UserPromptSubmit: adds the \`xerj prefetch\` page for the prompt: the lines of
+            the files that answer it, numbered and read from disk, <= --prefetch-bytes
+            (9700) bytes; nothing after --prefetch-ms (4000).
   compact   PostToolUse Grep: a result over 1500 chars is replaced by \`xerj rg --keep-top 3\`
             (same matches; every matching line of the first three files kept) when
             that is at least 15% smaller.
@@ -140,12 +142,20 @@ function findXerj(explicit) {
   return null;
 }
 
+// Bytes of code the hook asks `xerj rg` to add; 0 when this binary cannot.
+const CODE_BYTES = 6000;
+function codeBytes(bin) {
+  const r = spawnSync(bin, ['rg', '--help'], { encoding: 'utf8', timeout: 10000 });
+  return r.status === 0 && /--code\b/.test(r.stdout || '') ? CODE_BYTES : 0;
+}
+
 function command(o, mcp) {
   const parts = [sq(o.node), sq(hookDest(o)), '--mode', o.mode, '--url', sq(o.url)];
   if (o.prefix) parts.push('--prefix', o.prefix);
   if (mcp) parts.push('--mcp', mcp);
   if (o.mode === 'redirect') parts.push('--max-redirects', String(o.maxRedirects));
   if (usesBinary(o)) parts.push('--xerj-cmd', sq(o.xerjCmd));
+  if (o.code) parts.push('--code', String(o.code));
   if (usesPrefetch(o) && o.prefetchBytes !== null) parts.push('--prefetch-bytes', String(o.prefetchBytes));
   if (usesPrefetch(o) && o.prefetchMs !== null) parts.push('--prefetch-ms', String(o.prefetchMs));
   if (!o.shellGuard) parts.push('--shell-guard', 'off');
@@ -209,6 +219,7 @@ function install(o, log) {
     const bin = findXerj(o.xerjBin);
     if (!bin) throw new Error(`--mode ${o.mode} needs the xerj binary: put it on PATH or pass --xerj-bin`);
     o.xerjCmd = path.resolve(bin);
+    if (modeHas(o, 'rewrite') || modeHas(o, 'compact')) o.code = codeBytes(o.xerjCmd);
   }
   if (o.mode === 'hint' && !o.nodeHint && o.scope === 'project') {
     const bin = findXerj(o.xerjBin);

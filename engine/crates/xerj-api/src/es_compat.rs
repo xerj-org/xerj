@@ -31,11 +31,21 @@ use crate::{
 
 fn passage_fields(hit: &xerj_query::executor::Hit) -> Option<HashMap<String, Value>> {
     let passage = hit.passage.as_ref()?;
-    let value = serde_json::to_value(passage).ok()?;
-    Some(HashMap::from([(
-        xerj_query::executor::PASSAGE_RESPONSE_FIELD.to_string(),
-        Value::Array(vec![value]),
-    )]))
+    let mut fields = HashMap::new();
+    // A hit asked only for `_passages` carries scores and no winning text.
+    if !passage.field.is_empty() {
+        fields.insert(
+            xerj_query::executor::PASSAGE_RESPONSE_FIELD.to_string(),
+            Value::Array(vec![serde_json::to_value(passage).ok()?]),
+        );
+    }
+    if !passage.scores.is_empty() {
+        fields.insert(
+            xerj_query::executor::PASSAGES_RESPONSE_FIELD.to_string(),
+            serde_json::to_value(&passage.scores).ok()?,
+        );
+    }
+    Some(fields)
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -13084,7 +13094,10 @@ fn value_bearing_field_names(body: &EsSearchBody, fields: &[String]) -> Vec<Stri
     // it made every `fields: ["_passage"]` request with `_source` includes
     // (the `xerj search` body) re-ask the engine for the whole document
     // (#2422/#2423).
-    names.retain(|name| name != xerj_query::executor::PASSAGE_RESPONSE_FIELD);
+    names.retain(|name| {
+        name != xerj_query::executor::PASSAGE_RESPONSE_FIELD
+            && name != xerj_query::executor::PASSAGES_RESPONSE_FIELD
+    });
     names
 }
 
@@ -24088,11 +24101,10 @@ async fn search_impl(
                 // under the standard ES `fields` envelope preserves the
                 // default hit wire shape and lets ES clients request it
                 // without a separate response dialect.
-                if field_specs.iter().any(|(name, _, _)| name == "_passage") {
-                    if let Some(passage) = &h.passage {
-                        if let Ok(value) = serde_json::to_value(passage) {
-                            fmap.insert("_passage".to_string(), Value::Array(vec![value]));
-                        }
+                let asks = |field: &str| field_specs.iter().any(|(name, _, _)| name == field);
+                for (name, value) in passage_fields(&h).into_iter().flatten() {
+                    if asks(&name) {
+                        fmap.insert(name, value);
                     }
                 }
                 // When the index has `_source.enabled: false`, ES 8.4+
@@ -34219,6 +34231,7 @@ mod passage_scroll_tests {
                 end_offset: 8,
                 text: "evidence".into(),
                 page: Some(u64::from(ordinal) + 1),
+                scores: Vec::new(),
             }),
         }
     }

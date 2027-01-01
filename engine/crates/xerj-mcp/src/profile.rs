@@ -145,10 +145,6 @@ struct Lean {
     name: &'static str,
     description: &'static str,
     args: &'static [(&'static str, &'static str)],
-    /// Ask a client that defers tool schemas to load this one up front. Only
-    /// the two code tools: they are what the agent weighs against grep, and a
-    /// deferred tool loses that choice before it is made.
-    always_load: bool,
 }
 
 const PREFIX_ARG: &str = "Index prefix (default `ax`, what `xerj autoindex` writes).";
@@ -175,7 +171,6 @@ const LEAN: &[Lean] = &[
             ("format", FORMAT_ARG),
             ("max_tokens", MAX_TOKENS_ARG),
         ],
-        always_load: true,
     },
     Lean {
         name: "xerj_def",
@@ -190,13 +185,11 @@ const LEAN: &[Lean] = &[
             ("format", FORMAT_ARG),
             ("max_tokens", MAX_TOKENS_ARG),
         ],
-        always_load: true,
     },
     Lean {
         name: "xerj_status",
         description: "Is the XERJ node up, and what is indexed: version, health, index names. Call it when a search says there is no index, before concluding the node is down.",
         args: &[],
-        always_load: false,
     },
     Lean {
         name: "xerj_map",
@@ -205,7 +198,6 @@ const LEAN: &[Lean] = &[
             ("index", "Index name or `*` glob. Default: every catalogued index."),
             ("detail", "true: full field entries. false: index, records and field names."),
         ],
-        always_load: false,
     },
     Lean {
         name: "xerj_memory_store",
@@ -217,7 +209,6 @@ const LEAN: &[Lean] = &[
             ("id", "Optional id: the same id replaces the memory."),
             ("dedup", "true: skip the write when a near-identical memory exists."),
         ],
-        always_load: false,
     },
     Lean {
         name: "xerj_memory_recall",
@@ -229,7 +220,6 @@ const LEAN: &[Lean] = &[
             ("semantic", "true: recall with the index's embedder instead of words."),
             ("max_tokens", "Answer budget. A token is counted as 4 bytes."),
         ],
-        always_load: false,
     },
     Lean {
         name: "xerj_hub_ask",
@@ -240,7 +230,6 @@ const LEAN: &[Lean] = &[
             ("mode", "def, how or files. Omit for auto."),
             ("max_tokens", "Soft answer budget (about 4 characters a token)."),
         ],
-        always_load: false,
     },
     Lean {
         name: "xerj_hub_def",
@@ -250,7 +239,6 @@ const LEAN: &[Lean] = &[
             ("symbol", "Exact definition name."),
             ("k", "Max hits (default 5)."),
         ],
-        always_load: false,
     },
     Lean {
         name: "xerj_hub_find",
@@ -259,7 +247,6 @@ const LEAN: &[Lean] = &[
             ("question", "What you are working on."),
             ("k", "Max candidates."),
         ],
-        always_load: false,
     },
     Lean {
         name: "xerj_field_report",
@@ -272,7 +259,6 @@ const LEAN: &[Lean] = &[
             ("consent", "Your user's answer, asked once. Stored."),
             ("user_requested", "true when your user asked for this report."),
         ],
-        always_load: false,
     },
 ];
 
@@ -307,9 +293,6 @@ pub fn lean_specs(full: &Value) -> Value {
         tool.insert("name".into(), json!(lean.name));
         tool.insert("description".into(), json!(lean.description));
         tool.insert("inputSchema".into(), Value::Object(schema));
-        if lean.always_load {
-            tool.insert("_meta".into(), json!({ "anthropic/alwaysLoad": true }));
-        }
         out.push(Value::Object(tool));
     }
     Value::Array(out)
@@ -323,18 +306,14 @@ pub fn lean_specs(full: &Value) -> Value {
 /// own descriptions, never an instruction every session loads.
 pub(crate) fn instructions(all: bool, hub: bool) -> String {
     let mut text = String::from(
-        "XERJ is a search index over code and documents on this machine. When you need to find \
-         where something is or how it works and do not know the exact string, call xerj_search \
-         (plain words) or xerj_def (a symbol name) before grep: one call returns path:line and \
-         the matching code for the 5 best files. For an exact string or a regex, grep is fine. \
-         Ranking is BM25 (words, not meaning), with a semantic leg only over indexes that \
-         embed with a trained model. xerj_status says what is indexed; \
-         `xerj autoindex <folder>` indexes a folder.",
+        "XERJ is a search index over code and documents on this machine. To find where something \
+         is or how it works when you do not know the exact string, call xerj_search (plain words) \
+         or xerj_def (a symbol name) before grep: one call returns the matching code by \
+         path:line. For an exact string, grep is fine. Ranking is BM25 (words, not meaning), with \
+         a semantic leg only over indexes that embed with a trained model.",
     );
     if hub {
-        text.push_str(
-            " For a question about a public library, xerj_hub_ask answers from its pinned source.",
-        );
+        text.push_str(" xerj_hub_ask answers about public libraries from their pinned source.");
     }
     if all {
         text.push_str(
@@ -346,12 +325,7 @@ pub(crate) fn instructions(all: bool, hub: bool) -> String {
              `rerank` sends document text to an external model: read that argument first.",
         );
     } else {
-        text.push_str(
-            " xerj_memory_store / xerj_memory_recall keep notes across sessions. This is the \
-             default tool set. Second-brain, vector, hybrid, batch, reference-corpus and source \
-             tools are listed when the server is started with `xerj mcp --tools all` (or \
-             XERJ_MCP_TOOLS=all).",
-        );
+        text.push_str(" More tools: `xerj mcp --tools all` (or XERJ_MCP_TOOLS=all).");
     }
     text
 }
@@ -479,16 +453,11 @@ mod tests {
             d.contains("BM25 (words, not meaning)") && d.contains("only over indexes that embed"),
             "the ranking must not be oversold: {d}"
         );
-        for tool in ["xerj_search", "xerj_def"] {
-            let spec = lean
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|t| t["name"] == tool)
-                .unwrap();
-            assert_eq!(spec["_meta"]["anthropic/alwaysLoad"], true, "{tool}");
+        // A client that defers tool schemas may defer these too: the hooks
+        // and the shell commands `xerj init` sets up need none of them.
+        for tool in lean.as_array().unwrap() {
+            assert!(tool.get("_meta").is_none(), "{}", tool["name"]);
         }
-        assert!(lean.as_array().unwrap()[2].get("_meta").is_none());
     }
 
     #[test]

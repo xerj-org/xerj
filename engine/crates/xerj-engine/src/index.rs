@@ -26,8 +26,9 @@ use xerj_query::ast::{
     ScoreMode, SearchRequest, SourceFilter, TrackTotalHits, WeightedQuery,
 };
 use xerj_query::executor::{
-    strip_internal_passage_metadata, Hit, PassageMatch, PayloadSavings, SavingsMethod,
-    SearchResult, TotalHits, TotalHitsRelation, PASSAGE_METADATA_PREFIX, PASSAGE_RESPONSE_FIELD,
+    strip_internal_passage_metadata, Hit, PassageMatch, PassageScore, PayloadSavings,
+    SavingsMethod, SearchResult, TotalHits, TotalHitsRelation, PASSAGES_RESPONSE_FIELD,
+    PASSAGE_METADATA_PREFIX, PASSAGE_RESPONSE_FIELD,
 };
 use xerj_storage::index_store::{IndexStore, IndexStoreConfig};
 use xerj_storage::segment::SectionType;
@@ -25495,10 +25496,7 @@ impl Index {
             (source_filter_hides(&request.source, &companion_omit)
                 && !companion_omit.is_empty()
                 && request.aggs.is_none()
-                && request
-                    .fields
-                    .iter()
-                    .all(|field| field == PASSAGE_RESPONSE_FIELD)
+                && request.fields.iter().all(|field| is_passage_field(field))
                 && request.script_fields.is_none()
                 && request.sort.is_empty()
                 && request.collapse.is_none()
@@ -26294,12 +26292,13 @@ impl Index {
         // signature would touch the plain-knn call sites for a post-pass
         // those queries do not use. The plan is set only when this request
         // actually asks to highlight a `semantic_text` field.
-        let highlight_plan = if request.highlight.is_some() {
+        let scores_passages = passages_requested(request);
+        let highlight_plan = if request.highlight.is_some() || scores_passages {
             let schema = self.schema.read().await;
             let resolved = resolve_field_alias(&schema.schema, field);
             let fields = collect_semantic_highlight_fields(&schema.schema, field, &resolved);
             drop(schema);
-            request.highlight.as_ref().and_then(|hl| {
+            let highlight = request.highlight.as_ref().and_then(|hl| {
                 semantic_highlight_plan(
                     hl,
                     fields,
@@ -26308,6 +26307,16 @@ impl Index {
                     similarity.clone(),
                     lexical_embedder,
                 )
+            });
+            // `_passages` scores with the same vectors, highlight or not.
+            highlight.or_else(|| {
+                scores_passages.then(|| SemanticHighlightPlan {
+                    query_vec: query_vec.clone(),
+                    dims,
+                    similarity: similarity.clone(),
+                    fields: Vec::new(),
+                    lexical: lexical_embedder,
+                })
             })
         } else {
             None
@@ -57117,6 +57126,86 @@ fn passage_requested(request: &SearchRequest) -> bool {
         .any(|field| field == PASSAGE_RESPONSE_FIELD)
 }
 
+fn passages_requested(request: &SearchRequest) -> bool {
+    request
+        .fields
+        .iter()
+        .any(|field| field == PASSAGES_RESPONSE_FIELD)
+}
+
+fn is_passage_field(field: &str) -> bool {
+    field == PASSAGE_RESPONSE_FIELD || field == PASSAGES_RESPONSE_FIELD
+}
+
+/// Score and lines of every ingest-time passage of a semantic hit
+/// (`fields: ["_passages"]`). A hit whose text was short enough to stay one
+/// passage has no per-passage vectors: its one entry carries the hit's score.
+fn passage_scores_from_source(
+    source: &Value,
+    vector_field: &str,
+    hit_score: f32,
+    plan: &SemanticHighlightPlan,
+) -> Vec<PassageScore> {
+    let Some(metadata) = source
+        .get(passage_metadata_field(vector_field))
+        .and_then(Value::as_object)
+    else {
+        return Vec::new();
+    };
+    let (Some(field), Some(chunks)) = (
+        metadata.get("field").and_then(Value::as_str),
+        metadata.get("chunks").and_then(Value::as_array),
+    ) else {
+        return Vec::new();
+    };
+    let Some(text_value) = get_field_value(source, field) else {
+        return Vec::new();
+    };
+    let Some(text) = text_value.as_str() else {
+        return Vec::new();
+    };
+    let stored = if plan.lexical {
+        Vec::new()
+    } else {
+        stored_chunk_vectors(source, vector_field)
+    };
+    // Offsets ascend by start, so one pass over the text counts the lines.
+    let (mut at, mut line) = (0usize, 0u32);
+    let mut out = Vec::with_capacity(chunks.len());
+    for (ordinal, pair) in chunks.iter().enumerate() {
+        let bound = |i: usize| {
+            pair.get(i)
+                .and_then(Value::as_u64)
+                .and_then(|v| usize::try_from(v).ok())
+        };
+        let (Some(start), Some(end)) = (bound(0), bound(1)) else {
+            return Vec::new();
+        };
+        let Some(passage) = text.get(start..end).filter(|_| start >= at) else {
+            return Vec::new();
+        };
+        line += memchr::memchr_iter(b'\n', text[at..start].as_bytes()).count() as u32;
+        at = start;
+        let score = if chunks.len() == 1 {
+            hit_score
+        } else {
+            let score = chunk_score(plan, passage, ordinal as u32, &stored);
+            if !score.is_finite() {
+                continue;
+            }
+            score
+        };
+        let inside = passage.trim_end_matches('\n').as_bytes();
+        out.push(PassageScore {
+            ordinal: ordinal as u32,
+            score,
+            start_line: line,
+            end_line: line + memchr::memchr_iter(b'\n', inside).count() as u32,
+        });
+    }
+    out
+}
+
 fn passage_match_from_source(
     source: &Value,
     vector_field: &str,
@@ -57155,6 +57244,7 @@ fn passage_match_from_source(
         end_offset: end_usize as u64,
         text: text[start_usize..end_usize].to_string(),
         page,
+        scores: Vec::new(),
     })
 }
 
@@ -57686,6 +57776,7 @@ fn apply_lexical_passages(hits: Vec<Hit>, query: &QueryNode) -> Vec<Hit> {
                                 end_offset: end as u64,
                                 text: text[start..end].to_string(),
                                 page: None,
+                                scores: Vec::new(),
                             },
                         ));
                     }
@@ -57906,6 +57997,30 @@ fn knn_result_from_ranked(
         Vec::new()
     };
     passages.resize_with(page.len(), || None);
+    if let Some(plan) = semantic_plan
+        .as_ref()
+        .filter(|_| passages_requested(request))
+    {
+        use rayon::prelude::*;
+        passages.par_iter_mut().zip(page.par_iter()).for_each(
+            |(slot, (_, score, source, ordinal))| {
+                let scores = passage_scores_from_source(source, vector_field, *score, plan);
+                if scores.is_empty() {
+                    return;
+                }
+                slot.get_or_insert_with(|| PassageMatch {
+                    field: String::new(),
+                    ordinal: ordinal.unwrap_or(0),
+                    start_offset: 0,
+                    end_offset: 0,
+                    text: String::new(),
+                    page: None,
+                    scores: Vec::new(),
+                })
+                .scores = scores;
+            },
+        );
+    }
     let hits: Vec<Hit> = page
         .into_iter()
         .zip(passages)
@@ -81878,6 +81993,7 @@ mod lexical_passage_tests {
             end_offset: 20,
             text: "from-chunks".into(),
             page: None,
+            scores: Vec::new(),
         };
         let hit = Hit {
             id: "doc-1".into(),

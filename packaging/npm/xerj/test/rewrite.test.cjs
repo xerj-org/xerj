@@ -19,6 +19,10 @@ test('rewrite: plain rg/grep, chains and head pipes', () => {
   assert.equal(H.rewriteBash("rg -n 'a|b' src 2>/dev/null | head", X), `${X} rg -n 'a|b' src 2>/dev/null | head`);
   // A quoted `|` or `&&` is part of the pattern, not a pipe.
   assert.equal(H.rewriteBash('rg "x && y | z" src', X), `${X} rg "x && y | z" src`);
+  // With --code: xerj's flags come first, `| head -N` becomes --lines N and
+  // the bytes are divided over the searches of one command.
+  assert.equal(H.rewriteBash('grep -rn foo . | head -20', X, 6000), `${X} grep --code 6000 --lines 20 -rn foo .`);
+  assert.equal(H.rewriteBash('cd a && rg x; rg y | head', X, 6000), `cd a && ${X} rg --code 3000 x; ${X} rg --code 3000 --lines 10 y`);
 });
 
 test('rewrite: leaves everything else alone', () => {
@@ -63,7 +67,9 @@ function fakeXerj(dir) {
 case "$1" in
   find) echo "src/a.rs:12 [function needle_fn]  fn needle_fn() {}"; echo "docs/x.md:3  needle docs"; echo "-- 2 hits (lexical index). More: ..."; exit 0;;
   def) echo "src/a.rs:12 function fn needle_fn() {}"; echo "-- 1 definition(s)"; exit 0;;
-  rg) shift; echo "$@" > "$(dirname "$0")/rg.args"; echo "src/a.rs"; echo " 12: fn needle_fn() {}"; exit 0;;
+  rg) shift; echo "$@" > "$(dirname "$0")/rg.args"; echo "src/a.rs"; echo " 12: fn needle_fn() {}"
+    if [ -n "$FAKE_RG_CODE" ]; then printf '\\nXERJ added the code around the best matches, read from the files:\\n'; fi
+    exit 0;;
   prefetch) shift; echo "$@" > "$(dirname "$0")/prefetch.args"
     if [ -n "$FAKE_PREFETCH_SLEEP" ]; then sleep "$FAKE_PREFETCH_SLEEP"; fi
     printf 'XERJ index search for this request (index prefix ax, hybrid). Verify with Read before citing.\n\nsrc/a.rs  (function needle_fn)\n  12: fn needle_fn() {}\n  13:     call_it();\n'; exit 0;;
@@ -133,7 +139,7 @@ test('prefetch injects the `xerj prefetch` block with its byte and time budgets'
   assert.match(ctx, /Verify with Read/);
   assert.match(ctx, /12: fn needle_fn\(\) \{\}/);
   const argv = fs.readFileSync(path.join(path.dirname(bin), 'prefetch.args'), 'utf8').trim();
-  assert.equal(argv, `--prefix ax --url ${node.url} --budget 6000 --timeout-ms 4000 -- where is needle_fn defined and what calls it?`);
+  assert.equal(argv, `--prefix ax --url ${node.url} --budget 9700 --timeout-ms 4000 -- where is needle_fn defined and what calls it?`);
   await runHook(['--mode', 'prefetch', '--url', node.url, '--xerj-cmd', bin, '--prefetch-bytes', '4000', '--prefetch-ms', '1500'], ev, env);
   assert.match(fs.readFileSync(path.join(path.dirname(bin), 'prefetch.args'), 'utf8'), /--budget 4000 --timeout-ms 1500 /);
   // A block over the byte budget is dropped, not cut.
@@ -159,4 +165,19 @@ test('compact mode compacts Grep with --keep-top and leaves Bash alone', async (
   const c = await runHook(['--mode', 'prefetch,compact', '--url', node.url, '--xerj-cmd', bin], post, env);
   assert.equal(c.json.hookSpecificOutput.updatedToolOutput.content, 'src/a.rs\n 12: fn needle_fn() {}');
   assert.match(fs.readFileSync(path.join(path.dirname(bin), 'rg.args'), 'utf8'), /^--budget 8000 --keep-top 3 -e needle_fn/);
+});
+
+test('--code: a result of any size is replaced when code was added, a count never is', async (t) => {
+  const { root, bin, node, env } = await setup(t);
+  const args = ['--mode', 'compact', '--code', '6000', '--url', node.url, '--xerj-cmd', bin];
+  const post = { hook_event_name: 'PostToolUse', session_id: 's', cwd: root, tool_name: 'Grep',
+    tool_input: { pattern: 'needle_fn', output_mode: 'content' },
+    tool_response: { mode: 'content', numFiles: 0, filenames: [], content: 'src/a.rs:12:fn needle_fn() {}', numLines: 1 } };
+  // This stand-in adds nothing, so the small result stays as it is.
+  assert.equal((await runHook(args, post, env)).out, '');
+  assert.match(fs.readFileSync(path.join(path.dirname(bin), 'rg.args'), 'utf8'), /^--budget 8000 --keep-top 3 --code 6000 -e needle_fn/);
+  const added = await runHook(args, post, { ...env, FAKE_RG_CODE: '1' });
+  assert.match(added.json.hookSpecificOutput.updatedToolOutput.content, /XERJ added the code around the best matches/);
+  const count = { ...post, tool_input: { pattern: 'needle_fn', output_mode: 'count' } };
+  assert.equal((await runHook(args, count, { ...env, FAKE_RG_CODE: '1' })).out, '');
 });

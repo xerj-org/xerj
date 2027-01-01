@@ -2202,14 +2202,9 @@ pub fn extract_value(lang: &str, decl: &str) -> Option<String> {
     }
 }
 
-/// Every definition in one file, as [`DefRecord`]s for the hub pack's defs index.
-///
-/// `file_rel` is the path relative to the corpus root (forward slashes), `lang`
-/// is a registry language name (`registry()`), `text` is the file's decoded
-/// contents. Unknown languages yield no records. The declaration text is capped
-/// at 400 chars; constants and macros carry their value ([`extract_value`]).
-pub fn definitions(file_rel: &str, lang: &str, text: &str) -> Vec<xerj_common::hub::DefRecord> {
-    let symbols = if let Some(line) = LINE_LANGS.iter().find(|l| l.name == lang) {
+/// The declarations of `text`. Unknown languages yield none.
+fn symbols_of(lang: &str, text: &str) -> Vec<Symbol> {
+    if let Some(line) = LINE_LANGS.iter().find(|l| l.name == lang) {
         line_symbols(line, text)
     } else if is_component_ext(lang) {
         let (script, grammar) = component_script_for_ext(lang, text);
@@ -2221,9 +2216,30 @@ pub fn definitions(file_rel: &str, lang: &str, text: &str) -> Vec<xerj_common::h
     } else if let Some(def) = registry().iter().find(|d| d.name == lang) {
         parse_symbols(def, text).unwrap_or_default()
     } else {
+        Vec::new()
+    }
+}
+
+/// Every declaration of `text`, a file at `path`, as `(name, kind, first
+/// line, last line)`, 1-based. An unknown language yields none.
+pub fn symbol_spans(path: &Path, text: &str) -> Vec<(String, String, usize, usize)> {
+    let Some(lang) = language_for_path(path, text) else {
         return Vec::new();
     };
-    symbols
+    symbols_of(lang, text)
+        .into_iter()
+        .map(|s| (s.name, s.kind, s.line, s.end_line))
+        .collect()
+}
+
+/// Every definition in one file, as [`DefRecord`]s for the hub pack's defs index.
+///
+/// `file_rel` is the path relative to the corpus root (forward slashes), `lang`
+/// is a registry language name (`registry()`), `text` is the file's decoded
+/// contents. Unknown languages yield no records. The declaration text is capped
+/// at 400 chars; constants and macros carry their value ([`extract_value`]).
+pub fn definitions(file_rel: &str, lang: &str, text: &str) -> Vec<xerj_common::hub::DefRecord> {
+    symbols_of(lang, text)
         .into_iter()
         .map(|s| {
             let decl: String = if s.code.chars().count() > 400 {

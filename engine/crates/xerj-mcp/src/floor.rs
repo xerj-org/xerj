@@ -730,28 +730,8 @@ pub(crate) fn spawn(
         if t.terms.is_empty() {
             return None;
         }
-        let mut roots_span = crate::trace::span("literal-roots");
-        let mut dirs: Vec<String> = match cached_roots(&url, &prefix) {
-            Some(d) => {
-                roots_span.note("cache");
-                d
-            }
-            None => {
-                roots_span.note("catalog");
-                let roots = xerj_autoindex::staleness::fetch_folder_roots(
-                    &url,
-                    api_key.as_deref(),
-                    &prefix,
-                )?;
-                let d: Vec<String> = roots
-                    .into_values()
-                    .map(|r| r.trim().to_string())
-                    .filter(|r| std::path::Path::new(r).is_dir())
-                    .collect();
-                store_roots(&url, &prefix, &d);
-                d
-            }
-        };
+        let roots_span = crate::trace::span("literal-roots");
+        let mut dirs = folder_roots(&url, api_key.as_deref(), &prefix)?;
         dirs.sort();
         dirs.dedup();
         // A root inside another root is walked once, by its parent.
@@ -812,6 +792,21 @@ pub(crate) fn shared() -> Option<Pending> {
     SHARED.try_with(Pending::clone).ok()
 }
 
+/// The folders `prefix` was indexed from, those on this machine: remembered
+/// for [`ROOTS_TTL_S`] seconds, else read from the catalog. Blocking.
+pub(crate) fn folder_roots(url: &str, api_key: Option<&str>, prefix: &str) -> Option<Vec<String>> {
+    if let Some(known) = cached_roots(url, prefix) {
+        return Some(known);
+    }
+    let dirs: Vec<String> = xerj_autoindex::staleness::fetch_folder_roots(url, api_key, prefix)?
+        .into_values()
+        .map(|r| r.trim().to_string())
+        .filter(|r| std::path::Path::new(r).is_dir())
+        .collect();
+    store_roots(url, prefix, &dirs);
+    (!dirs.is_empty()).then_some(dirs)
+}
+
 /// How long a cached folder-root list is trusted (seconds).
 const ROOTS_TTL_S: u64 = 600;
 
@@ -847,7 +842,7 @@ fn roots_cache_path(url: &str, prefix: &str) -> Option<std::path::PathBuf> {
 /// [`ROOTS_TTL_S`] seconds, when every one still exists. A prefetch on a
 /// loaded node then starts its walk at once instead of waiting on a catalog
 /// search that can take longer than the prefetch's whole time budget.
-pub(crate) fn cached_roots(url: &str, prefix: &str) -> Option<Vec<String>> {
+fn cached_roots(url: &str, prefix: &str) -> Option<Vec<String>> {
     let path = roots_cache_path(url, prefix)?;
     let age = std::fs::metadata(&path)
         .ok()?

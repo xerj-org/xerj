@@ -120,6 +120,15 @@ pub struct Spec {
     pub url: Option<String>,
     /// `xerj refs`: list definition-shaped lines apart.
     pub refs_mode: bool,
+    /// `--code N`: add the code around the best matches, at most N bytes
+    /// ([`crate::evidence::around`]). Not given: [`run_cli`] decides.
+    pub code: Option<usize>,
+    /// `--lines N`: print at most N matching lines, the best files first.
+    pub most_lines: Option<usize>,
+    /// `--question TEXT`: what the user asked; it ranks that code.
+    pub question: Option<String>,
+    /// `--session ID`: the hook session whose last question that is.
+    pub session: Option<String>,
 }
 
 #[derive(Debug)]
@@ -154,6 +163,12 @@ XERJ FLAGS:
     --keep-top N   the first N ranked files show every matching line (not
                    capped; context lines and later files are what gets trimmed)
     --no-index     do not ask a running node for file order
+    --code N       after the matches, the code around the best of them (whole
+                   functions, numbered) and the definitions it uses, at most N
+                   bytes (default 6000 when the output is not a terminal, so
+                   that an agent need not open the files; 0 = none; also with -l)
+    --question S   what that code is wanted for: it is ranked by these words
+    --lines N      print at most N matching lines (what `| head -N` is for)
 ";
 
 fn is_rg_value_short(c: char) -> bool {
@@ -398,6 +413,10 @@ pub fn parse_args(flavor: Flavor, args: &[String]) -> Parsed {
             (_, "--no-index") => s.no_index = true,
             (_, "--prefix") => s.prefix = val!(),
             (_, "--url") => s.url = val!(),
+            (_, "--code") => s.code = Some(num!("--code")),
+            (_, "--lines") => s.most_lines = Some(num!("--lines")),
+            (_, "--question") => s.question = val!(),
+            (_, "--session") => s.session = val!(),
             _ => {
                 let _ = both;
                 return Parsed::Fallback(format!("{} flag {a} is not implemented", flavor.name()));
@@ -1491,7 +1510,11 @@ fn render_budgeted(
     });
     let mut binary_files = 0usize;
     let mut text_files = 0usize;
+    let mut lines_left = s.most_lines.unwrap_or(usize::MAX);
     'files: for h in hits {
+        if lines_left == 0 {
+            break;
+        }
         if h.binary && h.lines.is_empty() {
             binary_files += 1;
             continue;
@@ -1508,7 +1531,7 @@ fn render_budgeted(
         // more alternatives, not test code), ties in file order.
         let mut idx: Vec<usize> = (0..h.lines.len()).collect();
         idx.sort_by_key(|&i| (-sc.line_score(h, h.lines[i].0, &h.lines[i].1), i));
-        let take = if keep_all { usize::MAX } else { per_file };
+        let take = if keep_all { usize::MAX } else { per_file }.min(lines_left);
         let mut chosen: Vec<usize> = idx.into_iter().take(take).collect();
         chosen.sort_unstable();
         let body = |with_context: bool| -> Vec<String> {
@@ -1556,6 +1579,7 @@ fn render_budgeted(
             out.push_str(&block);
             shown_matches += chosen.len();
         }
+        lines_left = lines_left.saturating_sub(chosen.len());
         shown_files += 1;
     }
     if binary_files > 0 {
@@ -1647,121 +1671,143 @@ pub fn pattern_words(patterns: &[String]) -> Vec<String> {
     out
 }
 
-/// Ask a loopback node for its BM25 order of the files that hold the words.
-/// Any failure, slowness or ambiguity returns an empty map.
-fn index_order(s: &Spec, roots: &[String]) -> HashMap<String, usize> {
-    let mut order = HashMap::new();
-    if s.no_index || std::env::var("XERJ_RG_NO_INDEX").is_ok_and(|v| !v.is_empty() && v != "0") {
-        return order;
-    }
-    let words = pattern_words(&s.patterns);
-    if words.is_empty() {
-        return order;
-    }
-    let url = s
-        .url
-        .clone()
-        .or_else(|| std::env::var("XERJ_URL").ok().filter(|u| !u.is_empty()))
-        .unwrap_or_else(|| "http://127.0.0.1:9200".to_string());
-    if !xerj_common::localauth::url_is_loopback(&url) {
-        return order;
-    }
-    let Ok(client) = reqwest::blocking::Client::builder()
-        .timeout(std::time::Duration::from_millis(350))
-        .connect_timeout(std::time::Duration::from_millis(80))
-        .no_proxy()
-        .build()
-    else {
-        return order;
-    };
-    let key = std::env::var("XERJ_API_KEY").ok().filter(|k| !k.is_empty());
-    let post = |path: &str, body: serde_json::Value| -> Option<serde_json::Value> {
-        let mut rb = client
-            .post(format!("{}{}", url.trim_end_matches('/'), path))
-            .json(&body);
-        if let Some(k) = &key {
-            rb = rb.header("authorization", format!("ApiKey {k}"));
-        }
-        let r = rb.send().ok()?;
-        if !r.status().is_success() {
+/// The loopback node that indexed the folder of a search.
+struct Node {
+    client: reqwest::blocking::Client,
+    url: String,
+    key: Option<String>,
+    prefix: String,
+    /// The indexed folder.
+    root: PathBuf,
+    cwd: PathBuf,
+}
+
+impl Node {
+    /// The node of `s`, when it has the folder that holds `roots`. Any
+    /// failure, slowness or ambiguity is `None`.
+    fn find(s: &Spec, roots: &[String]) -> Option<Node> {
+        if s.no_index || std::env::var("XERJ_RG_NO_INDEX").is_ok_and(|v| !v.is_empty() && v != "0")
+        {
             return None;
         }
-        r.json().ok()
-    };
-    let cwd = std::env::current_dir()
-        .ok()
-        .and_then(|c| c.canonicalize().ok());
-    let Some(cwd) = cwd else { return order };
-    // Which prefix's root covers the search? Longest covering root wins.
-    let cat = post(
-        "/autoindex-catalog/_search",
-        serde_json::json!({"size": 200, "query": {"term": {"doc_kind": "run"}}, "_source": ["prefix", "root"]}),
-    );
-    let Some(cat) = cat else { return order };
-    let first_root = roots
-        .first()
-        .map(|r| cwd.join(r))
-        .and_then(|p| p.canonicalize().ok())
-        .unwrap_or_else(|| cwd.clone());
-    let mut best: Option<(String, PathBuf)> = None;
-    for h in cat
+        let url = s
+            .url
+            .clone()
+            .or_else(|| std::env::var("XERJ_URL").ok().filter(|u| !u.is_empty()))
+            .unwrap_or_else(|| "http://127.0.0.1:9200".to_string());
+        if !xerj_common::localauth::url_is_loopback(&url) {
+            return None;
+        }
+        let client = reqwest::blocking::Client::builder()
+            .timeout(std::time::Duration::from_millis(350))
+            .connect_timeout(std::time::Duration::from_millis(80))
+            .no_proxy()
+            .build()
+            .ok()?;
+        let mut node = Node {
+            client,
+            url: url.trim_end_matches('/').to_string(),
+            key: std::env::var("XERJ_API_KEY").ok().filter(|k| !k.is_empty()),
+            prefix: String::new(),
+            root: PathBuf::new(),
+            cwd: std::env::current_dir().ok()?.canonicalize().ok()?,
+        };
+        // Which prefix's root covers the search? Longest covering root wins.
+        let catalog = node.post(
+            "/autoindex-catalog/_search",
+            serde_json::json!({"size": 200, "query": {"term": {"doc_kind": "run"}}, "_source": ["prefix", "root"]}),
+        )?;
+        let first_root = roots
+            .first()
+            .map(|r| node.cwd.join(r))
+            .and_then(|p| p.canonicalize().ok())
+            .unwrap_or_else(|| node.cwd.clone());
+        let mut best: Option<(String, PathBuf)> = None;
+        for h in hits_of(&catalog) {
+            let (Some(prefix), Some(root)) = (
+                h.pointer("/_source/prefix").and_then(|v| v.as_str()),
+                h.pointer("/_source/root").and_then(|v| v.as_str()),
+            ) else {
+                continue;
+            };
+            if s.prefix.as_deref().is_some_and(|p| p != prefix) {
+                continue;
+            }
+            let root = PathBuf::from(root);
+            if first_root.starts_with(&root)
+                && best
+                    .as_ref()
+                    .is_none_or(|(_, r)| root.as_os_str().len() > r.as_os_str().len())
+            {
+                best = Some((prefix.to_string(), root));
+            }
+        }
+        (node.prefix, node.root) = best?;
+        Some(node)
+    }
+
+    fn post(&self, path: &str, body: serde_json::Value) -> Option<serde_json::Value> {
+        let mut request = self.client.post(format!("{}{path}", self.url)).json(&body);
+        if let Some(k) = &self.key {
+            request = request.header("authorization", format!("ApiKey {k}"));
+        }
+        let response = request.send().ok()?;
+        response
+            .status()
+            .is_success()
+            .then(|| response.json().ok())?
+    }
+
+    /// An indexed path as rg prints it from here.
+    fn shown(&self, ax_path: &str) -> String {
+        let abs = self.root.join(ax_path);
+        abs.strip_prefix(&self.cwd)
+            .unwrap_or(&abs)
+            .to_string_lossy()
+            .to_string()
+    }
+
+    /// The node's BM25 order of the files that hold the words.
+    fn order(&self, words: &[String]) -> HashMap<String, usize> {
+        let mut order = HashMap::new();
+        if words.is_empty() {
+            return order;
+        }
+        let found = self.post(
+            &format!("/{}-*/_search", self.prefix),
+            serde_json::json!({
+                "size": 50,
+                "query": {"simple_query_string": {"query": words.join(" "), "default_operator": "or"}},
+                "_source": ["ax_path"]
+            }),
+        );
+        let found = found.unwrap_or_default();
+        let paths = hits_of(&found).filter_map(|h| h.pointer("/_source/ax_path")?.as_str());
+        for (rank, ax) in paths.enumerate() {
+            let shown = self.shown(ax);
+            for key in [shown.clone(), format!("./{shown}")] {
+                order.entry(key).or_insert(rank);
+            }
+        }
+        order
+    }
+
+    /// Where the index says `names` are defined.
+    fn definitions(&self, names: &[String]) -> HashMap<String, Vec<crate::evidence::names::Def>> {
+        let found = self.post(
+            &format!("/{}-*/_search", self.prefix),
+            crate::evidence::names::query(names),
+        );
+        crate::evidence::names::defs_of(&found.unwrap_or_default(), |p| self.shown(p))
+    }
+}
+
+fn hits_of(response: &serde_json::Value) -> impl Iterator<Item = &serde_json::Value> {
+    response
         .pointer("/hits/hits")
         .and_then(|v| v.as_array())
         .into_iter()
         .flatten()
-    {
-        let (Some(prefix), Some(root)) = (
-            h.pointer("/_source/prefix").and_then(|v| v.as_str()),
-            h.pointer("/_source/root").and_then(|v| v.as_str()),
-        ) else {
-            continue;
-        };
-        if s.prefix.as_deref().is_some_and(|p| p != prefix) {
-            continue;
-        }
-        let root = PathBuf::from(root);
-        if first_root.starts_with(&root)
-            && best
-                .as_ref()
-                .is_none_or(|(_, r)| root.as_os_str().len() > r.as_os_str().len())
-        {
-            best = Some((prefix.to_string(), root));
-        }
-    }
-    let Some((prefix, root)) = best else {
-        return order;
-    };
-    let resp = post(
-        &format!("/{prefix}-*/_search"),
-        serde_json::json!({
-            "size": 50,
-            "query": {"simple_query_string": {"query": words.join(" "), "default_operator": "or"}},
-            "_source": ["ax_path"]
-        }),
-    );
-    let Some(resp) = resp else { return order };
-    let mut rank = 0usize;
-    for h in resp
-        .pointer("/hits/hits")
-        .and_then(|v| v.as_array())
-        .into_iter()
-        .flatten()
-    {
-        let Some(ax) = h.pointer("/_source/ax_path").and_then(|v| v.as_str()) else {
-            continue;
-        };
-        let abs = root.join(ax);
-        // Display paths are relative to cwd, as rg prints them.
-        let shown = abs
-            .strip_prefix(&cwd)
-            .map(|p| p.to_string_lossy().to_string())
-            .unwrap_or_else(|_| abs.to_string_lossy().to_string());
-        for key in [shown.clone(), format!("./{shown}")] {
-            order.entry(key).or_insert(rank);
-        }
-        rank += 1;
-    }
-    order
 }
 
 // ---------------------------------------------------------------------------
@@ -1835,7 +1881,15 @@ fn run_fallback(flavor: Flavor, args: &[String], why: &str) -> i32 {
         }
         if matches!(
             a.as_str(),
-            "--budget" | "--per-file" | "--keep-top" | "--prefix" | "--url"
+            "--budget"
+                | "--per-file"
+                | "--keep-top"
+                | "--prefix"
+                | "--url"
+                | "--code"
+                | "--lines"
+                | "--question"
+                | "--session"
         ) {
             skip = true;
             continue;
@@ -1860,9 +1914,18 @@ fn run_fallback(flavor: Flavor, args: &[String], why: &str) -> i32 {
 
 /// Run one invocation and return (text, exit) without printing; `None`
 /// means the caller must fall back to the real tool.
-pub fn run_to_string(flavor: Flavor, args: &[String]) -> Result<Rendered, String> {
+///
+/// `code`: what `--code` is when it is not given and the output is lines to
+/// read, not a list, a count or a script's input.
+pub fn run_to_string(flavor: Flavor, args: &[String], code: usize) -> Result<Rendered, String> {
     let spec = match parse_args(flavor, args) {
-        Parsed::Spec(s) => s,
+        Parsed::Spec(mut s) => {
+            let lines = !(s.files_with_matches || s.only_matching || s.raw || s.budget == 0);
+            if lines {
+                s.code.get_or_insert(code);
+            }
+            s
+        }
         Parsed::Help => {
             return Ok(Rendered {
                 text: USAGE.to_string(),
@@ -1875,19 +1938,21 @@ pub fn run_to_string(flavor: Flavor, args: &[String]) -> Result<Rendered, String
 }
 
 pub fn run_spec(flavor: Flavor, spec: &Spec, args: &[String]) -> Result<Rendered, String> {
+    let started = std::time::Instant::now();
     let roots = spec.paths.clone();
     let want_index = !spec.raw && !spec.quiet;
     let s2 = spec.clone();
-    let order_job = move || {
-        if want_index {
-            index_order(&s2, &roots)
-        } else {
-            HashMap::new()
-        }
+    let node_job = move || {
+        let node = want_index.then(|| Node::find(&s2, &roots)).flatten();
+        let order = node
+            .as_ref()
+            .map(|n| n.order(&pattern_words(&s2.patterns)))
+            .unwrap_or_default();
+        (node, order)
     };
     // The node's file order is asked beside the disk walk. A thread that
     // cannot start (#1122) runs the job after the walk instead.
-    let idx = xerj_common::thread_spawn::try_spawn_returning("xerj-rg-order", order_job);
+    let idx = xerj_common::thread_spawn::try_spawn_returning("xerj-rg-order", node_job);
     let mut hits = search(flavor, spec)?;
     if !spec.raw {
         // Overlapping path arguments (`rg x engine .`) find a file twice, as rg
@@ -1895,21 +1960,122 @@ pub fn run_spec(flavor: Flavor, spec: &Spec, args: &[String]) -> Result<Rendered
         let mut seen = std::collections::HashSet::new();
         hits.retain(|h| seen.insert(h.path.trim_start_matches("./").to_string()));
     }
-    let order = match idx {
+    let (node, order) = match idx {
         Ok(thread) => thread.join().unwrap_or_default(),
         Err(failed) => failed.job.map(|job| job()).unwrap_or_default(),
     };
-    rank(&mut hits, &order, &LineScorer::new(flavor, spec));
+    let scorer = LineScorer::new(flavor, spec);
+    rank(&mut hits, &order, &scorer);
     let hl = build_pattern(flavor, spec)
         .ok()
         .and_then(|p| compile(&p, case_insensitive(spec), false).ok());
-    Ok(render(flavor, spec, &hits, args, hl.as_ref()))
+    let with_code = spec.code.unwrap_or(0) > 0
+        && !hits.is_empty()
+        && !(spec.raw || spec.quiet || spec.count || spec.invert || spec.files_without_match);
+    if !with_code {
+        return Ok(render(flavor, spec, &hits, args, hl.as_ref()));
+    }
+    let mut out = if spec.files_with_matches {
+        files_with_lines(&hits, hl.as_ref())
+    } else {
+        render(flavor, spec, &hits, args, hl.as_ref())
+    };
+    out.text.push_str(&code_around(
+        spec,
+        &hits,
+        &scorer,
+        node.as_ref(),
+        started + CODE_TIME,
+    ));
+    Ok(out)
+}
+
+/// `-l` with `--code`: every file, and of the first ones the lines that
+/// matched. A bare list of names is always followed by one more call.
+fn files_with_lines(hits: &[FileHits], hl: Option<&Regex>) -> Rendered {
+    const FILES: usize = 12;
+    const LINES: usize = 3;
+    const NAMES: usize = 60;
+    let mut text = String::new();
+    for (i, h) in hits.iter().enumerate() {
+        let more = h.count.saturating_sub(if i < FILES { LINES } else { 0 });
+        let note = match (i < FILES && !h.lines.is_empty(), more) {
+            (true, 0) => String::new(),
+            (true, n) => format!(" (+{n} more lines)"),
+            (false, _) => format!(" ({} lines)", h.count),
+        };
+        text.push_str(&format!("{}{note}\n", h.path));
+        if i < FILES {
+            for (n, l) in h.lines.iter().take(LINES) {
+                text.push_str(&format!("{n}: {}\n", trim_line(l, hl)));
+            }
+        }
+        if i + 1 == NAMES && hits.len() > NAMES {
+            text.push_str(&format!("-- {} more files\n", hits.len() - NAMES));
+            break;
+        }
+    }
+    Rendered { text, exit: 0 }
+}
+
+/// `--code` of the hooks, and the default when the output is not a terminal.
+/// Of 176 searches in Claude Code sessions, 102 were followed by opening a
+/// file to read the lines around a match; each such call sends the whole
+/// conversation again.
+pub const CODE_BYTES: usize = 6000;
+
+/// The time from the start of the call in which files are still parsed for
+/// [`code_around`].
+const CODE_TIME: std::time::Duration = std::time::Duration::from_millis(2000);
+
+/// The code around the best matches (`--code N`), or nothing.
+fn code_around(
+    spec: &Spec,
+    hits: &[FileHits],
+    scorer: &LineScorer,
+    node: Option<&Node>,
+    until: std::time::Instant,
+) -> String {
+    let matched: Vec<crate::evidence::around::Matched> = hits
+        .iter()
+        .filter(|h| !h.binary)
+        .map(|h| crate::evidence::around::Matched {
+            path: h.path.clone(),
+            lines: h.lines.iter().map(|(n, _)| *n).collect(),
+        })
+        .collect();
+    let texts: Vec<&FileHits> = hits.iter().filter(|h| !h.binary).collect();
+    let question = spec
+        .question
+        .clone()
+        .or_else(|| crate::search_hints::question_of(spec.session.as_deref()?))
+        .unwrap_or_else(|| pattern_words(&spec.patterns).join(" "));
+    crate::evidence::around::text(
+        &matched,
+        &|i| {
+            let lines = texts[i].lines.iter().take(40).map(|(_, l)| l.as_str());
+            lines.collect::<Vec<_>>().join("\n")
+        },
+        &scorer.alts,
+        &question,
+        &|p| std::fs::read_to_string(p).ok(),
+        &|names| node.map(|n| n.definitions(names)).unwrap_or_default(),
+        spec.code.unwrap_or(0),
+        until,
+    )
 }
 
 /// `xerj rg …` / `xerj grep …`.
 pub fn run_cli(flavor: Flavor) -> i32 {
+    use std::io::IsTerminal;
     let args: Vec<String> = xerj_common::argv::args_after_subcommand();
-    match run_to_string(flavor, &args) {
+    // For a person at a terminal the matches alone are easier to scan.
+    let code = if std::io::stdout().is_terminal() {
+        0
+    } else {
+        CODE_BYTES
+    };
+    match run_to_string(flavor, &args, code) {
         Ok(r) => {
             let mut so = std::io::stdout().lock();
             let _ = so.write_all(r.text.as_bytes());

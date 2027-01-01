@@ -27,6 +27,9 @@ use crate::sort::{compare_sort_keys, SortField};
 
 pub const PASSAGE_METADATA_PREFIX: &str = "__xerj_passage_meta__";
 pub const PASSAGE_RESPONSE_FIELD: &str = "_passage";
+/// `fields: ["_passages"]` on a `semantic` query: the score and place of every
+/// ingest-time passage of each returned hit, not only of the winner.
+pub const PASSAGES_RESPONSE_FIELD: &str = "_passages";
 
 /// Remove engine-owned passage-offset companions before `_source` reaches a
 /// client. The metadata remains in stored source for restart/merge correctness.
@@ -106,6 +109,22 @@ pub struct PassageMatch {
     /// Autoindex PDF page identity when the source carries a numeric `page`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub page: Option<u64>,
+    /// Every passage of the hit with its score, in document order. Filled only
+    /// for [`PASSAGES_RESPONSE_FIELD`], and sent under that name.
+    #[serde(skip)]
+    pub scores: Vec<PassageScore>,
+}
+
+/// One ingest-time passage of a semantic hit, scored against the query.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PassageScore {
+    /// Position in the ingest-time passage sequence.
+    pub ordinal: u32,
+    /// Same scale as the hit's `_score`.
+    pub score: f32,
+    /// Zero-based first and last line of the passage inside the field.
+    pub start_line: u32,
+    pub end_line: u32,
 }
 
 /// Total hits information (mirrors ES semantics exactly).
