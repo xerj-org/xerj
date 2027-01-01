@@ -8,15 +8,15 @@
   {
    "repo": "hisar",
    "url": "https://github.com/tosunlab/hisar",
-   "sha": "fd391a912b045e39237d3214f1e0b0d64979f81b",
-   "licence": "GPL-3.0 (LICENSE file at pin fd391a912b04, GitHub licence API 2027-01-01)",
+   "sha": "3f5c104275ec59234f18b5641bf4e7cc566de26d",
+   "licence": "GPL-3.0 (LICENSE file at pin 3f5c104275ec, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-24T15:07Z",
     "consent_receipt": "924bd7e8136c",
-    "note": "Inclusion consented by the commit author by email at 2026-10-24T15:07Z (receipt 924bd7e8136c); selected commit fd391a912b04: \"feat: import passkeys through Credential Exchange on the iPhone (#80)\". LICENSE file at pin fd391a912b04 detected as GPL-3.0 by the GitHub licence API on 2027-01-01; used under that licence with attribution. Pinned to head fd391a912b04 (contains the selected commit): the LICENSE at the selected commit was NONE. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @tosunlab, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-24T15:07Z (receipt 924bd7e8136c); selected commit 3f5c104275ec: \"feat: import passkeys through Credential Exchange on the iPhone (#80)\". LICENSE file at pin 3f5c104275ec detected as GPL-3.0 by the GitHub licence API on 2027-01-01; used under that licence with attribution. Pinned to head 3f5c104275ec (contains the selected commit): the LICENSE at the selected commit was NONE. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @tosunlab, who has not added it."
    },
    "paths": [
     "cli",

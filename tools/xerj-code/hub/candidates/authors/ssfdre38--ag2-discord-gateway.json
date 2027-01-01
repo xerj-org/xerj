@@ -8,15 +8,15 @@
   {
    "repo": "ag2-discord-gateway",
    "url": "https://github.com/ssfdre38/ag2-discord-gateway",
-   "sha": "461b2cfe6a17966b9f6da1bddad6dc5d608664a0",
-   "licence": "author's permission (LICENSE at pin 461b2cfe6a17: NONE; repository: none)",
+   "sha": "b798e5c3ae2af334ddaf068a097080eaa85ef272",
+   "licence": "author's permission (LICENSE at pin b798e5c3ae2a: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-02T02:35Z",
     "consent_receipt": "5e59f4247dbb",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-02T02:35Z (receipt 5e59f4247dbb); pinned to the default-branch head. LICENSE at pin 461b2cfe6a17: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-02T02:35Z (receipt 5e59f4247dbb); pinned to the default-branch head. LICENSE at pin b798e5c3ae2a: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]
