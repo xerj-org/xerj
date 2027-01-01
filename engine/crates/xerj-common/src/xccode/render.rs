@@ -4097,6 +4097,42 @@ mod tests {
     }
 
     #[test]
+    fn leane_passage_shows_the_cited_line_when_it_is_past_the_first_cut() {
+        let mut lines = vec![
+            "# Deploy guide".to_string(),
+            String::new(),
+            "## Rollout".to_string(),
+        ];
+        lines.extend(
+            (1..=14).map(|i| format!("Step {i}: check the dashboard panel number {i} and note the value in the shared sheet.")),
+        );
+        lines.push(
+            "If the canary error budget is exhausted, freeze the rollout and page the release captain."
+                .to_string(),
+        );
+        let body = lines.join("\n");
+        // Section starts at file line 1; the matched line is file line 18 (0-based index 17).
+        let mut hit = answer_hit("docs/deploy.md", Some(18), "", &body);
+        hit.focus = Some(17);
+        let out = render_answer(
+            &[hit],
+            &AnswerOpts {
+                format: AnswerFormat::LeanePassage,
+                snippet_chars: 400,
+                show_score: false,
+                more_hint: None,
+                max_lines: None,
+            },
+        );
+        assert!(out.starts_with("ok docs/deploy.md:18\n"), "{out}");
+        assert!(
+            out.contains("If the canary error budget is exhausted"),
+            "{out}"
+        );
+        assert_eq!(leane_check(&out), Ok(()));
+    }
+
+    #[test]
     fn leane_and_meatl_passage_both_quarter_weak_hit_snippets() {
         let long_body = "line_1234567890\n".repeat(30);
         let strong = answer_hit("src/a.rs", Some(1), "function", &long_body);

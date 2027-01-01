@@ -3434,10 +3434,16 @@ async fn execute_scripted_bulk_update(
                 }
                 other => other,
             };
-            idx.transform_document_serialized(id, upsert_for_create, move |mut current| {
-                crate::update_script::apply_painless_update(&mut current, &src, &params)?;
-                Ok::<_, String>(current)
-            })
+            idx.transform_document_serialized(
+                id,
+                upsert_for_create,
+                None,
+                None,
+                move |mut current| {
+                    crate::update_script::apply_painless_update(&mut current, &src, &params)?;
+                    Ok::<_, String>(current)
+                },
+            )
             .await
         }),
     )
@@ -3546,7 +3552,7 @@ async fn execute_bulk_action(
             }
 
             match idx
-                .update_document_with_upsert(&id, partial, upsert, doc_as_upsert)
+                .update_document_with_upsert(&id, partial, upsert, doc_as_upsert, None, None)
                 .await?
             {
                 Some(resp) => Ok(resp),

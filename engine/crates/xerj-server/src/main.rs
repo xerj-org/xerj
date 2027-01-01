@@ -80,6 +80,9 @@ unsafe impl std::alloc::GlobalAlloc for ReportingJemalloc {
 // jemalloc runtime config (read at process start via the `_rjem_malloc_conf`
 // symbol — tikv-jemalloc is built with the `_rjem_` prefix, so plain
 // `MALLOC_CONF` is IGNORED; only `_RJEM_MALLOC_CONF` or this symbol work).
+// On Windows, jemalloc.c defines this symbol without the weak attribute.
+// Exporting it here too breaks MinGW linking. Windows GNU builds can still
+// set `_RJEM_MALLOC_CONF` before starting xerj.
 //
 // Why this is load-bearing: jemalloc's decay-based purging only runs inside
 // allocator ticks and, without background threads, effectively never returns
@@ -105,7 +108,7 @@ pub static malloc_conf: &[u8] = b"background_thread:true,dirty_decay_ms:1000,muz
 // by users running `xerj autoindex` on macOS). Keep the aggressive decay policy
 // — it still purges freed pages on allocator ticks — without the unsupported knob.
 #[cfg(all(
-    not(target_env = "msvc"),
+    not(target_os = "windows"),
     not(feature = "debug-profiling"),
     not(target_os = "linux")
 ))]
@@ -116,7 +119,7 @@ pub static malloc_conf: &[u8] = b"dirty_decay_ms:1000,muzzy_decay_ms:1000\0";
 // Preserve the production decay policy. Merely compiling this feature enables
 // jemalloc's profiler; sampling remains inactive until the local controller
 // starts a bounded capture.
-#[cfg(all(not(target_env = "msvc"), feature = "debug-profiling"))]
+#[cfg(all(not(target_os = "windows"), feature = "debug-profiling"))]
 #[allow(non_upper_case_globals)]
 #[export_name = "_rjem_malloc_conf"]
 pub static malloc_conf: &[u8] = b"background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:1000,prof:true,prof_active:false,lg_prof_sample:19\0";
@@ -219,6 +222,7 @@ fn is_top_level_command(arg: &str) -> bool {
             | "grep"
             | "find"
             | "refs"
+            | "references"
             | "batch-search"
             | "bench"
             | "eval"
@@ -564,10 +568,13 @@ fn help_text(feedback: bool) -> String {
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20tokens, calls, latency and accuracy (see xerj bench --help)\n\
          \x20\x20\x20\x20xerj def        \"<symbol>\"       go-to-definition: where is this symbol defined, and\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20what is its signature (see xerj def --help)\n\
+         \x20\x20\x20\x20xerj refs | references \"<symbol>\"\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20every indexed line naming an identifier, definitions first\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20(see xerj refs --help)\n\
          \x20\x20\x20\x20xerj prefetch   \"<prompt>\"       the xerj_search answer for a prompt, sized for an\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20agent's first turn; prints nothing on any failure\n\
          \x20\x20\x20\x20xerj rg | grep  <rg/grep args>  matches read from disk, ranked and compact; also\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20xerj find <words>, xerj refs <NAME>, xerj def --brief\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20xerj find <words>, xerj def --brief\n\
          \x20\x20\x20\x20xerj status     [--prefix <p>]  when a prefix was indexed, its commit then and now,\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20and how many files changed since (xerj status --help)\n\
          \x20\x20\x20\x20xerj code       <corpus> \"<q>\"  reference-coding retrieval: how did peer projects\n\
@@ -3950,7 +3957,19 @@ fn main() -> Result<()> {
             xerj_autoindex::tinygrep::Flavor::Grep,
         )),
         Some("find") => std::process::exit(xerj_autoindex::tiny::run_find_cli()),
-        Some("refs") => std::process::exit(xerj_autoindex::tiny::run_refs_cli()),
+        Some("refs") => {
+            let args = xerj_common::argv::args_after_subcommand();
+            if xerj_mcp::refs_should_use_disk(&args) {
+                std::process::exit(xerj_autoindex::tiny::run_refs_cli());
+            }
+            let rt = build_runtime(2)?;
+            std::process::exit(rt.block_on(xerj_mcp::run_refs_cli("refs", &args)));
+        }
+        Some("references") => {
+            let args = xerj_common::argv::args_after_subcommand();
+            let rt = build_runtime(2)?;
+            std::process::exit(rt.block_on(xerj_mcp::run_refs_cli("references", &args)));
+        }
         _ => {}
     }
     // Cores from the resource policy, so `XERJ_NUM_CPUS` and a container CPU
@@ -4467,7 +4486,7 @@ mod help_text_tests {
     /// listed subcommand), and `xerj --url U find …` hoists the flag.
     #[test]
     fn the_agent_lookups_are_listed_top_level_commands() {
-        for cmd in ["prefetch", "rg", "grep", "find", "refs"] {
+        for cmd in ["prefetch", "rg", "grep", "find", "refs", "references"] {
             assert!(super::is_top_level_command(cmd), "{cmd}");
         }
         let help = help_text(false);

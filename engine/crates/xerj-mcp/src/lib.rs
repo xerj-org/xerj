@@ -108,8 +108,8 @@
 //!
 //! ## Pack recipes as tools (#2762)
 //!
-//! `--recipe-dir <DIR>` (or `XERJ_RECIPE_DIR`) serves every `*.toml` recipe in
-//! `DIR` as one more tool: [`RecipeRegistry`] projects each
+//! `--recipe-dir <DIR>` (or `XERJ_RECIPE_DIR`) registers each `*.toml` recipe
+//! as a tool subject to the active selection. [`RecipeRegistry`] projects each
 //! `xerj-recipe/v1` recipe into `tools/list` and runs its `tools/call` through
 //! `xerj_common::pack_recipe::RecipeRunner`, over the corpora its `[corpora]`
 //! block names: `DIR/corpora/<corpus>.jsonl`, or a signed
@@ -163,6 +163,7 @@ mod prefetch;
 mod profile;
 mod recipes;
 mod references;
+mod refs_cli;
 mod status;
 mod token_budget;
 mod trace;
@@ -172,10 +173,14 @@ pub use batch_cli::run_batch_cli;
 pub use callgraph::CallgraphCliKind;
 pub use http::{HttpOptions, READ_ONLY_TOOLS as HTTP_READ_ONLY_TOOLS};
 pub use prefetch::run_prefetch_cli;
-pub use profile::{core_specs, lean_specs, CORE_PROFILE_TOOLS, DEFAULT_TOOLS, TOOLS_ENV};
+pub use profile::{
+    core_specs, lean_specs, minimal_specs, selected_specs, CORE_PROFILE_TOOLS, DEFAULT_TOOLS,
+    MINIMAL_PROFILE_TOOLS, TOOLS_ENV,
+};
 pub use recipes::{
     dispatch_recipe_tool_call, CorpusDir, RecipeRegistry, CORPORA_SUBDIR, RECIPE_DIR_ENV,
 };
+pub use refs_cli::{refs_should_use_disk, run_refs_cli};
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -247,15 +252,21 @@ OPTIONS:
                     path. Off by default: hub tools never download.
                     Env: XERJ_HUB_CACHE_DIR (the hub: XERJ_HUB_URL)
     --tools <SET>   Which tools tools/list shows. default: the code-search
-                    set (search, def, status, map, hub ask/def/find, field
-                    report) with short descriptions. all: every tool, full
-                    descriptions. A call to an unlisted tool still works.
-                    Env: XERJ_MCP_TOOLS=all
-    --profile <core|full>
-                    Alias for tool-set selection. full: same as --tools all.
-                    core: expose and enforce only the 5 core coding/memory tools
-                    (xerj_search, xerj_def, xerj_references, xerj_memory_store,
-                    xerj_memory_recall) and reject calls to other tools.
+                    set (search, def, status, map, memory store/recall, field
+                    report, hub ask/def/find when available). all: every tool,
+                    full descriptions. Comma-separated names or short aliases
+                    (e.g. def,search,refs) list only those tools. The server
+                    rejects unavailable names. Unlisted tools remain callable.
+                    Env: XERJ_MCP_TOOLS=all (or def,search,refs)
+    --profile <minimal|core|full>
+                    Strict tool-set tier. full: same as --tools all. core:
+                    expose and enforce the 8 core coding, call-graph and memory
+                    tools (xerj_search, xerj_def, xerj_references,
+                    xerj_callers, xerj_callees, xerj_impact,
+                    xerj_memory_recall, xerj_memory_store). minimal: expose and
+                    enforce only xerj_search, xerj_def and xerj_references with
+                    one-sentence descriptions and required-only schemas for
+                    small or deferred-tool models.
     --auth <VALUE>  Authorization header sent verbatim on every proxied
                     request (e.g. 'ApiKey <token>'). Overrides XERJ_AUTH.
     --http          Serve MCP over Streamable HTTP (spec 2025-06-18) instead
@@ -279,9 +290,11 @@ OPTIONS:
                     (scheme://host[:port]); repeatable. Requests with no
                     Origin and loopback origins are always admitted.
     --recipe-dir <DIR>
-                    Also serve the pack recipes in DIR as tools: each *.toml
-                    (xerj-recipe/v1) is one tool in tools/list, run by the
-                    recipe runner over the corpora its [corpora] block names
+                    Register each *.toml recipe in DIR as a tool. The default
+                    and full sets list every recipe. Named sets list only the
+                    recipes you select. Minimal and core exclude recipes from
+                    both tools/list and tools/call.
+                    Each recipe runs over the corpora its [corpora] block names
                     (DIR/corpora/<corpus>.jsonl, or a signed
                     DIR/corpora/<corpus>-<pin8>.hubpack.tar.zst), with no call
                     to the node. An invalid recipe stops the server. Default:
@@ -308,7 +321,7 @@ ENVIRONMENT:
     XERJ_NO_AUTOSTART=1  Same as --no-autostart
     XERJ_HUB_CACHE_DIR  Same as --hub-cache-dir
     XERJ_HUB_URL    The hub the hub tools fetch from. Default https://hub.xerj.org
-    XERJ_MCP_TOOLS=all   Same as --tools all
+    XERJ_MCP_TOOLS=all   Same as --tools (all, default, or comma-separated tools)
     XERJ_MCP_TOKEN  Bearer token for --http (--token-file wins)
     XERJ_RECIPE_DIR Same as --recipe-dir (--recipe-dir wins)
 
@@ -599,14 +612,20 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
             "--tools" => {
                 tools = Some(
                     it.next()
-                        .ok_or_else(|| anyhow::anyhow!("--tools requires `default` or `all`"))?
+                        .ok_or_else(|| {
+                            anyhow::anyhow!(
+                                "--tools requires `default`, `all`, or comma-separated tool names"
+                            )
+                        })?
                         .clone(),
                 );
             }
             "--profile" => {
                 profile_arg = Some(
                     it.next()
-                        .ok_or_else(|| anyhow::anyhow!("--profile requires `core` or `full`"))?
+                        .ok_or_else(|| {
+                            anyhow::anyhow!("--profile requires `minimal`, `core` or `full`")
+                        })?
                         .clone(),
                 );
             }
@@ -660,31 +679,32 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
             }
         }
     }
-    // Which tools `tools/list` shows (and, for `--profile core`, enforces on
-    // `tools/call`). CLI flags win over the environment; combining `--tools`
-    // and `--profile` on the same command line is refused.
+    // Which tools `tools/list` shows (and, for `--profile minimal` /
+    // `--profile core`, enforces on `tools/call`). CLI flags win over the
+    // environment; combining `--tools` and `--profile` on the same command
+    // line is refused.
     if tools.is_some() && profile_arg.is_some() {
         anyhow::bail!("--tools and --profile cannot be combined; pass one or the other");
     }
-    let (core_profile, all_tools) = if let Some(value) = profile_arg {
-        let core = profile::parse_profile(&value, "--profile").map_err(|e| anyhow::anyhow!(e))?;
-        (core, !core)
+    // Resolve named selections against the registered recipes before binding.
+    let recipes = Arc::new(load_recipes(recipe_dir)?);
+    let selection = if let Some(value) = profile_arg {
+        match profile::parse_profile(&value, "--profile").map_err(|e| anyhow::anyhow!(e))? {
+            profile::Profile::Minimal => profile::ToolSelection::MinimalProfile,
+            profile::Profile::Core => profile::ToolSelection::CoreProfile,
+            profile::Profile::Full => profile::ToolSelection::All,
+        }
     } else {
-        let all = match (tools, std::env::var(TOOLS_ENV).ok()) {
-            (Some(value), _) => {
-                profile::parse_tools(&value, "--tools").map_err(|e| anyhow::anyhow!(e))?
-            }
-            (None, Some(value)) => {
-                profile::parse_tools(&value, TOOLS_ENV).map_err(|e| anyhow::anyhow!(e))?
-            }
-            (None, None) => false,
+        let parse = |value: &str, source| {
+            profile::parse_tools(value, source, hub_tools_served(), &recipes)
+                .map_err(anyhow::Error::msg)
         };
-        (false, all)
+        match (tools, std::env::var(TOOLS_ENV).ok()) {
+            (Some(value), _) => parse(&value, "--tools")?,
+            (None, Some(value)) => parse(&value, TOOLS_ENV)?,
+            (None, None) => profile::ToolSelection::Default,
+        }
     };
-    profile::set_core_profile(core_profile);
-    profile::set_all_tools(all_tools);
-    // Hub-first mode (#2760): a setting that cannot work stops the server here.
-    hub::configure(hub_cache_dir)?;
     let http_setup = if http_mode {
         let addr: std::net::SocketAddr = bind
             .as_deref()
@@ -728,6 +748,16 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
         None
     };
 
+    if let (Some((_, _, opts)), profile::ToolSelection::Selected(names)) = (&http_setup, &selection)
+    {
+        if let Some(name) = names.iter().find(|name| !opts.exposes(name, &recipes)) {
+            anyhow::bail!("selected tool `{name}` is unavailable over read-only HTTP");
+        }
+    }
+    // Hub-first mode (#2760): a setting that cannot work stops the server here.
+    hub::configure(hub_cache_dir)?;
+    profile::set_selection(selection);
+
     let base_url = url_override
         .or_else(|| std::env::var("XERJ_URL").ok())
         .filter(|s| !s.is_empty())
@@ -736,9 +766,6 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
         .unwrap_or_else(xerj_common::localnode::default_url)
         .trim_end_matches('/')
         .to_string();
-    // Before a node is started or a socket is bound: an invalid recipe stops
-    // the server rather than leaving a tool the operator expects missing.
-    let recipes = Arc::new(load_recipes(recipe_dir)?);
     let autostart = !no_autostart
         && !xerj_common::localnode::autostart_disabled()
         && xerj_common::localauth::url_is_loopback(&base_url);
@@ -762,17 +789,7 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
             .await
             .map_err(|e| anyhow::anyhow!("cannot listen on {addr}: {e}"))?;
         let local = listener.local_addr()?;
-        let served = served_tool_specs()
-            .as_array()
-            .map(|t| {
-                t.iter()
-                    .filter_map(|t| t.get("name").and_then(Value::as_str))
-                    .filter(|n| opts.allow_writes || http::READ_ONLY_TOOLS.contains(n))
-                    .count()
-            })
-            .unwrap_or(0)
-            // Recipe tools read operator files and change nothing: always served.
-            + recipes.len();
+        let served = opts.tool_specs(&recipes).as_array().map_or(0, Vec::len);
         eprintln!(
             "xerj-mcp v{} — MCP Streamable HTTP server at http://{local}/mcp, proxying to {}",
             env!("CARGO_PKG_VERSION"),
@@ -840,7 +857,7 @@ fn load_recipes(flag: Option<String>) -> anyhow::Result<RecipeRegistry> {
         eprintln!("xerj-mcp: warning: no *.toml recipe in {dir}; no recipe tool is served");
     } else {
         eprintln!(
-            "xerj-mcp: serving {} recipe tool(s) from {dir}: {}",
+            "xerj-mcp: loaded {} recipe tool(s) from {dir}: {}",
             registry.len(),
             registry.tool_names().join(", ")
         );
@@ -1150,19 +1167,29 @@ async fn handle_message(ctx: &Ctx, recipes: &RecipeRegistry, msg: Value) -> Opti
     (!is_notification).then_some(reply)
 }
 
-/// A recipe tool runs the recipe runner over its own corpus hits and never
-/// touches the node, so it is answered before the node-proxy dispatch (and
-/// before the loopback auto-start that dispatch may attempt). Every other name
-/// goes to [`call_tool`]; a registered recipe cannot shadow one of those, as the
-/// registry refuses built-in names.
+/// Check the profile before either dispatch path. Recipes run locally, before
+/// any attempt to start or contact the node.
 async fn call_tool_or_recipe(ctx: &Ctx, recipes: &RecipeRegistry, msg: &Value) -> Value {
-    let name = msg.pointer("/params/name").and_then(Value::as_str);
-    if let Some(name) = name.filter(|name| recipes.contains(name)) {
+    let name = msg
+        .pointer("/params/name")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    if let Some(err) = profile::profile_rejection(&profile::selection(), name) {
+        return tool_text(err, true);
+    }
+    if recipes.contains(name) {
         if let Some(result) = recipes.call(name, &recipes::call_arguments(msg)).await {
             return result;
         }
     }
-    call_tool(ctx, msg).await
+    if !tool_needs_node(name) {
+        return call_tool_inner(ctx, msg).await;
+    }
+    match ensure_node(&ctx.base_url).await {
+        Ok(None) => call_tool_inner(ctx, msg).await,
+        Ok(Some(started)) => with_start_note(call_tool_inner(ctx, msg).await, &started),
+        Err(reason) => tool_text(node_start_failed(&ctx.base_url, &reason), true),
+    }
 }
 
 /// Handle one JSON-RPC message exactly as the stdio loop does, against the node
@@ -1229,7 +1256,7 @@ fn initialize_result(msg: &Value) -> Value {
         // No field-report or corpus-rating request here (user decision,
         // 2026-12-09): a report is the user's yes/no, not an instruction to
         // every session.
-        "instructions": profile::instructions(profile::all_tools(), hub_tools_served()),
+        "instructions": profile::instructions_for(&profile::selection(), hub_tools_served()),
     })
 }
 
@@ -1476,18 +1503,10 @@ pub fn tool_specs() -> Value {
     tool_specs_with(hub_tools_served())
 }
 
-/// What `tools/list` answers in this process: the lean default set
-/// ([`lean_specs`]), or the whole catalogue ([`tool_specs`]) when the server
-/// was started with `--tools all` / `XERJ_MCP_TOOLS=all`.
+/// Built-in tools listed in this process according to `--profile` or
+/// `--tools` / `XERJ_MCP_TOOLS` (defaulting to [`lean_specs`]).
 pub fn served_tool_specs() -> Value {
-    let full = tool_specs();
-    if profile::is_core_profile() {
-        core_specs(&full)
-    } else if profile::all_tools() {
-        full
-    } else {
-        lean_specs(&full)
-    }
+    served_tool_specs_with_recipes(&RecipeRegistry::new())
 }
 
 /// The page `xerj search` prints for a plain query: the `xerj_search` tool's
@@ -2439,24 +2458,20 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
     Value::Array(list)
 }
 
-/// [`served_tool_specs`] followed by one descriptor per registered recipe, each
-/// projected from its TOML (`PackRecipe::to_mcp_tool_spec`). With no recipe
-/// registered this is exactly [`served_tool_specs`].
+/// Apply the active listing policy to built-ins and registered recipes.
 pub fn served_tool_specs_with_recipes(recipes: &RecipeRegistry) -> Value {
-    let mut specs = served_tool_specs();
-    if let Some(list) = specs.as_array_mut() {
-        list.extend(recipes.tool_specs());
-    }
-    specs
+    profile::specs_for(&profile::selection(), tool_specs(), recipes)
 }
 
 /// [`tool_specs_with`] followed by one descriptor per registered recipe, each
 /// projected from its TOML (`PackRecipe::to_mcp_tool_spec`). With no recipe
-/// registered this is exactly [`tool_specs_with`], so the published schema and
-/// the tool counts the docs state are the list a server without
-/// `--recipe-dir` serves.
+/// registered this is exactly [`tool_specs_with`]. For the active selection,
+/// use [`served_tool_specs_with_recipes`].
 pub fn tool_specs_with_recipes(include_hub: bool, recipes: &RecipeRegistry) -> Value {
-    let mut specs = tool_specs_with(include_hub);
+    append_recipes(tool_specs_with(include_hub), recipes)
+}
+
+fn append_recipes(mut specs: Value, recipes: &RecipeRegistry) -> Value {
     if let Some(list) = specs.as_array_mut() {
         list.extend(recipes.tool_specs());
     }
@@ -3063,22 +3078,9 @@ fn with_start_note(mut result: Value, started: &xerj_common::localnode::Started)
     result
 }
 
+#[cfg(test)]
 async fn call_tool(ctx: &Ctx, msg: &Value) -> Value {
-    let name = msg
-        .pointer("/params/name")
-        .and_then(Value::as_str)
-        .unwrap_or_default();
-    if let Some(err) = profile::core_profile_rejection(profile::is_core_profile(), name) {
-        return tool_text(err, true);
-    }
-    if !tool_needs_node(name) {
-        return call_tool_inner(ctx, msg).await;
-    }
-    match ensure_node(&ctx.base_url).await {
-        Ok(None) => call_tool_inner(ctx, msg).await,
-        Ok(Some(started)) => with_start_note(call_tool_inner(ctx, msg).await, &started),
-        Err(reason) => tool_text(node_start_failed(&ctx.base_url, &reason), true),
-    }
+    call_tool_or_recipe(ctx, &RecipeRegistry::new(), msg).await
 }
 
 async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {

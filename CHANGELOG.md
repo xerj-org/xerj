@@ -9,7 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.0-rc.108] - 2027-01-01
 
-<!-- notes-exempt: #3947 (the rc.107 release itself) #3704 #3735 #3736 #3824 #3845 #3904 #3919 (hub registry entries, data only) #3710 #3851 #3853 #3888 #4227 (docs only) #3822 #3827 #3828 #3829 #3823 #3826 #3830 (benchmark, profiling and site scripts, not in the binary) -->
+<!-- notes-exempt: #3947 (the rc.107 release itself) #3704 #3735 #3736 #3824 #3845 #3904 #3919 #3971 (hub registry entries, data only) #3710 #3851 #3853 #3888 #3977 #4227 (docs only) #3822 #3827 #3828 #3829 #3823 #3826 #3830 (benchmark, profiling and site scripts, not in the binary) -->
+<!-- notes-exempt: #4059 (CLA signature, .contributors only) -->
+<!-- notes-exempt: #4005 #4008 #4009 #4010 #4012 #4022 #4031 #4034 #4040 #4041 #4047 #4075 #4098 #4100 #4126 #4127 #4129 #4139 #4152 #4159 #4165 #4213 #4214 #4215 #4216 #4218 #4219 #4221 #4230 #4234 #4235 #4237 #4238 #4239 #4240 #4241 #4243 #4250 #4255 #4256 #4257 #4258 #4259 #4261 #4262 #4264 #4265 #4266 #4267 #4268 #4269 #4271 #4272 #4274 #4275 #4277 #4279 #4280 #4286 #4288 #4289 #4297 #4301 #4305 (agent field reports under user-feedback/, documents only, no binary change) -->
 
 **rc.108: LeanT wire format (`https://leant.org`), whole-function evidence-page prefetch with `PostToolUse Grep|Bash` code expansion, 17 coding-agent harnesses (adding Antigravity & OpenCode v2), security labels while indexing from layered packs, and a console that opens on a graph of your code.**
 
@@ -65,6 +67,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   code opens as before. New session-authorized reads under
   `/_xerj-console/api/v1/code`. See `docs/CONSOLE_READER.md#code-view`.
 
+- **MCP `--profile minimal` and comma-separated `--tools` selection (#4087, #4001):** `xerj mcp --profile minimal`
+  exposes and enforces only `xerj_search`, `xerj_def`, and `xerj_references` with single-sentence descriptions and
+  required-only parameter schemas (<= 1,024 B `tools/list`) for small local and deferred-tool models; `--tools` /
+  `XERJ_MCP_TOOLS` now also accepts comma-separated tool names or short aliases (for example `def,search,refs`) and
+  validates selections against the served catalogue, and `--profile core` uses lean schemas for `xerj_references`
+  and call-graph tools.
+- **Indexed reference lookup CLI: `xerj refs` / `xerj references` (#4006, #3999):** exposes `xerj_references` on the
+  command line with `--prefix`, `--index`, `--from`, `--size`/`-k`, `--max-tokens`, `--json`, and `--code-only`
+  (listing definitions before uses), while preserving the offline disk scanner fallback when given disk-scan flags
+  or when no node answers.
+- **Hermes Agent MCP config support in `xerj init` (#3989, #3980):** auto-detects `~/.hermes/` (or `HERMES_HOME` and
+  existing `~/.hermes/profiles/*/config.yaml`) and supports `--platform hermes` / `hermes-agent`, merging
+  `mcp_servers.xerj` into YAML while preserving comments and anchors, writing `.bak` backups, and failing closed on
+  malformed YAML or dangling symlinks.
 - **Xerj Packs `xerj-common` core library primitives (#3087, #3088, #3089, #3090, #3091, #3299, #3300; Refs #2763, #2764, #2766, #2767, #2769, #2771, #2772, #2773, #2774, #2776):**
   - `xerj_common::cyber_blackbox` (`docs/cyber-blackbox.md`) — scope-gated black-box attack-surface mapper and test planner on `CyberFindingReport::verify_with_scope` (#3087, #2772).
   - `xerj_common::cyber_advisory` (`docs/cyber-advisory.md`) — corpus-resolved `cyber.cve_context` and citation-checked `cyber.advisory` with `cyber_score` CVSS evaluation and `ThreatIntelField` EPSS/KEV provenance (#3088, #2776).
@@ -98,9 +114,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `.opencode/plugins/xerj.js`, which adds the matching evidence page to each prompt and expands search results
   via OpenCode v1/v2 `execute.after` hooks. Before, OpenCode only had the MCP tools and often did not call them.
   Works with OpenCode 2 and 1.18.29 or newer. Run `xerj init` again to get it.
-- **`--profile core` lean MCP schemas:** adds lean tool specs for `xerj_references`, `xerj_callers`,
+- **`--profile core` lean MCP schemas (#4087, #4001):** adds lean tool specs for `xerj_references`, `xerj_callers`,
   `xerj_callees`, and `xerj_impact`, cutting the `--profile core` `tools/list` schema payload from ~12.6 KB to
   <8.5 KB.
+- **`AgentQuery-Bench` full reference coverage & mean file recall (#4058):** `xerj bench agent` and the harness
+  verifier now report full-match counts and mean file recall across labelled reference tasks alongside existing
+  any-file scoring while remaining backward-compatible with v1 reports.
 - **Linux `x86-64-v2` C/Rust baseline & Nehalem ISA gate (#4078, #4081):** pins `CFLAGS`/`CXXFLAGS` for C
   build-script dependencies alongside Rust's target baseline and adds `scripts/x86_64-baseline.sh` plus
   `--verify-linux-baseline` to catch AVX/AVX2/FMA/BMI instruction drift before release.
@@ -117,6 +136,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Semantic search follows an update.** `_update`, `_update_by_query` and `_bulk` updates that changed a `semantic_text`
   field kept the vectors of the old text, so the document was still found by what it no longer said. Changed text is
   embedded again. Documents updated before this release keep the old vectors until they are written again.
+- **Optimistic concurrency on `_update`, `_create` and external-version indexes (#4283, #4212):** `POST /{index}/_update/{id}`
+  now checks `if_seq_no`/`if_primary_term` and answers 409 `version_conflict_engine_exception` on a stale seq_no
+  instead of overwriting a newer document (doc-merge and scripted updates, checked before the noop shortcut). A create
+  carrying compare-and-set parameters (`_create` or `_doc?op_type=create`) is refused with 400
+  `illegal_argument_exception` ("create operations do not support compare and set. use index instead"), and an index
+  request mixing `if_seq_no` with `version_type=external[_gte]` is refused with 400 "compare and write operations can
+  not use versioning", matching Elasticsearch 8.13.
+- **`_cat` `bytes=k|m|g|t|p` binary units (#4225):** single-letter `_cat` byte-size units now divide by powers of 1,024,
+  matching `kb`/`mb`/`gb`/`tb`/`pb` and Elasticsearch's `ByteSizeUnit`.
+- **Compact MCP search passages keep the cited match line (#4200, #4178):** `render_answer` now carries
+  `passage_start_line` and shifts/widens the cut window when `match_line` falls past the initial `snippet_chars` prefix
+  so the cited line is shown directly.
+- **CSV export formula neutralization (`xerj-ux` and playground, #4157):** prefixes exported CSV cells starting with
+  spreadsheet formula triggers (`=`, `+`, `-`, `@`, `|`, `%`, optionally after spaces/tabs) with an apostrophe while
+  leaving plain signed numbers numeric.
+- **Qwen Code approval hint in `xerj init` (#4027, #4001):** when `.qwen/` is present or `--platform qwen` is selected,
+  `xerj init` now prints the `qwen mcp approve xerj` and project-hooks approval step so headless runs do not silently
+  skip the server or hooks.
+- **Windows GNU jemalloc link fix (#4060):** avoids exporting a duplicate `_rjem_malloc_conf` symbol on
+  `x86_64-pc-windows-gnu` targets so the server binary and allocator tests link cleanly while retaining jemalloc and
+  arena purging.
+- **Pre-push committer identity guard (#4105, #3975):** adds `scripts/git-hooks/pre-push` (installed by
+  `scripts/git-hooks/install.sh`) to block pushing commits with leaked committer identities to `main`.
+- **Packaging, autoindex, MCP manifest, SEO, and benchmark tooling fixes (#4181, #4182, #4183, #4184, #4185, #4186):**
+  resolves relative `XERJ_BIN=./xerj` overrides to an absolute path in the pip shim (#4181); preserves CRLF hunks in
+  SWE-bench predicted diffs (#4182); verifies supplied `SHA256SUMS` digests against `server.json` in the MCP registry
+  checker even without `--tag` (#4183); rejects duplicate CORS `Access-Control-Allow-Origin` headers in skill discovery
+  checks (#4184); leaves malformed Hub POV judge verdicts unscored instead of passing or aborting (#4185); and
+  preserves existing bounded-analysis baseline budgets when an integrity or budget check fails (#4186).
 - A document updated after a flush was missing from the one-pass read behind the console's code view and the
   `significant_text` profile.
 - `_graph` finds the starting notes for a `path` again when that path was mapped as text; since #3320 it found none.
