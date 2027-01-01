@@ -106,20 +106,20 @@ pub(crate) fn core_profile_rejection(core: bool, name: &str) -> Option<String> {
 }
 
 /// The `--profile core` `tools/list` built from the full catalogue `full`,
-/// using the lean specs from [`lean_specs`] when available and falling back to
-/// the full spec for `xerj_references`.
+/// using the lean specs from [`LEAN`] and [`CORE_EXTRA_LEAN`] when available
+/// and falling back to the full spec only for a tool with no lean entry.
 pub fn core_specs(full: &Value) -> Value {
-    let lean = lean_specs(full);
-    let lean_arr = lean.as_array().map(Vec::as_slice).unwrap_or(&[]);
-    let full_arr = full.as_array().map(Vec::as_slice).unwrap_or(&[]);
+    let all = full.as_array().map(Vec::as_slice).unwrap_or(&[]);
     let mut out = Vec::new();
     for name in CORE_PROFILE_TOOLS {
-        if let Some(spec) = lean_arr
+        if let Some(spec) = LEAN
             .iter()
-            .find(|t| t["name"] == *name)
-            .or_else(|| full_arr.iter().find(|t| t["name"] == *name))
+            .chain(CORE_EXTRA_LEAN.iter())
+            .find(|lean| lean.name == *name)
+            .and_then(|lean| build_lean_spec(lean, all))
+            .or_else(|| all.iter().find(|t| t["name"] == *name).cloned())
         {
-            out.push(spec.clone());
+            out.push(spec);
         }
     }
     Value::Array(out)
@@ -148,11 +148,17 @@ struct Lean {
 }
 
 const PREFIX_ARG: &str = "Index prefix (default `ax`, what `xerj autoindex` writes).";
-const FORMAT_ARG: &str = "leane_passage (default): `ok path:line` + verbatim passage. leane: locators. compact/meatl/meatl_passage: legacy. json: raw.";
+const FORMAT_ARG: &str = "leant_passage (default): `ok path:line` + verbatim passage. leant: locators. leane/compact/meatl: legacy. json: raw.";
 const FULL_ARG: &str =
     "Characters of each passage (default 400). Raise it instead of reading the file.";
 const MAX_TOKENS_ARG: &str =
     "Answer budget, default 1000 tokens of 4 bytes. Passages shrink to fit.";
+
+const CORE_PREFIX_ARG: &str = "Index prefix (default `ax`).";
+const CORE_INDEX_ARG: &str = "Index or pattern instead of `prefix`.";
+const CORE_LANG_ARG: &str = "Language filter, e.g. rust, python.";
+const CORE_VERBOSE_ARG: &str = "true: JSON; false (default): compact.";
+const CORE_MAX_TOKENS_ARG: &str = "Answer budget (4 bytes/token).";
 
 const LEAN: &[Lean] = &[
     Lean {
@@ -262,40 +268,101 @@ const LEAN: &[Lean] = &[
     },
 ];
 
+/// Concise lean specs for the four `--profile core` tools that are not in
+/// [`DEFAULT_TOOLS`] / [`LEAN`]. Keeping them in a separate table leaves
+/// [`lean_specs`] identical to [`DEFAULT_TOOLS`] while keeping `--profile core`
+/// compact instead of falling back to the full schemas.
+const CORE_EXTRA_LEAN: &[Lean] = &[
+    Lean {
+        name: "xerj_references",
+        description: "Every indexed line naming an exact identifier, definitions listed apart. Lexical (not a call graph): comments/strings count, aliases do not.",
+        args: &[
+            ("symbol", "Exact identifier, e.g. `Cache` or `Vec::new`."),
+            ("prefix", CORE_PREFIX_ARG),
+            ("index", CORE_INDEX_ARG),
+            ("size", "References per page (default 50)."),
+            ("format", "leant (default): compact text. json: full object."),
+            ("max_tokens", CORE_MAX_TOKENS_ARG),
+        ],
+    },
+    Lean {
+        name: "xerj_callers",
+        description: "AST direct callers of a symbol with call-site lines (comments/strings excluded; lexical_fallback on older indices). Bare identifier only; no dynamic dispatch.",
+        args: &[
+            ("symbol", "Target callee identifier."),
+            ("prefix", CORE_PREFIX_ARG),
+            ("index", CORE_INDEX_ARG),
+            ("lang", CORE_LANG_ARG),
+            ("size", "Max callers (default 50)."),
+            ("verbose", CORE_VERBOSE_ARG),
+            ("max_tokens", CORE_MAX_TOKENS_ARG),
+        ],
+    },
+    Lean {
+        name: "xerj_callees",
+        description: "AST direct outgoing callees of a function/method with call-site lines (comments/strings excluded). Direct calls only; no dynamic dispatch or function pointers.",
+        args: &[
+            ("symbol", "Function or method identifier."),
+            ("prefix", CORE_PREFIX_ARG),
+            ("index", CORE_INDEX_ARG),
+            ("lang", CORE_LANG_ARG),
+            ("size", "Max definitions (default 10)."),
+            ("verbose", CORE_VERBOSE_ARG),
+            ("max_tokens", CORE_MAX_TOKENS_ARG),
+        ],
+    },
+    Lean {
+        name: "xerj_impact",
+        description: "Transitive upstream caller impact: bounded BFS over callers up to depth hops and max_nodes (lexical_fallback on older indices). Direct AST calls by bare name only.",
+        args: &[
+            ("symbol", "Target symbol identifier."),
+            ("depth", "Caller hop depth (default 2)."),
+            ("max_nodes", "Max impacted callers (default 100)."),
+            ("prefix", CORE_PREFIX_ARG),
+            ("index", CORE_INDEX_ARG),
+            ("lang", CORE_LANG_ARG),
+            ("verbose", CORE_VERBOSE_ARG),
+            ("max_tokens", CORE_MAX_TOKENS_ARG),
+        ],
+    },
+];
+
+fn build_lean_spec(lean: &Lean, all: &[Value]) -> Option<Value> {
+    let spec = all.iter().find(|t| t["name"] == lean.name)?;
+    let mut properties = serde_json::Map::new();
+    for (arg, description) in lean.args {
+        let Some(Value::Object(prop)) = spec.pointer(&format!("/inputSchema/properties/{arg}"))
+        else {
+            continue;
+        };
+        let mut prop = prop.clone();
+        prop.insert("description".into(), json!(description));
+        properties.insert((*arg).to_string(), Value::Object(prop));
+    }
+    let mut schema = serde_json::Map::new();
+    schema.insert("type".into(), json!("object"));
+    schema.insert("properties".into(), Value::Object(properties));
+    if let Some(required) = spec.pointer("/inputSchema/required") {
+        schema.insert("required".into(), required.clone());
+    }
+    let mut tool = serde_json::Map::new();
+    tool.insert("name".into(), json!(lean.name));
+    tool.insert("description".into(), json!(lean.description));
+    tool.insert("inputSchema".into(), Value::Object(schema));
+    Some(Value::Object(tool))
+}
+
 /// The lean `tools/list` built from the full catalogue `full`.
 ///
 /// A default tool that `full` does not hold (the hub tools in a build with
 /// no hub key) is left out, exactly as it is left out of the full list.
 pub fn lean_specs(full: &Value) -> Value {
     let all = full.as_array().map(Vec::as_slice).unwrap_or(&[]);
-    let mut out = Vec::new();
-    for lean in LEAN {
-        let Some(spec) = all.iter().find(|t| t["name"] == lean.name) else {
-            continue;
-        };
-        let mut properties = serde_json::Map::new();
-        for (arg, description) in lean.args {
-            let Some(Value::Object(prop)) = spec.pointer(&format!("/inputSchema/properties/{arg}"))
-            else {
-                continue;
-            };
-            let mut prop = prop.clone();
-            prop.insert("description".into(), json!(description));
-            properties.insert((*arg).to_string(), Value::Object(prop));
-        }
-        let mut schema = serde_json::Map::new();
-        schema.insert("type".into(), json!("object"));
-        schema.insert("properties".into(), Value::Object(properties));
-        if let Some(required) = spec.pointer("/inputSchema/required") {
-            schema.insert("required".into(), required.clone());
-        }
-        let mut tool = serde_json::Map::new();
-        tool.insert("name".into(), json!(lean.name));
-        tool.insert("description".into(), json!(lean.description));
-        tool.insert("inputSchema".into(), Value::Object(schema));
-        out.push(Value::Object(tool));
-    }
-    Value::Array(out)
+    Value::Array(
+        LEAN.iter()
+            .filter_map(|lean| build_lean_spec(lean, all))
+            .collect(),
+    )
 }
 
 /// The `initialize` instructions: what the server is for and when to call
@@ -392,49 +459,68 @@ mod tests {
     fn every_lean_argument_exists_in_the_full_schema() {
         let full = crate::tool_specs_with(true);
         let lean = lean_specs(&full);
-        for lean_row in LEAN {
-            let full_tool = full
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|t| t["name"] == lean_row.name)
-                .unwrap_or_else(|| panic!("{} is not in the full catalogue", lean_row.name));
-            let lean_tool = lean
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|t| t["name"] == lean_row.name)
-                .unwrap();
-            let listed = lean_tool["inputSchema"]["properties"].as_object().unwrap();
-            assert_eq!(
-                listed.len(),
-                lean_row.args.len(),
-                "{}: a lean argument is missing from the full schema",
-                lean_row.name
-            );
-            for (arg, prop) in listed {
-                let mut full_prop = full_tool["inputSchema"]["properties"][arg].clone();
-                let mut lean_prop = prop.clone();
-                full_prop.as_object_mut().unwrap().remove("description");
-                lean_prop.as_object_mut().unwrap().remove("description");
-                assert_eq!(lean_prop, full_prop, "{}.{arg}", lean_row.name);
-            }
-            assert_eq!(
-                lean_tool["inputSchema"].get("required"),
-                full_tool["inputSchema"].get("required"),
-                "{}",
-                lean_row.name
-            );
-            // Every required argument is one the lean spec lists.
-            if let Some(required) = lean_tool["inputSchema"]["required"].as_array() {
-                for r in required {
-                    assert!(
-                        listed.contains_key(r.as_str().unwrap()),
-                        "{}: required `{r}` is not listed",
-                        lean_row.name
-                    );
+        let core = core_specs(&full);
+        let check = |rows: &[Lean], specs: &Value| {
+            for lean_row in rows {
+                let full_tool = full
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|t| t["name"] == lean_row.name)
+                    .unwrap_or_else(|| panic!("{} is not in the full catalogue", lean_row.name));
+                let lean_tool = specs
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|t| t["name"] == lean_row.name)
+                    .unwrap_or_else(|| panic!("{} is not in the lean list", lean_row.name));
+                let listed = lean_tool["inputSchema"]["properties"].as_object().unwrap();
+                assert_eq!(
+                    listed.len(),
+                    lean_row.args.len(),
+                    "{}: a lean argument is missing from the full schema",
+                    lean_row.name
+                );
+                for (arg, prop) in listed {
+                    let mut full_prop = full_tool["inputSchema"]["properties"][arg].clone();
+                    let mut lean_prop = prop.clone();
+                    full_prop.as_object_mut().unwrap().remove("description");
+                    lean_prop.as_object_mut().unwrap().remove("description");
+                    assert_eq!(lean_prop, full_prop, "{}.{arg}", lean_row.name);
                 }
+                assert_eq!(
+                    lean_tool["inputSchema"].get("required"),
+                    full_tool["inputSchema"].get("required"),
+                    "{}",
+                    lean_row.name
+                );
+                // Every required argument is one the lean spec lists.
+                if let Some(required) = lean_tool["inputSchema"]["required"].as_array() {
+                    for r in required {
+                        assert!(
+                            listed.contains_key(r.as_str().unwrap()),
+                            "{}: required `{r}` is not listed",
+                            lean_row.name
+                        );
+                    }
+                }
+                let d = lean_tool["description"].as_str().unwrap();
+                assert!(d.len() <= 520, "{}: {} bytes", lean_row.name, d.len());
             }
+        };
+        check(LEAN, &lean);
+        check(CORE_EXTRA_LEAN, &core);
+        for extra in CORE_EXTRA_LEAN {
+            assert!(
+                !DEFAULT_TOOLS.contains(&extra.name),
+                "{} must stay out of DEFAULT_TOOLS",
+                extra.name
+            );
+            assert!(
+                CORE_PROFILE_TOOLS.contains(&extra.name),
+                "{} must be in CORE_PROFILE_TOOLS",
+                extra.name
+            );
         }
     }
 
@@ -558,10 +644,7 @@ mod tests {
         let listed = names(&core);
         assert_eq!(listed, CORE_PROFILE_TOOLS, "{listed:?}");
         let core_bytes = serde_json::to_string(&core).unwrap().len();
-        assert!(
-            core_bytes <= 15_000,
-            "core tools/list is {core_bytes} bytes"
-        );
+        assert!(core_bytes <= 8_500, "core tools/list is {core_bytes} bytes");
         assert!(core_profile_rejection(false, "xerj_status").is_none());
         assert!(core_profile_rejection(true, "xerj_search").is_none());
         assert!(core_profile_rejection(true, "xerj_references").is_none());

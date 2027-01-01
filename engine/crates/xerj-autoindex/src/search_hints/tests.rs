@@ -1290,9 +1290,10 @@ fn shell_guard_rewrites_or_denies_bash_and_needs_no_node() {
         off_rw.path(),
         json!({"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"while pgrep -f \"x y\"; do sleep 1; done"}}),
     );
-    assert!(handle_with(Host::Claude, off_rw.path(), &e_rw, no_probe)
-        .unwrap()
+    assert!(settings_of(off_rw.path())["hooks"]
+        .get("PreToolUse")
         .is_none());
+    assert!(handle_with(Host::Claude, off_rw.path(), &e_rw, no_probe).is_err());
 }
 
 fn bash_event(p: &Path, sid: &str, command: &str) -> Vec<u8> {
@@ -1654,6 +1655,9 @@ fn rewrite_mode_replaces_grep_and_bash_results_and_works_in_subdirectories() {
         &|_, _, _, _| panic!("must not spawn"),
     )
     .is_err());
+
+    // Restore the rc.108 config before continuing to PostToolUse and removal.
+    fs::write(&config, &now).unwrap();
 
     // 2. PostToolUse Grep under `--mode rewrite` runs the compact renderer, even from a subdir.
     let big_content = "src/a.rs:1: matching line for needle_fn\n".repeat(120);
