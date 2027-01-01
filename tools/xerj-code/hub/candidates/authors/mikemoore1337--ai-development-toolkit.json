@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-skills, agentic-workflows, ai-agents queries this for how MikeMoore1337/ai-development-toolkit implements it: Portable agent skills, QA workflows, specialist roles and tools for reliable AI-assisted development (selected work: integrations, tests, scripts)",
+ "domain": "an agent working on agent-skills, agentic-workflows, ai-agents queries this for how MikeMoore1337/ai-development-toolkit implements it: Reusable skills, specialist roles and QA workflows for AI coding agents. Start in chat or connect Toolkit to Codex, Claude Code or Cursor (selected work: integrations, tests, scripts)",
  "repos": [
   {
    "repo": "ai-development-toolkit",
