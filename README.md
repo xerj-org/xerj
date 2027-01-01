@@ -2,6 +2,8 @@
 
 <div align="center">
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-xerj-org-xerj-9a082b67/badge.svg)](https://www.tensorblock.co/mcp/servers/github-xerj-org-xerj-9a082b67)
+
 [![v1.0.0-rc.107](https://img.shields.io/badge/v1.0.0--rc.107-LEANE%20%2B%2016%20harnesses-ffc400?style=flat-square)](https://github.com/xerj-org/xerj/releases/tag/v1.0.0-rc.107)
 [![XERJ Query-1.5](https://img.shields.io/badge/XERJ%20Query--1.5-default%20since%20rc.106-ffc400?style=flat-square)](./docs/XERJ_QUERY_1_5.md)
 [![CI](https://img.shields.io/github/actions/workflow/status/xerj-org/xerj/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/xerj-org/xerj/actions/workflows/ci.yml)
