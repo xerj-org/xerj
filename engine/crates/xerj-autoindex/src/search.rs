@@ -1427,6 +1427,10 @@ pub fn answer_hits(
                 score: h.get("_score").and_then(Value::as_f64),
                 archived: xerj_common::xccode::render::source_looks_archived(src),
                 text: hit_display_text(h),
+                passage_start_line: src
+                    .get("start_line")
+                    .or_else(|| src.get("line"))
+                    .and_then(Value::as_u64),
                 more: Vec::new(),
                 weak: false,
             }
