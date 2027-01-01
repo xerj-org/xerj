@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- notes-exempt: #4059 #4156 #4197 #4202 (CLA signatures, .contributors only) -->
 <!-- notes-exempt: #4005 #4008 #4009 #4010 #4012 #4022 #4031 #4034 #4040 #4041 #4047 #4075 #4098 #4100 #4126 #4127 #4129 #4139 #4152 #4159 #4165 #4213 #4214 #4215 #4216 #4218 #4219 #4221 #4230 #4234 #4235 #4237 #4238 #4239 #4240 #4241 #4243 #4250 #4255 #4256 #4257 #4258 #4259 #4261 #4262 #4264 #4265 #4266 #4267 #4268 #4269 #4271 #4272 #4274 #4275 #4277 #4279 #4280 #4286 #4288 #4289 #4297 #4301 #4305 (agent field reports under user-feedback/, documents only, no binary change) -->
 
-**rc.108: LeanT wire format (`https://leant.org`), whole-function evidence-page prefetch with `PostToolUse Grep|Bash` code expansion, 17 coding-agent harnesses (adding Antigravity & OpenCode v2), security labels while indexing from layered packs, and a console that opens on a graph of your code.**
+**rc.108: LeanT wire format (`https://leant.org`), whole-function evidence-page prefetch with `PostToolUse Grep|Bash` code expansion, 18 coding-agent harnesses (adding Antigravity, Hermes Agent & OpenCode v2), security labels while indexing from layered packs, and a console that opens on a graph of your code.**
 
 ### Security
 
@@ -39,14 +39,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`xerj search` ranks like MCP `xerj_search`.** The default output now adds the vector leg for questions, when the
   index has real embeddings, and the literal search over the files on disk. Other output formats rank as before.
 
-- **Evidence-page prefetch, `PostToolUse Grep|Bash`, Antigravity (17th harness) & OpenCode v2 plugin.**
+- **Evidence-page prefetch, `PostToolUse Grep|Bash`, Antigravity & OpenCode v2 plugin.**
   `xerj prefetch` now builds whole-function evidence pages (`9,700`-byte cap) with numbered lines read from
   disk (`N: text`) plus outlines and definitions of referenced names, so an agent can cite code without opening
   the file; data records (`.json`, `.jsonl`, `.csv`, …) no longer take passage slots from code, and files not
   on this machine fall back to their stored passages. `xerj init` now wires `PostToolUse Grep|Bash` to re-render
   Grep and shell `rg`/`grep` results via `xerj rg --code` (code around the best matches) while absorbing
   `| head -N` into `--lines N` so pipes do not amputate code or footers. Adds Antigravity
-  (`.agents/plugins/xerj/`) as the 17th supported harness with machine-level host auto-detection, upgrades
+  (`.agents/plugins/xerj/`) with machine-level host auto-detection (bringing `xerj init` to 18 harnesses
+  alongside Hermes Agent `#3989`), upgrades
   `.opencode/plugins/xerj.js` with OpenCode v1/v2 `execute.after` hooks, and drops `anthropic/alwaysLoad` from
   default MCP tool specs so deferred-tool clients avoid upfront schema tokens when hooks handle searches.
 - **`xerj rg`, `xerj grep`, `xerj refs` and the Grep hook leave no match out up to 8,000 characters**
@@ -195,6 +196,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`LEANE` → `LeanT` wire format:** `--leant` / `--leant-passage` and MCP `format: "leant"` / `"leant_passage"` replace `LEANE` across CLI, MCP, docs, and schemas; `--leane` / `--leane-passage` and `"leane"` / `"leane_passage"` remain accepted as backward-compatible aliases.
 - **Hooks & plugins:** re-run `xerj init` to upgrade to `PostToolUse Grep|Bash` (`xerj rg --code`), Antigravity `.agents/plugins/xerj/`, and OpenCode v1/v2 `execute.after` hooks. Hooks written by rc.107 continue to work until `xerj init` is re-run.
 - **`/_facts` (XERJ Query-1.5):** release binaries continue to carry the `/_facts` route (`--facts-model-dir`) and `xerj-model-bundle-v1-v1.0.0-rc.108.tar.gz` carries the same Query-1.5 weights shipped in rc.107 (unchanged).
+
+### Verified Gates & Benchmarks
+
+- **ES-YAML conformance:** `1,590 passed · 0 failed · 9 skipped` (`1,599` total).
+- **16-harness × 10-use-case release matrix (`run_release_matrix.py`):** `all_passed: true`; `100%` LeanT grammar valid; legacy `--leane` / `"leane"` aliases verified; `-88.1%` search wire tokens vs raw JSON and `-33.9%` vs legacy CLI prose.
+- **Real-agent token gate (`scripts/bench/agent-gate/agent_gate.py`, 126 blind-graded runs on snapshot `6dc137b19`, BM25 + literal search active while neural backfill was in progress on both nodes):**
+
+| agent | arm | runs | correct (blind) | billed input | calls | vs grep | vs rc.107 |
+|---|---|---:|---:|---:|---:|---|---|
+| `agy:gemini-4-neon-medium` | `grep` | 30 | 30/30 | 196,515 | 6.8 | — | — |
+| `agy:gemini-4-neon-medium` | `rc.107` | 30 | 30/30 | 171,992 | 6.4 | −12% [−26%, +1%] | — |
+| `agy:gemini-4-neon-medium` | **`rc.108`** | 30 | **30/30** | **116,708** | **4.0** | **−41% [−54%, −28%]** | **−32% [−51%, −15%]** |
+| `opencode:deepseek-v4.1-flash-free` | `grep` | 12 | 12/12 | 284,575 | 9.7 | — | — |
+| `opencode:deepseek-v4.1-flash-free` | `rc.107` | 12 | 12/12 | 205,228 | 7.4 | −28% [−53%, +8%] | — |
+| `opencode:deepseek-v4.1-flash-free` | **`rc.108`** | 12 | **12/12** | **109,259** | **4.4** | **−62% [−74%, −47%]** | **−47% [−71%, −21%]** |
+| **ALL** | `grep` | 42 | 42/42 | 221,675 | 7.6 | — | — |
+| **ALL** | `rc.107` | 42 | 42/42 | 181,488 | 6.7 | −21% [−38%, −1%] | — |
+| **ALL** | **`rc.108`** | 42 | **42/42** | **114,580** | **4.1** | **−52% [−62%, −41%]** | **−39% [−58%, −21%]** |
+
+  *Gate caveats (published verbatim):* all five behavioral checks passed (`vs grep` 95% CI wholly below zero, lower billed input than `rc.107` overall and on every tested tool, `126/126` blind-graded correct). The cell-completeness check (`≥2` repeats of all 16 questions) was not met because: (1) `agy` hit a read-only command-allowlist denial on `q14_ignored_tests_count` symmetrically across all three arms (15/16 questions × 2 reps completed); (2) `opencode/deepseek-v4.1-flash-free` hit its upstream free-tier usage limit after 12/16 questions × 1 rep; and (3) the `claude:*` arms could not be re-run on the release host because the Claude CLI subscription was inactive.
 
 ## [1.0.0-rc.107] - 2026-12-12
 
