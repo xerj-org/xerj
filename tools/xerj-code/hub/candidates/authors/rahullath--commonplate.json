@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on delivery-partners, fastapi, food-ordering queries this for how rahullath/commonplate implements it: an attempt to decentralize the f&b market away from the rentier economy ; small businesses - restaurants - food aggregator alternative, orga (selected work: app/templates, app)",
+ "domain": "an agent working on delivery-partners, fastapi, food-ordering queries this for how rahullath/commonplate implements it: Commission-free, open-source direct ordering for small kitchens. Menu, UPI/cash checkout, kitchen screen, tracking and WhatsApp. FastAPI + S (selected work: app/templates, app)",
  "repos": [
   {
    "repo": "commonplate",

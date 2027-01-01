@@ -8,15 +8,15 @@
   {
    "repo": "meeting-minutes",
    "url": "https://github.com/ducdv98/meeting-minutes",
-   "sha": "cd588801ee4cf7b1896b155a06ef32b0ebd34fd9",
-   "licence": "MIT (LICENSE file at pin cd588801ee4c, GitHub licence API 2026-11-03)",
+   "sha": "e64684c5ca324a91820fbb89549da040576307a5",
+   "licence": "MIT (LICENSE file at pin e64684c5ca32, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-26T04:15Z",
     "consent_receipt": "fe5259ecb1ab",
-    "note": "Inclusion consented by the commit author by email at 2026-10-26T04:15Z (receipt fe5259ecb1ab); selected commit cd588801ee4c: \"Fix review findings: Voice note policy, silent Microphone without pac\u2026\". LICENSE file at pin cd588801ee4c detected as MIT by the GitHub licence API on 2026-11-03; used under that licence with attribution. Pinned to head cd588801ee4c (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-26T04:15Z (receipt fe5259ecb1ab); selected commit e64684c5ca32: \"Fix review findings: Voice note policy, silent Microphone without pac\u2026\". LICENSE file at pin e64684c5ca32 detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution. Pinned to head e64684c5ca32 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

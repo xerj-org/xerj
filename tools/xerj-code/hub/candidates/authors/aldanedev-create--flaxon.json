@@ -8,15 +8,15 @@
   {
    "repo": "flaxon",
    "url": "https://github.com/aldanedev-create/flaxon",
-   "sha": "eb40095989afcc2c28f0866aaaa5cac6653b2335",
-   "licence": "author's permission (LICENSE at pin eb40095989af: NOASSERTION; repository: NOASSERTION)",
+   "sha": "f85888c0e61c1afd0ec7e0299a116390def0a97e",
+   "licence": "author's permission (LICENSE at pin f85888c0e61c: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-01T08:40Z",
     "consent_receipt": "4452ee0e78a9",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T08:40Z (receipt 4452ee0e78a9); pinned to the default-branch head. LICENSE at pin eb40095989af: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T08:40Z (receipt 4452ee0e78a9); pinned to the default-branch head. LICENSE at pin f85888c0e61c: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

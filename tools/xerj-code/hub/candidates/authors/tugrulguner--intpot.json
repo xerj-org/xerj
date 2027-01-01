@@ -8,15 +8,15 @@
   {
    "repo": "intpot",
    "url": "https://github.com/tugrulguner/intpot",
-   "sha": "93c11b236280a2390b589599ab730e302c962407",
-   "licence": "MIT (LICENSE file at pin 93c11b236280, GitHub licence API 2026-12-30)",
+   "sha": "9c0a7e0ddb1da9192617f9ec30fa9ec13777f666",
+   "licence": "MIT (LICENSE file at pin 9c0a7e0ddb1d, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:45Z",
     "consent_receipt": "f6ac8caf77aa",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:45Z (receipt f6ac8caf77aa); pinned to the default-branch head. LICENSE file at pin 93c11b236280 detected as MIT by the GitHub licence API on 2026-12-30; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:45Z (receipt f6ac8caf77aa); pinned to the default-branch head. LICENSE file at pin 9c0a7e0ddb1d detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution."
    }
   }
  ]
