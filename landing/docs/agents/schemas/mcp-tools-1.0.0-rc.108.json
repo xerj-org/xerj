@@ -43,6 +43,8 @@
           "format": {
             "type": "string",
             "enum": [
+              "leant_passage",
+              "leant",
               "leane_passage",
               "leane",
               "compact",
@@ -50,7 +52,7 @@
               "meatl_passage",
               "json"
             ],
-            "description": "Shape of the answer. leane_passage (default for a plain query): `ok path:line : kind` with `in <dir>/` prefix factoring and 1-space verbatim passage lines (0% BPE newline corruption). leane: locator lines only. compact: legacy `─── path:line [kind]` passages. meatl / meatl_passage: legacy `@ok f=path:line` lines. json: the raw response (`xerj def --json`). LEANE grammar: tools/xerj-code/LEANE.md."
+            "description": "Shape of the answer. leant_passage (default for a plain query): `ok path:line : kind` with `in <dir>/` prefix factoring and 1-space verbatim passage lines (0% BPE newline corruption). leant: locator lines only. leane / leane_passage: legacy aliases for leant / leant_passage. compact: legacy `─── path:line [kind]` passages. meatl / meatl_passage: legacy `@ok f=path:line` lines. json: the raw response (`xerj def --json`). LeanT grammar: https://leant.org/spec."
           },
           "max_tokens": {
             "type": "integer",
@@ -99,11 +101,11 @@
           "format": {
             "type": "string",
             "enum": [
-              "leane",
+              "leant",
               "json"
             ],
-            "default": "leane",
-            "description": "leane (default): compact text, `ok path:line` then the lines. json: the full result object."
+            "default": "leant",
+            "description": "leant (default): compact LeanT text (https://leant.org/spec), `ok path:line` then the lines. json: the full result object."
           },
           "max_tokens": {
             "type": "integer",
@@ -343,11 +345,11 @@
           "format": {
             "type": "string",
             "enum": [
-              "leane",
+              "leant",
               "json"
             ],
-            "default": "leane",
-            "description": "leane (default): compact text, `ok path:line` then the lines. json: the full result object."
+            "default": "leant",
+            "description": "leant (default): compact LeanT text (https://leant.org/spec), `ok path:line` then the lines. json: the full result object."
           },
           "max_tokens": {
             "type": "integer",
@@ -396,6 +398,8 @@
           "format": {
             "type": "string",
             "enum": [
+              "leant_passage",
+              "leant",
               "leane_passage",
               "leane",
               "compact",
@@ -403,7 +407,7 @@
               "meatl_passage",
               "json"
             ],
-            "description": "Shape of the answer. leane_passage (default for a plain query): `ok path:line : kind` with `in <dir>/` prefix factoring and 1-space verbatim passage lines (0% BPE newline corruption). leane: locator lines only. compact: legacy `─── path:line [kind]` passages. meatl / meatl_passage: legacy `@ok f=path:line` lines. json: the raw response (default for `query_dsl` and for match_all). LEANE grammar: tools/xerj-code/LEANE.md."
+            "description": "Shape of the answer. leant_passage (default for a plain query): `ok path:line : kind` with `in <dir>/` prefix factoring and 1-space verbatim passage lines (0% BPE newline corruption). leant: locator lines only. leane / leane_passage: legacy aliases for leant / leant_passage. compact: legacy `─── path:line [kind]` passages. meatl / meatl_passage: legacy `@ok f=path:line` lines. json: the raw response (default for `query_dsl` and for match_all). LeanT grammar: https://leant.org/spec."
           },
           "from": {
             "type": "integer",
