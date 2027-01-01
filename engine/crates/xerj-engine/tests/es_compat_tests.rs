@@ -1308,6 +1308,8 @@ async fn test_update_partial_doc_merge() {
             Some(json!({ "city": "Berlin", "email": "alice@example.com" })),
             None,
             false,
+            None,
+            None,
         )
         .await
         .unwrap();
@@ -1335,6 +1337,8 @@ async fn test_update_doc_as_upsert_creates_document() {
             Some(json!({ "field": "value_from_doc_as_upsert" })),
             None,
             true,
+            None,
+            None,
         )
         .await
         .unwrap();
@@ -1359,6 +1363,8 @@ async fn test_update_with_upsert_body_creates_document() {
             Some(json!({ "counter": 1 })), // doc: partial patch
             Some(json!({ "counter": 0, "init": true })), // upsert: creation body
             false,
+            None,
+            None,
         )
         .await
         .unwrap();
@@ -1384,7 +1390,7 @@ async fn test_update_missing_doc_without_upsert_returns_none() {
     let idx = engine.get_index("noup_idx").unwrap();
 
     let resp = idx
-        .update_document_with_upsert("ghost", Some(json!({ "x": 1 })), None, false)
+        .update_document_with_upsert("ghost", Some(json!({ "x": 1 })), None, false, None, None)
         .await
         .unwrap();
     assert!(

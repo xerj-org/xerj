@@ -1,0 +1,102 @@
+---
+"Update API honors if_seq_no":
+
+ - do:
+      index:
+          index: test_update_cas
+          id: "1"
+          body: { count: 10 }
+ - match: { _version: 1 }
+
+ - do:
+      index:
+          index: test_update_cas
+          id: "1"
+          body: { count: 7 }
+ - match: { _version: 2 }
+ - set: { _seq_no: seqno }
+ - set: { _primary_term: primary_term }
+
+ # Issue #4212: a stale if_seq_no was accepted and the newer document was
+ # overwritten. Elasticsearch answers 409 and keeps the newer document.
+ - do:
+      catch: /version_conflict_engine_exception/
+      update:
+          index: test_update_cas
+          id: "1"
+          if_seq_no: 0
+          if_primary_term: $primary_term
+          body: { doc: { count: 9 } }
+
+ - do:
+      get:
+          index: test_update_cas
+          id: "1"
+ - match: { _source.count: 7 }
+
+ # The current seq_no applies.
+ - do:
+      update:
+          index: test_update_cas
+          id: "1"
+          if_seq_no: $seqno
+          if_primary_term: $primary_term
+          body: { doc: { count: 9 } }
+ - match: { result: updated }
+
+ - do:
+      get:
+          index: test_update_cas
+          id: "1"
+ - match: { _source.count: 9 }
+
+---
+"Create operations do not support compare and set":
+
+ - do:
+      catch: /create operations do not support compare and set. use index instead/
+      index:
+          index: test_update_cas_create
+          id: "1"
+          op_type: create
+          if_seq_no: 99
+          if_primary_term: 1
+          body: { v: 1 }
+
+ - do:
+      catch: missing
+      get:
+          index: test_update_cas_create
+          id: "1"
+
+---
+"Compare and write cannot mix with an external version":
+
+ - do:
+      index:
+          index: test_update_cas_ext
+          id: "4"
+          body: { v: 1 }
+
+ - do:
+      index:
+          index: test_update_cas_ext
+          id: "4"
+          body: { v: 2 }
+
+ - do:
+      catch: /compare and write operations can not use versioning/
+      index:
+          index: test_update_cas_ext
+          id: "4"
+          if_seq_no: 0
+          if_primary_term: 1
+          version: 50
+          version_type: external
+          body: { v: 4 }
+
+ - do:
+      get:
+          index: test_update_cas_ext
+          id: "4"
+ - match: { _source.v: 2 }

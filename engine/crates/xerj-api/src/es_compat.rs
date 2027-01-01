@@ -5139,6 +5139,34 @@ pub async fn index_doc(
     // op_type=create means fail if document already exists.
     let is_create_op = params.op_type.as_deref() == Some("create");
 
+    // A create that carries compare-and-set parameters is refused, as ES
+    // refuses it ("create operations do not support compare and set. use
+    // index instead") — the precondition must not be silently dropped.
+    if is_create_op && (params.if_seq_no.is_some() || params.if_primary_term.is_some()) {
+        return es_bad_request(
+            "illegal_argument_exception",
+            "create operations do not support compare and set. use index instead",
+            None,
+        );
+    }
+
+    // A compare-and-write cannot also carry an external version: ES refuses
+    // `if_seq_no` + `version_type=external[_gte]` with 400 "compare and
+    // write operations can not use versioning" before touching the document
+    // (silently dropping the seq_no would overwrite a newer document).
+    if params.if_seq_no.is_some()
+        && matches!(
+            params.version_type.as_deref(),
+            Some("external") | Some("external_gte")
+        )
+    {
+        return es_bad_request(
+            "illegal_argument_exception",
+            "compare and write operations can not use versioning",
+            None,
+        );
+    }
+
     // The wire (ES) numbers seq_no from 0; the internal WAL counter from 1.
     // `if_seq_no` arrives in ES form → +1 before the engine CAS compare
     // (which runs on internal seqs), so a value read from GET/_search/_mget
@@ -5262,6 +5290,12 @@ pub async fn index_doc(
 /// Query parameters for the `_create` endpoint.
 #[derive(Debug, Default, Deserialize)]
 pub struct CreateDocParams {
+    /// Parsed only so a `create` that carries compare-and-set parameters is
+    /// refused the way ES refuses it (`create operations do not support
+    /// compare and set. use index instead`).
+    pub if_seq_no: Option<u64>,
+    /// See `if_seq_no`.
+    pub if_primary_term: Option<u64>,
     /// `refresh=true|wait_for` — accepted without error; memtable is always visible.
     pub refresh: Option<String>,
     /// `pipeline=my_pipeline` — ingest pipeline to run before indexing.
@@ -5295,6 +5329,16 @@ pub async fn create_doc(
         Ok(wait) => wait,
         Err(resp) => return resp,
     };
+    // `_create` does not support compare and set: ES refuses a create that
+    // carries `if_seq_no`/`if_primary_term` instead of silently ignoring the
+    // precondition.
+    if params.if_seq_no.is_some() || params.if_primary_term.is_some() {
+        return es_bad_request(
+            "illegal_argument_exception",
+            "create operations do not support compare and set. use index instead",
+            None,
+        );
+    }
     let doc = match parse_indexed_document_body(&body) {
         Ok(v) => v,
         Err(e) => return ApiError::new(e).into_response(),
@@ -5586,6 +5630,307 @@ mod oversized_update {
             json!(1),
             "fields the update did not name stay"
         );
+    }
+}
+
+#[cfg(test)]
+mod update_optimistic_concurrency {
+    use super::*;
+    use axum::body::{to_bytes, Body};
+    use axum::http::Request;
+    use tower::ServiceExt;
+    use xerj_common::config::{Config, WalSync};
+    use xerj_common::metrics::Metrics;
+    use xerj_engine::Engine;
+
+    fn test_state() -> AppState {
+        let dir = tempfile::tempdir().expect("tempdir").keep();
+        let mut config = Config::default();
+        config.server.data_dir = dir.to_string_lossy().into_owned();
+        config.storage.wal_sync = WalSync::Async;
+        let metrics = Metrics::new().expect("metrics");
+        let engine = Engine::new(config.clone()).expect("engine");
+        AppState::new(config, engine, metrics)
+    }
+
+    async fn send(app: &axum::Router, req: Request<Body>) -> (StatusCode, Value) {
+        let resp = app.clone().oneshot(req).await.unwrap();
+        let status = resp.status();
+        let bytes = to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+        let body = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+        (status, body)
+    }
+
+    fn json_request(method: &str, path: &str, body: &Value) -> Request<Body> {
+        Request::builder()
+            .method(method)
+            .uri(path)
+            .header("content-type", "application/json")
+            .body(Body::from(serde_json::to_vec(body).unwrap()))
+            .unwrap()
+    }
+
+    /// #4212: `_update` accepted `if_seq_no` / `if_primary_term` and never
+    /// checked them, so a client holding an older copy got 200 and overwrote
+    /// a newer document. ES answers 409 and keeps the newer document.
+    #[tokio::test]
+    async fn update_with_a_stale_if_seq_no_conflicts_and_keeps_the_document() {
+        let app = crate::router::build_es_compat_router(test_state());
+        let (status, _) = send(
+            &app,
+            json_request("PUT", "/stock/_doc/1", &json!({"count": 10})),
+        )
+        .await;
+        assert_eq!(status, StatusCode::CREATED);
+
+        let (status, second) = send(
+            &app,
+            json_request("PUT", "/stock/_doc/1", &json!({"count": 7})),
+        )
+        .await;
+        assert!(status.is_success(), "{status}");
+        assert_eq!(second["_seq_no"], json!(1));
+
+        // Stale seq_no (0) — must conflict, must not overwrite.
+        let (status, body) = send(
+            &app,
+            json_request(
+                "POST",
+                "/stock/_update/1?if_seq_no=0&if_primary_term=1",
+                &json!({"doc": {"count": 9}}),
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::CONFLICT, "{body}");
+        assert_eq!(
+            body["error"]["type"],
+            json!("version_conflict_engine_exception"),
+            "{body}"
+        );
+
+        let (status, doc) = send(
+            &app,
+            Request::get("/stock/_doc/1").body(Body::empty()).unwrap(),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(
+            doc["_source"]["count"],
+            json!(7),
+            "newer document kept: {doc}"
+        );
+        assert_eq!(doc["_seq_no"], json!(1));
+
+        // The current seq_no (1) succeeds.
+        let (status, body) = send(
+            &app,
+            json_request(
+                "POST",
+                "/stock/_update/1?if_seq_no=1&if_primary_term=1",
+                &json!({"doc": {"count": 9}}),
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert_eq!(body["result"], json!("updated"));
+        let (_, doc) = send(
+            &app,
+            Request::get("/stock/_doc/1").body(Body::empty()).unwrap(),
+        )
+        .await;
+        assert_eq!(doc["_source"]["count"], json!(9));
+
+        // A stale precondition conflicts even when the merge would be a noop
+        // (ES checks it against the fetched document, before the noop check).
+        let (status, body) = send(
+            &app,
+            json_request(
+                "POST",
+                "/stock/_update/1?if_seq_no=0&if_primary_term=1",
+                &json!({"doc": {"count": 9}}),
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::CONFLICT, "{body}");
+        assert_eq!(
+            body["error"]["type"],
+            json!("version_conflict_engine_exception"),
+            "{body}"
+        );
+    }
+
+    /// The scripted `_update` path has its own read-transform-write route and
+    /// must honor the same precondition.
+    #[tokio::test]
+    async fn scripted_update_with_a_stale_if_seq_no_conflicts() {
+        let app = crate::router::build_es_compat_router(test_state());
+        let (status, _) = send(
+            &app,
+            json_request("PUT", "/scripts/_doc/1", &json!({"n": 1})),
+        )
+        .await;
+        assert_eq!(status, StatusCode::CREATED);
+
+        let (status, body) = send(
+            &app,
+            json_request(
+                "POST",
+                "/scripts/_update/1?if_seq_no=0&if_primary_term=1",
+                &json!({"script": "ctx._source.n += 1"}),
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let (_, doc) = send(
+            &app,
+            Request::get("/scripts/_doc/1").body(Body::empty()).unwrap(),
+        )
+        .await;
+        assert_eq!(doc["_source"]["n"], json!(2));
+        let current_seq = doc["_seq_no"].as_u64().expect("seq_no");
+
+        // seq_no 0 is now stale: the script must not run (n stays 2).
+        let (status, body) = send(
+            &app,
+            json_request(
+                "POST",
+                "/scripts/_update/1?if_seq_no=0&if_primary_term=1",
+                &json!({"script": "ctx._source.n += 1"}),
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::CONFLICT, "{body}");
+        assert_eq!(
+            body["error"]["type"],
+            json!("version_conflict_engine_exception"),
+            "{body}"
+        );
+        let (_, doc) = send(
+            &app,
+            Request::get("/scripts/_doc/1").body(Body::empty()).unwrap(),
+        )
+        .await;
+        assert_eq!(
+            doc["_source"]["n"],
+            json!(2),
+            "script ran on a conflict: {doc}"
+        );
+        assert_eq!(doc["_seq_no"].as_u64(), Some(current_seq));
+
+        // Same request with the current seq_no applies.
+        let (status, body) = send(
+            &app,
+            json_request(
+                "POST",
+                &format!("/scripts/_update/1?if_seq_no={current_seq}&if_primary_term=1"),
+                &json!({"script": "ctx._source.n += 1"}),
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let (_, doc) = send(
+            &app,
+            Request::get("/scripts/_doc/1").body(Body::empty()).unwrap(),
+        )
+        .await;
+        assert_eq!(doc["_source"]["n"], json!(3));
+    }
+
+    /// Create operations do not support compare and set: both the `_create`
+    /// endpoint and `_doc?op_type=create` refuse the parameters instead of
+    /// silently creating the document.
+    #[tokio::test]
+    async fn create_with_compare_and_set_is_refused() {
+        let app = crate::router::build_es_compat_router(test_state());
+
+        for path in [
+            "/cas/_create/1?if_seq_no=99&if_primary_term=1",
+            "/cas/_doc/1?op_type=create&if_seq_no=99&if_primary_term=1",
+        ] {
+            let (status, body) = send(&app, json_request("PUT", path, &json!({"v": 1}))).await;
+            assert_eq!(status, StatusCode::BAD_REQUEST, "{path}: {body}");
+            assert_eq!(
+                body["error"]["type"],
+                json!("illegal_argument_exception"),
+                "{path}: {body}"
+            );
+            assert_eq!(
+                body["error"]["reason"],
+                json!("create operations do not support compare and set. use index instead"),
+                "{path}: {body}"
+            );
+
+            let (status, _) = send(
+                &app,
+                Request::get("/cas/_doc/1").body(Body::empty()).unwrap(),
+            )
+            .await;
+            assert_eq!(status, StatusCode::NOT_FOUND, "{path} created the document");
+        }
+
+        // Control: an unconditional create still answers 201.
+        let (status, _) = send(
+            &app,
+            json_request("PUT", "/cas/_create/1", &json!({"v": 1})),
+        )
+        .await;
+        assert_eq!(status, StatusCode::CREATED);
+    }
+
+    /// An index request cannot mix an external version with compare-and-set:
+    /// ES refuses `if_seq_no` + `version_type=external` with 400 and keeps
+    /// the newer document; the seq_no must not be silently dropped.
+    #[tokio::test]
+    async fn index_with_external_version_and_if_seq_no_is_refused() {
+        let app = crate::router::build_es_compat_router(test_state());
+        let (status, _) = send(&app, json_request("PUT", "/ext/_doc/4", &json!({"v": 1}))).await;
+        assert_eq!(status, StatusCode::CREATED);
+        let (status, _) = send(&app, json_request("PUT", "/ext/_doc/4", &json!({"v": 2}))).await;
+        assert!(status.is_success(), "{status}");
+
+        let (status, body) = send(
+            &app,
+            json_request(
+                "PUT",
+                "/ext/_doc/4?if_seq_no=0&if_primary_term=1&version=50&version_type=external",
+                &json!({"v": 4}),
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+        assert_eq!(
+            body["error"]["type"],
+            json!("illegal_argument_exception"),
+            "{body}"
+        );
+        assert_eq!(
+            body["error"]["reason"],
+            json!("compare and write operations can not use versioning"),
+            "{body}"
+        );
+
+        let (_, doc) = send(
+            &app,
+            Request::get("/ext/_doc/4").body(Body::empty()).unwrap(),
+        )
+        .await;
+        assert_eq!(
+            doc["_source"]["v"],
+            json!(2),
+            "document was overwritten: {doc}"
+        );
+
+        // Control: an external version without if_seq_no still works.
+        let (status, body) = send(
+            &app,
+            json_request(
+                "PUT",
+                "/ext/_doc/4?version=50&version_type=external",
+                &json!({"v": 4}),
+            ),
+        )
+        .await;
+        assert!(status.is_success(), "{body}");
     }
 }
 
@@ -29558,6 +29903,10 @@ pub struct EsUpdateBody {
 /// Query parameters for the `_update` endpoint.
 #[derive(Debug, Default, Serialize, Deserialize)]
 pub struct UpdateDocParams {
+    /// Optimistic concurrency: expected sequence number.
+    pub if_seq_no: Option<u64>,
+    /// Optimistic concurrency: expected primary term (must accompany if_seq_no).
+    pub if_primary_term: Option<u64>,
     /// `refresh=true|wait_for` — accepted without error; memtable is always visible.
     pub refresh: Option<String>,
     /// `_source=false` suppresses the `get` block; any other value (or bare
@@ -29739,6 +30088,11 @@ pub(crate) async fn apply_local_update(
         }
     };
 
+    // The wire (ES) numbers seq_no from 0; the internal WAL counter from 1.
+    // `if_seq_no` arrives in ES form → +1 before the engine CAS compare
+    // (which runs on internal seqs), the same conversion PUT /_doc uses.
+    let if_seq_no_internal = query_params.if_seq_no.map(|s| s.saturating_add(1));
+
     // ── Scripted update path ────────────────────────────────────────────────
     // When the body carries a `script`, load the current document, evaluate
     // the painless script against `ctx._source`, and re-index the mutated
@@ -29765,10 +30119,20 @@ pub(crate) async fn apply_local_update(
         let (transformed, fault) = xerj_engine::painless::with_script_fault_capture(
             xerj_engine::painless::with_script_deadline(
                 deadline,
-                idx.transform_document_serialized(id, upsert_body, move |mut current| {
-                    xerj_engine::update_script::apply_painless_update(&mut current, &src, &params)?;
-                    Ok::<_, String>(current)
-                }),
+                idx.transform_document_serialized(
+                    id,
+                    upsert_body,
+                    if_seq_no_internal,
+                    query_params.if_primary_term,
+                    move |mut current| {
+                        xerj_engine::update_script::apply_painless_update(
+                            &mut current,
+                            &src,
+                            &params,
+                        )?;
+                        Ok::<_, String>(current)
+                    },
+                ),
             ),
         )
         .await;
@@ -29811,7 +30175,14 @@ pub(crate) async fn apply_local_update(
     }
 
     match idx
-        .update_document_with_upsert(id, body.doc, body.upsert, body.doc_as_upsert)
+        .update_document_with_upsert(
+            id,
+            body.doc,
+            body.upsert,
+            body.doc_as_upsert,
+            if_seq_no_internal,
+            query_params.if_primary_term,
+        )
         .await
     {
         Ok(Some(resp)) => {
@@ -40863,7 +41234,7 @@ async fn transform_one(
         return Some(Err("script source is required".to_string()));
     }
     let result = idx
-        .transform_document_serialized(id, None, |mut current| {
+        .transform_document_serialized(id, None, None, None, |mut current| {
             xerj_engine::update_script::apply_painless_update(&mut current, src, params)?;
             // ES runs `?pipeline=` on the result of the script, and so do we —
             // inside the same serialized transform, so the pipeline sees
