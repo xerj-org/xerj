@@ -162,6 +162,7 @@ mod prefetch;
 mod profile;
 mod recipes;
 mod references;
+mod refs_cli;
 mod status;
 mod token_budget;
 mod trace;
@@ -175,6 +176,7 @@ pub use profile::{core_specs, lean_specs, CORE_PROFILE_TOOLS, DEFAULT_TOOLS, TOO
 pub use recipes::{
     dispatch_recipe_tool_call, CorpusDir, RecipeRegistry, CORPORA_SUBDIR, RECIPE_DIR_ENV,
 };
+pub use refs_cli::{refs_should_use_disk, run_refs_cli};
 
 use std::sync::Arc;
 use std::time::Duration;
