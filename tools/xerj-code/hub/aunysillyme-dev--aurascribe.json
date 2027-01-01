@@ -1,0 +1,22 @@
+{
+  "corpus": "aunysillyme-dev--aurascribe",
+  "cloned_at": "2026-12-25T07:16:03Z",
+  "own": true,
+  "repos": [
+    {
+      "repo": "aurascribe",
+      "url": "https://github.com/aunysillyme-dev/aurascribe",
+      "licence": "MIT",
+      "sha": "4e99783c448fe3e6b2143abcd99d657e94f0fb7c",
+      "files": 129,
+      "bytes": 6870741,
+      "review": {
+        "spdx": "MIT",
+        "use": "adapt-with-attribution",
+        "by": "@aunysillyme",
+        "at": "2026-12-25",
+        "note": "Manifest built with xerj v1.0.0-rc.105 `corpus add --own`; the detector read MIT. First-party code, human commits by @aunysillyme (the rest are dependabot and github-actions). LICENSE opened at pin 4e99783c448f: verbatim MIT License, 'Copyright (c) 2026 Auny LLC and contributors', no added clauses; Cargo.toml and package.json also declare MIT. web/public/third-party-notices.txt covers dependencies of the web build, including the GPL ffmpeg core; no ffmpeg WebAssembly binary is committed at this pin."
+      }
+    }
+  ]
+}
