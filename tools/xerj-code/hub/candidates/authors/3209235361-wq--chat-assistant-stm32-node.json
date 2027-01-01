@@ -8,15 +8,15 @@
   {
    "repo": "Chat-Assistant-STM32-Node",
    "url": "https://github.com/3209235361-wq/Chat-Assistant-STM32-Node",
-   "sha": "46d165640df399d017aebf14b0ce770f4f269128",
-   "licence": "MIT (LICENSE file at pin 46d165640df3, GitHub licence API 2026-12-31)",
+   "sha": "d19ad889af6a202a4e48783db231ae7114c4899a",
+   "licence": "MIT (LICENSE file at pin d19ad889af6a, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-07T15:14Z",
     "consent_receipt": "98b25eafcd78",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-07T15:14Z (receipt 98b25eafcd78); pinned to the default-branch head. LICENSE file at pin 46d165640df3 detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-07T15:14Z (receipt 98b25eafcd78); pinned to the default-branch head. LICENSE file at pin d19ad889af6a detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution."
    }
   }
  ]
