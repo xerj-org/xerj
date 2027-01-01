@@ -11,8 +11,9 @@
 //! - `v` — verbose: adds a header row of the (selected) column names, text
 //!   format only. The header prints even when there are no rows.
 //! - `bytes=b|k|kb|m|mb|g|gb|t|tb|p|pb` — re-renders byte-size columns in
-//!   that unit as a plain integer: single-letter units are decimal (`k` =
-//!   10³), two-letter units binary (`kb` = 2¹⁰). An unknown value is a 400
+//!   that unit as a plain integer. Every unit is binary, and a single letter
+//!   is the same unit as its two-letter form (`k` = `kb` = 2¹⁰), as in ES's
+//!   `RestTable.renderValue`. An unknown value is a 400
 //!   naming the valid ones — the accepted-and-ignored class (#204) is what
 //!   this module exists to close.
 //! - `format=json` — an array of objects with string values, `h` respected.
@@ -55,8 +56,8 @@ impl CatCell {
     }
 }
 
-/// The `bytes=` unit. Single letters are decimal powers, two letters binary
-/// (ES's documented split).
+/// The `bytes=` unit. ES reads `k` and `kb` (and so on up to `p`/`pb`) as the
+/// same binary unit; the two spellings are kept apart only to echo them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ByteUnit {
     B,
@@ -95,16 +96,11 @@ impl ByteUnit {
     pub fn render(self, bytes: u64) -> String {
         let divisor = match self {
             Self::B => 1.0,
-            Self::K => 1e3,
-            Self::Kb => 1024.0,
-            Self::M => 1e6,
-            Self::Mb => 1024.0 * 1024.0,
-            Self::G => 1e9,
-            Self::Gb => 1024.0 * 1024.0 * 1024.0,
-            Self::T => 1e12,
-            Self::Tb => 1024.0 * 1024.0 * 1024.0 * 1024.0,
-            Self::P => 1e15,
-            Self::Pb => 1024.0 * 1024.0 * 1024.0 * 1024.0 * 1024.0,
+            Self::K | Self::Kb => 1024.0,
+            Self::M | Self::Mb => 1024.0 * 1024.0,
+            Self::G | Self::Gb => 1024.0 * 1024.0 * 1024.0,
+            Self::T | Self::Tb => 1024.0 * 1024.0 * 1024.0 * 1024.0,
+            Self::P | Self::Pb => 1024.0 * 1024.0 * 1024.0 * 1024.0 * 1024.0,
         };
         ((bytes as f64 / divisor) as u64).to_string()
     }
@@ -389,8 +385,8 @@ mod tests {
         assert_eq!(empty, "index docs.count store.size\n");
     }
 
-    /// #1201: `bytes=b` re-renders size columns as plain integers; `kb` is
-    /// binary (2¹⁰) and `k` decimal (10³); non-size columns are untouched.
+    /// #1201: `bytes=b` re-renders size columns as plain integers; `k` and
+    /// `kb` are both 2¹⁰, as in ES; non-size columns are untouched.
     #[test]
     fn bytes_re_renders_size_columns_only() {
         let t = table();
@@ -399,7 +395,9 @@ mod tests {
         let kb = text(&t, &params(None, false, Some("kb"), false));
         assert_eq!(kb, "books 120 0\nfilms 9 4600\n");
         let k = text(&t, &params(None, false, Some("k"), false));
-        assert_eq!(k, "books 120 0\nfilms 9 4710\n");
+        assert_eq!(k, "books 120 0\nfilms 9 4600\n");
+        let m = text(&t, &params(None, false, Some("m"), false));
+        assert_eq!(m, "books 120 0\nfilms 9 4\n");
 
         let j = json_out(&t, &params(None, false, Some("b"), true));
         assert_eq!(j[0]["store.size"], json!("767"));

@@ -8458,6 +8458,8 @@ async fn test_concurrent_create_and_updates_share_exact_publication_key() {
                 Some(json!({(format!("field_{writer}")): writer})),
                 None,
                 false,
+                None,
+                None,
             )
             .await
         }));
@@ -8478,7 +8480,14 @@ async fn test_concurrent_create_and_updates_share_exact_publication_key() {
         .unwrap()
         .unwrap();
     let noop = idx
-        .update_document_with_upsert("same", Some(json!({"stable": "value"})), None, false)
+        .update_document_with_upsert(
+            "same",
+            Some(json!({"stable": "value"})),
+            None,
+            false,
+            None,
+            None,
+        )
         .await
         .unwrap()
         .unwrap();
@@ -8493,8 +8502,15 @@ async fn test_concurrent_create_and_updates_share_exact_publication_key() {
         let start = std::sync::Arc::clone(&upsert_start);
         upserts.push(tokio::spawn(async move {
             start.wait().await;
-            idx.update_document_with_upsert("missing", Some(json!({(field): true})), None, true)
-                .await
+            idx.update_document_with_upsert(
+                "missing",
+                Some(json!({(field): true})),
+                None,
+                true,
+                None,
+                None,
+            )
+            .await
         }));
     }
     upsert_start.wait().await;

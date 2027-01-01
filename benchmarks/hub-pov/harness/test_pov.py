@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Offline tests for pov.py's parsing, grading and contamination logic (no agent,
 no network): `python3 -m unittest benchmarks/hub-pov/harness/test_pov.py`."""
+import io
 import json
 import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 os.environ.setdefault("POV_RUN_DIR", tempfile.mkdtemp(prefix="pov-test-"))
@@ -96,6 +98,24 @@ class Grading(unittest.TestCase):
         finally:
             if old is not None:
                 os.environ["ANTHROPIC_API_KEY"] = old
+
+    def judge_reply(self, met, passed):
+        task = {"q": "q", "gold": "g", "rubric": ["a", "b"]}
+        text = json.dumps({"rubric_met": met, "pass": passed, "note": "fixture"})
+        response = io.BytesIO(json.dumps({"content": [{"text": text}]}).encode())
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "offline-test"}), \
+                mock.patch.object(pov.urllib.request, "urlopen", return_value=response):
+            return pov.grade_judge(task, "ANSWER: x")
+
+    def test_malformed_judge_verdict_is_unscored(self):
+        for met, passed in (([True, "false"], False), ([1, 0], False), (None, False),
+                            ("no", False), ([True, True], "false")):
+            with self.subTest(met=met, passed=passed):
+                self.assertEqual(self.judge_reply(met, passed)["status"], "unscored")
+
+    def test_all_rule_uses_boolean_rubric_points(self):
+        self.assertEqual(self.judge_reply([True, False], True)["status"], "fail")
+        self.assertEqual(self.judge_reply([True, True], True)["status"], "pass")
 
     def test_session_split(self):
         s = pov.split_session_answers("ANSWER T1: 4\nANSWER [T2]: 10\n", ["T1", "T2", "T3"])

@@ -1472,6 +1472,10 @@ pub fn answer_hits(hits: &[Value]) -> Vec<AnswerHit> {
                 score: h.get("_score").and_then(Value::as_f64),
                 archived: false,
                 text: decl.map(|text| declaration_preview(&text)),
+                passage_start_line: src
+                    .get("start_line")
+                    .or_else(|| src.get("line"))
+                    .and_then(Value::as_u64),
                 more: Vec::new(),
                 weak: false,
             }

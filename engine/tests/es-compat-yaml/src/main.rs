@@ -1484,7 +1484,25 @@ fn resolve_action(action: &str, params: &serde_yaml::Mapping) -> (String, String
         }
         "get" => ("GET".into(), format!("/{}/_doc/{}", index, id), None),
         "delete" => ("DELETE".into(), format!("/{}/_doc/{}", index, id), None),
-        "update" => ("POST".into(), format!("/{}/_update/{}", index, id), body),
+        "update" => {
+            let mut qp: Vec<String> = Vec::new();
+            if let Some(v) = get_param_str(params, "if_seq_no") {
+                qp.push(format!("if_seq_no={}", v));
+            }
+            if let Some(v) = get_param_str(params, "if_primary_term") {
+                qp.push(format!("if_primary_term={}", v));
+            }
+            let qs = if qp.is_empty() {
+                String::new()
+            } else {
+                format!("?{}", qp.join("&"))
+            };
+            (
+                "POST".into(),
+                format!("/{}/_update/{}{}", index, id, qs),
+                body,
+            )
+        }
         "exists" => ("HEAD".into(), format!("/{}/_doc/{}", index, id), None),
 
         // Search
