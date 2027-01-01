@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Rust queries this for how Linvin-1233/Blockscope implements it: litematic render engine (selected work: crates/render, crates/cli)",
+ "domain": "an agent working on cli, litematic, minecraft queries this for how Linvin-1233/Blockscope implements it: litematic render engine (selected work: crates/render, crates/cli)",
  "repos": [
   {
    "repo": "Blockscope",

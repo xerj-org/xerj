@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "LAW",
- "domain": "an agent working on serializer, c-sharp, python queries this for how leo-gan/GLD.SerializerBenchmark implements it: Serialization benchmarks (14 languages, ~30 standards, ~400 serializers), Compliance tests, Serialization 101\u2013401 courses (selected work: c, go, c-sharp)",
+ "domain": "an agent working on serializer, c-sharp, python queries this for how leo-gan/GLD.SerializerBenchmark implements it: Serialization benchmarks (16 languages, ~30 standards, ~400 serializers), Compliance tests, Serialization 101\u2013401 courses (selected work: c, go, c-sharp)",
  "repos": [
   {
    "repo": "GLD.SerializerBenchmark",
    "url": "https://github.com/leo-gan/GLD.SerializerBenchmark",
-   "sha": "d8f33ab93a294026d5c464293c3ec383607f482f",
-   "licence": "MIT (LICENSE file at pin d8f33ab93a29, GitHub licence API 2027-01-01)",
+   "sha": "33480f4e569b7305bec3ceed07b0627262ac7c0e",
+   "licence": "MIT (LICENSE file at pin 33480f4e569b, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-05T23:52Z",
     "consent_receipt": "5a5386deb175",
-    "note": "Inclusion consented by the commit author by email at 2026-10-05T23:52Z (receipt 5a5386deb175); selected commit d8f33ab93a29: \"Add Blood and Rattle runners for gld-kiln (#349)\". LICENSE file at pin d8f33ab93a29 detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-05T23:52Z (receipt 5a5386deb175); selected commit 33480f4e569b: \"Patch Dependabot findings that have a fixed release (#350)\". LICENSE file at pin 33480f4e569b detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution."
    }
   }
  ]

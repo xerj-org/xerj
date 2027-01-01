@@ -8,15 +8,15 @@
   {
    "repo": "ExitZero",
    "url": "https://github.com/AyoubElleuch/ExitZero",
-   "sha": "884f4af497cbaa79e57b712dfff97a31291a3c45",
-   "licence": "MIT (LICENSE file at pin 884f4af497cb, GitHub licence API 2027-01-01)",
+   "sha": "9a91a778edd65b26226e366efbdbc77e1cbf3007",
+   "licence": "MIT (LICENSE file at pin 9a91a778edd6, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-27T03:00Z",
     "consent_receipt": "0909f9f5184b",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-27T03:00Z (receipt 0909f9f5184b); pinned to the default-branch head. LICENSE file at pin 884f4af497cb detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-27T03:00Z (receipt 0909f9f5184b); pinned to the default-branch head. LICENSE file at pin 9a91a778edd6 detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution."
    }
   }
  ]
