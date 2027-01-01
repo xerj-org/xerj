@@ -1,0 +1,23 @@
+{
+ "corpus": "ranjithrosan17--pixelproof",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on ai, automation, code-review queries this for how RANJITHROSAN17/PixelProof implements it: Proof \u2014 the PR reviewer that runs your code and sees it. Runs, tests & screenshots every PR, measures pixel diffs, reviews with NVIDIA Nemot",
+ "repos": [
+  {
+   "repo": "PixelProof",
+   "url": "https://github.com/RANJITHROSAN17/PixelProof",
+   "sha": "d1679e5e15f48d0283dc94394dfca6d62ad13bd4",
+   "licence": "MPL-2.0 (LICENSE file at pin d1679e5e15f4, GitHub licence API 2027-01-01)",
+   "review": {
+    "spdx": "MPL-2.0",
+    "use": "approach-only",
+    "by": "author-consent",
+    "at": "2027-01-01T19:21Z",
+    "consent_receipt": "3b8a6f218234",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2027-01-01T19:21Z (receipt 3b8a6f218234); pinned to the default-branch head. LICENSE file at pin d1679e5e15f4 detected as MPL-2.0 by the GitHub licence API on 2027-01-01; used under that licence with attribution."
+   }
+  }
+ ]
+}

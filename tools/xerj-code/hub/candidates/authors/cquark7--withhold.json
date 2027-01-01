@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on 1password, ai-agents-security, betterleaks queries this for how cquark7/withhold implements it: Replace .env files so AI coding agents never see your real secrets. Single Go CLI with a per-command API proxy, offline test fakes, and no d (selected work: internal/inspect, tests, internal/detector)",
+ "domain": "an agent working on ai-agents-security, betterleaks, cli queries this for how cquark7/withhold implements it: Replace .env files so AI coding agents never see your real secrets. Single Go CLI with a per-command API proxy, offline test fakes, and no d (selected work: internal/inspect, tests, internal/detector)",
  "repos": [
   {
    "repo": "withhold",

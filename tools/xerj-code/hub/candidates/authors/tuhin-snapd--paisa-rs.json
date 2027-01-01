@@ -8,15 +8,15 @@
   {
    "repo": "paisa-rs",
    "url": "https://github.com/Tuhin-SnapD/paisa-rs",
-   "sha": "35b7bcca654e6de86ace15f824f83bbb9b5cb139",
-   "licence": "MIT (LICENSE file at pin 35b7bcca654e, GitHub licence API 2027-01-01)",
+   "sha": "3887e1d627d84fae23c7f9b65cb1a3c2d682686c",
+   "licence": "MIT (LICENSE file at pin 3887e1d627d8, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-07T19:08Z",
     "consent_receipt": "a12d864781ba",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-07T19:08Z (receipt a12d864781ba); pinned to the default-branch head. LICENSE file at pin 35b7bcca654e detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-07T19:08Z (receipt a12d864781ba); pinned to the default-branch head. LICENSE file at pin 3887e1d627d8 detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution."
    }
   }
  ]

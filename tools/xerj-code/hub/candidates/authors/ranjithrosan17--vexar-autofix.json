@@ -1,0 +1,23 @@
+{
+ "corpus": "ranjithrosan17--vexar-autofix",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on ai-agents, code-review, mcp queries this for how RANJITHROSAN17/vexar-autofix implements it: Reviewable MCP security patch proposals, checked by a pinned scanner, patch audits and target tests. Offline mock rehearsal or optional Nebi",
+ "repos": [
+  {
+   "repo": "vexar-autofix",
+   "url": "https://github.com/RANJITHROSAN17/vexar-autofix",
+   "sha": "ffc81ed6efb3c39af7d93c257ecec2fcb4e482d3",
+   "licence": "MIT (LICENSE file at pin ffc81ed6efb3, GitHub licence API 2027-01-01)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2027-01-01T19:21Z",
+    "consent_receipt": "a43e23286da4",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2027-01-01T19:21Z (receipt a43e23286da4); pinned to the default-branch head. LICENSE file at pin ffc81ed6efb3 detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution."
+   }
+  }
+ ]
+}
