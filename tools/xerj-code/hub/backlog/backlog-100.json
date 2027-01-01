@@ -14129,6 +14129,30 @@
    }
   },
   {
+   "cat": "AI",
+   "domain": "an agent planning a change before writing code queries this for the DRAFT pipeline (requirements discovery, objective codebase research, alignment on a direction, vertical-slice phase framing, task decomposition) plus diagrams that show a structure, a flow or a state",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-draft",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "planning",
+     "requirements",
+     "codebase-research",
+     "task-decomposition",
+     "agents"
+    ]
+   }
+  },
+  {
    "cat": "WRITE",
    "domain": "an agent committing its work queries this for splitting a diff into atomic commits and ordering them, the quality gate before each commit, and commit message conventions (a subject that states the change, a body that records why instead of narrating the diff, breaking changes, trailers), with the validator that checks them",
    "lane": "A",
@@ -14353,6 +14377,7 @@
    "cat": "AI",
    "domain": "an agent planning a change before writing code queries this for the DRAFT pipeline (requirements discovery, objective codebase research, alignment on a direction, vertical-slice phase framing, task decomposition) plus work-item writing, a project glossary, decision records and diagrams",
    "lane": "A",
+   "note": "Withdrawn 2026-12-25: renamed, the plugin is named draft from v3.0.0, and its adr, glossary and task-creation skills moved to the-workflow v2.2.0.",
    "refresh": "pinned",
    "slug": "xobotyi--cc-foundry-the-blueprint",
    "sources": [
@@ -14361,7 +14386,8 @@
      "url": "https://github.com/xobotyi/cc-foundry"
     }
    ],
-   "status": "live",
+   "status": "withdrawn",
+   "superseded_by": "xobotyi--cc-foundry-draft",
    "tags": {
     "region": "GLOBAL",
     "topics": [
@@ -14377,6 +14403,7 @@
    "cat": "WRITE",
    "domain": "an agent recording an architecture decision queries this for living ADRs that state the decision in force: when to write, rewrite or delete a record, the always-loaded one-line index, and what to do when code or a task conflicts with a recorded decision",
    "lane": "A",
+   "note": "Withdrawn 2026-12-25: renamed, the adr skill moved from the-blueprint to the-workflow v2.2.0.",
    "refresh": "pinned",
    "slug": "xobotyi--cc-foundry-the-blueprint-adr",
    "sources": [
@@ -14385,7 +14412,8 @@
      "url": "https://github.com/xobotyi/cc-foundry"
     }
    ],
-   "status": "live",
+   "status": "withdrawn",
+   "superseded_by": "xobotyi--cc-foundry-the-workflow-adr",
    "tags": {
     "region": "GLOBAL",
     "topics": [
@@ -14416,6 +14444,29 @@
      "code-review",
      "naming",
      "comments",
+     "agents"
+    ]
+   }
+  },
+  {
+   "cat": "WRITE",
+   "domain": "an agent recording an architecture decision queries this for living ADRs that state the decision in force: when to write, rewrite or delete a record, the always-loaded one-line index, and what to do when code or a task conflicts with a recorded decision",
+   "lane": "A",
+   "refresh": "pinned",
+   "slug": "xobotyi--cc-foundry-the-workflow-adr",
+   "sources": [
+    {
+     "licence_hint": "MIT; first-party, reviewed at pin, see manifest review",
+     "url": "https://github.com/xobotyi/cc-foundry"
+    }
+   ],
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "adr",
+     "architecture-decisions",
+     "documentation",
      "agents"
     ]
    }
