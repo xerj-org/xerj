@@ -1,0 +1,23 @@
+{
+ "corpus": "ranjithrosan17--clinicloop",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on ai-agent, appointment-scheduling, conversational-ai queries this for how RANJITHROSAN17/ClinicLoop implements it: AI-powered clinic receptionist that books, reschedules, and cancels appointments through natural phone conversations, automatically filling ",
+ "repos": [
+  {
+   "repo": "ClinicLoop",
+   "url": "https://github.com/RANJITHROSAN17/ClinicLoop",
+   "sha": "36f6c3c4d0847df3bc7d96e5e17c14564afe58ba",
+   "licence": "MIT (LICENSE file at pin 36f6c3c4d084, GitHub licence API 2027-01-01)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2027-01-01T19:21Z",
+    "consent_receipt": "2d49d2dcfcef",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2027-01-01T19:21Z (receipt 2d49d2dcfcef); pinned to the default-branch head. LICENSE file at pin 36f6c3c4d084 detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution."
+   }
+  }
+ ]
+}

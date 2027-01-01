@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on ast, browser, bun queries this for how hexlabelposition/svg-model implements it: Zero-dependency, tree-shakeable ESM toolkit for working with SVG as plain objects",
+ "domain": "an agent working on ast, browser, esm queries this for how hexlabelposition/svg-model implements it: Zero-dependency, tree-shakeable ESM toolkit for working with SVG as plain objects",
  "repos": [
   {
    "repo": "svg-model",

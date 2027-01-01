@@ -1,0 +1,23 @@
+{
+ "corpus": "0xaje--nimiqarena",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on albatross, board-game, connect-four queries this for how 0xaje/NimiqArena implements it: Fast, server-authoritative Web3 gaming on Nimiq PoS & Nimiq Hub. Play real-time 1v1 Ludo League & Connect 4 with instant micro-stakes, zero  (selected work: shared, client, server)",
+ "repos": [
+  {
+   "repo": "NimiqArena",
+   "url": "https://github.com/0xaje/NimiqArena",
+   "sha": "b5ff450ad9f928bb0b14a03502f5d60d33b4ed91",
+   "licence": "MIT (LICENSE file at pin b5ff450ad9f9, GitHub licence API 2026-10-24)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-10-15T00:39Z",
+    "consent_receipt": "9d85cc2aee90",
+    "note": "Inclusion consented by the commit author by email at 2026-10-15T00:39Z (receipt 9d85cc2aee90); selected commit b5ff450ad9f9: \"fix(ludo): enforce combined leap for sole active piece and prevent in\u2026\". LICENSE file at pin b5ff450ad9f9 detected as MIT by the GitHub licence API on 2026-10-24; used under that licence with attribution. Pinned to head b5ff450ad9f9 (contains the selected commit): the LICENSE at the selected commit was NONE."
+   }
+  }
+ ]
+}

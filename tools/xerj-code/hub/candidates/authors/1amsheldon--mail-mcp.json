@@ -1,0 +1,32 @@
+{
+ "corpus": "1amsheldon--mail-mcp",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on codex, email, imap queries this for how 1amSheldon/mail-mcp implements it: Email MCP server for Codex and Claude with IMAP, SMTP, Apple Mail, Microsoft, and Mailtrap (selected work: src/security, src/providers, src/utils)",
+ "repos": [
+  {
+   "repo": "mail-mcp",
+   "url": "https://github.com/1amSheldon/mail-mcp",
+   "sha": "9444860f19f504ba32edb06ec4bdae95c65eb7b9",
+   "licence": "MIT (LICENSE file at pin 9444860f19f5, GitHub licence API 2026-10-24)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-10-15T03:09Z",
+    "consent_receipt": "6a1b10e86481",
+    "note": "Inclusion consented by the commit author by email at 2026-10-15T03:09Z (receipt 6a1b10e86481); selected commit 9444860f19f5: \"fix(zimbra): address filter, credential cleanup and journal review fi\u2026\". LICENSE file at pin 9444860f19f5 detected as MIT by the GitHub licence API on 2026-10-24; used under that licence with attribution. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @1amSheldon, who has not added it."
+   },
+   "paths": [
+    "docs",
+    "skills/mail-mcp/references",
+    "src/cli",
+    "src/mcp",
+    "src/providers/zimbra",
+    "src/security",
+    "src/utils"
+   ]
+  }
+ ]
+}

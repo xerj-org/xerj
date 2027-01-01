@@ -1,0 +1,23 @@
+{
+ "corpus": "ranjithrosan17--vexar-mcp",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on ai-agents, devsecops, github-actions queries this for how RANJITHROSAN17/Vexar-MCP implements it: Security, schema and token-cost checks for MCP servers and AI agent tools. Static analysis that never runs your code, with policy gates for ",
+ "repos": [
+  {
+   "repo": "Vexar-MCP",
+   "url": "https://github.com/RANJITHROSAN17/Vexar-MCP",
+   "sha": "33a57c7a9dfd78b99597aff217391d1074224575",
+   "licence": "MIT (LICENSE file at pin 33a57c7a9dfd, GitHub licence API 2027-01-01)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2027-01-01T19:21Z",
+    "consent_receipt": "b00b08008383",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2027-01-01T19:21Z (receipt b00b08008383); pinned to the default-branch head. LICENSE file at pin 33a57c7a9dfd detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution."
+   }
+  }
+ ]
+}

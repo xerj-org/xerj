@@ -8,15 +8,15 @@
   {
    "repo": "ANSImuz",
    "url": "https://github.com/greenbugx/ANSImuz",
-   "sha": "771cc668ddbaf5ecd8646461c46d90177d5d90db",
-   "licence": "MIT (LICENSE file at pin 771cc668ddba, GitHub licence API 2026-12-29)",
+   "sha": "614993c266ab2d7e566aee29fb8473b321f8c420",
+   "licence": "MIT (LICENSE file at pin 614993c266ab, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-27T20:54Z",
     "consent_receipt": "8ecbd37e387c",
-    "note": "Inclusion consented by the commit author by email at 2026-10-27T20:54Z (receipt 8ecbd37e387c); selected commit 771cc668ddba: \"refactor: split application into modular components\". LICENSE file at pin 771cc668ddba detected as MIT by the GitHub licence API on 2026-12-29; used under that licence with attribution. Pinned to head 771cc668ddba (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-27T20:54Z (receipt 8ecbd37e387c); selected commit 614993c266ab: \"refactor: split application into modular components\". LICENSE file at pin 614993c266ab detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution. Pinned to head 614993c266ab (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

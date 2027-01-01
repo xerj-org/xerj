@@ -1,0 +1,30 @@
+{
+ "corpus": "0xfauzi--systemap",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on architecture, codebase-map, developer-tools queries this for how 0xfauzi/systemap implements it: See what your coding agents are building: your agent draws a map of the system from the code, a checker keeps it honest, and every pull requ (selected work: tests, map, src/systemap)",
+ "repos": [
+  {
+   "repo": "systemap",
+   "url": "https://github.com/0xfauzi/systemap",
+   "sha": "246c87ee63117dd0b873583c66d01c999a9255cd",
+   "licence": "MIT (LICENSE file at pin 246c87ee6311, GitHub licence API 2026-10-28)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-10-25T18:12Z",
+    "consent_receipt": "c6cfce10df8f",
+    "note": "Inclusion consented by the commit author by email at 2026-10-25T18:12Z (receipt c6cfce10df8f); selected commit 246c87ee6311: \"Use the selected provider for drift ordering\". LICENSE file at pin 246c87ee6311 detected as MIT by the GitHub licence API on 2026-10-28; used under that licence with attribution. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @0xfauzi, who has not added it."
+   },
+   "paths": [
+    "docs",
+    "map",
+    "site/pages",
+    "src/systemap",
+    "tests"
+   ]
+  }
+ ]
+}

@@ -8,15 +8,15 @@
   {
    "repo": "CasioGShockSmartSync",
    "url": "https://github.com/izivkov/CasioGShockSmartSync",
-   "sha": "b562bc2cbc810106326da34952e347bc26b7bf6b",
-   "licence": "Apache-2.0 (LICENSE file at pin b562bc2cbc81, GitHub licence API 2026-12-31)",
+   "sha": "940970856d56234924902d673c0ff8750395fb6f",
+   "licence": "Apache-2.0 (LICENSE file at pin 940970856d56, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T21:09Z",
     "consent_receipt": "5e3ef271a312",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T21:09Z (receipt 5e3ef271a312); pinned to the default-branch head. LICENSE file at pin b562bc2cbc81 detected as Apache-2.0 by the GitHub licence API on 2026-12-31; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T21:09Z (receipt 5e3ef271a312); pinned to the default-branch head. LICENSE file at pin 940970856d56 detected as Apache-2.0 by the GitHub licence API on 2027-01-01; used under that licence with attribution."
    }
   }
  ]
