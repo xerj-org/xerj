@@ -6,9 +6,10 @@
     "1_claude_code": {
       "mcp": true,
       "hooks": true,
-      "leane_skill": true,
-      "pre_bash_rewrote_rg_grep": true,
-      "post_grep_compacted_pct": 99.3
+      "post_grep_bash_matcher": true,
+      "leant_skill": true,
+      "bash_search_hook_ok": true,
+      "post_grep_compacted_pct": 93.2
     },
     "2_gemini_cli": {
       "mcp": true,
@@ -96,14 +97,14 @@
           "qwen25_coder": 236,
           "minilm_wp": 331
         },
-        "leane_default": {
-          "bytes": 962,
-          "o200k_base": 254,
-          "cl100k_base": 257,
-          "qwen25_coder": 261,
-          "minilm_wp": 316
+        "leant_default": {
+          "bytes": 887,
+          "o200k_base": 230,
+          "cl100k_base": 230,
+          "qwen25_coder": 240,
+          "minilm_wp": 279
         },
-        "leane_loc": {
+        "leant_loc": {
           "bytes": 205,
           "o200k_base": 68,
           "cl100k_base": 69,
@@ -136,14 +137,14 @@
           "qwen25_coder": 39,
           "minilm_wp": 44
         },
-        "leane_default": {
+        "leant_default": {
           "bytes": 124,
           "o200k_base": 33,
           "cl100k_base": 33,
           "qwen25_coder": 34,
           "minilm_wp": 36
         },
-        "leane_loc": {
+        "leant_loc": {
           "bytes": 35,
           "o200k_base": 10,
           "cl100k_base": 10,
@@ -163,27 +164,27 @@
           "minilm_wp": 1571
         },
         "text": {
-          "bytes": 802,
-          "o200k_base": 257,
-          "cl100k_base": 258,
-          "qwen25_coder": 276,
+          "bytes": 829,
+          "o200k_base": 254,
+          "cl100k_base": 256,
+          "qwen25_coder": 274,
           "minilm_wp": 299
         },
         "meatl_passage": {
-          "bytes": 519,
-          "o200k_base": 175,
-          "cl100k_base": 174,
-          "qwen25_coder": 174,
-          "minilm_wp": 238
+          "bytes": 524,
+          "o200k_base": 164,
+          "cl100k_base": 164,
+          "qwen25_coder": 164,
+          "minilm_wp": 229
         },
-        "leane_default": {
-          "bytes": 544,
-          "o200k_base": 170,
-          "cl100k_base": 172,
-          "qwen25_coder": 178,
-          "minilm_wp": 213
+        "leant_default": {
+          "bytes": 569,
+          "o200k_base": 166,
+          "cl100k_base": 169,
+          "qwen25_coder": 175,
+          "minilm_wp": 210
         },
-        "leane_loc": {
+        "leant_loc": {
           "bytes": 159,
           "o200k_base": 56,
           "cl100k_base": 57,
@@ -216,14 +217,14 @@
           "qwen25_coder": 181,
           "minilm_wp": 241
         },
-        "leane_default": {
-          "bytes": 417,
-          "o200k_base": 135,
-          "cl100k_base": 136,
-          "qwen25_coder": 142,
-          "minilm_wp": 181
+        "leant_default": {
+          "bytes": 498,
+          "o200k_base": 163,
+          "cl100k_base": 165,
+          "qwen25_coder": 171,
+          "minilm_wp": 209
         },
-        "leane_loc": {
+        "leant_loc": {
           "bytes": 79,
           "o200k_base": 30,
           "cl100k_base": 30,
@@ -256,14 +257,14 @@
           "qwen25_coder": 19,
           "minilm_wp": 21
         },
-        "leane_default": {
+        "leant_default": {
           "bytes": 146,
           "o200k_base": 37,
           "cl100k_base": 39,
           "qwen25_coder": 41,
           "minilm_wp": 39
         },
-        "leane_loc": {
+        "leant_loc": {
           "bytes": 146,
           "o200k_base": 37,
           "cl100k_base": 39,
@@ -296,14 +297,14 @@
           "qwen25_coder": 25,
           "minilm_wp": 34
         },
-        "leane_default": {
+        "leant_default": {
           "bytes": 69,
           "o200k_base": 19,
           "cl100k_base": 20,
           "qwen25_coder": 20,
           "minilm_wp": 26
         },
-        "leane_loc": {
+        "leant_loc": {
           "bytes": 39,
           "o200k_base": 12,
           "cl100k_base": 13,
@@ -336,14 +337,14 @@
           "qwen25_coder": 46,
           "minilm_wp": 57
         },
-        "leane_default": {
+        "leant_default": {
           "bytes": 128,
           "o200k_base": 38,
           "cl100k_base": 38,
           "qwen25_coder": 42,
           "minilm_wp": 49
         },
-        "leane_loc": {
+        "leant_loc": {
           "bytes": 47,
           "o200k_base": 14,
           "cl100k_base": 14,
@@ -358,29 +359,30 @@
         "o200k_base": 5785
       },
       "text": {
-        "bytes": 3523,
-        "o200k_base": 1041
+        "bytes": 3550,
+        "o200k_base": 1038
       },
       "meatl_passage": {
-        "bytes": 2280,
-        "o200k_base": 699
+        "bytes": 2285,
+        "o200k_base": 688
       },
-      "leane_default": {
-        "bytes": 2390,
+      "leant_default": {
+        "bytes": 2421,
         "o200k_base": 686
       },
-      "leane_loc": {
+      "leant_loc": {
         "bytes": 710,
         "o200k_base": 227
       }
     },
-    "leane_default_vs_meatl_fixed_tok_saved_pct": 1.9,
-    "leane_default_vs_cli_prose_tok_saved_pct": 34.1,
-    "leane_default_vs_raw_json_tok_saved_pct": 88.1,
-    "leane_grammar_100pct_valid": true,
+    "leant_default_vs_meatl_fixed_tok_saved_pct": 0.3,
+    "leant_default_vs_cli_prose_tok_saved_pct": 33.9,
+    "leant_default_vs_raw_json_tok_saved_pct": 88.1,
+    "leant_grammar_100pct_valid": true,
+    "leane_alias_compat_ok": true,
     "uc5_memory_recall_ok": true,
     "uc7_conv_prefetch_0_bytes": true,
-    "uc8_code_prefetch_leane_ok": true,
+    "uc8_code_prefetch_leant_ok": true,
     "uc9_stale_weak_line_ok": true,
     "p2_remove_preserves_memory": true
   }
