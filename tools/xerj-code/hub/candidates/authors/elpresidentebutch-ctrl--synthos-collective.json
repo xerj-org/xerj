@@ -2,8 +2,8 @@
  "corpus": "elpresidentebutch-ctrl--synthos-collective",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on Go queries this for how elpresidentebutch-ctrl/synthos-collective implements it: SYNTHOS Collective - Agent-Native L1 (selected work: cmd/cloudless-registry, the project root, cmd/silentnode)",
+ "shelf": "CRYPTO",
+ "domain": "an agent working on Go queries this for how elpresidentebutch-ctrl/synthos-collective implements it: SYNTHOS Collective\u2122: an agent-native Layer 1 blockchain, anchored hourly to Starknet (selected work: cmd/cloudless-registry, the project root, cmd/silentnode)",
  "repos": [
   {
    "repo": "synthos-collective",
