@@ -8,15 +8,15 @@
   {
    "repo": "piano-transcription-server",
    "url": "https://github.com/Virtover/piano-transcription-server",
-   "sha": "7b52be83fde5d6520930837bb419495ccf0ddb6e",
-   "licence": "Apache-2.0 (LICENSE file at pin 7b52be83fde5, GitHub licence API 2027-01-01)",
+   "sha": "a709a2b5d2071138f1314433ca88947a8a89bdd7",
+   "licence": "Apache-2.0 (LICENSE file at pin a709a2b5d207, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-19T00:40Z",
     "consent_receipt": "c45b6e2d35ea",
-    "note": "Inclusion consented by the commit author by email at 2026-10-19T00:40Z (receipt c45b6e2d35ea); selected commit 7b52be83fde5: \"Refactor GPU memory management and enhance device selection logic\". LICENSE file at pin 7b52be83fde5 detected as Apache-2.0 by the GitHub licence API on 2027-01-01; used under that licence with attribution. Pinned to head 7b52be83fde5 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-19T00:40Z (receipt c45b6e2d35ea); selected commit a709a2b5d207: \"Refactor GPU memory management and enhance device selection logic\". LICENSE file at pin a709a2b5d207 detected as Apache-2.0 by the GitHub licence API on 2027-01-01; used under that licence with attribution. Pinned to head a709a2b5d207 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

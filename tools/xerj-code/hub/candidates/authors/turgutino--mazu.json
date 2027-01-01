@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agent, autonomous-agent, cli-tool queries this for how turgutino/Mazu implements it: A memory-augmented, checkpointable coding agent \u2014 persistent memory, branching checkpoints, and free local model support (selected work: bench, mazu)",
+ "domain": "an agent working on ai-agent, autonomous-agent, cli-tool queries this for how turgutino/Mazu implements it: Open-source AI coding agent for the terminal with persistent project memory, branching checkpoints, rollback and cost limits. Use Claude, Op (selected work: bench, mazu)",
  "repos": [
   {
    "repo": "Mazu",

@@ -8,15 +8,15 @@
   {
    "repo": "ModelMesh",
    "url": "https://github.com/Tuhin-SnapD/ModelMesh",
-   "sha": "ebf3aaa9b4fdce533c65a9222f52030a37df45be",
-   "licence": "MIT (LICENSE file at pin ebf3aaa9b4fd, GitHub licence API 2026-12-28)",
+   "sha": "4ed0fd2a00404cbc76885683ca8ebb0f57bc9259",
+   "licence": "MIT (LICENSE file at pin 4ed0fd2a0040, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-28T15:49Z",
     "consent_receipt": "71f0557f7a5b",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-28T15:49Z (receipt 71f0557f7a5b); pinned to the default-branch head. LICENSE file at pin ebf3aaa9b4fd detected as MIT by the GitHub licence API on 2026-12-28; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-28T15:49Z (receipt 71f0557f7a5b); pinned to the default-branch head. LICENSE file at pin 4ed0fd2a0040 detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution."
    }
   }
  ]
