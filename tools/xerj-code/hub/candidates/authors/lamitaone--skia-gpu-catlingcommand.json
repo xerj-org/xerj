@@ -8,15 +8,15 @@
   {
    "repo": "Skia-GPU-CatlingCommand",
    "url": "https://github.com/LaMitaOne/Skia-GPU-CatlingCommand",
-   "sha": "e351bbed105d4e29a9a68ec3eedf633df9e2a84c",
-   "licence": "Apache-2.0 (LICENSE file at pin e351bbed105d, GitHub licence API 2027-01-01)",
+   "sha": "5dfeaf052e3b6d59245b8d802fe864ec88dae2e5",
+   "licence": "Apache-2.0 (LICENSE file at pin 5dfeaf052e3b, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-31T13:45Z",
     "consent_receipt": "f52fa6231a37",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-31T13:45Z (receipt f52fa6231a37); pinned to the default-branch head. LICENSE file at pin e351bbed105d detected as Apache-2.0 by the GitHub licence API on 2027-01-01; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-31T13:45Z (receipt f52fa6231a37); pinned to the default-branch head. LICENSE file at pin 5dfeaf052e3b detected as Apache-2.0 by the GitHub licence API on 2027-01-01; used under that licence with attribution."
    }
   }
  ]
