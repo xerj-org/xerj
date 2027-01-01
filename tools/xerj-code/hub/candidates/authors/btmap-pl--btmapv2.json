@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on TypeScript queries this for how btmap-pl/btmapv2 implements it: Open-source web platform for mapping mobile network base stations (BTS), cellular coverage, UKE radio permits, and SI2PEM electromagnetic me (selected work: server, src/components, src)",
+ "domain": "an agent working on 5g, 5g-nr, base-station queries this for how btmap-pl/btmapv2 implements it: Open map of mobile base stations, radio links and EMF measurements, built on public registries and community data. Live at btmap.pl (selected work: server, src/components, src)",
  "repos": [
   {
    "repo": "btmapv2",

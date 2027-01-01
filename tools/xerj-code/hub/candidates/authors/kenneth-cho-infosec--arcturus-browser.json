@@ -9,14 +9,14 @@
    "repo": "Solipsism",
    "url": "https://github.com/Kenneth-Cho-InfoSec/Solipsism",
    "sha": "ff82344988b3e783feddedaeb01d913c945fca85",
-   "licence": "MPL-2.0 (LICENSE file at pin ff82344988b3, GitHub licence API 2026-10-24)",
+   "licence": "author's permission (LICENSE at pin ff82344988b3: MPL-2.0; repository: NOASSERTION)",
    "review": {
     "spdx": "MPL-2.0",
-    "use": "approach-only",
+    "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-16T07:20Z",
     "consent_receipt": "5a854dfbd256",
-    "note": "Inclusion consented by the commit author by email at 2026-10-16T07:20Z (receipt 5a854dfbd256); selected commit ff82344988b3: \"Solipsism 9.3.1 (versionCode 160): self-updating adblock, in-app navi\u2026\". LICENSE file at pin ff82344988b3 detected as MPL-2.0 by the GitHub licence API on 2026-10-24; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-16T07:20Z (receipt 5a854dfbd256); selected commit ff82344988b3: \"Solipsism 9.3.1 (versionCode 160): self-updating adblock, in-app navi\u2026\". LICENSE at pin ff82344988b3: MPL-2.0 (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

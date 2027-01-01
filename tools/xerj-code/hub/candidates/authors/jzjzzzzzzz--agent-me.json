@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on rag, agentic-ai, ai-agents queries this for how jzjzzzzzzz/agent-me implements it: Distill your knowledge, memories, and decisions into an open-source, inspectable AI Agent Twin (selected work: frontend, backend)",
+ "domain": "an agent working on rag, agentic-ai, ai-agents queries this for how jzjzzzzzzz/agent-me implements it: Build a personal AI twin that learns from your experiences, preferences, and decisions. Local-first, open source, with memory you can inspec (selected work: frontend, backend)",
  "repos": [
   {
    "repo": "agent-me",

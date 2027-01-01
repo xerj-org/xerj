@@ -2,8 +2,8 @@
  "corpus": "peramatog--perastage",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on dmx, gdtf, lighting queries this for how PeramatoG/Perastage implements it: Stage planning tool for lighting professionals, providing 2D and 3D visualization from MVR and GDTF files, with technical layout management (selected work: tests, core, core/symbols)",
+ "shelf": "WRITE",
+ "domain": "an agent working on dmx, gdtf, mvr queries this for how PeramatoG/Perastage implements it: Free and open-source lighting design software, MVR viewer and editor, GDTF inspection and stage documentation for Windows, macOS and Linux (selected work: tests, core, core/symbols)",
  "repos": [
   {
    "repo": "Perastage",
