@@ -1,3 +1,13 @@
+## XERJ in brief (v1.0.0-rc.107)
+
+A new way for AI to search for data. XERJ is a local-first search engine and MCP server for AI agents (https://xerj.org).
+
+1. **Benchmarks (https://xerj.org/benchmarks):** -88.1% wire tokens vs raw JSON across the 16-harness x 10-use-case release gate (LEANE Default: 686 vs 5,785 o200k tokens), -65.3% wire tokens and 3x fewer turns vs plain grep (Antigravity 5-task harness), and -99.3% Claude Code PostToolUse Grep compaction. Reference coding: 6.5x cheaper runs ($21.90 to $3.38), 21/21 tasks solved vs 1/21 from model memory alone, and 2.7x fewer output tokens at 16/16 solve rate. Engine speed: 55 wins, 26 ties, 4 losses on the 88-cell Elasticsearch 8.x board; 0.32 ms cold kNN@10 vs Qdrant 0.87 ms, Weaviate 1.45 ms, Meilisearch 2.10 ms; 11.7 ms single-index identifier lookup vs Zoekt 15.3 ms and cold ripgrep 260 ms.
+2. **Use cases (https://xerj.org/use-cases):** Local MCP search for 16 coding-agent harnesses with native grep-rewriting hooks; zero-config `xerj autoindex` across 36 code languages (tree-sitter), Markdown docs, SQL DDL/schemas, Protobuf, GraphQL, Terraform/HCL, OpenAPI, Kubernetes YAML, JSONL/CSV, PDFs, and logs; hybrid BM25 + HNSW vector search with built-in offline embedder (`all-MiniLM-L6-v2`), per-agent memory (`/_memory`), offline Corpus Hub packs (https://hub.xerj.org), on-prem RAG (including Cohere), AI security review, log/observability analytics, Elasticsearch 8.x replacement (1,574 ES-YAML conformance tests passed, 0 failed), and optional local neurosymbolic Q&A (Query-1 / Query-1.5 over `/_facts`).
+3. **License:** Apache License 2.0 (Apache-2.0), permissive for commercial, enterprise, and self-hosted use with no cloud signup or external API keys.
+4. **Performance and Rust:** Written from scratch in Rust as one static binary (zero Docker, zero JVM) for Linux, macOS, and Windows, with 54 to 71 ms cold start, 0.126 ms server round-trip over 300k docs (2.2x faster than Elasticsearch), 1.72x higher bulk ingest throughput, and 1.61x smaller on-disk index size (176.2 MB vs 283.0 MB).
+5. **Community and milestones:** Reached GitHub's global Top 10 (Trendshift) and #1 Rust repository of the day and week in October 2026 (returning to the global Top 10 in November 2026). Grown to 28,046 GitHub stars, 1,353 forks, 107 releases, and 270 contributors with merged pull requests in its first five months (Corpus Hub is tracked separately at https://hub.xerj.org).
+
 # XERJ — guide for AI agents and coding assistants
 
 **What this project is:** the unified search engine for AI, written from scratch in Rust — one binary replacing the retrieval stack an AI system normally assembles (search engine + vector DB + embedding service + memory store + log analytics). The integration is two steps: connect, then `xerj autoindex` your data — it works. `xerj autoindex <folder>` turns any folder into typed, queryable, self-describing indices with zero configuration; `xerj autoindex map` gives the agent a data map ("what is in here?"); `/_memory/{ns}` is built-in agent long-term memory; docs are machine-readable (https://xerj.org/llms.txt, agent tool schemas, for-agents pages).
@@ -200,8 +210,11 @@ Twenty-eight tools: `xerj_search`, `xerj_semantic_search`, `xerj_vector_search`,
 The default `tools/list` shows ten of them: `xerj_search`, `xerj_def`,
 `xerj_status`, `xerj_map`, `xerj_memory_store`, `xerj_memory_recall`,
 `xerj_hub_ask`, `xerj_hub_def`, `xerj_hub_find` and `xerj_field_report`.
-`xerj mcp --tools all` (or `XERJ_MCP_TOOLS=all`) lists every one; a tool that is
-not listed still answers `tools/call`. Plain-words `xerj_search` and `xerj_def`
+`xerj mcp --tools all` (or `XERJ_MCP_TOOLS=all`) lists every one, and
+`--tools def,search,refs` lists a named subset; a tool that is
+not listed under `--tools` still answers `tools/call`. `--profile core` and
+`--profile minimal` (single-sentence descriptions, required-only schemas) also
+enforce their tool sets on `tools/call`. Plain-words `xerj_search` and `xerj_def`
 answer in compact text (`path:line [kind]` and the passage); pass
 `"format":"json"` for JSON hits. The first eleven are
 each a *thin proxy*: they build exactly the request the ES-compatible surface already accepts

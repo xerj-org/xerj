@@ -187,9 +187,13 @@ DIR/
 - **Off by default.** Without the flag, `tools/list` is the built-in tool list
   and the published schema is unchanged.
 - **Registered at startup.** Each `*.toml` in `DIR` (not recursive, in file-name
-  order) is parsed and validated, and its tool follows the built-in tools in
-  `tools/list`, named by `mcp_tool_name` or `xerj_<name>` (`.` becomes `_`). An
-  invalid recipe stops the server and names the file.
+  order) is parsed and validated. The tool name is `mcp_tool_name` or
+  `xerj_<name>` (`.` becomes `_`). An invalid recipe stops the server and names
+  the file.
+- **Tool selection.** Default and full lists put recipes after built-ins.
+  With `--tools` or `XERJ_MCP_TOOLS`, a named list can mix recipes and built-ins
+  in any order. Unlisted recipes still accept `tools/call`. The `minimal` and
+  `core` profiles exclude all recipes from both `tools/list` and `tools/call`.
 - **Refused when registered, not when called.** A recipe with `sample = true`
   (a sample documents a tool that is not served), one with `requires_scope = true`
   (an MCP argument is not an operator-declared work order, so every call would be
@@ -219,8 +223,9 @@ DIR/
 
 From Rust, `RecipeRegistry::register` adds a `PackRecipe` (for example the ones
 `builtin_recipes()` returns), `RecipeRegistry::with_corpus_source` sets where
-the corpora come from, `tool_specs_with_recipes(include_hub, &registry)` is the
-list a server with that registry answers `tools/list` with, and
+the corpora come from, `tool_specs_with_recipes(include_hub, &registry)` returns
+the full catalogue, `served_tool_specs_with_recipes(&registry)` applies the
+active selection, and
 `dispatch_recipe_tool_call(recipe, args, &source)` runs one call over a
 `RecipeCorpusSource` you hold.
 

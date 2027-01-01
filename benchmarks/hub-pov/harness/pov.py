@@ -664,12 +664,16 @@ def grade_judge(task: dict, answer_text: str) -> dict:
             resp = json.loads(r.read())
         text = "".join(c.get("text", "") for c in resp.get("content", []))
         j = json.loads(re.search(r"\{.*\}", text, re.S).group(0))
-        met = [bool(x) for x in j["rubric_met"]]
+        met = j["rubric_met"]
+        if not isinstance(met, list) or not all(isinstance(point, bool) for point in met):
+            raise ValueError("rubric_met must be a list of booleans")
         if len(met) != len(task["rubric"]):
             raise ValueError("rubric_met length mismatch")
-        rule_pass = all(met) if task.get("pass_rule", "all") == "all" else bool(j["pass"])
+        if not isinstance(j["pass"], bool):
+            raise ValueError("pass must be a boolean")
+        rule_pass = all(met) if task.get("pass_rule", "all") == "all" else j["pass"]
         return {"grader": f"judge:{JUDGE_MODEL}", "status": "pass" if rule_pass else "fail",
-                "rubric_met": met, "judge_pass_field": j.get("pass"), "note": j.get("note"),
+                "rubric_met": met, "judge_pass_field": j["pass"], "note": j.get("note"),
                 "judge_usage": resp.get("usage")}
     except (urllib.error.URLError, ValueError, KeyError, AttributeError, json.JSONDecodeError) as e:
         return {"grader": f"judge:{JUDGE_MODEL}", "status": "unscored", "reason": f"judge error: {e}"}
