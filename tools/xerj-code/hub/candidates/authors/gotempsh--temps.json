@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on analytics, ci-cd, deployment-platform queries this for how gotempsh/temps implements it: AI-native open-source alternative to Vercel + Sentry + PostHog + Pingdom + Resend + E2B. 440+ CLI operations with drop-in skills for Claude  (selected work: crates/temps-git, crates/temps-deployments, crates/temps-projects)",
+ "domain": "an agent working on analytics, ci-cd, deployment-platform queries this for how gotempsh/temps implements it: Open-source, self-hosted deployment platform (PaaS) in one Rust binary: git-push deploys, databases, web analytics, session replay, error tr (selected work: crates/temps-git, crates/temps-deployments, crates/temps-projects)",
  "repos": [
   {
    "repo": "temps",

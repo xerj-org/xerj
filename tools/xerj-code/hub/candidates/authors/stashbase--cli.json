@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-security, claude-code, codex queries this for how stashbase/cli implements it: Give AI agents access without giving them the keys. Open-source CLI with credential vaults and per-agent rules for APIs, MCP tools and files (selected work: src/handlers, docker, src/cmd)",
+ "domain": "an agent working on agent-security, claude-code, codex queries this for how stashbase/cli implements it: Credentials and access control for AI agents. Give them what they need, not the keys to everything (selected work: src/handlers, docker, src/cmd)",
  "repos": [
   {
    "repo": "cli",

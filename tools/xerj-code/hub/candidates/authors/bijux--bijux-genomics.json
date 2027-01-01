@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "HEALTH",
- "domain": "an agent working on Rust queries this for how bijux/bijux-genomics implements it: A tool-agnostic genomics platform for composing, benchmarking, and tracing interchangeable FASTQ\u2013BAM\u2013VCF pipeline stages (selected work: crates/bijux-dna)",
+ "domain": "an agent working on Rust queries this for how bijux/bijux-genomics implements it: A genomics platform for composing and benchmarking FASTQ, BAM, and VCF workflows with interchangeable tools and traceable results (selected work: crates/bijux-dna)",
  "repos": [
   {
    "repo": "bijux-genomics",
