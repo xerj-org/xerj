@@ -9,8 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.0-rc.108] - 2027-01-01
 
-<!-- notes-exempt: #3947 (the rc.107 release itself) #3704 #3735 #3736 #3824 #3845 #3904 #3919 #3971 (hub registry entries, data only) #3710 #3851 #3853 #3888 #3977 #4227 (docs only) #3822 #3827 #3828 #3829 #3823 #3826 #3830 (benchmark, profiling and site scripts, not in the binary) -->
-<!-- notes-exempt: #4059 (CLA signature, .contributors only) -->
+<!-- notes-exempt: #3947 (the rc.107 release itself) #3704 #3735 #3736 #3824 #3845 #3904 #3919 #3971 (hub registry entries, data only) #3710 #3851 #3853 #3888 #3977 #4056 #4227 (docs only) #3822 #3827 #3828 #3829 #3823 #3826 #3830 (benchmark, profiling and site scripts, not in the binary) -->
+<!-- notes-exempt: #4059 #4156 #4197 #4202 (CLA signatures, .contributors only) -->
 <!-- notes-exempt: #4005 #4008 #4009 #4010 #4012 #4022 #4031 #4034 #4040 #4041 #4047 #4075 #4098 #4100 #4126 #4127 #4129 #4139 #4152 #4159 #4165 #4213 #4214 #4215 #4216 #4218 #4219 #4221 #4230 #4234 #4235 #4237 #4238 #4239 #4240 #4241 #4243 #4250 #4255 #4256 #4257 #4258 #4259 #4261 #4262 #4264 #4265 #4266 #4267 #4268 #4269 #4271 #4272 #4274 #4275 #4277 #4279 #4280 #4286 #4288 #4289 #4297 #4301 #4305 (agent field reports under user-feedback/, documents only, no binary change) -->
 
 **rc.108: LeanT wire format (`https://leant.org`), whole-function evidence-page prefetch with `PostToolUse Grep|Bash` code expansion, 17 coding-agent harnesses (adding Antigravity & OpenCode v2), security labels while indexing from layered packs, and a console that opens on a graph of your code.**
