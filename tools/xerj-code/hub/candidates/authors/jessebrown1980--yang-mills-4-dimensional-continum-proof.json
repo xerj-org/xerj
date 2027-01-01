@@ -8,15 +8,15 @@
   {
    "repo": "yang-mills-4-dimensional-continum-proof",
    "url": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof",
-   "sha": "14bced8b9c3391bf21fe17e0905035c89525cf9b",
-   "licence": "Apache-2.0 (LICENSE file at pin 14bced8b9c33, GitHub licence API 2027-01-01)",
+   "sha": "f8e6678c08bb9a5a5c4ad69f2149437a0efad016",
+   "licence": "Apache-2.0 (LICENSE file at pin f8e6678c08bb, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-05T14:53Z",
     "consent_receipt": "2bf76be75bb8",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-05T14:53Z (receipt 2bf76be75bb8); pinned to the default-branch head. LICENSE file at pin 14bced8b9c33 detected as Apache-2.0 by the GitHub licence API on 2027-01-01; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-05T14:53Z (receipt 2bf76be75bb8); pinned to the default-branch head. LICENSE file at pin f8e6678c08bb detected as Apache-2.0 by the GitHub licence API on 2027-01-01; used under that licence with attribution."
    }
   }
  ]

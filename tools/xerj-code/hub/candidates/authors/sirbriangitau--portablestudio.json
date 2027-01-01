@@ -1,9 +1,9 @@
 {
- "corpus": "vicenet--portablestudio",
+ "corpus": "sirbriangitau--portablestudio",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on adobe-illustrator, brand-guidelines, design-tools queries this for how vicenet/PortableStudio implements it: Free open-source Adobe Illustrator & Photoshop plugin: generate brand guidelines, logo presentations, Instagram carousels and logo kits from (selected work: mcp, tests, host)",
+ "domain": "an agent working on adobe-illustrator, brand-guidelines, design-tools queries this for how sirbriangitau/PortableStudio implements it: Free open-source Adobe Illustrator & Photoshop plugin: generate brand guidelines, logo presentations, Instagram carousels and logo kits from (selected work: mcp, tests, host)",
  "repos": [
   {
    "repo": "PortableStudio",

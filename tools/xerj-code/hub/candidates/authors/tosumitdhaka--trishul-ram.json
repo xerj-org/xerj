@@ -8,15 +8,15 @@
   {
    "repo": "trishul-ram",
    "url": "https://github.com/tosumitdhaka/trishul-ram",
-   "sha": "3384d0b3c9ac890d4a7c0136e9a7944b115fb7e2",
-   "licence": "Apache-2.0 (LICENSE file at pin 3384d0b3c9ac, GitHub licence API 2026-12-31)",
+   "sha": "8d51978616c38e566743acd6f713243a883a8ca7",
+   "licence": "Apache-2.0 (LICENSE file at pin 8d51978616c3, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-28T09:09Z",
     "consent_receipt": "9c7433052802",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-28T09:09Z (receipt 9c7433052802); pinned to the default-branch head. LICENSE file at pin 3384d0b3c9ac detected as Apache-2.0 by the GitHub licence API on 2026-12-31; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-28T09:09Z (receipt 9c7433052802); pinned to the default-branch head. LICENSE file at pin 8d51978616c3 detected as Apache-2.0 by the GitHub licence API on 2027-01-01; used under that licence with attribution."
    }
   }
  ]
