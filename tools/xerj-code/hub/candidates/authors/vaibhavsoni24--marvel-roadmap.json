@@ -8,15 +8,15 @@
   {
    "repo": "Marvel-Roadmap",
    "url": "https://github.com/VaibhavSoni24/Marvel-Roadmap",
-   "sha": "d2772311824abb80ebe0ac402abb01828c7e49b1",
-   "licence": "MIT (LICENSE file at pin d2772311824a, GitHub licence API 2027-01-01)",
+   "sha": "9e7598a611af0581cc4c49ebe61d446ffc569376",
+   "licence": "MIT (LICENSE file at pin 9e7598a611af, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-02T06:56Z",
     "consent_receipt": "b0f9f5853e7d",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-02T06:56Z (receipt b0f9f5853e7d); pinned to the default-branch head. LICENSE file at pin d2772311824a detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-02T06:56Z (receipt b0f9f5853e7d); pinned to the default-branch head. LICENSE file at pin 9e7598a611af detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution."
    }
   }
  ]
