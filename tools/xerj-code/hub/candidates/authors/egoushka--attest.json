@@ -8,15 +8,15 @@
   {
    "repo": "attest",
    "url": "https://github.com/Egoushka/attest",
-   "sha": "e1cba1a1fc239df09817ad4d8c65cb74e44eeecc",
-   "licence": "Apache-2.0 (LICENSE file at pin e1cba1a1fc23, GitHub licence API 2026-12-28)",
+   "sha": "6969674c4c0a04ca08cda124ad71e23dc2cab5c9",
+   "licence": "Apache-2.0 (LICENSE file at pin 6969674c4c0a, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T15:00Z",
     "consent_receipt": "c462a7a1a199",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt c462a7a1a199); pinned to the default-branch head. LICENSE file at pin e1cba1a1fc23 detected as Apache-2.0 by the GitHub licence API on 2026-12-28; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt c462a7a1a199); pinned to the default-branch head. LICENSE file at pin 6969674c4c0a detected as Apache-2.0 by the GitHub licence API on 2027-01-01; used under that licence with attribution."
    }
   }
  ]

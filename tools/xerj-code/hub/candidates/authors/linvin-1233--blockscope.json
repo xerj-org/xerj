@@ -8,15 +8,15 @@
   {
    "repo": "Blockscope",
    "url": "https://github.com/Linvin-1233/Blockscope",
-   "sha": "ad2e599f6d0801794421c0d3fee437606d9b5827",
-   "licence": "MIT (LICENSE file at pin ad2e599f6d08, GitHub licence API 2026-12-31)",
+   "sha": "1a163e4ec4db39316fd6397203199ed8f2e4e6b7",
+   "licence": "MIT (LICENSE file at pin 1a163e4ec4db, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-25T20:27Z",
     "consent_receipt": "843243016b54",
-    "note": "Inclusion consented by the commit author by email at 2026-10-25T20:27Z (receipt 843243016b54); selected commit ad2e599f6d08: \"perf(render): stream pages and budget quads from memory\". LICENSE file at pin ad2e599f6d08 detected as MIT by the GitHub licence API on 2026-12-31; used under that licence with attribution. Pinned to head ad2e599f6d08 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-25T20:27Z (receipt 843243016b54); selected commit 1a163e4ec4db: \"perf(render): stream pages and budget quads from memory\". LICENSE file at pin 1a163e4ec4db detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution. Pinned to head 1a163e4ec4db (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
