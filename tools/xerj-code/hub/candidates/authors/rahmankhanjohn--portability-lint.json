@@ -8,15 +8,15 @@
   {
    "repo": "portability-lint",
    "url": "https://github.com/rahmankhanjohn/portability-lint",
-   "sha": "cc9e457b895bc377ad8a796eb7338b2fa8a5c2cd",
-   "licence": "MIT (LICENSE file at pin cc9e457b895b, GitHub licence API 2026-12-20)",
+   "sha": "1b6420973721e3879dcdec3e91b960d4ab0fee75",
+   "licence": "MIT (LICENSE file at pin 1b6420973721, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T21:22Z",
     "consent_receipt": "0551896dd7f3",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T21:22Z (receipt 0551896dd7f3); pinned to the default-branch head. LICENSE file at pin cc9e457b895b detected as MIT by the GitHub licence API on 2026-12-20; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T21:22Z (receipt 0551896dd7f3); pinned to the default-branch head. LICENSE file at pin 1b6420973721 detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution."
    }
   }
  ]

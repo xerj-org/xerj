@@ -8,15 +8,15 @@
   {
    "repo": "cost-tag-validator",
    "url": "https://github.com/rahmankhanjohn/cost-tag-validator",
-   "sha": "4000260794d4c2bfa1658f2dee0a73a90917603b",
-   "licence": "MIT (LICENSE file at pin 4000260794d4, GitHub licence API 2026-12-22)",
+   "sha": "2f02ab7cc02d2c1bfb72e7e85ae66e8b116cbf17",
+   "licence": "MIT (LICENSE file at pin 2f02ab7cc02d, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T21:22Z",
     "consent_receipt": "acd07f1e3baf",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T21:22Z (receipt acd07f1e3baf); pinned to the default-branch head. LICENSE file at pin 4000260794d4 detected as MIT by the GitHub licence API on 2026-12-22; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T21:22Z (receipt acd07f1e3baf); pinned to the default-branch head. LICENSE file at pin 2f02ab7cc02d detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution."
    }
   }
  ]

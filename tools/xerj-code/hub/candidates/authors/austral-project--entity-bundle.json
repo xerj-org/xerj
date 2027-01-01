@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on admin, austral, cms queries this for how austral-project/entity-bundle implements it: austral-project/entity-bundle (PHP) (selected work: Listener, Sanitizer, Services)",
+ "domain": "an agent working on admin, austral, cms queries this for how austral-project/entity-bundle implements it: Base of the Austral entities: Doctrine mapping, entity managers and shared tools for Symfony (selected work: Listener, Sanitizer, Services)",
  "repos": [
   {
    "repo": "entity-bundle",
