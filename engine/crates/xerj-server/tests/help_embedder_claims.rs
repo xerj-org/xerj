@@ -36,6 +36,7 @@ const TOP_LEVEL: &[&str] = &[
     "grep",
     "find",
     "refs",
+    "references",
     "batch-search",
     "eval",
     "sessions",

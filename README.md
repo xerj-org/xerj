@@ -2,6 +2,8 @@
 
 <div align="center">
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-xerj-org-xerj-9a082b67/badge.svg)](https://www.tensorblock.co/mcp/servers/github-xerj-org-xerj-9a082b67)
+
 [![v1.0.0-rc.107](https://img.shields.io/badge/v1.0.0--rc.107-LEANE%20%2B%2016%20harnesses-ffc400?style=flat-square)](https://github.com/xerj-org/xerj/releases/tag/v1.0.0-rc.107)
 [![XERJ Query-1.5](https://img.shields.io/badge/XERJ%20Query--1.5-default%20since%20rc.106-ffc400?style=flat-square)](./docs/XERJ_QUERY_1_5.md)
 [![CI](https://img.shields.io/github/actions/workflow/status/xerj-org/xerj/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/xerj-org/xerj/actions/workflows/ci.yml)
@@ -33,6 +35,16 @@
 </div>
 
 <p align="center">An AI-native search engine in one Rust binary.</p>
+
+## XERJ in brief (v1.0.0-rc.107)
+
+A new way for AI to search for data. XERJ is a local-first search engine and MCP server for AI agents (https://xerj.org).
+
+1. **Benchmarks (https://xerj.org/benchmarks):** -88.1% wire tokens vs raw JSON across the 16-harness x 10-use-case release gate (LEANE Default: 686 vs 5,785 o200k tokens), -65.3% wire tokens and 3x fewer turns vs plain grep (Antigravity 5-task harness), and -99.3% Claude Code PostToolUse Grep compaction. Reference coding: 6.5x cheaper runs ($21.90 to $3.38), 21/21 tasks solved vs 1/21 from model memory alone, and 2.7x fewer output tokens at 16/16 solve rate. Engine speed: 55 wins, 26 ties, 4 losses on the 88-cell Elasticsearch 8.x board; 0.32 ms cold kNN@10 vs Qdrant 0.87 ms, Weaviate 1.45 ms, Meilisearch 2.10 ms; 11.7 ms single-index identifier lookup vs Zoekt 15.3 ms and cold ripgrep 260 ms.
+2. **Use cases (https://xerj.org/use-cases):** Local MCP search for 16 coding-agent harnesses with native grep-rewriting hooks; zero-config `xerj autoindex` across 36 code languages (tree-sitter), Markdown docs, SQL DDL/schemas, Protobuf, GraphQL, Terraform/HCL, OpenAPI, Kubernetes YAML, JSONL/CSV, PDFs, and logs; hybrid BM25 + HNSW vector search with built-in offline embedder (`all-MiniLM-L6-v2`), per-agent memory (`/_memory`), offline Corpus Hub packs (https://hub.xerj.org), on-prem RAG (including Cohere), AI security review, log/observability analytics, Elasticsearch 8.x replacement (1,574 ES-YAML conformance tests passed, 0 failed), and optional local neurosymbolic Q&A (Query-1 / Query-1.5 over `/_facts`).
+3. **License:** Apache License 2.0 (Apache-2.0), permissive for commercial, enterprise, and self-hosted use with no cloud signup or external API keys.
+4. **Performance and Rust:** Written from scratch in Rust as one static binary (zero Docker, zero JVM) for Linux, macOS, and Windows, with 54 to 71 ms cold start, 0.126 ms server round-trip over 300k docs (2.2x faster than Elasticsearch), 1.72x higher bulk ingest throughput, and 1.61x smaller on-disk index size (176.2 MB vs 283.0 MB).
+5. **Community and milestones:** Reached GitHub's global Top 10 (Trendshift) and #1 Rust repository of the day and week in October 2026 (returning to the global Top 10 in November 2026). Grown to 28,046 GitHub stars, 1,353 forks, 107 releases, and 270 contributors with merged pull requests in its first five months (Corpus Hub is tracked separately at https://hub.xerj.org).
 
 <p align="center">
   <a href="https://xerj.org/xerj-query-1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/cards/card-1-dark.png"><img src="docs/media/cards/card-1-light.png" width="400" alt="XERJ Query-1, AI model and AI search. Answers over facts you wrote, and shows the facts it used. Runs offline, no embeddings, no GPU. Wrong answers on 160 questions: 1, versus 9 to 15 for RAG with Opus 5.5. 220 ms p50 on CPU. $42 of CPU per million questions. AI search: BM25, vector and hybrid in one query, one binary. Link: xerj.org/xerj-query-1"></picture></a>
@@ -698,7 +710,7 @@ the other direction: it hosts an MCP endpoint other agents connect to, and its s
 their servers from the harness underneath. Grok Bot has no documented local stdio registration; the
 Grok CLI does, which is the `grok` row above.
 
-By default `tools/list` shows a small set: `xerj_search`, `xerj_def`, `xerj_status`, `xerj_map`, `xerj_memory_store`, `xerj_memory_recall`, `xerj_field_report`, and the three `xerj_hub_*` tools when a hub key is present. Start the server with `xerj mcp --tools all` (or set `XERJ_MCP_TOOLS=all`) to list every tool; the rows below marked "`--tools all`" need it, because an MCP client calls only listed tools. With `--tools all`, 28 tools are exposed when Hub tools are enabled, and 25 in a build with no hub key; in a release binary, `--facts-model-dir` adds `xerj_facts_ask` (a build from this source has no such flag or tool). The rc.107 release serves 25 (`xerj_callers`, `xerj_callees`, and `xerj_impact` arrived after it); the rc.104 release serves 24, because `xerj_references` arrived after it; the rc.101 release has 23 and 24, because `xerj_sources` arrives in rc.102. Twelve are thin proxies over an endpoint XERJ already serves:
+By default `tools/list` shows a small set: `xerj_search`, `xerj_def`, `xerj_status`, `xerj_map`, `xerj_memory_store`, `xerj_memory_recall`, `xerj_field_report`, and the three `xerj_hub_*` tools when a hub key is present. Pass `--tools def,search,refs` (or `XERJ_MCP_TOOLS=def,search,refs`) to list a specific subset, `--profile core` to enforce the coding/call-graph/memory subset, or `--profile minimal` to enforce only `xerj_search`, `xerj_def`, and `xerj_references` with single-sentence descriptions and required-only parameter schemas for small local models. Start the server with `xerj mcp --tools all` (or set `XERJ_MCP_TOOLS=all`) to list every tool; the rows below marked "`--tools all`" need it, because an MCP client calls only listed tools. With `--tools all`, 28 tools are exposed when Hub tools are enabled, and 25 in a build with no hub key; in a release binary, `--facts-model-dir` adds `xerj_facts_ask` (a build from this source has no such flag or tool). The rc.107 release serves 25 (`xerj_callers`, `xerj_callees`, and `xerj_impact` arrived after it); the rc.104 release serves 24, because `xerj_references` arrived after it; the rc.101 release has 23 and 24, because `xerj_sources` arrives in rc.102. Twelve are thin proxies over an endpoint XERJ already serves:
 
 | Tool | What it does |
 |---|---|

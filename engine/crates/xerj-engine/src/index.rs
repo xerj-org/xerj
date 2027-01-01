@@ -6127,6 +6127,8 @@ mod flush_publication_recovery_tests {
             })),
             None,
             false,
+            None,
+            None,
         )
         .await
         .unwrap();
@@ -20492,14 +20494,58 @@ impl Index {
         }
     }
 
+    /// Optimistic-concurrency precondition shared by the update paths
+    /// (`_update`, scripted `_update`): when `if_seq_no` is supplied in its
+    /// internal 1-based form, the document's current seq_no must match or a
+    /// `VersionConflict` is returned — including when no document with that
+    /// id exists (ES answers 409 for a conditional update of a missing doc).
+    /// `if_primary_term` is accepted but only `if_seq_no` is compared (same
+    /// treatment as `index_document_with_version`).
+    fn check_if_seq_no(
+        &self,
+        id: &str,
+        if_seq_no: Option<u64>,
+        if_primary_term: Option<u64>,
+    ) -> Result<()> {
+        let _ = if_primary_term;
+        if let Some(expected_seq) = if_seq_no {
+            match self.store.version_map.get(id) {
+                Some(entry) => {
+                    if entry.seq_no != expected_seq {
+                        return Err(EngineError::Common(
+                            xerj_common::XerjError::version_conflict(
+                                id,
+                                expected_seq,
+                                entry.seq_no,
+                            ),
+                        ));
+                    }
+                }
+                None => {
+                    return Err(EngineError::Common(
+                        xerj_common::XerjError::version_conflict(id, expected_seq, 0),
+                    ));
+                }
+            }
+        }
+        Ok(())
+    }
+
     pub async fn update_document_with_upsert(
         &self,
         id: &str,
         partial_doc: Option<Value>,
         upsert_doc: Option<Value>,
         doc_as_upsert: bool,
+        if_seq_no: Option<u64>,
+        if_primary_term: Option<u64>,
     ) -> Result<Option<IndexResponse>> {
         let publication_guard = self.write_publication.lock(id.to_string()).await;
+        // The precondition is checked under the same per-document guard as
+        // the read-merge-write, and before the noop shortcut (ES compares
+        // it against the fetched document, so a stale if_seq_no conflicts
+        // even when the merge would change nothing).
+        self.check_if_seq_no(id, if_seq_no, if_primary_term)?;
         match self.get_document(id).await? {
             Some(existing) => {
                 // Document exists — merge partial_doc on top.
@@ -20617,16 +20663,23 @@ impl Index {
     /// `scripted_upsert=false` behavior); without an upsert this returns
     /// `Ok(Ok(None))`. Transform errors are returned in the inner `Result`
     /// without publishing a write.
+    ///
+    /// When `if_seq_no` is supplied (internal 1-based form) the document's
+    /// current seq_no must match or a `VersionConflict` is returned before
+    /// the transform runs (same precondition as `update_document_with_upsert`).
     pub async fn transform_document_serialized<E, F>(
         &self,
         id: &str,
         upsert: Option<Value>,
+        if_seq_no: Option<u64>,
+        if_primary_term: Option<u64>,
         transform: F,
     ) -> Result<std::result::Result<Option<SerializedDocumentUpdate>, E>>
     where
         F: FnOnce(Value) -> std::result::Result<Value, E>,
     {
         let publication_guard = self.write_publication.lock(id.to_string()).await;
+        self.check_if_seq_no(id, if_seq_no, if_primary_term)?;
         let (source, created) = match self.get_document(id).await? {
             Some(existing) => match transform(existing) {
                 Ok(transformed) => (transformed, false),
@@ -82363,7 +82416,7 @@ mod write_publication_integration_tests {
             let start = Arc::clone(&start);
             tasks.push(tokio::spawn(async move {
                 start.wait().await;
-                idx.transform_document_serialized("counter", None, |mut source| {
+                idx.transform_document_serialized("counter", None, None, None, |mut source| {
                     let n = source["n"].as_u64().unwrap();
                     source["n"] = json!(n + 1);
                     Ok::<_, ()>(source)

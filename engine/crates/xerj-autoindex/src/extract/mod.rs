@@ -5,6 +5,7 @@
 pub mod bvh;
 pub mod code;
 mod code_regex;
+pub use code_regex::{is_doc_or_markdown_path, strip_comments_for_path};
 pub mod csv_x;
 pub mod doc;
 pub mod docx;
