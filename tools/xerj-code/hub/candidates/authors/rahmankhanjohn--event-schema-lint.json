@@ -8,15 +8,15 @@
   {
    "repo": "event-schema-lint",
    "url": "https://github.com/rahmankhanjohn/event-schema-lint",
-   "sha": "279750e1bf54781b55b2ad226b46524a7052bfc9",
-   "licence": "MIT (LICENSE file at pin 279750e1bf54, GitHub licence API 2026-12-20)",
+   "sha": "3da50f22440da14a43d702d3fe8348ac888b5fe8",
+   "licence": "MIT (LICENSE file at pin 3da50f22440d, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T21:22Z",
     "consent_receipt": "a4584fb50d43",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T21:22Z (receipt a4584fb50d43); pinned to the default-branch head. LICENSE file at pin 279750e1bf54 detected as MIT by the GitHub licence API on 2026-12-20; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T21:22Z (receipt a4584fb50d43); pinned to the default-branch head. LICENSE file at pin 3da50f22440d detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution."
    }
   }
  ]

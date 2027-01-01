@@ -8,15 +8,15 @@
   {
    "repo": "ransomguard",
    "url": "https://github.com/rahmankhanjohn/ransomguard",
-   "sha": "9d7bed495d3faf82f2f9bd460453c603172c08cf",
-   "licence": "MIT (LICENSE file at pin 9d7bed495d3f, GitHub licence API 2026-12-27)",
+   "sha": "ea153bfcd0bb8dea1b337ccb9b3fe4540e7173a3",
+   "licence": "MIT (LICENSE file at pin ea153bfcd0bb, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-26T07:44Z",
     "consent_receipt": "3c7f7a4edaf8",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-26T07:44Z (receipt 3c7f7a4edaf8); pinned to the default-branch head. LICENSE file at pin 9d7bed495d3f detected as MIT by the GitHub licence API on 2026-12-27; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-26T07:44Z (receipt 3c7f7a4edaf8); pinned to the default-branch head. LICENSE file at pin ea153bfcd0bb detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution."
    }
   }
  ]
