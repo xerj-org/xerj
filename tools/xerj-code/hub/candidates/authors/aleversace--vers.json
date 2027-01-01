@@ -8,15 +8,15 @@
   {
    "repo": "Vers",
    "url": "https://github.com/AleVersace/Vers",
-   "sha": "91bbc1961332d51e943fad00cf5276cbb1565226",
-   "licence": "0BSD (LICENSE file at pin 91bbc1961332, GitHub licence API 2026-12-31)",
+   "sha": "f7611de6bdd798b1bcacf73bdbf57abf6d38769c",
+   "licence": "0BSD (LICENSE file at pin f7611de6bdd7, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "0BSD",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T21:07Z",
     "consent_receipt": "a9dbe513fad1",
-    "note": "Inclusion consented by the commit author by email at 2026-10-29T21:07Z (receipt a9dbe513fad1); selected commit 91bbc1961332: \"Add French and German interface translations (#11)\". LICENSE file at pin 91bbc1961332 detected as 0BSD by the GitHub licence API on 2026-12-31; used under that licence with attribution. Pinned to head 91bbc1961332 (contains the selected commit): the LICENSE at the selected commit was AGPL-3.0."
+    "note": "Inclusion consented by the commit author by email at 2026-10-29T21:07Z (receipt a9dbe513fad1); selected commit f7611de6bdd7: \"Add French and German interface translations (#11)\". LICENSE file at pin f7611de6bdd7 detected as 0BSD by the GitHub licence API on 2027-01-01; used under that licence with attribution. Pinned to head f7611de6bdd7 (contains the selected commit): the LICENSE at the selected commit was AGPL-3.0."
    }
   }
  ]

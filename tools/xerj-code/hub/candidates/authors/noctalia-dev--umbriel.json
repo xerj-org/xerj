@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C++ queries this for how noctalia-dev/umbriel implements it: A Wayland compositor designed for daily use, with scrolling, dwindle, master, and stacking layouts, per-output workspaces, window rules, blu (selected work: tests, src/view, src/workspace)",
+ "domain": "an agent working on C++ queries this for how noctalia-dev/umbriel implements it: Moved to noctalia-dev/pollen. A Wayland compositor designed for daily use, with scrolling, dwindle, master, and stacking layouts, per-output (selected work: tests, src/view, src/workspace)",
  "repos": [
   {
    "repo": "umbriel",

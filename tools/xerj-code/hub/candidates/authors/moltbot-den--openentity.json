@@ -8,15 +8,15 @@
   {
    "repo": "openentity",
    "url": "https://github.com/moltbot-den/openentity",
-   "sha": "e6e1780189d67e88d52107e56d5a2b17ee7e4b96",
-   "licence": "MIT (LICENSE file at pin e6e1780189d6, GitHub licence API 2027-01-01)",
+   "sha": "d523ffeca2dde5f765ab695d84a1b34cb226d5d5",
+   "licence": "MIT (LICENSE file at pin d523ffeca2dd, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T01:51Z",
     "consent_receipt": "5dced8e41f28",
-    "note": "Inclusion consented by the commit author by email at 2026-10-30T01:51Z (receipt 5dced8e41f28); selected commit e6e1780189d6: \"fix(sdk-python): read 0.4 keys, sign wallet proofs locally, port card\u2026\". LICENSE file at pin e6e1780189d6 detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution. Pinned to head e6e1780189d6 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @moltbot-den, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-30T01:51Z (receipt 5dced8e41f28); selected commit d523ffeca2dd: \"fix(sdk-python): read 0.4 keys, sign wallet proofs locally, port card\u2026\". LICENSE file at pin d523ffeca2dd detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution. Pinned to head d523ffeca2dd (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @moltbot-den, who has not added it."
    },
    "paths": [
     "sdk/python"

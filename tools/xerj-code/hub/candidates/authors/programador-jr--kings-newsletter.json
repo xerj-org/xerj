@@ -8,15 +8,15 @@
   {
    "repo": "kings-newsletter",
    "url": "https://github.com/Programador-jr/kings-newsletter",
-   "sha": "51906f31b612a74f14c6892951a7a208e5c108ae",
-   "licence": "MIT (LICENSE file at pin 51906f31b612, GitHub licence API 2027-01-01)",
+   "sha": "1eacf45c7f9b5cf857d0e730216440e96251ef55",
+   "licence": "MIT (LICENSE file at pin 1eacf45c7f9b, GitHub licence API 2027-01-01)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-03T20:54Z",
     "consent_receipt": "7795d8d822f4",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-03T20:54Z (receipt 7795d8d822f4); pinned to the default-branch head. LICENSE file at pin 51906f31b612 detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-03T20:54Z (receipt 7795d8d822f4); pinned to the default-branch head. LICENSE file at pin 1eacf45c7f9b detected as MIT by the GitHub licence API on 2027-01-01; used under that licence with attribution."
    }
   }
  ]
