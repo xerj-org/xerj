@@ -113,6 +113,36 @@ class GenScorecardTests(unittest.TestCase):
             self.assertIn("t-loss", md)
             self.assertIn("unmeasured", md)
 
+    def test_es_recall_comes_from_the_scorecard_including_missing_values(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / gen_scorecard.SRC_ES_SCORECARD
+            path.parent.mkdir(parents=True)
+            # The engine table is measured even when the recall row is absent.
+            latency = "| kNN k=10 (p50 ms) | 1.76 | 2.08 | 1.18× | TIE |\n"
+            for row, xerj, es in (
+                ("| kNN recall@10 | 98% | 94% | 1.04× | WIN |", "98%", "94%"),
+                ("| kNN recall@10 | 98% | | — | N/A |", "98%", None),
+                ("", None, None),
+            ):
+                with self.subTest(row=row):
+                    path.write_text(latency + row, encoding="utf-8")
+                    card = gen_scorecard.build_scorecard(root, version="v1-test")
+                    self.assertIn(
+                        f"| kNN recall@10 | {xerj or 'unmeasured'} | {es or 'unmeasured'} |",
+                        gen_scorecard.render_markdown(card),
+                    )
+                    metric = card["engine_vs_elasticsearch"]["knn_recall_at_10_es"]
+                    self.assertEqual(metric["value"], es)
+                    self.assertEqual(metric["source"], gen_scorecard.SRC_ES_SCORECARD)
+                    self.assertEqual(metric["status"], "measured" if es else "unmeasured")
+                    # A previously generated v1 card has no ES recall cell.
+                    del card["engine_vs_elasticsearch"]["knn_recall_at_10_es"]
+                    self.assertIn(
+                        f"| kNN recall@10 | {xerj or 'unmeasured'} | unmeasured |",
+                        gen_scorecard.render_markdown(card),
+                    )
+
     def test_real_repo_every_measured_cell_traces_to_existing_file(self) -> None:
         card = gen_scorecard.build_scorecard(REPO_ROOT)
         cells = collect_cells(card)
