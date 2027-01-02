@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on android, android-emulator, aosp queries this for how nizwar/avo implements it: Android apps and games on your Mac, each in its own window. Free and open source, for Apple silicon (selected work: host)",
+ "domain": "an agent working on android, android-emulator, aosp queries this for how nizwar/avo implements it: Lightweight Android emulator for Mac (Apple silicon, M1 and newer): an app of about 30 MB that runs Android apps and games, each in its own  (selected work: host)",
  "repos": [
   {
    "repo": "avo",
