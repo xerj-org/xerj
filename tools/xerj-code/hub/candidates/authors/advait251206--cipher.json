@@ -2,8 +2,8 @@
  "corpus": "advait251206--cipher",
  "cloned_at": null,
  "status": "draft",
- "shelf": "CRYPTO",
- "domain": "an agent working on Python queries this for how Advait251206/CIPHER implements it: Advait251206/CIPHER (Python) (selected work: backend, the project root, frontend)",
+ "shelf": "SEC",
+ "domain": "an agent working on browser-extension, cybersecurity, fastapi queries this for how Advait251206/CIPHER implements it: Local-first intrusion detection and prevention prototype: network, URL and email phishing detection, incident correlation and a SOC dashboar (selected work: backend, the project root, frontend)",
  "repos": [
   {
    "repo": "CIPHER",

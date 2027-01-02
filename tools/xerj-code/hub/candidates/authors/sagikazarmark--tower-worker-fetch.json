@@ -8,15 +8,15 @@
   {
    "repo": "tower-worker-fetch",
    "url": "https://github.com/sagikazarmark/tower-worker-fetch",
-   "sha": "4b98413340d6ed63be97fd5975e87cd4876261b2",
-   "licence": "author's permission (LICENSE at pin 4b98413340d6: NOASSERTION; repository: Apache-2.0)",
+   "sha": "e8221d1c50efe1b40eac6e164feef8ea1a650241",
+   "licence": "author's permission (LICENSE at pin e8221d1c50ef: NOASSERTION; repository: Apache-2.0)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-25T15:00Z",
     "consent_receipt": "f39769c3b730",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T15:00Z (receipt f39769c3b730); pinned to the default-branch head. LICENSE at pin 4b98413340d6: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T15:00Z (receipt f39769c3b730); pinned to the default-branch head. LICENSE at pin e8221d1c50ef: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
    }
   }
  ]

@@ -1,9 +1,9 @@
 {
- "corpus": "daniel3303--equibles",
+ "corpus": "equibles--equibles",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on financial-data, insider-trading, mcp queries this for how daniel3303/Equibles implements it: Self-hosted, open-source financial data MCP server for AI agents \u2014 SEC filings, XBRL financials, 13F holdings, insider & congressional trade (selected work: tests, src/Equibles.Sec.FinancialFacts.HostedService, the project root)",
+ "domain": "an agent working on financial-data, insider-trading, mcp queries this for how equibles/Equibles implements it: Self-hosted, open-source financial data MCP server for AI agents \u2014 SEC filings, XBRL financials, 13F holdings, insider & congressional trade (selected work: tests, src/Equibles.Sec.FinancialFacts.HostedService, the project root)",
  "repos": [
   {
    "repo": "Equibles",
