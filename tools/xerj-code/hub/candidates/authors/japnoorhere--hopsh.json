@@ -1,9 +1,9 @@
 {
- "corpus": "japnoorhere--hopr",
+ "corpus": "japnoorhere--hopsh",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Rust queries this for how JapnoorHere/hopr implements it: JapnoorHere/hopr (Rust) (selected work: src/lib, src/features)",
+ "domain": "an agent working on Rust queries this for how JapnoorHere/hopsh implements it: JapnoorHere/hopsh (Rust) (selected work: src/lib, src/features)",
  "repos": [
   {
    "repo": "hopr",

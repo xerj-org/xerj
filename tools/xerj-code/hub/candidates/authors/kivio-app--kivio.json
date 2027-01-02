@@ -8,15 +8,15 @@
   {
    "repo": "kivio",
    "url": "https://github.com/ZMGID/kivio",
-   "sha": "c9583d1ab3661f71e056c759c93c99e7e3c4d232",
-   "licence": "MIT (LICENSE file at pin c9583d1ab366, GitHub licence API 2027-01-02)",
+   "sha": "23ce6cffb2647fd5b629f9c9efc3702aa9bcfe43",
+   "licence": "MIT (LICENSE file at pin 23ce6cffb264, GitHub licence API 2027-01-02)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-08T05:57Z",
     "consent_receipt": "5b4570c534e8",
-    "note": "Inclusion consented by the commit author by email at 2026-11-08T05:57Z (receipt 5b4570c534e8); selected commit c9583d1ab366: \"fix(agent): align subagent runtime contracts with OMP (#77)\". LICENSE file at pin c9583d1ab366 detected as MIT by the GitHub licence API on 2027-01-02; used under that licence with attribution. Pinned to head c9583d1ab366 (contains the selected commit): the LICENSE at the selected commit was GPL-3.0."
+    "note": "Inclusion consented by the commit author by email at 2026-11-08T05:57Z (receipt 5b4570c534e8); selected commit 23ce6cffb264: \"fix(agent): align subagent runtime contracts with OMP (#77)\". LICENSE file at pin 23ce6cffb264 detected as MIT by the GitHub licence API on 2027-01-02; used under that licence with attribution. Pinned to head 23ce6cffb264 (contains the selected commit): the LICENSE at the selected commit was GPL-3.0."
    }
   }
  ]

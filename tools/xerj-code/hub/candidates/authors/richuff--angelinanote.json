@@ -8,15 +8,15 @@
   {
    "repo": "AngelinaNote",
    "url": "https://github.com/richuff/AngelinaNote",
-   "sha": "95f2ddb1a3a7773d87e2cac23b1b1e87d73b05d4",
-   "licence": "MIT (LICENSE file at pin 95f2ddb1a3a7, GitHub licence API 2027-01-02)",
+   "sha": "6b2771eb3f5868a9a151881182b0cad356439371",
+   "licence": "MIT (LICENSE file at pin 6b2771eb3f58, GitHub licence API 2027-01-02)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-02T08:43Z",
     "consent_receipt": "eb3fa8b212f8",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-02T08:43Z (receipt eb3fa8b212f8); pinned to the default-branch head. LICENSE file at pin 95f2ddb1a3a7 detected as MIT by the GitHub licence API on 2027-01-02; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-02T08:43Z (receipt eb3fa8b212f8); pinned to the default-branch head. LICENSE file at pin 6b2771eb3f58 detected as MIT by the GitHub licence API on 2027-01-02; used under that licence with attribution."
    }
   }
  ]

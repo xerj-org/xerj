@@ -8,15 +8,15 @@
   {
    "repo": "TheWarden",
    "url": "https://github.com/FahadBinHussain/TheWarden",
-   "sha": "9e4bad399cb49324827735b61edbde52db0f1a3e",
-   "licence": "MIT (LICENSE file at pin 9e4bad399cb4, GitHub licence API 2027-01-02)",
+   "sha": "e24009e98b2aaffade4221759b2c7c4fa3a74c9b",
+   "licence": "MIT (LICENSE file at pin e24009e98b2a, GitHub licence API 2027-01-02)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T02:34Z",
     "consent_receipt": "a54ca49d8c17",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T02:34Z (receipt a54ca49d8c17); pinned to the default-branch head. LICENSE file at pin 9e4bad399cb4 detected as MIT by the GitHub licence API on 2027-01-02; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T02:34Z (receipt a54ca49d8c17); pinned to the default-branch head. LICENSE file at pin e24009e98b2a detected as MIT by the GitHub licence API on 2027-01-02; used under that licence with attribution."
    }
   }
  ]

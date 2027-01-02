@@ -8,15 +8,15 @@
   {
    "repo": "cortico-world-video",
    "url": "https://github.com/richuff/cortico-world-video",
-   "sha": "1db3520ac81947fc88932a37298c97770141a7f2",
-   "licence": "MIT (LICENSE file at pin 1db3520ac819, GitHub licence API 2027-01-02)",
+   "sha": "05389db0cd91eb18e72aa0413d32723f16dddabf",
+   "licence": "MIT (LICENSE file at pin 05389db0cd91, GitHub licence API 2027-01-02)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-02T08:43Z",
     "consent_receipt": "82d2580b12bb",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-02T08:43Z (receipt 82d2580b12bb); pinned to the default-branch head. LICENSE file at pin 1db3520ac819 detected as MIT by the GitHub licence API on 2027-01-02; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-02T08:43Z (receipt 82d2580b12bb); pinned to the default-branch head. LICENSE file at pin 05389db0cd91 detected as MIT by the GitHub licence API on 2027-01-02; used under that licence with attribution."
    }
   }
  ]
