@@ -8,15 +8,15 @@
   {
    "repo": "nisavid.io",
    "url": "https://github.com/nisavid/nisavid.io",
-   "sha": "71201ccc5d8b34e760609e12bbf77f822c949190",
-   "licence": "Unlicense (LICENSE file at pin 71201ccc5d8b, GitHub licence API 2026-12-31)",
+   "sha": "fb1cb02e9aa71e824fc2721a0f9e4d7b074b9f3c",
+   "licence": "Unlicense (LICENSE file at pin fb1cb02e9aa7, GitHub licence API 2027-01-02)",
    "review": {
     "spdx": "Unlicense",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-06T21:16Z",
     "consent_receipt": "e2ddb63c6747",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T21:16Z (receipt e2ddb63c6747); pinned to the default-branch head. LICENSE file at pin 71201ccc5d8b detected as Unlicense by the GitHub licence API on 2026-12-31; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T21:16Z (receipt e2ddb63c6747); pinned to the default-branch head. LICENSE file at pin fb1cb02e9aa7 detected as Unlicense by the GitHub licence API on 2027-01-02; used under that licence with attribution."
    }
   }
  ]

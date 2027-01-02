@@ -2,8 +2,8 @@
  "corpus": "snatangelo--callimachus",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on academic-writing, bibliography, citation-checking queries this for how SNatangelo/Callimachus implements it: Open-source citation verification for scientific manuscripts: check references, claim support, and traceable source evidence with LLMs and d (selected work: packaging, tests)",
+ "shelf": "WRITE",
+ "domain": "an agent working on academic-writing, bibliography, citation-checking queries this for how SNatangelo/Callimachus implements it: Check whether the sources you cite exist and support what you wrote. Open-source desktop app and command line, with a report that links find (selected work: packaging, tests)",
  "repos": [
   {
    "repo": "Callimachus",

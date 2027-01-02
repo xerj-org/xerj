@@ -2,21 +2,21 @@
  "corpus": "fahadbinhussain--thewarden",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on automation, experiment, productivity queries this for how FahadBinHussain/TheWarden implements it: Personal utility project for watching, organizing, and guarding local workflow state",
+ "shelf": "WEB",
+ "domain": "an agent working on automation, experiment, productivity queries this for how FahadBinHussain/TheWarden implements it: A small collection of browser games: The Warden, Starfall Defender, and more",
  "repos": [
   {
    "repo": "TheWarden",
    "url": "https://github.com/FahadBinHussain/TheWarden",
-   "sha": "9ee9ad0deb69b1f6e0c99987434a0277298f269c",
-   "licence": "MIT (LICENSE file at pin 9ee9ad0deb69, GitHub licence API 2026-10-29)",
+   "sha": "9e4bad399cb49324827735b61edbde52db0f1a3e",
+   "licence": "MIT (LICENSE file at pin 9e4bad399cb4, GitHub licence API 2027-01-02)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T02:34Z",
     "consent_receipt": "a54ca49d8c17",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T02:34Z (receipt a54ca49d8c17); pinned to the default-branch head. LICENSE file at pin 9ee9ad0deb69 detected as MIT by the GitHub licence API on 2026-10-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T02:34Z (receipt a54ca49d8c17); pinned to the default-branch head. LICENSE file at pin 9e4bad399cb4 detected as MIT by the GitHub licence API on 2027-01-02; used under that licence with attribution."
    }
   }
  ]

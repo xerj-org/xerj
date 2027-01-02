@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on TypeScript queries this for how Tuhin-SnapD/Portfolio implements it: A modern, responsive portfolio website built with Next.js 14, featuring glassmorphic design, 3D animations, and dark/light mode toggle. Show",
+ "domain": "an agent working on TypeScript queries this for how Tuhin-SnapD/Portfolio implements it: Portfolio at tuhin.is-a.dev: Next.js 15 and React 19, a neo-brutalist layout, nine projects with four case studies, a blog built from the pu",
  "repos": [
   {
    "repo": "Portfolio",
    "url": "https://github.com/Tuhin-SnapD/Portfolio",
-   "sha": "f804a66f7bbece404310680ffb5303c2f6939f48",
-   "licence": "author's permission (LICENSE at pin f804a66f7bbe: NONE; repository: none)",
+   "sha": "3426baba0f7b0d1353a7531bdf007661246e3407",
+   "licence": "author's permission (LICENSE at pin 3426baba0f7b: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-28T15:49Z",
     "consent_receipt": "2f06ab59ce3d",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-28T15:49Z (receipt 2f06ab59ce3d); pinned to the default-branch head. LICENSE at pin f804a66f7bbe: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-28T15:49Z (receipt 2f06ab59ce3d); pinned to the default-branch head. LICENSE at pin 3426baba0f7b: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]

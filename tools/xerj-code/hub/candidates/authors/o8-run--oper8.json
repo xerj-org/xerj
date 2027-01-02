@@ -1,9 +1,9 @@
 {
- "corpus": "o8-run--o8",
+ "corpus": "o8-run--oper8",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, claude-code, codex queries this for how o8-run/o8 implements it: The review and merge layer for coding agents. Your agents write the code; o8 reviews it, sends it back until it's right, and merges it. Work (selected work: src-tauri, tests, src/app)",
+ "domain": "an agent working on ai-agents, claude-code, codex queries this for how o8-run/oper8 implements it: A desktop app where your coding agents review each other's pull requests and merge what passes (selected work: src-tauri, tests, src/app)",
  "repos": [
   {
    "repo": "o8",
