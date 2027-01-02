@@ -14,6 +14,43 @@ HERE = pathlib.Path(__file__).resolve().parent
 
 
 class CaptureToolingTests(unittest.TestCase):
+    def test_manifest_hashes_the_launched_executable(self):
+        with tempfile.TemporaryDirectory() as parent:
+            work = pathlib.Path(parent)
+            bindir = work / "bin"
+            bindir.mkdir()
+            for directory, marker in ((bindir, "path"), (work, "local")):
+                server = directory / "server"
+                server.write_text(
+                    f'#!/bin/sh\nprintf {marker} > "$XERJ_DEBUG_PROFILE_DIR/cpu.pb"\n'
+                )
+                server.chmod(0o755)
+
+            for command, expected, marker in (
+                ("server", bindir / "server", "path"),
+                ("./server", work / "server", "local"),
+            ):
+                with self.subTest(command=command):
+                    output = work / marker
+                    subprocess.run(
+                        [
+                            sys.executable, str(HERE / "capture.py"),
+                            "--output", str(output), "--cpu-seconds", "1",
+                            "--workload", "path-smoke", "--corpus", "none",
+                            "--concurrency", "1", "--cache-state", "cold",
+                            "--build-features", "debug-profiling",
+                            "--build-profile", "debug", "--", command,
+                        ],
+                        cwd=work, env=dict(environ, PATH=str(bindir)), check=True,
+                    )
+                    self.assertEqual((output / "cpu.pb").read_text(), marker)
+                    manifest = json.loads((output / "manifest.json").read_text())
+                    self.assertEqual(manifest["command"], [command])
+                    self.assertEqual(manifest["binary"], str(expected.resolve()))
+                    self.assertEqual(
+                        manifest["binary_sha256"], hashlib.sha256(expected.read_bytes()).hexdigest()
+                    )
+
     def test_inspect_checks_the_entire_heap_stream(self):
         complete = gzip.compress(b"x" * (1024 * 1024 + 1))
         for label, contents, errors in (
