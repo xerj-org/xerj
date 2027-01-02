@@ -8,15 +8,15 @@
   {
    "repo": "jwk-simple",
    "url": "https://github.com/sagikazarmark/jwk-simple",
-   "sha": "3ae83a05f3f5326049b5c3d4a0c5dc23670589aa",
-   "licence": "author's permission (LICENSE at pin 3ae83a05f3f5: NOASSERTION; repository: Apache-2.0)",
+   "sha": "21f2ed12c91ac259bd62a18c5c6edcc213de19df",
+   "licence": "author's permission (LICENSE at pin 21f2ed12c91a: NOASSERTION; repository: Apache-2.0)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-25T15:00Z",
     "consent_receipt": "fa15b5f24f1d",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T15:00Z (receipt fa15b5f24f1d); pinned to the default-branch head. LICENSE at pin 3ae83a05f3f5: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T15:00Z (receipt fa15b5f24f1d); pinned to the default-branch head. LICENSE at pin 21f2ed12c91a: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
    }
   }
  ]

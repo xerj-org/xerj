@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Go queries this for how cjrdz/githints implements it: Lightweight, local change tracking for AI coding agents (selected work: internal/index, internal/cli, internal/config)",
+ "domain": "an agent working on ai-agents, claude-code, developer-tools queries this for how cjrdz/githints implements it: Lightweight, local change tracking for AI coding agents (selected work: internal/index, internal/cli, internal/config)",
  "repos": [
   {
    "repo": "githints",

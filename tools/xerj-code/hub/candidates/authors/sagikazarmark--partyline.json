@@ -8,15 +8,15 @@
   {
    "repo": "partyline",
    "url": "https://github.com/sagikazarmark/partyline",
-   "sha": "aafda9f569d4bb03afe7816ed3408d92cf10220d",
-   "licence": "author's permission (LICENSE at pin aafda9f569d4: NOASSERTION; repository: Apache-2.0)",
+   "sha": "788ac101fee19058c8ef77c8ec1d29e336aba7ad",
+   "licence": "author's permission (LICENSE at pin 788ac101fee1: NOASSERTION; repository: Apache-2.0)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-25T15:00Z",
     "consent_receipt": "190d8a6778ec",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T15:00Z (receipt 190d8a6778ec); pinned to the default-branch head. LICENSE at pin aafda9f569d4: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T15:00Z (receipt 190d8a6778ec); pinned to the default-branch head. LICENSE at pin 788ac101fee1: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
    }
   }
  ]
