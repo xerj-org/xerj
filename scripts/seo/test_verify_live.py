@@ -46,10 +46,36 @@ class CanonicalTests(unittest.TestCase):
     def page(canonical):
         return f'<link rel="canonical" href="{canonical}">'.encode()
 
-    def check(self, url, canonical):
+    def check_html(self, url, body):
         with patch.object(verify_live, "_fetch",
-                          return_value=(200, self.page(canonical), None)):
+                          return_value=(200, body, None)):
             return verify_live.check_one(url, None, 1)
+
+    def check(self, url, canonical):
+        return self.check_html(url, self.page(canonical))
+
+    def test_canonical_lookalikes_do_not_pass_rule_22(self):
+        url = "https://xerj.org/playground"
+        for body in [
+            b"<!-- " + self.page(url) + b" -->",
+            b"<script>const example = '" + self.page(url) + b"';</script>",
+            f'<link data-rel="canonical" href="{url}">'.encode(),
+            f'<link rel="canonicalized" href="{url}">'.encode(),
+            f'<link rel="canonical" data-href="{url}">'.encode(),
+        ]:
+            with self.subTest(body=body):
+                result = self.check_html(url, body)
+                self.assertIsNone(result.canonical)
+                self.assertEqual(result.failures, [
+                    "served page has no <link rel=canonical> (rule 22)"])
+
+    def test_canonical_uses_parsed_link_attributes(self):
+        url = "https://xerj.org/playground?a=1&b=2"
+        body = (b'<link data-href="https://xerj.org/" rel="alternate CANONICAL" '
+                b'href="https://xerj.org/playground?a=1&amp;b=2">')
+        result = self.check_html(url, body)
+        self.assertTrue(result.ok, result.as_dict())
+        self.assertEqual(result.canonical, url)
 
     def test_matching_canonical_urls_pass(self):
         for url in ["https://xerj.org/", "https://xerj.org/playground",
