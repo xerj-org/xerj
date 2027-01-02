@@ -108,6 +108,30 @@ test('the graph panel of an email includes its FILE\'s links, and says so', asyn
   assert.equal((await api.fetchGraph('casefile', msg, null)).status, 'no-links');
 });
 
+test('the merged graph panel accounts for links clipped on the file walk', async () => {
+  const egoByNode = {
+    [msg._id]: { edges: [], not_shown: {} },
+    [fileRec._id]: {
+      edges: [{ src: fileRec._id, dst: 'other', type: 'same_dir', hop: 1 }],
+      nodes: {},
+      not_shown: { edges_clipped: 3, frontier_clipped: 2, dangling_nodes: 1 },
+    },
+  };
+  const api = makeReaderApi(transport({ egoByNode }));
+  const graph = await api.fetchGraph('casefile', msg, fileRec);
+  assert.match(textOf(renderGraphPanel(graph)), /5 more not shown \(limit\) · 1 link to ids/);
+
+  // A file walk must add to, not replace, the record's own counts.
+  egoByNode[msg._id] = {
+    edges: [{ src: msg._id, dst: 'account', type: 'mdlink', hop: 1 }],
+    nodes: {},
+    not_shown: { edges_clipped: 4, dangling_nodes: 1 },
+  };
+  const both = await api.fetchGraph('casefile', msg, fileRec);
+  assert.match(textOf(renderGraphPanel(both)), /9 more not shown \(limit\) · 2 links to ids/);
+  assert.equal(egoByNode[msg._id].not_shown.edges_clipped, 4);
+});
+
 test('a refused graph is asked for ONCE — not again through the file', async () => {
   const t = transport();
   t.ego = async (b, params) => { t.calls.push({ ego: params.node, nodes: params.include_nodes }); return { status: 403, body: null }; };
