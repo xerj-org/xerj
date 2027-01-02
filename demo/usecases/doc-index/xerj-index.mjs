@@ -82,7 +82,7 @@ Usage:
   node xerj-index.mjs [--dir <folder>] [--recreate] [--batch <n>] [--dry-run]
 
   --dir <folder>   Folder to walk (recursive). Default: ./corpus
-  --recreate       Delete + recreate the '${INDEX}' index for a clean run.
+  --recreate       Delete + recreate '${INDEX}' once the first batch is ready.
   --batch <n>      Docs per _bulk request (default 200).
   --dry-run        Extract + chunk + print stats only; do not touch XERJ.
   --help           Show this help.
@@ -428,10 +428,6 @@ async function main() {
   // Reproducible order.
   files.sort();
 
-  if (!args.dryRun) {
-    await ensureIndex(args.recreate);
-  }
-
   const perFormatFiles = {};   // format → files seen
   const perFormatChunks = {};  // format → chunks produced
   const skipped = [];
@@ -440,8 +436,14 @@ async function main() {
   let totalErrored = 0;
 
   let batch = [];
+  let indexReady = false;
   const flushBatch = async () => {
     if (args.dryRun || batch.length === 0) { batch = []; return; }
+    // Never delete an existing index when the walk or extraction yields no chunks.
+    if (!indexReady) {
+      await ensureIndex(args.recreate);
+      indexReady = true;
+    }
     const { indexed, errored } = await bulkIndex(batch);
     totalIndexed += indexed;
     totalErrored += errored;
@@ -545,7 +547,7 @@ async function main() {
   }
 
   // Non-zero exit if a live run indexed nothing (something is wrong).
-  if (!args.dryRun && files.length > 0 && totalIndexed === 0) {
+  if (!args.dryRun && totalIndexed === 0) {
     process.exitCode = 1;
   }
 }
