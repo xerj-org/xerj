@@ -8,15 +8,15 @@
   {
    "repo": "Utility",
    "url": "https://github.com/aryan-dani/Utility",
-   "sha": "38ca273c75aa024190f8b98c14f403fb22fa5a4c",
-   "licence": "AGPL-3.0 (LICENSE file at pin 38ca273c75aa, GitHub licence API 2026-12-30)",
+   "sha": "4af9c3febd90b930a62a50876883469857cd76d7",
+   "licence": "AGPL-3.0 (LICENSE file at pin 4af9c3febd90, GitHub licence API 2027-01-02)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-29T06:46Z",
     "consent_receipt": "728056a74eca",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T06:46Z (receipt 728056a74eca); pinned to the default-branch head. LICENSE file at pin 38ca273c75aa detected as AGPL-3.0 by the GitHub licence API on 2026-12-30; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T06:46Z (receipt 728056a74eca); pinned to the default-branch head. LICENSE file at pin 4af9c3febd90 detected as AGPL-3.0 by the GitHub licence API on 2027-01-02; used under that licence with attribution."
    }
   }
  ]
