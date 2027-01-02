@@ -18,6 +18,7 @@ import argparse
 import json
 import math
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +33,23 @@ def percentile(values: list[float], p: float) -> float:
 
 def approx_eq(a: float, b: float, tol: float = 0.02) -> bool:
     return abs(float(a) - float(b)) <= tol
+
+
+def winner(task: dict[str, Any], metric: str) -> str | None:
+    """Match compare_bool and compare_lower_better in bench_agent.rs."""
+    if metric == "hit_accurate":
+        x = task["xerj"].get(metric)
+        g = task["grep"].get(metric)
+        if not isinstance(x, bool) or not isinstance(g, bool):
+            return None
+        if x == g:
+            return "tie"
+        return "xerj" if x else "grep"
+    x = float(task["xerj"][metric])
+    g = float(task["grep"][metric])
+    if abs(x - g) < 1e-9:
+        return "tie"
+    return "xerj" if x < g else "grep"
 
 
 def reference_coverage(tasks: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -158,22 +176,27 @@ def verify(results_path: Path, tasks_path: Path | None = None) -> list[str]:
                     if type(got) not in (int, float) or got != want:
                         errors.append(f"reference_coverage.{arm}.{field}={got} != {want:.2f}")
 
-    # Verify head-to-head counts account for every task (losses included, never dropped).
-    for field, key in (
-        ("token_head_to_head", "token_winner"),
-        ("accuracy_head_to_head", "accuracy_winner"),
-        ("latency_head_to_head", "latency_winner"),
+    # Check both the winner labels and the totals against the underlying measurements.
+    for field, key, metric in (
+        ("token_head_to_head", "token_winner", "est_tokens"),
+        ("accuracy_head_to_head", "accuracy_winner", "hit_accurate"),
+        ("latency_head_to_head", "latency_winner", "wall_ms"),
     ):
         h2h = data.get(field, {})
-        xw = sum(1 for t in tasks if t.get(key) == "xerj")
-        gw = sum(1 for t in tasks if t.get(key) == "grep")
-        ti = sum(1 for t in tasks if t.get(key) == "tie")
+        counts = Counter()
+        for idx, task in enumerate(tasks):
+            expected_winner = winner(task, metric)
+            if expected_winner is None:
+                errors.append(f"task[{idx}]: hit_accurate must be a boolean for both arms")
+                continue
+            counts[expected_winner] += 1
+            if task.get(key) != expected_winner:
+                errors.append(f"task[{idx}].{key}={task.get(key)} != {expected_winner}")
+        xw, gw, ti = counts["xerj"], counts["grep"], counts["tie"]
         if (h2h.get("xerj_wins"), h2h.get("grep_wins"), h2h.get("ties")) != (xw, gw, ti):
             errors.append(
                 f"{field}={h2h} != expected (xerj={xw}, grep={gw}, ties={ti})"
             )
-        if xw + gw + ti != len(tasks):
-            errors.append(f"{field} sum != total tasks ({len(tasks)})")
 
     grep_tok = data["grep"]["total_est_tokens"]
     xerj_tok = data["xerj"]["total_est_tokens"]
