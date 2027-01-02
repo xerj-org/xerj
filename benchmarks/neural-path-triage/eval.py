@@ -26,7 +26,7 @@ def ids(res):
 
 
 def search(query, n=100):
-    """An HTTP failure exits here, so `empty=` below counts only real zero-hit answers."""
+    """Reject failed or partial results so `empty=` counts only real zero-hit answers."""
     body = {"size": n, "_source": False, "query": query}
     return require_ok(http(url, "POST", f"/{index}/_search", body), f"_search {json.dumps(query)[:120]}")
 
@@ -49,6 +49,7 @@ arms = {
 probe = http(url, "POST", f"/{index}/_search", {"size": 1, "_source": False, "query": semantic_query("test")})
 if "_err" in probe:
     raise SystemExit(f"semantic arm unavailable (is the node running --embed-mode neural?): {probe}")
+require_ok(probe, "semantic arm probe")
 print(f"queries={len(qrels)}  docs={require_ok(http(url, 'GET', f'/{index}/_count'), '_count').get('count')}")
 for name, fn in arms.items():
     scores, lat, empty = [], [], 0

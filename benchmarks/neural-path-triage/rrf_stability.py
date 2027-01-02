@@ -11,7 +11,7 @@ Read-only: `_search` only.
 import json
 import sys
 
-from common import http, hybrid_query, load_beir
+from common import http, hybrid_query, load_beir, require_ok
 
 if sys.argv[1] == "save":
     url, index, data_dir, n, out = sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5]), sys.argv[6]
@@ -20,6 +20,7 @@ if sys.argv[1] == "save":
     for qid in list(qrels)[:n]:
         r = http(url, "POST", f"/{index}/_search?request_cache=false",
                  {"size": 100, "_source": False, "query": hybrid_query(queries[qid])})
+        require_ok(r, f"_search {qid}")
         res[qid] = [(h["_id"], h["_score"]) for h in r["hits"]["hits"]]
     json.dump(res, open(out, "w"))
     print("saved", len(res), "result lists to", out)
