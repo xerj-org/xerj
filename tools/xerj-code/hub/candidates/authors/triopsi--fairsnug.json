@@ -1,9 +1,9 @@
 {
- "corpus": "triopsi--splitnest",
+ "corpus": "triopsi--fairsnug",
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on budget, budget-app, budget-management queries this for how triopsi/SplitNest implements it: SplitNest helps shared households manage budgets and split expenses fairly. Track recurring costs, calculate contributions, and generate mon (selected work: resources, tests, app/Support)",
+ "domain": "an agent working on budget, budget-app, budget-management queries this for how triopsi/FairSnug implements it: SplitNest helps shared households manage budgets and split expenses fairly. Track recurring costs, calculate contributions, and generate mon (selected work: resources, tests, app/Support)",
  "repos": [
   {
    "repo": "SplitNest",

@@ -2,8 +2,8 @@
  "corpus": "roslaan001--ecsctl",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Go queries this for how Roslaan001/ecsctl implements it: Roslaan001/ecsctl (Go) (selected work: cmd, pkg/aws)",
+ "shelf": "OPS",
+ "domain": "an agent working on amazon-ecs, aws, cli queries this for how Roslaan001/ecsctl implements it: Declarative and Day-2 operations CLI for Amazon ECS, inspired by eksctl (selected work: cmd, pkg/aws)",
  "repos": [
   {
    "repo": "ecsctl",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on hackintosh, lilu-plugin, macos queries this for how RX4Darwin/AMDRadeonRDNA4 implements it: AMD Radeon RDNA 4 (RX 9060, RX 9060 XT, RX 9070, RX 9070 GRE, RX 9070 XT and AI PRO R9700) display driver for macOS with native Metal suppor (selected work: src, vulkan, tools)",
+ "domain": "an agent working on hackintosh, lilu-plugin, macos queries this for how RX4Darwin/AMDRadeonRDNA4 implements it: AMD Radeon RDNA 4 (RX 9060, 9060 XT, 9070, 9070 XT, 9070 GRE, AI PRO R9700) display driver for macOS with complete native Metal 3 support, M (selected work: src, vulkan, tools)",
  "repos": [
   {
    "repo": "AMDRadeonRDNA4.kext",

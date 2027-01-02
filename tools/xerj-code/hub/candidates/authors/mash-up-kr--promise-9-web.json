@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on TypeScript queries this for how mash-up-kr/Promise.9-Web implements it: \ubc14\ud034\ub97c \ub2e4\uc2dc \ubc1c\uba85\ud574 \ubcf4\uaca0\uc2b5\ub2c8\ub2e4. \ud558\uc9c0\ub9cc \ub354 \ub124\ubaa8\ub098\uace0 \ubc18\uc9dd\uac70\ub9ac\uc8e0. \ud83d\ude98\ud83d\udede\u2728 (selected work: src/features, the project root, shared)",
+ "domain": "an agent working on android, bookmark-manager, chrome-extension queries this for how mash-up-kr/Promise.9-Web implements it: \uc800\uc7a5\ud55c \ub9c1\ud06c\ub97c \ub2e4\uc2dc \uaebc\ub0b4 \uc77d\uac8c \ub3d5\ub294 \ub9c1\ub775\ub3d9\uc758 \uc571\u00b7\uc6f9\u00b7\ud06c\ub86c \ud655\uc7a5 \ud504\ub85c\uadf8\ub7a8 (selected work: src/features, the project root, shared)",
  "repos": [
   {
    "repo": "Promise.9-Web",
