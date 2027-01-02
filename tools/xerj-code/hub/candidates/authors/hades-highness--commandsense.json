@@ -1,9 +1,9 @@
 {
- "corpus": "hades-highness--spoken-command-recognition",
+ "corpus": "hades-highness--commandsense",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on Python queries this for how Hades-Highness/spoken-command-recognition implements it: End-to-end audio classification pipeline featuring conditional GPU augmentation, temperature-scaled confidence thresholds, and static INT8 ( (selected work: the project root, configs)",
+ "domain": "an agent working on Python queries this for how Hades-Highness/CommandSense implements it: End-to-end audio classification pipeline featuring conditional GPU augmentation, temperature-scaled confidence thresholds, and static INT8 ( (selected work: the project root, configs)",
  "repos": [
   {
    "repo": "spoken-command-recognition",

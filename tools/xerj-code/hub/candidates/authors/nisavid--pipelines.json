@@ -8,15 +8,15 @@
   {
    "repo": "pipelines",
    "url": "https://github.com/nisavid/pipelines",
-   "sha": "a574b6c821e898ef9a24597b3f954d39b8681cbe",
-   "licence": "author's permission (LICENSE at pin a574b6c821e8: NONE; repository: none)",
+   "sha": "3f99b1cd89ad46563ea1a383ede1d3d3fc272c44",
+   "licence": "author's permission (LICENSE at pin 3f99b1cd89ad: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-06T21:16Z",
     "consent_receipt": "e8834fafd06e",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T21:16Z (receipt e8834fafd06e); pinned to the default-branch head. LICENSE at pin a574b6c821e8: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T21:16Z (receipt e8834fafd06e); pinned to the default-branch head. LICENSE at pin 3f99b1cd89ad: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]
