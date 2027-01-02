@@ -78,7 +78,6 @@ import hashlib
 import http.client
 import json
 import pathlib
-import re
 import sys
 import urllib.error
 import urllib.parse
@@ -86,6 +85,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import audit  # noqa: E402
 import urlmap  # noqa: E402
 
 SITEMAP_NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
@@ -103,10 +103,6 @@ USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
     "Chrome/128.0.0.0 Safari/537.36 (+xerj-verify-live; scripts/seo/verify_live.py)"
 )
-
-_CANONICAL_RE = re.compile(
-    r"""<link\b[^>]*\brel\s*=\s*["']?canonical["']?[^>]*>""", re.I)
-_HREF_RE = re.compile(r"""\bhref\s*=\s*["']([^"']*)["']""", re.I)
 
 DEFAULT_TIMEOUT = 20
 
@@ -173,15 +169,17 @@ def _fetch(url: str, timeout: int) -> tuple[int, bytes, str | None]:
 
 
 def _canonical_of(body: bytes) -> str | None:
+    # Match the static gate's HTML parsing, including rel tokens and entities.
+    page = audit.Page(path="<live>", abs_path=pathlib.Path("<live>"))
+    parser = audit.PageParser(page)
     try:
-        text = body.decode("utf-8", "replace")
-    except Exception:                          # noqa: BLE001
+        parser.feed(body.decode("utf-8", "replace"))
+        parser.close()
+    except Exception:  # Malformed HTML must not abort the remaining probes.
         return None
-    m = _CANONICAL_RE.search(text)
-    if not m:
+    if not page.canonicals:
         return None
-    h = _HREF_RE.search(m.group(0))
-    return h.group(1).strip() if h else None
+    return page.canonicals[0][0].strip() or None
 
 
 def sitemap_urls(text: str) -> list[str]:
