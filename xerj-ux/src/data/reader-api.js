@@ -410,6 +410,14 @@ export function makeReaderApi(transport) {
     }
   }
 
+  // The panel reports omissions across all walks contributing links.
+  function addGraphCounts(total, counts) {
+    for (const k of ['edges_clipped', 'frontier_clipped', 'dangling_nodes']) {
+      const n = Number(counts?.[k]) || 0;
+      if (n) total[k] = (Number(total[k]) || 0) + n;
+    }
+  }
+
   /**
    * The graph panel's data for an open record: its own 1-hop neighbourhood,
    * plus — when it is not the file's record — the neighbourhood of the file it
@@ -437,7 +445,9 @@ export function makeReaderApi(transport) {
     }
     if (!groups.length) return own;
     const fs = fileRecord._source || {};
-    return { status: 'ok', groups, notShown: own.notShown || viaFile.notShown || {}, viaFile: added, filePath: typeof fs.ax_path === 'string' ? fs.ax_path : null };
+    const notShown = { ...own.notShown };
+    addGraphCounts(notShown, viaFile.notShown);
+    return { status: 'ok', groups, notShown, viaFile: added, filePath: typeof fs.ax_path === 'string' ? fs.ax_path : null };
   }
 
   const sortItems = (items) => items.sort((a, b) => String(a.title).localeCompare(String(b.title)) || String(a.id).localeCompare(String(b.id)));
@@ -481,10 +491,7 @@ export function makeReaderApi(transport) {
           }
         }
         if (!filePath && r.filePath) filePath = r.filePath;
-        for (const k of ['edges_clipped', 'frontier_clipped', 'dangling_nodes']) {
-          const n = Number(r.notShown && r.notShown[k]) || 0;
-          if (n) notShown[k] = (Number(notShown[k]) || 0) + n;
-        }
+        addGraphCounts(notShown, r.notShown);
       }
       for (const g of groups) sortItems(g.items);
       return { status: 'ok', groups, notShown, viaFile, filePath, brain: oks[0].brain, brains, brainsWithLinks: oks.map((x) => x.brain) };
