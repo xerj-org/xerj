@@ -2,8 +2,8 @@
  "corpus": "phelandev--duck-mini-training",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how PhelanDev/DUCK_MINI_TRAINING implements it: PhelanDev/DUCK_MINI_TRAINING (Python) (selected work: pipelines, tests)",
+ "shelf": "OPS",
+ "domain": "an agent working on bipedal-robot, cad, esp32-s3 queries this for how PhelanDev/DUCK_MINI_TRAINING implements it: CyberDuck V2: 8-DOF bipedal robot for Sim-to-Real RL in MuJoCo with parametric CAD and Raspberry Pi / ESP32-S3 deployment (selected work: pipelines, tests)",
  "repos": [
   {
    "repo": "DUCK_MINI_TRAINING",

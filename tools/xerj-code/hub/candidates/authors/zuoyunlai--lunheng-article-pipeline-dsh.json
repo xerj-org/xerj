@@ -8,15 +8,15 @@
   {
    "repo": "lunheng-article-pipeline-dsh",
    "url": "https://github.com/zuoyunlai/lunheng-article-pipeline-dsh",
-   "sha": "0d2cbd11385b896d95912a286fa5e7257b56de44",
-   "licence": "MIT (LICENSE file at pin 0d2cbd11385b, GitHub licence API 2026-12-28)",
+   "sha": "c17473c5f23a4514321bae11b8a85e79f9997c1e",
+   "licence": "MIT (LICENSE file at pin c17473c5f23a, GitHub licence API 2027-01-02)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-21T04:34Z",
     "consent_receipt": "b1e20689b029",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-21T04:34Z (receipt b1e20689b029); pinned to the default-branch head. LICENSE file at pin 0d2cbd11385b detected as MIT by the GitHub licence API on 2026-12-28; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-21T04:34Z (receipt b1e20689b029); pinned to the default-branch head. LICENSE file at pin c17473c5f23a detected as MIT by the GitHub licence API on 2027-01-02; used under that licence with attribution."
    }
   }
  ]

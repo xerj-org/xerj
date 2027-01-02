@@ -2,8 +2,8 @@
  "corpus": "vishwab0815--quick-bite",
  "cloned_at": null,
  "status": "draft",
- "shelf": "SEC",
- "domain": "an agent working on JavaScript queries this for how vishwab0815/Quick-Bite implements it: A full-stack restaurant management and food delivery application built with the MERN stack. Features a beautiful gradient-themed UI, secure  (selected work: Frontend, Backend)",
+ "shelf": "NET",
+ "domain": "an agent working on JavaScript queries this for how vishwab0815/Quick-Bite implements it: Runs a busy food counter: billing, kitchen tickets, UPI payments by QR and digital receipts. Live demo. MongoDB, Express, React, Node.js (selected work: Frontend, Backend)",
  "repos": [
   {
    "repo": "Quick-Bite",

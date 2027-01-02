@@ -8,15 +8,15 @@
   {
    "repo": "reader-core",
    "url": "https://github.com/nrupala/reader-core",
-   "sha": "a4e256b3762cfb6f8dc54538dafde1352d2c4d6d",
-   "licence": "Apache-2.0 (LICENSE file at pin a4e256b3762c, GitHub licence API 2026-12-03)",
+   "sha": "7da98a5319f2bd9874cccf14321a892d931d4a76",
+   "licence": "Apache-2.0 (LICENSE file at pin 7da98a5319f2, GitHub licence API 2027-01-02)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-29T10:57Z",
     "consent_receipt": "21548a724b0a",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:57Z (receipt 21548a724b0a); pinned to the default-branch head. LICENSE file at pin a4e256b3762c detected as Apache-2.0 by the GitHub licence API on 2026-12-03; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:57Z (receipt 21548a724b0a); pinned to the default-branch head. LICENSE file at pin 7da98a5319f2 detected as Apache-2.0 by the GitHub licence API on 2027-01-02; used under that licence with attribution."
    }
   }
  ]

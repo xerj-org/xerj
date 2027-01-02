@@ -2,8 +2,8 @@
  "corpus": "kingoftheseas56--colosseum",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on jellyfin, kodi, mihon queries this for how kingoftheseas56/Colosseum implements it: One media app for all art (selected work: tests, native, qml)",
+ "shelf": "WEB",
+ "domain": "an agent working on jellyfin, kodi, mihon queries this for how kingoftheseas56/Colosseum implements it: One media app for all art. Development moved to kingoftheseas56/Roma temporarily because I'm building my own declarative, reactive UI DSL (selected work: tests, native, qml)",
  "repos": [
   {
    "repo": "Colosseum",
