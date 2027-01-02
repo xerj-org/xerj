@@ -1,4 +1,4 @@
-"""Regression checks for reference coverage in the recorded AgentQuery run."""
+"""Regression checks for the recorded AgentQuery run."""
 
 import json
 import tempfile
@@ -6,6 +6,38 @@ import unittest
 from pathlib import Path
 
 import verify
+
+
+class HeadToHeadTest(unittest.TestCase):
+    def test_missing_accuracy_is_not_a_loss(self):
+        archive = Path(__file__).parent / "xerj-rc108-run" / "results.json"
+        data = json.loads(archive.read_text(encoding="utf-8"))
+        missed = next(t["xerj"] for t in data["tasks"] if not t["xerj"]["hit_accurate"])
+        del missed["hit_accurate"]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "results.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            self.assertIn("hit_accurate", "\n".join(verify.verify(path)))
+
+    def test_wrong_winner_with_matching_totals_is_rejected(self):
+        archive = Path(__file__).parent / "xerj-rc108-run" / "results.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "results.json"
+            for metric, replacement in (("token", "grep"), ("accuracy", "xerj"), ("latency", "xerj")):
+                with self.subTest(metric=metric):
+                    data = json.loads(archive.read_text(encoding="utf-8"))
+                    key = f"{metric}_winner"
+                    task = data["tasks"][0]
+                    old = task[key]
+                    self.assertNotEqual(old, replacement)
+                    task[key] = replacement
+                    counts = data[f"{metric}_head_to_head"]
+                    counts["ties" if old == "tie" else f"{old}_wins"] -= 1
+                    counts[f"{replacement}_wins"] += 1
+                    path.write_text(json.dumps(data), encoding="utf-8")
+                    errors = "\n".join(verify.verify(path))
+                    self.assertIn(f"task[0].{key}", errors)
+                    self.assertIn(f"{metric}_head_to_head", errors)
 
 
 class ReferenceCoverageTest(unittest.TestCase):
