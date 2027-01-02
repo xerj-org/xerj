@@ -8,15 +8,15 @@
   {
    "repo": "onecorner",
    "url": "https://github.com/mountain/onecorner",
-   "sha": "331161709cc57958c46f07e1d523922ac1bbbd39",
-   "licence": "author's permission (LICENSE at pin 331161709cc5: NONE; repository: none)",
+   "sha": "0df5910292c1acb562a2f14a3a4eeb8b4cef50f4",
+   "licence": "author's permission (LICENSE at pin 0df5910292c1: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T11:31Z",
     "consent_receipt": "6c6b34779824",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T11:31Z (receipt 6c6b34779824); pinned to the default-branch head. LICENSE at pin 331161709cc5: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T11:31Z (receipt 6c6b34779824); pinned to the default-branch head. LICENSE at pin 0df5910292c1: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]
