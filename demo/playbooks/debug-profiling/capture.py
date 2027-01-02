@@ -99,9 +99,10 @@ def main():
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
     if not command:
         parser.error("server command is required after --")
-    binary = pathlib.Path(command[0]).resolve()
-    if not binary.is_file() or not os.access(binary, os.X_OK):
-        parser.error(f"server binary does not exist or is not executable: {binary}")
+    executable = shutil.which(command[0])
+    if executable is None:
+        parser.error(f"server binary does not exist or is not executable: {command[0]}")
+    binary = pathlib.Path(executable).resolve()
     if not 1 <= max(args.cpu_seconds, args.heap_seconds) <= 300:
         parser.error("at least one capture duration must be in 1..=300")
     if not 1 <= args.cpu_hz <= 1000:
@@ -226,6 +227,7 @@ def main():
     log_file = os.fdopen(log_fd, "wb")
     process = subprocess.Popen(
         command,
+        executable=executable,
         env=environment,
         stdout=log_file,
         stderr=subprocess.STDOUT,
