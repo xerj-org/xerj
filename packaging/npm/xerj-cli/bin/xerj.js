@@ -27,8 +27,10 @@ async function main() {
       }
     }
   };
-  process.on('SIGINT', () => forward('SIGINT'));
-  process.on('SIGTERM', () => forward('SIGTERM'));
+  const onInterrupt = () => forward('SIGINT');
+  const onTerminate = () => forward('SIGTERM');
+  process.on('SIGINT', onInterrupt);
+  process.on('SIGTERM', onTerminate);
 
   child.on('error', (err) => {
     process.stderr.write(`xerj: failed to execute ${binaryPath}: ${err.message}\n`);
@@ -36,6 +38,9 @@ async function main() {
   });
 
   child.on('exit', (code, signal) => {
+    // Restore default handling before re-raising the child's signal.
+    process.off('SIGINT', onInterrupt);
+    process.off('SIGTERM', onTerminate);
     if (signal) {
       process.kill(process.pid, signal);
     } else {

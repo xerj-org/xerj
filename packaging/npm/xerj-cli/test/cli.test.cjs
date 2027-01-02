@@ -150,7 +150,7 @@ function runNode(script, args, env = {}, stdinData = null) {
     let stderr = '';
     child.stdout.on('data', (c) => { stdout += c; });
     child.stderr.on('data', (c) => { stderr += c; });
-    child.on('close', (code) => resolve({ code, stdout, stderr }));
+    child.on('close', (code, signal) => resolve({ code, signal, stdout, stderr }));
     if (stdinData !== null) {
       child.stdin.end(stdinData);
     } else {
@@ -187,6 +187,15 @@ test('parseSha256Sums parses standard, binary-marker, and CRLF formats', () => {
   assert.equal(parsed.get('bar.zip'), h2);
   assert.throws(() => parseSha256Sums('badhash  foo.tar.gz\n'), /Malformed SHA256SUMS/);
 });
+
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  test(`bin/xerj.js reports child termination by ${signal}`, { skip: process.platform === 'win32' }, async () => {
+    const result = await runNode(BIN_JS, ['-e', `process.kill(process.pid, '${signal}')`], {
+      XERJ_BIN: process.execPath,
+    });
+    assert.deepEqual([result.code, result.signal], [null, signal], result.stderr);
+  });
+}
 
 test('postinstall + bin/xerj.js download, verify SHA-256, cache, and forward argv/stdio/exit', async () => {
   const tmp = mkTmp('e2e');
