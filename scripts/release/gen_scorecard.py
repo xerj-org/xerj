@@ -449,6 +449,7 @@ def parse_es_scorecard(repo_root: Path) -> dict[str, Any]:
             "knn_p50_ms_xerj": unmeasured(src, "ms"),
             "knn_p50_ms_es": unmeasured(src, "ms"),
             "knn_recall_at_10_xerj": unmeasured(src),
+            "knn_recall_at_10_es": unmeasured(src),
             "index_size_xerj": unmeasured(src),
             "index_size_es": unmeasured(src),
             "loss_rows": [],
@@ -456,7 +457,7 @@ def parse_es_scorecard(repo_root: Path) -> dict[str, Any]:
 
     text = p.read_text(encoding="utf-8")
     wins = ties = losses = na = 0
-    ingest_x = ingest_e = knn_x = knn_e = knn_recall = size_x = size_e = None
+    ingest_x = ingest_e = knn_x = knn_e = recall_x = recall_e = size_x = size_e = None
     loss_rows: list[dict[str, str]] = []
 
     for line in text.splitlines():
@@ -483,7 +484,7 @@ def parse_es_scorecard(repo_root: Path) -> dict[str, Any]:
         elif dim == "kNN k=10 (p50 ms)":
             knn_x, knn_e = xv, ev
         elif dim == "kNN recall@10":
-            knn_recall = xv
+            recall_x, recall_e = xv or None, ev or None
         elif dim == "index on-disk size":
             size_x, size_e = xv, ev
 
@@ -501,6 +502,7 @@ def parse_es_scorecard(repo_root: Path) -> dict[str, Any]:
             "knn_p50_ms_xerj": unmeasured(src, "ms"),
             "knn_p50_ms_es": unmeasured(src, "ms"),
             "knn_recall_at_10_xerj": unmeasured(src),
+            "knn_recall_at_10_es": unmeasured(src),
             "index_size_xerj": unmeasured(src),
             "index_size_es": unmeasured(src),
             "loss_rows": [],
@@ -517,7 +519,8 @@ def parse_es_scorecard(repo_root: Path) -> dict[str, Any]:
         "ingest_docs_per_sec_es": cell(ingest_e, src, "docs/s"),
         "knn_p50_ms_xerj": cell(knn_x, src, "ms"),
         "knn_p50_ms_es": cell(knn_e, src, "ms"),
-        "knn_recall_at_10_xerj": cell(knn_recall, src),
+        "knn_recall_at_10_xerj": cell(recall_x, src),
+        "knn_recall_at_10_es": cell(recall_e, src),
         "index_size_xerj": cell(size_x, src),
         "index_size_es": cell(size_e, src),
         "loss_rows": loss_rows,
@@ -747,7 +750,8 @@ def render_markdown(card: dict[str, Any]) -> str:
             f"{fmt_cell(es['knn_p50_ms_es'])} |"
         )
         lines.append(
-            f"| kNN recall@10 | {fmt_cell(es['knn_recall_at_10_xerj'])} | 100.0% |"
+            f"| kNN recall@10 | {fmt_cell(es['knn_recall_at_10_xerj'])} | "
+            f"{fmt_cell(es.get('knn_recall_at_10_es', {}))} |"
         )
         lines.append(
             f"| Index on-disk size | {fmt_cell(es['index_size_xerj'])} | "
