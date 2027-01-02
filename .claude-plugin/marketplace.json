@@ -13,7 +13,7 @@
       "description": "XERJ MCP server: cited search over your code, docs, specs and logs, plus Corpus Hub packs.",
       "category": "search",
       "homepage": "https://xerj.org/for-agents",
-      "version": "1.0.0-rc.107"
+      "version": "1.0.0-rc.108"
     },
     {
       "name": "xerj-knowledge",
@@ -21,10 +21,10 @@
       "description": "Local document search for Claude Cowork and Claude Code: your folders, notes, PDFs, Office files and mail exports, answered with the file and page. Files stay on your machine.",
       "category": "productivity",
       "homepage": "https://xerj.org/for-agents",
-      "version": "1.0.0-rc.107"
+      "version": "1.0.0-rc.108"
     }
   ],
   "metadata": {
-    "version": "1.0.0-rc.107"
+    "version": "1.0.0-rc.108"
   }
 }

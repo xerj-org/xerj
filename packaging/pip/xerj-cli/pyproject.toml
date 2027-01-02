@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "xerj-cli"
-version = "1.0.0rc107"
+version = "1.0.0rc108"
 description = "One-line Python binary shim for XERJ — the unified local-first search engine and MCP server for AI agents."
 readme = "README.md"
 license = { text = "Apache-2.0" }

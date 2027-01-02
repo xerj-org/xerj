@@ -1,6 +1,6 @@
 {
   "name": "@xerj/cli",
-  "version": "1.0.0-rc.107",
+  "version": "1.0.0-rc.108",
   "description": "One-line npm binary shim for XERJ — the unified local-first search engine and MCP server for AI agents.",
   "license": "Apache-2.0",
   "homepage": "https://xerj.org",
