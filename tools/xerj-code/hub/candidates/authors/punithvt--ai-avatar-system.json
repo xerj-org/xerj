@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-avatar, avatar-ai, claude-ai queries this for how PunithVT/ai-avatar-system implements it: \ud83c\udfad AI Avatar / digital human platform \u2014 upload a photo, clone a voice, talk to any face in real time with lip-sync video. Open-source, self-h (selected work: frontend)",
+ "domain": "an agent working on ai-avatar, avatar-ai, claude-ai queries this for how PunithVT/ai-avatar-system implements it: \ud83c\udfad Open-source AI avatar / digital human platform: talk to any face in real time with lip-sync video, natural gestures and voice cloning. Sel (selected work: frontend)",
  "repos": [
   {
    "repo": "ai-avatar-system",

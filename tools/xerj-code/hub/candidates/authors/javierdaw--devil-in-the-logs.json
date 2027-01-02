@@ -1,9 +1,9 @@
 {
- "corpus": "javierdaw--detection-diary",
+ "corpus": "javierdaw--devil-in-the-logs",
  "cloned_at": null,
  "status": "draft",
  "shelf": "SEC",
- "domain": "an agent working on YARA queries this for how javierDAW/detection-diary implements it: From the headlines to the SIEM: daily detection content built from public threat intel \u2014 Sigma, KQL, SPL, YARA \u2014 with attribution, ATT&CK ma (selected work: days)",
+ "domain": "an agent working on YARA queries this for how javierDAW/devil-in-the-logs implements it: From the headlines to the SIEM: daily detection content built from public threat intel \u2014 Sigma, KQL, SPL, YARA \u2014 with attribution, ATT&CK ma (selected work: days)",
  "repos": [
   {
    "repo": "detection-diary",

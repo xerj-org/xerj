@@ -8,15 +8,15 @@
   {
    "repo": "sveltekit-supabase-capacitor",
    "url": "https://github.com/sximn/sveltekit-supabase-capacitor",
-   "sha": "0d4a181a9f4bfb23d27a43d11020b659f960f97b",
-   "licence": "MIT (LICENSE file at pin 0d4a181a9f4b, GitHub licence API 2026-12-01)",
+   "sha": "5d8d7579808a4f1a10d0e65296abba6652d071fc",
+   "licence": "MIT (LICENSE file at pin 5d8d7579808a, GitHub licence API 2027-01-02)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-24T22:46Z",
     "consent_receipt": "1d9955dae4c7",
-    "note": "Inclusion consented by the commit author by email at 2026-10-24T22:46Z (receipt 1d9955dae4c7); selected commit 0d4a181a9f4b: \"Add android capacitor\". LICENSE file at pin 0d4a181a9f4b detected as MIT by the GitHub licence API on 2026-12-01; used under that licence with attribution. Pinned to head 0d4a181a9f4b (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-24T22:46Z (receipt 1d9955dae4c7); selected commit 5d8d7579808a: \"Add android capacitor\". LICENSE file at pin 5d8d7579808a detected as MIT by the GitHub licence API on 2027-01-02; used under that licence with attribution. Pinned to head 5d8d7579808a (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

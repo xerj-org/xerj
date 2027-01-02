@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on antidetect-browser, browser-automation, camoufox queries this for how Tort1k558/Camouflow implements it: Free antidetect browser for Windows: anti-detect multi-account browser profile manager with no-code browser automation, record and replay, w (selected work: app/qml, tests, app/ui)",
+ "domain": "an agent working on antidetect-browser, browser-automation, camoufox queries this for how Tort1k558/Camouflow implements it: Free antidetect browser for Windows with its own Chromium: anti-detect multi-account browser profile manager for multiaccounting, no-code br (selected work: app/qml, tests, app/ui)",
  "repos": [
   {
    "repo": "Camouflow",

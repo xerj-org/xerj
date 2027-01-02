@@ -8,15 +8,15 @@
   {
    "repo": "dioxus-clerk",
    "url": "https://github.com/sagikazarmark/dioxus-clerk",
-   "sha": "346ca57fd66b1b12b3b9fa268c11ec434ba9061b",
-   "licence": "author's permission (LICENSE at pin 346ca57fd66b: NOASSERTION; repository: Apache-2.0)",
+   "sha": "be17c6e600191f99c7ec6a2a4f3685e7375cdda1",
+   "licence": "author's permission (LICENSE at pin be17c6e60019: NOASSERTION; repository: Apache-2.0)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-25T15:00Z",
     "consent_receipt": "00f81c280310",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T15:00Z (receipt 00f81c280310); pinned to the default-branch head. LICENSE at pin 346ca57fd66b: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T15:00Z (receipt 00f81c280310); pinned to the default-branch head. LICENSE at pin be17c6e60019: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
    }
   }
  ]
