@@ -38,7 +38,7 @@ class Ledger:
     def __init__(self):
         self.rows = []
 
-    def add(self, task, path, out, seconds):
+    def add(self, task, path, out: bytes, seconds):
         self.rows.append({"task": task, "path": path, "bytes": len(out),
                           "seconds": seconds})
 
@@ -62,10 +62,10 @@ _CTX = {"task": None}
 def sh(cmd):
     """Baseline step. Commands may use ONLY vocabulary from the question."""
     t0 = time.time()
-    out = subprocess.run(["bash", "-c", cmd], capture_output=True, text=True,
+    raw = subprocess.run(["bash", "-c", cmd], capture_output=True,
                          cwd=CORPUS).stdout
-    LEDGER.add(_CTX["task"], "baseline", out, time.time() - t0)
-    return out
+    LEDGER.add(_CTX["task"], "baseline", raw, time.time() - t0)
+    return raw.decode("utf-8")
 
 
 def es(path, body, filter_path=None):
@@ -84,7 +84,7 @@ def _es(path, body):
     req = urllib.request.Request(f"{XERJ}{path}", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
     raw = urllib.request.urlopen(req).read()
-    LEDGER.add(_CTX["task"], "xerj", raw.decode("utf-8", "replace"), time.time() - t0)
+    LEDGER.add(_CTX["task"], "xerj", raw, time.time() - t0)
     d = json.loads(raw)
     if d.get("timed_out") is True:
         raise Truncated("engine reported timed_out=true — partial result")
