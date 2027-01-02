@@ -18,7 +18,7 @@ def http(url, method, path, body=None, content_type="application/json", timeout=
 
 
 def require_ok(res, what):
-    """`res` unchanged, or exit when `http` returned an HTTP failure.
+    """Return `res` unchanged or exit on HTTP failures and partial results.
 
     A failed request is not a result: scored, it reads as "no hits" and drags
     nDCG down; timed, an error page is fast and flatters latency. Either way
@@ -28,6 +28,13 @@ def require_ok(res, what):
     if "_err" in res:
         raise SystemExit(f"{what}: HTTP {res['_err']} {res.get('body', '')[:200]!r} "
                          "- a failed request is neither a result nor a latency sample; nothing reported")
+    # A 200 response can still contain only the hits collected before a timeout
+    # or from the shards that succeeded.
+    if res.get("timed_out"):
+        raise SystemExit(f"{what}: incomplete response (timed_out=true)")
+    failed = res.get("_shards", {}).get("failed", 0)
+    if failed:
+        raise SystemExit(f"{what}: incomplete response (_shards.failed={failed})")
     return res
 
 

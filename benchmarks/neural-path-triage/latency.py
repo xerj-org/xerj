@@ -21,7 +21,7 @@ qs = [json.loads(l)["text"] for l in open(data_dir + "/queries.jsonl")][off:off 
 
 
 def search(query, size=10):
-    """A non-2xx answer exits here instead of becoming a latency sample."""
+    """Reject failed or partial results before recording latency."""
     body = {"size": size, "_source": False, "query": query}
     return require_ok(http(url, "POST", f"/{index}/_search", body), f"_search {json.dumps(query)[:120]}")
 

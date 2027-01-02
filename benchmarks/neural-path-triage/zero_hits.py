@@ -14,7 +14,7 @@ import json
 import re
 import sys
 
-from common import bm25_query, http, load_beir
+from common import bm25_query, http, load_beir, require_ok
 
 url, index, data_dir = sys.argv[1], sys.argv[2], sys.argv[3]
 queries, qrels = load_beir(data_dir)
@@ -26,8 +26,7 @@ empty = []
 for qid in qrels:
     r = http(url, "POST", f"/{index}/_search", {"size": 1, "_source": False,
              "track_total_hits": True, "query": bm25_query(queries[qid])})
-    if "_err" in r:
-        raise SystemExit(f"{qid}: {r}")
+    require_ok(r, f"_search {qid}")
     if not r["hits"]["hits"]:
         empty.append(qid)
 
