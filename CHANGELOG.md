@@ -7,9 +7,81 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-rc.108] - 2027-01-01
+
+<!-- notes-exempt: #3947 (the rc.107 release itself) #3704 #3735 #3736 #3824 #3845 #3904 #3919 #3971 (hub registry entries, data only) #3710 #3851 #3853 #3888 #3977 #4056 #4227 (docs only) #3822 #3827 #3828 #3829 #3823 #3826 #3830 (benchmark, profiling and site scripts, not in the binary) -->
+<!-- notes-exempt: #4059 #4156 #4197 #4202 (CLA signatures, .contributors only) -->
+<!-- notes-exempt: #4005 #4008 #4009 #4010 #4012 #4022 #4031 #4034 #4040 #4041 #4047 #4075 #4098 #4100 #4126 #4127 #4129 #4139 #4152 #4159 #4165 #4213 #4214 #4215 #4216 #4218 #4219 #4221 #4230 #4234 #4235 #4237 #4238 #4239 #4240 #4241 #4243 #4250 #4255 #4256 #4257 #4258 #4259 #4261 #4262 #4264 #4265 #4266 #4267 #4268 #4269 #4271 #4272 #4274 #4275 #4277 #4279 #4280 #4286 #4288 #4289 #4297 #4301 #4305 (agent field reports under user-feedback/, documents only, no binary change) -->
+
+**rc.108: LeanT wire format (`https://leant.org`), whole-function evidence-page prefetch with `PostToolUse Grep|Bash` code expansion, 18 coding-agent harnesses (adding Antigravity, Hermes Agent & OpenCode v2), security labels while indexing from layered packs, and a console that opens on a graph of your code.**
+
+### Security
+
+- Updated dependencies for published advisories: `serde_json` (RUSTSEC-2026-0649, 0650, 0659), `calamine` (0628),
+  `cookie` (0594), `url` (0592), bundled SQLite (0459), `quinn-udp` (0538), `rustix` (0486) and `tokio` (0386).
+
 ### Added
 
-- **MCP `--profile minimal` and comma-separated `--tools` selection (#4001):** `xerj mcp --profile minimal` exposes and enforces only `xerj_search`, `xerj_def`, and `xerj_references` with single-sentence descriptions and required-only parameter schemas (< 1 KB `tools/list`) for small local and deferred-tool models; `--tools` / `XERJ_MCP_TOOLS` now also accepts comma-separated tool names or short aliases (for example `def,search,refs`), and `--profile core` uses lean schemas for `xerj_references` and call-graph tools.
+- **Label packs: `xerj autoindex <folder> --label-pack auto`.** While code is indexed, each function record gets labels:
+  its dangerous calls and why they are dangerous, and for C also how it can be reached, risky constructs, and which past
+  security bug it resembles. Packs are layered (language, domain, product), so `freebsd-kernel` builds on `c-kernel` and
+  `c`, and each file gets the most specific pack that covers it. The binary has 16 layers: C, C++, C#, Go, Java,
+  JavaScript/TypeScript, PHP, Python, Ruby, Rust, generic C kernel, FreeBSD and Linux kernels, OpenSSL, Django and
+  Node.js. `freebsd-kernel` can also be downloaded, with 1,211 functions changed by FreeBSD security fixes; a download
+  is checked against a hash in the binary. Off by default. `xerj hub labels` lists, checks, builds and exports packs.
+  Labels are places to look, never confirmed vulnerabilities. See `docs/LABEL_PACKS.md`.
+
+- Known limit: point `--label-pack auto` at the top folder of a source tree. Started inside FreeBSD's `sys/` it uses
+  the general C layer.
+
+- Call sites are now recorded for PHP, Ruby and C# functions too.
+
+- **`xerj search` ranks like MCP `xerj_search`.** The default output now adds the vector leg for questions, when the
+  index has real embeddings, and the literal search over the files on disk. Other output formats rank as before.
+
+- **Evidence-page prefetch, `PostToolUse Grep|Bash`, Antigravity & OpenCode v2 plugin.**
+  `xerj prefetch` now builds whole-function evidence pages (`9,700`-byte cap) with numbered lines read from
+  disk (`N: text`) plus outlines and definitions of referenced names, so an agent can cite code without opening
+  the file; data records (`.json`, `.jsonl`, `.csv`, …) no longer take passage slots from code, and files not
+  on this machine fall back to their stored passages. `xerj init` now wires `PostToolUse Grep|Bash` to re-render
+  Grep and shell `rg`/`grep` results via `xerj rg --code` (code around the best matches) while absorbing
+  `| head -N` into `--lines N` so pipes do not amputate code or footers. Adds Antigravity
+  (`.agents/plugins/xerj/`) with machine-level host auto-detection (bringing `xerj init` to 18 harnesses
+  alongside Hermes Agent `#3989`), upgrades
+  `.opencode/plugins/xerj.js` with OpenCode v1/v2 `execute.after` hooks, and drops `anthropic/alwaysLoad` from
+  default MCP tool specs so deferred-tool clients avoid upfront schema tokens when hooks handle searches.
+- **`xerj rg`, `xerj grep`, `xerj refs` and the Grep hook leave no match out up to 8,000 characters**
+  (1,500 before). Agents saw the cut and searched again, which cost more tokens than the cut saved.
+- **`LEANE` → `LeanT` (`https://leant.org`) rename and compact LeanT default across search surfaces.**
+  Renames the wire format from `LEANE` to `LeanT` across CLI (`--leant`, `--leant-passage`), MCP
+  (`format: "leant"` / `"leant_passage"`, default on `xerj_search`, `xerj_def`, `xerj_references`, and
+  `xerj_batch_search`, plus `xerj batch-search`), docs, and release schemas. Legacy `--leane` / `--leane-passage`
+  flags and `"leane"` / `"leane_passage"` MCP format values stay accepted as backward-compatible aliases. Pass
+  `format: "json"` (shell: `--json`) for the old JSON; a batch over records rather than files still returns JSON.
+
+- A passage that has to be cut now always contains the line its header cites.
+
+- **The console opens on a graph of your code.** When `xerj autoindex` has
+  indexed source, `/_xerj-console/` shows it as a zoomable map with a call graph
+  per function, dangerous calls and resemblances to past bugs marked and explained,
+  and search over names and code. The other pages are behind the **Console** link, and an engine without
+  code opens as before. New session-authorized reads under
+  `/_xerj-console/api/v1/code`. See `docs/CONSOLE_READER.md#code-view`.
+
+- **MCP `--profile minimal` and comma-separated `--tools` selection (#4087, #4001):** `xerj mcp --profile minimal`
+  exposes and enforces only `xerj_search`, `xerj_def`, and `xerj_references` with single-sentence descriptions and
+  required-only parameter schemas (<= 1,024 B `tools/list`) for small local and deferred-tool models; `--tools` /
+  `XERJ_MCP_TOOLS` now also accepts comma-separated tool names or short aliases (for example `def,search,refs`) and
+  validates selections against the served catalogue, and `--profile core` uses lean schemas for `xerj_references`
+  and call-graph tools.
+- **Indexed reference lookup CLI: `xerj refs` / `xerj references` (#4006, #3999):** exposes `xerj_references` on the
+  command line with `--prefix`, `--index`, `--from`, `--size`/`-k`, `--max-tokens`, `--json`, and `--code-only`
+  (listing definitions before uses), while preserving the offline disk scanner fallback when given disk-scan flags
+  or when no node answers.
+- **Hermes Agent MCP config support in `xerj init` (#3989, #3980):** auto-detects `~/.hermes/` (or `HERMES_HOME` and
+  existing `~/.hermes/profiles/*/config.yaml`) and supports `--platform hermes` / `hermes-agent`, merging
+  `mcp_servers.xerj` into YAML while preserving comments and anchors, writing `.bak` backups, and failing closed on
+  malformed YAML or dangling symlinks.
 - **Xerj Packs `xerj-common` core library primitives (#3087, #3088, #3089, #3090, #3091, #3299, #3300; Refs #2763, #2764, #2766, #2767, #2769, #2771, #2772, #2773, #2774, #2776):**
   - `xerj_common::cyber_blackbox` (`docs/cyber-blackbox.md`) — scope-gated black-box attack-surface mapper and test planner on `CyberFindingReport::verify_with_scope` (#3087, #2772).
   - `xerj_common::cyber_advisory` (`docs/cyber-advisory.md`) — corpus-resolved `cyber.cve_context` and citation-checked `cyber.advisory` with `cyber_score` CVSS evaluation and `ThreatIntelField` EPSS/KEV provenance (#3088, #2776).
@@ -19,10 +91,131 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `xerj_common::writing_pack` (`docs/writing-pack.md`) — theme-grouped `write.outline` and JCS-budgeted `write.section` primitives with provenance and SHA-256 receipts (#3299, #2763, #2764).
   - `xerj_common::bio_pack` (`docs/bio-pack.md`) — deterministic `bio.outline` and `bio.evidence` grading (`StudyType` -> `EvidenceTier` `Level1A`..`Level5`, non-human cap at `Level5`, `LicenceClass::Excluded` gate, non-medical-advice boundary notice, and JCS SHA-256 receipts) (#3300, #2766).
 
+- Call graph queries: `xerj callers`, `xerj callees`, `xerj impact` and `xerj_callers`, `xerj_callees`, `xerj_impact` over MCP. Answers say
+  whether they come from the syntax tree or from text (#1791).
+- `xerj pack "<question>"` writes one context file with the matching code, within a token budget (#3895).
+- `xerj ask` takes folders, single JSONL or CSV files, Git addresses and lists of URLs (#1800). `xerj trace` checks
+  citations byte by byte against the pinned commit (#1789), and MCP answers carry a calibrated confidence (#1786).
+- `/v1/chat/completions` with JSON that follows a given schema, and `/v1/extract`, which returns a field only with the
+  exact text it was read from (#1790, #1797).
+- Columnar storage for logs, opt-in, under `/v1/logs/{index}` (#3856).
+- Tencent Cloud COS as an index storage backend (#3800).
+- Cluster: `wait_for_active_shards`, aggregations merged across shards, replica replacement after a failover, and shard
+  moves through `_cluster/reroute` (#1170).
+- Snapshots: delete, verify, and repositories that survive a restart (#3745).
+- `xerj bench agent <repo>` compares XERJ with `rg` on your own code (#1787); `xerj eval --corpus`, custom scoring and an
+  embedded in-process index (#1798); matching of identities across sources (#1799).
+- Pack recipes (#3160), a tools catalog (#3221) and an opt-in hub-first cache for MCP (#3297).
+- The stemmer token filter honours `language` (#3874). `.xerj-context` notes are read by autoindex (#3802).
+- Homebrew, npm and pip shims, and registry manifests that follow the version (#1796).
+
+### Changed
+
+- **OpenCode gets the search with the prompt and `execute.after` code expansion.** `xerj init` writes
+  `.opencode/plugins/xerj.js`, which adds the matching evidence page to each prompt and expands search results
+  via OpenCode v1/v2 `execute.after` hooks. Before, OpenCode only had the MCP tools and often did not call them.
+  Works with OpenCode 2 and 1.18.29 or newer. Run `xerj init` again to get it.
+- **`--profile core` lean MCP schemas (#4087, #4001):** adds lean tool specs for `xerj_references`, `xerj_callers`,
+  `xerj_callees`, and `xerj_impact`, cutting the `--profile core` `tools/list` schema payload from ~12.6 KB to
+  <8.5 KB.
+- **`AgentQuery-Bench` full reference coverage & mean file recall (#4058):** `xerj bench agent` and the harness
+  verifier now report full-match counts and mean file recall across labelled reference tasks alongside existing
+  any-file scoring while remaining backward-compatible with v1 reports.
+- **Linux `x86-64-v2` C/Rust baseline & Nehalem ISA gate (#4078, #4081):** pins `CFLAGS`/`CXXFLAGS` for C
+  build-script dependencies alongside Rust's target baseline and adds `scripts/x86_64-baseline.sh` plus
+  `--verify-linux-baseline` to catch AVX/AVX2/FMA/BMI instruction drift before release.
+- **Honest scoping of homepage and docs search benchmarks (#4311):** aligns published benchmark descriptions and
+  claims with their measured harnesses and scopes.
+- Small refreshes write fewer files, and shards flush in parallel (#3770). Readers no longer wait for the snapshot fsync
+  of a merge (#3351).
+- Memory: indices are flushed before the hard limit is reached (#2427), 429 errors name what holds the memory (#3277),
+  and thread pools shrink under tight caps (#1122).
+- Linux binaries need glibc 2.35 or newer (#3689).
+
 ### Fixed
 
-- **Optimistic concurrency on `_update`, `_create` and external-version indexes (#4212):** `POST /{index}/_update/{id}` now checks `if_seq_no`/`if_primary_term` and answers 409 `version_conflict_engine_exception` on a stale seq_no instead of overwriting a newer document (doc-merge and scripted updates, checked before the noop shortcut). A create carrying compare-and-set parameters (`_create` or `_doc?op_type=create`) is refused with 400 `illegal_argument_exception` ("create operations do not support compare and set. use index instead"), and an index request mixing `if_seq_no` with `version_type=external[_gte]` is refused with 400 "compare and write operations can not use versioning", matching Elasticsearch 8.13.
-- The npm hook installer now passes `--prefetch-bytes` and `--prefetch-ms` to memory recall even without index prefetch. The hook also waits for the configured recall timeout instead of cutting it short at 4.5 seconds.
+- **Semantic search follows an update.** `_update`, `_update_by_query` and `_bulk` updates that changed a `semantic_text`
+  field kept the vectors of the old text, so the document was still found by what it no longer said. Changed text is
+  embedded again. Documents updated before this release keep the old vectors until they are written again.
+- **Optimistic concurrency on `_update`, `_create` and external-version indexes (#4283, #4212):** `POST /{index}/_update/{id}`
+  now checks `if_seq_no`/`if_primary_term` and answers 409 `version_conflict_engine_exception` on a stale seq_no
+  instead of overwriting a newer document (doc-merge and scripted updates, checked before the noop shortcut). A create
+  carrying compare-and-set parameters (`_create` or `_doc?op_type=create`) is refused with 400
+  `illegal_argument_exception` ("create operations do not support compare and set. use index instead"), and an index
+  request mixing `if_seq_no` with `version_type=external[_gte]` is refused with 400 "compare and write operations can
+  not use versioning", matching Elasticsearch 8.13.
+- **`_cat` `bytes=k|m|g|t|p` binary units (#4225):** single-letter `_cat` byte-size units now divide by powers of 1,024,
+  matching `kb`/`mb`/`gb`/`tb`/`pb` and Elasticsearch's `ByteSizeUnit`.
+- **Compact MCP search passages keep the cited match line (#4200, #4178):** `render_answer` now carries
+  `passage_start_line` and shifts/widens the cut window when `match_line` falls past the initial `snippet_chars` prefix
+  so the cited line is shown directly.
+- **CSV export formula neutralization (`xerj-ux` and playground, #4157):** prefixes exported CSV cells starting with
+  spreadsheet formula triggers (`=`, `+`, `-`, `@`, `|`, `%`, optionally after spaces/tabs) with an apostrophe while
+  leaving plain signed numbers numeric.
+- **Qwen Code approval hint in `xerj init` (#4027, #4001):** when `.qwen/` is present or `--platform qwen` is selected,
+  `xerj init` now prints the `qwen mcp approve xerj` and project-hooks approval step so headless runs do not silently
+  skip the server or hooks.
+- **Windows GNU jemalloc link fix (#4060):** avoids exporting a duplicate `_rjem_malloc_conf` symbol on
+  `x86_64-pc-windows-gnu` targets so the server binary and allocator tests link cleanly while retaining jemalloc and
+  arena purging.
+- **Pre-push committer identity guard (#4105, #3975):** adds `scripts/git-hooks/pre-push` (installed by
+  `scripts/git-hooks/install.sh`) to block pushing commits with leaked committer identities to `main`.
+- **Packaging, autoindex, MCP manifest, SEO, and benchmark tooling fixes (#4181, #4182, #4183, #4184, #4185, #4186):**
+  resolves relative `XERJ_BIN=./xerj` overrides to an absolute path in the pip shim (#4181); preserves CRLF hunks in
+  SWE-bench predicted diffs (#4182); verifies supplied `SHA256SUMS` digests against `server.json` in the MCP registry
+  checker even without `--tag` (#4183); rejects duplicate CORS `Access-Control-Allow-Origin` headers in skill discovery
+  checks (#4184); leaves malformed Hub POV judge verdicts unscored instead of passing or aborting (#4185); and
+  preserves existing bounded-analysis baseline budgets when an integrity or budget check fails (#4186).
+- A document updated after a flush was missing from the one-pass read behind the console's code view and the
+  `significant_text` profile.
+- `_graph` finds the starting notes for a `path` again when that path was mapped as text; since #3320 it found none.
+- Sending an index its own mapping again no longer fails when a nested field has the name of a top-level field of another
+  type.
+- `term` and `terms` on analysed text follow the field's analyzer, as in Elasticsearch (#3320).
+- `dynamic: false` and `strict` hold for nested objects, and `include_unmapped` is honoured (#3639).
+- `xerj autoindex` retries a refresh that timed out instead of failing the run (#3900), publishes when files change while
+  they are indexed (#3805), handles files that split from a shared copy (#3876), and says when an existing index keeps
+  its old analyzer (#3897).
+- `xerj def` checks a definition on disk right after indexing (#3818).
+- An `opencode.json` written by `xerj init` after indexing no longer makes every search say the index is stale.
+- Boolean values match exactly before a flush, and filtered aliases agree (#3487, #3764).
+- A specially nested JSON document could stop the server. It is now refused with an error and the server keeps running.
+- Release binaries: memory namespaces cannot use the reserved `-facts` ending again, and audit entries for facts writes
+  name their namespace again. Both were lost in rc.107.
+- **Vector backfill 8 MiB fallback & permanent-error quarantine (partial, addresses #4311 item #8):** trims
+  chunk vectors to keep pooled `<field>_vector` payloads under the 8 MiB document limit, quarantines permanent
+  per-doc rejections with `docs_skipped` and `skipped_samples` recorded in `_xerj_vectors`, and unblocks
+  `mode: "auto"` semantic search when only permanently skipped documents remain.
+- **Performance & reliability polish:** `xerj def` confirms hits on disk without compiling a tree-sitter grammar
+  (`b790524df`), and `xerj prefetch` reads ranked files on panic-safe worker threads that cannot abort the
+  process (`8623bb429`).
+- The npm hook installer now passes `--prefetch-bytes` and `--prefetch-ms` to memory recall even without index prefetch. The hook also waits for the configured recall timeout instead of cutting it short at 4.5 seconds (#3960).
+
+### Upgrade Notes
+
+- **`LEANE` → `LeanT` wire format:** `--leant` / `--leant-passage` and MCP `format: "leant"` / `"leant_passage"` replace `LEANE` across CLI, MCP, docs, and schemas; `--leane` / `--leane-passage` and `"leane"` / `"leane_passage"` remain accepted as backward-compatible aliases.
+- **Hooks & plugins:** re-run `xerj init` to upgrade to `PostToolUse Grep|Bash` (`xerj rg --code`), Antigravity `.agents/plugins/xerj/`, and OpenCode v1/v2 `execute.after` hooks. Hooks written by rc.107 continue to work until `xerj init` is re-run.
+- **`/_facts` (XERJ Query-1.5):** release binaries continue to carry the `/_facts` route (`--facts-model-dir`) and `xerj-model-bundle-v1-v1.0.0-rc.108.tar.gz` carries the same Query-1.5 weights shipped in rc.107 (unchanged).
+
+### Verified Gates & Benchmarks
+
+- **ES-YAML conformance:** `1,590 passed · 0 failed · 9 skipped` (`1,599` total).
+- **16-harness × 10-use-case release matrix (`run_release_matrix.py`):** `all_passed: true`; `100%` LeanT grammar valid; legacy `--leane` / `"leane"` aliases verified; `-88.1%` search wire tokens vs raw JSON and `-33.9%` vs legacy CLI prose.
+- **Real-agent token gate (`scripts/bench/agent-gate/agent_gate.py`, 126 blind-graded runs on snapshot `6dc137b19`, BM25 + literal search active while neural backfill was in progress on both nodes):**
+
+| agent | arm | runs | correct (blind) | billed input | calls | vs grep | vs rc.107 |
+|---|---|---:|---:|---:|---:|---|---|
+| `agy:gemini-4-neon-medium` | `grep` | 30 | 30/30 | 196,515 | 6.8 | — | — |
+| `agy:gemini-4-neon-medium` | `rc.107` | 30 | 30/30 | 171,992 | 6.4 | −12% [−26%, +1%] | — |
+| `agy:gemini-4-neon-medium` | **`rc.108`** | 30 | **30/30** | **116,708** | **4.0** | **−41% [−54%, −28%]** | **−32% [−51%, −15%]** |
+| `opencode:deepseek-v4.1-flash-free` | `grep` | 12 | 12/12 | 284,575 | 9.7 | — | — |
+| `opencode:deepseek-v4.1-flash-free` | `rc.107` | 12 | 12/12 | 205,228 | 7.4 | −28% [−53%, +8%] | — |
+| `opencode:deepseek-v4.1-flash-free` | **`rc.108`** | 12 | **12/12** | **109,259** | **4.4** | **−62% [−74%, −47%]** | **−47% [−71%, −21%]** |
+| **ALL** | `grep` | 42 | 42/42 | 221,675 | 7.6 | — | — |
+| **ALL** | `rc.107` | 42 | 42/42 | 181,488 | 6.7 | −21% [−38%, −1%] | — |
+| **ALL** | **`rc.108`** | 42 | **42/42** | **114,580** | **4.1** | **−52% [−62%, −41%]** | **−39% [−58%, −21%]** |
+
+  *Gate caveats (published verbatim):* all five behavioral checks passed (`vs grep` 95% CI wholly below zero, lower billed input than `rc.107` overall and on every tested tool, `126/126` blind-graded correct). The cell-completeness check (`≥2` repeats of all 16 questions) was not met because: (1) `agy` hit a read-only command-allowlist denial on `q14_ignored_tests_count` symmetrically across all three arms (15/16 questions × 2 reps completed); (2) `opencode/deepseek-v4.1-flash-free` hit its upstream free-tier usage limit after 12/16 questions × 1 rep; and (3) the `claude:*` arms could not be re-run on the release host because the Claude CLI subscription was inactive.
 
 ## [1.0.0-rc.107] - 2026-12-12
 

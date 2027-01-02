@@ -1,0 +1,35 @@
+{
+  "format": "xerj-label-pack/1",
+  "slug": "django",
+  "title": "Django",
+  "extends": ["python"],
+  "languages": ["python"],
+  "detect": [{"all": ["django/db/models/sql/compiler.py", "django/core/handlers/wsgi.py", "django/template/engine.py"]}, {"all": ["manage.py"]}],
+  "classes": {
+    "sql-raw": {"label": "injection.sql", "cwe": ["CWE-89"], "why": "Puts SQL text into a query. Pass values through params, never join them into the string."},
+    "template-source": {"label": "injection.template", "cwe": ["CWE-1336"], "why": "Compiles text as a template. Whoever writes it can read anything in the context, so it must not come from a user."},
+    "open-redirect": {"label": "network.open-redirect", "cwe": ["CWE-601"], "why": "Sends the browser to the given address. If it comes from the request, check it first."},
+    "protection-off": {"label": "privilege.bypass", "cwe": ["CWE-862"], "why": "Switches a protection off for this view. Check that it changes nothing on behalf of the user."},
+    "model-deserialize": {"label": "deserialization.model", "cwe": ["CWE-915"], "why": "Rebuilds model objects with any field the data sets, including keys and permissions, and saving them skips validation."},
+    "weak-password-hash": {"label": "crypto.weak-hash", "cwe": ["CWE-916"], "why": "Far too fast for passwords, so guesses are cheap. It is meant for tests only."}
+  },
+  "calls": [
+    {"name": "raw", "qualifier": ["objects"], "class": "sql-raw", "safe_alternative": "the query methods, or raw with params", "declared_at": "django/db/models/query.py:1342"},
+    {"name": "extra", "class": "sql-raw", "safe_alternative": "annotate or filter with expressions", "declared_at": "django/db/models/query.py:1724"},
+    {"name": "RawSQL", "class": "sql-raw", "safe_alternative": "database functions and expressions", "declared_at": "django/db/models/expressions.py:1205"},
+    {"name": "execute", "qualifier": ["cursor"], "class": "sql-raw", "safe_alternative": "execute with params", "declared_at": "django/db/backends/utils.py:78"},
+    {"name": "mark_safe", "class": "html-raw", "safe_alternative": "format_html", "declared_at": "django/utils/safestring.py:65"},
+    {"name": "SafeString", "class": "html-raw", "safe_alternative": "format_html", "declared_at": "django/utils/safestring.py:25"},
+    {"name": "from_string", "class": "template-source", "declared_at": "django/template/engine.py:165"},
+    {"name": "HttpResponseRedirect", "class": "open-redirect", "safe_alternative": "check with url_has_allowed_host_and_scheme", "declared_at": "django/http/response.py:655"},
+    {"name": "HttpResponsePermanentRedirect", "class": "open-redirect", "safe_alternative": "check with url_has_allowed_host_and_scheme", "declared_at": "django/http/response.py:660"},
+    {"name": "redirect", "class": "open-redirect", "safe_alternative": "check with url_has_allowed_host_and_scheme", "declared_at": "django/shortcuts.py:29"},
+    {"name": "csrf_exempt", "class": "protection-off", "cwe": ["CWE-352"], "why": "Switches off the cross-site request check for this view. It must not change anything based on the session cookie.", "declared_at": "django/views/decorators/csrf.py:51"},
+    {"name": "xframe_options_exempt", "class": "protection-off", "cwe": ["CWE-1021"], "why": "Lets any site show this view in a frame, where clicks can be stolen.", "declared_at": "django/views/decorators/clickjacking.py:66"},
+    {"name": "login_not_required", "class": "protection-off", "declared_at": "django/contrib/auth/decorators.py:88"},
+    {"name": "force_login", "class": "protection-off", "cwe": ["CWE-287"], "why": "Logs a user in without a password. It belongs in tests only.", "declared_at": "django/test/client.py:851"},
+    {"name": "deserialize", "qualifier": ["serializers"], "class": "model-deserialize", "declared_at": "django/core/serializers/__init__.py:138"},
+    {"name": "MD5PasswordHasher", "class": "weak-password-hash", "safe_alternative": "the default hasher", "declared_at": "django/contrib/auth/hashers.py:649"}
+  ],
+  "analysis": {"source": {"url": "https://github.com/django/django.git", "commit": "9e7cc2b628fe8fd3895986af9b7fc9525034c1b0", "root": "django", "extensions": [".py"]}}
+}

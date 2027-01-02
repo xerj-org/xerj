@@ -87,7 +87,7 @@ async fn refused_multivector_companion_then_string_array_is_searchable_immediate
     // and post-flush (segment). On the pre-fix throttle both docs hashed the same
     // (array = opaque leaf), the evolve was skipped, and this returned {} for up
     // to 100 docs.
-    let q = json!({ "term": { "passages_chunks": "searchable-tenant" } });
+    let q = json!({ "match_phrase": { "passages_chunks": "searchable-tenant" } });
     assert_eq!(
         hit_ids(&idx, q.clone()).await,
         vec!["b".to_string()],

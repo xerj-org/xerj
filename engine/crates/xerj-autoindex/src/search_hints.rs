@@ -1,19 +1,17 @@
-//! Opt-in Claude Code / Gemini CLI search hooks (`xerj init --hooks`, #2642).
+//! The search hooks `xerj init` sets up (#2642), and what they answer.
 //! Host contract: https://code.claude.com/docs/en/hooks (UserPromptSubmit,
 //! PreToolUse, PostToolUse). Gemini: https://geminicli.com/docs/hooks/reference/#aftertool (milliseconds).
 //!
-//! Modes, chosen at setup (`--mode`; Claude default `prefetch`, the default
-//! of the npm installer in packaging/npm/xerj; Gemini: `hint` only):
-//! * `prefetch`: UserPromptSubmit adds the `xerj prefetch` block for the prompt
-//!   (the MCP `xerj_search` reply, <= 6000 bytes, nothing after 4 s).
-//! * `compact` (opt-in: round 3 of the agent-vs-grep benchmark found it added
-//!   nothing on top of prefetch except on the docs corpus): PostToolUse Grep: a result over 1500 bytes is replaced by
-//!   `xerj rg --keep-top 3` (same matches from disk, ranked; every matching
-//!   line of the first three files kept) when that is >= 15% smaller.
-//! * `rewrite`: `compact` on PostToolUse Grep, plus PreToolUse Bash rewrites
-//!   standalone or `head`-piped `rg`/`grep`/`egrep`/`fgrep` search commands to
-//!   `<xerj> rg`/`grep` via `updatedInput` (matching `hook.cjs`'s safety guards
-//!   and failing open).
+//! Modes, chosen at setup (`--mode`; Claude default `prefetch,rewrite`, as in
+//! the npm installer in packaging/npm/xerj; Gemini: `hint` only):
+//! * `prefetch`: UserPromptSubmit adds the `xerj prefetch` page for the prompt:
+//!   numbered lines of the files that answer it, <= [`PREFETCH_BYTES`].
+//! * `compact`: PostToolUse Grep: the result again from `xerj rg --keep-top 3`
+//!   (the same matches from disk, ranked, grouped by file; matches are left out
+//!   only past 8000 characters, never from the first three files), with the code
+//!   around the best matches (`--code`), ranked with the prompt of the session.
+//! * `rewrite`: `compact`, and the same for a Bash command that is only
+//!   `rg`/`grep`/`egrep`/`fgrep` searches ([`search_again`]).
 //! * `memory`: UserPromptSubmit recalls matching notes via `xerj prefetch --memory`
 //!   and PostToolUse `Write|Edit|MultiEdit` captures notes under `notes/` into
 //!   `/_memory/{ns}` silently.
@@ -26,8 +24,9 @@
 //! #2642's rule still binds the search modes: they never return a permission
 //! decision, never rewrite the agent's input and never exit 2, so the host's
 //! permission flow and the tool call the agent chose are unchanged; prefetch
-//! adds context and compact only re-renders a Grep result the agent already
-//! got. Every failure abstains silently. The one exception is the shell guard
+//! adds context, compact and rewrite only re-render a result the agent already
+//! got. (Hooks an rc.107 init wrote rewrite the Bash command itself until
+//! `xerj init` runs again.) Every failure abstains silently. The one exception is the shell guard
 //! (on unless `--no-shell-guard`; Claude only): a Bash wait loop whose
 //! `pgrep -f` pattern matches its own shell cannot end, so it is rewritten
 //! (updatedInput, no decision) or, when that is impossible, denied
@@ -42,6 +41,7 @@ use std::time::Duration;
 
 // Reuse the session hook's bounded, no-symlink, private/atomic file operations.
 use crate::session_memory::{atomic, digest, encode, lock, loopback, private_dir, quote, read};
+use crate::tinygrep::CODE_BYTES;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum Host {
     #[default]
@@ -249,15 +249,21 @@ const INPUT_LIMIT: u64 = 1024 * 1024;
 const INTERVAL: u64 = 10;
 const MAX_SESSIONS: usize = 64;
 /// `xerj prefetch --budget` / `--timeout-ms`, as the npm hook passes them.
-const PREFETCH_BYTES: usize = 6000;
+/// Claude Code puts at most 10,000 characters of a hook's context in the
+/// conversation; over that it saves them to a file and shows the first 2,000.
+pub const PREFETCH_BYTES: usize = 9700;
+/// Of these, the most a project's saved notes take.
+const MEMORY_BYTES: usize = 2500;
 /// 4000, not 3000: never-seen prompts took 1-3 s in round 3 and 3 of 10 on
 /// the largest corpus hit a 3000 ms budget and injected nothing. The cost is
 /// up to a second more wait before the first turn on a slow node. It is also
 /// `xerj prefetch`'s own default (`xerj_mcp::prefetch`), so a run without
 /// `--timeout-ms` measures what the hooks get.
 pub const PREFETCH_MS: u64 = 4000;
-/// A Grep result at most this long is left alone; also `xerj rg --budget`.
-const COMPACT_BUDGET: usize = 1500;
+/// A Grep result at most this long is left alone. A longer one is grouped by
+/// file and loses matches only past `xerj rg`'s own budget
+/// ([`crate::tinygrep::DEFAULT_BUDGET`]).
+const COMPACT_ABOVE: usize = 1500;
 const KEEP_TOP: &str = "3";
 const RG_MS: u64 = 3500;
 
@@ -289,6 +295,13 @@ impl Config {
         } else {
             self.groups.clone()
         }
+    }
+    /// Whether the installed hooks replace the result of a Bash search.
+    fn replaces_bash_results(&self) -> bool {
+        self.groups.iter().any(|g| {
+            let matcher = g.group["matcher"].as_str().unwrap_or_default();
+            g.event == "PostToolUse" && matcher.split('|').any(|m| m == "Bash")
+        })
     }
     fn modes(&self, host: Host) -> Result<Modes> {
         match self.version {
@@ -348,7 +361,8 @@ fn groups_for(host: Host, modes: Modes, project: &Path, binary: &Path) -> Result
         add("UserPromptSubmit", json!({"hooks": hook(7)}));
     }
     if modes.compact || modes.rewrite {
-        add("PostToolUse", json!({"matcher":"Grep", "hooks": hook(6)}));
+        let matcher = if modes.rewrite { "Grep|Bash" } else { "Grep" };
+        add("PostToolUse", json!({"matcher":matcher, "hooks": hook(6)}));
     }
     if modes.memory {
         add(
@@ -356,12 +370,8 @@ fn groups_for(host: Host, modes: Modes, project: &Path, binary: &Path) -> Result
             json!({"matcher":"Write|Edit|MultiEdit", "hooks": hook(5)}),
         );
     }
-    if modes.guard || modes.rewrite {
-        let timeout = if modes.rewrite { 4 } else { 2 };
-        add(
-            "PreToolUse",
-            json!({"matcher":"Bash", "hooks": hook(timeout)}),
-        );
+    if modes.guard {
+        add("PreToolUse", json!({"matcher":"Bash", "hooks": hook(2)}));
     }
     Ok(out)
 }
@@ -562,10 +572,7 @@ fn configure_with(
             let what: Vec<&str> = [
                 (modes.prefetch, "prefetch (UserPromptSubmit)"),
                 (modes.compact, "compact (PostToolUse Grep)"),
-                (
-                    modes.rewrite,
-                    "rewrite (PreToolUse Bash + PostToolUse Grep)",
-                ),
+                (modes.rewrite, "rewrite (PostToolUse Grep and Bash)"),
                 (
                     modes.memory,
                     "memory (UserPromptSubmit + PostToolUse Write|Edit)",
@@ -873,20 +880,24 @@ fn handle_full_with_bin(
                 if let Ok(Some(out)) = guarded {
                     return Ok(Some(out));
                 }
-                let loaded_modes = project
+                let loaded = project
                     .canonicalize()
                     .ok()
-                    .and_then(|p| load(host, &p).ok())
-                    .map(|(_, modes)| modes);
-                if loaded_modes.is_some_and(|m| m.rewrite) {
+                    .and_then(|p| load(host, &p).ok());
+                // Hooks an rc.107 init wrote have no `PostToolUse` for Bash.
+                if loaded
+                    .as_ref()
+                    .is_some_and(|(config, m)| m.rewrite && !config.replaces_bash_results())
+                {
                     return rewrite_bash_hook(project, &event, probe, xerj_cmd);
                 }
-                if !loaded_modes.is_some_and(|m| m.hint) {
+                if !loaded.is_some_and(|(_, m)| m.hint) {
                     return guarded;
                 }
             }
             ("UserPromptSubmit", _) => return prefetch(project, &event, probe, run),
             ("PostToolUse", "Grep") => return compact(project, &event, probe, run),
+            ("PostToolUse", "Bash") => return search_again(project, &event, probe, run),
             ("PostToolUse", "Write" | "Edit" | "MultiEdit") => {
                 return capture_memory(project, &event);
             }
@@ -1044,8 +1055,18 @@ fn has_unsupported_redirect(seg: &str) -> bool {
     false
 }
 
-/// Rewrite one `&&`/`;` segment; `None` when it is not a plain `rg`/`grep` command.
-fn rewrite_segment(seg: &str, xerj_cmd: &str) -> Option<String> {
+/// The N of a plain `head` tail (`head`, `head -20`, `head -n 20`).
+fn head_lines(tail: &str) -> Option<usize> {
+    let digits: String = tail.chars().filter(char::is_ascii_digit).collect();
+    if digits.is_empty() {
+        return Some(10);
+    }
+    digits.parse().ok()
+}
+
+/// Rewrite one `&&`/`;` segment; `None` when it is not a plain `rg`/`grep`
+/// command. `flags`: xerj's own, put before the caller's.
+fn rewrite_segment(seg: &str, xerj_cmd: &str, flags: &str) -> Option<String> {
     use std::sync::OnceLock;
     static HEAD_RE: OnceLock<regex::Regex> = OnceLock::new();
     static PROG_RE: OnceLock<regex::Regex> = OnceLock::new();
@@ -1091,11 +1112,26 @@ fn rewrite_segment(seg: &str, xerj_cmd: &str) -> Option<String> {
         "fgrep" => " -F",
         _ => "",
     };
+    // `| head -N` limits the matching lines; as a flag it does not also cut
+    // the code printed after them.
+    let limit = match &pipes[1..] {
+        [(tail, _)] if !flags.is_empty() => head_lines(tail),
+        _ => None,
+    };
+    let (flags, kept) = match (limit, pipes.len()) {
+        (Some(n), _) => (format!("{flags} --lines {n}"), &pipes[..0]),
+        (None, 1) => (flags.to_string(), &pipes[..0]),
+        (None, _) => (String::new(), &pipes[1..]),
+    };
+    let rest = match limit {
+        Some(_) => rest.trim_end(),
+        None => rest,
+    };
     let mut out = format!(
-        "{lead}{env}{} {sub}{extra}{rest}",
+        "{lead}{env}{} {sub}{extra}{flags}{rest}",
         shell_quote_minimal(xerj_cmd)
     );
-    for (tail, _) in &pipes[1..] {
+    for (tail, _) in kept {
         out.push('|');
         out.push_str(tail);
     }
@@ -1104,7 +1140,9 @@ fn rewrite_segment(seg: &str, xerj_cmd: &str) -> Option<String> {
 
 /// Rewrite standalone or `&&`/`;`-chained `rg`/`grep` commands in Bash into
 /// `<xerj_cmd> rg`/`grep`. Returns `None` when nothing should be rewritten.
-pub(crate) fn rewrite_bash(cmd: &str, xerj_cmd: &str) -> Option<String> {
+/// `session`: add the code around the best matches, ranked by the last
+/// question of that session ([`question_of`]).
+pub(crate) fn rewrite_bash(cmd: &str, xerj_cmd: &str, session: Option<&str>) -> Option<String> {
     if cmd.trim().is_empty() || cmd.len() > REWRITE_MAX_CMD {
         return None;
     }
@@ -1128,10 +1166,17 @@ pub(crate) fn rewrite_bash(cmd: &str, xerj_cmd: &str) -> Option<String> {
         return None;
     }
     let segs = split_top(cmd, &["&&", ";"])?;
+    let flags = session.map_or(String::new(), |id| {
+        let searches = segs
+            .iter()
+            .filter(|(text, _)| rewrite_segment(text, xerj_cmd, "").is_some())
+            .count();
+        format!(" --code {} --session {id}", CODE_BYTES / searches.max(1))
+    });
     let mut changed = 0usize;
     let mut out = String::with_capacity(cmd.len() + 32);
     for (text, sep) in segs {
-        if let Some(rewritten) = rewrite_segment(&text, xerj_cmd) {
+        if let Some(rewritten) = rewrite_segment(&text, xerj_cmd, &flags) {
             changed += 1;
             out.push_str(&rewritten);
         } else {
@@ -1155,7 +1200,8 @@ fn rewrite_bash_hook(
         .pointer("/tool_input/command")
         .and_then(Value::as_str)
         .context("missing command")?;
-    let Some(next) = rewrite_bash(command, xerj_cmd) else {
+    let id = session_key(event);
+    let Some(next) = rewrite_bash(command, xerj_cmd, id.as_deref()) else {
         return Ok(None);
     };
     if probe(&config).ok().flatten().is_none() {
@@ -1308,6 +1354,67 @@ fn worth_prefetching(q: &str) -> bool {
             })
 }
 
+const QUESTIONS: &str = "questions.json";
+const MAX_QUESTIONS: usize = 32;
+
+/// What the user asked last, per session: it ranks the code added to that
+/// session's search results. Kept in the hooks' own private folder.
+#[derive(Default, Serialize, Deserialize)]
+struct Questions {
+    sessions: Vec<Question>,
+}
+#[derive(Serialize, Deserialize)]
+struct Question {
+    /// The start of the session id's digest ([`session_key`]).
+    id: String,
+    text: String,
+}
+
+/// A short name for a session that does not give its id away.
+fn session_key(event: &Value) -> Option<String> {
+    let sid = event["session_id"]
+        .as_str()
+        .filter(|s| !s.is_empty() && s.len() <= 256)?;
+    Some(digest(sid.as_bytes())[..12].to_string())
+}
+
+fn questions(dir: &Path) -> Questions {
+    read(&dir.join(QUESTIONS), LIMIT)
+        .ok()
+        .flatten()
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default()
+}
+
+fn remember_question(dir: &Path, event: &Value, text: &str) -> Result<()> {
+    let id = session_key(event).context("invalid session id")?;
+    private_dir(dir)?;
+    let _lease = lock(&dir.join("state.lock"))?;
+    let mut all = questions(dir);
+    all.sessions.retain(|q| q.id != id);
+    while all.sessions.len() >= MAX_QUESTIONS {
+        all.sessions.remove(0);
+    }
+    all.sessions.push(Question {
+        id,
+        text: text.to_string(),
+    });
+    atomic(&dir.join(QUESTIONS), &encode(&all)?)
+}
+
+fn question_in(dir: &Path, id: &str) -> Option<String> {
+    let found = questions(dir).sessions.into_iter().find(|q| q.id == id)?;
+    Some(found.text).filter(|t| !t.is_empty())
+}
+
+/// The last question of a hook session, for `xerj rg --session`: the hooks'
+/// folder is in the working directory or one above it.
+pub(crate) fn question_of(id: &str) -> Option<String> {
+    let cwd = std::env::current_dir().ok()?.canonicalize().ok()?;
+    cwd.ancestors()
+        .find_map(|d| question_in(&d.join(Host::Claude.directory()), id))
+}
+
 fn prefetch(
     project: &Path,
     event: &Value,
@@ -1321,87 +1428,64 @@ fn prefetch(
     if !worth_prefetching(&q) {
         return Ok(None);
     }
-    let mut blocks: Vec<String> = Vec::new();
+    // A failure costs only the ranking of the code under later searches.
+    let _ = remember_question(&project.join(Host::Claude.directory()), event, &q);
+    let run_prefetch = |scope: [&str; 2], budget: usize| -> Result<Option<String>> {
+        let args: Vec<String> = [
+            "prefetch",
+            scope[0],
+            scope[1],
+            "--url",
+            &config.url,
+            "--budget",
+            &budget.to_string(),
+            "--timeout-ms",
+            &PREFETCH_MS.to_string(),
+            "--",
+            &q,
+        ]
+        .map(String::from)
+        .to_vec();
+        let time = Duration::from_millis(PREFETCH_MS + 700);
+        let out = run(&args, &project, time, &config.url)?;
+        let text = out.trim();
+        Ok((!text.is_empty() && text.len() <= budget).then(|| text.to_string()))
+    };
+    let mut memory = None;
+    let notes_dir = project.join(MEMORY_DIR);
+    if modes.memory && notes_dir.is_dir() {
+        let ns = memory_ns_for_dir(&notes_dir);
+        let room = if modes.prefetch {
+            MEMORY_BYTES
+        } else {
+            PREFETCH_BYTES
+        };
+        memory = run_prefetch(["--memory", &ns], room).ok().flatten();
+    }
+    let mut page = None;
     if modes.prefetch {
         if let Some(prefix) = probe(&config).ok().flatten() {
-            let args: Vec<String> = [
-                "prefetch",
-                "--prefix",
-                &prefix,
-                "--url",
-                &config.url,
-                "--budget",
-                &PREFETCH_BYTES.to_string(),
-                "--timeout-ms",
-                &PREFETCH_MS.to_string(),
-                "--",
-                &q,
-            ]
-            .map(String::from)
-            .to_vec();
-            let out = run(
-                &args,
-                &project,
-                Duration::from_millis(PREFETCH_MS + 700),
-                &config.url,
-            );
-            if let Ok(out) = out {
-                let text = out.trim();
-                if !text.is_empty() && text.len() <= PREFETCH_BYTES {
-                    blocks.push(text.to_string());
-                }
-            } else if !modes.memory {
-                out?;
-            }
+            let room = PREFETCH_BYTES - memory.as_ref().map_or(0, |m| m.len() + 2);
+            let found = run_prefetch(["--prefix", &prefix], room);
+            page = if modes.memory {
+                found.ok().flatten()
+            } else {
+                found?
+            };
         }
     }
-    if modes.memory {
-        let notes_dir = project.join(MEMORY_DIR);
-        if notes_dir.is_dir() {
-            let ns = memory_ns_for_dir(&notes_dir);
-            let args: Vec<String> = [
-                "prefetch",
-                "--memory",
-                &ns,
-                "--url",
-                &config.url,
-                "--budget",
-                &PREFETCH_BYTES.to_string(),
-                "--timeout-ms",
-                &PREFETCH_MS.to_string(),
-                "--",
-                &q,
-            ]
-            .map(String::from)
-            .to_vec();
-            if let Ok(out) = run(
-                &args,
-                &project,
-                Duration::from_millis(PREFETCH_MS + 700),
-                &config.url,
-            ) {
-                let text = out.trim();
-                if !text.is_empty() && text.len() <= PREFETCH_BYTES {
-                    blocks.push(text.to_string());
-                }
-            }
-        }
-    }
+    let blocks: Vec<String> = page.into_iter().chain(memory).collect();
     if blocks.is_empty() {
         return Ok(None);
     }
-    let combined = blocks.join("\n\n");
-    let text = if combined.len() <= PREFETCH_BYTES {
-        combined
-    } else {
-        blocks.into_iter().next().unwrap_or_default()
-    };
     Ok(Some(json!({"hookSpecificOutput":{
-        "hookEventName":"UserPromptSubmit", "additionalContext":text}})))
+        "hookEventName":"UserPromptSubmit", "additionalContext":blocks.join("\n\n")}})))
 }
 
-/// The built-in Grep tool's input as `xerj rg` arguments; None when unsupported.
-fn grep_args(input: &Value) -> Option<Vec<String>> {
+/// The built-in Grep tool's input as `xerj rg` arguments; None when
+/// unsupported. A path inside `cwd` is given relative to it, as the tool's own
+/// result prints it.
+fn grep_args(input: &Value, cwd: &Path) -> Option<Vec<String>> {
     let pattern = input["pattern"].as_str().filter(|p| !p.is_empty())?;
     if input["multiline"].as_bool() == Some(true) {
         return None;
@@ -1438,9 +1522,149 @@ fn grep_args(input: &Value) -> Option<Vec<String>> {
     a.push("-e".into());
     a.push(pattern.into());
     if let Some(p) = input["path"].as_str().filter(|p| !p.is_empty()) {
-        a.push(p.into());
+        let inside = Path::new(p).strip_prefix(cwd).ok().and_then(Path::to_str);
+        match inside {
+            Some("") => {}
+            Some(rel) => a.push(rel.into()),
+            None => a.push(p.into()),
+        }
     }
     Some(a)
+}
+
+/// The words of a command as the shell passes them; `None` when the shell
+/// would also expand or redirect something.
+fn shell_words(cmd: &str) -> Option<Vec<String>> {
+    let mut out: Vec<String> = Vec::new();
+    let mut word: Option<String> = None;
+    let mut it = cmd.chars().peekable();
+    // `$` names a variable only before one of these.
+    let expands = |c: Option<&char>| {
+        c.is_some_and(|c| c.is_ascii_alphanumeric() || "_{(@*#?$!-'\"".contains(*c))
+    };
+    while let Some(c) = it.next() {
+        match c {
+            '\'' => {
+                let w = word.get_or_insert_with(String::new);
+                loop {
+                    match it.next()? {
+                        '\'' => break,
+                        c => w.push(c),
+                    }
+                }
+            }
+            '"' => {
+                let w = word.get_or_insert_with(String::new);
+                loop {
+                    match it.next()? {
+                        '"' => break,
+                        '`' => return None,
+                        '$' if it.peek() != Some(&'"') && expands(it.peek()) => return None,
+                        '\\' => match it.next()? {
+                            c @ ('"' | '\\' | '$' | '`') => w.push(c),
+                            c => w.extend(['\\', c]),
+                        },
+                        c => w.push(c),
+                    }
+                }
+            }
+            '\\' => word.get_or_insert_with(String::new).push(it.next()?),
+            '$' if expands(it.peek()) => return None,
+            '`' | '*' | '?' | '[' | '{' | '~' | '<' | '>' | '&' | '|' | ';' | '(' | ')' | '#' => {
+                return None
+            }
+            c if c.is_whitespace() => out.extend(word.take()),
+            c => word.get_or_insert_with(String::new).push(c),
+        }
+    }
+    out.extend(word);
+    Some(out)
+}
+
+/// Searches a command may hold for [`search_again`].
+const MOST_AGAIN: usize = 3;
+
+/// The arguments for `xerj`, and the folder, of each search in a command that
+/// is only `cd DIR` and plain `rg`/`grep`.
+fn searches_of(command: &str, cwd: &Path) -> Option<Vec<(Vec<String>, PathBuf)>> {
+    if command.len() > 4096 || command.contains(['\n', '`']) {
+        return None;
+    }
+    let mut at = cwd.to_path_buf();
+    let mut out: Vec<(Vec<String>, PathBuf)> = Vec::new();
+    for (text, _) in split_top(command, &["&&", ";"])? {
+        // Messages about unreadable files are not in the result either way.
+        let text = text.replace("2>/dev/null", " ");
+        let text = text.trim();
+        if text.is_empty() {
+            continue;
+        }
+        if let Some(dir) = text.strip_prefix("cd ") {
+            let [dir] = shell_words(dir)?.try_into().ok()?;
+            at = at.join(dir).canonicalize().ok()?;
+            continue;
+        }
+        // A flag of its own (` --code`) turns `| head -N` into `--lines N`.
+        let words = shell_words(&rewrite_segment(text, "xerj", " --code CODE")?)?;
+        if words.first().map(String::as_str) != Some("xerj") {
+            return None; // an assignment before the command
+        }
+        out.push((words[1..].to_vec(), at.clone()));
+    }
+    let bytes = (CODE_BYTES / out.len().max(1)).to_string();
+    for (words, _) in &mut out {
+        words.iter_mut().filter(|w| *w == "CODE").for_each(|w| {
+            w.clone_from(&bytes);
+        });
+    }
+    (1..=MOST_AGAIN).contains(&out.len()).then_some(out)
+}
+
+/// The result of a shell `rg`/`grep` again from `xerj rg`: the same matches,
+/// ranked, with the code around the best. The command itself runs as the
+/// agent wrote it: rewritten to `xerj rg` it would meet the user's permission
+/// rules as a program they never allowed, and be asked about or denied.
+fn search_again(
+    project: &Path,
+    event: &Value,
+    probe: impl FnOnce(&Config) -> Result<Option<String>>,
+    run: Runner<'_>,
+) -> Result<Option<Value>> {
+    let (project, cwd) = same_cwd(project, event)?;
+    let (config, modes) = load(Host::Claude, &project)?;
+    ensure!(modes.rewrite, "rewrite off");
+    let command = event
+        .pointer("/tool_input/command")
+        .and_then(Value::as_str)
+        .context("missing command")?;
+    let Some(searches) = searches_of(command, &cwd) else {
+        return Ok(None);
+    };
+    let inside = searches.iter().all(|(_, at)| at.starts_with(&project));
+    if !inside || probe(&config).ok().flatten().is_none() {
+        return Ok(None);
+    }
+    let dir = project.join(Host::Claude.directory());
+    let question = session_key(event).and_then(|id| question_in(&dir, &id));
+    let mut text = String::new();
+    for (mut args, at) in searches {
+        if let Some(q) = &question {
+            args.splice(1..1, ["--question".to_string(), q.clone()]);
+        }
+        text.push_str(&run(&args, &at, Duration::from_millis(RG_MS), &config.url)?);
+    }
+    if text.trim().is_empty() {
+        return Ok(None);
+    }
+    let text = text.trim_end();
+    // Claude Code takes a replacement only in the shape of the tool's result.
+    let output = if event.pointer("/tool_response/stdout").is_some() {
+        json!({"stdout":text, "stderr":"", "interrupted":false, "isImage":false})
+    } else {
+        json!({"content":text})
+    };
+    Ok(Some(json!({"hookSpecificOutput":{
+        "hookEventName":"PostToolUse", "updatedToolOutput":output}})))
 }
 
 fn compact(
@@ -1457,7 +1681,7 @@ fn compact(
     if input["offset"].as_u64().is_some_and(|o| o > 0) {
         return Ok(None);
     }
-    let Some(args) = grep_args(input) else {
+    let Some(args) = grep_args(input, &cwd) else {
         return Ok(None);
     };
     let resp = event["tool_response"]
@@ -1476,22 +1700,35 @@ fn compact(
             })
             .unwrap_or_default(),
     };
-    if orig.len() <= COMPACT_BUDGET || probe(&config).ok().flatten().is_none() {
+    let count = input["output_mode"].as_str() == Some("count");
+    if orig.is_empty()
+        || (count && orig.len() <= COMPACT_ABOVE)
+        || probe(&config).ok().flatten().is_none()
+    {
         return Ok(None);
     }
     let mut full: Vec<String> = [
         "rg",
         "--budget",
-        &COMPACT_BUDGET.to_string(),
+        &crate::tinygrep::DEFAULT_BUDGET.to_string(),
         "--keep-top",
         KEEP_TOP,
+        "--code",
+        &CODE_BYTES.to_string(),
     ]
     .map(String::from)
     .to_vec();
+    let dir = project.join(Host::Claude.directory());
+    if let Some(q) = session_key(event).and_then(|id| question_in(&dir, &id)) {
+        full.extend(["--question".to_string(), q]);
+    }
     full.extend(args);
     let out = run(&full, &cwd, Duration::from_millis(RG_MS), &config.url)?;
-    // Replace only for a real saving (>= 15%): a near-equal swap just reorders.
-    if out.trim().is_empty() || out.len() as f64 > 0.85 * orig.len() as f64 {
+    // Without added code, replace only for a real saving (>= 15%): a
+    // near-equal swap just reorders.
+    let code = out.contains(crate::evidence::around::MARK);
+    let saves = orig.len() > COMPACT_ABOVE && out.len() as f64 <= 0.85 * orig.len() as f64;
+    if out.trim().is_empty() || !(code || saves) {
         return Ok(None);
     }
     let mut next = resp.clone();
@@ -1517,7 +1754,7 @@ fn run_binary(args: &[String], cwd: &Path, timeout: Duration, url: &str) -> Resu
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()?;
-    // Both replies are budgeted (prefetch <= 6000 bytes, rg ~1500 chars), far
+    // Both replies are budgeted (prefetch < 10,000 bytes, rg ~15,000), far
     // under a pipe buffer, so stdout is read after exit with no reader thread;
     // a child that fills the pipe just runs into the deadline and abstains.
     let deadline = std::time::Instant::now() + timeout;
@@ -1605,15 +1842,64 @@ fn hint(
     Ok(output)
 }
 
+/// Google Antigravity's hook events in the form of Claude Code's, and the
+/// answers in the form Antigravity reads (its own `docs/hooks.md`, 1.6.2).
+mod agy {
+    use super::{json, Value};
+
+    /// `PreInvocation` runs before every model call; only the first of a turn
+    /// has a new request. `None`: nothing to do.
+    pub(super) fn event(e: &Value) -> Option<Value> {
+        let common = |name: &str| {
+            json!({
+                "hook_event_name": name,
+                "session_id": e["conversationId"],
+                "cwd": e["cwd"],
+            })
+        };
+        match e["hookEventName"].as_str()? {
+            "PreInvocation" if e["invocationNum"].as_u64().unwrap_or(0) == 0 => {
+                let mut out = common("UserPromptSubmit");
+                out["prompt"] = e["lastUserInput"].clone();
+                Some(out)
+            }
+            "PostToolUse" if e.pointer("/toolCall/name")? == "run_command" => {
+                let args = e.pointer("/toolCall/args")?;
+                let mut out = common("PostToolUse");
+                if let Some(cwd) = args.get("Cwd").filter(|c| c.is_string()) {
+                    out["cwd"] = cwd.clone();
+                }
+                out["tool_name"] = json!("Bash");
+                out["tool_input"] = json!({"command": args.get("CommandLine")?});
+                Some(out)
+            }
+            _ => None,
+        }
+    }
+
+    pub(super) fn answer(out: Option<&Value>) -> Value {
+        let text = |p: &str| out.and_then(|o| o.pointer(p)).and_then(Value::as_str);
+        if let Some(page) = text("/hookSpecificOutput/additionalContext") {
+            return json!({"injectSteps": [{"systemMessage": {"systemMessage": page}}]});
+        }
+        if let Some(found) = text("/hookSpecificOutput/updatedToolOutput/content") {
+            return json!({"overwriteResult":
+                format!("Command exited with code 0.\n\nCommand output:\n{found}\n")});
+        }
+        json!({})
+    }
+}
+
 /// Internal command, deliberately dispatched before node/runtime setup.
 /// Malformed input, unavailable node, lock contention and I/O all abstain silently.
 pub fn run(args: &[String]) -> i32 {
+    let is_agy = args.get(2..) == Some(&["--host".to_string(), "agy".to_string()]);
     let result = (|| -> Result<Option<Value>> {
         ensure!(
             matches!(args.len(), 2 | 4) && args[0] == "--project",
             "invalid arguments"
         );
-        let host = if args.len() == 4 {
+        let host = if args.len() == 4 && !is_agy {
             ensure!(args[2] == "--host", "invalid host argument");
             Host::parse(&args[3])?
         } else {
@@ -1623,9 +1909,19 @@ pub fn run(args: &[String]) -> i32 {
         std::io::stdin()
             .take(INPUT_LIMIT + 1)
             .read_to_end(&mut bytes)?;
+        if is_agy {
+            let Some(event) = agy::event(&serde_json::from_slice(&bytes)?) else {
+                return Ok(None);
+            };
+            bytes = serde_json::to_vec(&event)?;
+        }
         handle(host, Path::new(&args[1]), &bytes)
     })();
-    if let Ok(Some(value)) = result {
+    let out = match result.ok().flatten() {
+        found if is_agy => Some(agy::answer(found.as_ref())),
+        found => found,
+    };
+    if let Some(value) = out {
         use std::io::Write;
         let _ = writeln!(std::io::stdout().lock(), "{value}");
     }

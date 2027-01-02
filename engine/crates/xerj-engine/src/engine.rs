@@ -9005,7 +9005,7 @@ mod serial_pressure_flush_tests {
         // Index B: small and newer.
         seed(&engine, "small-new", 5).await;
         // Index C: large dirty memtable (>64 KiB bucket).
-        seed(&engine, "large-dirty", 300).await;
+        seed(&engine, "large-dirty", 5_000).await;
 
         let ordered: Vec<String> = engine
             .dirty_indices_largest_and_oldest_first()
@@ -9021,7 +9021,7 @@ mod serial_pressure_flush_tests {
         let flushed = engine.proactive_memtable_flush().await;
         assert!(flushed >= 1, "at least one dirty index must be flushed");
         assert_eq!(engine.get_index("large-dirty").unwrap().memtable_bytes(), 0);
-        assert_eq!(count_all(&engine, "large-dirty").await, 300);
+        assert_eq!(count_all(&engine, "large-dirty").await, 5_000);
         assert_eq!(count_all(&engine, "small-old").await, 5);
         assert_eq!(count_all(&engine, "small-new").await, 5);
     }

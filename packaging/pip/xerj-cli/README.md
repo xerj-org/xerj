@@ -29,7 +29,7 @@ xerj autoindex /path/to/repo --prefix myrepo
 
 | Variable | Purpose |
 | --- | --- |
-| `XERJ_VERSION` | Override release version (default: `1.0.0-rc.107`) |
+| `XERJ_VERSION` | Override release version (default: `1.0.0-rc.108`) |
 | `XERJ_RELEASE_BASE_URL` | Mirror base URL for release assets and `SHA256SUMS` |
 | `XERJ_CACHE_DIR` | Override binary cache directory |
 | `XERJ_LIBC` | `musl` (default) or `gnu` on Linux |

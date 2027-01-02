@@ -13,8 +13,8 @@ Lessons distilled from real `xerj.org` releases (notably the `v1.0.0-rc.107` rew
 ## 2. Lead With the Most Critical User-Facing Changes & Before/After
 
 - **Translate internal machinery into developer outcomes.**
-  - Weak: *"Added SQL/Proto/GraphQL/IaC extractors and LEANE wire renderer."*
-  - Strong: *"Native LEANE Wire. Up to 41% lower agent cost. 16 harnesses."* / *"Search now reads your schemas and configs."* / *"Meet the agent where it already is."*
+  - Weak: *"Added SQL/Proto/GraphQL/IaC extractors and LeanT wire renderer."*
+  - Strong: *"Native LeanT Wire. Up to 41% lower agent cost. 17 harnesses."* / *"Search now reads your schemas and configs."* / *"Meet the agent where it already is."*
 - **Always show explicit Before / After.** Put the old behavior right next to the new behavior (turns, tokens, latency, failure modes, or output format) so the reader feels the delta immediately.
 - **Call out breaking or default changes plainly** under a clear section (*"Two defaults changed"*) with exact opt-out flags.
 
@@ -33,7 +33,7 @@ Lessons distilled from real `xerj.org` releases (notably the `v1.0.0-rc.107` rew
   - **Benchmarks:** real measured numbers with exact scope (dataset, hardware, model, repetitions).
   - **Real use cases:** polyglot repos, security audits, reference coding, persistent memory, facts/counting — never toy demos.
   - **Impact:** turns saved, tokens saved, cost delta, latency delta, correctness delta — including losses and caveats.
-  - **Novel research:** explain the *why* behind ideas like **LEANE Wire** (tokenizer-aware formatting avoiding 47.5% BPE `\n` corruption) and **neurosymbolic models** (Query-1.5 / Reader-1 compiling questions to auditable programs over facts) in plain, accessible prose.
+  - **Novel research:** explain the *why* behind ideas like **[LeanT Wire](https://leant.org/spec)** ([`tools/xerj-code/LEANT.md`](../tools/xerj-code/LEANT.md), tokenizer-aware formatting avoiding 47.5% BPE `\n` corruption) and **neurosymbolic models** (Query-1.5 / Reader-1 compiling questions to auditable programs over facts) in plain, accessible prose.
 - **Cite sources inline directly beneath every chart or stat** (`Sources: rc.106 search review, section 1.3 · field report, 12-10 run`), and explicitly label documented walkthroughs vs. live model calls.
 
 ## 5. Rhythm & Voice Checklist Before Publishing
@@ -42,5 +42,5 @@ Lessons distilled from real `xerj.org` releases (notably the `v1.0.0-rc.107` rew
 - [ ] Does the opening paragraph tell a real story instead of listing PRs?
 - [ ] Are there at least 1–2 interactive elements or visual diagrams that let the reader *experience* the before/after?
 - [ ] Does every number trace to a verified run, with an inline source citation and scope?
-- [ ] Are novel ideas (neurosymbolic models, LEANE Wire, hook architecture) explained clearly enough to inspire a reader who has never heard of XERJ?
+- [ ] Are novel ideas (neurosymbolic models, LeanT Wire, hook architecture) explained clearly enough to inspire a reader who has never heard of XERJ?
 - [ ] Does it end with one clear action (*"Hand it to your agent"* / one-line install)?

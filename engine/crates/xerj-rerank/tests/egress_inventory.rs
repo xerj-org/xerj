@@ -149,6 +149,12 @@ const KNOWN: &[(&str, Role)] = &[
     // one is configured. No document text and no user query leave, and the
     // peer is the operator's own node, so DATA_EGRESS and the air-gapped
     // rows do not change.
+    // `--label-pack`: a read-only download from labels.xerj.org, checked against a
+    // hash in the binary, like `xerj hub pull`. Nothing of the folder is sent.
+    (
+        "xerj-autoindex/src/label_pack.rs",
+        Role::Client("`xerj autoindex`"),
+    ),
     (
         "xerj-autoindex/src/staleness.rs",
         Role::Client("`xerj search`"),
@@ -285,6 +291,8 @@ const KNOWN: &[(&str, Role)] = &[
     // cannot tell apart from a call to a local node.
     ("xerj-hub/src/catalogue.rs", Role::Client("`xerj hub pull`")),
     ("xerj-hub/src/cli.rs", Role::Client("`xerj hub pull`")),
+    // `labels build` reads public advisories; nothing of the user is sent.
+    ("xerj-hub/src/labels.rs", Role::Client("`xerj hub`")),
     ("xerj-hub/src/node.rs", Role::Client("`xerj hub`")),
     // Agent corpus reviews (#1886): feedback.rs POSTs one structured review
     // to XERJ_CORPUS_FEEDBACK_URL, default https://hub.xerj.org/api/corpus-feedback,

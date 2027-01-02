@@ -1,0 +1,36 @@
+{
+  "format": "xerj-label-pack/1",
+  "slug": "rust",
+  "title": "Rust",
+  "languages": ["rust"],
+  "classes": {
+    "unchecked-memory": {"label": "memory.unsafe.access", "cwe": ["CWE-119"], "why": "Skips the compiler's memory checks. The caller has to prove the pointer, length and type are right."},
+    "unchecked-value": {"label": "memory.unsafe.assume", "cwe": ["CWE-758"], "why": "Promises something the compiler does not check. If it is ever false, behaviour is undefined."},
+    "uninitialized": {"label": "memory.uninitialized", "cwe": ["CWE-908"], "why": "Treats memory as a ready value before anyone has written one. Check that every byte is set and valid for the type."},
+    "mem-copy": {"label": "memory.copy.raw", "cwe": ["CWE-787", "CWE-125"], "why": "Raw memory copy. The count is in elements, must fit both sides, and the ranges must not overlap."},
+    "raw-ownership": {"label": "lifetime.raw-ownership", "cwe": ["CWE-415", "CWE-416"], "why": "Takes ownership of a raw pointer or handle. Doing it twice frees twice; the pointer must come from the matching into_raw."}
+  },
+  "calls": [
+    {"name": "transmute", "class": "unchecked-memory", "why": "Reinterprets the bits as another type. Size, layout, valid values and lifetimes are all up to the caller.", "safe_alternative": "to_ne_bytes/from_ne_bytes, or a pointer cast"},
+    {"name": "transmute_copy", "class": "unchecked-memory", "why": "Reinterprets the bits as another type. Size, layout, valid values and lifetimes are all up to the caller.", "safe_alternative": "to_ne_bytes/from_ne_bytes, or a pointer cast"},
+    {"name": "from_raw_parts", "class": "unchecked-memory", "why": "Builds a slice or vector from a pointer and a length. Check the length, alignment and lifetime."},
+    {"name": "from_raw_parts_mut", "class": "unchecked-memory", "why": "Builds a slice or vector from a pointer and a length. Check the length, alignment and lifetime."},
+    {"name": "get_unchecked", "class": "unchecked-memory", "cwe": ["CWE-125", "CWE-787"], "why": "Indexes without a bounds check. The index must be proven in range.", "safe_alternative": "get or get_mut"},
+    {"name": "get_unchecked_mut", "class": "unchecked-memory", "cwe": ["CWE-125", "CWE-787"], "why": "Indexes without a bounds check. The index must be proven in range.", "safe_alternative": "get or get_mut"},
+    {"name": "read_unaligned", "class": "unchecked-memory", "why": "Reads or writes through a raw pointer. Alignment does not matter, but the address must be valid for the whole type."},
+    {"name": "write_unaligned", "class": "unchecked-memory", "why": "Reads or writes through a raw pointer. Alignment does not matter, but the address must be valid for the whole type."},
+    {"name": "from_ptr", "class": "unchecked-memory", "why": "Reads from a C pointer up to the NUL byte. The pointer must be valid and the string terminated."},
+    {"name": "from_utf8_unchecked", "class": "unchecked-value", "why": "Accepts bytes as text without checking that they are UTF-8.", "safe_alternative": "from_utf8"},
+    {"name": "unwrap_unchecked", "class": "unchecked-value", "safe_alternative": "expect or unreachable!"},
+    {"name": "unreachable_unchecked", "class": "unchecked-value", "safe_alternative": "expect or unreachable!"},
+    {"name": "new_unchecked", "class": "unchecked-value", "why": "Skips the check the type relies on, such as non-zero, non-null or pinned.", "safe_alternative": "new"},
+    {"name": "assume_init", "class": "uninitialized"},
+    {"name": "zeroed", "class": "uninitialized"},
+    {"name": "set_len", "class": "uninitialized", "why": "Changes the length of a vector without writing elements. The new ones must already be set and fit the capacity.", "safe_alternative": "resize or extend"},
+    {"name": "copy_nonoverlapping", "class": "mem-copy", "len_arg": 2, "safe_alternative": "copy_from_slice"},
+    {"name": "from_raw", "class": "raw-ownership"},
+    {"name": "from_raw_fd", "class": "raw-ownership"},
+    {"name": "increment_strong_count", "class": "raw-ownership", "why": "Changes a reference count by hand. One release too many frees the object while others still use it."},
+    {"name": "decrement_strong_count", "class": "raw-ownership", "why": "Changes a reference count by hand. One release too many frees the object while others still use it."}
+  ]
+}

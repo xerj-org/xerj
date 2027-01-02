@@ -27,6 +27,7 @@ pub mod cli;
 pub mod def;
 pub mod feedback;
 mod flock;
+pub mod labels;
 pub mod lockfile;
 pub mod node;
 pub mod pack;

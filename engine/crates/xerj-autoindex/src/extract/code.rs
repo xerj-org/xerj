@@ -1051,7 +1051,18 @@ const MAX_CALL_SITES_PER_SYMBOL: usize = 512;
 fn supports_ast_callgraph(lang: &str) -> bool {
     matches!(
         lang,
-        "rust" | "python" | "javascript" | "typescript" | "tsx" | "go" | "java" | "c" | "cpp"
+        "rust"
+            | "python"
+            | "javascript"
+            | "typescript"
+            | "tsx"
+            | "go"
+            | "java"
+            | "c"
+            | "cpp"
+            | "php"
+            | "ruby"
+            | "csharp"
     )
 }
 
@@ -1156,6 +1167,18 @@ fn is_nested_definition(lang: &str, node: Node<'_>) -> bool {
             kind,
             "function_definition" | "class_specifier" | "struct_specifier"
         ),
+        "php" => matches!(
+            kind,
+            "function_definition" | "method_declaration" | "class_declaration"
+        ),
+        "ruby" => matches!(kind, "method" | "singleton_method" | "class" | "module"),
+        "csharp" => matches!(
+            kind,
+            "method_declaration"
+                | "constructor_declaration"
+                | "local_function_statement"
+                | "class_declaration"
+        ),
         _ => false,
     }
 }
@@ -1234,6 +1257,34 @@ fn bare_callee_node<'t>(lang: &str, mut node: Node<'t>) -> Option<Node<'t>> {
                 }
                 _ => return None,
             },
+            "php" => match kind {
+                "name" => return Some(node),
+                "qualified_name" => {
+                    let mut cur = node.walk();
+                    let last = node
+                        .named_children(&mut cur)
+                        .filter(|c| c.kind() == "name")
+                        .last()?;
+                    return Some(last);
+                }
+                _ => return None,
+            },
+            "csharp" => match kind {
+                "identifier" => return Some(node),
+                "member_access_expression" | "qualified_name" => {
+                    node = node.child_by_field_name("name")?;
+                }
+                "member_binding_expression" => node = node.child_by_field_name("name")?,
+                "conditional_access_expression" => {
+                    let mut cur = node.walk();
+                    node = node.named_children(&mut cur).last()?;
+                }
+                "generic_name" => {
+                    let mut cur = node.walk();
+                    node = node.named_children(&mut cur).next()?;
+                }
+                _ => return None,
+            },
             _ => return None,
         }
     }
@@ -1262,6 +1313,27 @@ fn call_target_at(lang: &str, node: Node<'_>, text: &str) -> Option<(String, usi
         }
         ("c" | "cpp", "call_expression") => {
             bare_callee_node(lang, node.child_by_field_name("function")?)
+        }
+        ("php", "function_call_expression") => {
+            bare_callee_node(lang, node.child_by_field_name("function")?)
+        }
+        (
+            "php",
+            "member_call_expression" | "nullsafe_member_call_expression" | "scoped_call_expression",
+        ) => bare_callee_node(lang, node.child_by_field_name("name")?),
+        ("php", "object_creation_expression") => {
+            let mut cur = node.walk();
+            let class = node
+                .named_children(&mut cur)
+                .find(|c| matches!(c.kind(), "name" | "qualified_name"))?;
+            bare_callee_node(lang, class)
+        }
+        ("ruby", "call") => node.child_by_field_name("method"),
+        ("csharp", "invocation_expression") => {
+            bare_callee_node(lang, node.child_by_field_name("function")?)
+        }
+        ("csharp", "object_creation_expression") => {
+            bare_callee_node(lang, node.child_by_field_name("type")?)
         }
         ("cpp", "new_expression") => bare_callee_node(lang, node.child_by_field_name("type")?),
         _ => None,
@@ -2130,14 +2202,9 @@ pub fn extract_value(lang: &str, decl: &str) -> Option<String> {
     }
 }
 
-/// Every definition in one file, as [`DefRecord`]s for the hub pack's defs index.
-///
-/// `file_rel` is the path relative to the corpus root (forward slashes), `lang`
-/// is a registry language name (`registry()`), `text` is the file's decoded
-/// contents. Unknown languages yield no records. The declaration text is capped
-/// at 400 chars; constants and macros carry their value ([`extract_value`]).
-pub fn definitions(file_rel: &str, lang: &str, text: &str) -> Vec<xerj_common::hub::DefRecord> {
-    let symbols = if let Some(line) = LINE_LANGS.iter().find(|l| l.name == lang) {
+/// The declarations of `text`. Unknown languages yield none.
+fn symbols_of(lang: &str, text: &str) -> Vec<Symbol> {
+    if let Some(line) = LINE_LANGS.iter().find(|l| l.name == lang) {
         line_symbols(line, text)
     } else if is_component_ext(lang) {
         let (script, grammar) = component_script_for_ext(lang, text);
@@ -2149,9 +2216,30 @@ pub fn definitions(file_rel: &str, lang: &str, text: &str) -> Vec<xerj_common::h
     } else if let Some(def) = registry().iter().find(|d| d.name == lang) {
         parse_symbols(def, text).unwrap_or_default()
     } else {
+        Vec::new()
+    }
+}
+
+/// Every declaration of `text`, a file at `path`, as `(name, kind, first
+/// line, last line)`, 1-based. An unknown language yields none.
+pub fn symbol_spans(path: &Path, text: &str) -> Vec<(String, String, usize, usize)> {
+    let Some(lang) = language_for_path(path, text) else {
         return Vec::new();
     };
-    symbols
+    symbols_of(lang, text)
+        .into_iter()
+        .map(|s| (s.name, s.kind, s.line, s.end_line))
+        .collect()
+}
+
+/// Every definition in one file, as [`DefRecord`]s for the hub pack's defs index.
+///
+/// `file_rel` is the path relative to the corpus root (forward slashes), `lang`
+/// is a registry language name (`registry()`), `text` is the file's decoded
+/// contents. Unknown languages yield no records. The declaration text is capped
+/// at 400 chars; constants and macros carry their value ([`extract_value`]).
+pub fn definitions(file_rel: &str, lang: &str, text: &str) -> Vec<xerj_common::hub::DefRecord> {
+    symbols_of(lang, text)
         .into_iter()
         .map(|s| {
             let decl: String = if s.code.chars().count() > 400 {
@@ -6955,6 +7043,35 @@ export function GuideBanner({ title }: { title: string }) {
                 .map(|cs| (cs.callee.clone(), cs.line))
                 .collect(),
         )
+    }
+
+    #[test]
+    fn ast_callgraph_covers_php_ruby_and_csharp() {
+        let sites = |lang, src, sym| callees_of(lang, src, sym).1;
+        let at = |s: &str, l| (s.to_string(), l);
+        let php = "<?php\nfunction f($a) {\n  shell_exec($a);\n  $a->query('x');\n  \
+                   DB::raw($a);\n  new Foo();\n  \\Ns\\bar();\n}\n";
+        assert_eq!(
+            sites("php", php, "f"),
+            [
+                at("shell_exec", 3),
+                at("query", 4),
+                at("raw", 5),
+                at("Foo", 6),
+                at("bar", 7)
+            ]
+        );
+        let ruby = "def f(a)\n  system(a)\n  Marshal.load(a)\n  puts 'no_call()'\nend\n";
+        assert_eq!(
+            sites("ruby", ruby, "f"),
+            [at("system", 2), at("load", 3), at("puts", 4)]
+        );
+        let cs = "class C {\n void F(string a) {\n  Process.Start(a);\n  G<int>(a);\n  \
+                  new Foo();\n  a?.Trim();\n }\n}\n";
+        assert_eq!(
+            sites("csharp", cs, "F"),
+            [at("Start", 3), at("G", 4), at("Foo", 5), at("Trim", 6)]
+        );
     }
 
     #[test]

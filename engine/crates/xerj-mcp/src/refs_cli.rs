@@ -253,6 +253,9 @@ fn parse_cli_options(args: &[String]) -> Result<RefsCliOptions, String> {
     let symbol = symbol.ok_or_else(|| "missing required <symbol>; see --help".to_string())?;
     let mut map = serde_json::Map::new();
     map.insert("symbol".into(), json!(symbol));
+    // `xerj_references` defaults to LeanT text in rc.108; `refs_cli` needs the
+    // structured JSON payload so `--json` and `format_cli_output` both work.
+    map.insert("format".into(), json!("json"));
     if let Some(p) = prefix {
         map.insert("prefix".into(), json!(p));
     }

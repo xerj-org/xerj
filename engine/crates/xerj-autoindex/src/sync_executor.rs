@@ -3320,7 +3320,7 @@ pub fn create_prepared_snapshot_reporting(
     pr: &crate::progress::Progress,
     reuse: Option<&SourceSnapshot>,
     chunker_identity: &str,
-    labeler: Option<&crate::label::Labeler>,
+    labeler: Option<&crate::label::Stamper>,
     vector_dims: Option<usize>,
 ) -> Result<SourceSnapshot> {
     create_snapshot_inner(
@@ -3349,7 +3349,7 @@ fn create_snapshot_inner(
     pr: &crate::progress::Progress,
     reuse: Option<&SourceSnapshot>,
     chunker_identity: &str,
-    labeler: Option<&crate::label::Labeler>,
+    labeler: Option<&crate::label::Stamper>,
     vector_dims: Option<usize>,
 ) -> Result<SourceSnapshot> {
     validate_tx_id(tx_id)?;
@@ -3871,7 +3871,7 @@ fn prepare_artifact(
     // makes a changed set re-prepare instead of hardlinking unlabelled (or
     // differently-labelled) NDJSON. `None` — the default, and every caller
     // without `--label` — seals unlabelled exactly as before.
-    labeler: Option<&crate::label::Labeler>,
+    labeler: Option<&crate::label::Stamper>,
     vector_dims: Option<usize>,
     pr: &crate::progress::Progress,
 ) -> Result<PreparedArtifact> {
@@ -3969,19 +3969,12 @@ fn prepare_artifact(
         // document the operator believes was judged. An abstention is an
         // answer and stamps `label: null` with the raw p (see `label.rs`).
         if let Some(labeler) = labeler {
-            match labeler.label_fields(&fields) {
-                Ok(pairs) => {
-                    for (name, value) in pairs {
-                        fields.insert(name, value);
-                    }
-                }
-                Err(error) => {
-                    sink_error = Some(error.context(format!(
-                        "--label {} (record {})",
-                        source.rel, record.locator
-                    )));
-                    return false;
-                }
+            if let Err(error) = labeler.stamp(&source.rel, &source.path, &mut fields) {
+                sink_error = Some(error.context(format!(
+                    "--label {} (record {})",
+                    source.rel, record.locator
+                )));
+                return false;
             }
         }
         let semantic = dataset

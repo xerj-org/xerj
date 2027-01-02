@@ -37,9 +37,11 @@ OPTIONS:
     --full <CHARS>  max characters of each passage to print (default 600, and at
                     most 6 lines; any other value lifts the line cut)
     --json          print the raw response instead of formatted passages
-    --leane-passage LEANE wire with 1-space verbatim passages (default; grammar:
-                    tools/xerj-code/LEANE.md)
-    --leane         LEANE locator lines only (`ok <path:line> : <kind>`, no passages)
+    --leant-passage LeanT wire with 1-space verbatim passages (default; spec:
+                    https://leant.org/spec, tools/xerj-code/LEANT.md;
+                    legacy alias: --leane-passage)
+    --leant         LeanT locator lines only (`ok <path:line> : <kind>`, no passages;
+                    legacy alias: --leane)
     --text, --prose legacy box-drawing prose output (`─── path:line`)
     --meatl         one MEATL line per file instead of passages:
                     @ok f=<path:line> kind=<kind> (grammar: tools/xerj-code/MEATL.md)
@@ -276,8 +278,8 @@ pub(crate) fn lexical_embedder_line(resp: &Value) -> Option<&'static str> {
 
 /// Text to print for one hit.
 ///
-/// Passage first, then the symbol `code`. When the engine matched a document
-/// but selected no passage and there is no `code`, a section `heading` or
+/// Passage first, then the symbol `code`, then the stored text around the
+/// matched line. When there is none of these, a section `heading` or
 /// document `title` is what the header would otherwise sit on top of — a
 /// blank block.
 pub(crate) fn hit_display_text(hit: &Value) -> Option<String> {
@@ -285,16 +287,17 @@ pub(crate) fn hit_display_text(hit: &Value) -> Option<String> {
         return Some(text);
     }
     let src = hit.get("_source")?;
-    for key in ["code", "heading", "title"] {
-        if let Some(text) = src
-            .get(key)
+    let field = |key: &str| {
+        src.get(key)
             .and_then(Value::as_str)
             .filter(|s| !s.is_empty())
-        {
-            return Some(text.to_string());
-        }
-    }
-    None
+            .map(str::to_string)
+    };
+    field("code")
+        .or_else(|| xerj_common::xccode::passage::matched_text(hit))
+        .or_else(|| field("heading"))
+        // A code file's title is its path, which the header already says.
+        .or_else(|| field("title").filter(|title| *title != hit_path(hit)))
 }
 
 /// True when the query looks like a single code identifier (`IOSIntfLine`,
@@ -1405,7 +1408,11 @@ pub fn answer_hits(
             let src = h.get("_source").unwrap_or(&Value::Null);
             let bare = hit_location(h);
             let path = hit_path(h);
+            let text = hit_display_text(h);
             AnswerHit {
+                focus: text
+                    .as_deref()
+                    .and_then(|t| xerj_common::xccode::passage::matched_line_in(h, t)),
                 // A line, not a page, a cell or a record locator.
                 has_line: !path.is_empty()
                     && bare
@@ -1426,11 +1433,7 @@ pub fn answer_hits(
                 notes: Vec::new(),
                 score: h.get("_score").and_then(Value::as_f64),
                 archived: xerj_common::xccode::render::source_looks_archived(src),
-                text: hit_display_text(h),
-                passage_start_line: src
-                    .get("start_line")
-                    .or_else(|| src.get("line"))
-                    .and_then(Value::as_u64),
+                text,
                 more: Vec::new(),
                 weak: false,
             }
@@ -1534,7 +1537,7 @@ pub fn stale_meatl_line(hint: &staleness::StalenessHint) -> String {
     xerj_common::xccode::render::meatl_weak_line("index-stale", stale_fix_command(hint))
 }
 
-/// The stale-index note as a LEANE line: `weak index-stale | fix: ...`.
+/// The stale-index note as a LeanT line: `weak index-stale | fix: ...`.
 pub fn stale_leane_line(hint: &staleness::StalenessHint) -> String {
     xerj_common::xccode::render::leane_weak_line("index-stale", stale_fix_command(hint))
 }
@@ -1556,7 +1559,7 @@ pub(crate) fn no_match_slug(exit: i32) -> &'static str {
     }
 }
 
-/// Accurate LEANE `no` reason slug derived from the corpus snapshot: emits
+/// Accurate LeanT `no` reason slug derived from the corpus snapshot: emits
 /// `no-index-under-prefix` only when the prefix actually has zero indices, and
 /// `zero-hits` when indices exist under the prefix but nothing matched.
 pub(crate) fn leane_no_match_slug(snap: &CorpusSnapshot) -> &'static str {
@@ -1596,8 +1599,9 @@ struct ParsedSearch {
     k: usize,
     full: usize,
     as_json: bool,
-    /// Output layout (`--leane-passage` default, `--leane`, `--meatl`,
-    /// `--meatl-passage`, or `--text`/`--prose` for legacy CLI output).
+    /// Output layout (`--leant-passage` default, `--leant`, `--meatl`,
+    /// `--meatl-passage`, or `--text`/`--prose` for legacy CLI output;
+    /// `--leane-passage`/`--leane` accepted as legacy aliases).
     output_format: AnswerFormat,
     all_terms_first: bool,
     query: Option<String>,
@@ -1636,8 +1640,8 @@ fn parse_search_cli(
             "-k" => k = parse_count_arg("-k", it.next())?,
             "--full" => full = parse_count_arg("--full", it.next())?,
             "--json" => as_json = true,
-            "--leane" => output_format = AnswerFormat::Leane,
-            "--leane-passage" => output_format = AnswerFormat::LeanePassage,
+            "--leant" | "--leane" => output_format = AnswerFormat::Leane,
+            "--leant-passage" | "--leane-passage" => output_format = AnswerFormat::LeanePassage,
             "--text" | "--prose" => output_format = AnswerFormat::Cli,
             "--meatl" => output_format = AnswerFormat::Meatl,
             "--meatl-passage" => output_format = AnswerFormat::MeatlPassage,
@@ -1793,8 +1797,61 @@ fn apply_rare_identifier_abstention(resp: &mut Value, query: &str) {
     }
 }
 
+/// A plain default-format `xerj search`, as [`Ranked`] gets it.
+pub struct RankedQuestion<'a> {
+    pub url: &'a str,
+    pub api_key: Option<&'a str>,
+    /// Index pattern, `ax-*`.
+    pub pattern: &'a str,
+    pub query: &'a str,
+    pub files: usize,
+    /// `--full`, when given.
+    pub full: Option<usize>,
+}
+
+/// Answers a [`RankedQuestion`] with the page `xerj_search` prints over MCP
+/// (BM25, the semantic leg for a question on a node with a real embedder, and
+/// the literal leg over the files on disk). `None` when it has no page: the
+/// BM25 path below answers, or says why nothing matched. The code lives in
+/// `xerj-mcp`, which depends on this crate, so the binary passes it in.
+pub type Ranked = fn(&RankedQuestion) -> Option<String>;
+
+/// The folder notes (`.xerj-context`) for the files a LeanT page names.
+fn folder_contexts_for_leane(
+    page: &str,
+    roots: &std::collections::BTreeMap<String, String>,
+) -> Vec<FolderContext> {
+    let mut dir = "";
+    let mut paths = Vec::new();
+    for line in page.lines() {
+        if let Some(d) = line.strip_prefix("in ") {
+            dir = d;
+        } else if let Some(loc) = line.strip_prefix("ok ") {
+            let end = loc.find([':', '#', ' ']).unwrap_or(loc.len());
+            paths.push(format!("{dir}{}", &loc[..end]));
+        }
+    }
+    let folders: std::collections::BTreeSet<&str> = roots.values().map(String::as_str).collect();
+    let mut out = Vec::new();
+    for root in &folders {
+        let lead = format!("{}/", root.trim_end_matches('/'));
+        let rel: Vec<&str> = paths
+            .iter()
+            .filter_map(|p| match p.strip_prefix(&lead) {
+                Some(rel) => Some(rel),
+                None => (folders.len() == 1).then_some(p.as_str()),
+            })
+            .collect();
+        out.extend(xerj_common::xccode::render::collect_folder_contexts(
+            std::path::Path::new(root),
+            &rel,
+        ));
+    }
+    out
+}
+
 /// Entry point for the `search` subcommand. Returns a process exit code.
-pub fn run_search_cli() -> i32 {
+pub fn run_search_cli(ranked: Option<Ranked>) -> i32 {
     let url = std::env::var("XERJ_URL")
         .ok()
         .filter(|s| !s.is_empty())
@@ -1895,6 +1952,27 @@ pub fn run_search_cli() -> i32 {
              (or point at an existing node with --url / $XERJ_URL)"
         );
         return 2;
+    }
+
+    if let Some(ranked) = ranked
+        .filter(|_| !as_json && !all_terms_first && output_format == AnswerFormat::LeanePassage)
+    {
+        let page = ranked(&RankedQuestion {
+            url: &url,
+            api_key: api_key.as_deref(),
+            pattern: &pattern,
+            query: &query,
+            files: k.max(1),
+            full: (full != DEFAULT_FULL_CHARS).then_some(full),
+        });
+        if let Some(page) = page {
+            let roots = staleness::fetch_folder_roots(&url, api_key.as_deref(), &prefix)
+                .unwrap_or_default();
+            let contexts = folder_contexts_for_leane(&page, &roots);
+            print!("{}", render_folder_contexts(&contexts, output_format));
+            println!("{}", page.trim_end());
+            return 0;
+        }
     }
 
     // Defs-first shape (same rationale as the catalog's suggested query, and
@@ -4161,12 +4239,21 @@ mod tests {
             AnswerFormat::LeanePassage
         );
         assert_eq!(
-            parsed(&["--leane", "retry policy"]).output_format,
+            parsed(&["--leant", "retry policy"]).output_format,
             AnswerFormat::Leane
         );
         assert_eq!(
-            parsed(&["--leane-passage", "retry policy"]).output_format,
+            parsed(&["--leant-passage", "retry policy"]).output_format,
             AnswerFormat::LeanePassage
+        );
+        // Legacy aliases must parse identically to `--leant` / `--leant-passage`.
+        assert_eq!(
+            parsed(&["--leane", "retry policy"]).output_format,
+            parsed(&["--leant", "retry policy"]).output_format
+        );
+        assert_eq!(
+            parsed(&["--leane-passage", "retry policy"]).output_format,
+            parsed(&["--leant-passage", "retry policy"]).output_format
         );
         assert_eq!(
             parsed(&["--text", "retry policy"]).output_format,
@@ -4184,8 +4271,11 @@ mod tests {
             parsed(&["retry policy", "--meatl-passage"]).output_format,
             AnswerFormat::MeatlPassage
         );
-        assert!(USAGE.contains("--leane ") && USAGE.contains("--leane-passage"));
-        assert!(USAGE.contains("tools/xerj-code/LEANE.md"), "{USAGE}");
+        assert!(USAGE.contains("--leant ") && USAGE.contains("--leant-passage"));
+        assert!(USAGE.contains("LeanT"), "{USAGE}");
+        assert!(USAGE.contains("https://leant.org/spec"), "{USAGE}");
+        assert!(USAGE.contains("tools/xerj-code/LEANT.md"), "{USAGE}");
+        assert!(USAGE.contains("--leane") && USAGE.contains("--leane-passage"));
         assert!(USAGE.contains("--meatl ") && USAGE.contains("--meatl-passage"));
         assert!(USAGE.contains("tools/xerj-code/MEATL.md"), "{USAGE}");
     }
@@ -4479,7 +4569,7 @@ mod tests {
         let mut roots = std::collections::BTreeMap::new();
         roots.insert("ax".to_string(), root.display().to_string());
 
-        // Absent: zero output change in both LEANE and legacy text.
+        // Absent: zero output change in both LeanT and legacy text.
         let answer_absent = answer_hits(&hits, &roots);
         assert!(folder_contexts_for_answer(&answer_absent, &hits, &roots).is_empty());
         assert_eq!(
@@ -4507,7 +4597,7 @@ mod tests {
         assert_eq!(contexts[1].dir, "src/payments/v2");
         assert_eq!(contexts[1].note, "v2 Stripe flow — feature-flagged");
 
-        // LEANE output emits each unique directory once and passes leane_check.
+        // LeanT output emits each unique directory once and passes leane_check.
         let leane = format!(
             "{}{}",
             render_folder_contexts(&contexts, AnswerFormat::LeanePassage),

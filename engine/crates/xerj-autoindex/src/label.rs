@@ -191,6 +191,56 @@ impl QuestionSet {
     }
 }
 
+/// Everything that adds labels to a record before it is written.
+#[derive(Default)]
+pub struct Stamper {
+    /// `--label`
+    pub decide: Option<Labeler>,
+    /// `--label-pack`
+    pub packs: Option<xerj_labels::Labels>,
+}
+
+impl Stamper {
+    /// `source` is the file the record was read from.
+    pub fn stamp(
+        &self,
+        rel: &str,
+        source: &std::path::Path,
+        fields: &mut Map<String, Value>,
+    ) -> Result<()> {
+        // First, so that a `--label` question can use what the packs found.
+        if let Some(packs) = &self.packs {
+            packs.stamp(rel, source, fields);
+        }
+        if let Some(decide) = &self.decide {
+            fields.extend(decide.label_fields(fields)?);
+        }
+        Ok(())
+    }
+
+    /// What was done, for the person watching.
+    pub fn report(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        if let Some(packs) = &self.packs {
+            let by_pack = packs.stamped();
+            let each: Vec<String> = by_pack.iter().map(|(p, n)| format!("{n} by {p}")).collect();
+            lines.push(format!(
+                "autoindex: --label-pack: {} function(s) labelled{}{}",
+                by_pack.values().sum::<u64>(),
+                if each.is_empty() { "" } else { ": " },
+                each.join(", ")
+            ));
+        }
+        if let Some(decide) = &self.decide {
+            let (calls, records) = decide.counters();
+            lines.push(format!(
+                "autoindex: --label: {calls} /_decide call(s) for {records} labelled record(s)"
+            ));
+        }
+        lines
+    }
+}
+
 /// Stamp labels onto records through the node's `/_decide` endpoint.
 pub struct Labeler {
     es: Es,

@@ -298,7 +298,7 @@ async fn a_tool_call_over_http_equals_the_same_call_over_stdio() {
         json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{
             "name":"xerj_search","arguments":{"index":"docs","query":{"match":{"body":"retry"}}}}}),
         json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{
-            "name":"xerj_references","arguments":{"index":"p-docs","symbol":"activeDialog"}}}),
+            "name":"xerj_references","arguments":{"index":"p-docs","symbol":"activeDialog","format":"json"}}}),
         json!({"jsonrpc":"2.0","id":5,"method":"ping"}),
     ] {
         let stdio = xerj_mcp::handle_message_for_test(&node, None, call.clone())
@@ -314,7 +314,7 @@ async fn a_tool_call_over_http_equals_the_same_call_over_stdio() {
         &node,
         None,
         json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{
-            "name":"xerj_references","arguments":{"index":"p-docs","symbol":"activeDialog"}}}),
+            "name":"xerj_references","arguments":{"index":"p-docs","symbol":"activeDialog","format":"json"}}}),
     )
     .await
     .unwrap();

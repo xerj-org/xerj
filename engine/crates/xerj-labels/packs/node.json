@@ -1,0 +1,39 @@
+{
+  "format": "xerj-label-pack/1",
+  "slug": "node",
+  "title": "Node.js",
+  "extends": ["javascript"],
+  "languages": ["javascript", "typescript", "tsx"],
+  "detect": [{"all": ["lib/child_process.js", "lib/internal/bootstrap/node.js", "src/node.cc"]}, {"all": ["package.json"]}],
+  "classes": {
+    "library-load": {"label": "injection.library", "cwe": ["CWE-114"], "why": "Loads native code into this process. Check who controls the path."},
+    "uninitialized": {"label": "memory.uninitialized", "cwe": ["CWE-908"], "why": "The buffer holds old memory. Fill every byte before it is sent or stored."},
+    "privilege-change": {"label": "privilege.change", "cwe": ["CWE-273"], "why": "Changes the identity of the process. Change the groups first and the user last."}
+  },
+  "calls": [
+    {"name": "exec", "qualifier": ["child_process", "childProcess", "cp"], "class": "command-exec", "why": "Runs a command line through the shell. Untrusted text in it runs as code.", "safe_alternative": "execFile with an argument array", "declared_at": "lib/child_process.js:231"},
+    {"name": "execSync", "class": "command-exec", "why": "Runs a command line through the shell. Untrusted text in it runs as code.", "safe_alternative": "execFileSync with an argument array", "declared_at": "lib/child_process.js:954"},
+    {"name": "spawn", "qualifier": ["child_process", "childProcess", "cp"], "class": "command-exec", "why": "Starts a program. Check who controls the path and arguments, and that the shell option is off.", "declared_at": "lib/child_process.js:754"},
+    {"name": "spawnSync", "class": "command-exec", "why": "Starts a program. Check who controls the path and arguments, and that the shell option is off.", "declared_at": "lib/child_process.js:832"},
+    {"name": "execFile", "class": "command-exec", "why": "Starts a program. Check who controls the path and arguments, and that the shell option is off.", "declared_at": "lib/child_process.js:323"},
+    {"name": "execFileSync", "class": "command-exec", "why": "Starts a program. Check who controls the path and arguments, and that the shell option is off.", "declared_at": "lib/child_process.js:916"},
+    {"name": "fork", "qualifier": ["child_process", "childProcess", "cp"], "class": "command-exec", "why": "Runs a script in a new Node.js process. Check who controls the path and the execArgv options.", "declared_at": "lib/child_process.js:122"},
+    {"name": "runInContext", "class": "code-eval", "why": "Runs text as code. A vm context separates variables; it is not a security sandbox.", "declared_at": "lib/vm.js:290"},
+    {"name": "runInNewContext", "class": "code-eval", "why": "Runs text as code. A vm context separates variables; it is not a security sandbox.", "declared_at": "lib/vm.js:304"},
+    {"name": "runInThisContext", "class": "code-eval", "why": "Runs text as code. A vm context separates variables; it is not a security sandbox.", "declared_at": "lib/vm.js:313"},
+    {"name": "Script", "qualifier": ["vm"], "class": "code-eval", "why": "Compiles text into code that is run later. A vm context is not a security sandbox.", "declared_at": "lib/vm.js:84"},
+    {"name": "compileFunction", "qualifier": ["vm"], "class": "code-eval", "why": "Compiles text into code that is run later. A vm context is not a security sandbox.", "declared_at": "lib/vm.js:320"},
+    {"name": "SourceTextModule", "class": "code-eval", "why": "Compiles text as a module. Whoever controls the text controls the program.", "declared_at": "lib/internal/vm/module.js:258"},
+    {"name": "dlopen", "qualifier": ["process"], "class": "library-load", "declared_at": "lib/internal/bootstrap/node.js:157"},
+    {"name": "loadExtension", "class": "library-load", "why": "Loads a native SQLite extension. Check who controls the path.", "declared_at": "src/node_sqlite.cc:2670"},
+    {"name": "allocUnsafe", "class": "uninitialized", "safe_alternative": "Buffer.alloc", "declared_at": "lib/buffer.js:406"},
+    {"name": "allocUnsafeSlow", "class": "uninitialized", "safe_alternative": "Buffer.alloc", "declared_at": "lib/buffer.js:416"},
+    {"name": "setuid", "qualifier": ["process"], "class": "privilege-change", "declared_at": "lib/internal/bootstrap/switches/does_own_process_state.js:26"},
+    {"name": "setgid", "qualifier": ["process"], "class": "privilege-change", "declared_at": "lib/internal/bootstrap/switches/does_own_process_state.js:25"},
+    {"name": "seteuid", "qualifier": ["process"], "class": "privilege-change", "declared_at": "lib/internal/bootstrap/switches/does_own_process_state.js:24"},
+    {"name": "setegid", "qualifier": ["process"], "class": "privilege-change", "declared_at": "lib/internal/bootstrap/switches/does_own_process_state.js:23"},
+    {"name": "setgroups", "qualifier": ["process"], "class": "privilege-change", "declared_at": "lib/internal/bootstrap/switches/does_own_process_state.js:22"},
+    {"name": "initgroups", "qualifier": ["process"], "class": "privilege-change", "declared_at": "lib/internal/bootstrap/switches/does_own_process_state.js:21"}
+  ],
+  "analysis": {"source": {"url": "https://github.com/nodejs/node.git", "commit": "c5349f43cd66d2aa02d86414c9ed426f71d3ae48", "root": "lib", "extensions": [".js"]}}
+}

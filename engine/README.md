@@ -318,6 +318,7 @@ HTTP Request
 | `xerj-mcp` | MCP stdio server exposing XERJ's REST surface to agent hosts as tools |
 | `xerj-rerank` | Second-stage reranking client for `_search`: strict `rerank` block parser, provider call with batching and a deadline, degrade-on-deadline / surface-on-contract failure policy. A leaf the API layer calls; the engine does not link it |
 | `xerj-hub` | Corpus Hub v2 client behind `xerj ask` / `xerj "<question>"`, `xerj hub …` and `xerj code <corpus> --def`: pulls, verifies and restores signed pre-indexed packs, builds them for CI, and routes a question to a corpus. Depends on `xerj-autoindex`; the engine does not link it |
+| `xerj-labels` | Security labels for indexed code: layered label packs, C analysis, comparison with past advisories. Used by `xerj autoindex --label-pack`; the engine does not link it |
 | `xerj-wasm` | Pluggable ingest-time document transform pipeline |
 | `xerj-sources` | Live database sources run inside the node (`xerj connect`, `/_xerj/sources`): Postgres consistent snapshot, then logical replication; resumable, status with lag. Linked by the API and server; the engine does not link it |
 

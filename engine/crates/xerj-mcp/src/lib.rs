@@ -158,6 +158,7 @@ mod hub;
 mod hybrid;
 mod map;
 mod memory_prefetch;
+mod page;
 mod prefetch;
 mod profile;
 mod recipes;
@@ -1463,11 +1464,12 @@ fn format_arg_schema(json_note: &str) -> Value {
         "type": "string",
         "enum": answer::FORMATS,
         "description": format!(
-            "Shape of the answer. leane_passage (default for a plain query): `ok path:line : kind` \
+            "Shape of the answer. leant_passage (default for a plain query): `ok path:line : kind` \
              with `in <dir>/` prefix factoring and 1-space verbatim passage lines (0% BPE newline corruption). \
-             leane: locator lines only. compact: legacy `─── path:line [kind]` passages. \
+             leant: locator lines only. leane / leane_passage: legacy aliases for leant / leant_passage. \
+             compact: legacy `─── path:line [kind]` passages. \
              meatl / meatl_passage: legacy `@ok f=path:line` lines. json: the raw response{json_note}. \
-             LEANE grammar: tools/xerj-code/LEANE.md."
+             LeanT grammar: https://leant.org/spec."
         )
     })
 }
@@ -1505,6 +1507,37 @@ pub fn tool_specs() -> Value {
 /// `--tools` / `XERJ_MCP_TOOLS` (defaulting to [`lean_specs`]).
 pub fn served_tool_specs() -> Value {
     served_tool_specs_with_recipes(&RecipeRegistry::new())
+}
+
+/// The page `xerj search` prints for a plain query: the `xerj_search` tool's
+/// own answer, so the shell and MCP rank and print alike. `None` when the call
+/// failed, matched nothing, or the target holds records rather than files.
+pub fn search_page(q: &xerj_autoindex::search::RankedQuestion) -> Option<String> {
+    let client = node_http_builder(q.url)
+        .timeout(REQUEST_TIMEOUT)
+        .build()
+        .ok()?;
+    let ctx = Ctx {
+        client,
+        base_url: q.url.trim_end_matches('/').to_string(),
+        auth: q.api_key.map(|k| format!("ApiKey {k}")),
+    };
+    let mut args = json!({"query": q.query, "index": q.pattern, "size": q.files});
+    if let Some(full) = q.full {
+        args["full"] = json!(full);
+    }
+    let msg = json!({"params": {"name": "xerj_search", "arguments": args}});
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .ok()?;
+    let result = rt.block_on(call_tool_inner(&ctx, &msg));
+    if result["isError"] == true {
+        return None;
+    }
+    let text = result["content"][0]["text"].as_str()?;
+    let found = text.starts_with("ok ") || text.contains("\nok ");
+    found.then(|| text.to_string())
 }
 
 /// CLI entry point for `xerj callers`, `xerj callees`, and `xerj impact` (#1791).

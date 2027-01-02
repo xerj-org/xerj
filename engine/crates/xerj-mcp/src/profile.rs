@@ -153,7 +153,8 @@ pub(crate) fn profile_rejection(selection: &ToolSelection, name: &str) -> Option
 }
 
 /// The `--profile core` `tools/list` built from the full catalogue `full`,
-/// using the lean projections from [`LEAN`] and [`CORE_EXTRA_LEAN`].
+/// using the lean specs from [`LEAN`] and [`CORE_EXTRA_LEAN`] when available
+/// and falling back to the full spec only for a tool with no lean entry.
 pub fn core_specs(full: &Value) -> Value {
     selected_specs(full, CORE_PROFILE_TOOLS)
 }
@@ -295,18 +296,20 @@ struct Lean {
     name: &'static str,
     description: &'static str,
     args: &'static [(&'static str, &'static str)],
-    /// Ask a client that defers tool schemas to load this one up front. Only
-    /// the two code tools: they are what the agent weighs against grep, and a
-    /// deferred tool loses that choice before it is made.
-    always_load: bool,
 }
 
 const PREFIX_ARG: &str = "Index prefix (default `ax`, what `xerj autoindex` writes).";
-const FORMAT_ARG: &str = "leane_passage (default): `ok path:line` + verbatim passage. leane: locators. compact/meatl/meatl_passage: legacy. json: raw.";
+const FORMAT_ARG: &str = "leant_passage (default): `ok path:line` + verbatim passage. leant: locators. leane/compact/meatl: legacy. json: raw.";
 const FULL_ARG: &str =
     "Characters of each passage (default 400). Raise it instead of reading the file.";
 const MAX_TOKENS_ARG: &str =
     "Answer budget, default 1000 tokens of 4 bytes. Passages shrink to fit.";
+
+const CORE_PREFIX_ARG: &str = "Index prefix (default `ax`).";
+const CORE_INDEX_ARG: &str = "Index or pattern instead of `prefix`.";
+const CORE_LANG_ARG: &str = "Language filter, e.g. rust, python.";
+const CORE_VERBOSE_ARG: &str = "true: JSON; false (default): compact.";
+const CORE_MAX_TOKENS_ARG: &str = "Answer budget (4 bytes/token).";
 
 const LEAN: &[Lean] = &[
     Lean {
@@ -325,7 +328,6 @@ const LEAN: &[Lean] = &[
             ("format", FORMAT_ARG),
             ("max_tokens", MAX_TOKENS_ARG),
         ],
-        always_load: true,
     },
     Lean {
         name: "xerj_def",
@@ -340,13 +342,11 @@ const LEAN: &[Lean] = &[
             ("format", FORMAT_ARG),
             ("max_tokens", MAX_TOKENS_ARG),
         ],
-        always_load: true,
     },
     Lean {
         name: "xerj_status",
         description: "Is the XERJ node up, and what is indexed: version, health, index names. Call it when a search says there is no index, before concluding the node is down.",
         args: &[],
-        always_load: false,
     },
     Lean {
         name: "xerj_map",
@@ -355,7 +355,6 @@ const LEAN: &[Lean] = &[
             ("index", "Index name or `*` glob. Default: every catalogued index."),
             ("detail", "true: full field entries. false: index, records and field names."),
         ],
-        always_load: false,
     },
     Lean {
         name: "xerj_memory_store",
@@ -367,7 +366,6 @@ const LEAN: &[Lean] = &[
             ("id", "Optional id: the same id replaces the memory."),
             ("dedup", "true: skip the write when a near-identical memory exists."),
         ],
-        always_load: false,
     },
     Lean {
         name: "xerj_memory_recall",
@@ -379,7 +377,6 @@ const LEAN: &[Lean] = &[
             ("semantic", "true: recall with the index's embedder instead of words."),
             ("max_tokens", "Answer budget. A token is counted as 4 bytes."),
         ],
-        always_load: false,
     },
     Lean {
         name: "xerj_hub_ask",
@@ -390,7 +387,6 @@ const LEAN: &[Lean] = &[
             ("mode", "def, how or files. Omit for auto."),
             ("max_tokens", "Soft answer budget (about 4 characters a token)."),
         ],
-        always_load: false,
     },
     Lean {
         name: "xerj_hub_def",
@@ -400,7 +396,6 @@ const LEAN: &[Lean] = &[
             ("symbol", "Exact definition name."),
             ("k", "Max hits (default 5)."),
         ],
-        always_load: false,
     },
     Lean {
         name: "xerj_hub_find",
@@ -409,7 +404,6 @@ const LEAN: &[Lean] = &[
             ("question", "What you are working on."),
             ("k", "Max candidates."),
         ],
-        always_load: false,
     },
     Lean {
         name: "xerj_field_report",
@@ -422,80 +416,65 @@ const LEAN: &[Lean] = &[
             ("consent", "Your user's answer, asked once. Stored."),
             ("user_requested", "true when your user asked for this report."),
         ],
-        always_load: false,
     },
 ];
 
-/// Additional lean specs for `--profile core` and `--tools <TOOL,...>` tools
-/// that are not part of [`DEFAULT_TOOLS`]. Keeping them separate leaves the
-/// default 10-tool `tools/list` byte-for-byte unchanged while cutting
-/// `xerj_references` and the call-graph tools from multi-KB full schemas to
-/// compact projections.
+/// Concise lean specs for the four `--profile core` (and `--tools <TOOL,...>`)
+/// tools that are not in [`DEFAULT_TOOLS`] / [`LEAN`]. Keeping them in a
+/// separate table leaves [`lean_specs`] identical to [`DEFAULT_TOOLS`] while
+/// keeping `--profile core` compact instead of falling back to the full schemas.
 const CORE_EXTRA_LEAN: &[Lean] = &[
     Lean {
         name: "xerj_references",
-        description: "Find every indexed line that uses an exact identifier, excluding its definitions: path, line, text and enclosing symbol. Lexical identifier-boundary scan (comments and strings count; not a call graph).",
+        description: "Every indexed line naming an exact identifier, definitions listed apart. Lexical (not a call graph): comments/strings count, aliases do not.",
         args: &[
-            (
-                "symbol",
-                "Exact identifier, e.g. `activeDialog` or `Vec::new` (no spaces).",
-            ),
-            ("prefix", PREFIX_ARG),
-            ("index", "Index name or pattern instead of `prefix`."),
-            ("from", "First reference of the page (0-based, default 0)."),
-            ("size", "References per page (1..=500, default 50)."),
-            (
-                "max_tokens",
-                "JSON answer budget (default 4000 tokens of 4 bytes).",
-            ),
+            ("symbol", "Exact identifier, e.g. `Cache` or `Vec::new`."),
+            ("prefix", CORE_PREFIX_ARG),
+            ("index", CORE_INDEX_ARG),
+            ("size", "References per page (default 50)."),
+            ("format", "leant (default): compact text. json: full object."),
+            ("max_tokens", CORE_MAX_TOKENS_ARG),
         ],
-        always_load: true,
     },
     Lean {
         name: "xerj_callers",
-        description: "Direct callers of a symbol from tree-sitter AST `callees` edges (comments and strings excluded), with lexical fallback on older indexes. Dynamic dispatch and aliased calls are not resolved.",
+        description: "AST direct callers of a symbol with call-site lines (comments/strings excluded; lexical_fallback on older indices). Bare identifier only; no dynamic dispatch.",
         args: &[
-            ("symbol", "Target callee identifier, e.g. `parse_symbols`."),
-            ("prefix", PREFIX_ARG),
-            ("index", "Index name or pattern instead of `prefix`."),
-            ("lang", "Optional language filter: rust, python, typescript, ..."),
-            ("size", "Maximum callers to return (1..=200, default 50)."),
-            ("verbose", "false (default): compact text. true: structured JSON."),
+            ("symbol", "Target callee identifier."),
+            ("prefix", CORE_PREFIX_ARG),
+            ("index", CORE_INDEX_ARG),
+            ("lang", CORE_LANG_ARG),
+            ("size", "Max callers (default 50)."),
+            ("verbose", CORE_VERBOSE_ARG),
+            ("max_tokens", CORE_MAX_TOKENS_ARG),
         ],
-        always_load: false,
     },
     Lean {
         name: "xerj_callees",
-        description: "Direct outgoing callees of a function or method from tree-sitter AST call sites (comments and strings excluded). Dynamic dispatch and aliased calls are not resolved.",
+        description: "AST direct outgoing callees of a function/method with call-site lines (comments/strings excluded). Direct calls only; no dynamic dispatch or function pointers.",
         args: &[
-            ("symbol", "Function or method identifier to inspect."),
-            ("prefix", PREFIX_ARG),
-            ("index", "Index name or pattern instead of `prefix`."),
-            ("lang", "Optional language filter: rust, python, typescript, ..."),
-            ("size", "Maximum definitions to inspect (1..=50, default 10)."),
-            ("verbose", "false (default): compact text. true: structured JSON."),
+            ("symbol", "Function or method identifier."),
+            ("prefix", CORE_PREFIX_ARG),
+            ("index", CORE_INDEX_ARG),
+            ("lang", CORE_LANG_ARG),
+            ("size", "Max definitions (default 10)."),
+            ("verbose", CORE_VERBOSE_ARG),
+            ("max_tokens", CORE_MAX_TOKENS_ARG),
         ],
-        always_load: false,
     },
     Lean {
         name: "xerj_impact",
-        description: "Bounded transitive caller impact analysis (BFS over `xerj_callers` up to `depth` hops), returning impacted callers by hop and affected files. AST direct calls with lexical fallback on older indexes.",
+        description: "Transitive upstream caller impact: bounded BFS over callers up to depth hops and max_nodes (lexical_fallback on older indices). Direct AST calls by bare name only.",
         args: &[
-            (
-                "symbol",
-                "Changed symbol identifier to trace upstream callers from.",
-            ),
-            ("depth", "BFS caller hop depth (1..=3, default 2)."),
-            (
-                "max_nodes",
-                "Max impacted caller nodes across hops (1..=500, default 100).",
-            ),
-            ("prefix", PREFIX_ARG),
-            ("index", "Index name or pattern instead of `prefix`."),
-            ("lang", "Optional language filter: rust, python, typescript, ..."),
-            ("verbose", "false (default): compact text. true: structured JSON."),
+            ("symbol", "Target symbol identifier."),
+            ("depth", "Caller hop depth (default 2)."),
+            ("max_nodes", "Max impacted callers (default 100)."),
+            ("prefix", CORE_PREFIX_ARG),
+            ("index", CORE_INDEX_ARG),
+            ("lang", CORE_LANG_ARG),
+            ("verbose", CORE_VERBOSE_ARG),
+            ("max_tokens", CORE_MAX_TOKENS_ARG),
         ],
-        always_load: false,
     },
 ];
 
@@ -550,9 +529,6 @@ fn build_lean_tool(spec: &Value, lean: &Lean) -> Value {
     tool.insert("name".into(), json!(lean.name));
     tool.insert("description".into(), json!(lean.description));
     tool.insert("inputSchema".into(), Value::Object(schema));
-    if lean.always_load {
-        tool.insert("_meta".into(), json!({ "anthropic/alwaysLoad": true }));
-    }
     Value::Object(tool)
 }
 
@@ -580,18 +556,14 @@ pub fn lean_specs(full: &Value) -> Value {
 /// own descriptions, never an instruction every session loads.
 pub(crate) fn instructions(all: bool, hub: bool) -> String {
     let mut text = String::from(
-        "XERJ is a search index over code and documents on this machine. When you need to find \
-         where something is or how it works and do not know the exact string, call xerj_search \
-         (plain words) or xerj_def (a symbol name) before grep: one call returns path:line and \
-         the matching code for the 5 best files. For an exact string or a regex, grep is fine. \
-         Ranking is BM25 (words, not meaning), with a semantic leg only over indexes that \
-         embed with a trained model. xerj_status says what is indexed; \
-         `xerj autoindex <folder>` indexes a folder.",
+        "XERJ is a search index over code and documents on this machine. To find where something \
+         is or how it works when you do not know the exact string, call xerj_search (plain words) \
+         or xerj_def (a symbol name) before grep: one call returns the matching code by \
+         path:line. For an exact string, grep is fine. Ranking is BM25 (words, not meaning), with \
+         a semantic leg only over indexes that embed with a trained model.",
     );
     if hub {
-        text.push_str(
-            " For a question about a public library, xerj_hub_ask answers from its pinned source.",
-        );
+        text.push_str(" xerj_hub_ask answers about public libraries from their pinned source.");
     }
     if all {
         text.push_str(
@@ -603,12 +575,7 @@ pub(crate) fn instructions(all: bool, hub: bool) -> String {
              `rerank` sends document text to an external model: read that argument first.",
         );
     } else {
-        text.push_str(
-            " xerj_memory_store / xerj_memory_recall keep notes across sessions. This is the \
-             default tool set. Second-brain, vector, hybrid, batch, reference-corpus and source \
-             tools are listed when the server is started with `xerj mcp --tools all` (or \
-             XERJ_MCP_TOOLS=all).",
-        );
+        text.push_str(" More tools: `xerj mcp --tools all` (or XERJ_MCP_TOOLS=all).");
     }
     text
 }
@@ -707,55 +674,82 @@ mod tests {
     #[test]
     fn every_lean_argument_exists_in_the_full_schema() {
         let full = crate::tool_specs_with(true);
+        let lean = lean_specs(&full);
+        let core = core_specs(&full);
         let all_lean_names: Vec<&str> = LEAN
             .iter()
             .chain(CORE_EXTRA_LEAN.iter())
             .map(|l| l.name)
             .collect();
         let projected = selected_specs(&full, &all_lean_names);
-        for lean_row in LEAN.iter().chain(CORE_EXTRA_LEAN.iter()) {
-            let full_tool = full
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|t| t["name"] == lean_row.name)
-                .unwrap_or_else(|| panic!("{} is not in the full catalogue", lean_row.name));
-            let lean_tool = projected
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|t| t["name"] == lean_row.name)
-                .unwrap();
-            let listed = lean_tool["inputSchema"]["properties"].as_object().unwrap();
-            assert_eq!(
-                listed.len(),
-                lean_row.args.len(),
-                "{}: a lean argument is missing from the full schema",
-                lean_row.name
-            );
-            for (arg, prop) in listed {
-                let mut full_prop = full_tool["inputSchema"]["properties"][arg].clone();
-                let mut lean_prop = prop.clone();
-                full_prop.as_object_mut().unwrap().remove("description");
-                lean_prop.as_object_mut().unwrap().remove("description");
-                assert_eq!(lean_prop, full_prop, "{}.{arg}", lean_row.name);
-            }
-            assert_eq!(
-                lean_tool["inputSchema"].get("required"),
-                full_tool["inputSchema"].get("required"),
-                "{}",
-                lean_row.name
-            );
-            // Every required argument is one the lean spec lists.
-            if let Some(required) = lean_tool["inputSchema"]["required"].as_array() {
-                for r in required {
-                    assert!(
-                        listed.contains_key(r.as_str().unwrap()),
-                        "{}: required `{r}` is not listed",
-                        lean_row.name
-                    );
+        let check = |rows: &[Lean], specs: &Value| {
+            for lean_row in rows {
+                let full_tool = full
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|t| t["name"] == lean_row.name)
+                    .unwrap_or_else(|| panic!("{} is not in the full catalogue", lean_row.name));
+                let lean_tool = specs
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|t| t["name"] == lean_row.name)
+                    .unwrap_or_else(|| panic!("{} is not in the lean list", lean_row.name));
+                let listed = lean_tool["inputSchema"]["properties"].as_object().unwrap();
+                assert_eq!(
+                    listed.len(),
+                    lean_row.args.len(),
+                    "{}: a lean argument is missing from the full schema",
+                    lean_row.name
+                );
+                for (arg, prop) in listed {
+                    let mut full_prop = full_tool["inputSchema"]["properties"][arg].clone();
+                    let mut lean_prop = prop.clone();
+                    full_prop.as_object_mut().unwrap().remove("description");
+                    lean_prop.as_object_mut().unwrap().remove("description");
+                    assert_eq!(lean_prop, full_prop, "{}.{arg}", lean_row.name);
                 }
+                assert_eq!(
+                    lean_tool["inputSchema"].get("required"),
+                    full_tool["inputSchema"].get("required"),
+                    "{}",
+                    lean_row.name
+                );
+                // Every required argument is one the lean spec lists.
+                if let Some(required) = lean_tool["inputSchema"]["required"].as_array() {
+                    for r in required {
+                        assert!(
+                            listed.contains_key(r.as_str().unwrap()),
+                            "{}: required `{r}` is not listed",
+                            lean_row.name
+                        );
+                    }
+                }
+                let d = lean_tool["description"].as_str().unwrap();
+                assert!(d.len() <= 520, "{}: {} bytes", lean_row.name, d.len());
+                assert!(
+                    lean_tool.get("_meta").is_none(),
+                    "{}: lean spec must not set _meta",
+                    lean_row.name
+                );
             }
+        };
+        check(LEAN, &lean);
+        check(CORE_EXTRA_LEAN, &core);
+        check(LEAN, &projected);
+        check(CORE_EXTRA_LEAN, &projected);
+        for extra in CORE_EXTRA_LEAN {
+            assert!(
+                !DEFAULT_TOOLS.contains(&extra.name),
+                "{} must stay out of DEFAULT_TOOLS",
+                extra.name
+            );
+            assert!(
+                CORE_PROFILE_TOOLS.contains(&extra.name),
+                "{} must be in CORE_PROFILE_TOOLS",
+                extra.name
+            );
         }
     }
 
@@ -774,16 +768,11 @@ mod tests {
             d.contains("BM25 (words, not meaning)") && d.contains("only over indexes that embed"),
             "the ranking must not be oversold: {d}"
         );
-        for tool in ["xerj_search", "xerj_def"] {
-            let spec = lean
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|t| t["name"] == tool)
-                .unwrap();
-            assert_eq!(spec["_meta"]["anthropic/alwaysLoad"], true, "{tool}");
+        // A client that defers tool schemas may defer these too: the hooks
+        // and the shell commands `xerj init` sets up need none of them.
+        for tool in lean.as_array().unwrap() {
+            assert!(tool.get("_meta").is_none(), "{}", tool["name"]);
         }
-        assert!(lean.as_array().unwrap()[2].get("_meta").is_none());
     }
 
     #[test]
@@ -936,10 +925,7 @@ mod tests {
         let listed = names(&core);
         assert_eq!(listed, CORE_PROFILE_TOOLS, "{listed:?}");
         let core_bytes = serde_json::to_string(&core).unwrap().len();
-        assert!(
-            core_bytes <= 10_000,
-            "core tools/list is {core_bytes} bytes"
-        );
+        assert!(core_bytes <= 8_500, "core tools/list is {core_bytes} bytes");
         assert!(profile_rejection(&ToolSelection::Default, "xerj_status").is_none());
         assert!(profile_rejection(&ToolSelection::CoreProfile, "xerj_search").is_none());
         assert!(profile_rejection(&ToolSelection::CoreProfile, "xerj_references").is_none());

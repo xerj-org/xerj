@@ -140,6 +140,7 @@ mod passage_wire_tests {
             end_offset: 704,
             text: "quarterly evidence".to_string(),
             page: Some(17),
+            scores: Vec::new(),
         };
         let enriched = native_hit_value(&hit(Some(passage)));
         assert_eq!(enriched["_passage"]["ordinal"], 2);

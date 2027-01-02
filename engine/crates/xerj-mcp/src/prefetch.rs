@@ -2,19 +2,24 @@
 //! agent's first turn.
 //!
 //! It is what the Claude Code UserPromptSubmit hook runs before the first
-//! turn (`xerj init --hooks`, packaging/npm/xerj): the whole prompt is sent
-//! as one plain-string `xerj_search` (`call_tool_inner`, the tool path the
-//! MCP server runs, so there is one ranking, not two), and the text answer
+//! turn (`xerj init --hooks`, packaging/npm/xerj).
+//!
+//! The page is the evidence page ([`crate::page`]): the blocks of the ranked
+//! files that answer the prompt, numbered and read from disk, then the
+//! definitions of the names they use. When it cannot be made (the files are
+//! on another machine, the answer is records, `--index` names no indexed
+//! folder), the whole prompt is sent as one plain-string `xerj_search`
+//! (`call_tool_inner`, the tool path the MCP server runs) and its text answer
 //! is printed under a label that says where it came from.
 //!
-//! Two budgets: bytes (default 6000) and time (default 4000 ms, the budget
-//! the hooks pass). Under the time budget optional stages are cut rather
-//! than the whole answer ([`crate::budget`]): the semantic leg (the page is
-//! then BM25's), the hints a prefetch never prints. A ranked search that
-//! still misses the budget, fails or finds nothing gets the rg floor's
-//! literal page (lines read from the files on disk, `floor::reply`). With
-//! neither it prints nothing and exits 0: a prefetch never blocks a prompt.
-//! It never starts a node.
+//! Two budgets: bytes ([`PREFETCH_DEFAULT_BUDGET`]) and time (default 4000 ms,
+//! the budget the hooks pass). Under the time budget optional stages are cut
+//! rather than the whole answer ([`crate::budget`]): the semantic leg (the
+//! page is then the keyword search's), the hints a prefetch never prints. A
+//! search that still misses the budget, fails or finds nothing gets the rg
+//! floor's literal page (lines read from the files on disk, `floor::reply`).
+//! With neither it prints nothing and exits 0: a prefetch never blocks a
+//! prompt. It never starts a node.
 //!
 //! Ported in rc.106 from the rc106-candidate3 `search_cli.rs` onto the
 //! #3873 text answer: the compact-JSON rendering it printed there is not
@@ -33,8 +38,10 @@ xerj prefetch — the xerj_search answer for a prompt, sized for an agent's firs
 USAGE:
     xerj prefetch [OPTIONS] \"<prompt or question>\"     (or the text on stdin with `-`)
 
-Prints a short labelled answer (each file once: `─── path:line`, a passage
-from the index, then other files as locators) or nothing. It fails open:
+Prints one page or nothing: the blocks of the best files that answer the
+request, numbered and read from disk, the other functions of those files, and
+the definitions of names the shown code uses (ranked passages from the index
+when the files are not on this machine). It fails open:
 with neither a ranked nor a literal page (an unreachable node, no match
 anywhere) it prints nothing and exits 0. It never starts a node. Used by
 the Claude Code UserPromptSubmit hook (`xerj init --hooks`).
@@ -44,9 +51,10 @@ OPTIONS:
     --prefix <P>       index prefix (default \"ax\"); --index <I> for an index or pattern
     --auth <V>         Authorization header value (or $XERJ_AUTH / $XERJ_API_KEY)
     --api-key <K>      the same as --auth \"ApiKey <K>\"
-    -k, --size <N>     files with a passage (default 5); up to 5 more follow as locators
+    -k, --size <N>     files of the ranked-passages answer (default 5)
     --mode <M>         auto (default) | bm25 | hybrid  (as xerj_search's `mode`)
-    --budget <BYTES>   byte cap of the printed block (default 6000)
+    --budget <BYTES>   byte cap of the printed page (default 9700: Claude Code puts
+                       at most 10,000 characters of a hook's text in the context)
     --timeout-ms <MS>  time budget (default 4000, as the hooks pass it). Steps
                        that miss it are left out and the ranked page still
                        prints: the semantic leg (cut with a quarter of the
@@ -62,7 +70,7 @@ OPTIONS:
 ";
 
 /// Default byte budget of a prefetch block.
-pub const PREFETCH_DEFAULT_BUDGET: usize = 6000;
+pub const PREFETCH_DEFAULT_BUDGET: usize = xerj_autoindex::search_hints::PREFETCH_BYTES;
 /// Default time budget of a prefetch, in milliseconds: the budget both
 /// Claude Code hooks pass with `--timeout-ms` (packaging/npm/xerj/lib/hook.cjs
 /// and xerj-autoindex's search_hints), so a run without the flag measures
@@ -75,6 +83,9 @@ const PREFETCH_DEFAULT_FILES: u64 = 5;
 /// How long a prefetch whose ranked search missed its budget still waits
 /// for the literal page (started beside it; normally finished already).
 const LITERAL_GRACE_MS: u64 = 300;
+/// How long the evidence page is waited for before the literal leg, a walk
+/// of the whole folder, is started beside it.
+const LITERAL_AFTER_MS: u64 = 1200;
 /// Time cap for Stage-0 unindexed working-directory literal fallback.
 const STAGE0_DEADLINE_MS: u64 = 100;
 /// Time cap for Turn-1 brain links + long-file section enrichment.
@@ -89,7 +100,7 @@ const MAX_EXTRA_LINE_CHARS: usize = 160;
 /// Longest prompt text sent as the query, in characters.
 const MAX_QUERY_CHARS: usize = 1200;
 
-#[derive(Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 struct Options {
     query: String,
     url: Option<String>,
@@ -182,12 +193,12 @@ fn label(scope: &str, literal: bool) -> String {
         format!(
             "XERJ literal search for this request ({scope}; the ranked search did not answer in \
              time). The lines below were read from the files on disk just now, as 1-space verbatim \
-             lines under each `ok path:line` (LEANE wire), files holding the request's rarest words \
+             lines under each `ok path:line` (LeanT wire), files holding the request's rarest words \
              first. Verify with Read before citing."
         )
     } else {
         format!(
-            "XERJ index search for this request ({scope}). Each file once in LEANE wire (`in <dir>/` \
+            "XERJ index search for this request ({scope}). Each file once in LeanT wire (`in <dir>/` \
              + `ok path:line : kind` + 1-space verbatim passage from the index; `| on disk` = lines \
              read just now). Trailing `ok` lines with no passage are extra matched files. Verify \
              with Read before citing; open files only for what is missing."
@@ -209,7 +220,7 @@ fn tool_args(o: &Options, max_tokens: usize) -> Value {
     let mut args = json!({
         "query": o.query,
         "size": files(o),
-        "format": "leane_passage",
+        "format": "leant_passage",
         "max_tokens": max_tokens,
     });
     if let Some(p) = &o.prefix {
@@ -471,7 +482,7 @@ fn url_encode(s: &str) -> String {
     out
 }
 
-/// Locate the first hit block (`ok <loc>` in LEANE or legacy `─── <loc>`)
+/// Locate the first hit block (`ok <loc>` in LeanT or legacy `─── <loc>`)
 /// inside a text answer: returns `(header_line_idx, bare_path, block_end_line_idx)`
 /// where `block_end_line_idx` is the index of the first line after that file's passage.
 fn first_hit_span(lines: &[&str]) -> Option<(usize, String, usize)> {
@@ -520,13 +531,13 @@ fn first_hit_span(lines: &[&str]) -> Option<(usize, String, usize)> {
             break;
         }
     }
-    let (header_idx, path, is_leane) = found?;
+    let (header_idx, path, is_leant) = found?;
     if path.is_empty() {
         return None;
     }
     let mut end_idx = lines.len();
     for (i, line) in lines.iter().enumerate().skip(header_idx + 1) {
-        let ends = if is_leane {
+        let ends = if is_leant {
             !line.starts_with(' ')
         } else {
             line.starts_with("─── ")
@@ -991,15 +1002,10 @@ async fn run(args: &[String]) -> i32 {
         }
         return 0;
     }
-    let scope = scope_words(&o);
-    let head = label(&scope, false);
-    let Some(max_tokens) = answer_tokens(o.budget, &head) else {
-        return 0;
-    };
-    // The rg floor's literal leg, started once: the search's text answer
-    // fuses it (`floor::shared`), and it is the page printed when the
-    // ranked search misses the budget.
-    let literal = match (crate::floor::enabled(), prefix_of(&o)) {
+    // The rg floor's literal leg, started once and only when it may be needed:
+    // the search's text answer fuses it (`floor::shared`), and it is the page
+    // printed when the ranked search misses the budget.
+    let start_literal = || match (crate::floor::enabled(), prefix_of(&o)) {
         (true, Some(prefix)) => Some(crate::floor::spawn_shared(
             base_url.clone(),
             crate::api_key_from_header(ctx.auth.clone()),
@@ -1007,6 +1013,54 @@ async fn run(args: &[String]) -> i32 {
             o.query.clone(),
         )),
         _ => None,
+    };
+    let mut literal = None;
+    if let (Some(prefix), Ok(mode)) = (
+        prefix_of(&o),
+        crate::hybrid::opt_mode(&json!({"mode": o.mode})),
+    ) {
+        let ask = crate::page::Ask {
+            pattern: pattern_of(&o),
+            prefix,
+            query: o.query.clone(),
+            budget: o.budget,
+            mode,
+        };
+        let page = crate::budget::scope(policy(&o), crate::page::page(&ctx, &ask));
+        let page = if o.timeout_ms == 0 {
+            page.await
+        } else {
+            let mut page = Box::pin(page);
+            let soon = Duration::from_millis(LITERAL_AFTER_MS.min(o.timeout_ms));
+            match tokio::time::timeout(soon, &mut page).await {
+                Ok(page) => page,
+                Err(_) => {
+                    literal = start_literal();
+                    let end = started + Duration::from_millis(o.timeout_ms);
+                    tokio::time::timeout_at(end.into(), page)
+                        .await
+                        .ok()
+                        .flatten()
+                }
+            }
+        };
+        if let Some(page) = page {
+            println!("{}", clip(page.trim_end(), o.budget));
+            return 0;
+        }
+    }
+    // The ranked-passages answer, in the time that is left.
+    let literal = literal.or_else(start_literal);
+    let mut o = o.clone();
+    if o.timeout_ms > 0 {
+        let spent = started.elapsed().as_millis() as u64;
+        o.timeout_ms = o.timeout_ms.saturating_sub(spent).max(1);
+    }
+    let started = Instant::now();
+    let scope = scope_words(&o);
+    let head = label(&scope, false);
+    let Some(max_tokens) = answer_tokens(o.budget, &head) else {
+        return 0;
     };
     let msg = json!({"params": {"name": "xerj_search", "arguments": tool_args(&o, max_tokens)}});
     let search_span = crate::trace::span("tool-call");
@@ -1142,7 +1196,7 @@ mod tests {
         assert_eq!(
             tool_args(&o, 900),
             json!({"query": "how does flush", "prefix": "ax", "size": 3,
-                   "format": "leane_passage", "max_tokens": 900})
+                   "format": "leant_passage", "max_tokens": 900})
         );
     }
 
@@ -1177,9 +1231,11 @@ mod tests {
     fn the_labels_say_where_the_lines_come_from_and_ask_for_verification() {
         let ranked = label("index prefix ax", false);
         assert!(ranked.contains("index prefix ax"), "{ranked}");
+        assert!(ranked.contains("LeanT wire"), "{ranked}");
         assert!(ranked.contains("Verify with Read"), "{ranked}");
         let literal = label("index prefix ax", true);
         assert!(literal.starts_with("XERJ literal search"), "{literal}");
+        assert!(literal.contains("LeanT wire"), "{literal}");
         assert!(literal.contains("on disk"), "{literal}");
     }
 

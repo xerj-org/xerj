@@ -226,6 +226,9 @@ pub struct ConsoleState {
     /// side-stepped with a forged header. Populated from
     /// `server.trusted_proxies` by `xerj-server` at startup.
     pub trusted_proxies: Arc<TrustedProxies>,
+
+    /// Call-graph models behind the code view, built on first use.
+    pub code: Arc<crate::code::CodeCache>,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -269,6 +272,7 @@ impl ConsoleState {
             master_key: Arc::new(master_key),
             redeem_gate: Arc::new(tokio::sync::Mutex::new(())),
             trusted_proxies: Arc::new(TrustedProxies::none()),
+            code: Arc::default(),
         }
     }
 

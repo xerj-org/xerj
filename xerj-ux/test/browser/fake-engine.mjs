@@ -112,6 +112,9 @@ export async function startFakeEngine() {
     /** delay (ms) on the corpus home's catalog/index reads — a slow #/corpus
      *  render still in flight when the route changes (issue #1425) */
     slowCorpus: 0,
+    /** indexed code: `(what, URLSearchParams) → data` (fixtures/code.mjs), or
+     *  null for an engine that holds none */
+    code: null,
   };
 
   const server = createServer(async (req, res) => {
@@ -166,6 +169,9 @@ export async function startFakeEngine() {
       const p = path.slice('/_xerj-console/api/v1'.length);
       if (!state.operator) { send(401, { error: { code: 'unauthorized', message: 'no session' } }); return; }
       if (p === '/me') { send(200, { data: { user: { id: 'u1', email: 'op@example.com', display_name: 'Op', role: 'owner' } } }); return; }
+      if (state.code && p === '/code') { send(200, { data: { sources: state.code.sources } }); return; }
+      const cm = state.code && p.match(/^\/code\/([^/]+)\/(map|list|file|function|find)$/);
+      if (cm) { send(200, { data: state.code.answer(cm[2], url.searchParams) }); return; }
       const DS = '/data-sources/connections/built-in/indices';
       if (p === DS) { send(200, { data: { indices: [{ name: 'ax-inbox', docs: HOSTILE_HITS.length }, { name: 'autoindex-catalog', docs: 1 }], total: 2 } }); return; }
       const m = p.match(/^\/data-sources\/connections\/built-in\/indices\/([^/]+)\/(search|fields)$/);
@@ -223,7 +229,7 @@ export async function startFakeEngine() {
   const origin = `http://127.0.0.1:${port}`;
   return {
     origin, state, csp,
-    reset() { state.log.length = 0; state.fail = {}; state.openGraph = false; state.brains = ['inbox']; state.attachmentRecords = 0; state.searchTotal = 0; },
+    reset() { state.log.length = 0; state.fail = {}; state.openGraph = false; state.brains = ['inbox']; state.attachmentRecords = 0; state.searchTotal = 0; state.code = null; },
     /** requests that were NOT static SPA assets */
     apiLog() { return state.log.filter((r) => !(r.path.startsWith('/_xerj-console/') && !r.path.startsWith('/_xerj-console/api/')) && !r.path.startsWith('/__') && r.path !== '/favicon.ico'); },
     close: () => new Promise((r) => { server.closeAllConnections?.(); server.close(r); }),

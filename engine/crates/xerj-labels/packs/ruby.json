@@ -1,0 +1,30 @@
+{
+  "format": "xerj-label-pack/1",
+  "slug": "ruby",
+  "title": "Ruby",
+  "languages": ["ruby"],
+  "classes": {
+    "command-exec": {"label": "injection.command", "cwe": ["CWE-78"], "why": "Starts a program. A single string goes through the shell, where untrusted text runs as code."},
+    "code-eval": {"label": "injection.code", "cwe": ["CWE-95"], "why": "Turns text into code. Anything that reaches it can run."},
+    "unsafe-deserialize": {"label": "deserialization.unsafe", "cwe": ["CWE-502"], "why": "Rebuilds arbitrary objects. Crafted input can run code while it loads."},
+    "weak-hash": {"label": "crypto.weak-hash", "cwe": ["CWE-328"], "why": "Collisions are practical: not for signatures or passwords. A plain checksum is fine."}
+  },
+  "calls": [
+    {"name": "system", "class": "command-exec", "safe_alternative": "pass the program and each argument separately"},
+    {"name": "spawn", "class": "command-exec", "safe_alternative": "pass the program and each argument separately"},
+    {"name": "popen", "qualifier": ["IO"], "class": "command-exec", "safe_alternative": "pass the program and each argument separately"},
+    {"name": "popen3", "class": "command-exec", "safe_alternative": "pass the program and each argument separately"},
+    {"name": "popen2", "class": "command-exec", "safe_alternative": "pass the program and each argument separately"},
+    {"name": "popen2e", "class": "command-exec", "safe_alternative": "pass the program and each argument separately"},
+    {"name": "capture2", "class": "command-exec", "safe_alternative": "pass the program and each argument separately"},
+    {"name": "capture2e", "class": "command-exec", "safe_alternative": "pass the program and each argument separately"},
+    {"name": "capture3", "class": "command-exec", "safe_alternative": "pass the program and each argument separately"},
+    {"name": "eval", "class": "code-eval", "bare": true},
+    {"name": "load", "qualifier": ["Marshal"], "class": "unsafe-deserialize", "safe_alternative": "JSON.parse"},
+    {"name": "unsafe_load", "class": "unsafe-deserialize", "safe_alternative": "YAML.safe_load"},
+    {"name": "unsafe_load_file", "class": "unsafe-deserialize", "safe_alternative": "YAML.safe_load"},
+    {"name": "hexdigest", "qualifier": ["Digest::MD5", "Digest::SHA1"], "class": "weak-hash", "safe_alternative": "Digest::SHA256"},
+    {"name": "digest", "qualifier": ["Digest::MD5", "Digest::SHA1"], "class": "weak-hash", "safe_alternative": "Digest::SHA256"},
+    {"name": "base64digest", "qualifier": ["Digest::MD5", "Digest::SHA1"], "class": "weak-hash", "safe_alternative": "Digest::SHA256"}
+  ]
+}

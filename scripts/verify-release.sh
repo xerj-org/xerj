@@ -50,18 +50,22 @@
 #   scripts/verify-release.sh --keep           # keep the download dir
 #   scripts/verify-release.sh --no-smoke       # checksums + versions only
 #   scripts/verify-release.sh --verify-cosign  # also verify Sigstore Cosign bundles (#1794)
+#   scripts/verify-release.sh --verify-linux-baseline  # also verify Linux glibc<=2.35 & x86-64-v2 (#4078)
 #
 # Requires: gh (authenticated), curl, tar, sha256sum|shasum, unzip for the
-# Windows archives, dpkg-deb (or ar) for the .deb assets, and cosign when
-# --verify-cosign is passed.
+# Windows archives, dpkg-deb (or ar) for the .deb assets, cosign when
+# --verify-cosign is passed, and binutils (objdump) + qemu-x86_64 on an x86_64
+# Linux host when --verify-linux-baseline is passed.
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO="${XERJ_REPO:-xerj-org/xerj}"
 TAG=""
 KEEP=0
 DO_SMOKE=1
 VERIFY_COSIGN=0
+VERIFY_LINUX_BASELINE=0
 WORKDIR=""
 
 while [ $# -gt 0 ]; do
@@ -69,6 +73,7 @@ while [ $# -gt 0 ]; do
     --keep)          KEEP=1 ;;
     --no-smoke)      DO_SMOKE=0 ;;
     --verify-cosign) VERIFY_COSIGN=1 ;;
+    --verify-linux-baseline) VERIFY_LINUX_BASELINE=1 ;;
     --repo)          REPO="$2"; shift ;;
     -h|--help)       awk 'NR>1 && /^#/ {sub(/^# ?/, ""); print; next} NR>1 {exit}' "$0"; exit 0 ;;
     -*)              echo "unknown flag: $1" >&2; exit 2 ;;
@@ -197,6 +202,12 @@ command -v gh >/dev/null 2>&1 || { echo "gh is required" >&2; exit 2; }
 if [ "$VERIFY_COSIGN" = 1 ]; then
   command -v cosign >/dev/null 2>&1 || { echo "cosign is required for --verify-cosign" >&2; exit 2; }
 fi
+if [ "$VERIFY_LINUX_BASELINE" = 1 ]; then
+  [ "$(uname -s)" = "Linux" ] && [ "$(uname -m)" = "x86_64" ] \
+    || { echo "--verify-linux-baseline requires an x86_64 Linux host" >&2; exit 2; }
+  command -v objdump >/dev/null 2>&1 || { echo "objdump is required for --verify-linux-baseline" >&2; exit 2; }
+  command -v qemu-x86_64 >/dev/null 2>&1 || { echo "qemu-x86_64 is required for --verify-linux-baseline" >&2; exit 2; }
+fi
 
 # ── resolve the tag ──────────────────────────────────────────────────────────
 if [ -z "$TAG" ]; then
@@ -213,6 +224,9 @@ step "1. download every published asset"
 gh release download "$TAG" --repo "$REPO" --dir "$WORKDIR" --clobber >/dev/null
 ARCHIVES=$(find . -maxdepth 1 -type f \( -name '*.tar.gz' -o -name '*.zip' -o -name '*.deb' \) | sed 's|^\./||' | sort)
 [ -n "$ARCHIVES" ] || { fail "no .tar.gz, .zip or .deb assets on $TAG"; exit 1; }
+# The model bundle is weights, not a program: its checksum is verified, but it
+# has no binary, LICENSE or version banner to look for.
+PROGRAMS=$(printf '%s\n' "$ARCHIVES" | grep -v '^xerj-model-bundle-' || true)
 printf '  %s%s archives%s\n' "$DIM" "$(printf '%s\n' "$ARCHIVES" | wc -l | tr -d ' ')" "$RST"
 
 step "2. every target we ship is present"
@@ -289,7 +303,7 @@ $ARCHIVES"
 fi
 
 step "4. archive contents"
-for a in $ARCHIVES; do
+for a in $PROGRAMS; do
   d="unpack/${a%.tar.gz}"; d="${d%.zip}"; d="${d%.deb}"
   mkdir -p "$d"
   # An archive that matched its published checksum and still will not extract is
@@ -352,7 +366,7 @@ done
 step "5. version string matches the tag, on every target"
 # The rc.10 check. A binary whose banner disagrees with its own filename is the
 # defect; a binary carrying two different versions is a stale-artifact defect.
-for a in $ARCHIVES; do
+for a in $PROGRAMS; do
   d="unpack/${a%.tar.gz}"; d="${d%.zip}"; d="${d%.deb}"
   target=$(printf '%s' "$a" | sed "s/^xerj-$EXPECTED-//; s/\.tar\.gz$//; s/\.zip$//; s/\.deb$//")
   bin=$(find "$d" -type f \( -name xerj -o -name xerj.exe \) 2>/dev/null | head -1 || true)
@@ -382,6 +396,39 @@ for a in $ARCHIVES; do
     fail "$target — tag says $EXPECTED, binary says: $found"
   fi
 done
+
+if [ "$VERIFY_LINUX_BASELINE" = 1 ]; then
+  step "5b. Linux glibc<=2.35 and x86-64-v2 ISA baselines (#3689, #4078)"
+  for gnu_target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu; do
+    gnu_bin="unpack/xerj-${EXPECTED}-${gnu_target}/xerj-${EXPECTED}-${gnu_target}/xerj"
+    if [ ! -f "$gnu_bin" ]; then
+      gnu_bin=$(find "unpack/xerj-${EXPECTED}-${gnu_target}" -type f -name xerj 2>/dev/null | head -1 || true)
+    fi
+    if [ -z "$gnu_bin" ] || [ ! -f "$gnu_bin" ]; then
+      fail "${gnu_target} — unpacked binary not found for glibc baseline check"
+    elif out=$(bash "$SCRIPT_DIR/glibc-baseline.sh" --max 2.35 "$gnu_bin" 2>&1); then
+      pass "${gnu_target}  ${out#glibc-baseline.sh: }"
+    else
+      fail "${gnu_target} — ${out#glibc-baseline.sh: }"
+    fi
+  done
+  for x64_target in x86_64-unknown-linux-gnu x86_64-unknown-linux-musl; do
+    x64_bin="unpack/xerj-${EXPECTED}-${x64_target}/xerj-${EXPECTED}-${x64_target}/xerj"
+    if [ ! -f "$x64_bin" ]; then
+      x64_bin=$(find "unpack/xerj-${EXPECTED}-${x64_target}" -type f -name xerj 2>/dev/null | head -1 || true)
+    fi
+    if [ -z "$x64_bin" ] || [ ! -f "$x64_bin" ]; then
+      fail "${x64_target} — unpacked binary not found for x86-64-v2 baseline check"
+    else
+      chmod +x "$x64_bin"
+      if out=$(bash "$SCRIPT_DIR/x86_64-baseline.sh" "$x64_bin" 2>&1); then
+        pass "${x64_target}  $(printf '%s\n' "$out" | tail -n 1 | sed 's/^x86_64-baseline\.sh: //')"
+      else
+        fail "${x64_target} — $(printf '%s\n' "$out" | tail -n 1 | sed 's/^x86_64-baseline\.sh: //')"
+      fi
+    fi
+  done
+fi
 
 # ── 6. run the one we can actually run ───────────────────────────────────────
 HOST_OS=$(uname -s); HOST_ARCH=$(uname -m); HOST_ARCH_RAW="$HOST_ARCH"
@@ -509,6 +556,9 @@ if [ "$FAILURES" -eq 0 ] && [ "$SKIPPED_TARGETS" -eq 0 ] && [ "$SKIPPED_SMOKE" -
   cosign_note=""
   if [ "$VERIFY_COSIGN" = 1 ]; then
     cosign_note=" + Sigstore Cosign signatures"
+  fi
+  if [ "$VERIFY_LINUX_BASELINE" = 1 ]; then
+    cosign_note="${cosign_note} + Linux glibc<=2.35/x86-64-v2 baselines"
   fi
   if [ "$SMOKED" = 1 ]; then
     scope="checksums${cosign_note} and versions verified on $TOTAL_TARGETS/$TOTAL_TARGETS targets, plus a live search"

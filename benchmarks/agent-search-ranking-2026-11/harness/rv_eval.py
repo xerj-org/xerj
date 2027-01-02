@@ -81,7 +81,7 @@ p.stdin.flush()
 def batch(queries, size=3):
     t0 = time.perf_counter()
     res = rpc("tools/call", {"name": "xerj_batch_search",
-                             "arguments": {"index": INDEX, "size": size, "queries": queries}})
+                             "arguments": {"index": INDEX, "size": size, "queries": queries, "format": "json"}})
     ms = (time.perf_counter() - t0) * 1000
     text = res["content"][0]["text"]
     try:

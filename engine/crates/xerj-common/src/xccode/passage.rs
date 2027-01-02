@@ -696,6 +696,22 @@ fn passage_text_and_origin(hit: &Value) -> Option<(String, u64)> {
     code_anchored_at_line(src, line)
 }
 
+/// The stored text `match_line` was found in, for a hit the engine selected
+/// no passage for.
+pub fn matched_text(hit: &Value) -> Option<String> {
+    hit.get("match_line").and_then(Value::as_u64)?;
+    passage_text_and_origin(hit).map(|(text, _)| text)
+}
+
+/// The line of `shown` (0-based) that the hit's `match_line` names, when
+/// `shown` is the text that line was found in.
+pub fn matched_line_in(hit: &Value, shown: &str) -> Option<usize> {
+    let line = hit.get("match_line").and_then(Value::as_u64)?;
+    let (text, origin) = passage_text_and_origin(hit)?;
+    let at = usize::try_from(line.checked_sub(origin)?).ok()?;
+    (text == shown && at < shown.lines().count()).then_some(at)
+}
+
 fn code_anchored_at_line(src: Option<&Value>, line: Option<u64>) -> Option<(String, u64)> {
     let line = line?;
     let text = source_text(src, &["code"])?;

@@ -112,7 +112,7 @@ test('UserPromptSubmit injects `xerj prefetch --memory NS` for the prompt', asyn
   const r = await runHook(['--mode', 'memory', '--url', node.url, '--xerj-cmd', bin], ev, env);
   assert.match(r.json.hookSpecificOutput.additionalContext, /^XERJ memory \(namespace "x"\)/);
   const argv = fs.readFileSync(path.join(path.dirname(bin), 'prefetch.args'), 'utf8').trim();
-  assert.equal(argv, `--memory ${nsFor(path.join(root, 'notes'))} --url ${node.url} --budget 6000 --timeout-ms 4000 -- ` +
+  assert.equal(argv, `--memory ${nsFor(path.join(root, 'notes'))} --url ${node.url} --budget 9700 --timeout-ms 4000 -- ` +
     'Answer from what was saved. QUESTIONS: 1. What was the root cause?');
   // No memory dir yet: nothing was ever captured, nothing is run.
   const bare = tmpdir('bare');

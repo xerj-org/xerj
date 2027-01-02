@@ -41,9 +41,9 @@ pub(crate) const MAX_PASSAGE_CHARS: usize = 20_000;
 /// What a code tool returns.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Format {
-    /// LEANE wire with 1-space verbatim passages (default).
+    /// LeanT wire with 1-space verbatim passages (default; https://leant.org/spec).
     LeanePassage,
-    /// LEANE locator lines only (`ok <path:line> : <kind>`).
+    /// LeanT locator lines only (`ok <path:line> : <kind>`).
     Leane,
     /// Legacy `─── path:line [kind]` and a short passage per file.
     Compact,
@@ -73,6 +73,8 @@ impl Format {
 
 /// The `format` values, for schemas and refusals.
 pub(crate) const FORMATS: &[&str] = &[
+    "leant_passage",
+    "leant",
     "leane_passage",
     "leane",
     "compact",
@@ -88,8 +90,9 @@ pub(crate) fn opt_format(args: &Value, default: Format) -> Result<Format, String
     match args.get("format") {
         None | Some(Value::Null) => Ok(default),
         Some(Value::String(s)) => match s.trim().to_ascii_lowercase().as_str() {
-            "leane_passage" | "leane-passage" | "leane+p" => Ok(Format::LeanePassage),
-            "leane" => Ok(Format::Leane),
+            "leant_passage" | "leant-passage" | "leant+p" | "leane_passage" | "leane-passage"
+            | "leane+p" => Ok(Format::LeanePassage),
+            "leant" | "leane" => Ok(Format::Leane),
             "compact" | "text" => Ok(Format::Compact),
             "meatl" => Ok(Format::Meatl),
             "meatl_passage" | "meatl-passage" | "meatl+p" => Ok(Format::MeatlPassage),
@@ -104,6 +107,32 @@ pub(crate) fn opt_format(args: &Value, default: Format) -> Result<Format, String
             FORMATS.join(", ")
         )),
     }
+}
+
+/// `format` of the tools whose answer is LeanT text or the JSON result
+/// (`xerj_references`, `xerj_batch_search`): `Some(true)` is JSON, `None` is
+/// not given.
+pub(crate) fn opt_json_format(args: &Value) -> Result<Option<bool>, String> {
+    match args.get("format") {
+        None | Some(Value::Null) => Ok(None),
+        Some(Value::String(s)) if s.trim().eq_ignore_ascii_case("json") => Ok(Some(true)),
+        Some(Value::String(s))
+            if s.trim().eq_ignore_ascii_case("leant") || s.trim().eq_ignore_ascii_case("leane") =>
+        {
+            Ok(Some(false))
+        }
+        Some(other) => Err(format!(
+            "`format` must be \"leant\" or \"json\"; got {other}"
+        )),
+    }
+}
+
+/// Schema of [`opt_json_format`].
+pub(crate) fn json_format_schema() -> Value {
+    serde_json::json!({
+        "type": "string", "enum": ["leant", "json"], "default": "leant",
+        "description": "leant (default): compact LeanT text (https://leant.org/spec), `ok path:line` then the lines. json: the full result object."
+    })
 }
 
 /// Read the optional `full` argument: characters of each passage.
@@ -1109,6 +1138,38 @@ mod tests {
         assert_eq!(opt_format(&json!({}), Format::Compact), Ok(Format::Compact));
         assert_eq!(opt_format(&json!({}), Format::Json), Ok(Format::Json));
         assert_eq!(
+            opt_format(&json!({"format": "leant_passage"}), Format::Compact),
+            Ok(Format::LeanePassage)
+        );
+        assert_eq!(
+            opt_format(&json!({"format": "leant-passage"}), Format::Compact),
+            Ok(Format::LeanePassage)
+        );
+        assert_eq!(
+            opt_format(&json!({"format": "leant+p"}), Format::Compact),
+            Ok(Format::LeanePassage)
+        );
+        assert_eq!(
+            opt_format(&json!({"format": "leant"}), Format::Compact),
+            Ok(Format::Leane)
+        );
+        assert_eq!(
+            opt_format(&json!({"format": "leane_passage"}), Format::Compact),
+            Ok(Format::LeanePassage)
+        );
+        assert_eq!(
+            opt_format(&json!({"format": "leane-passage"}), Format::Compact),
+            Ok(Format::LeanePassage)
+        );
+        assert_eq!(
+            opt_format(&json!({"format": "leane+p"}), Format::Compact),
+            Ok(Format::LeanePassage)
+        );
+        assert_eq!(
+            opt_format(&json!({"format": "leane"}), Format::Compact),
+            Ok(Format::Leane)
+        );
+        assert_eq!(
             opt_format(&json!({"format": "JSON"}), Format::Compact),
             Ok(Format::Json)
         );
@@ -1117,8 +1178,31 @@ mod tests {
             Ok(Format::MeatlPassage)
         );
         let err = opt_format(&json!({"format": "yaml"}), Format::Compact).unwrap_err();
-        assert!(err.contains("compact, meatl, meatl_passage, json"), "{err}");
+        assert!(
+            err.contains(
+                "leant_passage, leant, leane_passage, leane, compact, meatl, meatl_passage, json"
+            ),
+            "{err}"
+        );
         assert!(opt_format(&json!({"format": 1}), Format::Compact).is_err());
+
+        assert_eq!(opt_json_format(&json!({})), Ok(None));
+        assert_eq!(
+            opt_json_format(&json!({"format": "leant"})),
+            Ok(Some(false))
+        );
+        assert_eq!(
+            opt_json_format(&json!({"format": "LEANT"})),
+            Ok(Some(false))
+        );
+        assert_eq!(
+            opt_json_format(&json!({"format": "leane"})),
+            Ok(Some(false))
+        );
+        assert_eq!(opt_json_format(&json!({"format": "json"})), Ok(Some(true)));
+        let json_err = opt_json_format(&json!({"format": "yaml"})).unwrap_err();
+        assert!(json_err.contains("\"leant\" or \"json\""), "{json_err}");
+
         assert_eq!(opt_full(&json!({})), Ok(None));
         assert_eq!(opt_full(&json!({"full": 1200})), Ok(Some(1200)));
         assert!(opt_full(&json!({"full": "wide"})).is_err());
@@ -1395,7 +1479,7 @@ mod tests {
             "{passages}"
         );
 
-        // Stale index + miss lines conform to LEANE wire grammar.
+        // Stale index + miss lines conform to LeanT wire grammar.
         let miss = response(vec![]);
         let miss_out = render(&miss, &request(Format::LeanePassage));
         assert!(

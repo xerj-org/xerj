@@ -65,6 +65,11 @@ fn text(bytes: &[u8]) -> String {
     String::from_utf8_lossy(bytes).into_owned()
 }
 
+/// The first line of a hit: `ok travel.md:3`, or `weak …` below the threshold.
+fn is_hit(line: &str) -> bool {
+    line.starts_with("ok ") || line.starts_with("weak ") || line.starts_with("───")
+}
+
 #[test]
 fn ask_a_folder_boots_indexes_and_answers_then_reuses_the_index() {
     let root = tempfile::tempdir().unwrap();
@@ -97,7 +102,7 @@ fn ask_a_folder_boots_indexes_and_answers_then_reuses_the_index() {
     assert!(first.status.success(), "stdout:\n{out}\nstderr:\n{err}");
     assert!(err.contains("booted a xerj node"), "{err}");
     assert!(err.contains("time to first answer"), "{err}");
-    let top = out.lines().find(|l| l.starts_with("───")).unwrap_or("");
+    let top = out.lines().find(|l| is_hit(l)).unwrap_or("");
     assert!(
         top.contains("travel.md"),
         "top hit is not travel.md:\n{out}"
@@ -119,7 +124,7 @@ fn ask_a_folder_boots_indexes_and_answers_then_reuses_the_index() {
     let (out, err) = (text(&second.stdout), text(&second.stderr));
     assert!(second.status.success(), "stdout:\n{out}\nstderr:\n{err}");
     assert!(!err.contains("booted a xerj node"), "{err}");
-    let top = out.lines().find(|l| l.starts_with("───")).unwrap_or("");
+    let top = out.lines().find(|l| is_hit(l)).unwrap_or("");
     assert!(
         top.contains("garden.md"),
         "top hit is not garden.md:\n{out}"
@@ -150,7 +155,7 @@ fn ask_a_folder_boots_indexes_and_answers_then_reuses_the_index() {
     let local = bare(&["when does the night train to Lisbon leave"]);
     let (out, err) = (text(&local.stdout), text(&local.stderr));
     assert!(local.status.success(), "stdout:\n{out}\nstderr:\n{err}");
-    let top = out.lines().find(|l| l.starts_with("───")).unwrap_or("");
+    let top = out.lines().find(|l| is_hit(l)).unwrap_or("");
     assert!(
         top.contains("travel.md"),
         "top hit is not travel.md:\n{out}"
@@ -194,7 +199,7 @@ fn ask_a_folder_boots_indexes_and_answers_then_reuses_the_index() {
     assert!(third.status.success(), "stdout:\n{out}\nstderr:\n{err}");
     assert!(err.contains("newer than the index"), "{err}");
     assert!(err.contains("xerj-done"), "{err}");
-    let top = out.lines().find(|l| l.starts_with("───")).unwrap_or("");
+    let top = out.lines().find(|l| is_hit(l)).unwrap_or("");
     assert!(top.contains("bees.md"), "top hit is not bees.md:\n{out}");
     let fourth = ask_bees();
     let (out, err) = (text(&fourth.stdout), text(&fourth.stderr));
@@ -225,7 +230,7 @@ fn ask_a_folder_help_and_missing_question() {
 
     let help = run_ask(&[&folder, "--help"], &home);
     assert!(help.status.success());
-    assert!(text(&help.stdout).contains("usage: xerj ask <folder>"));
+    assert!(text(&help.stdout).contains("usage: xerj ask <source>"));
 
     let missing = run_ask(&[&folder], &home);
     assert_eq!(missing.status.code(), Some(2));

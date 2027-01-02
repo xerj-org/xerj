@@ -26,8 +26,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping, Sequence
 
-__version__ = "1.0.0rc107"
-RELEASE_VERSION = "1.0.0-rc.107"
+__version__ = "1.0.0rc108"
+RELEASE_VERSION = "1.0.0-rc.108"
 DEFAULT_REPO = "xerj-org/xerj"
 DEFAULT_BASE_URL = f"https://github.com/{DEFAULT_REPO}/releases/download"
 

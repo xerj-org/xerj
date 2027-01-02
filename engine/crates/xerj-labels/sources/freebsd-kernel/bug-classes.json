@@ -1,0 +1,509 @@
+{
+ "version": 1,
+ "about": "Keyword rules that assign one bug_class to a FreeBSD security advisory. Score = rule weight x field weight, a rule counts once per field; guard_rules add weak evidence from what the fix itself added. Highest score wins; ties go to the earlier class in tie_break. Patterns are Python re, case-insensitive, matched on whitespace-collapsed text. The result is a heuristic label, not a confirmed root cause. \"overrides\" holds advisories a reviewer read and corrected; they take precedence over the rules.",
+ "field_weight": {
+  "title": 2.0,
+  "problem": 1.5,
+  "impact": 0.4
+ },
+ "classes": [
+  "use-after-free",
+  "double-free",
+  "race",
+  "refcount",
+  "overflow-heap",
+  "overflow-stack",
+  "oob-read",
+  "integer-overflow",
+  "info-leak-uninit",
+  "missing-priv-check",
+  "missing-validation",
+  "null-deref",
+  "dos-loop",
+  "logic",
+  "crypto",
+  "other"
+ ],
+ "tie_break": [
+  "double-free",
+  "use-after-free",
+  "overflow-stack",
+  "overflow-heap",
+  "integer-overflow",
+  "oob-read",
+  "null-deref",
+  "info-leak-uninit",
+  "refcount",
+  "race",
+  "dos-loop",
+  "missing-priv-check",
+  "crypto",
+  "missing-validation",
+  "logic",
+  "other"
+ ],
+ "minimum_score": 3.5,
+ "rules": [
+  {
+   "class": "double-free",
+   "weight": 10,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "\\bdouble[- ]free|\\bfreed? (?:the same [\\w ]+ )?twice|already (?:been )?free\\b|free\\w* (?:it |the [\\w ]+ )?a second time"
+  },
+  {
+   "class": "use-after-free",
+   "weight": 10,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "\\b(?:use|write|read)[- ]after[- ](?:free|scope)|\\bafter (?:it|they) (?:has|have|had|was|were) (?:already )?(?:been )?freed"
+  },
+  {
+   "class": "use-after-free",
+   "weight": 10,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "after the (?:function|call|thread) (?:returns|has returned|exits)"
+  },
+  {
+   "class": "use-after-free",
+   "weight": 8,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "dangling (?:pointer|reference)|stale (?:pointer|reference)|(?:previously|already|recently)[- ]freed|freed (?:memory|object|structure|buffer|page|mbuf|socket)|reference to (?:a |an |the )?freed|(?:access|use|uses|using|accessed|referenc\\w+|dereferenc\\w+)[^.]{0,60}\\bfreed\\b|continue\\w* to (?:use|reference)|still (?:be )?(?:in use|referenc\\w+)"
+  },
+  {
+   "class": "use-after-free",
+   "weight": 5,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "\\bfreed (?:while|before|prematurely|too early)|premature(?:ly)? (?:free|releas)\\w*|outliv\\w+|may be freed|allow \\w+ \\w+ (?:state )?to be freed|not (?:hold|held|holding) [\\w ]*reference"
+  },
+  {
+   "class": "race",
+   "weight": 12,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "\\brace[- ]condition|\\braces?\\b(?! track)|\\bTOCTOU\\b|time[- ]of[- ]check"
+  },
+  {
+   "class": "race",
+   "weight": 5,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "concurrent(?:ly)?|(?:without|not|fail\\w* to|missing|insufficient|improper|incorrect) (?:\\w+ ){0,4}(?:lock(?:ed|ing|s)?|serializ\\w+|synchroni[sz]\\w+)\\b|in parallel|simultaneous(?:ly)?|between the (?:time|check)"
+  },
+  {
+   "class": "refcount",
+   "weight": 12,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "\\bref(?:erence)?[- ]?count(?:er|ing|s)?\\b|reference leak|leak(?:s|ed|ing)? (?:a |an |the )?(?:\\w+ )?references?\\b|references? (?:is|are|was|were) (?:not |never )(?:released|dropped)|(?:extra|missing) reference"
+  },
+  {
+   "class": "integer-overflow",
+   "weight": 9,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "\\binteger (?:over|under)flow|\\b(?:signed|unsigned)(?:ness)? (?:\\w+ ){0,2}(?:error|bug|overflow|conver\\w+|comparison|issue)|\\bsignedness|arithmetic (?:over|under)flow|\\binteger (?:truncat\\w+|wrap\\w*)|\\bwrap(?:s|ped)? around|counter overflow|truncated to (?:a )?\\d+[- ]bit"
+  },
+  {
+   "class": "integer-overflow",
+   "weight": 4,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "\\bnegative (?:value|length|number|size|offset|argument|index)|\\b(?:under|over)flow of (?:a|the) (?:size|length|count)|\\bunderflow"
+  },
+  {
+   "class": "overflow-stack",
+   "weight": 11,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "\\bstack[- ](?:based[- ])?(?:buffer[- ])?(?:over(?:flow|run)|corruption|smash\\w*)|overflow\\w* (?:of )?(?:a|the|an) (?:\\w+[- ]){0,3}stack|stack[- ]allocated (?:\\w+ )?buffer|buffer (?:allocated )?on the (?:kernel )?stack|(?:over(?:flow|write|run)|past the end|beyond)[^.]{0,80}\\b(?:kernel |thread )?stack\\b|fixed[- ](?:size|length)d? (?:\\w+ )?(?:stack|buffer on the stack)"
+  },
+  {
+   "class": "overflow-heap",
+   "weight": 11,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "\\bheap[- ](?:based[- ])?(?:buffer[- ])?(?:over(?:flow|run)|corruption|out[- ]of[- ]bounds)|(?:over(?:flow|write|run)|past the end|beyond)[^.]{0,80}\\bheap\\b|heap[^.]{0,40}overflow"
+  },
+  {
+   "class": "overflow-heap",
+   "weight": 7,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "\\bout[- ]of[- ]bounds (?:\\w+ )?(?:memory )?writes?|\\bOOB write|writ(?:e|es|ing|ten) (?:\\w+ ){0,5}(?:past|beyond|outside)(?: the)? (?:\\w+ ){0,3}(?:end|bounds?|allocat\\w+|buffer|array)|buffer over(?:flow|run)s?|overflow\\w* (?:of )?(?:a|the|an)? ?(?:\\w+[- ]){0,3}(?:buffer|array)|kernel memory corruption|corrupt\\w* (?:\\w+ ){0,2}memory|overwrit\\w+ (?:\\w+ ){0,3}(?:kernel )?memory"
+  },
+  {
+   "class": "oob-read",
+   "weight": 10,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "\\bout[- ]of[- ]bounds? (?:\\w+ )?(?:memory )?reads?|\\bOOB read|\\bover-?reads?\\b|read(?:s|ing)? (?:\\w+ ){0,5}(?:past|beyond|outside)(?: the)? (?:\\w+ ){0,3}(?:end|bounds?|allocat\\w+|buffer|array|mbuf|packet)"
+  },
+  {
+   "class": "oob-read",
+   "weight": 10,
+   "fields": [
+    "problem"
+   ],
+   "pattern": "(?:length|offset|size|index|count)\\b[^.]{0,40}\\b(?:larger than|greater than|negative|beyond|exceed\\w*)|additional (?:kernel )?memory|more (?:data|bytes|memory) than"
+  },
+  {
+   "class": "oob-read",
+   "weight": 5,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "\\bout[- ]of[- ]bounds(?! (?:\\w+ )?(?:memory )?writes?)|read arbitrary (?:kernel )?memory|array index|beyond the (?:end|bounds)"
+  },
+  {
+   "class": "info-leak-uninit",
+   "weight": 10,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "\\buninitiali[sz]ed|not (?:\\w+ ){0,3}initiali[sz](?:ed|ing|e)|(?:fail\\w*|neglect\\w*) to (?:\\w+ )?(?:initiali[sz]e|zero|clear(?! (?:\\S+ ){0,3}(?:bits?|flags?)\\b))|(?:not|never|without) (?:\\w+ ){0,3}(?:zero(?:ed|ing)|cleared|clearing|zero-?fill\\w*)"
+  },
+  {
+   "class": "info-leak-uninit",
+   "weight": 5,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "(?:kernel|stack|heap) (?:\\w+ )?(?:memory|data|information|stack|heap) (?:\\w+ )?(?:disclos\\w+|leak\\w*|contents)|(?:disclos\\w+|leak\\w*|reveal\\w*|expos\\w+) (?:\\w+ ){0,5}(?:kernel|stack|heap)(?: \\w+)? ?(?:memory|data|stack|heap|bytes)?|(?:information|memory|data) (?:disclosure|leak\\w*)|leak(?:s|age)? of (?:\\w+ )?(?:information|data|memory)|stale data|padding (?:bytes|field|data)|bytes of (?:kernel|stack|heap)"
+  },
+  {
+   "class": "missing-priv-check",
+   "weight": 12,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "(?:privileges?|permissions?|credentials?|access|authorization|capabilit(?:y|ies)|ownership|superuser|securelevel|jail\\w*) (?:\\w+ ){0,3}(?:checks?|checking|validation|verification|restrictions?)\\b|(?:not|fail\\w*|without|insufficient\\w*|incorrect\\w*|improper\\w*|missing|lack\\w*|does not|did not) (?:\\w+ ){0,5}(?:check\\w*|verif\\w+|enforc\\w+|validat\\w+|restrict\\w*|limit\\w*)(?: \\w+){0,6} (?:privileges?|permissions?|credentials?|access|authoriz\\w+|capabilit\\w+|superuser|root)\\b"
+  },
+  {
+   "class": "missing-priv-check",
+   "weight": 6,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "\\bbypass\\w*(?! \\w*cache)|\\bescap(?:e|es|ing) (?:\\w+ ){0,3}(?:jail|chroot|sandbox|capsicum|capability mode)|jail(?:ed)? (?:escape|breakout|process\\w* (?:can|may|could))|break out of (?:\\w+ ){0,3}(?:jail|chroot)|(?:unprivileged|jailed|non-root|any) (?:\\w+ ){0,3}(?:can|could|may|to) (?:\\w+ ){0,4}(?:modify|change|alter|set|access|send|mount|delete|remove|kill|signal|attach|trace|debug|control|configure)|\\bsetugid|set-?user-?id|privileged operation"
+  },
+  {
+   "class": "null-deref",
+   "weight": 12,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "function pointers? (?:\\w+ ){0,6}not (?:\\w+ )?initiali[sz]ed|uninitiali[sz]ed function pointer"
+  },
+  {
+   "class": "null-deref",
+   "weight": 11,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "\\bNULL[- ](?:pointer )?(?:de-?)?referenc\\w+|\\bNULL pointer|dereferenc\\w+ (?:of )?(?:a |the )?NULL"
+  },
+  {
+   "class": "dos-loop",
+   "weight": 10,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "\\binfinite (?:loop|recursion)|\\bendless(?:ly)? loop|\\bunbounded (?:\\w+ ){0,2}(?:loop|recursion|growth|queue|memory|list|allocation|consumption)|loop(?:s|ing)? (?:forever|indefinitely|infinitely|endlessly)|(?:quadratic|algorithmic) complexity|(?:infinite|unlimited|uncontrolled|deep) recurs\\w+|recursion (?:depth|limit)|recursively"
+  },
+  {
+   "class": "dos-loop",
+   "weight": 7,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "(?:resource|memory|mbuf|CPU|stack|file descriptor|swap|connection\\w*) (?:\\w+ )?(?:exhaustion|starvation|consumption|leak\\w*)|exhaust\\w*|consum(?:e|es|ing) (?:\\w+ ){0,5}(?:CPU|memory|resources?|cycles|time)|\\bno (?:\\w+ )?(?:limit|upper bound)|(?:not|without) (?:\\w+ )?limit\\w* (?:on |to )?the (?:number|size|amount|rate|length|total)|unbound(?:ed)?\\b|never (?:be )?(?:deallocated|freed|released)|\\bmemory leak"
+  },
+  {
+   "class": "crypto",
+   "weight": 10,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "\\bpredictab\\w+|\\bentropy|random number|\\bpseudo-?random|side[- ]channel|speculative|\\bspectre|\\bmeltdown|\\bmicroarchitect\\w+|\\btiming attack|\\bweak (?:key|random\\w*|hash)|\\bsignature verif\\w+|\\breplay (?:attack|window|protection)|anti-?replay|hyper-?threading|covert channel"
+  },
+  {
+   "class": "crypto",
+   "weight": 14,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "encryption bypass|bypass\\w* (?:\\S+ )?encryption"
+  },
+  {
+   "class": "crypto",
+   "weight": 5,
+   "fields": [
+    "title",
+    "problem"
+   ],
+   "pattern": "\\bcryptograph\\w+|\\bcipher\\w*|\\bcertificates?\\b|\\bplaintext|\\b(?:en|de)crypt\\w*"
+  },
+  {
+   "class": "logic",
+   "weight": 9,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "(?:packet|firewall|filter|rule)\\w* (?:\\w+ ){0,2}bypass|bypass\\w* (?:\\w+ ){0,4}(?:packet|firewall|filter|rule)\\w*|(?:packets?|traffic) (?:\\w+ ){0,4}(?:incorrectly|wrongly|unexpectedly) (?:\\w+ )?(?:match|pass|allow)\\w*"
+  },
+  {
+   "class": "race",
+   "weight": 6,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "\\bdeadlock\\w*|\\block order|\\bunlock\\w*"
+  },
+  {
+   "class": "missing-priv-check",
+   "weight": 5,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "\\bunauthori[sz]ed|insecure (?:default )?permissions?|world[- ](?:readable|writ\\w+)|(?:incorrect|wrong|insecure|improper) (?:\\w+ )?permissions?|(?:drop|revok|relinquish)\\w* (?:\\w+ ){0,2}privileges?"
+  },
+  {
+   "class": "overflow-heap",
+   "weight": 5,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "\\boff[- ]by[- ]one|memory corruption|\\bbuffer[- ]overflow"
+  },
+  {
+   "class": "missing-validation",
+   "weight": 5,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "meta-?characters?|format string|\\bsym(?:bolic )?links?\\b|temporary files?|directory traversal|path traversal|\\.\\./|shell commands?|arbitrary commands?|command injection|injection|type confusion|out of range|range check\\w*"
+  },
+  {
+   "class": "missing-validation",
+   "weight": 6,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "(?:in(?:sufficient|adequate|complete|correct|valid)\\w*|improper\\w*|missing|lack of|absent|bad) (?:\\w+ ){0,3}(?:validat\\w+|checks?\\b|checking|bounds|verif\\w+|sanit\\w+)|(?:not|fail\\w*|without|neglect\\w*) (?:\\w+ ){0,4}(?:validat\\w+|check(?:s|ed|ing)?\\b|verif\\w+|sanit\\w+|bounds)|(?:not|never) (?:\\w+ ){0,2}(?:validated|checked|verified)|unchecked|\\bchecks? (?:\\w+ ){0,5}(?:insufficient|inadequate|incomplete|missing|absent)|\\b(?:malformed|crafted|invalid|bogus) (?:\\w+ ){0,3}(?:packets?|headers?|options?|messages?|requests?|arguments?|binar\\w+|images?|input|values?|fragments?|frames?|data)"
+  },
+  {
+   "class": "missing-validation",
+   "weight": 3,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "assum(?:e|es|ed|ing|ption)|user[- ](?:supplied|controlled|provided)"
+  },
+  {
+   "class": "logic",
+   "weight": 5,
+   "fields": [
+    "title",
+    "problem",
+    "impact"
+   ],
+   "pattern": "\\blogic (?:error|bug|flaw)|\\bprogramming error|\\bincorrect(?:ly)?\\b|\\bimproper(?:ly)?\\b|\\berroneous(?:ly)?\\b|\\bwrong(?:ly)?\\b|\\bmistaken(?:ly)?|\\bunexpected(?:ly)?\\b|\\binconsisten\\w+|\\bomitted|\\bfail(?:s|ed)? to\\b|\\bflaw|\\bignor(?:es?|ed|ing)\\b|\\bbugs?\\b|\\bdid not (?:account|handle)|\\bdoes not (?:account|handle|properly|correctly)"
+  }
+ ],
+ "guard_rules": [
+  {
+   "guard": "zeroing",
+   "class": "info-leak-uninit",
+   "weight": 3
+  },
+  {
+   "guard": "priv-check",
+   "class": "missing-priv-check",
+   "weight": 4
+  },
+  {
+   "guard": "refcount",
+   "class": "refcount",
+   "weight": 1.5
+  },
+  {
+   "guard": "refcount",
+   "class": "use-after-free",
+   "weight": 1
+  },
+  {
+   "guard": "locking",
+   "class": "race",
+   "weight": 2
+  },
+  {
+   "guard": "moved locking",
+   "class": "race",
+   "weight": 2
+  },
+  {
+   "guard": "overflow-check",
+   "class": "integer-overflow",
+   "weight": 3
+  },
+  {
+   "guard": "bounds-check",
+   "class": "missing-validation",
+   "weight": 1.5
+  },
+  {
+   "guard": "null-check",
+   "class": "null-deref",
+   "weight": 1.5
+  }
+ ],
+ "overrides": {
+  "SA-01:30.ufs-ext2fs": {
+   "class": "info-leak-uninit",
+   "why": "hand-checked: 'unzeroed blocks are passed to the user'"
+  },
+  "SA-02:21.tcpip": {
+   "class": "refcount",
+   "why": "hand-checked: 'reference count ... never be decremented' is the cause, the memory leak its effect"
+  },
+  "SA-02:37.kqueue": {
+   "class": "null-deref",
+   "why": "hand-checked: filter registration on a pipe whose peer end is closed; the fix tests the peer pointer"
+  },
+  "SA-03:03.syncookies": {
+   "class": "crypto",
+   "why": "hand-checked: 32-bit MAC keys can be brute forced"
+  },
+  "SA-05:17.devfs": {
+   "class": "missing-validation",
+   "why": "hand-checked: 'insufficient parameter checking of the node type'"
+  },
+  "SA-07:03.ipv6": {
+   "class": "dos-loop",
+   "why": "hand-checked: 'no mechanism for preventing' packets from crossing the same link many times"
+  },
+  "SA-08:07.amd64": {
+   "class": "logic",
+   "why": "hand-checked: swapgs executed one extra time on a fault path"
+  },
+  "SA-13:11.sendfile": {
+   "class": "info-leak-uninit",
+   "why": "hand-checked: padding bytes past end of file sent without initialisation"
+  },
+  "SA-18:06.debugreg": {
+   "class": "logic",
+   "why": "hand-checked: debug exception delivered in kernel context is handled as if from user context"
+  },
+  "SA-19:11.cd_ioctl": {
+   "class": "missing-priv-check",
+   "why": "hand-checked: kernel-only ioctl interface 'erroneously made accessible to userland'"
+  },
+  "SA-20:08.jail": {
+   "class": "oob-read",
+   "why": "hand-checked: missing NUL-termination check returns bytes past the string"
+  },
+  "SA-21:11.smap": {
+   "class": "logic",
+   "why": "hand-checked: SMAP left disabled after an invalid fault"
+  },
+  "SA-22:11.vm": {
+   "class": "use-after-free",
+   "why": "hand-checked: 'can maintain a mapping of a page after it is freed'"
+  },
+  "SA-26:31.arm64": {
+   "class": "race",
+   "why": "hand-checked: ordering of a store against another CPU's TLB invalidation"
+  },
+  "SA-26:44.posixshm": {
+   "class": "use-after-free",
+   "why": "hand-checked: pages freed while existing mappings still refer to them"
+  },
+  "SA-26:53.ktrace": {
+   "class": "logic",
+   "why": "hand-checked: a privilege always denied in jails led to a missing flag"
+  }
+ },
+ "license": "Apache-2.0"
+}

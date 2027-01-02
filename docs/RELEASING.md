@@ -51,7 +51,7 @@ XERJ_AUTO_NEURAL=0 engine/target/release/xerj --detach --insecure --embed-mode l
 engine/target/release/es-yaml-runner --url http://127.0.0.1:19577 --dir engine/tests/es-compat-yaml/yaml
 ```
 
-Run the **default 16-harness × 10-use-case release matrix gate** (verifies all 16 coding-agent harnesses' MCP/rules/hooks + LEANE vs Fixed MEATL vs Legacy CLI vs Raw JSON savings + P2 live memory safety):
+Run the **default 16-harness × 10-use-case release matrix gate** (verifies all 16 coding-agent harnesses' MCP/rules/hooks + [LeanT](https://leant.org) vs Fixed MEATL vs Legacy CLI vs Raw JSON savings + P2 live memory safety):
 
 ```bash
 XERJ_AUTO_NEURAL=0 python3 scripts/bench/harness-eval/run_release_matrix.py \
@@ -59,7 +59,28 @@ XERJ_AUTO_NEURAL=0 python3 scripts/bench/harness-eval/run_release_matrix.py \
   --out scripts/bench/harness-eval/results/release-16harness-10uc-matrix.json
 ```
 
+Run the matrix on a quiet machine: its stale-index check has a 50 ms deadline and misses it under load.
+
 (Legacy 6-harness check `scripts/bench/harness-eval/verify_all_harnesses.py` remains available too.)
+
+Run the **real-agent token gate (release blocker, rc.108 and later)**. Release only when it shows an improvement over the previous release; the rules are in [`scripts/bench/agent-gate/README.md`](../scripts/bench/agent-gate/README.md):
+
+```bash
+cd scripts/bench/agent-gate
+python3 agent_gate.py setup  --dir $G --arm prev=/path/previous/xerj --arm new=/path/candidate/xerj
+python3 agent_gate.py run    --dir $G --reps 2 --agents claude:haiku,claude:sonnet,claude:opus
+python3 agent_gate.py run    --dir $G --reps 2 --agents agy:gemini-4-neon-medium,opencode:opencode/deepseek-v4.1-flash-free
+python3 agent_gate.py judge  --dir $G --batches 4     # grade blind, then:
+python3 agent_gate.py report --dir $G --join --prev prev --new new   # must exit 0
+```
+
+And the OpenCode task suite on the previous release and the candidate (`plain` against `default_init`):
+
+```bash
+python3 scripts/bench/harness-eval/run_harness_eval.py --bin /path/candidate/xerj --out-dir /tmp/harness-eval
+```
+
+Put the gate's table in the release notes, losses included.
 
 ### 2. Version Bump Commit (Public Repo PR)
 
@@ -114,9 +135,13 @@ Verify all 4 build jobs (`aarch64-apple-darwin`, `x86_64-apple-darwin`, `x86_64-
    cp "landing/docs/agents/schemas/mcp-tools-${VER}.json" dist/
    (cd dist && sha256sum "mcp-tools-${VER}.json" > "mcp-tools-${VER}.json.sha256")
    ```
-4. Build combined checksums and verify every asset:
+4. Build and verify combined local checksums before uploading:
    ```bash
    bash scripts/release-sha256sums.sh --dir dist
-   bash scripts/verify-release.sh --dir dist
+   (cd dist && sha256sum -c SHA256SUMS)
    ```
 5. Merge the release PR into `xerj-org/xerj` `main`, create the annotated `v${VER}` tag on the merge commit, and upload all verified `dist/*` assets (plus the model bundle if shipping `/_facts`) to the GitHub Release.
+6. After upload, verify the **published** GitHub Release artifacts end to end (`scripts/verify-release.sh` downloads from the release tag and runs a host-native smoke search; it takes `<tag>`, not `--dir`):
+   ```bash
+   bash scripts/verify-release.sh "v${VER}"   # e.g. v1.0.0-rc.108 (add --verify-cosign when Cosign bundles ship)
+   ```

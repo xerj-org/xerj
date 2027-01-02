@@ -13,6 +13,7 @@ serde_json = { workspace = true, features = ["preserve_order"] }
 anyhow.workspace = true
 base64 = "0.23.1"
 xerj-autoindex = { path = "../xerj-autoindex" }
+xerj-labels = { path = "../xerj-labels" }
 reqwest = { workspace = true, features = ["blocking"] }
 chrono.workspace = true
 zstd.workspace = true

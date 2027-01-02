@@ -4,14 +4,15 @@ XERJ Default Release Gate — 16 Coding-Agent Harnesses × 10 Use Cases Matrix.
 
 Verifies on every release binary:
   1. All 16 major 2026 coding-agent harnesses wire cleanly via `xerj init`
-     (MCP config + LEANE rules + native PreToolUse/PostToolUse hooks + zero PTY hangs).
-  2. Deterministic hook interception: PreToolUse Bash rewrites raw rg/grep to
-     `xerj rg`/`xerj grep`, PostToolUse Grep compacts noisy output >=95%,
-     UserPromptSubmit abstains (0 B) on conversational turns and injects LEANE hits
-     on real code queries.
+     (MCP config + LeanT rules + native PreToolUse/PostToolUse hooks + zero PTY hangs).
+  2. Deterministic hook interception: PostToolUse Grep|Bash re-renders Grep/rg/grep
+     with `xerj rg --code` expansion (legacy PreToolUse Bash rewrite also supported),
+     PostToolUse Grep compacts noisy output >=80% even with --code expansion,
+     UserPromptSubmit abstains (0 B) on conversational turns and injects LeanT/evidence
+     hits on real code queries.
   3. All 10 real-world use cases measured head-to-head across:
      Raw JSON (--json) vs Legacy CLI (--text) vs Fixed MEATL (--meatl-passage)
-     vs LEANE Default (no flag) vs LEANE Locator (--leane).
+     vs LeanT Default (no flag) vs LeanT Locator (--leant; legacy --leane alias verified).
   4. P2 live Second Brain protection on `xerj autoindex remove`.
 
 Usage:
@@ -87,7 +88,7 @@ def measure_text(text: str, toks) -> dict:
     return out
 
 
-def leane_wire_valid(text: str) -> bool:
+def leant_wire_valid(text: str) -> bool:
     after_ok = False
     for raw in text.splitlines():
         if raw.startswith(" "):
@@ -103,6 +104,10 @@ def leane_wire_valid(text: str) -> bool:
         else:
             return False
     return True
+
+
+# Backward-compat alias for callers importing the legacy helper name.
+leane_wire_valid = leant_wire_valid
 
 
 def build_fixture_repo(repo: Path) -> None:
@@ -310,6 +315,7 @@ def main() -> None:
             }),
         )
         raw_grep_out = run_cmd(["grep", "-rn", "stripe_customer_id", "."], repo, env)["stdout"]
+        raw_reconciler_out = run_cmd(["grep", "-rn", "InvoiceReconciler", "."], repo, env)["stdout"]
         post_grep = run_cmd(
             hook_argv, repo, env,
             stdin_text=json.dumps({
@@ -318,6 +324,26 @@ def main() -> None:
                 "tool_name": "Grep",
                 "tool_input": {"pattern": "stripe_customer_id", "path": str(repo)},
                 "tool_response": {"content": raw_grep_out},
+            }),
+        )
+        post_bash_rg = run_cmd(
+            hook_argv, repo, env,
+            stdin_text=json.dumps({
+                "hook_event_name": "PostToolUse",
+                "cwd": str(repo),
+                "tool_name": "Bash",
+                "tool_input": {"command": "rg -n stripe_customer_id ."},
+                "tool_response": {"stdout": raw_grep_out},
+            }),
+        )
+        post_bash_grep = run_cmd(
+            hook_argv, repo, env,
+            stdin_text=json.dumps({
+                "hook_event_name": "PostToolUse",
+                "cwd": str(repo),
+                "tool_name": "Bash",
+                "tool_input": {"command": "grep -rn InvoiceReconciler ."},
+                "tool_response": {"stdout": raw_reconciler_out},
             }),
         )
         conv_pref = run_cmd(
@@ -352,12 +378,32 @@ def main() -> None:
                 pty_clean = False
                 break
 
+        post_matchers = [
+            g.get("matcher", "")
+            for g in claude_s.get("hooks", {}).get("PostToolUse", [])
+            if isinstance(g, dict)
+        ]
+        replaces_bash_results = any("Grep" in m and "Bash" in m for m in post_matchers)
+        if replaces_bash_results:
+            bash_search_hook_ok = (
+                "updatedToolOutput" in post_bash_rg["stdout"]
+                and "reconcile.rs" in post_bash_rg["stdout"]
+                and "updatedToolOutput" in post_bash_grep["stdout"]
+                and "reconcile.rs" in post_bash_grep["stdout"]
+            )
+        else:
+            bash_search_hook_ok = (
+                ("xerj" in pre_rg["stdout"] and " rg " in pre_rg["stdout"])
+                and ("xerj" in pre_grep["stdout"] and " grep " in pre_grep["stdout"])
+            )
+
         harnesses = {
             "1_claude_code": {
                 "mcp": "xerj" in jload(".mcp.json").get("mcpServers", {}),
                 "hooks": sorted(claude_s.get("hooks", {}).keys()) == ["PostToolUse", "PreToolUse", "UserPromptSubmit"],
-                "leane_skill": "LEANE" in skill_txt,
-                "pre_bash_rewrote_rg_grep": ("xerj" in pre_rg["stdout"] and " rg " in pre_rg["stdout"]) and ("xerj" in pre_grep["stdout"] and " grep " in pre_grep["stdout"]),
+                "post_grep_bash_matcher": replaces_bash_results,
+                "leant_skill": "LeanT" in skill_txt,
+                "bash_search_hook_ok": bash_search_hook_ok,
                 "post_grep_compacted_pct": round((1 - len(post_grep["stdout"]) / max(1, len(raw_grep_out))) * 100, 1),
             },
             "2_gemini_cli": {
@@ -368,7 +414,7 @@ def main() -> None:
             "4_codex_cli": {"mcp": "[mcp_servers.xerj]" in (repo / ".codex/config.toml").read_text(encoding="utf-8")},
             "5_cursor": {
                 "mcp": "xerj" in jload(".cursor/mcp.json").get("mcpServers", {}),
-                "rule": "LEANE" in (repo / ".cursor/rules/xerj.mdc").read_text(encoding="utf-8"),
+                "rule": "LeanT" in (repo / ".cursor/rules/xerj.mdc").read_text(encoding="utf-8"),
                 "hooks": "beforeShellExecution" in jload(".cursor/hooks.json").get("hooks", {}),
             },
             "6_antigravity": {"agents_md": "xerj" in agents_txt, "zero_pty_hangs_10_markers": pty_clean},
@@ -409,11 +455,11 @@ def main() -> None:
             },
         }
         harnesses_passed = all(
-            all((v >= 95.0) if isinstance(v, float) else bool(v) for v in h.values())
+            all((v >= 80.0) if isinstance(v, float) else bool(v) for v in h.values())
             for h in harnesses.values()
         )
 
-        # 10 Use Cases head-to-head: Raw JSON vs Legacy CLI (--text) vs MEATL-Fixed (--meatl-passage) vs LEANE Default vs LEANE Locator
+        # 10 Use Cases head-to-head: Raw JSON vs Legacy CLI (--text) vs MEATL-Fixed (--meatl-passage) vs LeanT Default vs LeanT Locator (--leant)
         uc_queries = [
             ("UC1_polyglot_sql_ddl", "search", "billing_accounts stripe_customer_id"),
             ("UC1_polyglot_proto_gql", "def", "CreateInvoiceRequest"),
@@ -424,8 +470,8 @@ def main() -> None:
             ("UC6_large_file_midfile", "def", "compute_midfile_watermark_cap"),
         ]
         uc_results = []
-        totals = {m: {"bytes": 0, "o200k_base": 0} for m in ["json", "text", "meatl_passage", "leane_default", "leane_loc"]}
-        all_leane_valid = True
+        totals = {m: {"bytes": 0, "o200k_base": 0} for m in ["json", "text", "meatl_passage", "leant_default", "leant_loc"]}
+        all_leant_valid = True
 
         for uc_id, subcmd, q in uc_queries:
             row = {"use_case": uc_id, "subcmd": subcmd, "query": q}
@@ -433,36 +479,46 @@ def main() -> None:
                 ("json", ["--json"]),
                 ("text", ["--text"]),
                 ("meatl_passage", ["--meatl-passage"]),
-                ("leane_default", []),
-                ("leane_loc", ["--leane"]),
+                ("leant_default", []),
+                ("leant_loc", ["--leant"]),
             ]:
                 r = run_cmd([xerj_bin, subcmd, "--url", url, "--prefix", "mat", *extra_flags, q], repo, env)
                 m = measure_text(r["stdout"], toks)
                 row[mode] = m
                 totals[mode]["bytes"] += m["bytes"]
                 totals[mode]["o200k_base"] += m.get("o200k_base", m.get("est_tok", 0))
-                if mode in ("leane_default", "leane_loc"):
-                    if not leane_wire_valid(r["stdout"]):
-                        all_leane_valid = False
+                if mode in ("leant_default", "leant_loc"):
+                    if not leant_wire_valid(r["stdout"]):
+                        all_leant_valid = False
                         row[f"{mode}_valid"] = False
             uc_results.append(row)
+
+        # Backward-compat check: legacy --leane CLI alias stays accepted and matches --leant.
+        compat_leant = run_cmd([xerj_bin, "def", "--url", url, "--prefix", "mat", "--leant", "InvoiceReconciler"], repo, env)
+        compat_leane = run_cmd([xerj_bin, "def", "--url", url, "--prefix", "mat", "--leane", "InvoiceReconciler"], repo, env)
+        leane_alias_compat_ok = (
+            compat_leant["rc"] == 0
+            and compat_leane["rc"] == 0
+            and compat_leane["stdout"] == compat_leant["stdout"]
+            and leant_wire_valid(compat_leane["stdout"])
+        )
 
         # UC5: Memory store + recall + P2 brain protection on autoindex remove
         mem_put = urllib.request.Request(
             f"{url}/_memory/relgate",
-            data=json.dumps({"text": "Use LEANE wire format as default in rc.107"}).encode(),
+            data=json.dumps({"text": "Use LeanT wire format as default in rc.108"}).encode(),
             headers={"Content-Type": "application/json"},
             method="POST",
         )
         urllib.request.urlopen(mem_put, timeout=5).read()
         mem_rec = urllib.request.Request(
             f"{url}/_memory/relgate/_recall",
-            data=json.dumps({"query": "LEANE wire default", "k": 3}).encode(),
+            data=json.dumps({"query": "LeanT wire default", "k": 3}).encode(),
             headers={"Content-Type": "application/json"},
             method="POST",
         )
         mem_body = json.loads(urllib.request.urlopen(mem_rec, timeout=5).read())
-        uc5_memory_ok = "LEANE" in json.dumps(mem_body)
+        uc5_memory_ok = "LeanT" in json.dumps(mem_body)
 
         # UC9: Stale-index detection (edit a file with future mtime after autoindex)
         wh = repo / "src/auth/webhook.rs"
@@ -470,7 +526,7 @@ def main() -> None:
         future_t = time.time() + 10
         os.utime(wh, (future_t, future_t))
         stale_r = run_cmd([xerj_bin, "search", "--url", url, "--prefix", "mat", "verify_webhook"], repo, env)
-        uc9_stale_ok = "weak index-stale" in stale_r["stdout"] and leane_wire_valid(stale_r["stdout"])
+        uc9_stale_ok = "weak index-stale" in stale_r["stdout"] and leant_wire_valid(stale_r["stdout"])
 
         # UC7 & UC8 summary
         uc7_conv_zero_bytes = len(conv_pref["stdout"]) == 0
@@ -480,34 +536,35 @@ def main() -> None:
                 pref_ctx = json.loads(code_pref["stdout"]).get("hookSpecificOutput", {}).get("additionalContext", "")
             except Exception:
                 pref_ctx = code_pref["stdout"]
-        uc8_prefetch_leane = "large_engine.rs" in pref_ctx and "ok " in pref_ctx
+        uc8_prefetch_leant = "large_engine.rs" in pref_ctx and "ok " in pref_ctx
 
         # P2 remove safety check
         rm_r = run_cmd([xerj_bin, "autoindex", "remove", "--prefix", "mat", "--url", url, "--yes"], repo, env)
         mem_req2 = urllib.request.Request(
             f"{url}/_memory/relgate/_recall",
-            data=json.dumps({"query": "LEANE", "k": 1}).encode(),
+            data=json.dumps({"query": "LeanT", "k": 1}).encode(),
             headers={"Content-Type": "application/json"},
             method="POST",
         )
         mem_body2 = json.loads(urllib.request.urlopen(mem_req2, timeout=5).read())
-        mem_after_rm = "LEANE" in json.dumps(mem_body2)
+        mem_after_rm = "LeanT" in json.dumps(mem_body2)
 
-        # Compute headline savings of LEANE Default vs Fixed MEATL & Legacy CLI & Raw JSON
-        leane_vs_meatl_pct = round((1.0 - totals["leane_default"]["o200k_base"] / max(1, totals["meatl_passage"]["o200k_base"])) * 100.0, 1)
-        leane_vs_text_pct = round((1.0 - totals["leane_default"]["o200k_base"] / max(1, totals["text"]["o200k_base"])) * 100.0, 1)
-        leane_vs_json_pct = round((1.0 - totals["leane_default"]["o200k_base"] / max(1, totals["json"]["o200k_base"])) * 100.0, 1)
+        # Compute headline savings of LeanT Default vs Fixed MEATL & Legacy CLI & Raw JSON
+        leant_vs_meatl_pct = round((1.0 - totals["leant_default"]["o200k_base"] / max(1, totals["meatl_passage"]["o200k_base"])) * 100.0, 1)
+        leant_vs_text_pct = round((1.0 - totals["leant_default"]["o200k_base"] / max(1, totals["text"]["o200k_base"])) * 100.0, 1)
+        leant_vs_json_pct = round((1.0 - totals["leant_default"]["o200k_base"] / max(1, totals["json"]["o200k_base"])) * 100.0, 1)
 
         report = {
             "all_passed": all([
                 harnesses_passed,
-                all_leane_valid,
+                all_leant_valid,
+                leane_alias_compat_ok,
                 uc5_memory_ok,
                 uc7_conv_zero_bytes,
-                uc8_prefetch_leane,
+                uc8_prefetch_leant,
                 uc9_stale_ok,
                 rm_r["rc"] == 0 and mem_after_rm,
-                totals["leane_default"]["o200k_base"] < totals["meatl_passage"]["o200k_base"],
+                totals["leant_default"]["o200k_base"] < totals["meatl_passage"]["o200k_base"],
             ]),
             "harnesses_tested": len(harnesses),
             "harnesses_passed": harnesses_passed,
@@ -515,13 +572,14 @@ def main() -> None:
             "use_cases": {
                 "queries": uc_results,
                 "totals": totals,
-                "leane_default_vs_meatl_fixed_tok_saved_pct": leane_vs_meatl_pct,
-                "leane_default_vs_cli_prose_tok_saved_pct": leane_vs_text_pct,
-                "leane_default_vs_raw_json_tok_saved_pct": leane_vs_json_pct,
-                "leane_grammar_100pct_valid": all_leane_valid,
+                "leant_default_vs_meatl_fixed_tok_saved_pct": leant_vs_meatl_pct,
+                "leant_default_vs_cli_prose_tok_saved_pct": leant_vs_text_pct,
+                "leant_default_vs_raw_json_tok_saved_pct": leant_vs_json_pct,
+                "leant_grammar_100pct_valid": all_leant_valid,
+                "leane_alias_compat_ok": leane_alias_compat_ok,
                 "uc5_memory_recall_ok": uc5_memory_ok,
                 "uc7_conv_prefetch_0_bytes": uc7_conv_zero_bytes,
-                "uc8_code_prefetch_leane_ok": uc8_prefetch_leane,
+                "uc8_code_prefetch_leant_ok": uc8_prefetch_leant,
                 "uc9_stale_weak_line_ok": uc9_stale_ok,
                 "p2_remove_preserves_memory": rm_r["rc"] == 0 and mem_after_rm,
             },

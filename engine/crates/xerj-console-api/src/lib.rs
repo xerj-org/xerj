@@ -31,6 +31,7 @@
 //! - [`graph`] — session-authorized Second-Brain graph reads (`/graph/*`,
 //!   issue #936): brains discovery, `ego`, `overview`, brain-scoped edges and
 //!   nodes searches.
+//! - [`code`] — the code view: indexed source as a call graph (`/code/*`).
 //!
 //! Coming after RC: `/auth/magic/issue`, `/auth/api-tokens`, `/users`
 //! admin surface, `/cluster/raft*`, dashboards/views SSE streams, write
@@ -49,6 +50,8 @@ pub mod auth;
 pub mod bootstrap;
 pub mod client_ip;
 pub mod cluster;
+pub mod code;
+mod code_layout;
 pub mod dashboards;
 pub mod data_sources;
 pub mod error;

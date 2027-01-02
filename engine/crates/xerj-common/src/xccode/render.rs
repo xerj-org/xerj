@@ -1357,13 +1357,14 @@ pub fn meatl_check(line: &str) -> Result<(), String> {
     Ok(())
 }
 
-// ───────────────────────── LEANE wire (one writer) ──────────────────────────
+// ───────────────────────── LeanT wire (one writer) ──────────────────────────
 //
-// Spec: `tools/xerj-code/LEANE.md`. LEANE replaces MEATL's quoted `p="..."`
-// attribute (which broke BPE merges on escaped `\n` newlines) with 1-space
-// verbatim continuation lines and `in <dir>/` prefix factoring.
+// Spec: `https://leant.org/spec` (`tools/xerj-code/LEANT.md`). LeanT replaces
+// MEATL's quoted `p="..."` attribute (which broke BPE merges on escaped `\n`
+// newlines) with 1-space verbatim continuation lines and `in <dir>/` prefix
+// factoring.
 
-/// Sanitize a single-line LEANE header segment so outside text (paths,
+/// Sanitize a single-line LeanT header segment so outside text (paths,
 /// notes, kinds) can never inject a newline or control character into the
 /// structured stream.
 fn leane_clean_inline(s: &str) -> String {
@@ -1486,7 +1487,7 @@ pub struct FolderContext {
 }
 
 /// Sanitize raw `.xerj-context` file text into a single-line note safe for
-/// LEANE wire and terminal output: strips ANSI CSI/OSC escape sequences and
+/// LeanT wire and terminal output: strips ANSI CSI/OSC escape sequences and
 /// control characters, collapses whitespace, and caps at
 /// [`MAX_FOLDER_CONTEXT_CHARS`] characters. Returns `None` when nothing
 /// printable remains.
@@ -1698,9 +1699,10 @@ pub fn render_answer_with_contexts(
     out
 }
 
-/// Check a LEANE wire stream (one or more lines) against `tools/xerj-code/LEANE.md`.
-/// Verifies headers (`in`, `ok`, `no`, `weak`, `mode`) and that 1-space-indented
-/// verbatim passage lines only appear after an `ok` header.
+/// Check a LeanT wire stream (one or more lines) against
+/// `https://leant.org/spec` (`tools/xerj-code/LEANT.md`).
+/// Verifies headers (`in`, `ok`, `no`, `weak`, `mode`, `ctx`) and that
+/// 1-space-indented verbatim passage lines only appear after an `ok` header.
 pub fn leane_check(text: &str) -> Result<(), String> {
     let mut after_ok = false;
     for (idx, raw) in text.lines().enumerate() {
@@ -1715,7 +1717,7 @@ pub fn leane_check(text: &str) -> Result<(), String> {
         }
         if raw.is_empty() {
             return Err(format!(
-                "line {lineno}: unexpected blank line in LEANE stream"
+                "line {lineno}: unexpected blank line in LeanT stream"
             ));
         }
         if let Some(rest) = raw.strip_prefix("in ") {
@@ -1759,7 +1761,7 @@ pub fn leane_check(text: &str) -> Result<(), String> {
             }
             after_ok = false;
         } else {
-            return Err(format!("line {lineno}: unknown LEANE wire head '{raw}'"));
+            return Err(format!("line {lineno}: unknown LeanT wire head '{raw}'"));
         }
     }
     Ok(())
@@ -1788,9 +1790,9 @@ pub struct AnswerHit {
     pub archived: bool,
     /// Passage or declaration, uncut.
     pub text: Option<String>,
-    /// First file line of `text`, when known. Lets the lean passage renderer
-    /// keep a cited `match_line` inside the snippet (#4178).
-    pub passage_start_line: Option<u64>,
+    /// The line of `text` (0-based) that `loc` cites. A passage that has to be
+    /// cut is cut around it, so the cited line is always on screen.
+    pub focus: Option<usize>,
     /// Filled by [`one_hit_per_file`]: other matched lines of the same file.
     pub more: Vec<String>,
     /// Filled by [`mark_weak_hits`]: scores well below the page's best hit.
@@ -1820,9 +1822,9 @@ pub enum AnswerFormat {
     Meatl,
     /// MEATL `@ok` lines that carry the short passage in `p`.
     MeatlPassage,
-    /// One LEANE `ok <loc> [: <kind>]` locator line per hit with `in <dir>/` prefix factoring.
+    /// One LeanT `ok <loc> [: <kind>]` locator line per hit with `in <dir>/` prefix factoring.
     Leane,
-    /// LEANE `ok` headers followed by 1-space-indented verbatim passage lines.
+    /// LeanT `ok` headers followed by 1-space-indented verbatim passage lines.
     LeanePassage,
 }
 
@@ -1917,46 +1919,19 @@ fn cut_chars(text: &str, chars: usize) -> (String, bool) {
 
 /// A passage for the lean layouts: blank edge lines and trailing spaces
 /// dropped, then the first `chars` characters, cut back to a whole line when
-/// that keeps at least half of them. When `match_line` (0-based within
-/// `text`) is past that cut, the window starts a few lines before it and is
-/// wide enough to show the cited line (#4178).
-fn lean_snippet(text: &str, chars: usize, match_line: Option<usize>) -> (String, bool) {
+/// that keeps at least half of them.
+fn lean_snippet(text: &str, chars: usize) -> (String, bool) {
     let lines: Vec<&str> = text.lines().map(str::trim_end).collect();
     let first = lines.iter().position(|l| !l.is_empty()).unwrap_or(0);
     let last = lines
         .iter()
         .rposition(|l| !l.is_empty())
         .map_or(0, |i| i + 1);
-    let joined_len = |from: usize| -> usize {
-        lines[from..last]
-            .iter()
-            .map(|l| l.chars().count() + 1)
-            .sum::<usize>()
-            .saturating_sub(1)
-    };
-    let mut window_start = first;
-    let mut budget = chars;
-    if let Some(m) = match_line.filter(|m| *m >= first && *m < last) {
-        if joined_len(first) > chars {
-            let match_end = lines[first..=m]
-                .iter()
-                .map(|l| l.chars().count() + 1)
-                .sum::<usize>();
-            if match_end > chars {
-                window_start = first.max(m.saturating_sub(3));
-                let prefix = lines[first..window_start]
-                    .iter()
-                    .map(|l| l.chars().count() + 1)
-                    .sum::<usize>();
-                budget = chars.max(prefix + lines[m].chars().count());
-            }
-        }
-    }
-    let joined = lines.get(window_start..last).unwrap_or(&[]).join("\n");
-    let (mut cut, was_cut) = cut_chars(&joined, budget);
+    let joined = lines.get(first..last).unwrap_or(&[]).join("\n");
+    let (mut cut, was_cut) = cut_chars(&joined, chars);
     if was_cut {
         if let Some(nl) = cut.rfind('\n') {
-            if cut[..nl].chars().count() * 2 >= budget {
+            if cut[..nl].chars().count() * 2 >= chars {
                 cut.truncate(nl);
             }
         }
@@ -1964,7 +1939,47 @@ fn lean_snippet(text: &str, chars: usize, match_line: Option<usize>) -> (String,
     (cut, was_cut)
 }
 
-/// Render the hit blocks of a local-index answer. Headers, snippets, LEANE
+/// Where a passage that does not fit starts: at the cited line, moved up while
+/// everything from there to the end still fits. 0 when the text fits whole.
+fn focus_offset(text: &str, focus: Option<usize>, chars: usize, max_lines: usize) -> usize {
+    let Some(focus) = focus.filter(|f| *f > 0 && chars > 0) else {
+        return 0;
+    };
+    // (byte offset, characters with the newline) of every line.
+    let mut at = 0;
+    let lines: Vec<(usize, usize)> = text
+        .split_inclusive('\n')
+        .map(|l| {
+            let here = (at, l.chars().count());
+            at += l.len();
+            here
+        })
+        .collect();
+    let total: usize = lines.iter().map(|l| l.1).sum();
+    if focus >= lines.len() || (total <= chars && lines.len() <= max_lines) {
+        return 0;
+    }
+    let mut start = focus;
+    let mut used: usize = lines[focus..].iter().map(|l| l.1).sum();
+    while start > 0 && used + lines[start - 1].1 <= chars && lines.len() - start < max_lines {
+        start -= 1;
+        used += lines[start].1;
+    }
+    lines[start].0
+}
+
+/// `text` from [`focus_offset`] on, and whether leading lines were left out.
+fn focused<'a>(
+    text: &'a str,
+    focus: Option<usize>,
+    chars: usize,
+    max_lines: Option<usize>,
+) -> (&'a str, bool) {
+    let from = focus_offset(text, focus, chars, max_lines.unwrap_or(usize::MAX));
+    (&text[from..], from > 0)
+}
+
+/// Render the hit blocks of a local-index answer. Headers, snippets, LeanT
 /// blocks and MEATL lines only: the caller adds its own notes and footer.
 pub fn render_answer(hits: &[AnswerHit], opts: &AnswerOpts) -> String {
     let mut out = String::new();
@@ -2038,17 +2053,10 @@ pub fn render_answer(hits: &[AnswerHit], opts: &AnswerOpts) -> String {
                 if let Some(text) = hit.text.as_deref() {
                     let quarter = |n: usize| if hit.weak { (n / 4).max(n.min(1)) } else { n };
                     let chars = quarter(opts.snippet_chars);
-                    // `loc` cites the matched line; `passage_start_line` is
-                    // where `text` begins in the file. Keep that line in view
-                    // even when the passage's head fills the budget (#4178).
-                    let cited_offset = hit
-                        .loc
-                        .rsplit_once(':')
-                        .and_then(|(_, n)| n.parse::<u64>().ok())
-                        .zip(hit.passage_start_line)
-                        .and_then(|(line, start)| line.checked_sub(start))
-                        .map(|offset| offset as usize);
-                    let (snippet, mut was_cut) = lean_snippet(text, chars, cited_offset);
+                    let (text, skipped) =
+                        focused(text, hit.focus, chars, opts.max_lines.map(quarter));
+                    let (snippet, mut was_cut) = lean_snippet(text, chars);
+                    was_cut |= skipped;
                     if !snippet.is_empty() {
                         let line_cap = opts.max_lines.map_or(usize::MAX, quarter);
                         for (i, line) in snippet.lines().enumerate() {
@@ -2100,7 +2108,11 @@ pub fn render_answer(hits: &[AnswerHit], opts: &AnswerOpts) -> String {
                 out.push('\n');
                 if let Some(text) = hit.text.as_deref() {
                     let quarter = |n: usize| if hit.weak { (n / 4).max(n.min(1)) } else { n };
-                    let (snippet, mut was_cut) = cut_chars(text, quarter(opts.snippet_chars));
+                    let chars = quarter(opts.snippet_chars);
+                    let (text, skipped) =
+                        focused(text, hit.focus, chars, opts.max_lines.map(quarter));
+                    let (snippet, mut was_cut) = cut_chars(text, chars);
+                    was_cut |= skipped;
                     let lines = opts.max_lines.map_or(usize::MAX, quarter);
                     for (i, line) in snippet.lines().enumerate() {
                         if i == lines {
@@ -2137,7 +2149,9 @@ pub fn render_answer(hits: &[AnswerHit], opts: &AnswerOpts) -> String {
                 };
                 if chars > 0 {
                     if let Some(text) = hit.text.as_deref() {
-                        let (snippet, was_cut) = lean_snippet(text, chars, None);
+                        let (text, skipped) = focused(text, hit.focus, chars, None);
+                        let (snippet, was_cut) = lean_snippet(text, chars);
+                        let was_cut = was_cut || skipped;
                         if !snippet.is_empty() {
                             out.push_str(&snippet);
                             out.push_str(if was_cut { "\n…\n" } else { "\n" });
@@ -2154,7 +2168,7 @@ pub fn render_answer(hits: &[AnswerHit], opts: &AnswerOpts) -> String {
                 };
                 let passage = match (opts.format, hit.text.as_deref()) {
                     (AnswerFormat::MeatlPassage, Some(text)) if chars > 0 => {
-                        Some(lean_snippet(text, chars, None).0)
+                        Some(lean_snippet(focused(text, hit.focus, chars, None).0, chars).0)
                     }
                     _ => None,
                 };
@@ -4097,9 +4111,9 @@ mod tests {
                 .to_string(),
         );
         let body = lines.join("\n");
-        // Section starts at file line 1; the matched line is file line 18.
+        // Section starts at file line 1; the matched line is file line 18 (0-based index 17).
         let mut hit = answer_hit("docs/deploy.md", Some(18), "", &body);
-        hit.passage_start_line = Some(1);
+        hit.focus = Some(17);
         let out = render_answer(
             &[hit],
             &AnswerOpts {
@@ -4160,6 +4174,42 @@ mod tests {
     }
 
     #[test]
+    fn a_cut_passage_shows_the_line_it_cites() {
+        let text = (1..=40).map(|n| format!("line {n}\n")).collect::<String>();
+        let show = |focus, chars, max_lines| {
+            render_answer(
+                &[AnswerHit {
+                    loc: "a.rs:30".into(),
+                    path: "a.rs".into(),
+                    text: Some(text.clone()),
+                    focus,
+                    ..AnswerHit::default()
+                }],
+                &AnswerOpts {
+                    format: AnswerFormat::LeanePassage,
+                    snippet_chars: chars,
+                    show_score: false,
+                    more_hint: None,
+                    max_lines,
+                },
+            )
+        };
+        let cut = show(Some(29), 600, Some(3));
+        assert_eq!(cut, "ok a.rs:30\n line 30\n line 31\n line 32\n …\n");
+        assert_eq!(leane_check(&cut), Ok(()));
+        // Near the end the room left goes to the lines above.
+        assert_eq!(
+            show(Some(39), 600, Some(3)),
+            "ok a.rs:30\n line 38\n line 39\n line 40\n …\n"
+        );
+        // The same size budget, and nothing moves when the text fits or no
+        // line is known.
+        assert!(show(Some(29), 30, None).contains(" line 30\n"));
+        assert!(show(Some(29), 10_000, None).starts_with("ok a.rs:30\n line 1\n"));
+        assert!(show(None, 600, Some(3)).starts_with("ok a.rs:30\n line 1\n"));
+    }
+
+    #[test]
     fn leane_check_accepts_wire_lines_and_rejects_malformed_input() {
         let valid = format!(
             "{}{}{}{}",
@@ -4174,7 +4224,10 @@ mod tests {
         assert!(leane_check("no bare : zero-hits\n").is_err());
         assert!(leane_check("ctx src/billing : missing trailing slash\n").is_err());
         assert!(leane_check("ctx src/billing/ : \n").is_err());
-        assert!(leane_check("unknown something\n").is_err());
+        let blank_err = leane_check("ok src/lib.rs:1\n\n").unwrap_err();
+        assert!(blank_err.contains("in LeanT stream"), "{blank_err}");
+        let head_err = leane_check("unknown something\n").unwrap_err();
+        assert!(head_err.contains("unknown LeanT wire head"), "{head_err}");
     }
 
     #[test]

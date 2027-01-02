@@ -34,7 +34,7 @@ corp_qa, the docs corpus, is the only suite where compact helped.
 
 | Mode | Event | What the model sees |
 |---|---|---|
-| `prefetch` | UserPromptSubmit | `additionalContext`: the `xerj prefetch` block for the prompt. That is the MCP `xerj_search` reply: files ranked, answer-ready lines for the first three, at most 6000 bytes, labelled "Verify with Read". Nothing when the binary takes over 4 s, finds no hits or fails. The budget was 3 s. In round 3, never-seen prompts took 1–3 s, and on the largest corpus 3 of 10 hit 3 s and injected nothing. 4 s costs up to one more second before the first turn on a slow node. |
+| `prefetch` | UserPromptSubmit | `additionalContext`: the `xerj prefetch` block for the prompt. That is the MCP `xerj_search` reply: files ranked, at most 6000 bytes: with the file on this machine, the best-matching lines of each ranked file as `N: text`, read from disk and exact, so an agent can cite them without opening the file; otherwise the stored passages, labelled "Verify with Read". Nothing when the binary takes over 4 s, finds no hits or fails. The budget was 3 s. In round 3, never-seen prompts took 1–3 s, and on the largest corpus 3 of 10 hit 3 s and injected nothing. 4 s costs up to one more second before the first turn on a slow node. |
 | `compact` | PostToolUse on Grep | A Grep result over 1500 bytes is replaced (`updatedToolOutput`) by `xerj rg --keep-top 3`, when that is at least 15% smaller. The matches are the same, read from disk and ranked, and the first three files keep every matching line. Paged calls (`offset`) are left alone. |
 | `hint` | PreToolUse on Grep, Glob and the 3rd Read | One advisory line, at most once per ten matching calls (described below). |
 

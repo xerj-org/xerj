@@ -404,12 +404,20 @@ def parse_harness_matrix(repo_root: Path) -> dict[str, Any]:
             "all_passed": unmeasured(src),
             "raw_json_tokens": unmeasured(src, "o200k_base"),
             "cli_prose_tokens": unmeasured(src, "o200k_base"),
-            "leane_default_tokens": unmeasured(src, "o200k_base"),
-            "leane_vs_json_saved_pct": unmeasured(src, "%"),
-            "leane_vs_prose_saved_pct": unmeasured(src, "%"),
+            "leant_default_tokens": unmeasured(src, "o200k_base"),
+            "leant_vs_json_saved_pct": unmeasured(src, "%"),
+            "leant_vs_prose_saved_pct": unmeasured(src, "%"),
         }
     uc = d.get("use_cases", {})
     totals = uc.get("totals", {})
+    # Accept both LeanT (`leant_*`) and legacy LEANE (`leane_*`) keys for backward compatibility.
+    leant_totals = totals.get("leant_default") or totals.get("leane_default") or {}
+    vs_json = uc.get("leant_default_vs_raw_json_tok_saved_pct")
+    if vs_json is None:
+        vs_json = uc.get("leane_default_vs_raw_json_tok_saved_pct")
+    vs_prose = uc.get("leant_default_vs_cli_prose_tok_saved_pct")
+    if vs_prose is None:
+        vs_prose = uc.get("leane_default_vs_cli_prose_tok_saved_pct")
     return {
         "status": "measured",
         "source": src,
@@ -417,15 +425,11 @@ def parse_harness_matrix(repo_root: Path) -> dict[str, Any]:
         "all_passed": cell(d.get("all_passed"), src),
         "raw_json_tokens": cell(totals.get("json", {}).get("o200k_base"), src, "o200k_base"),
         "cli_prose_tokens": cell(totals.get("text", {}).get("o200k_base"), src, "o200k_base"),
-        "leane_default_tokens": cell(
-            totals.get("leane_default", {}).get("o200k_base"), src, "o200k_base"
+        "leant_default_tokens": cell(
+            leant_totals.get("o200k_base"), src, "o200k_base"
         ),
-        "leane_vs_json_saved_pct": cell(
-            uc.get("leane_default_vs_raw_json_tok_saved_pct"), src, "%"
-        ),
-        "leane_vs_prose_saved_pct": cell(
-            uc.get("leane_default_vs_cli_prose_tok_saved_pct"), src, "%"
-        ),
+        "leant_vs_json_saved_pct": cell(vs_json, src, "%"),
+        "leant_vs_prose_saved_pct": cell(vs_prose, src, "%"),
     }
 
 
@@ -713,9 +717,12 @@ def render_markdown(card: dict[str, Any]) -> str:
     lines.append(f"| All passed | {fmt_cell(hm['all_passed'])} |")
     lines.append(f"| Raw JSON tokens (`o200k_base`) | {fmt_cell(hm['raw_json_tokens'])} |")
     lines.append(f"| CLI prose tokens (`o200k_base`) | {fmt_cell(hm['cli_prose_tokens'])} |")
-    lines.append(f"| LEANE default tokens (`o200k_base`) | {fmt_cell(hm['leane_default_tokens'])} |")
-    lines.append(f"| LEANE savings vs raw JSON | {fmt_cell(hm['leane_vs_json_saved_pct'], '{}%')} |")
-    lines.append(f"| LEANE savings vs CLI prose | {fmt_cell(hm['leane_vs_prose_saved_pct'], '{}%')} |")
+    leant_tok = hm.get("leant_default_tokens") or hm.get("leane_default_tokens")
+    leant_vs_json = hm.get("leant_vs_json_saved_pct") or hm.get("leane_vs_json_saved_pct")
+    leant_vs_prose = hm.get("leant_vs_prose_saved_pct") or hm.get("leane_vs_prose_saved_pct")
+    lines.append(f"| LeanT default tokens (`o200k_base`) | {fmt_cell(leant_tok)} |")
+    lines.append(f"| LeanT savings vs raw JSON | {fmt_cell(leant_vs_json, '{}%')} |")
+    lines.append(f"| LeanT savings vs CLI prose | {fmt_cell(leant_vs_prose, '{}%')} |")
     lines.append("")
 
     # 7. Engine vs Elasticsearch 8.13.4

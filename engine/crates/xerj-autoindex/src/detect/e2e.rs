@@ -449,6 +449,7 @@ pub(super) fn cfg(root: &Path, state_dir: &Path, url: &str) -> IndexCfg {
         progress_interval: None,
         watch: false,
         label: None,
+        label_pack: Vec::new(),
         debounce: std::time::Duration::from_millis(0),
         exclude_rels: Vec::new(),
         exclude: Vec::new(),

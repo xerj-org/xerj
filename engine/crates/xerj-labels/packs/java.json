@@ -1,0 +1,41 @@
+{
+  "format": "xerj-label-pack/1",
+  "slug": "java",
+  "title": "Java",
+  "languages": ["java"],
+  "classes": {
+    "command-exec": {"label": "injection.command", "cwe": ["CWE-78"], "why": "Starts a program. Check who controls the program and its arguments, above all when it is a shell."},
+    "code-eval": {"label": "injection.code", "cwe": ["CWE-94"], "why": "Turns data into code. Anything that reaches it can run."},
+    "unsafe-deserialize": {"label": "deserialization.unsafe", "cwe": ["CWE-502"], "why": "Rebuilds objects from bytes. Crafted input can run code through classes already on the class path."},
+    "xml-entity": {"label": "deserialization.xml-entity", "cwe": ["CWE-611"], "why": "XML parsers may fetch external entities by default: input can read local files or reach other hosts. Disable DTDs on the factory."},
+    "jndi-lookup": {"label": "injection.jndi", "cwe": ["CWE-74"], "why": "Looks up an object by name. A name from input can point at a hostile server."},
+    "sql-raw": {"label": "injection.sql", "cwe": ["CWE-89"], "why": "A plain Statement has no parameters. Untrusted text joined into its SQL changes the query."},
+    "library-load": {"label": "injection.library", "cwe": ["CWE-114"], "why": "Loads native code into this process. Check who controls the name and the search path."},
+    "archive-extract": {"label": "filesystem.archive-extract", "cwe": ["CWE-22"], "why": "Entry names come from the archive. Check that the resolved path stays inside the target folder."},
+    "tls-unverified": {"label": "network.tls-unverified", "cwe": ["CWE-297"], "why": "Replaces the host name check for TLS. A verifier that always agrees lets anyone pose as the server."}
+  },
+  "calls": [
+    {"name": "ProcessBuilder", "class": "command-exec"},
+    {"name": "exec", "qualifier": ["getRuntime()", "runtime"], "class": "command-exec", "safe_alternative": "ProcessBuilder with separate arguments"},
+    {"name": "ScriptEngineManager", "class": "code-eval", "why": "Gives access to script engines, whose eval runs text as code. Check where the script comes from."},
+    {"name": "defineClass", "class": "code-eval", "why": "Loads bytes as a class. Whoever controls the bytes controls the program."},
+    {"name": "defineHiddenClass", "class": "code-eval", "why": "Loads bytes as a class. Whoever controls the bytes controls the program."},
+    {"name": "ObjectInputStream", "class": "unsafe-deserialize", "safe_alternative": "a data-only format, or an ObjectInputFilter with an allow list"},
+    {"name": "readObject", "class": "unsafe-deserialize", "safe_alternative": "a data-only format, or an ObjectInputFilter with an allow list"},
+    {"name": "readUnshared", "class": "unsafe-deserialize", "safe_alternative": "a data-only format, or an ObjectInputFilter with an allow list"},
+    {"name": "XMLDecoder", "class": "unsafe-deserialize", "why": "The XML can name any class and method to call. It is not safe for untrusted input."},
+    {"name": "newDocumentBuilder", "class": "xml-entity"},
+    {"name": "newSAXParser", "class": "xml-entity"},
+    {"name": "createXMLStreamReader", "class": "xml-entity"},
+    {"name": "createXMLEventReader", "class": "xml-entity"},
+    {"name": "InitialContext", "class": "jndi-lookup"},
+    {"name": "InitialDirContext", "class": "jndi-lookup"},
+    {"name": "doLookup", "class": "jndi-lookup"},
+    {"name": "createStatement", "class": "sql-raw", "safe_alternative": "prepareStatement with bound parameters"},
+    {"name": "loadLibrary", "class": "library-load"},
+    {"name": "load", "qualifier": ["System"], "class": "library-load"},
+    {"name": "getNextEntry", "class": "archive-extract"},
+    {"name": "setHostnameVerifier", "class": "tls-unverified"},
+    {"name": "setDefaultHostnameVerifier", "class": "tls-unverified"}
+  ]
+}

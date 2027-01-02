@@ -819,7 +819,12 @@ pub async fn ego(
                         "should": [
                             { "term": { "ax_path": file_path } },
                             { "term": { "path": file_path } },
-                            { "term": { "ax_paths": file_path } }
+                            { "term": { "ax_paths": file_path } },
+                            // A path mapped dynamically is analysed text; the
+                            // whole path is only in its `keyword` sub-field.
+                            { "term": { "ax_path.keyword": file_path } },
+                            { "term": { "path.keyword": file_path } },
+                            { "term": { "ax_paths.keyword": file_path } }
                         ],
                         "minimum_should_match": 1
                     }

@@ -97,7 +97,7 @@ async fn answer(url: &str, arguments: Value) -> String {
         .to_string()
 }
 
-/// The ranked files of the default answer: LEANE wire, one `ok path:line`
+/// The ranked files of the default answer: LeanT wire, one `ok path:line`
 /// header per file (with optional `in <dir>/` prefix factoring). The raw JSON
 /// (`format: "json"`) must lead with the same file, so both shapes are checked
 /// on every query.
@@ -110,7 +110,7 @@ async fn ranked_paths(url: &str, query: &str) -> Vec<String> {
     assert_eq!(
         xerj_common::xccode::render::leane_check(&text),
         Ok(()),
-        "default answer must be valid LEANE wire: {text}"
+        "default answer must be valid LeanT wire: {text}"
     );
     let mut active_dir: Option<&str> = None;
     let mut paths: Vec<String> = Vec::new();

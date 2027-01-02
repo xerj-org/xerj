@@ -2,14 +2,15 @@
 """End-to-end verification of DEFAULT `xerj init` across all 6 coding harnesses + P2 remove safety.
 
 Verifies that plain `xerj init` (NO extra `--hooks` flag) automatically wires:
-  1. Claude Code: .mcp.json (10 lean tools), CLAUDE.md, SKILL.md v13 (--meatl-passage),
-     AND .claude/settings.json hooks (PreToolUse Bash rg/grep rewrite, PostToolUse Grep -99.7% compact,
-     UserPromptSubmit 0 B conversational / bounded search), plus `--no-hooks` opt-out.
+  1. Claude Code: .mcp.json (10 lean tools), CLAUDE.md, SKILL.md (LeanT wire),
+     AND .claude/settings.json hooks (PostToolUse Grep|Bash code expansion / compaction,
+     PreToolUse Bash shell guard, UserPromptSubmit 0 B conversational / bounded evidence-page
+     search), plus `--no-hooks` opt-out.
   2. Gemini CLI: .gemini/settings.json MCP + AfterTool hook installed automatically.
   3. OpenCode: opencode.json (`mcp.servers.xerj`) + AGENTS.md + skills.
   4. Codex CLI: .codex/config.toml (`[mcp_servers.xerj]`) + AGENTS.md + live MCP stdio handshake.
-  5. Cursor: .cursor/mcp.json + .cursor/rules/xerj.mdc v13.
-  6. Antigravity: AGENTS.md + zero PTY consent hang under `ANTIGRAVITY_AGENT=1` + `--meatl-passage`.
+  5. Cursor: .cursor/mcp.json + .cursor/rules/xerj.mdc (LeanT wire).
+  6. Antigravity: AGENTS.md + zero PTY consent hang under `ANTIGRAVITY_AGENT=1` + LeanT default & legacy `--leane`/`--meatl-passage`.
   7. P2 `autoindex remove`: deletes dead prefix while protecting live brain indices & pruning empty state dirs.
 
 Strictly lexical-only (`--embed-mode lexical`, `XERJ_AUTO_NEURAL=0`).
@@ -144,10 +145,21 @@ def main() -> None:
             "tool_input": {"command": "grep -rn InvoiceReconciler ."},
         })
         raw_grep = run_cmd(["grep", "-rn", "stripe_customer_id", "."], repo, env)
+        raw_reconciler = run_cmd(["grep", "-rn", "InvoiceReconciler", "."], repo, env)
         post_grep = fire_hook({
             "hook_event_name": "PostToolUse", "tool_name": "Grep", "cwd": str(repo),
             "tool_input": {"pattern": "stripe_customer_id", "path": str(repo)},
             "tool_response": {"content": raw_grep["stdout"]},
+        })
+        post_bash_rg = fire_hook({
+            "hook_event_name": "PostToolUse", "tool_name": "Bash", "cwd": str(repo),
+            "tool_input": {"command": "rg -n stripe_customer_id ."},
+            "tool_response": {"stdout": raw_grep["stdout"]},
+        })
+        post_bash_grep = fire_hook({
+            "hook_event_name": "PostToolUse", "tool_name": "Bash", "cwd": str(repo),
+            "tool_input": {"command": "grep -rn InvoiceReconciler ."},
+            "tool_response": {"stdout": raw_reconciler["stdout"]},
         })
         conv_prompt = fire_hook({
             "hook_event_name": "UserPromptSubmit", "cwd": str(repo),
@@ -160,6 +172,16 @@ def main() -> None:
 
         rg_cmd = pre_rg["parsed"].get("hookSpecificOutput", {}).get("updatedInput", {}).get("command", "")
         grep_cmd = pre_grep["parsed"].get("hookSpecificOutput", {}).get("updatedInput", {}).get("command", "")
+        post_bash_rg_out = post_bash_rg["parsed"].get("hookSpecificOutput", {}).get("updatedToolOutput", {}).get("stdout", "")
+        post_bash_grep_out = post_bash_grep["parsed"].get("hookSpecificOutput", {}).get("updatedToolOutput", {}).get("stdout", "")
+        post_matchers = [
+            g.get("matcher", "")
+            for g in claude_settings.get("hooks", {}).get("PostToolUse", [])
+            if isinstance(g, dict)
+        ]
+        replaces_bash_results = any("Grep" in m and "Bash" in m for m in post_matchers)
+        bash_rg_ok = ("ledger.rs" in post_bash_rg_out) if replaces_bash_results else ("xerj" in rg_cmd and " rg " in rg_cmd)
+        bash_grep_ok = ("ledger.rs" in post_bash_grep_out) if replaces_bash_results else ("xerj" in grep_cmd and " grep " in grep_cmd)
         raw_c = post_grep["parsed"].get("hookSpecificOutput", {}).get("updatedToolOutput") or ""
         compacted = raw_c.get("content", "") if isinstance(raw_c, dict) else str(raw_c)
 
@@ -188,18 +210,21 @@ def main() -> None:
         # 5. Cursor
         cursor_mcp = json.loads((repo / ".cursor" / "mcp.json").read_text(encoding="utf-8"))
         cursor_rule = (repo / ".cursor" / "rules" / "xerj.mdc").read_text(encoding="utf-8")
-        cursor_ok = ("xerj" in cursor_mcp.get("mcpServers", {})) and ("LEANE" in cursor_rule)
+        cursor_ok = ("xerj" in cursor_mcp.get("mcpServers", {})) and ("LeanT" in cursor_rule)
 
-        # 6. Antigravity (PTY env detection + LEANE default + legacy --meatl-passage)
+        # 6. Antigravity (PTY env detection + LeanT default + legacy --leane / --meatl-passage)
         agy_env = env.copy()
         agy_env.pop("XERJ_DISABLE_FEEDBACK", None)
         agy_env["ANTIGRAVITY_AGENT"] = "1"
-        agy_leane = run_cmd([xerj_bin, "def", "--prefix", "all6", "--url", url, "InvoiceReconciler"], repo, agy_env)
+        agy_leant = run_cmd([xerj_bin, "def", "--prefix", "all6", "--url", url, "InvoiceReconciler"], repo, agy_env)
+        agy_leane_alias = run_cmd([xerj_bin, "def", "--leane", "--prefix", "all6", "--url", url, "InvoiceReconciler"], repo, agy_env)
         agy_meatl = run_cmd([xerj_bin, "def", "--meatl-passage", "--prefix", "all6", "--url", url, "InvoiceReconciler"], repo, agy_env)
         agy_ok = (
-            (agy_leane["rc"] == 0)
-            and ("ok src/ledger.rs:1" in agy_leane["stdout"])
-            and ("Allow feedback?" not in agy_leane["stderr"])
+            (agy_leant["rc"] == 0)
+            and ("ok src/ledger.rs:1" in agy_leant["stdout"])
+            and ("Allow feedback?" not in agy_leant["stderr"])
+            and (agy_leane_alias["rc"] == 0)
+            and ("ok src/ledger.rs:1" in agy_leane_alias["stdout"])
             and (agy_meatl["rc"] == 0)
             and ("@ok " in agy_meatl["stdout"])
         )
@@ -233,11 +258,12 @@ def main() -> None:
                 no_hooks_ok,
                 "xerj" in mcp_json.get("mcpServers", {}),
                 len(mcp_tools) == 10,
-                "LEANE" in skill_md,
+                "LeanT" in skill_md,
                 sorted(claude_settings.get("hooks", {}).keys()) == ["PostToolUse", "PreToolUse", "UserPromptSubmit"],
-                "xerj" in rg_cmd and " rg " in rg_cmd,
-                "xerj" in grep_cmd and " grep " in grep_cmd,
-                bool(compacted) and len(compacted) < len(raw_grep["stdout"]) * 0.1,
+                bash_rg_ok,
+                bash_grep_ok,
+                # rc.108 appends up to 6 KB of --code around top matches; still cuts noisy grep >75%.
+                bool(compacted) and len(compacted) < len(raw_grep["stdout"]) * 0.25,
                 conv_prompt["stdout_bytes"] == 0,
                 "ledger.rs" in search_prompt["parsed"].get("hookSpecificOutput", {}).get("additionalContext", ""),
                 gemini_has_mcp and gemini_has_hook,
@@ -249,13 +275,14 @@ def main() -> None:
             ]),
             "claude_code": {
                 "default_init_installed_hooks": sorted(claude_settings.get("hooks", {}).keys()),
+                "post_grep_bash_matcher": replaces_bash_results,
                 "no_hooks_flag_respected": no_hooks_ok,
                 "claude_md_bytes": len(claude_md.encode("utf-8")),
-                "skill_has_leane_default": "LEANE" in skill_md,
+                "skill_has_leant_default": "LeanT" in skill_md,
                 "mcp_tools": len(mcp_tools),
                 "mcp_bytes": len(mcp_line.encode("utf-8")),
-                "pre_bash_rg_rewritten": "xerj" in rg_cmd and " rg " in rg_cmd,
-                "pre_bash_grep_rewritten": "xerj" in grep_cmd and " grep " in grep_cmd,
+                "bash_rg_hook_ok": bash_rg_ok,
+                "bash_grep_hook_ok": bash_grep_ok,
                 "post_grep_raw_bytes": len(raw_grep["stdout"].encode("utf-8")),
                 "post_grep_compacted_bytes": len(compacted.encode("utf-8")),
                 "post_grep_reduction_pct": round((1.0 - len(compacted) / max(1, len(raw_grep["stdout"]))) * 100.0, 1) if compacted else 0.0,
@@ -265,10 +292,11 @@ def main() -> None:
             "gemini_cli": {"mcp_registered": gemini_has_mcp, "after_tool_hook_auto_installed": gemini_has_hook},
             "opencode": {"mcp_servers_registered": oc_ok},
             "codex_cli": {"config_toml_registered": codex_ok},
-            "cursor": {"mcp_and_leane_rule_written": cursor_ok},
+            "cursor": {"mcp_and_leant_rule_written": cursor_ok},
             "antigravity": {
-                "leane_default_and_zero_pty_hang": agy_ok,
-                "leane_output": agy_leane["stdout"].strip(),
+                "leant_default_and_zero_pty_hang": agy_ok,
+                "leant_output": agy_leant["stdout"].strip(),
+                "leane_alias_output": agy_leane_alias["stdout"].strip(),
                 "meatl_output": agy_meatl["stdout"].strip(),
             },
             "p2_remove_safety": {

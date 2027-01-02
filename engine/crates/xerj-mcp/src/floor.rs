@@ -730,28 +730,8 @@ pub(crate) fn spawn(
         if t.terms.is_empty() {
             return None;
         }
-        let mut roots_span = crate::trace::span("literal-roots");
-        let mut dirs: Vec<String> = match cached_roots(&url, &prefix) {
-            Some(d) => {
-                roots_span.note("cache");
-                d
-            }
-            None => {
-                roots_span.note("catalog");
-                let roots = xerj_autoindex::staleness::fetch_folder_roots(
-                    &url,
-                    api_key.as_deref(),
-                    &prefix,
-                )?;
-                let d: Vec<String> = roots
-                    .into_values()
-                    .map(|r| r.trim().to_string())
-                    .filter(|r| std::path::Path::new(r).is_dir())
-                    .collect();
-                store_roots(&url, &prefix, &d);
-                d
-            }
-        };
+        let roots_span = crate::trace::span("literal-roots");
+        let mut dirs = folder_roots(&url, api_key.as_deref(), &prefix)?;
         dirs.sort();
         dirs.dedup();
         // A root inside another root is walked once, by its parent.
@@ -810,6 +790,21 @@ pub(crate) async fn with_shared<F: std::future::Future>(
 /// The literal leg a caller started for this call ([`with_shared`]).
 pub(crate) fn shared() -> Option<Pending> {
     SHARED.try_with(Pending::clone).ok()
+}
+
+/// The folders `prefix` was indexed from, those on this machine: remembered
+/// for [`ROOTS_TTL_S`] seconds, else read from the catalog. Blocking.
+pub(crate) fn folder_roots(url: &str, api_key: Option<&str>, prefix: &str) -> Option<Vec<String>> {
+    if let Some(known) = cached_roots(url, prefix) {
+        return Some(known);
+    }
+    let dirs: Vec<String> = xerj_autoindex::staleness::fetch_folder_roots(url, api_key, prefix)?
+        .into_values()
+        .map(|r| r.trim().to_string())
+        .filter(|r| std::path::Path::new(r).is_dir())
+        .collect();
+    store_roots(url, prefix, &dirs);
+    (!dirs.is_empty()).then_some(dirs)
 }
 
 /// How long a cached folder-root list is trusted (seconds).
@@ -1388,7 +1383,7 @@ fn literal_answer_hit(entry: &Value, lit: &Literal, folders: bool) -> Option<Ans
             .get("lines")
             .and_then(Value::as_str)
             .map(str::to_string),
-        passage_start_line: line.map(|n| n as u64),
+        focus: None,
         more: Vec::new(),
         weak: false,
     })
@@ -1432,6 +1427,8 @@ fn annotate_answer_hit(hit: &mut AnswerHit, bare: &str, lit: &Literal) {
                     Some(old) if !old.trim().is_empty() => format!("{row}\n{old}"),
                     _ => row,
                 });
+                // The literal line now leads the passage.
+                hit.focus = None;
             }
         }
         None => {}
@@ -1639,7 +1636,9 @@ mod tests {
             score: Some(1.0),
             archived: false,
             text: Some(text.into()),
-            ..AnswerHit::default()
+            focus: None,
+            more: Vec::new(),
+            weak: false,
         }
     }
 

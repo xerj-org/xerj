@@ -1,0 +1,40 @@
+{
+  "format": "xerj-label-pack/1",
+  "slug": "go",
+  "title": "Go",
+  "languages": ["go"],
+  "classes": {
+    "command-exec": {"label": "injection.command", "cwe": ["CWE-78"], "why": "Starts a program. No shell is involved unless you name one: check who controls the program and its arguments."},
+    "html-raw": {"label": "injection.html", "cwe": ["CWE-79"], "why": "Marks text as trusted, so html/template stops escaping it. Untrusted text can then run script."},
+    "unchecked-memory": {"label": "memory.unsafe.access", "cwe": ["CWE-119"], "why": "Builds a pointer, slice or string over raw memory. Check the length, and that the memory stays alive."},
+    "library-load": {"label": "injection.library", "cwe": ["CWE-426"], "why": "Loads code into this process. Check who controls the path."},
+    "weak-hash": {"label": "crypto.weak-hash", "cwe": ["CWE-328"], "why": "Collisions are practical: not for signatures or passwords. A plain checksum is fine."},
+    "weak-cipher": {"label": "crypto.weak-cipher", "cwe": ["CWE-327"], "why": "Broken or outdated cipher. Do not use it to keep data secret."}
+  },
+  "calls": [
+    {"name": "CommandContext", "class": "command-exec"},
+    {"name": "Command", "qualifier": ["exec"], "class": "command-exec"},
+    {"name": "StartProcess", "class": "command-exec"},
+    {"name": "ForkExec", "class": "command-exec"},
+    {"name": "Exec", "qualifier": ["syscall", "unix"], "class": "command-exec", "why": "Replaces this process with another program. Check who controls the path, arguments and environment."},
+    {"name": "HTML", "qualifier": ["template"], "class": "html-raw", "safe_alternative": "pass a plain string and let the template escape it"},
+    {"name": "HTMLAttr", "qualifier": ["template"], "class": "html-raw", "safe_alternative": "pass a plain string and let the template escape it"},
+    {"name": "JS", "qualifier": ["template"], "class": "html-raw", "safe_alternative": "pass a plain string and let the template escape it"},
+    {"name": "JSStr", "qualifier": ["template"], "class": "html-raw", "safe_alternative": "pass a plain string and let the template escape it"},
+    {"name": "CSS", "qualifier": ["template"], "class": "html-raw", "safe_alternative": "pass a plain string and let the template escape it"},
+    {"name": "URL", "qualifier": ["template"], "class": "html-raw", "safe_alternative": "pass a plain string and let the template escape it"},
+    {"name": "Srcset", "qualifier": ["template"], "class": "html-raw", "safe_alternative": "pass a plain string and let the template escape it"},
+    {"name": "NewAt", "class": "unchecked-memory"},
+    {"name": "Slice", "qualifier": ["unsafe"], "class": "unchecked-memory"},
+    {"name": "String", "qualifier": ["unsafe"], "class": "unchecked-memory"},
+    {"name": "SliceData", "qualifier": ["unsafe"], "class": "unchecked-memory", "why": "Exposes the memory behind a slice or string. Bytes of a string must never be changed."},
+    {"name": "StringData", "qualifier": ["unsafe"], "class": "unchecked-memory", "why": "Exposes the memory behind a slice or string. Bytes of a string must never be changed."},
+    {"name": "Add", "qualifier": ["unsafe"], "class": "unchecked-memory", "why": "Pointer arithmetic with no bounds check. The result must stay inside the same object."},
+    {"name": "UnsafeAddr", "class": "unchecked-memory", "why": "Returns an address as an integer. The object can move or be freed unless the conversion back is in the same expression.", "safe_alternative": "UnsafePointer"},
+    {"name": "Open", "qualifier": ["plugin"], "class": "library-load"},
+    {"name": "New", "qualifier": ["md5", "sha1"], "class": "weak-hash", "safe_alternative": "crypto/sha256"},
+    {"name": "Sum", "qualifier": ["md5", "sha1"], "class": "weak-hash", "safe_alternative": "crypto/sha256"},
+    {"name": "NewCipher", "qualifier": ["des", "rc4"], "class": "weak-cipher", "safe_alternative": "crypto/aes with cipher.NewGCM"},
+    {"name": "NewTripleDESCipher", "class": "weak-cipher", "safe_alternative": "crypto/aes with cipher.NewGCM"}
+  ]
+}

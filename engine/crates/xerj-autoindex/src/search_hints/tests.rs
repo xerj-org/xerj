@@ -728,7 +728,7 @@ fn default_install_owns_three_groups_and_upgrades_or_removes_cleanly() {
     let lines = install_default(p.path(), false).unwrap();
     assert!(
         lines[0].contains("prefetch (UserPromptSubmit)")
-            && lines[0].contains("rewrite (PreToolUse Bash + PostToolUse Grep)")
+            && lines[0].contains("rewrite (PostToolUse Grep and Bash)")
             && lines[0].contains("shell guard")
     );
     let s = settings_of(p.path());
@@ -740,7 +740,7 @@ fn default_install_owns_three_groups_and_upgrades_or_removes_cleanly() {
         s["hooks"]["PreToolUse"][0],
         foreign["hooks"]["PreToolUse"][0]
     );
-    assert_eq!(matchers(&s, "PostToolUse"), vec![json!("Grep")]);
+    assert_eq!(matchers(&s, "PostToolUse"), vec![json!("Grep|Bash")]);
     assert_eq!(s["hooks"]["UserPromptSubmit"].as_array().unwrap().len(), 1);
     assert_eq!(s["hooks"]["UserPromptSubmit"][0]["hooks"][0]["timeout"], 7);
     let cmd = s["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
@@ -843,7 +843,7 @@ fn prefetch_runs_the_binary_with_the_prompt_and_budget_and_fails_open() {
             "--url",
             "http://127.0.0.1:9200",
             "--budget",
-            "6000",
+            "9700",
             "--timeout-ms",
             "4000",
             "--",
@@ -855,6 +855,14 @@ fn prefetch_runs_the_binary_with_the_prompt_and_budget_and_fails_open() {
         (t, url.as_str()),
         (Duration::from_millis(4700), "http://127.0.0.1:9200")
     );
+    // The question is kept for the searches of this session, and only there.
+    let dir = p.path().join(Host::Claude.directory());
+    let id = session_key(&json!({"session_id":"s"})).unwrap();
+    assert_eq!(
+        question_in(&dir, &id).as_deref(),
+        Some("where is the WAL flushed?")
+    );
+    assert_eq!(question_in(&dir, "0123456789ab"), None);
     // Unindexed, a failing binary, an empty reply or a one-word prompt: nothing.
     assert!(
         handle_full(Host::Claude, p.path(), &e, |_| Ok(None), &runner)
@@ -946,9 +954,11 @@ fn compact_replaces_a_large_grep_result_only_for_a_real_saving() {
         [
             "rg",
             "--budget",
-            "1500",
+            "8000",
             "--keep-top",
             "3",
+            "--code",
+            "6000",
             "-i",
             "-g",
             "*.rs",
@@ -956,12 +966,22 @@ fn compact_replaces_a_large_grep_result_only_for_a_real_saving() {
             "needle"
         ]
     );
-    // Small results, paged calls, unindexed roots and no real saving: untouched.
+    // Counts, paged calls, unindexed roots, and a reply that neither saves nor
+    // adds code: untouched.
+    assert!(handle_full(
+        Host::Claude,
+        p.path(),
+        &grep("a:1", json!({"output_mode":"count"})),
+        |_| panic!("probed"),
+        &small
+    )
+    .unwrap()
+    .is_none());
     assert!(handle_full(
         Host::Claude,
         p.path(),
         &grep("a:1:needle", json!({})),
-        |_| panic!("probed"),
+        |_| Ok(Some("r".into())),
         &small
     )
     .unwrap()
@@ -1003,6 +1023,196 @@ fn compact_replaces_a_large_grep_result_only_for_a_real_saving() {
     )
     .unwrap()
     .is_none());
+}
+
+#[test]
+fn grep_result_of_any_size_gets_the_code_around_its_matches() {
+    let p = default_project();
+    let root = p.path().canonicalize().unwrap();
+    let ask = ev(
+        p.path(),
+        json!({"hook_event_name":"UserPromptSubmit", "prompt":"how does flush() handle errors?"}),
+    );
+    let quiet = |_: &[String], _: &Path, _: Duration, _: &str| -> Result<String> { Ok("".into()) };
+    let probe = |_: &Config| Ok(Some("r".into()));
+    handle_full(Host::Claude, p.path(), &ask, probe, &quiet).unwrap();
+    let e = ev(
+        p.path(),
+        json!({"hook_event_name":"PostToolUse","tool_name":"Grep",
+            "tool_input":{"pattern":"flush", "path": root.join("src")},
+            "tool_response":{"mode":"files_with_matches","filenames":["src/a.rs"],"numFiles":1}}),
+    );
+    let seen = std::cell::RefCell::new(Vec::new());
+    let with_code = |args: &[String], _: &Path, _: Duration, _: &str| -> Result<String> {
+        seen.borrow_mut().push(args.to_vec());
+        Ok(format!(
+            "src/a.rs\n{}\nok src/a.rs (of 3 lines)\n1: fn flush() {{}}\n",
+            crate::evidence::around::MARK
+        ))
+    };
+    let out = handle_full(Host::Claude, p.path(), &e, probe, &with_code)
+        .unwrap()
+        .unwrap();
+    let content = &out["hookSpecificOutput"]["updatedToolOutput"]["content"];
+    assert!(content.as_str().unwrap().contains("1: fn flush() {}"));
+    // The session's question ranks the code; a path in the folder is relative,
+    // as the tool prints it.
+    let tail = [
+        "--code",
+        "6000",
+        "--question",
+        "how does flush() handle errors?",
+        "-l",
+        "-e",
+        "flush",
+        "src",
+    ];
+    assert_eq!(seen.borrow()[0][5..], tail);
+}
+
+#[test]
+fn words_are_split_as_the_shell_does_or_not_at_all() {
+    let words = |c: &str| shell_words(c).map(|w| w.join("|"));
+    for (cmd, want) in [
+        (r#"rg -n "a b" 'c d' e\ f"#, "rg|-n|a b|c d|e f"),
+        (r#"rg "fn foo\(" x"#, r"rg|fn foo\(|x"),
+        (r#"rg "end$" x"#, "rg|end$|x"),
+        (r#"rg 'a$b|c*' ''"#, "rg|a$b|c*|"),
+        (r#"rg "\$HOME" x"#, "rg|$HOME|x"),
+    ] {
+        assert_eq!(words(cmd).as_deref(), Some(want), "{cmd}");
+    }
+    for cmd in [
+        "rg x *.rs",
+        "rg x src/{a,b}",
+        "rg x ~/y",
+        "rg $PAT src",
+        r#"rg "$PAT" src"#,
+        "rg x > out",
+        "rg 'open",
+        "rg x # y",
+    ] {
+        assert_eq!(words(cmd), None, "{cmd}");
+    }
+}
+
+#[test]
+fn only_a_command_that_is_nothing_but_searches_runs_again() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path().canonicalize().unwrap();
+    fs::create_dir(root.join("src")).unwrap();
+    let of = |c: &str| {
+        searches_of(c, &root).map(|all| {
+            all.into_iter()
+                .map(|(args, at)| (args.join(" "), at))
+                .collect::<Vec<_>>()
+        })
+    };
+    let at = |args: &str, dir: &Path| (args.to_string(), dir.to_path_buf());
+    let src = root.join("src");
+    assert_eq!(
+        of("rg -n 'a b' src 2>/dev/null | head -20"),
+        Some(vec![at("rg --code 6000 --lines 20 -n a b src", &root)])
+    );
+    assert_eq!(
+        of("cd src && grep -rn x . ; rg y"),
+        Some(vec![
+            at("grep --code 3000 -rn x .", &src),
+            at("rg --code 3000 y", &src)
+        ])
+    );
+    for other in [
+        "ls && rg x",
+        "rg x | wc -l",
+        "rm -rf src; rg x",
+        "cd nowhere && rg x",
+        "cd src",
+        "A=1 rg x",
+        "rg x $(pwd)",
+        "rg a; rg b; rg c; rg d",
+    ] {
+        assert_eq!(of(other), None, "{other}");
+    }
+}
+
+#[test]
+fn antigravity_events_become_the_page_and_the_code() {
+    let p = project();
+    let modes = Modes::parse(Host::Claude, Some("prefetch,rewrite"), true).unwrap();
+    configure_hooks(
+        Host::Claude,
+        p.path(),
+        "http://127.0.0.1:9200",
+        (false, false),
+        Path::new("/opt/xerj"),
+        modes,
+    )
+    .unwrap();
+    let root = p.path().canonicalize().unwrap();
+    let base =
+        json!({"conversationId":"c1", "cwd":root, "lastUserInput":"how is the WAL flushed?"});
+    let with = |more: Value| {
+        let mut e = base.clone();
+        for (k, v) in more.as_object().unwrap() {
+            e[k] = v.clone();
+        }
+        e
+    };
+    let seen = std::cell::RefCell::new(Vec::new());
+    let ask = |e: Value| -> Value {
+        let run = |args: &[String], _: &Path, _: Duration, _: &str| -> Result<String> {
+            seen.borrow_mut().push(args.to_vec());
+            Ok(format!("{} found it\n", args[0]))
+        };
+        let probe = |_: &Config| Ok(Some("r".to_string()));
+        let out = agy::event(&e).and_then(|e| {
+            let input = serde_json::to_vec(&e).unwrap();
+            handle_full(Host::Claude, p.path(), &input, probe, &run).unwrap()
+        });
+        agy::answer(out.as_ref())
+    };
+    assert_eq!(
+        ask(with(
+            json!({"hookEventName":"PreInvocation", "invocationNum":0})
+        )),
+        json!({"injectSteps":[{"systemMessage":{"systemMessage":"prefetch found it"}}]})
+    );
+    // Later model calls of the same turn have no new request.
+    let later = with(json!({"hookEventName":"PreInvocation", "invocationNum":1}));
+    assert_eq!(ask(later), json!({}));
+    let ran = |name: &str, command: &str| {
+        with(json!({"hookEventName":"PostToolUse",
+            "toolCall":{"name":name, "args":{"CommandLine":command, "Cwd":root}}}))
+    };
+    assert_eq!(
+        ask(ran("run_command", "rg -n flush .")),
+        json!({"overwriteResult":"Command exited with code 0.\n\nCommand output:\nrg found it\n"})
+    );
+    let last = seen.borrow().last().unwrap().join(" ");
+    assert_eq!(
+        last,
+        "rg --question how is the WAL flushed? --code 6000 -n flush ."
+    );
+    assert_eq!(ask(ran("run_command", "cargo test")), json!({}));
+    assert_eq!(ask(ran("read_file", "rg -n flush .")), json!({}));
+}
+
+#[test]
+fn questions_are_bounded_and_the_last_one_of_a_session_counts() {
+    let d = tempfile::tempdir().unwrap();
+    let dir = d.path().canonicalize().unwrap().join("hints");
+    let of = |n: usize| json!({"session_id": format!("s{n}")});
+    for n in 0..MAX_QUESTIONS + 3 {
+        remember_question(&dir, &of(n), &format!("question {n}")).unwrap();
+    }
+    remember_question(&dir, &of(9), "a later question").unwrap();
+    let get = |n: usize| question_in(&dir, &session_key(&of(n)).unwrap());
+    assert_eq!(questions(&dir).sessions.len(), MAX_QUESTIONS);
+    assert_eq!(get(0), None);
+    assert_eq!(get(9).as_deref(), Some("a later question"));
+    let newest = format!("question {}", MAX_QUESTIONS + 2);
+    assert_eq!(get(MAX_QUESTIONS + 2), Some(newest));
+    assert!(remember_question(&dir, &json!({"session_id":""}), "x").is_err());
 }
 
 #[test]
@@ -1080,9 +1290,10 @@ fn shell_guard_rewrites_or_denies_bash_and_needs_no_node() {
         off_rw.path(),
         json!({"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"while pgrep -f \"x y\"; do sleep 1; done"}}),
     );
-    assert!(handle_with(Host::Claude, off_rw.path(), &e_rw, no_probe)
-        .unwrap()
+    assert!(settings_of(off_rw.path())["hooks"]
+        .get("PreToolUse")
         .is_none());
+    assert!(handle_with(Host::Claude, off_rw.path(), &e_rw, no_probe).is_err());
 }
 
 fn bash_event(p: &Path, sid: &str, command: &str) -> Vec<u8> {
@@ -1190,41 +1401,55 @@ fn bash_matcher_hints_on_a_search_and_ignores_every_other_command() {
 fn rewrite_bash_rewrites_plain_rg_grep_chains_and_head_pipes() {
     let x = "/opt/x/xerj";
     assert_eq!(
-        rewrite_bash(r#"rg -n "foo bar" engine"#, x).as_deref(),
+        rewrite_bash(r#"rg -n "foo bar" engine"#, x, None).as_deref(),
         Some(r#"/opt/x/xerj rg -n "foo bar" engine"#)
     );
     assert_eq!(
-        rewrite_bash("grep -rn foo . | head -20", x).as_deref(),
+        rewrite_bash("grep -rn foo . | head -20", x, None).as_deref(),
         Some("/opt/x/xerj grep -rn foo . | head -20")
     );
     assert_eq!(
-        rewrite_bash("cd engine && rg -c x; rg -l y src", x).as_deref(),
+        rewrite_bash("cd engine && rg -c x; rg -l y src", x, None).as_deref(),
         Some("cd engine && /opt/x/xerj rg -c x; /opt/x/xerj rg -l y src")
     );
     assert_eq!(
-        rewrite_bash(r#"egrep -rn "a|b" src"#, x).as_deref(),
+        rewrite_bash(r#"egrep -rn "a|b" src"#, x, None).as_deref(),
         Some(r#"/opt/x/xerj grep -E -rn "a|b" src"#)
     );
     assert_eq!(
-        rewrite_bash("fgrep -rn needle src", x).as_deref(),
+        rewrite_bash("fgrep -rn needle src", x, None).as_deref(),
         Some("/opt/x/xerj grep -F -rn needle src")
     );
     assert_eq!(
-        rewrite_bash("LC_ALL=C grep -rn foo src", x).as_deref(),
+        rewrite_bash("LC_ALL=C grep -rn foo src", x, None).as_deref(),
         Some("LC_ALL=C /opt/x/xerj grep -rn foo src")
     );
     assert_eq!(
-        rewrite_bash("rg -n 'a|b' src 2>/dev/null | head", x).as_deref(),
+        rewrite_bash("rg -n 'a|b' src 2>/dev/null | head", x, None).as_deref(),
         Some("/opt/x/xerj rg -n 'a|b' src 2>/dev/null | head")
     );
     // Quoted operators and redirect characters stay inside the pattern.
     assert_eq!(
-        rewrite_bash(r#"rg "x && y | z > w" src"#, x).as_deref(),
+        rewrite_bash(r#"rg "x && y | z > w" src"#, x, None).as_deref(),
         Some(r#"/opt/x/xerj rg "x && y | z > w" src"#)
+    );
+    // In a session, code is added: `| head -N` becomes --lines N so that it
+    // does not cut the code, and the bytes are divided over the searches.
+    let id = Some("0123456789ab");
+    assert_eq!(
+        rewrite_bash("grep -rn foo . | head -20", x, id).as_deref(),
+        Some("/opt/x/xerj grep --code 6000 --session 0123456789ab --lines 20 -rn foo .")
+    );
+    assert_eq!(
+        rewrite_bash("cd a && rg x; rg y | head -n 5 | head -3", x, id).as_deref(),
+        Some(
+            "cd a && /opt/x/xerj rg --code 3000 --session 0123456789ab x; \
+             /opt/x/xerj rg y | head -n 5 | head -3"
+        )
     );
     // Binary paths with spaces are single-quoted cleanly.
     assert_eq!(
-        rewrite_bash("rg foo src", "/my dir/xerj").as_deref(),
+        rewrite_bash("rg foo src", "/my dir/xerj", None).as_deref(),
         Some("'/my dir/xerj' rg foo src")
     );
 }
@@ -1261,7 +1486,7 @@ fn rewrite_bash_leaves_unsupported_commands_and_redirects_alone() {
         "rg foo <<EOF\nbar\nEOF",
         "rg foo\nls",
     ] {
-        assert_eq!(rewrite_bash(cmd, x), None, "must not rewrite: {cmd}");
+        assert_eq!(rewrite_bash(cmd, x, None), None, "must not rewrite: {cmd}");
     }
 }
 
@@ -1289,7 +1514,7 @@ fn modes_parse_supports_rewrite_and_memory_combinations() {
 }
 
 #[test]
-fn rewrite_mode_rewrites_bash_compacts_grep_and_works_in_subdirectories() {
+fn rewrite_mode_replaces_grep_and_bash_results_and_works_in_subdirectories() {
     let p = project();
     let sub = p.path().join("src/nested");
     fs::create_dir_all(&sub).unwrap();
@@ -1310,19 +1535,50 @@ fn rewrite_mode_rewrites_bash_compacts_grep_and_works_in_subdirectories() {
     assert_eq!(matchers(&s, "PreToolUse"), vec![json!("Bash")]);
     assert_eq!(
         matchers(&s, "PostToolUse"),
-        vec![json!("Grep"), json!("Write|Edit|MultiEdit")]
+        vec![json!("Grep|Bash"), json!("Write|Edit|MultiEdit")]
     );
     assert_eq!(s["hooks"]["UserPromptSubmit"].as_array().unwrap().len(), 1);
 
-    // 1. PreToolUse Bash in a subdirectory rewrites rg -> xerj rg and keeps other input keys.
-    let bash_sub = serde_json::to_vec(&json!({
-        "hook_event_name": "PreToolUse",
-        "cwd": sub.canonicalize().unwrap(),
-        "session_id": "s1",
-        "tool_name": "Bash",
-        "tool_input": {"command": "rg -n needle_fn src", "description": "search"}
-    }))
-    .unwrap();
+    // 1. A Bash search runs as written; its result comes back from `xerj rg`.
+    let bash = |event: &str| {
+        serde_json::to_vec(&json!({
+            "hook_event_name": event,
+            "cwd": sub.canonicalize().unwrap(),
+            "session_id": "s1",
+            "tool_name": "Bash",
+            "tool_input": {"command": "rg -n needle_fn src", "description": "search"},
+            "tool_response": {"stdout": "src/a.rs:1:needle_fn", "stderr": "", "interrupted": false}
+        }))
+        .unwrap()
+    };
+    let before = handle_full(
+        Host::Claude,
+        p.path(),
+        &bash("PreToolUse"),
+        |_| panic!("nothing to look up before the command"),
+        &|_, _, _, _| panic!("nothing to run before the command"),
+    );
+    assert_eq!(before.unwrap(), None);
+    let after = |found: &str| {
+        let run = |args: &[String], cwd: &Path, _: Duration, _: &str| -> Result<String> {
+            assert_eq!(args, ["rg", "--code", "6000", "-n", "needle_fn", "src"]);
+            assert_eq!(cwd, sub.canonicalize().unwrap());
+            Ok(found.to_string())
+        };
+        let probe = |_: &Config| Ok(Some("my-repo".to_string()));
+        handle_full(Host::Claude, p.path(), &bash("PostToolUse"), probe, &run).unwrap()
+    };
+    assert_eq!(
+        after("src/a.rs\n 1: needle_fn\n").unwrap()["hookSpecificOutput"]["updatedToolOutput"],
+        json!({"stdout": "src/a.rs\n 1: needle_fn", "stderr": "", "interrupted": false, "isImage": false})
+    );
+    assert_eq!(after("\n"), None, "nothing found: the result stays");
+
+    // Hooks of an rc.107 init have no PostToolUse for Bash: they still rewrite.
+    let config = p.path().join(DIRECTORY).join("config.json");
+    let now = fs::read_to_string(&config).unwrap();
+    fs::write(&config, now.replace("Grep|Bash", "Grep")).unwrap();
+    let bash_sub = bash("PreToolUse");
     let out = handle_full(
         Host::Claude,
         p.path(),
@@ -1338,7 +1594,10 @@ fn rewrite_mode_rewrites_bash_compacts_grep_and_works_in_subdirectories() {
     );
     assert_eq!(
         out["hookSpecificOutput"]["updatedInput"]["command"],
-        json!("/opt/x/xerj rg -n needle_fn src")
+        json!(format!(
+            "/opt/x/xerj rg --code 6000 --session {} -n needle_fn src",
+            &digest(b"s1")[..12]
+        ))
     );
     assert_eq!(
         out["hookSpecificOutput"]["updatedInput"]["description"],
@@ -1396,6 +1655,9 @@ fn rewrite_mode_rewrites_bash_compacts_grep_and_works_in_subdirectories() {
         &|_, _, _, _| panic!("must not spawn"),
     )
     .is_err());
+
+    // Restore the rc.108 config before continuing to PostToolUse and removal.
+    fs::write(&config, &now).unwrap();
 
     // 2. PostToolUse Grep under `--mode rewrite` runs the compact renderer, even from a subdir.
     let big_content = "src/a.rs:1: matching line for needle_fn\n".repeat(120);

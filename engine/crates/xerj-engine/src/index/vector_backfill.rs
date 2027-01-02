@@ -73,6 +73,68 @@ const RETRY_BACKOFF_MAX: std::time::Duration = std::time::Duration::from_secs(60
 /// Re-scan delay after an all-clear pass (see the module docs' residual).
 const SETTLE_RESCAN: std::time::Duration = std::time::Duration::from_secs(60);
 
+/// Maximum number of permanently skipped document samples reported in
+/// `GET /{index}/_xerj_vectors`.
+const SKIPPED_SAMPLES_LIMIT: usize = 20;
+
+/// Metadata recorded when a document fails backfill with a deterministic,
+/// permanent per-document rejection so it is not re-embedded on every pass
+/// until the client updates or deletes it.
+#[derive(Debug, Clone)]
+struct SkippedBackfillDoc {
+    seq_no: u64,
+    path: Option<String>,
+    reason: String,
+}
+
+/// `true` only for deterministic per-document rejections that retrying the
+/// exact same document version cannot resolve. Transient / operational errors
+/// (storage, WAL, memory circuit breaker, overload, index blocks, embedding
+/// backend faults, cluster unavailability) return `false` so the worker
+/// retries them with backoff.
+fn is_permanent_doc_error(err: &EngineError) -> bool {
+    matches!(
+        err,
+        EngineError::Common(
+            xerj_common::XerjError::InvalidDocumentJson { .. }
+                | xerj_common::XerjError::InvalidMapping { .. }
+                | xerj_common::XerjError::SerializationError { .. }
+        )
+    )
+}
+
+/// Ensure a prepared backfill document fits within `MAX_INDEXED_DOCUMENT_BYTES`.
+///
+/// Large (~1 MB+) documents can pass deferred ingest before vectors are added,
+/// then expand past the 8 MiB per-document ceiling once `<target>_chunks`
+/// passage vectors are attached. When that happens, strip each `<target>_chunks`
+/// key while preserving the single pooled `<target>` vector; if the source is
+/// still over the ceiling, also strip `__xerj_passage_meta__*` metadata keys.
+///
+/// Returns `true` when any chunk or passage-metadata keys were stripped.
+fn fit_backfill_source_within_limit(source: &mut Value, specs: &[(String, String)]) -> bool {
+    if xerj_common::document_limit::json_value_exceeds_indexed_document_limit(source).is_none() {
+        return false;
+    }
+    let mut trimmed = false;
+    if let Some(obj) = source.as_object_mut() {
+        for (_, target) in specs {
+            if obj.remove(format!("{target}_chunks").as_str()).is_some() {
+                trimmed = true;
+            }
+        }
+    }
+    if xerj_common::document_limit::json_value_exceeds_indexed_document_limit(source).is_some() {
+        let before = source.as_object().map_or(0, serde_json::Map::len);
+        strip_internal_passage_metadata(source);
+        let after = source.as_object().map_or(0, serde_json::Map::len);
+        if after < before {
+            trimmed = true;
+        }
+    }
+    trimmed
+}
+
 /// `true` when `settings` carry `index.xerj_vectors: deferred` in either the
 /// nested or the flat spelling.
 pub(crate) fn settings_defer_vectors(settings: &Value) -> bool {
@@ -145,6 +207,7 @@ pub(crate) struct VectorBackfill {
     semantic_docs: AtomicU64,
     with_vectors: AtomicU64,
     pending: AtomicU64,
+    skipped_count: AtomicU64,
     deferred_writes: AtomicU64,
     embedded: AtomicU64,
     conflicts: AtomicU64,
@@ -155,6 +218,7 @@ pub(crate) struct VectorBackfill {
     first_pending_at: parking_lot::Mutex<Option<std::time::Instant>>,
     last_complete_secs: parking_lot::Mutex<Option<f64>>,
     last_error: parking_lot::Mutex<Option<String>>,
+    skipped_permanent: parking_lot::Mutex<std::collections::HashMap<String, SkippedBackfillDoc>>,
 }
 
 impl VectorBackfill {
@@ -184,6 +248,7 @@ impl VectorBackfill {
         let semantic = self.semantic_docs.load(Ordering::Relaxed);
         let with = self.with_vectors.load(Ordering::Relaxed).min(semantic);
         let pending = self.pending.load(Ordering::Relaxed);
+        let skipped = self.skipped_count.load(Ordering::Relaxed);
         let scanned = self.scanned.load(Ordering::Relaxed);
         let mut out = serde_json::json!({
             "mode": if deferred { "deferred" } else { "inline" },
@@ -193,6 +258,7 @@ impl VectorBackfill {
             "semantic_docs": semantic,
             "docs_with_vectors": with,
             "docs_pending": pending,
+            "docs_skipped": skipped,
             "embedded_since_start": self.embedded.load(Ordering::Relaxed),
             "passages_embedded_since_start": self.passages.load(Ordering::Relaxed),
             "deferred_writes_since_start": self.deferred_writes.load(Ordering::Relaxed),
@@ -205,6 +271,29 @@ impl VectorBackfill {
             // Floor, so 99.6% is never printed as 100%.
             let pct = (with as f64 * 1000.0 / semantic as f64).floor() / 10.0;
             out["coverage_pct"] = serde_json::json!(pct);
+        }
+        if skipped > 0 {
+            let mut entries: Vec<(String, SkippedBackfillDoc)> = self
+                .skipped_permanent
+                .lock()
+                .iter()
+                .map(|(id, doc)| (id.clone(), doc.clone()))
+                .collect();
+            entries.sort_by(|a, b| a.0.cmp(&b.0));
+            entries.truncate(SKIPPED_SAMPLES_LIMIT);
+            let samples: Vec<Value> = entries
+                .into_iter()
+                .map(|(id, doc)| {
+                    serde_json::json!({
+                        "id": id,
+                        "path": doc.path,
+                        "reason": doc.reason,
+                    })
+                })
+                .collect();
+            if !samples.is_empty() {
+                out["skipped_samples"] = Value::Array(samples);
+            }
         }
         if let Some(secs) = *self.last_complete_secs.lock() {
             out["last_backfill_secs"] = serde_json::json!((secs * 10.0).round() / 10.0);
@@ -393,34 +482,78 @@ impl Index {
         let ids = self.live_document_ids();
         let mut pending_ids: Vec<String> = Vec::new();
         let (mut semantic, mut with) = (0u64, 0u64);
+        let has_skipped = !st.skipped_permanent.lock().is_empty();
+        let mut kept_skipped: HashSet<String> = HashSet::new();
+        let mut skipped_this_scan = 0u64;
         for page in ids.chunks(SCAN_PAGE) {
             let refs: Vec<&str> = page.iter().map(String::as_str).collect();
-            for (id, doc) in page.iter().zip(self.backfill_read(&refs).await) {
-                let Ok(Some(source)) = doc else { continue };
-                match needs_vector(&source, &specs) {
-                    Some(true) => {
-                        semantic += 1;
-                        pending_ids.push(id.clone());
+            let docs = self.backfill_read(&refs).await;
+            {
+                let mut skipped_guard = has_skipped.then(|| st.skipped_permanent.lock());
+                for (id, doc) in page.iter().zip(docs) {
+                    let Ok(Some(source)) = doc else { continue };
+                    match needs_vector(&source, &specs) {
+                        Some(true) => {
+                            if let Some(skipped) = skipped_guard.as_mut() {
+                                if let Some(skipped_seq) =
+                                    skipped.get(id.as_str()).map(|e| e.seq_no)
+                                {
+                                    let current_seq = self
+                                        .store
+                                        .version_map
+                                        .get(id)
+                                        .filter(|e| !e.deleted)
+                                        .map(|e| e.seq_no);
+                                    if current_seq == Some(skipped_seq) {
+                                        semantic += 1;
+                                        skipped_this_scan += 1;
+                                        kept_skipped.insert(id.clone());
+                                        continue;
+                                    }
+                                    // Client updated or deleted the doc; prune quarantine entry.
+                                    skipped.remove(id.as_str());
+                                    if current_seq.is_none() {
+                                        continue;
+                                    }
+                                }
+                            }
+                            semantic += 1;
+                            pending_ids.push(id.clone());
+                        }
+                        Some(false) => {
+                            semantic += 1;
+                            with += 1;
+                            if let Some(skipped) = skipped_guard.as_mut() {
+                                skipped.remove(id.as_str());
+                            }
+                        }
+                        None => {
+                            if let Some(skipped) = skipped_guard.as_mut() {
+                                skipped.remove(id.as_str());
+                            }
+                        }
                     }
-                    Some(false) => {
-                        semantic += 1;
-                        with += 1;
-                    }
-                    None => {}
                 }
             }
             tokio::task::yield_now().await;
+        }
+        if has_skipped {
+            st.skipped_permanent
+                .lock()
+                .retain(|id, _| kept_skipped.contains(id));
         }
         let found = pending_ids.len() as u64;
         st.semantic_docs.store(semantic, Ordering::Relaxed);
         st.with_vectors.store(with, Ordering::Relaxed);
         st.pending.store(found, Ordering::Relaxed);
+        st.skipped_count.store(skipped_this_scan, Ordering::Relaxed);
         st.scanned.store(true, Ordering::Relaxed);
         info!(
             index = self.name.as_str(),
             semantic_docs = semantic,
             with_vectors = with,
             pending = found,
+            skipped = skipped_this_scan,
             scan_ms = pass_started.elapsed().as_millis() as u64,
             "vector backfill: scan"
         );
@@ -471,6 +604,7 @@ impl Index {
             // Read one batch: sources until the passage budget is used.
             let mut batch_ids: Vec<String> = Vec::new();
             let mut batch_seqs: Vec<u64> = Vec::new();
+            let mut batch_paths: Vec<Option<String>> = Vec::new();
             let mut batch_sources: Vec<Value> = Vec::new();
             let mut passages = 0usize;
             while cursor < pending_ids.len() && passages < budget {
@@ -502,9 +636,15 @@ impl Index {
                         continue;
                     }
                     strip_internal_passage_metadata(&mut source);
+                    let path_hint = source
+                        .get("ax_path")
+                        .or_else(|| source.get("path"))
+                        .and_then(Value::as_str)
+                        .map(str::to_string);
                     passages += estimated_passages(&source, &specs);
                     batch_ids.push(id.clone());
                     batch_seqs.push(seq);
+                    batch_paths.push(path_hint);
                     batch_sources.push(source);
                     if passages >= budget {
                         break;
@@ -519,9 +659,22 @@ impl Index {
                 .apply_semantic_embeddings_batch_with(batch_sources, true)
                 .await;
             let mut batch_ok = false;
-            for ((id, seq), prepared) in batch_ids.into_iter().zip(batch_seqs).zip(prepared) {
+            for (((id, seq), path_hint), prepared) in batch_ids
+                .into_iter()
+                .zip(batch_seqs)
+                .zip(batch_paths)
+                .zip(prepared)
+            {
                 let outcome = match prepared {
-                    Ok(source) => {
+                    Ok(mut source) => {
+                        if fit_backfill_source_within_limit(&mut source, &specs) {
+                            info!(
+                                index = self.name.as_str(),
+                                doc = %id,
+                                path = ?path_hint,
+                                "vector backfill: trimmed passage chunks to stay within indexed document limit; keeping pooled vector"
+                            );
+                        }
                         let chunks = specs
                             .iter()
                             .map(|(_, target)| {
@@ -555,6 +708,29 @@ impl Index {
                         batch_ok = true;
                         st.conflicts.fetch_add(1, Ordering::Relaxed);
                     }
+                    Err(ref e) if is_permanent_doc_error(e) => {
+                        batch_ok = true;
+                        let skipped_len = {
+                            let mut skipped = st.skipped_permanent.lock();
+                            skipped.insert(
+                                id.clone(),
+                                SkippedBackfillDoc {
+                                    seq_no: seq,
+                                    path: path_hint.clone(),
+                                    reason: e.to_string(),
+                                },
+                            );
+                            skipped.len() as u64
+                        };
+                        st.skipped_count.store(skipped_len, Ordering::Relaxed);
+                        warn!(
+                            index = self.name.as_str(),
+                            doc = %id,
+                            path = ?path_hint,
+                            error = %e,
+                            "vector backfill: skipping document permanently until updated"
+                        );
+                    }
                     Err(e) => {
                         failed_this_pass += 1;
                         st.failed.fetch_add(1, Ordering::Relaxed);
@@ -579,6 +755,7 @@ impl Index {
             index = self.name.as_str(),
             found,
             embedded = st.embedded.load(Ordering::Relaxed),
+            skipped = st.skipped_count.load(Ordering::Relaxed),
             failed = failed_this_pass,
             pass_ms = pass_started.elapsed().as_millis() as u64,
             "vector backfill: pass done"
@@ -699,5 +876,153 @@ mod tests {
         st.with_vectors.store(999, Ordering::Relaxed);
         st.semantic_docs.store(1001, Ordering::Relaxed);
         assert_eq!(st.status(true, "neural")["coverage_pct"], json!(99.8));
+    }
+
+    #[test]
+    fn fit_within_limit_drops_chunks_and_keeps_pooled_vector() {
+        let specs = vec![("body".to_string(), "body_vector".to_string())];
+
+        // Small document stays untouched.
+        let mut small = json!({
+            "body": "fn main() {}",
+            "body_vector": "xerj:f32:AAAA",
+            "body_vector_chunks": ["xerj:f32:BBBB", "xerj:f32:CCCC"],
+            "__xerj_passage_meta__body_vector": {"field": "body", "chunks": [[0, 6], [6, 12]]},
+        });
+        assert!(!fit_backfill_source_within_limit(&mut small, &specs));
+        assert!(small.get("body_vector_chunks").is_some());
+        assert_eq!(small["body_vector"], json!("xerj:f32:AAAA"));
+
+        // Large document whose `<target>_chunks` pushes it over 8 MiB drops
+        // `<target>_chunks` while preserving the pooled `<target>` vector.
+        let big_chunks: Vec<Value> = (0..2_600).map(|_| json!("c".repeat(3_100))).collect();
+        let mut doc = json!({
+            "body": "x".repeat(1_000_000),
+            "body_vector": "xerj:f32:POOLED",
+            "body_vector_chunks": big_chunks,
+            "__xerj_passage_meta__body_vector": {"field": "body", "chunks": [[0, 512]]},
+        });
+        assert!(
+            xerj_common::document_limit::json_value_exceeds_indexed_document_limit(&doc).is_some()
+        );
+        assert!(fit_backfill_source_within_limit(&mut doc, &specs));
+        assert!(doc.get("body_vector_chunks").is_none());
+        assert_eq!(doc["body_vector"], json!("xerj:f32:POOLED"));
+        assert!(doc.get("__xerj_passage_meta__body_vector").is_some());
+        assert!(
+            xerj_common::document_limit::json_value_exceeds_indexed_document_limit(&doc).is_none()
+        );
+
+        // If still over 8 MiB after dropping `<target>_chunks`, passage
+        // metadata is stripped too while still preserving `<target>`.
+        let near_limit = xerj_common::document_limit::MAX_INDEXED_DOCUMENT_BYTES - 1_000;
+        let mut tight = json!({
+            "body": "x".repeat(near_limit),
+            "body_vector": "xerj:f32:POOLED",
+            "body_vector_chunks": ["c".repeat(4_000)],
+            "__xerj_passage_meta__body_vector": "m".repeat(4_000),
+        });
+        assert!(
+            xerj_common::document_limit::json_value_exceeds_indexed_document_limit(&tight)
+                .is_some()
+        );
+        assert!(fit_backfill_source_within_limit(&mut tight, &specs));
+        assert!(tight.get("body_vector_chunks").is_none());
+        assert!(tight.get("__xerj_passage_meta__body_vector").is_none());
+        assert_eq!(tight["body_vector"], json!("xerj:f32:POOLED"));
+        assert!(
+            xerj_common::document_limit::json_value_exceeds_indexed_document_limit(&tight)
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn permanent_doc_error_classification() {
+        use xerj_common::XerjError;
+
+        // Deterministic per-document rejections -> quarantine permanently.
+        assert!(is_permanent_doc_error(&EngineError::Common(
+            XerjError::invalid_document_json("document exceeds 8 MiB limit")
+        )));
+        assert!(is_permanent_doc_error(&EngineError::Common(
+            XerjError::invalid_mapping("vector width mismatch")
+        )));
+        assert!(is_permanent_doc_error(&EngineError::Common(
+            XerjError::serialization("failed to serialize source")
+        )));
+
+        // Transient / operational errors -> must retry.
+        assert!(!is_permanent_doc_error(&EngineError::Common(
+            XerjError::circuit_breaking("parent breaker tripped")
+        )));
+        assert!(!is_permanent_doc_error(&EngineError::Common(
+            XerjError::storage("disk io error")
+        )));
+        assert!(!is_permanent_doc_error(&EngineError::Common(
+            XerjError::wal("wal write failed")
+        )));
+        assert!(!is_permanent_doc_error(&EngineError::Common(
+            XerjError::embedding("embedder timeout")
+        )));
+        assert!(!is_permanent_doc_error(&EngineError::Common(
+            XerjError::index_blocked("ax-code", "write")
+        )));
+        assert!(!is_permanent_doc_error(&EngineError::Common(
+            XerjError::resource_exhausted("queue full")
+        )));
+        assert!(!is_permanent_doc_error(&EngineError::Common(
+            XerjError::service_unavailable("node busy")
+        )));
+        assert!(!is_permanent_doc_error(&EngineError::Common(
+            XerjError::cluster_unavailable("no leader")
+        )));
+        assert!(!is_permanent_doc_error(&EngineError::Common(
+            XerjError::version_conflict("doc-1", 1, 2)
+        )));
+        assert!(!is_permanent_doc_error(&EngineError::Io(
+            std::io::Error::other("transient io")
+        )));
+    }
+
+    #[test]
+    fn status_reports_docs_skipped_and_caps_samples_at_twenty() {
+        let st = VectorBackfill::default();
+        let initial = st.status(true, "neural");
+        assert_eq!(initial["docs_skipped"], json!(0));
+        assert!(initial.get("skipped_samples").is_none());
+
+        {
+            let mut map = st.skipped_permanent.lock();
+            for i in (0..25usize).rev() {
+                let id = format!("doc-{i:02}");
+                map.insert(
+                    id.clone(),
+                    SkippedBackfillDoc {
+                        seq_no: i as u64 + 1,
+                        path: if i == 0 {
+                            None
+                        } else {
+                            Some(format!("src/file_{i:02}.go"))
+                        },
+                        reason: format!("document {id} over 8 MiB"),
+                    },
+                );
+            }
+        }
+        st.skipped_count.store(25, Ordering::Relaxed);
+
+        let status = st.status(true, "neural");
+        assert_eq!(status["docs_skipped"], json!(25));
+        let samples = status["skipped_samples"]
+            .as_array()
+            .expect("skipped_samples present when docs_skipped > 0");
+        assert_eq!(samples.len(), SKIPPED_SAMPLES_LIMIT);
+        assert_eq!(samples[0]["id"], json!("doc-00"));
+        assert!(samples[0]["path"].is_null());
+        assert_eq!(samples[0]["reason"], json!("document doc-00 over 8 MiB"));
+        assert_eq!(samples[1]["id"], json!("doc-01"));
+        assert_eq!(samples[1]["path"], json!("src/file_01.go"));
+        assert_eq!(samples[19]["id"], json!("doc-19"));
+        assert_eq!(samples[19]["path"], json!("src/file_19.go"));
     }
 }

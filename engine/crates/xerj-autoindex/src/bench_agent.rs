@@ -4,7 +4,7 @@
 //! repository, with zero external paid API keys required:
 //!
 //! - **Arm A (XERJ):** queries a local/configured XERJ node via the same
-//!   `xerj def` / `xerj search` query + compact LEANE-passage rendering path
+//!   `xerj def` / `xerj search` query + compact LeanT-passage rendering path
 //!   used by coding agents (auto-indexing `<repo>` into a temporary prefix if
 //!   not already indexed).
 //! - **Arm B (`rg` / `grep`):** runs `rg` (or `grep -rn` fallback when `rg` is

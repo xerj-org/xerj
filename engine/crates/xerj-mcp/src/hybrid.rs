@@ -146,7 +146,7 @@ fn key(hit: &Value) -> (String, String) {
     (s("_index"), s("_id"))
 }
 
-fn hits_of(resp: &Value) -> Vec<Value> {
+pub(crate) fn hits_of(resp: &Value) -> Vec<Value> {
     resp.pointer("/hits/hits")
         .and_then(Value::as_array)
         .cloned()
@@ -375,7 +375,7 @@ fn anchor_indices(fused: &[(Value, bool)], need: &[usize], pattern: &str) -> Str
     indices.join(",")
 }
 
-async fn post(ctx: &Ctx, path: &str, body: &Value) -> Result<Value, String> {
+pub(crate) async fn post(ctx: &Ctx, path: &str, body: &Value) -> Result<Value, String> {
     let text = post_text(ctx, path, body).await?;
     serde_json::from_str(&text).map_err(|e| e.to_string())
 }
@@ -463,27 +463,33 @@ pub(crate) fn backfilling_indices(status: &Value) -> HashSet<String> {
 }
 
 /// `true` when an index's `_xerj_vectors` entry has an exact count with every
-/// semantic document embedded and nothing pending, whatever its `state`. The
-/// node lists an index in `totals.backfilling` whenever its state is not
-/// `complete`, and a complete index re-scans: once 60 s after every all-clear
-/// pass, so on every node start. During that pass its state is `scanning`
-/// while its counts are the last pass's (exact, nothing pending). Leaving it
-/// out dropped the code index's semantic leg for the whole pass, 135 s from a
-/// minute after a restart (ax-docs, 6,509 documents, under queries): on the
-/// 55 hybrid-shaped code prompts of the rg gate's dev set, prefetch top-1 fell
-/// from .56 to .45 and top-10 from .87 to .74 while the reply said "vectors
-/// 100% backfilled". A write makes `docs_pending` non-zero and the first pass
-/// after a start has no exact count, so both still leave the index out.
+/// semantic document accounted for (embedded, or permanently skipped by
+/// backfill such as oversized >8 MiB docs) and nothing pending, whatever its
+/// `state`. An index where every semantic document was skipped (`with == 0 &&
+/// semantic > 0`) still returns `false` because zero documents actually carry
+/// vectors. The node lists an index in `totals.backfilling` whenever its state
+/// is not `complete`, and a complete index re-scans: once 60 s after every
+/// all-clear pass, so on every node start. During that pass its state is
+/// `scanning` while its counts are the last pass's (exact, nothing pending).
+/// Leaving it out dropped the code index's semantic leg for the whole pass,
+/// 135 s from a minute after a restart (ax-docs, 6,509 documents, under
+/// queries): on the 55 hybrid-shaped code prompts of the rg gate's dev set,
+/// prefetch top-1 fell from .56 to .45 and top-10 from .87 to .74 while the
+/// reply said "vectors 100% backfilled". A write makes `docs_pending` non-zero
+/// and the first pass after a start has no exact count, so both still leave
+/// the index out.
 fn vectors_whole(status: Option<&Value>) -> bool {
     let Some(st) = status else {
         return false;
     };
     let n = |k: &str| st.get(k).and_then(Value::as_u64);
+    let skipped = n("docs_skipped").unwrap_or(0);
     st.get("counts_exact").and_then(Value::as_bool) == Some(true)
         && n("docs_pending") == Some(0)
         && matches!(
             (n("docs_with_vectors"), n("semantic_docs")),
-            (Some(with), Some(semantic)) if with >= semantic
+            (Some(with), Some(semantic))
+                if (semantic == 0 || with > 0) && with.saturating_add(skipped) >= semantic
         )
 }
 
@@ -492,27 +498,67 @@ pub(crate) fn vector_coverage(resp: &Value) -> Option<Value> {
     let totals = resp.get("totals")?;
     let semantic = totals.get("semantic_docs").and_then(Value::as_u64)?;
     let with = totals.get("docs_with_vectors").and_then(Value::as_u64)?;
+    let pending = totals
+        .get("docs_pending")
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    let skipped = totals
+        .get("docs_skipped")
+        .and_then(Value::as_u64)
+        .unwrap_or_else(|| {
+            resp.get("indices")
+                .and_then(Value::as_object)
+                .map(|m| {
+                    m.values()
+                        .filter(|st| st.get("mode").and_then(Value::as_str) != Some("inline"))
+                        .filter_map(|st| st.get("docs_skipped").and_then(Value::as_u64))
+                        .fold(0u64, u64::saturating_add)
+                })
+                .unwrap_or(0)
+        });
+    let per_index = resp.get("indices");
     let backfilling: Vec<Value> = totals
         .get("backfilling")
         .and_then(Value::as_array)
-        .cloned()
+        .map(|arr| {
+            arr.iter()
+                .filter(|v| {
+                    v.as_str()
+                        .is_none_or(|name| !vectors_whole(per_index.and_then(|m| m.get(name))))
+                })
+                .cloned()
+                .collect()
+        })
         .unwrap_or_default();
-    if semantic == 0 || (with >= semantic && backfilling.is_empty()) {
+    if semantic == 0 || (with >= semantic && backfilling.is_empty() && pending == 0) {
         return None;
     }
     let pct = totals
         .get("coverage_pct")
         .and_then(Value::as_f64)
         .unwrap_or_else(|| (with as f64 * 1000.0 / semantic as f64).floor() / 10.0);
-    Some(json!({
+    let still_backfilling =
+        pending > 0 || !backfilling.is_empty() || with.saturating_add(skipped) < semantic;
+    let note = if still_backfilling {
+        "vectors are still being computed in the background: the semantic leg \
+         ranks only documents that already have one; every document is \
+         keyword-searchable"
+    } else {
+        "some documents were permanently skipped by vector backfill (e.g. oversized): \
+         the semantic leg ranks all embedded documents; every document is \
+         keyword-searchable"
+    };
+    let mut out = json!({
         "coverage_pct": pct,
         "docs_with_vectors": with,
         "semantic_docs": semantic,
         "backfilling": backfilling,
-        "note": "vectors are still being computed in the background: the semantic leg \
-                 ranks only documents that already have one; every document is \
-                 keyword-searchable"
-    }))
+        "note": note,
+    });
+    if skipped > 0 {
+        out["docs_skipped"] = json!(skipped);
+    }
+    Some(out)
 }
 
 /// What [`run`] needs besides the context.
@@ -950,6 +996,127 @@ mod tests {
             backfilling_indices(&status),
             HashSet::from(["ax-mid", "ax-new", "ax-old", "ax-wait"].map(str::to_string))
         );
+    }
+
+    #[test]
+    fn permanently_skipped_docs_do_not_block_auto_semantic_mode() {
+        let whole_with_skipped = json!({
+            "mode": "deferred", "state": "incomplete", "counts_exact": true,
+            "semantic_docs": 25_293, "docs_with_vectors": 25_291,
+            "docs_skipped": 2, "docs_pending": 0
+        });
+        assert!(vectors_whole(Some(&whole_with_skipped)));
+
+        // Every semantic document skipped (0 embedded) must still return false.
+        let all_skipped = json!({
+            "mode": "deferred", "state": "incomplete", "counts_exact": true,
+            "semantic_docs": 2, "docs_with_vectors": 0,
+            "docs_skipped": 2, "docs_pending": 0
+        });
+        assert!(!vectors_whole(Some(&all_skipped)));
+
+        // Partial backfill (docs_pending > 0) must still return false.
+        let partial_pending = json!({
+            "mode": "deferred", "state": "embedding", "counts_exact": true,
+            "semantic_docs": 25_293, "docs_with_vectors": 25_290,
+            "docs_skipped": 2, "docs_pending": 1
+        });
+        assert!(!vectors_whole(Some(&partial_pending)));
+
+        // Unconfirmed counts still return false even with skipped docs.
+        let not_exact = json!({
+            "mode": "deferred", "state": "scanning", "counts_exact": false,
+            "semantic_docs": 25_293, "docs_with_vectors": 25_291,
+            "docs_skipped": 2, "docs_pending": 0
+        });
+        assert!(!vectors_whole(Some(&not_exact)));
+
+        let status = json!({
+            "indices": {
+                "ax-code": whole_with_skipped,
+                "ax-all-skipped": all_skipped,
+                "ax-partial": partial_pending
+            },
+            "totals": {
+                "semantic_docs": 50_588,
+                "docs_with_vectors": 50_581,
+                "docs_skipped": 6,
+                "docs_pending": 1,
+                "backfilling": ["ax-code", "ax-all-skipped", "ax-partial"]
+            }
+        });
+        assert_eq!(
+            backfilling_indices(&status),
+            HashSet::from(["ax-all-skipped", "ax-partial"].map(str::to_string))
+        );
+    }
+
+    #[test]
+    fn vector_coverage_surfaces_skipped_docs_cleanly() {
+        let with_totals_skipped = json!({
+            "indices": {
+                "ax-code": {
+                    "mode": "deferred", "state": "incomplete", "counts_exact": true,
+                    "semantic_docs": 25_293, "docs_with_vectors": 25_291,
+                    "docs_skipped": 2, "docs_pending": 0
+                }
+            },
+            "totals": {
+                "semantic_docs": 25_293, "docs_with_vectors": 25_291,
+                "docs_skipped": 2, "docs_pending": 0,
+                "backfilling": ["ax-code"], "coverage_pct": 99.9
+            }
+        });
+        let v = vector_coverage(&with_totals_skipped).unwrap();
+        assert_eq!(v["coverage_pct"], 99.9);
+        assert_eq!(v["docs_with_vectors"], 25_291);
+        assert_eq!(v["docs_skipped"], 2);
+        assert_eq!(v["semantic_docs"], 25_293);
+        assert_eq!(v["backfilling"], json!([]));
+        let note = v["note"].as_str().unwrap();
+        assert!(
+            note.contains("permanently skipped") && !note.contains("still being computed"),
+            "{note}"
+        );
+
+        // Falls back to per-index `docs_skipped` when `totals` omits it.
+        let per_index_only = json!({
+            "indices": {
+                "ax-code": {
+                    "mode": "deferred", "state": "complete", "counts_exact": true,
+                    "semantic_docs": 25_293, "docs_with_vectors": 25_291,
+                    "docs_skipped": 2, "docs_pending": 0
+                }
+            },
+            "totals": {
+                "semantic_docs": 25_293, "docs_with_vectors": 25_291,
+                "docs_pending": 0, "backfilling": []
+            }
+        });
+        let v = vector_coverage(&per_index_only).unwrap();
+        assert_eq!(v["coverage_pct"], 99.9);
+        assert_eq!(v["docs_skipped"], 2);
+        assert!(v["note"].as_str().unwrap().contains("permanently skipped"));
+
+        // While backfill is still running, both pending note and skipped count surface.
+        let partial_with_skipped = json!({
+            "indices": {
+                "ax-code": {
+                    "mode": "deferred", "state": "embedding", "counts_exact": true,
+                    "semantic_docs": 25_293, "docs_with_vectors": 10_000,
+                    "docs_skipped": 2, "docs_pending": 15_291
+                }
+            },
+            "totals": {
+                "semantic_docs": 25_293, "docs_with_vectors": 10_000,
+                "docs_skipped": 2, "docs_pending": 15_291,
+                "backfilling": ["ax-code"], "coverage_pct": 39.5
+            }
+        });
+        let v = vector_coverage(&partial_with_skipped).unwrap();
+        assert_eq!(v["docs_skipped"], 2);
+        assert_eq!(v["backfilling"], json!(["ax-code"]));
+        assert!(v["note"].as_str().unwrap().contains("still being computed"));
     }
 
     #[test]

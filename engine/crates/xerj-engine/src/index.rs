@@ -26,8 +26,9 @@ use xerj_query::ast::{
     ScoreMode, SearchRequest, SourceFilter, TrackTotalHits, WeightedQuery,
 };
 use xerj_query::executor::{
-    strip_internal_passage_metadata, Hit, PassageMatch, PayloadSavings, SavingsMethod,
-    SearchResult, TotalHits, TotalHitsRelation, PASSAGE_METADATA_PREFIX, PASSAGE_RESPONSE_FIELD,
+    strip_internal_passage_metadata, Hit, PassageMatch, PassageScore, PayloadSavings,
+    SavingsMethod, SearchResult, TotalHits, TotalHitsRelation, PASSAGES_RESPONSE_FIELD,
+    PASSAGE_METADATA_PREFIX, PASSAGE_RESPONSE_FIELD,
 };
 use xerj_storage::index_store::{IndexStore, IndexStoreConfig};
 use xerj_storage::segment::SectionType;
@@ -20546,8 +20547,8 @@ impl Index {
         // it against the fetched document, so a stale if_seq_no conflicts
         // even when the merge would change nothing).
         self.check_if_seq_no(id, if_seq_no, if_primary_term)?;
-        match self.get_document(id).await? {
-            Some(existing) => {
+        match self.get_document_for_update(id).await? {
+            Some((existing, stored)) => {
                 // Document exists — merge partial_doc on top.
                 let merged = if let Some(patch) = partial_doc {
                     match &existing {
@@ -20582,13 +20583,16 @@ impl Index {
                         result: "noop".to_string(),
                     }));
                 }
+                let (merged, embeddings_prepared) = self
+                    .prepare_semantic_update(stored.as_ref(), Some(&existing), merged)
+                    .await?;
                 let resp = self
                     .index_document_with_version_inner_guarded(
                         Some(id.to_string()),
                         merged,
                         None,
                         None,
-                        false,
+                        embeddings_prepared,
                         Some(publication_guard),
                         false,
                         None,
@@ -20680,13 +20684,21 @@ impl Index {
     {
         let publication_guard = self.write_publication.lock(id.to_string()).await;
         self.check_if_seq_no(id, if_seq_no, if_primary_term)?;
-        let (source, created) = match self.get_document(id).await? {
-            Some(existing) => match transform(existing) {
-                Ok(transformed) => (transformed, false),
-                Err(error) => return Ok(Err(error)),
-            },
+        let (source, created, embeddings_prepared) = match self.get_document_for_update(id).await? {
+            Some((existing, stored)) => {
+                let base = stored.as_ref().map(|_| existing.clone());
+                match transform(existing) {
+                    Ok(transformed) => {
+                        let (source, prepared) = self
+                            .prepare_semantic_update(stored.as_ref(), base.as_ref(), transformed)
+                            .await?;
+                        (source, false, prepared)
+                    }
+                    Err(error) => return Ok(Err(error)),
+                }
+            }
             None => match upsert {
-                Some(source) => (source, true),
+                Some(source) => (source, true, false),
                 None => return Ok(Ok(None)),
             },
         };
@@ -20696,7 +20708,7 @@ impl Index {
                 source,
                 None,
                 None,
-                false,
+                embeddings_prepared,
                 Some(publication_guard),
                 false,
                 None,
@@ -25537,10 +25549,7 @@ impl Index {
             (source_filter_hides(&request.source, &companion_omit)
                 && !companion_omit.is_empty()
                 && request.aggs.is_none()
-                && request
-                    .fields
-                    .iter()
-                    .all(|field| field == PASSAGE_RESPONSE_FIELD)
+                && request.fields.iter().all(|field| is_passage_field(field))
                 && request.script_fields.is_none()
                 && request.sort.is_empty()
                 && request.collapse.is_none()
@@ -26336,12 +26345,13 @@ impl Index {
         // signature would touch the plain-knn call sites for a post-pass
         // those queries do not use. The plan is set only when this request
         // actually asks to highlight a `semantic_text` field.
-        let highlight_plan = if request.highlight.is_some() {
+        let scores_passages = passages_requested(request);
+        let highlight_plan = if request.highlight.is_some() || scores_passages {
             let schema = self.schema.read().await;
             let resolved = resolve_field_alias(&schema.schema, field);
             let fields = collect_semantic_highlight_fields(&schema.schema, field, &resolved);
             drop(schema);
-            request.highlight.as_ref().and_then(|hl| {
+            let highlight = request.highlight.as_ref().and_then(|hl| {
                 semantic_highlight_plan(
                     hl,
                     fields,
@@ -26350,6 +26360,16 @@ impl Index {
                     similarity.clone(),
                     lexical_embedder,
                 )
+            });
+            // `_passages` scores with the same vectors, highlight or not.
+            highlight.or_else(|| {
+                scores_passages.then(|| SemanticHighlightPlan {
+                    query_vec: query_vec.clone(),
+                    dims,
+                    similarity: similarity.clone(),
+                    fields: Vec::new(),
+                    lexical: lexical_embedder,
+                })
             })
         } else {
             None
@@ -28362,6 +28382,17 @@ impl Index {
     /// reflects the true ES `get.total` counter (which includes
     /// missing + exists).
     pub async fn get_document(&self, id: &str) -> Result<Option<Value>> {
+        self.get_document_view(id, true).await
+    }
+
+    /// [`Self::get_document`] with the choice of view. `client_view == true`
+    /// is what GET answers: XERJ's internal passage metadata stripped and
+    /// packed embeddings expanded to number arrays. `false` is the source as
+    /// stored, for a read-modify-write that has to tell generated semantic
+    /// companions (stored with their passage offsets) from caller-supplied
+    /// ones and must be able to keep them byte-identical. Admission, retry and
+    /// GET metrics are the same for both.
+    async fn get_document_view(&self, id: &str, client_view: bool) -> Result<Option<Value>> {
         use crate::collection_publication::ReadAdmission;
 
         let get_started = std::time::Instant::now();
@@ -28386,19 +28417,18 @@ impl Index {
                 ReadAdmission::WriterActive => continue,
             }
         };
-        self.finish_get(&mut res);
+        self.finish_get(&mut res, client_view);
         self.metric_get_total_ms
             .fetch_add(get_started.elapsed().as_millis() as u64, Ordering::Relaxed);
         res
     }
 
     /// GET's response shaping and exists/missing counters for one answer.
-    fn finish_get(&self, res: &mut Result<Option<Value>>) {
-        if let Ok(Some(source)) = res {
-            strip_internal_passage_metadata(source);
-            // The stored source keeps embeddings packed (#1940). GET returns
-            // the number array callers already see.
-            xerj_common::packed_f32::expand_packed_f32_values(source);
+    fn finish_get(&self, res: &mut Result<Option<Value>>, client_view: bool) {
+        if client_view {
+            if let Ok(Some(source)) = res {
+                client_source_view_in_place(source);
+            }
         }
         match res {
             Ok(Some(_)) => {
@@ -28446,7 +28476,7 @@ impl Index {
             }
         };
         for answer in res.iter_mut() {
-            self.finish_get(answer);
+            self.finish_get(answer, true);
         }
         self.metric_get_total_ms
             .fetch_add(get_started.elapsed().as_millis() as u64, Ordering::Relaxed);
@@ -29131,6 +29161,119 @@ impl Index {
         })
     }
 
+    /// `(field, target)` of every `semantic_text` field: the field whose text
+    /// is embedded and the companion its pooled vector is stored under
+    /// (`<target>_chunks` and the passage offsets derive from `target`). The
+    /// same derivation as [`Self::apply_semantic_embeddings_batch`].
+    async fn semantic_field_targets(&self) -> Vec<(String, String)> {
+        let schema = self.schema.read().await;
+        schema
+            .schema
+            .fields
+            .iter()
+            .filter_map(|fc| {
+                fc.embedding.as_ref().map(|emb| {
+                    let target = emb
+                        .target_field
+                        .clone()
+                        .unwrap_or_else(|| format!("{}_vector", fc.name));
+                    (fc.name.clone(), target)
+                })
+            })
+            .collect()
+    }
+
+    /// The current document for a read-modify-write update: the GET view the
+    /// update merges into or hands to a script, and, on an index with
+    /// `semantic_text` fields, the source as stored, which
+    /// [`Self::prepare_semantic_update`] needs. One read either way.
+    async fn get_document_for_update(&self, id: &str) -> Result<Option<(Value, Option<Value>)>> {
+        if self.semantic_field_targets().await.is_empty() {
+            return Ok(self.get_document(id).await?.map(|view| (view, None)));
+        }
+        Ok(self
+            .get_document_view(id, false)
+            .await?
+            .map(|stored| (client_source_view(&stored), Some(stored))))
+    }
+
+    /// The source a read-modify-write update indexes, and whether its
+    /// semantic embeddings are already prepared.
+    ///
+    /// `stored` is the document as stored and `base` the GET view the update
+    /// started from (both `None` on an index without `semantic_text` fields:
+    /// `updated` is indexed as is, as before). Each semantic field follows
+    /// [`plan_semantic_update`]: kept fields get their stored companions back
+    /// byte-identical, passage offsets included; re-embedded fields lose
+    /// their stale companions and are embedded like a fresh index of the
+    /// document; everything else is embedded exactly as an index would. Only
+    /// the non-kept fields reach the embedder, so a kept field costs nothing
+    /// and is never refused as a caller-supplied vector.
+    async fn prepare_semantic_update(
+        &self,
+        stored: Option<&Value>,
+        base: Option<&Value>,
+        mut updated: Value,
+    ) -> Result<(Value, bool)> {
+        let (Some(stored), Some(base)) = (
+            stored.and_then(Value::as_object),
+            base.and_then(Value::as_object),
+        ) else {
+            return Ok((updated, false));
+        };
+        let specs = self.semantic_field_targets().await;
+        if specs.is_empty() || !updated.is_object() {
+            return Ok((updated, false));
+        }
+        let lexical = !self.embedder.read().await.is_active();
+        let actions = match updated.as_object() {
+            Some(updated_obj) => plan_semantic_update(&specs, lexical, stored, base, updated_obj),
+            None => Vec::new(),
+        };
+        let mut working = updated.clone();
+        if let Some(working_obj) = working.as_object_mut() {
+            for ((field, target), action) in specs.iter().zip(&actions) {
+                match action {
+                    SemanticUpdateAction::Keep => {
+                        working_obj.shift_remove(field);
+                        working_obj.shift_remove(target);
+                        working_obj.shift_remove(&format!("{target}_chunks"));
+                    }
+                    SemanticUpdateAction::Reembed => {
+                        working_obj.shift_remove(target);
+                        working_obj.shift_remove(&format!("{target}_chunks"));
+                    }
+                    SemanticUpdateAction::AsIndexed => {}
+                }
+            }
+        }
+        let embedded = self.apply_semantic_embeddings(working).await?;
+        if let (Some(out), Some(embedded)) = (updated.as_object_mut(), embedded.as_object()) {
+            for ((_, target), action) in specs.iter().zip(&actions) {
+                let from = if *action == SemanticUpdateAction::Keep {
+                    stored
+                } else {
+                    embedded
+                };
+                for key in [
+                    target.clone(),
+                    format!("{target}_chunks"),
+                    passage_metadata_field(target),
+                ] {
+                    match from.get(&key) {
+                        Some(value) => {
+                            out.insert(key, value.clone());
+                        }
+                        None => {
+                            out.shift_remove(&key);
+                        }
+                    }
+                }
+            }
+        }
+        Ok((updated, true))
+    }
+
     /// Update a document by merging a partial document into the existing source.
     ///
     /// Fetches the current document, merges the provided `partial_doc` fields
@@ -29143,10 +29286,11 @@ impl Index {
     ) -> Result<Option<IndexResponse>> {
         let publication_guard = self.write_publication.lock(id.to_string()).await;
         // Fetch existing document source.
-        let existing = match self.get_document(id).await? {
-            Some(src) => src,
+        let (existing, stored) = match self.get_document_for_update(id).await? {
+            Some(found) => found,
             None => return Ok(None),
         };
+        let base = stored.as_ref().map(|_| existing.clone());
 
         // Merge: start from existing, overlay partial_doc fields.
         let merged = match existing {
@@ -29168,6 +29312,9 @@ impl Index {
             }
         };
 
+        let (merged, embeddings_prepared) = self
+            .prepare_semantic_update(stored.as_ref(), base.as_ref(), merged)
+            .await?;
         // Re-index with the same ID (upsert-style).
         let resp = self
             .index_document_with_version_inner_guarded(
@@ -29175,7 +29322,7 @@ impl Index {
                 merged,
                 None,
                 None,
-                false,
+                embeddings_prepared,
                 Some(publication_guard),
                 false,
                 None,
@@ -29653,12 +29800,12 @@ impl Index {
                     Some(id) => id,
                     None => continue,
                 };
-                if !seen.insert(id_ref.to_string()) {
-                    continue;
-                }
                 // Version-map liveness + superseded-copy skip (the scan arm's
                 // exact predicate, including the raw-source-without-`_seq_no`
-                // pass-through).
+                // pass-through). It comes BEFORE the id is marked seen: after
+                // an update the old copy sits in an older segment and is
+                // walked first, and marking it seen made the live copy look
+                // like a duplicate, so the fold returned neither.
                 if let Some(ver) = self.store.version_map.get(id_ref) {
                     if ver.deleted {
                         continue;
@@ -29668,6 +29815,9 @@ impl Index {
                             continue;
                         }
                     }
+                }
+                if !seen.insert(id_ref.to_string()) {
+                    continue;
                 }
                 let matched = if is_match_all {
                     true
@@ -56537,6 +56687,189 @@ fn passage_metadata_field(target: &str) -> String {
     format!("{PASSAGE_METADATA_PREFIX}{target}")
 }
 
+/// What GET answers for a stored source: XERJ's internal passage metadata
+/// stripped, and the packed embeddings the stored source keeps (#1940)
+/// expanded to the number arrays callers see.
+fn client_source_view_in_place(source: &mut Value) {
+    strip_internal_passage_metadata(source);
+    xerj_common::packed_f32::expand_packed_f32_values(source);
+}
+
+/// [`client_source_view_in_place`] on a copy of `stored`.
+fn client_source_view(stored: &Value) -> Value {
+    let mut view = stored.clone();
+    client_source_view_in_place(&mut view);
+    view
+}
+
+/// What a read-modify-write update does with one `semantic_text` field's
+/// derived companions: the pooled vector `<target>`, `<target>_chunks` and
+/// the passage offsets stored with generated vectors.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SemanticUpdateAction {
+    /// Keep the stored companions byte-identical: the text is unchanged, or
+    /// the vectors are caller-supplied on a non-lexical embedder.
+    Keep,
+    /// The text changed under companions the update only read back: drop
+    /// them so the write embeds the new text, as indexing the document does.
+    Reembed,
+    /// Treat the field exactly as an index of the updated document would:
+    /// the update wrote or removed the companions itself, or there were none.
+    AsIndexed,
+}
+
+/// Decide, for each semantic field `(field, target)` in `specs`, what an
+/// update that turned `base` (the GET view the update read) into `updated`
+/// does with the companions of `stored` (the same document as stored).
+///
+/// The update read the companions back with the text, so they reach the
+/// write looking caller-supplied; the embedding step skips a field whose
+/// `<target>` is present, and would keep the OLD text's vectors for the NEW
+/// text. Generated companions (stored with their passage offsets) are
+/// stale when the text changes, and so is anything under the lexical
+/// embedder, which derives its vectors from the text alone. Vectors a caller
+/// supplied under another embedder carry no offsets; they stay the caller's.
+fn plan_semantic_update(
+    specs: &[(String, String)],
+    lexical: bool,
+    stored: &serde_json::Map<String, Value>,
+    base: &serde_json::Map<String, Value>,
+    updated: &serde_json::Map<String, Value>,
+) -> Vec<SemanticUpdateAction> {
+    specs
+        .iter()
+        .map(|(field, target)| {
+            let chunks = format!("{target}_chunks");
+            if !base.contains_key(target) && !base.contains_key(&chunks) {
+                return SemanticUpdateAction::AsIndexed;
+            }
+            let companions_untouched = updated.get(target) == base.get(target)
+                && updated.get(&chunks) == base.get(&chunks);
+            if !companions_untouched {
+                return SemanticUpdateAction::AsIndexed;
+            }
+            if updated.get(field) == base.get(field) {
+                return SemanticUpdateAction::Keep;
+            }
+            if lexical || stored.contains_key(&passage_metadata_field(target)) {
+                SemanticUpdateAction::Reembed
+            } else {
+                SemanticUpdateAction::Keep
+            }
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod semantic_update_plan_tests {
+    use super::{plan_semantic_update, SemanticUpdateAction as A};
+    use serde_json::{json, Map, Value};
+
+    fn obj(value: Value) -> Map<String, Value> {
+        value.as_object().cloned().expect("object")
+    }
+
+    fn specs() -> Vec<(String, String)> {
+        vec![("sem".to_string(), "sem_vector".to_string())]
+    }
+
+    /// `(stored, base)` of a document whose `sem` holds `text`, with
+    /// companions; `generated` ones carry their passage offsets.
+    fn doc(text: &str, generated: bool) -> (Map<String, Value>, Map<String, Value>) {
+        let base = json!({
+            "sem": text,
+            "tag": "x",
+            "sem_vector": [0.25, 0.5],
+            "sem_vector_chunks": [[0.25, 0.5], [0.5, 0.25]]
+        });
+        let mut stored = base.clone();
+        if generated {
+            stored["__xerj_passage_meta__sem_vector"] =
+                json!({"field": "sem", "chunks": [[0, 4], [2, 6]]});
+        }
+        (obj(stored), obj(base))
+    }
+
+    fn plan(lexical: bool, generated: bool, edit: impl FnOnce(&mut Value)) -> A {
+        let (stored, base) = doc("old text", generated);
+        let mut updated = Value::Object(base.clone());
+        edit(&mut updated);
+        plan_semantic_update(&specs(), lexical, &stored, &base, &obj(updated))[0]
+    }
+
+    #[test]
+    fn changed_text_reembeds_generated_vectors_under_any_embedder() {
+        let edit = |doc: &mut Value| doc["sem"] = json!("new text");
+        assert_eq!(plan(true, true, edit), A::Reembed);
+        assert_eq!(plan(false, true, edit), A::Reembed);
+    }
+
+    #[test]
+    fn changed_text_reembeds_lexical_vectors_that_carry_no_offsets() {
+        // The lexical embedder derives its vectors from the text alone, so
+        // vectors that came in with the document (a reindex or clone copies
+        // them without offsets) are stale too.
+        assert_eq!(
+            plan(true, false, |doc| doc["sem"] = json!("new text")),
+            A::Reembed
+        );
+    }
+
+    #[test]
+    fn caller_supplied_vectors_under_a_non_lexical_embedder_are_left_alone() {
+        assert_eq!(
+            plan(false, false, |doc| doc["sem"] = json!("new text")),
+            A::Keep
+        );
+    }
+
+    #[test]
+    fn unchanged_text_keeps_the_stored_companions() {
+        for (lexical, generated) in [(true, true), (true, false), (false, true), (false, false)] {
+            assert_eq!(
+                plan(lexical, generated, |doc| doc["tag"] = json!("y")),
+                A::Keep,
+                "lexical={lexical} generated={generated}"
+            );
+        }
+    }
+
+    #[test]
+    fn removed_text_drops_stale_generated_vectors() {
+        let edit = |doc: &mut Value| {
+            doc.as_object_mut().unwrap().remove("sem");
+        };
+        assert_eq!(plan(true, true, edit), A::Reembed);
+    }
+
+    #[test]
+    fn companions_the_update_wrote_are_indexed_as_written() {
+        assert_eq!(
+            plan(true, true, |doc| {
+                doc["sem"] = json!("new text");
+                doc["sem_vector"] = json!([1.0, 0.0]);
+            }),
+            A::AsIndexed
+        );
+        assert_eq!(
+            plan(true, true, |doc| {
+                doc.as_object_mut().unwrap().remove("sem_vector_chunks");
+            }),
+            A::AsIndexed
+        );
+    }
+
+    #[test]
+    fn a_document_without_companions_is_embedded_as_indexed() {
+        let stored = obj(json!({"sem": "old text"}));
+        let updated = obj(json!({"sem": "new text"}));
+        assert_eq!(
+            plan_semantic_update(&specs(), true, &stored, &stored, &updated),
+            vec![A::AsIndexed]
+        );
+    }
+}
+
 fn choose_passage_winner(best: &mut Option<(f32, u32)>, score: f32, ordinal: u32) {
     // Strictly greater preserves the lowest ordinal on an exact score tie.
     if best.is_none_or(|(current, _)| score > current) {
@@ -56846,6 +57179,86 @@ fn passage_requested(request: &SearchRequest) -> bool {
         .any(|field| field == PASSAGE_RESPONSE_FIELD)
 }
 
+fn passages_requested(request: &SearchRequest) -> bool {
+    request
+        .fields
+        .iter()
+        .any(|field| field == PASSAGES_RESPONSE_FIELD)
+}
+
+fn is_passage_field(field: &str) -> bool {
+    field == PASSAGE_RESPONSE_FIELD || field == PASSAGES_RESPONSE_FIELD
+}
+
+/// Score and lines of every ingest-time passage of a semantic hit
+/// (`fields: ["_passages"]`). A hit whose text was short enough to stay one
+/// passage has no per-passage vectors: its one entry carries the hit's score.
+fn passage_scores_from_source(
+    source: &Value,
+    vector_field: &str,
+    hit_score: f32,
+    plan: &SemanticHighlightPlan,
+) -> Vec<PassageScore> {
+    let Some(metadata) = source
+        .get(passage_metadata_field(vector_field))
+        .and_then(Value::as_object)
+    else {
+        return Vec::new();
+    };
+    let (Some(field), Some(chunks)) = (
+        metadata.get("field").and_then(Value::as_str),
+        metadata.get("chunks").and_then(Value::as_array),
+    ) else {
+        return Vec::new();
+    };
+    let Some(text_value) = get_field_value(source, field) else {
+        return Vec::new();
+    };
+    let Some(text) = text_value.as_str() else {
+        return Vec::new();
+    };
+    let stored = if plan.lexical {
+        Vec::new()
+    } else {
+        stored_chunk_vectors(source, vector_field)
+    };
+    // Offsets ascend by start, so one pass over the text counts the lines.
+    let (mut at, mut line) = (0usize, 0u32);
+    let mut out = Vec::with_capacity(chunks.len());
+    for (ordinal, pair) in chunks.iter().enumerate() {
+        let bound = |i: usize| {
+            pair.get(i)
+                .and_then(Value::as_u64)
+                .and_then(|v| usize::try_from(v).ok())
+        };
+        let (Some(start), Some(end)) = (bound(0), bound(1)) else {
+            return Vec::new();
+        };
+        let Some(passage) = text.get(start..end).filter(|_| start >= at) else {
+            return Vec::new();
+        };
+        line += memchr::memchr_iter(b'\n', text[at..start].as_bytes()).count() as u32;
+        at = start;
+        let score = if chunks.len() == 1 {
+            hit_score
+        } else {
+            let score = chunk_score(plan, passage, ordinal as u32, &stored);
+            if !score.is_finite() {
+                continue;
+            }
+            score
+        };
+        let inside = passage.trim_end_matches('\n').as_bytes();
+        out.push(PassageScore {
+            ordinal: ordinal as u32,
+            score,
+            start_line: line,
+            end_line: line + memchr::memchr_iter(b'\n', inside).count() as u32,
+        });
+    }
+    out
+}
+
 fn passage_match_from_source(
     source: &Value,
     vector_field: &str,
@@ -56884,6 +57297,7 @@ fn passage_match_from_source(
         end_offset: end_usize as u64,
         text: text[start_usize..end_usize].to_string(),
         page,
+        scores: Vec::new(),
     })
 }
 
@@ -57415,6 +57829,7 @@ fn apply_lexical_passages(hits: Vec<Hit>, query: &QueryNode) -> Vec<Hit> {
                                 end_offset: end as u64,
                                 text: text[start..end].to_string(),
                                 page: None,
+                                scores: Vec::new(),
                             },
                         ));
                     }
@@ -57635,6 +58050,30 @@ fn knn_result_from_ranked(
         Vec::new()
     };
     passages.resize_with(page.len(), || None);
+    if let Some(plan) = semantic_plan
+        .as_ref()
+        .filter(|_| passages_requested(request))
+    {
+        use rayon::prelude::*;
+        passages.par_iter_mut().zip(page.par_iter()).for_each(
+            |(slot, (_, score, source, ordinal))| {
+                let scores = passage_scores_from_source(source, vector_field, *score, plan);
+                if scores.is_empty() {
+                    return;
+                }
+                slot.get_or_insert_with(|| PassageMatch {
+                    field: String::new(),
+                    ordinal: ordinal.unwrap_or(0),
+                    start_offset: 0,
+                    end_offset: 0,
+                    text: String::new(),
+                    page: None,
+                    scores: Vec::new(),
+                })
+                .scores = scores;
+            },
+        );
+    }
     let hits: Vec<Hit> = page
         .into_iter()
         .zip(passages)
@@ -81607,6 +82046,7 @@ mod lexical_passage_tests {
             end_offset: 20,
             text: "from-chunks".into(),
             page: None,
+            scores: Vec::new(),
         };
         let hit = Hit {
             id: "doc-1".into(),

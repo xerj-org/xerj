@@ -301,7 +301,7 @@ async fn cli_refs_and_references_alias_format_json_and_code_only_work() {
             "jsonrpc": "2.0",
             "id": 1,
             "method": "tools/call",
-            "params": { "name": "xerj_references", "arguments": { "prefix": "proj", "symbol": "max_batch" } }
+            "params": { "name": "xerj_references", "arguments": { "prefix": "proj", "symbol": "max_batch", "format": "json" } }
         }),
     )
     .await
