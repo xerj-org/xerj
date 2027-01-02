@@ -367,14 +367,31 @@ def _format_json(doc: dict[str, Any]) -> bytes:
     return (json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
 
+def _write_staged(fd: int, payload: bytes, mode: int | None) -> None:
+    with os.fdopen(fd, "wb") as fh:
+        fh.write(payload)
+        fh.flush()
+        # mkstemp defaults to owner-only access, even when replacing a shared file.
+        if mode is not None:
+            os.fchmod(fh.fileno(), mode)
+        os.fsync(fh.fileno())
+
+
 def _atomic_write_batch(updates: list[tuple[Path, bytes]]) -> None:
     """Atomically write all files in `updates`, rolling back on any failure."""
     originals: dict[Path, bytes | None] = {}
+    modes: dict[Path, int] = {}
     staged: list[tuple[Path, Path]] = []
     replaced: list[Path] = []
     try:
         for target, payload in updates:
-            originals[target] = target.read_bytes() if target.exists() else None
+            try:
+                with target.open("rb") as original:
+                    originals[target] = original.read()
+                    if os.name == "posix":
+                        modes[target] = os.fstat(original.fileno()).st_mode & 0o777
+            except FileNotFoundError:
+                originals[target] = None
             target.parent.mkdir(parents=True, exist_ok=True)
             fd, tmp_name = tempfile.mkstemp(
                 prefix=f".{target.name}.",
@@ -383,14 +400,7 @@ def _atomic_write_batch(updates: list[tuple[Path, bytes]]) -> None:
             )
             tmp_path = Path(tmp_name)
             staged.append((tmp_path, target))
-            try:
-                with os.fdopen(fd, "wb") as fh:
-                    fh.write(payload)
-                    fh.flush()
-                    os.fsync(fh.fileno())
-            except BaseException:
-                tmp_path.unlink(missing_ok=True)
-                raise
+            _write_staged(fd, payload, modes.get(target))
 
         for tmp_path, target in staged:
             os.replace(tmp_path, target)
@@ -410,11 +420,12 @@ def _atomic_write_batch(updates: list[tuple[Path, bytes]]) -> None:
                         prefix=f".{target.name}.rb.",
                         dir=str(target.parent),
                     )
-                    with os.fdopen(fd, "wb") as fh:
-                        fh.write(orig)
-                        fh.flush()
-                        os.fsync(fh.fileno())
-                    os.replace(rb_name, target)
+                    try:
+                        _write_staged(fd, orig, modes.get(target))
+                        os.replace(rb_name, target)
+                    except BaseException:
+                        Path(rb_name).unlink(missing_ok=True)
+                        raise
             except OSError:
                 pass
         raise

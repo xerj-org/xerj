@@ -267,8 +267,30 @@ class TestSyncAndValidation(unittest.TestCase):
             srm.validate_glama_json({"$schema": srm.GLAMA_SCHEMA, "maintainers": []})
         )
 
+    @unittest.skipUnless(os.name == "posix", "requires POSIX permission bits")
+    def test_sync_preserves_per_file_permissions(self) -> None:
+        modes = {
+            "server.json": 0o644,
+            "packaging/mcpb/manifest.json": 0o640,
+            ".claude-plugin/marketplace.json": 0o600,
+            "glama.json": 0o664,
+            "packaging/docker-mcp/Dockerfile": 0o644,
+        }
+        for name, mode in modes.items():
+            (self.repo / name).chmod(mode)
+
+        srm.sync_manifests(root=self.repo, tag="1.2.3", mcpb_sha256=SAMPLE_HASH_2)
+
+        for name, mode in modes.items():
+            with self.subTest(name=name):
+                self.assertEqual((self.repo / name).stat().st_mode & 0o777, mode)
+
     def test_atomic_rollback_restores_originals_on_replace_failure(self) -> None:
-        orig_server = (self.repo / "server.json").read_bytes()
+        server = self.repo / "server.json"
+        if os.name == "posix":
+            server.chmod(0o640)
+        orig_mode = server.stat().st_mode
+        orig_server = server.read_bytes()
         orig_mcpb = (self.repo / "packaging" / "mcpb" / "manifest.json").read_bytes()
 
         real_replace = os.replace
@@ -288,8 +310,8 @@ class TestSyncAndValidation(unittest.TestCase):
                     mcpb_sha256=SAMPLE_HASH_2,
                 )
 
-        # First file must be rolled back to exact original bytes
-        self.assertEqual((self.repo / "server.json").read_bytes(), orig_server)
+        self.assertEqual(server.read_bytes(), orig_server)
+        self.assertEqual(server.stat().st_mode, orig_mode)
         self.assertEqual((self.repo / "packaging" / "mcpb" / "manifest.json").read_bytes(), orig_mcpb)
 
     def test_repo_manifests_are_valid_and_synced(self) -> None:
