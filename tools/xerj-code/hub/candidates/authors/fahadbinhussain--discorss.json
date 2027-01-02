@@ -8,15 +8,15 @@
   {
    "repo": "DiscoRSS",
    "url": "https://github.com/FahadBinHussain/DiscoRSS",
-   "sha": "13edf30bb427ead2376e40806e8a02e23a9c1f1a",
-   "licence": "author's permission (LICENSE at pin 13edf30bb427: NONE; repository: none)",
+   "sha": "cb4c70ccce3d1983482dff63b3749e6db48db88a",
+   "licence": "author's permission (LICENSE at pin cb4c70ccce3d: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T02:34Z",
     "consent_receipt": "282e0803cf53",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T02:34Z (receipt 282e0803cf53); pinned to the default-branch head. LICENSE at pin 13edf30bb427: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T02:34Z (receipt 282e0803cf53); pinned to the default-branch head. LICENSE at pin cb4c70ccce3d: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]
